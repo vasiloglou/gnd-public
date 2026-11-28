@@ -1,6 +1,6 @@
 # EP1 · Measure session evidence across roots and hosts
 
-Awaiting owner review.
+Delegated approval (auto=true), 2026-11-28.
 
 ## Provenance
 
@@ -33,8 +33,8 @@ Extend `tests/test_refactoring_session_contracts.py` using its offline BUILDERS 
 
 ## Owner decisions
 
-1. **D1 (open).** Compare the full evidence set. A prompt-only comparison leaves the #304 residual untested.
-2. **D2 (open).** Preserve variable run observations in the comparison. Dropping them before measurement could conceal an embedded path.
+1. **D1 (delegated).** Compare the full evidence set. A prompt-only comparison leaves the #304 residual untested.
+2. **D2 (delegated).** Preserve variable run observations in the comparison. Dropping them before measurement could conceal an embedded path.
 
 ## Tests
 
@@ -51,3 +51,7 @@ Production format changes, wider reader hardening and replay repairs belong to E
 ## Approval instrument
 
 The owner gates this prose and its listed controls before execution. Record the decision against the spec digest.
+
+## EP1 gate amendment
+
+Apply the six one-factor comparisons in the [amended plan](input-and-evidence-portability-plan.md#delegated-plan-amendment--2026-11-28). Use controlled observations at the adapter and controller boundaries without changing deadlines inside the process runner. Test missing-field detection against both sides and retain raw files for the comparison.

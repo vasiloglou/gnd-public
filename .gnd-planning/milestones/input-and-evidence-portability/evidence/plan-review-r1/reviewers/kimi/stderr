@@ -1,0 +1,69 @@
+f5777c384576feca4866363a14a3bd8f979e8c803b139e089755f6657e749bf8  .gnd-planning/milestones/input-and-evidence-portability/notes/input-and-evidence-portability-plan.md
+input-and-evidence-portability-plan.md
+phase-EP1-spec.md
+plan-request-r1.json
+evidence
+notes
+exp.session_replay
+---
+1
+---
+   1 exp.adapter_policy
+   1 exp.cli_service
+   1 exp.close
+   1 exp.conclusions
+   1 exp.declared_invocation
+   1 exp.expectation_author
+   1 exp.frontmatter
+   1 exp.junit
+   1 exp.paths
+   1 exp.session
+   1 exp.session_contract
+   1 exp.session_control
+   1 exp.session_environment
+   1 exp.session_eval
+   1 exp.session_judgments
+   1 exp.session_patch
+   1 exp.session_profile
+   1 exp.session_records
+   1 exp.session_replay
+   1 exp.session_runtime
+   1 exp.session_store
+   1 exp.session_v
+   1 exp.spec
+   1 exp.tests_runner
+1096:    "gnd.input_policy": {
+---
+<class 'dict'> ['allow_list', 'declared_clean', 'excluded', 'helper_patterns', 'lanes']
+infra-like keys: []
+has gnd.input_policy: False
+has exp.session_evidence: False
+
+[]
+['allow_list', 'declared_clean', 'excluded', 'helper_patterns', 'lanes', 'layers', 'modules', 'schema_version']
+      "lane": "witness",
+      "layer": "lanes"
+    },
+    "gnd.yaml_comments": {
+      "layer": "infrastructure"
+    },
+    "gnd.input_policy": {
+      "layer": "infrastructure"
+    },
+    "gnd.exp.session_records": {
+      "lane": "exp",
+total modules: 304
+gnd.input_policy True
+infra.input_policy False
+infra.artifacts False
+exp.session_evidence False
+gnd.exp.session_evidence False
+exp.session_replay False
+gnd.exp.session_replay True
+infra.*: []
+evidence: ['gnd.assurance.evidence', 'gnd.assurance_evidence', 'gnd.discover.type_evidence']
+artifact: ['gnd.artifacts']
+.gnd-planning/milestones/refactoring-followups/007-phase-F5.md
+.gnd-planning/milestones/refactoring-followups/012-milestone-close.md
+.gnd-planning/milestones/refactoring-followups/notes/F4-intake-inventory.md
+.gnd-planning/milestones/refactoring-followups/notes/refactoring-followups-plan.md

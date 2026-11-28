@@ -53,3 +53,12 @@ EP1 retains the comparison matrix and legacy controls. EP2 records each reader�
 ## 10. Decisions for the owner
 
 Approve EP1’s comparison population first. EP2 needs owner decisions on budgets and per-validator compatibility. EP3 needs a version selector, deterministic MIME mapping and explicit treatment of runtime-only fields before changing wire bytes.
+
+## Delegated plan amendment · 2026-11-28
+
+The [light-panel report](plan-review-r1.md) covers the first revision. The following criteria govern execution.
+
+- EP1 changes one factor at a time, including root, host MIME table, filename extension, contract bytes, candidate bytes and clock observations. The same external policy, executable and inputs serve both roots. Enumerate persisted file and field coordinates from raw records against an independently defined expected population. Preserve null and absent distinctly. A missing field must fail even when removed on both sides. Identify unexercised record branches.
+- EP2 measures bytes acquired before decode, uses a bounded read or equivalent descriptor policy, and tests the exact cap, one over, and first competing refusal. Distinguish local public error messages from text retained in session evidence. Any exception needs a consumer, trigger and open disposition.
+- EP3 distinguishes fresh input changes from altered retained evidence. The former changes identity, the latter requires refusal. Recheck historical absolute, historical portable-v1 and the new explicit profile at the same root, after relocation, after relabelling, and after tampering. Use the recorded contract and version to select semantics. Keep runtime observations authenticated at their actual measured values. Session wire bytes and generated PyRel files have separate producers.
+- The catalog IDs in §3 refer to gnd.input_policy, gnd.artifacts, gnd.exp.session_records, gnd.exp.session_store and gnd.exp.session_replay. No module move is required.

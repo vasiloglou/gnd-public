@@ -138,11 +138,92 @@
       "native": "fail"
     }
   },
-  "python": "3.14.3",
-  "refusals": [
-    "uncovered-fact",
-    "missing-base-table",
-    "incomplete-role-projection",
-    "null-in-bound-column"
-  ]
+  "input_errors": {
+    "absent_table": "missing-base-table",
+    "null": "null-in-bound-column",
+    "partial_projection": "incomplete-role-projection"
+  },
+  "omitted_binding": {
+    "database": {
+      "duckdb_version": "1.5.5",
+      "exit_code": 1,
+      "model_sha256": "8b748f3c7a43637685b17f505f5060423c126c7958894c91d29e4bea9839a81e",
+      "projection_sha256": "a3e8c8d1590a18452b6ffcd7a1b957c073355d8336fa83f07f0962f22bf91de5",
+      "schema_version": "gnd-duckdb-check/1",
+      "snapshot_sha256": "77e248657de8587b276ee4a028101e021a2a561a8cd17e8d9b0e3d539a921389",
+      "verdicts": [
+        {
+          "constraint_ref": "fact_types[pair].constraints[0]",
+          "constraint_type": "uniqueness",
+          "examples": [
+            [
+              7,
+              "a"
+            ],
+            [
+              7,
+              "a"
+            ],
+            [
+              7,
+              "b"
+            ]
+          ],
+          "modality": "alethic",
+          "truncated": false,
+          "verdict": "fail",
+          "violation_count": 3
+        },
+        {
+          "constraint_ref": "fact_types[pair].constraints[1]",
+          "constraint_type": "mandatory",
+          "modality": "alethic",
+          "reason_code": "uncovered-fact",
+          "verdict": "unchecked"
+        },
+        {
+          "constraint_ref": "constraints[0]",
+          "constraint_type": "subset",
+          "modality": "alethic",
+          "reason_code": "uncovered-fact",
+          "verdict": "unchecked"
+        }
+      ]
+    },
+    "native_exit": 1,
+    "native_verdicts": [
+      {
+        "verdict": "fail",
+        "witness": [
+          {
+            "key": 7,
+            "label": "a"
+          },
+          {
+            "key": 7,
+            "label": "a"
+          },
+          {
+            "key": 7,
+            "label": "b"
+          }
+        ]
+      },
+      {
+        "verdict": "fail",
+        "witness": [
+          11
+        ]
+      },
+      {
+        "verdict": "fail",
+        "witness": [
+          [
+            7
+          ]
+        ]
+      }
+    ]
+  },
+  "python": "3.14.3"
 }

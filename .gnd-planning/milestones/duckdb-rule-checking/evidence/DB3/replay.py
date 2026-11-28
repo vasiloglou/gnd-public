@@ -11,6 +11,8 @@ from pathlib import Path
 import duckdb
 from gnd import api
 from gnd.export.pyrel_rules import render
+from gnd.model import load_model
+from gnd.model_index import ModelIndex
 
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -30,13 +32,16 @@ def direct_case(model, db, bindings, path):
     native = api.check(model, path)
     bounded = api.check_duckdb(model, db, bindings=bindings, max_examples=100)
     assert native["exit_code"] == bounded["exit_code"]
+    index = ModelIndex.for_model(load_model(model))
+    role_order = index.role_object_types()
+    owners = {ref: parent["id"] for ref, _, parent in index.iter_constraints_shared() if parent}
     outcomes = []
     for a, b in zip(native["verdicts"], bounded["verdicts"], strict=True):
         assert a["constraint_ref"] == b["constraint_ref"] and a["verdict"] == b["verdict"]
         samples = []
         for value in a["offending_facts"]:
             if isinstance(value, dict):
-                value = [value["key"], value["label"]]
+                value = [value[role] for role in role_order[owners[a["constraint_ref"]]]]
             elif not isinstance(value, list):
                 value = [value]
             samples.append(tuple(value))
@@ -57,12 +62,25 @@ def run(root, interpreter):
     del altered["facts"]["listed"]
     unknown = api.check_duckdb(model, db, bindings=altered)
     assert unknown["projection_sha256"] != direct["duplicate"]["projection_sha256"]
-    assert unknown["verdicts"][-1]["reason_code"] == "uncovered-fact"
+    assert unknown["snapshot_sha256"] == direct["duplicate"]["snapshot_sha256"]
+    assert [row["verdict"] for row in unknown["verdicts"]] == ["fail", "unchecked", "unchecked"]
+    assert [row["reason_code"] for row in unknown["verdicts"][1:]] == ["uncovered-fact"] * 2
+    missing_input = json.loads(path.read_text())
+    del missing_input["facts"]["listed"]
+    missing_input["population"]["covers"].remove("listed")
+    path.write_text(json.dumps(missing_input))
+    missing_native = api.check(model, path)
+    assert [row["verdict"] for row in missing_native["verdicts"]] == ["fail"] * 3
+    coverage = {"database": unknown, "native_exit": missing_native["exit_code"],
+                "native_verdicts": [{"verdict": r["verdict"], "witness": r["offending_facts"]}
+                                    for r in missing_native["verdicts"]]}
     invalid = deepcopy(bindings)
     invalid["facts"]["pair"]["table"] = "absent"
-    assert api.check_duckdb(model, db, bindings=invalid)["error"] == "missing-base-table"
+    errors = {"absent_table": api.check_duckdb(model, db, bindings=invalid)["error"]}
+    assert errors["absent_table"] == "missing-base-table"
     del invalid["facts"]["pair"]["roles"]["label"]
-    assert api.check_duckdb(model, db, bindings=invalid)["error"] == "incomplete-role-projection"
+    errors["partial_projection"] = api.check_duckdb(model, db, bindings=invalid)["error"]
+    assert errors["partial_projection"] == "incomplete-role-projection"
     with duckdb.connect(str(db)) as conn:
         conn.execute('DELETE FROM "Pair.data"')
     direct["empty-fact"] = direct_case(model, db, bindings, path)
@@ -70,9 +88,12 @@ def run(root, interpreter):
         conn.execute('INSERT INTO "Pair.data" VALUES (7, \'x\'), (11, \'y\')')
         conn.execute("INSERT INTO listed VALUES (7)")
     direct["repaired"] = direct_case(model, db, bindings, path)
+    assert direct["repaired"]["snapshot_sha256"] != direct["duplicate"]["snapshot_sha256"]
+    assert direct["repaired"]["projection_sha256"] == direct["duplicate"]["projection_sha256"]
     with duckdb.connect(str(db)) as conn:
         conn.execute("INSERT INTO listed VALUES (NULL)")
-    assert api.check_duckdb(model, db, bindings=bindings)["error"] == "null-in-bound-column"
+    errors["null"] = api.check_duckdb(model, db, bindings=bindings)["error"]
+    assert errors["null"] == "null-in-bound-column"
 
     program = root / "guarded.py"
     program.write_text(render(MODEL, "duckdb"))
@@ -94,7 +115,7 @@ def run(root, interpreter):
         "import json,sys; from importlib.metadata import version; print(json.dumps([sys.version.split()[0],version('relationalai'),version('duckdb')]))"], text=True)
     return {"direct_duckdb": duckdb.__version__, "python": sys.version.split()[0], "direct": direct, "guarded": cases,
             "generated_python_pyrel_duckdb": json.loads(versions), "generated_sha256": hashlib.sha256(program.read_bytes()).hexdigest(),
-            "refusals": ["uncovered-fact", "missing-base-table", "incomplete-role-projection", "null-in-bound-column"],
+            "input_errors": errors, "omitted_binding": coverage,
             "bounded": {"rows": capped["examples"], "total": capped["violation_count"], "truncated": capped["truncated"]}}
 
 

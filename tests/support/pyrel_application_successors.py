@@ -175,6 +175,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB1/query-successor.json',
     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB1/review-query-successor.json',
     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/disclosure-registry-successor.json',
 ]
 
 

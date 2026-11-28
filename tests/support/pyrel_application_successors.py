@@ -183,6 +183,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json',
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/cache-query-successor.json',
+    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json',
 ]
 
 

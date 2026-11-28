@@ -10,6 +10,7 @@ from datetime import date
 from fractions import Fraction
 from typing import Any
 
+from gnd import exact_numbers
 from gnd.semantic_ir import MembershipSet
 
 EXACT_FUNCTION_ARITY = {
@@ -353,6 +354,9 @@ def analyze_term(
                 return None, 1, depth, "semantic:term-non-finite-number"
             primitive = _literal_primitive(value)
             return primitive, 1, depth, None if primitive is not None else "semantic:term-shape"
+        if kind := exact_numbers.literal(value):
+            ok = exact_numbers.valid(kind, value[kind.lower()])
+            return kind, 1, depth, None if ok else "semantic:term-shape"
         if is_component_term(value):
             from gnd.model_queries import CompositePrimitive
 
@@ -684,6 +688,12 @@ def evaluate_term(
                 nodes=nodes,
                 max_value_bits=maximum_value_bits,
             )
+        if kind := exact_numbers.literal(value):
+            try:
+                scalar = exact_numbers.parse(kind, value[kind.lower()])
+            except ValueError:
+                return unavailable("term:shape")
+            return ExactTermResult(scalar, nodes=nodes)
         if is_component_term(value):
             owner = walk(value["of"], depth + 1)
             if not owner.available or not isinstance(owner.value, dict) or value["component"] not in owner.value:
@@ -834,6 +844,10 @@ def compare_terms(
             max(left_result.max_value_bits, right_result.max_value_bits),
         )
     pair = (left_result.value, right_result.value)
+    if any(isinstance(value, exact_numbers.ExactScalar) for value in pair):
+        if type(pair[0]) is not type(pair[1]):
+            return ExactTermResult(None, "term:values-not-comparable", dict(binding))
+        pair = tuple(value.ratio() for value in pair)
     exact_pair = tuple(_exact_number(value) for value in pair)
     comparison_bits = 0
     exact_comparison = all(value is not None for value in exact_pair)

@@ -13,7 +13,7 @@ from typing import Any, Literal, get_origin
 
 from pydantic import BaseModel, Field, model_validator
 
-from gnd import atoms, model_queries, terms, universe, values, verbalize
+from gnd import atoms, exact_numbers, model_queries, terms, universe, values, verbalize
 from gnd import extension_preparation as _extension_preparation
 from gnd.address import derivation_address
 from gnd.atoms import atom_bind
@@ -672,6 +672,8 @@ def _identity_token(value: Scalar) -> bytes:
         from gnd.values import record_token
 
         payload = ["record", record_token(value)]
+    elif isinstance(value, exact_numbers.ExactScalar):
+        payload = [value.primitive, str(value)]
     elif isinstance(value, str):
         payload = ["string", value]
     else:
@@ -874,6 +876,10 @@ def _rows_from_facts(
     roles: tuple[tuple[str, str | None], ...],
     facts: Sequence[Mapping[str, Scalar]],
 ) -> tuple[tuple[Scalar, ...], ...]:
+    if any(primitive in exact_numbers.KINDS for _, primitive in roles):
+        return tuple(tuple(exact_numbers.parse(primitive, fact[name])
+                           if primitive in exact_numbers.KINDS and isinstance(fact[name], str) else fact[name]
+                           for name, primitive in roles) for fact in facts)
     return tuple(tuple(fact[role_name] for role_name, _primitive in roles) for fact in facts)
 
 

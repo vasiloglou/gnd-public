@@ -39,7 +39,7 @@ def _binding(index, binding, owned):
     if None in types or types[1] != types[2]:
         raise GraphInputError("incompatible-role-binding")
     primitives = tuple(index.primitive(obj, variant="strict") for obj in types)
-    if any(primitive not in _PRIMITIVE_PREDICATES for primitive in primitives):
+    if any(primitive not in _PRIMITIVE_PREDICATES or primitive in {"Decimal", "Rational"} for primitive in primitives):
         raise GraphInputError("unsupported-endpoint-or-id-type")
     return name, roles, types, primitives[1]
 

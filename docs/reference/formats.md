@@ -116,3 +116,15 @@ matching contributions. A covered-empty catalog yields no rows. Missing
 coverage or an opaque cell in the asserted dependencies withholds the count.
 The domain path admits up to 10,000 catalog rows and 10,000 candidate body
 bindings. With no domain declaration, only contributing groups are materialized.
+
+### Exact numeric values
+
+Use the opt-in `Decimal` or `Rational` primitive with quoted text.
+Decimal accepts an ASCII sign, digits and an optional fractional part, such
+as `"-001.2500"`. Its canonical value is `"-1.25"`. Rational accepts a
+signed numerator and strictly positive denominator, such as `"-04/06"`,
+which becomes `"-2/3"`. Zero becomes `"0"` or `"0/1"`. There is a
+1,024-character wire limit and a 4,096-bit limit for each reduced component.
+Use `{decimal: "0.1"}` and `{rational: "1/10"}` in typed terms. Each
+primitive has its own identity. Native checking and generated typed rows
+preserve those values. Existing Number roles continue to accept JSON numbers.

@@ -110,6 +110,6 @@ Runtime and source generation for opt-in, model-bound Python population rows.
 | `TypedRow` | class | 38 | (no docstring) |
 | `TypedPopulation` | class(Generic[R]) | 67 | (no docstring) |
 | `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 72 | (no docstring) |
-| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 100 | (no docstring) |
-| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 110 | (no docstring) |
-| `render_typed_rows(model, model_path)` | function | 142 | (no docstring) |
+| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 104 | (no docstring) |
+| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 114 | (no docstring) |
+| `render_typed_rows(model, model_path)` | function | 146 | (no docstring) |

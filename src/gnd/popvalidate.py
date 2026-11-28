@@ -64,12 +64,14 @@ import math
 import re
 from collections.abc import Callable
 from datetime import date, datetime  # noqa: F401 -- historical compatibility binding
+from functools import partial
 from typing import Any
 
 from gnd import input_policy as _rf7_input
 from gnd import verbalize
 from gnd.documents import Model
 from gnd.errors import ValidationIssue
+from gnd.exact_numbers import valid as valid_exact
 from gnd.extraction_scope import fact_type_scope
 from gnd.model_index import ModelIndex
 from gnd.terms import valid_duration
@@ -210,6 +212,8 @@ def _is_binary(value: Any) -> bool:
 _PRIMITIVE_PREDICATES: dict[str, Callable[[Any], bool]] = {
     "String": _is_string,
     "Integer": _is_integer,
+    "Decimal": partial(valid_exact, "Decimal"),
+    "Rational": partial(valid_exact, "Rational"),
     "Float": _is_number,
     "Number": _is_number,
     "Date": _is_date,

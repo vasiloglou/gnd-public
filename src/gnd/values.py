@@ -8,6 +8,7 @@ from collections.abc import Set as AbstractSet
 from datetime import date
 from typing import Any, Literal
 
+from gnd import exact_numbers
 from gnd import input_policy as _rf7_input
 from gnd.semantic_ir import Opaque, Scalar
 
@@ -20,6 +21,8 @@ def _identity_key(value: Any) -> tuple[Any, ...]:
     numeric domain because Float/Number roles deliberately accept either JSON
     rendering (``1`` and ``1.0``).
     """
+    if isinstance(value, exact_numbers.ExactScalar):
+        return (value.primitive, str(value))
     if isinstance(value, bool):
         return ("boolean", value)
     if isinstance(value, (int, float)):
@@ -56,6 +59,8 @@ _INVALID_LITERAL = object()
 
 def _literal(operand: Any, primitive: str | None, *, legacy: bool) -> Any:
     """Interpret a literal in the compared role's declared primitive domain."""
+    if primitive in exact_numbers.KINDS:
+        return exact_numbers.parse(primitive, operand) if exact_numbers.valid(primitive, operand) else _INVALID_LITERAL
     if primitive in ("String", "Binary", "Date", "DateTime"):
         return operand if isinstance(operand, str) else _INVALID_LITERAL
     if primitive == "Boolean":
@@ -406,6 +411,13 @@ def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque | 
         if isinstance(label, str) and label:
             return Opaque(label)
         return None
+    if primitive in exact_numbers.KINDS or isinstance(value, exact_numbers.ExactScalar):
+        kind = primitive if primitive in exact_numbers.KINDS else value.primitive
+        if not exact_numbers.valid(kind, value):
+            return None
+        parsed = exact_numbers.parse(kind, value)
+        number = parsed.ratio()
+        return Scalar(kind, str(parsed), number.numerator, number.denominator, True, kind)
     if isinstance(value, dict) and primitive and primitive.startswith("Composite:"):
         return Scalar("record", record_token(value), 0, 1, False, "record")
     if type(value) is bool:

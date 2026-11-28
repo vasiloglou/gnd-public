@@ -789,11 +789,11 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `VerbalizationError` | class(ValueError) | 38 | The caller supplied a value that is not a validated ORM model. |
-| `render_growth_view(model) -> str` | function | 599 | Render a versioned, evidence-free vocabulary for an unattended host. |
-| `render_model_verbalization(model) -> str` | function | 632 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 766 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 775 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 784 | Render each selected derived fact type's rule in stable id order. |
+| `render_growth_view(model) -> str` | function | 603 | Render a versioned, evidence-free vocabulary for an unattended host. |
+| `render_model_verbalization(model) -> str` | function | 636 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 770 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 779 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 788 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -1052,11 +1052,11 @@ Admitted snapshot -> immutable semantic inputs, without verdict evaluation.
 | `ValueOrigin` | class | 84 | (no docstring) |
 | `SnapshotObservation` | class | 96 | (no docstring) |
 | `AdaptedSnapshot` | class | 109 | (no docstring) |
-| `adapt_constraint(constraint, fact_type, ref, model) -> IRConstraint` | function | 324 | Total over constraint JSON shapes; refusals never become empty successful predicates. |
-| `universe_of(object_type_id, model, population) -> IRRoster` | function | 475 | The production universe walk, retaining every occurrence and its order. |
-| `adapt_snapshot(model, population, *, effective_facts, computed_available) -> SnapshotIR` | function | 594 | (no docstring) |
-| `adapt_snapshot_observed(model, population, *, effective_facts, computed_available, effective_lineag…` | function | 748 | Retain the exact value origins beside the immutable semantic snapshot. |
-| `correspondence_scope(adapted) -> tuple[str, tuple[IRRefusal, ...]]` | function | 931 | Fail closed when any admitted value needed by the snapshot was refused. |
+| `adapt_constraint(constraint, fact_type, ref, model) -> IRConstraint` | function | 330 | Total over constraint JSON shapes; refusals never become empty successful predicates. |
+| `universe_of(object_type_id, model, population) -> IRRoster` | function | 482 | The production universe walk, retaining every occurrence and its order. |
+| `adapt_snapshot(model, population, *, effective_facts, computed_available) -> SnapshotIR` | function | 601 | (no docstring) |
+| `adapt_snapshot_observed(model, population, *, effective_facts, computed_available, effective_lineag…` | function | 755 | Retain the exact value origins beside the immutable semantic snapshot. |
+| `correspondence_scope(adapted) -> tuple[str, tuple[IRRefusal, ...]]` | function | 938 | Fail closed when any admitted value needed by the snapshot was refused. |
 
 ## gnd.semantic_ir — `src/gnd/semantic_ir.py`
 Components: semantics.snapshot_ir
@@ -1116,142 +1116,142 @@ Executable v6 snapshot specifications, separate from production correspondence.
 | --- | --- | --- | --- |
 | `scalar_identical(left, right) -> bool` | function | 19 | NS-IDENT-1: temporal coordinates do not change raw string identity. |
 | `scalar_order(left, right) -> int` | function | 24 | NS-ORDER-2: -2 denotes incomparable, otherwise -1, 0 or 1. |
-| `scalar_member(value, values) -> bool` | function | 46 | NS-IDENT-1 membership, independent of scalar ordering coordinates. |
-| `scalar_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 56 | NF-VALUE-RANGE-1: -1 undecided, 0 outside, 1 inside the range. |
-| `scalar_ranges_state(value, ranges) -> int` | function | 83 | NF-VALUE-RANGES-1: a deciding inclusion outranks an undecided range. |
-| `value_cell_state(value, constraint) -> int` | function | 105 | NF-VALUE-ENUM/RANGE/RANGES-1: classify one represented occurrence. |
-| `snapshot_roster_index(snapshot, object_type) -> int` | function | 123 | Return the first matching IR position, or -1 when absent. |
-| `snapshot_fact_index(snapshot, fact_type) -> int` | function | 133 | Return the first matching IR position, or -1 when absent. |
-| `snapshot_relation_index(snapshot, fact_type) -> int` | function | 143 | Return the first matching IR position, or -1 when absent. |
-| `fact_role_index(fact, role) -> int` | function | 153 | Return the first matching IR position, or -1 when absent. |
-| `append_projected_cell(values, rows, column, index) -> None` | function | 163 | Extend an owned projection prefix by its next represented occurrence. |
-| `project_optional_column(rows, column) -> tuple[bool, list[Scalar \| None]]` | function | 173 | Project every occurrence; retain None cells and refuse malformed rows. |
-| `scalar_member_before(value, values, end) -> bool` | function | 190 | Identity membership before an exclusive index; outlying ends are clipped. |
-| `row_identical(left, right) -> bool` | function | 200 | NS-IDENT-1 lifted to tuples, preserving arity and component order. |
-| `row_member(row, rows) -> bool` | function | 212 | Identity membership of a complete tuple, including the empty tuple. |
-| `scalar_list_member(value, values) -> bool` | function | 222 | Identity membership in an owned list without changing its contents. |
-| `append_absent_value(result, value, players, universe, index) -> None` | function | 232 | Append a missing identity, preserving already-established input coverage. |
-| `advance_missing_prefix(index, universe, players, result) -> int` | function | 247 | Advance after handling the current identity; the proof checks coverage. |
-| `missing_identities(universe, players) -> list[Scalar]` | function | 257 | NF-MAND-1 set difference, retaining first occurrence before sorting. |
-| `scalar_canonical_rank(value) -> int` | function | 274 | NS-CANON-2 scalar kind order: boolean, number, string, null. |
-| `scalar_canonical_less(left, right) -> bool` | function | 287 | Strict NS-CANON-2 order over represented scalar identities. |
-| `canonical_insert(values, value) -> None` | function | 300 | Insert one distinct identity into an already canonical owned list. |
-| `canonical_distinct(values) -> list[Scalar]` | function | 308 | Return one representative per identity in NS-CANON-2 order. |
-| `mandatory_cursor(constraint, snapshot) -> tuple[int, int, int, int]` | function | 319 | Resolve host fact, role column, relation and transitive roster positions. |
-| `mandatory_state(constraint, snapshot) -> int` | function | 343 | NF-MAND-1: -1 unchecked, 0 violated, 1 satisfied. |
-| `mandatory_holds(constraint, snapshot) -> bool` | function | 374 | True exactly when the admitted, covered mandatory predicate is satisfied. |
-| `mandatory_witness(constraint, snapshot) -> list[Scalar]` | function | 379 | Every distinct missing player in NS-CANON-2 order, else no witness. |
-| `mandatory_disjunctive_cursor(constraint, snapshot) -> tuple[str, int, list[tuple[int, int]]]` | function | 409 | Resolve one shared subject roster and every covered role population. |
-| `mandatory_disjunctive_state(constraint, snapshot) -> int` | function | 451 | NF-MAND-DISJ-1: -1 unchecked, 0 violated, 1 inclusive-or satisfied. |
-| `mandatory_disjunctive_holds(constraint, snapshot) -> bool` | function | 485 | True exactly when every shared-type member plays at least one named role. |
-| `mandatory_disjunctive_witness(constraint, snapshot) -> list[Scalar]` | function | 490 | Every member playing none of the named roles, in NS-CANON-2 order. |
-| `row_list_member(row, rows) -> bool` | function | 523 | NS-IDENT-1 membership in an owned row list. |
-| `row_canonical_less(left, right) -> bool` | function | 533 | Lexicographic NS-CANON-2 order, with a shorter equal prefix first. |
-| `canonical_distinct_rows(values) -> list[tuple[Scalar, ...]]` | function | 545 | Return one representative per row identity in canonical order. |
-| `role_sequence_rows(sequence, snapshot) -> tuple[bool, list[tuple[Scalar, ...]]]` | function | 560 | NS-JOIN-1 projection or natural join for one role sequence. |
-| `set_family_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], list[tuple[S…` | function | 721 | Resolve the two sequences shared by subset, equality and exclusion. |
-| `subset_state(constraint, snapshot) -> int` | function | 754 | NF-SUBSET-1: -1 unchecked, 0 violated, 1 subset. |
-| `subset_holds(constraint, snapshot) -> bool` | function | 767 | (no docstring) |
-| `subset_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 771 | (no docstring) |
-| `equality_state(constraint, snapshot) -> int` | function | 784 | NF-EQUALITY-1: -1 unchecked, 0 unequal, 1 equal. |
-| `equality_holds(constraint, snapshot) -> bool` | function | 802 | (no docstring) |
-| `equality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 806 | (no docstring) |
-| `exclusion_state(constraint, snapshot) -> int` | function | 824 | NF-EXCLUSION-1: -1 unchecked, 0 overlapping, 1 disjoint. |
-| `exclusion_holds(constraint, snapshot) -> bool` | function | 837 | (no docstring) |
-| `exclusion_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 841 | (no docstring) |
-| `exclusive_or_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 854 | NF-XOR-SINGLE/MULTI-1 state and exact ordered witness. |
-| `exclusive_or_state(constraint, snapshot) -> int` | function | 956 | (no docstring) |
-| `exclusive_or_holds(constraint, snapshot) -> bool` | function | 960 | (no docstring) |
-| `exclusive_or_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 964 | (no docstring) |
-| `count_bound_integer(bound) -> int` | function | 968 | Return -2 for absent, -1 for invalid, or a nonnegative integer bound. |
-| `count_interval_state(count, minimum, maximum) -> int` | function | 983 | Classify one finite count against optional inclusive integral bounds. |
-| `fact_projection_rows(fact_type, roles, snapshot) -> tuple[bool, list[tuple[Scalar, ...]], list[tupl…` | function | 996 | Project complete covered facts while retaining their full source rows. |
-| `counting_projection_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], lis…` | function | 1041 | Resolve inline/internal or external counting inputs with multiplicity. |
-| `uniqueness_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1057 | NF-UC-INTERNAL/EXTERNAL-1 state and exhaustive witness. |
-| `uniqueness_state(constraint, snapshot) -> int` | function | 1089 | (no docstring) |
-| `uniqueness_holds(constraint, snapshot) -> bool` | function | 1093 | (no docstring) |
-| `uniqueness_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1097 | (no docstring) |
-| `frequency_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1101 | NF-FREQ-INTERNAL/EXTERNAL-1 over occurring duplicate-preserving groups. |
-| `frequency_state(constraint, snapshot) -> int` | function | 1126 | (no docstring) |
-| `frequency_holds(constraint, snapshot) -> bool` | function | 1130 | (no docstring) |
-| `frequency_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1134 | (no docstring) |
-| `cardinality_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1138 | NF-CARD-OBJECT/ROLE-1 distinct count and counted-member witness. |
-| `cardinality_state(constraint, snapshot) -> int` | function | 1175 | (no docstring) |
-| `cardinality_holds(constraint, snapshot) -> bool` | function | 1179 | (no docstring) |
-| `cardinality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1183 | (no docstring) |
-| `snapshot_object_type_index(snapshot, object_type) -> int` | function | 1187 | Return the first matching object-type declaration position, or -1. |
-| `subtype_partition_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1197 | NF-PARTITION-2/4/5 state and ordered exhaustive witness. |
-| `subtype_partition_state(constraint, snapshot) -> int` | function | 1291 | (no docstring) |
-| `subtype_partition_holds(constraint, snapshot) -> bool` | function | 1295 | (no docstring) |
-| `subtype_partition_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1299 | (no docstring) |
-| `ring_pair_member(pair, pairs) -> bool` | function | 1303 | Exact identity membership in a ring pair set. |
-| `ring_cycle_witness(pairs) -> list[Scalar]` | function | 1308 | NF-RING-ACYCLIC-1 deterministic forward cycle, or empty when acyclic. |
-| `ring_component_witness(component, pairs) -> list[tuple[Scalar, ...]]` | function | 1384 | Exhaustive primitive ring witnesses, except one sound acyclic cycle. |
-| `ring_pairs(constraint, snapshot) -> list[tuple[Scalar, ...]] \| None` | function | 1435 | The distinct pairs a ring constraint judges, in canonical order, or None when it cannot be judged. |
-| `acyclic_extent(pairs) -> tuple[list[tuple[Scalar, ...]], list[int]]` | function | 1457 | Every pair inside a strongly connected group, in ``pairs`` order, and the group sizes, largest first. |
-| `ring_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1484 | NF-RING primitive and NF-RING-SHAPE-2 combined result. |
-| `ring_state(constraint, snapshot) -> int` | function | 1531 | (no docstring) |
-| `ring_holds(constraint, snapshot) -> bool` | function | 1535 | (no docstring) |
-| `ring_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1539 | (no docstring) |
-| `guarded_name_index(names, variable) -> int` | function | 1543 | Return a guarded variable's first-introduction position. |
-| `guarded_variable_names(constraint) -> tuple[str, ...]` | function | 1553 | NF-GUARDED-1 variable order from antecedent first introduction. |
-| `guarded_bindings(constraint, snapshot) -> tuple[bool, tuple[str, ...], list[tuple[Scalar, ...]]]` | function | 1568 | Conjunctively join antecedent atoms by exact variable identity. |
-| `guarded_operand_value(operand, names, binding) -> Scalar \| None` | function | 1635 | Ground one comparison operand from a complete binding. |
-| `guarded_atom_state(atom, names, binding, snapshot) -> int` | function | 1656 | Return whether one fully grounded consequent atom is present. |
-| `guarded_comparison_state(constraint, names, binding) -> int` | function | 1700 | (no docstring) |
-| `guarded_pair_state(operator, left_operand, right_operand, names, binding, *, temporal_work) -> int` | function | 1704 | (no docstring) |
-| `guarded_filtered_bindings(constraint, snapshot, names, bindings)` | function | 1738 | Filter positive bindings using a bounded negative relation index. |
-| `GuardedDisjunctionLimit` | class(Exception) | 1819 | A disjunction exceeded its shared evaluation budget. |
-| `GuardedDisjunctionBudget` | class | 1823 | (no docstring) |
-| `GuardedDisjunctionBudget.charge(self, amount) -> None` | method | 1828 | (no docstring) |
-| `GuardedDisjunctionBudget.start_alternative(self, alternate, bindings)` | method | 1833 | (no docstring) |
-| `GuardedDisjunctionBudget.comparison_state(self, operator, left, right, names, binding)` | method | 1837 | (no docstring) |
-| `GuardedDisjunctionBudget.charge_exists_comparison(self, result)` | method | 1851 | (no docstring) |
-| `guarded_term_binding(binding)` | function | 1857 | (no docstring) |
-| `guarded_exists_comparison(operator, left, right, binding, *, budget)` | function | 1883 | (no docstring) |
-| `guarded_relation_availability(snapshot)` | function | 1899 | Separate declared covers from computed relations whose evaluation is unavailable. |
-| `guarded_alternative_available(alternate, relations, covers, unavailable)` | function | 1908 | (no docstring) |
-| `guarded_disjunction_state(states)` | function | 2031 | Compose true, unknown and false in descending precedence. |
-| `guarded_result(constraint, snapshot, *, prepared_bindings) -> tuple[int, list[list[Scalar]]]` | function | 2072 | NF-GUARDED result with unknown precedence and exhaustive bindings. |
-| `guarded_state(constraint, snapshot) -> int` | function | 2137 | (no docstring) |
-| `guarded_holds(constraint, snapshot) -> bool` | function | 2141 | (no docstring) |
-| `guarded_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2145 | (no docstring) |
-| `comparison_pair_state(left, right, operator) -> int` | function | 2149 | NF-VC-1/NS-ORDER-2: -1 unknown, 0 violates, 1 satisfies. |
-| `value_comparison_pairs(constraint, snapshot) -> tuple[bool, list[tuple[Scalar, Scalar]]]` | function | 2169 | Resolve NF-VC-1 inline, cross-same or connected cross-joined pairs. |
-| `value_comparison_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2257 | NF-VC-1 result with incomparability before violation. |
-| `value_comparison_state(constraint, snapshot) -> int` | function | 2290 | (no docstring) |
-| `value_comparison_holds(constraint, snapshot) -> bool` | function | 2294 | (no docstring) |
-| `value_comparison_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2298 | (no docstring) |
-| `pack_witness_row(values) -> list[list[Scalar]]` | function | 2302 | Wrap collected members in one aggregate row, including an empty row. |
-| `decision_of(band) -> str` | function | 2311 | NS-DECISION-2: the empty token means no semantic decision. |
-| `assurance_of(applicable, current, in_scope) -> str` | function | 2322 | NS-DECISION-2: counts of independently established applicable/current ids. |
-| `assurance_for_route(applicable, current, in_scope, admitted, currency_valid, extraction_required, a…` | function | 2331 | r2 A2/A6: suppress assurance if any external eligibility gate fails. |
-| `band_of(verdicts) -> int` | function | 2350 | NS-BAND-1: alethic fail > alethic unchecked > any vacuity > clean. |
-| `optional_identical(value, other) -> bool` | function | 2366 | (no docstring) |
-| `optional_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 2372 | (no docstring) |
-| `append_value_witness(witness, value) -> None` | function | 2438 | Append one selected occurrence while preserving the witness prefix. |
-| `value_cursor(constraint, snapshot) -> tuple[int, int, int]` | function | 2443 | Resolve one immutable subject cursor: kind, source position, column. |
-| `value_occurrence_count(cursor, snapshot) -> int` | function | 2466 | Return the immutable cursor length, or -1 for an invalid cursor. |
-| `value_occurrence_scalar(cursor, snapshot, index) -> Scalar \| None` | function | 2475 | Read one occurrence without allocating a projected subject sequence. |
-| `value_occurrence_state(cursor, constraint, snapshot, index) -> int` | function | 2497 | Classify one cursor occurrence; malformed or absent cells are unknown. |
-| `value_violation_count(cursor, constraint, snapshot, end) -> int` | function | 2510 | Mathematical prefix rank used to specify ordered witness multiplicity. |
-| `value_cursor_state(cursor, constraint, snapshot) -> int` | function | 2524 | Evaluate an immutable cursor without intermediate subject or state lists. |
-| `value_cursor_witness(cursor, constraint, snapshot) -> list[Scalar]` | function | 2543 | Collect every violating cursor occurrence in source order. |
-| `value_state(constraint, snapshot) -> int` | function | 2561 | Evaluate all selected value occurrences: -1 unknown, 0 violated, 1 satisfied. |
-| `value_holds(constraint, snapshot) -> bool` | function | 2570 | True exactly when the value family is evaluated and satisfied. |
-| `value_witness(constraint, snapshot) -> list[Scalar]` | function | 2575 | Return the exhaustive, ordered flat witness for a decided violation. |
-| `value_verdict(constraint, snapshot) -> str` | function | 2583 | Compose value-family state, modality, refusal, and vacuity into a verdict. |
-| `value_reason(constraint, snapshot) -> str` | function | 2608 | Return the frozen reason token for unchecked and vacuous value outcomes. |
-| `relation_empty_state(snapshot, fact_type) -> int` | function | 2631 | Return -1 for absent, 0 for populated, and 1 for empty relations. |
-| `sequence_join_reason(sequence, snapshot) -> str` | function | 2641 | Classify connectedness and anchor ambiguity for one role sequence. |
-| `join_refusal_of(constraint, snapshot) -> str` | function | 2704 | Return the closed join refusal before family evaluation. |
-| `subject_slots_opaque(constraint, snapshot) -> bool` | function | 2767 | True when a resolved single-subject rule is stopped only by an opaque cell. |
-| `unchecked_reason_of(constraint, snapshot) -> str` | function | 2809 | Map an unevaluable IR constraint to the closed reason vocabulary. |
-| `snapshot_family_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2856 | Select one family provider from the shared registry. |
-| `sequence_spans_facts(sequence) -> bool` | function | 2866 | True when a role sequence names at least two fact types. |
-| `joined_pass_is_empty(constraint, snapshot) -> bool` | function | 2877 | NS-VACUITY-4 pass-only empty joined-universe classification. |
-| `applicability_of(constraint, snapshot) -> str` | function | 2895 | Classify the pre-evaluation stages of NS-ORDER-OF-RESOLUTION-1. |
-| `verdict_of(constraint, snapshot) -> tuple[str, str \| None, tuple[tuple[Scalar, ...], ...]]` | function | 2954 | Compose applicability, one family result, modality and pass-only vacuity. |
+| `scalar_member(value, values) -> bool` | function | 47 | NS-IDENT-1 membership, independent of scalar ordering coordinates. |
+| `scalar_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 57 | NF-VALUE-RANGE-1: -1 undecided, 0 outside, 1 inside the range. |
+| `scalar_ranges_state(value, ranges) -> int` | function | 84 | NF-VALUE-RANGES-1: a deciding inclusion outranks an undecided range. |
+| `value_cell_state(value, constraint) -> int` | function | 106 | NF-VALUE-ENUM/RANGE/RANGES-1: classify one represented occurrence. |
+| `snapshot_roster_index(snapshot, object_type) -> int` | function | 124 | Return the first matching IR position, or -1 when absent. |
+| `snapshot_fact_index(snapshot, fact_type) -> int` | function | 134 | Return the first matching IR position, or -1 when absent. |
+| `snapshot_relation_index(snapshot, fact_type) -> int` | function | 144 | Return the first matching IR position, or -1 when absent. |
+| `fact_role_index(fact, role) -> int` | function | 154 | Return the first matching IR position, or -1 when absent. |
+| `append_projected_cell(values, rows, column, index) -> None` | function | 164 | Extend an owned projection prefix by its next represented occurrence. |
+| `project_optional_column(rows, column) -> tuple[bool, list[Scalar \| None]]` | function | 174 | Project every occurrence; retain None cells and refuse malformed rows. |
+| `scalar_member_before(value, values, end) -> bool` | function | 191 | Identity membership before an exclusive index; outlying ends are clipped. |
+| `row_identical(left, right) -> bool` | function | 201 | NS-IDENT-1 lifted to tuples, preserving arity and component order. |
+| `row_member(row, rows) -> bool` | function | 213 | Identity membership of a complete tuple, including the empty tuple. |
+| `scalar_list_member(value, values) -> bool` | function | 223 | Identity membership in an owned list without changing its contents. |
+| `append_absent_value(result, value, players, universe, index) -> None` | function | 233 | Append a missing identity, preserving already-established input coverage. |
+| `advance_missing_prefix(index, universe, players, result) -> int` | function | 248 | Advance after handling the current identity; the proof checks coverage. |
+| `missing_identities(universe, players) -> list[Scalar]` | function | 258 | NF-MAND-1 set difference, retaining first occurrence before sorting. |
+| `scalar_canonical_rank(value) -> int` | function | 275 | NS-CANON-2 scalar kind order: boolean, number, string, null. |
+| `scalar_canonical_less(left, right) -> bool` | function | 288 | Strict NS-CANON-2 order over represented scalar identities. |
+| `canonical_insert(values, value) -> None` | function | 301 | Insert one distinct identity into an already canonical owned list. |
+| `canonical_distinct(values) -> list[Scalar]` | function | 309 | Return one representative per identity in NS-CANON-2 order. |
+| `mandatory_cursor(constraint, snapshot) -> tuple[int, int, int, int]` | function | 320 | Resolve host fact, role column, relation and transitive roster positions. |
+| `mandatory_state(constraint, snapshot) -> int` | function | 344 | NF-MAND-1: -1 unchecked, 0 violated, 1 satisfied. |
+| `mandatory_holds(constraint, snapshot) -> bool` | function | 375 | True exactly when the admitted, covered mandatory predicate is satisfied. |
+| `mandatory_witness(constraint, snapshot) -> list[Scalar]` | function | 380 | Every distinct missing player in NS-CANON-2 order, else no witness. |
+| `mandatory_disjunctive_cursor(constraint, snapshot) -> tuple[str, int, list[tuple[int, int]]]` | function | 410 | Resolve one shared subject roster and every covered role population. |
+| `mandatory_disjunctive_state(constraint, snapshot) -> int` | function | 452 | NF-MAND-DISJ-1: -1 unchecked, 0 violated, 1 inclusive-or satisfied. |
+| `mandatory_disjunctive_holds(constraint, snapshot) -> bool` | function | 486 | True exactly when every shared-type member plays at least one named role. |
+| `mandatory_disjunctive_witness(constraint, snapshot) -> list[Scalar]` | function | 491 | Every member playing none of the named roles, in NS-CANON-2 order. |
+| `row_list_member(row, rows) -> bool` | function | 524 | NS-IDENT-1 membership in an owned row list. |
+| `row_canonical_less(left, right) -> bool` | function | 534 | Lexicographic NS-CANON-2 order, with a shorter equal prefix first. |
+| `canonical_distinct_rows(values) -> list[tuple[Scalar, ...]]` | function | 546 | Return one representative per row identity in canonical order. |
+| `role_sequence_rows(sequence, snapshot) -> tuple[bool, list[tuple[Scalar, ...]]]` | function | 561 | NS-JOIN-1 projection or natural join for one role sequence. |
+| `set_family_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], list[tuple[S…` | function | 722 | Resolve the two sequences shared by subset, equality and exclusion. |
+| `subset_state(constraint, snapshot) -> int` | function | 755 | NF-SUBSET-1: -1 unchecked, 0 violated, 1 subset. |
+| `subset_holds(constraint, snapshot) -> bool` | function | 768 | (no docstring) |
+| `subset_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 772 | (no docstring) |
+| `equality_state(constraint, snapshot) -> int` | function | 785 | NF-EQUALITY-1: -1 unchecked, 0 unequal, 1 equal. |
+| `equality_holds(constraint, snapshot) -> bool` | function | 803 | (no docstring) |
+| `equality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 807 | (no docstring) |
+| `exclusion_state(constraint, snapshot) -> int` | function | 825 | NF-EXCLUSION-1: -1 unchecked, 0 overlapping, 1 disjoint. |
+| `exclusion_holds(constraint, snapshot) -> bool` | function | 838 | (no docstring) |
+| `exclusion_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 842 | (no docstring) |
+| `exclusive_or_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 855 | NF-XOR-SINGLE/MULTI-1 state and exact ordered witness. |
+| `exclusive_or_state(constraint, snapshot) -> int` | function | 957 | (no docstring) |
+| `exclusive_or_holds(constraint, snapshot) -> bool` | function | 961 | (no docstring) |
+| `exclusive_or_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 965 | (no docstring) |
+| `count_bound_integer(bound) -> int` | function | 969 | Return -2 for absent, -1 for invalid, or a nonnegative integer bound. |
+| `count_interval_state(count, minimum, maximum) -> int` | function | 984 | Classify one finite count against optional inclusive integral bounds. |
+| `fact_projection_rows(fact_type, roles, snapshot) -> tuple[bool, list[tuple[Scalar, ...]], list[tupl…` | function | 997 | Project complete covered facts while retaining their full source rows. |
+| `counting_projection_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], lis…` | function | 1042 | Resolve inline/internal or external counting inputs with multiplicity. |
+| `uniqueness_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1058 | NF-UC-INTERNAL/EXTERNAL-1 state and exhaustive witness. |
+| `uniqueness_state(constraint, snapshot) -> int` | function | 1090 | (no docstring) |
+| `uniqueness_holds(constraint, snapshot) -> bool` | function | 1094 | (no docstring) |
+| `uniqueness_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1098 | (no docstring) |
+| `frequency_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1102 | NF-FREQ-INTERNAL/EXTERNAL-1 over occurring duplicate-preserving groups. |
+| `frequency_state(constraint, snapshot) -> int` | function | 1127 | (no docstring) |
+| `frequency_holds(constraint, snapshot) -> bool` | function | 1131 | (no docstring) |
+| `frequency_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1135 | (no docstring) |
+| `cardinality_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1139 | NF-CARD-OBJECT/ROLE-1 distinct count and counted-member witness. |
+| `cardinality_state(constraint, snapshot) -> int` | function | 1176 | (no docstring) |
+| `cardinality_holds(constraint, snapshot) -> bool` | function | 1180 | (no docstring) |
+| `cardinality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1184 | (no docstring) |
+| `snapshot_object_type_index(snapshot, object_type) -> int` | function | 1188 | Return the first matching object-type declaration position, or -1. |
+| `subtype_partition_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1198 | NF-PARTITION-2/4/5 state and ordered exhaustive witness. |
+| `subtype_partition_state(constraint, snapshot) -> int` | function | 1292 | (no docstring) |
+| `subtype_partition_holds(constraint, snapshot) -> bool` | function | 1296 | (no docstring) |
+| `subtype_partition_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1300 | (no docstring) |
+| `ring_pair_member(pair, pairs) -> bool` | function | 1304 | Exact identity membership in a ring pair set. |
+| `ring_cycle_witness(pairs) -> list[Scalar]` | function | 1309 | NF-RING-ACYCLIC-1 deterministic forward cycle, or empty when acyclic. |
+| `ring_component_witness(component, pairs) -> list[tuple[Scalar, ...]]` | function | 1385 | Exhaustive primitive ring witnesses, except one sound acyclic cycle. |
+| `ring_pairs(constraint, snapshot) -> list[tuple[Scalar, ...]] \| None` | function | 1436 | The distinct pairs a ring constraint judges, in canonical order, or None when it cannot be judged. |
+| `acyclic_extent(pairs) -> tuple[list[tuple[Scalar, ...]], list[int]]` | function | 1458 | Every pair inside a strongly connected group, in ``pairs`` order, and the group sizes, largest first. |
+| `ring_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1485 | NF-RING primitive and NF-RING-SHAPE-2 combined result. |
+| `ring_state(constraint, snapshot) -> int` | function | 1532 | (no docstring) |
+| `ring_holds(constraint, snapshot) -> bool` | function | 1536 | (no docstring) |
+| `ring_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1540 | (no docstring) |
+| `guarded_name_index(names, variable) -> int` | function | 1544 | Return a guarded variable's first-introduction position. |
+| `guarded_variable_names(constraint) -> tuple[str, ...]` | function | 1554 | NF-GUARDED-1 variable order from antecedent first introduction. |
+| `guarded_bindings(constraint, snapshot) -> tuple[bool, tuple[str, ...], list[tuple[Scalar, ...]]]` | function | 1569 | Conjunctively join antecedent atoms by exact variable identity. |
+| `guarded_operand_value(operand, names, binding) -> Scalar \| None` | function | 1636 | Ground one comparison operand from a complete binding. |
+| `guarded_atom_state(atom, names, binding, snapshot) -> int` | function | 1657 | Return whether one fully grounded consequent atom is present. |
+| `guarded_comparison_state(constraint, names, binding) -> int` | function | 1701 | (no docstring) |
+| `guarded_pair_state(operator, left_operand, right_operand, names, binding, *, temporal_work) -> int` | function | 1705 | (no docstring) |
+| `guarded_filtered_bindings(constraint, snapshot, names, bindings)` | function | 1739 | Filter positive bindings using a bounded negative relation index. |
+| `GuardedDisjunctionLimit` | class(Exception) | 1820 | A disjunction exceeded its shared evaluation budget. |
+| `GuardedDisjunctionBudget` | class | 1824 | (no docstring) |
+| `GuardedDisjunctionBudget.charge(self, amount) -> None` | method | 1829 | (no docstring) |
+| `GuardedDisjunctionBudget.start_alternative(self, alternate, bindings)` | method | 1834 | (no docstring) |
+| `GuardedDisjunctionBudget.comparison_state(self, operator, left, right, names, binding)` | method | 1838 | (no docstring) |
+| `GuardedDisjunctionBudget.charge_exists_comparison(self, result)` | method | 1852 | (no docstring) |
+| `guarded_term_binding(binding)` | function | 1858 | (no docstring) |
+| `guarded_exists_comparison(operator, left, right, binding, *, budget)` | function | 1890 | (no docstring) |
+| `guarded_relation_availability(snapshot)` | function | 1906 | Separate declared covers from computed relations whose evaluation is unavailable. |
+| `guarded_alternative_available(alternate, relations, covers, unavailable)` | function | 1915 | (no docstring) |
+| `guarded_disjunction_state(states)` | function | 2038 | Compose true, unknown and false in descending precedence. |
+| `guarded_result(constraint, snapshot, *, prepared_bindings) -> tuple[int, list[list[Scalar]]]` | function | 2079 | NF-GUARDED result with unknown precedence and exhaustive bindings. |
+| `guarded_state(constraint, snapshot) -> int` | function | 2144 | (no docstring) |
+| `guarded_holds(constraint, snapshot) -> bool` | function | 2148 | (no docstring) |
+| `guarded_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2152 | (no docstring) |
+| `comparison_pair_state(left, right, operator) -> int` | function | 2156 | NF-VC-1/NS-ORDER-2: -1 unknown, 0 violates, 1 satisfies. |
+| `value_comparison_pairs(constraint, snapshot) -> tuple[bool, list[tuple[Scalar, Scalar]]]` | function | 2176 | Resolve NF-VC-1 inline, cross-same or connected cross-joined pairs. |
+| `value_comparison_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2264 | NF-VC-1 result with incomparability before violation. |
+| `value_comparison_state(constraint, snapshot) -> int` | function | 2297 | (no docstring) |
+| `value_comparison_holds(constraint, snapshot) -> bool` | function | 2301 | (no docstring) |
+| `value_comparison_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2305 | (no docstring) |
+| `pack_witness_row(values) -> list[list[Scalar]]` | function | 2309 | Wrap collected members in one aggregate row, including an empty row. |
+| `decision_of(band) -> str` | function | 2318 | NS-DECISION-2: the empty token means no semantic decision. |
+| `assurance_of(applicable, current, in_scope) -> str` | function | 2329 | NS-DECISION-2: counts of independently established applicable/current ids. |
+| `assurance_for_route(applicable, current, in_scope, admitted, currency_valid, extraction_required, a…` | function | 2338 | r2 A2/A6: suppress assurance if any external eligibility gate fails. |
+| `band_of(verdicts) -> int` | function | 2357 | NS-BAND-1: alethic fail > alethic unchecked > any vacuity > clean. |
+| `optional_identical(value, other) -> bool` | function | 2373 | (no docstring) |
+| `optional_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 2379 | (no docstring) |
+| `append_value_witness(witness, value) -> None` | function | 2445 | Append one selected occurrence while preserving the witness prefix. |
+| `value_cursor(constraint, snapshot) -> tuple[int, int, int]` | function | 2450 | Resolve one immutable subject cursor: kind, source position, column. |
+| `value_occurrence_count(cursor, snapshot) -> int` | function | 2473 | Return the immutable cursor length, or -1 for an invalid cursor. |
+| `value_occurrence_scalar(cursor, snapshot, index) -> Scalar \| None` | function | 2482 | Read one occurrence without allocating a projected subject sequence. |
+| `value_occurrence_state(cursor, constraint, snapshot, index) -> int` | function | 2504 | Classify one cursor occurrence; malformed or absent cells are unknown. |
+| `value_violation_count(cursor, constraint, snapshot, end) -> int` | function | 2517 | Mathematical prefix rank used to specify ordered witness multiplicity. |
+| `value_cursor_state(cursor, constraint, snapshot) -> int` | function | 2531 | Evaluate an immutable cursor without intermediate subject or state lists. |
+| `value_cursor_witness(cursor, constraint, snapshot) -> list[Scalar]` | function | 2550 | Collect every violating cursor occurrence in source order. |
+| `value_state(constraint, snapshot) -> int` | function | 2568 | Evaluate all selected value occurrences: -1 unknown, 0 violated, 1 satisfied. |
+| `value_holds(constraint, snapshot) -> bool` | function | 2577 | True exactly when the value family is evaluated and satisfied. |
+| `value_witness(constraint, snapshot) -> list[Scalar]` | function | 2582 | Return the exhaustive, ordered flat witness for a decided violation. |
+| `value_verdict(constraint, snapshot) -> str` | function | 2590 | Compose value-family state, modality, refusal, and vacuity into a verdict. |
+| `value_reason(constraint, snapshot) -> str` | function | 2615 | Return the frozen reason token for unchecked and vacuous value outcomes. |
+| `relation_empty_state(snapshot, fact_type) -> int` | function | 2638 | Return -1 for absent, 0 for populated, and 1 for empty relations. |
+| `sequence_join_reason(sequence, snapshot) -> str` | function | 2648 | Classify connectedness and anchor ambiguity for one role sequence. |
+| `join_refusal_of(constraint, snapshot) -> str` | function | 2711 | Return the closed join refusal before family evaluation. |
+| `subject_slots_opaque(constraint, snapshot) -> bool` | function | 2774 | True when a resolved single-subject rule is stopped only by an opaque cell. |
+| `unchecked_reason_of(constraint, snapshot) -> str` | function | 2816 | Map an unevaluable IR constraint to the closed reason vocabulary. |
+| `snapshot_family_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2863 | Select one family provider from the shared registry. |
+| `sequence_spans_facts(sequence) -> bool` | function | 2873 | True when a role sequence names at least two fact types. |
+| `joined_pass_is_empty(constraint, snapshot) -> bool` | function | 2884 | NS-VACUITY-4 pass-only empty joined-universe classification. |
+| `applicability_of(constraint, snapshot) -> str` | function | 2902 | Classify the pre-evaluation stages of NS-ORDER-OF-RESOLUTION-1. |
+| `verdict_of(constraint, snapshot) -> tuple[str, str \| None, tuple[tuple[Scalar, ...], ...]]` | function | 2961 | Compose applicability, one family result, modality and pass-only vacuity. |
 
 ## gnd.snapshot_worker — `src/gnd/snapshot_worker.py`
 Components: cli.snapshot_worker
@@ -1290,8 +1290,8 @@ Bounded Gregorian evaluation at the guarded-comparison boundary.
 | --- | --- | --- | --- |
 | `temporal_operand(operand) -> bool` | function | 12 | (no docstring) |
 | `term_syntax(operand) -> Any` | function | 33 | (no docstring) |
-| `evaluate_temporal_guard(constraint, snapshot)` | function | 44 | Stream connected joins; stop before the 10,001st function application. |
-| `evaluate_filtered_temporal_guard(constraint, names, bindings)` | function | 170 | (no docstring) |
+| `evaluate_temporal_guard(constraint, snapshot)` | function | 46 | Stream connected joins; stop before the 10,001st function application. |
+| `evaluate_filtered_temporal_guard(constraint, names, bindings)` | function | 172 | (no docstring) |
 
 ## gnd.terms — `src/gnd/terms.py`
 Components: model.scalar_terms

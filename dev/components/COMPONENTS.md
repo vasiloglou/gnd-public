@@ -23,7 +23,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd synth, synthesize population, generate test data, violating cases, boundary cases, corpus generation
 - status: canonical
 - components: cli.synth_command, synth.service, model.loading, synth.corpus, synth.pool, synth.values, synth.assemble, synth.mutations, synth.prediction, synth.provenance
-- members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.safe_filesystem, infra.version, model.address, model.document, … +15 more (graph.md)
+- members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.safe_filesystem, infra.version, model.address, … +16 more (graph.md)
 - flow: cli.synth_command -> synth.service -> model.loading -> synth.corpus -> synth.pool -> synth.assemble -> synth.mutations -> synth.prediction -> synth.provenance
 - notes: Boundary and frontier generation branch after baseline resolution through synth.boundary and synth.frontier. Every emitted case is re-checked by the checker before publication.
 
@@ -76,7 +76,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd recovery, recover model from code, inventory repository, brownfield model, verify recovery
 - status: canonical
 - components: cli.recovery_command, recovery.command, recovery.inventory, recovery.schema, recovery.verify, model.loading, model.verbalization
-- members_uses: check.universe, cli.arguments, evolve.command, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.atom_bindings, model.document, model.extraction_vocabulary, … +9 more (graph.md)
+- members_uses: check.universe, cli.arguments, evolve.command, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.atom_bindings, model.document, … +10 more (graph.md)
 - notes: Inventory and verify are separate commands. Verify rescans the inventory to check its census.
 
 ### subsystem.experiment
@@ -1897,7 +1897,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Ordered ValidationIssue errors or warnings; aggregate analyses, labelled dependency edges, classifications and strata.
 - status: canonical
 - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
-- uses: check.universe, infra.errors, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+- uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
 - used_by: evolve.candidates, evolve.command, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
 - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py
 - checked: partial
@@ -2639,7 +2639,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: verbalize model, stakeholder review, natural language, ORM declarations, render_model_verbalization, render_rule_verbalizations, rule verbalization, structured derivation, prose rule refusal, stable ordering, constraint provenance, operation description, include header, pinned vocabulary review, unresolved include model
 - status: canonical
 - modules: src/gnd/model_verbalization.py
-- uses: check.universe, infra.verdict_prose, model.atom_bindings, model.document, model.extraction_vocabulary, model.loading, model.population_sentences, model.query_index, model.reference_schemes, model.scalar_terms
+- uses: check.universe, infra.exact_numbers, infra.verdict_prose, model.atom_bindings, model.document, model.extraction_vocabulary, model.loading, model.population_sentences, model.query_index, model.reference_schemes, model.scalar_terms
 - used_by: cli.api, evolve.service, recovery.verify
 - part_of: subsystem.recovery
 - tests: tests/test_model_verbalization.py, tests/test_rule_verbalization.py
@@ -2850,7 +2850,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: adapt snapshot, canonical_scalar, typed scalar, rational identity, datetime coordinate, opaque refusal, adapt_constraint, adapt_snapshot, adapt_snapshot_observed, derived lineage, value origins, validation marker, input refusal, canonical scalar compatibility alias
 - status: canonical
 - modules: src/gnd/semantic_adapter.py
-- uses: check.applicability, check.branches, check.constraint_families, check.universe, infra.errors, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+- uses: check.applicability, check.branches, check.constraint_families, check.universe, infra.errors, infra.exact_numbers, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
 - used_by: check.admission, check.snapshot_decision, discover.population_view, semantics.temporal_guards, semantics.witness_origins
 - tests: tests/test_v6_phase2_semantic_spec.py, tests/test_m3_origin_index.py, tests/test_public_adapter_derivation.py
 - checked: partial
@@ -2884,7 +2884,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: snapshot specification, reference evaluator, verdict_of, applicability_of, snapshot_family_result, mandatory predicate, set constraints, frequency result, ring witness, ring_pairs, acyclic_extent, strongly connected groups, guarded rule, bounded negative relation index, guarded term filters, value comparison, cardinality, subtype partition, assurance_of, band_of
 - status: canonical
 - modules: src/gnd/semantic_spec.py
-- uses: check.constraint_families, infra.graphs, model.scalar_terms, semantics.snapshot_ir
+- uses: check.constraint_families, infra.exact_numbers, infra.graphs, model.scalar_terms, semantics.snapshot_ir
 - used_by: assurance.policy, check.snapshot_decision, model.validation, semantics.indexed_rows, semantics.snapshot_adapter, semantics.temporal_guards
 - tests: tests/test_v6_phase2_semantic_spec.py, tests/test_ik4_indexed_set_families.py
 - checked: partial
@@ -3019,7 +3019,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.population_structure, model.population_loading, model.scalar_identity, model.scalar_terms, semantics.extensions
+- used_by: check.population_structure, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, synth.values
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs
@@ -3095,7 +3095,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: An interchange scalar or a domain/dependency error; loader primitive predicate through predicate_for.
 - status: canonical
 - modules: src/gnd/synth/values.py
-- uses: check.population_structure, infra.input_policy, model.scalar_terms
+- uses: check.population_structure, infra.exact_numbers, infra.input_policy, model.scalar_terms
 - used_by: model.diff, synth.guarded, synth.prediction, synth.service, synth.value_domain
 - part_of: subsystem.synth
 - tests: tests/test_synth_values.py, tests/test_rf1_helper_pins.py, tests/test_rf7_consumers.py

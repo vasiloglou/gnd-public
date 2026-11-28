@@ -184,6 +184,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/cache-query-successor.json',
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/guarded-query-successor.json',
 ]
 
 

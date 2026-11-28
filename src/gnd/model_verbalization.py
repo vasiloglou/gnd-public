@@ -157,6 +157,10 @@ def _bound_text(bound: Any) -> str:
 
 
 def _guarded_term(term: Any, fallbacks: list[str] | None = None) -> str:
+    from gnd.exact_numbers import literal
+
+    if kind := literal(term):
+        return f"{kind} {_canonical(term[kind.lower()])}"
     if isinstance(term, dict) and set(term) == {"duration_days"}:
         return f"{term['duration_days']} calendar days"
     if isinstance(term, dict) and set(term) == {"date"}:

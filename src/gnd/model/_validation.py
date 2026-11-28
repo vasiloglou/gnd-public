@@ -760,10 +760,16 @@ def _rule_value_range_type(doc: dict[str, Any]) -> list[ValidationIssue]:
         if constraint.get("range") is not None:
             range_specs.append(constraint["range"])
         range_specs.extend(constraint.get("ranges") or [])
-        if not range_specs:
-            continue
         target = str(constraint.get("object_type"))
         primitive = _resolved_primitive(target, object_types)
+        if primitive in ("Decimal", "Rational"):
+            from gnd.exact_numbers import valid
+
+            if any(not valid(primitive, item) for item in constraint.get("allowed") or ()):
+                issues.append(ValidationIssue(path=path, message="invalid exact numeric enum member",
+                                              rule_id="semantic:value-range-type"))
+        if not range_specs:
+            continue
         if primitive is None:
             # D-05: unit-based/external references deliberately have no
             # primitive. Their bounds remain checker-time undecidable rather

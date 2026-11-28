@@ -198,6 +198,12 @@ def _term(value: Any, primitive: str = "", *, derivation: bool = False) -> IROpe
 
 
 def _guarded_term(value: Any, primitives: Mapping[str, str], borrowed: str = "") -> IROperand:
+    from gnd.exact_numbers import literal as exact_literal
+
+    if kind := exact_literal(value):
+        scalar = canonical_scalar(value[kind.lower()], kind)
+        return IROperand("literal", literal=scalar, raw_literal=scalar, primitive=kind,
+                         tagged=True, valid=scalar is not None)
     if isinstance(value, dict) and set(value) in ({"date"}, {"duration_days"}):
         primitive = "Date" if "date" in value else "Duration"
         literal = canonical_scalar(next(iter(value.values())), primitive)
@@ -409,9 +415,10 @@ def adapt_constraint(
             minimum, maximum, lo, hi = _bounds(source["bound"], "Integer")
             base = replace(base, minimum=minimum, maximum=maximum, flags=(*flags[:2], lo, hi))
         if "allowed" in source:
-            # Enum identity does not coerce literals into the subject's type.
+            # Exact text has meaning only in its declared numeric domain.
+            enum_kind = primitive if primitive in ("Decimal", "Rational") else None
             base = replace(
-                base, allowed=tuple(_scalar(value, None) for value in _list(source["allowed"]))
+                base, allowed=tuple(_scalar(value, enum_kind) for value in _list(source["allowed"]))
             )
         raw_ranges = (
             [source["range"]]

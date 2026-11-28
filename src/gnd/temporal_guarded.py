@@ -14,7 +14,7 @@ def temporal_operand(operand: IROperand) -> bool:
         operand.primitive == "Duration"
         or (operand.membership is not None and operand.primitive == "Date")
         or operand.function in TEMPORAL_FUNCTIONS
-        or operand.tagged
+        or (operand.tagged and operand.primitive in ("Date", "Duration"))
         or any(temporal_operand(child) for child in operand.arguments)
     )
 
@@ -36,6 +36,8 @@ def term_syntax(operand: IROperand) -> Any:
     if operand.kind == "function":
         return {"fn": operand.function, "args": [term_syntax(child) for child in operand.arguments]}
     value = _value(operand.literal)
+    if operand.tagged and operand.primitive in ("Decimal", "Rational"):
+        return {operand.primitive.lower(): value}
     if operand.tagged:
         return {"date" if operand.primitive == "Date" else "duration_days": value}
     return value

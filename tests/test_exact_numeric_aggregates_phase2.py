@@ -77,3 +77,40 @@ def test_typed_writer_round_trip(tmp_path):
     path = tmp_path / "round-trip.json"
     path.write_text(json.dumps(document))
     assert typed["read_population"](path).to_document() == document
+
+
+def guarded_check(tmp_path, left, operator, right):
+    doc = count_model()
+    doc["fact_types"] = doc["fact_types"][:1]
+    doc["constraints"] = [{"id": "measurement", "type": "guarded",
+        "antecedent": [{"fact_type": "catalogue", "bind": {"id": "$i"}}],
+        "consequent": {"comparison": {"left": left, "operator": operator, "right": right}},
+        "source": "explicit", "status": "confirmed", "modality": "alethic",
+        "provenance": {"user_quote": "Check the exact measurement."}}]
+    m, p = tmp_path / "guard.orm.json", tmp_path / "guard.population.json"
+    m.write_text(json.dumps(doc))
+    p.write_text(json.dumps({"population": {"model": m.name, "source": "fixture", "covers": ["catalogue"]},
+                             "facts": {"catalogue": [{"id": "a"}]}}))
+    return api.check(m, p)
+
+
+def test_native_exact_literal_ordering(tmp_path):
+    result = guarded_check(tmp_path, {"rational": "2/3"}, "<", {"rational": "3/4"})
+    assert result["exit_code"] == 0 and result["verdicts"][0]["verdict"] == "pass", result
+
+
+@pytest.mark.parametrize(("kind", "allowed", "cell"), [("Decimal", "1.50", "+01.5"), ("Rational", "6/8", "3/4")])
+def test_exact_allowed_members(tmp_path, kind, allowed, cell):
+    m, p = measured(tmp_path, kind, [cell])
+    model = json.loads(m.read_bytes())
+    constraint = model["fact_types"][0]["constraints"][0]
+    constraint.pop("roles")
+    constraint.update(type="value", object_type="amount", allowed=[allowed])
+    m.write_text(json.dumps(model))
+    assert api.check(m, p)["exit_code"] == 0
+    constraint["allowed"] = ["0" if kind == "Decimal" else "0/1"]
+    m.write_text(json.dumps(model))
+    assert api.check(m, p)["exit_code"] == 1
+    constraint["allowed"] = ["invalid"]
+    m.write_text(json.dumps(model))
+    assert api.validate(m)["exit_code"] == 3

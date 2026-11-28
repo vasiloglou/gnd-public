@@ -471,7 +471,12 @@ def _build_population(
                 unique.setdefault(repr(row), row)
             facts[fact_type] = list(unique.values())
         shape = {**doc, "facts": facts}
-    issues = _schema_issues(shape)
+    component_issues = []
+    if model is not None:
+        from gnd.popvalidate import composite_population_shape
+
+        shape, component_issues = composite_population_shape(shape, model)
+    issues = component_issues + _schema_issues(shape)
     if issues:
         raise PopulationValidationError(issues)
 

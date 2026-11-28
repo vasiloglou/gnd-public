@@ -30,10 +30,24 @@ def _supertype_parents(doc: dict[str, Any]) -> dict[str, list[str]]:
     }
 
 
+class CompositePrimitive(str):
+    """A named closed type for scalar-compatible type-resolution callers."""
+
+    def __new__(cls, name, fields):
+        result = super().__new__(cls, "Composite:" + name)
+        result.fields = tuple(sorted(fields.items()))
+        return result
+
+    def __getnewargs__(self):
+        return self.removeprefix("Composite:"), dict(self.fields)
+
+
 def _identifying_primitive(_object_type_id: str, object_type: dict[str, Any]) -> str | None:
     """Extractor: the primitive an identifying value type carries."""
     # The meta-schema guarantees `primitive` is present when kind is value
     # (`$defs/object_type.allOf[1]`).
+    if isinstance(fields := object_type.get("components"), dict) and all(isinstance(v, str) for v in fields.values()):
+        return CompositePrimitive(_object_type_id, fields)
     primitive = object_type.get("primitive")
     return str(primitive) if primitive is not None else None
 

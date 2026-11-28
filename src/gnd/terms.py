@@ -271,6 +271,10 @@ def guarded_operand_evaluator(legacy, scalar_factory):
     return evaluate
 
 
+def is_component_term(term):
+    return isinstance(term, dict) and set(term) == {"component", "of"}
+
+
 def variable_name(term: object) -> str | None:
     if isinstance(term, str) and len(term) > 1 and term.startswith("$"):
         return term[1:]
@@ -299,6 +303,8 @@ def term_variables(term: object) -> tuple[str, ...]:
             if variable not in found:
                 found.append(variable)
             continue
+        if depth < DEFAULT_LIMITS.max_depth and is_component_term(value):
+            stack.append((value["of"], depth + 1))
         if depth < DEFAULT_LIMITS.max_depth and is_function_term(value):
             arguments = value["args"]  # type: ignore[index]
             if isinstance(arguments, list):
@@ -347,6 +353,12 @@ def analyze_term(
                 return None, 1, depth, "semantic:term-non-finite-number"
             primitive = _literal_primitive(value)
             return primitive, 1, depth, None if primitive is not None else "semantic:term-shape"
+        if is_component_term(value):
+            from gnd.model_queries import CompositePrimitive
+
+            owner, nodes, maximum_depth, issue = walk(value["of"], depth + 1)
+            member = dict(owner.fields).get(value["component"]) if isinstance(owner, CompositePrimitive) else None
+            return member, nodes + 1, maximum_depth, issue or (None if member else "semantic:term-shape")
         if set(value) != {"fn", "args"}:
             if set(value) == {"date"}:
                 return (
@@ -672,6 +684,12 @@ def evaluate_term(
                 nodes=nodes,
                 max_value_bits=maximum_value_bits,
             )
+        if is_component_term(value):
+            owner = walk(value["of"], depth + 1)
+            if not owner.available or not isinstance(owner.value, dict) or value["component"] not in owner.value:
+                return unavailable("term:component-unavailable")
+            return ExactTermResult(owner.value[value["component"]], operations=operations + 1,
+                                   nodes=nodes, binding=dict(binding))
         if not is_function_term(value):
             if set(value) == {"date"} and valid_date(value["date"]):
                 return ExactTermResult(value["date"], operations=operations)

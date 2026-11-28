@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "reason": "MA4 checks declared component field mappings, population shapes, structured projection and shared term and identity operations.",
+  "predecessor": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json",
+  "predecessor_sha256": "c70d28ce06b818f33efc1846042704f525b75e475e3a6a2a20fb7bc9f65a420f",
+  "removed": [
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "_TYPES.get(primitive, 'str | int | float | bool')",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "ClassVar[bool]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "ClassVar[dict[str, type[TypedRow]]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "dict[str, type[TypedRow]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "type[TypedRow]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "__post_init__",
+      "self._components[wire]",
+      2
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "cls._components[key]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "component._roles[k]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "getattr(value, field_name)",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "emit_class",
+      "_TYPES.get(primitive, 'str | int | float | bool')",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "emit_class",
+      "components.get(wire)",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "fields[key]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "names[owner]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "value_classes[primitive]",
+      1
+    ],
+    [
+      "src/gnd/extract/projection.py",
+      "_build_projection",
+      "role_types[str(fact_type['id'])]",
+      1
+    ],
+    [
+      "src/gnd/extract/projection.py",
+      "_build_projection",
+      "role_types[str(fact_type['id'])][name]",
+      1
+    ],
+    [
+      "src/gnd/extract/projection.py",
+      "_expected_required",
+      "segs[4:6]",
+      1
+    ],
+    [
+      "src/gnd/extract/projection.py",
+      "_expected_required",
+      "segs[:3]",
+      2
+    ],
+    [
+      "src/gnd/popvalidate.py",
+      "check",
+      "_PRIMITIVE_PREDICATES[scalar]",
+      1
+    ],
+    [
+      "src/gnd/popvalidate.py",
+      "check",
+      "value[key]",
+      1
+    ],
+    [
+      "src/gnd/popvalidate.py",
+      "composite_population_shape",
+      "layout.get(key)",
+      1
+    ],
+    [
+      "src/gnd/popvalidate.py",
+      "composite_population_shape",
+      "roles.get(name, {})",
+      1
+    ],
+    [
+      "src/gnd/terms.py",
+      "walk",
+      "dict(owner.fields).get(value['component'])",
+      1
+    ],
+    [
+      "src/gnd/terms.py",
+      "walk",
+      "owner.value[value['component']]",
+      1
+    ],
+    [
+      "src/gnd/values.py",
+      "_identity_key",
+      "value[key]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8529,
+  "result_occurrences": 10586
+}

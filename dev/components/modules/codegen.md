@@ -106,10 +106,10 @@ Runtime and source generation for opt-in, model-bound Python population rows.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `OpaqueValue` | class | 29 | (no docstring) |
-| `TypedRow` | class | 37 | (no docstring) |
-| `TypedPopulation` | class(Generic[R]) | 60 | (no docstring) |
-| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 65 | (no docstring) |
-| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 90 | (no docstring) |
-| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 100 | (no docstring) |
-| `render_typed_rows(model, model_path)` | function | 130 | (no docstring) |
+| `OpaqueValue` | class | 30 | (no docstring) |
+| `TypedRow` | class | 38 | (no docstring) |
+| `TypedPopulation` | class(Generic[R]) | 67 | (no docstring) |
+| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 72 | (no docstring) |
+| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 100 | (no docstring) |
+| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 110 | (no docstring) |
+| `render_typed_rows(model, model_path)` | function | 142 | (no docstring) |

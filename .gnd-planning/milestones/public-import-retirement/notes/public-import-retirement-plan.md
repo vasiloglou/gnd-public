@@ -1,6 +1,6 @@
 # Public import retirement
 
-Draft for owner review, 2026-11-28. The plan review has not run because no panel was selected for these new milestones.
+The light panel examined the November 28 proposal. The delegated amendment below governs execution.
 
 Decide which historical imports may be retired in a named release and migrate their actual patch sites. Closure requires explicit release-owner dispositions and evidence for every selected change.
 
@@ -52,3 +52,9 @@ RI1 records counts, current targets, first-party uses, patch observations and pu
 ## 10. Decisions for the owner
 
 RI1 proposes a complete audit with no presumption of eligibility. The release owner selects a later release and removals or records a retention decision. A pending release event blocks removals.
+
+## November 28 delegated amendment
+
+RI1 starts from MQ2 close commit 1600d522. Its evidence must identify each historical move, canonical target, retained alias, current defining home, rule-specific wrapper, prior retirement, first-party import and patch observation. External uses remain unknown. Compare the live audit to F7 and verify both an effective patch and a patch of the wrong namespace. The older package-source and metadata checks already have 16 failing nodes in the MQ predecessor comparison. Run the complete specified suite and compare failures against those exact inherited nodes. Any new failure, lost live binding, changed wrapper rule or unexpected canonical target blocks the audit. Preserve the old source expectations.
+
+An Unreleased notice, a tag alone or a later version number leaves RI2 pending. Require a public notice-bearing release with tagged guide contents and check that it retained the aliases. Then require a strictly later public API release selected by the release owner with per-name decisions. Refresh RI1 on that revision. Record both release identifiers, revisions and evidence. RI2 owns edits to the notice, migration guide, TSV and release notes. Retained aliases, defining homes, wrappers, prior retirements and any approved removals must have their own verified outcomes, including consumer and patch effects.

@@ -1,6 +1,6 @@
 # RI1 · Audit import usage and release eligibility
 
-Awaiting owner review.
+Governed by the November 28 delegated plan and spec gate.
 
 ## Provenance
 
@@ -51,3 +51,7 @@ Removing aliases, publishing a release and editing historical F7 evidence.
 ## Approval instrument
 
 The owner gates this prose and its listed controls before execution. Record the decision against the spec digest.
+
+## November 28 spec amendment
+
+Use the complete F7 generator in an isolated checkout of 1600d522. Compare every historical move and reject a missing or conflicting canonical target. Recheck the changed schema-loader home against its source revision and object identity. Keep the 16 inherited RF6 package failures visible and compare their node IDs with the predecessor on the full requested suite; require the independent live identity, wrapper, retirement, patch and conflicting-target controls to pass. The current release packet covers GitHub tags and published releases and the PyPI ledger. D1 and D2 select the timing and unknown-use rules in the effective plan.

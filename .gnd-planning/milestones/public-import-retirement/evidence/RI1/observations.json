@@ -1,0 +1,26 @@
+{
+  "rows": 1373,
+  "distinct_spellings": 1252,
+  "identities": {
+    "same object": 1368,
+    "bound SPEC_RULE_ID": 1,
+    "bound CONCLUSIONS_RULE_ID": 1,
+    "absent": 3
+  },
+  "dispositions": {
+    "retain": 1344,
+    "keep current import": 26,
+    "retired (FU5, #114)": 3
+  },
+  "changed_targets": {
+    "gnd.model._load_meta_schema": [
+      "gnd.model._validation._load_meta_schema",
+      "gnd.model._authoring.load_meta_schema"
+    ]
+  },
+  "static_observations": {
+    "old_import_or_use": 460,
+    "patch_old": 20,
+    "patch_target": 60
+  }
+}

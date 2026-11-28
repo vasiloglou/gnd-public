@@ -1,0 +1,138 @@
+{
+  "notice_commit": "33bc0b6629be86593c3202ecb7286ce5accccf5d",
+  "guide": "docs/refactoring-import-migration.md",
+  "refs": [
+    {
+      "tag": "v0.5.2",
+      "commit": "9c051d52a970b82b81940a7125b393f41741013d",
+      "published_at": null,
+      "release_url": null,
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.5.1",
+      "commit": "eb93128aeb9eff75ecd42b15d157dbb03f835852",
+      "published_at": null,
+      "release_url": null,
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.5.0",
+      "commit": "85d076ba384e67b1f992cfd6b9a596ca01b3d4e7",
+      "published_at": "2026-11-25T17:57:29Z",
+      "release_url": "https://github.com/vasiloglou/gnd-public/releases/tag/v0.5.0",
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.4.0",
+      "commit": "648cc6e07fc6ea0e4d8791a2a33a0d005f4e106a",
+      "published_at": "2026-11-17T15:23:59Z",
+      "release_url": "https://github.com/vasiloglou/gnd-public/releases/tag/v0.4.0",
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.3.1",
+      "commit": "aff85c6764a3ef58f4eaed47fff57afacb4f20f6",
+      "published_at": null,
+      "release_url": null,
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.3.0",
+      "commit": "4c07c0e6a623263048cb675d237046ebb239cb32",
+      "published_at": "2026-11-11T15:38:27Z",
+      "release_url": "https://github.com/vasiloglou/gnd-public/releases/tag/v0.3.0",
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.2.0",
+      "commit": "7c0f4d0e320ff7976296d785077280d180ea688e",
+      "published_at": "2026-11-09T03:19:04Z",
+      "release_url": "https://github.com/vasiloglou/gnd-public/releases/tag/v0.2.0",
+      "contains_notice_commit": false,
+      "contains_guide": false
+    },
+    {
+      "tag": "v0.1.0",
+      "commit": "75eda93f314e7ef82578ab4ee212d5e6d964fd71",
+      "published_at": "2026-10-12T04:06:31Z",
+      "release_url": "https://github.com/vasiloglou/gnd-public/releases/tag/v0.1.0",
+      "contains_notice_commit": false,
+      "contains_guide": false
+    }
+  ],
+  "checked": "2026-11-28",
+  "github_public_releases": "https://api.github.com/repos/vasiloglou/gnd-public/releases",
+  "github_tags": "https://api.github.com/repos/vasiloglou/gnd-public/tags",
+  "package_index": "https://pypi.org/pypi/get-nick-done/json",
+  "pypi_files": {
+    "0.1.0": [
+      {
+        "filename": "get_nick_done-0.1.0-py3-none-any.whl",
+        "uploaded": "2026-10-12T04:04:26.583996Z",
+        "sha256": "cc91decaf86d081fa023179792646900ac8f23c3cd1758e339006a4dab1ac183"
+      },
+      {
+        "filename": "get_nick_done-0.1.0.tar.gz",
+        "uploaded": "2026-10-12T04:04:25.021702Z",
+        "sha256": "f47abb4505969ab69a9a7cdf5da9e071ff511b1b50f1b728154699f55c3a8f86"
+      }
+    ],
+    "0.2.0": [
+      {
+        "filename": "get_nick_done-0.2.0-py3-none-any.whl",
+        "uploaded": "2026-11-08T17:24:56.542459Z",
+        "sha256": "e323c19e303f3b7fe9cbe7528e68021d271589ce0b91fd54bd76b2b919a069e4"
+      },
+      {
+        "filename": "get_nick_done-0.2.0.tar.gz",
+        "uploaded": "2026-11-08T17:24:58.203464Z",
+        "sha256": "f85818ead9cb651ae397ecd3ab50f87fdf5f9f7c7bada58a659cea2cb99e5104"
+      }
+    ],
+    "0.3.0": [
+      {
+        "filename": "get_nick_done-0.3.0-py3-none-any.whl",
+        "uploaded": "2026-11-11T15:36:42.218661Z",
+        "sha256": "143890eed5e30e19619cd5c1106bddae6283c672d5c63200018fb23157c6751b"
+      },
+      {
+        "filename": "get_nick_done-0.3.0.tar.gz",
+        "uploaded": "2026-11-11T15:36:44.297911Z",
+        "sha256": "5e40d9e358ef49d335a4b0cf2c0919aff73a029076efa4f7c706b30109034c42"
+      }
+    ],
+    "0.4.0": [
+      {
+        "filename": "get_nick_done-0.4.0-py3-none-any.whl",
+        "uploaded": "2026-11-17T15:09:34.363312Z",
+        "sha256": "36288e7a918b17d14ea307b6492acfbad741755e1e83818641836452cee9ea5c"
+      },
+      {
+        "filename": "get_nick_done-0.4.0.tar.gz",
+        "uploaded": "2026-11-17T15:09:37.678687Z",
+        "sha256": "2c171ccccc891333a580c3fe01c4b79ac5d3e5098af20827977a6ce455a229b6"
+      }
+    ],
+    "0.5.0": [
+      {
+        "filename": "get_nick_done-0.5.0-py3-none-any.whl",
+        "uploaded": "2026-11-25T17:53:25.974630Z",
+        "sha256": "c843909e6f5f676b19f06522b0e9dffe89b84421e1f7bd5610ee0494b32b0d49"
+      },
+      {
+        "filename": "get_nick_done-0.5.0.tar.gz",
+        "uploaded": "2026-11-25T17:53:27.418240Z",
+        "sha256": "9576a57d735d54aa7cd565b52670f11feb6bf659dd75da40a868942168e8a8c0"
+      }
+    ]
+  },
+  "release_owner_selection": null,
+  "eligible_for_ri2": false
+}

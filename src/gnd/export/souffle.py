@@ -194,7 +194,8 @@ def admit(model_bytes, candidate_bytes, model_format, candidate_format, referenc
             if c.get("where") and not a:
                 raise Unsupported("scalar filters")
             if a and (
-                a.get("fn") != "count"
+                "domain" in a
+                or a.get("fn") != "count"
                 or c.get("negate")
                 or any(
                     w.get("left") != a["as"]

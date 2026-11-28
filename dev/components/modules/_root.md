@@ -548,14 +548,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
 | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
 | `RelationUnavailable` | class | 277 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2101 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2137 | (no docstring) |
-| `StructuredExtensionView` | class | 2167 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2225 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2483 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2654 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2681 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3081 | Validated effective facts for applicability, using the checker policies. |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2126 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2162 | (no docstring) |
+| `StructuredExtensionView` | class | 2192 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2250 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2508 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2679 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2706 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3106 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -773,11 +773,11 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `VerbalizationError` | class(ValueError) | 38 | The caller supplied a value that is not a validated ORM model. |
-| `render_growth_view(model) -> str` | function | 597 | Render a versioned, evidence-free vocabulary for an unattended host. |
-| `render_model_verbalization(model) -> str` | function | 630 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 764 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 773 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 782 | Render each selected derived fact type's rule in stable id order. |
+| `render_growth_view(model) -> str` | function | 599 | Render a versioned, evidence-free vocabulary for an unattended host. |
+| `render_model_verbalization(model) -> str` | function | 632 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 766 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 775 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 784 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import

@@ -515,12 +515,17 @@ def _partial_clause_rows(
     where: Sequence[Mapping[str, Any]],
 ) -> list[tuple[tuple[Scalar | _Wildcard, ...], RowLineage]]:
     source = must_facts if definite else may_facts
-    bindings = _partial_bindings(clause.get("body") or (), source, work, compact=not definite)
-    bindings = _partial_negation(
-        bindings, clause.get("negate") or (), may_facts if definite else must_facts,
-        definite=definite,
-    )
     aggregate = clause.get("aggregate")
+    if isinstance(aggregate, dict) and "domain" in aggregate:
+        # Uncertain asserted dependencies have already withheld the whole domain
+        # head. Both bounds can use the same concrete, row-limited join here.
+        bindings = _clause_bindings(clause, source, work)
+    else:
+        bindings = _partial_bindings(clause.get("body") or (), source, work, compact=not definite)
+        bindings = _partial_negation(
+            bindings, clause.get("negate") or (), may_facts if definite else must_facts,
+            definite=definite,
+        )
     if isinstance(aggregate, dict):
         analysis = analyze_declared_aggregate(model, clause)
         group_names = analysis.group_variables
@@ -680,6 +685,7 @@ def _joined_atom_candidates(
     *,
     variable_of: VariableResolver,
     work: _JoinWork | None,
+    row_limit: int | None = None,
 ) -> list[dict[str, Scalar]]:
     """Match one antecedent atom without a seed binding.
 
@@ -717,6 +723,8 @@ def _joined_atom_candidates(
             else:
                 candidate[variable] = value
         if matches:
+            if row_limit is not None and len(candidates) >= row_limit:
+                raise _DomainLimit
             candidates.append(candidate)
             if work is not None:
                 work.positive_candidate_rows_emitted += 1
@@ -734,6 +742,7 @@ def _joined_bindings(
     *,
     variable_of: VariableResolver,
     work: _JoinWork | None,
+    row_limit: int | None = None,
 ) -> list[dict[str, Scalar]]:
     """Enumerate one connected atom component with indexed hash joins."""
     if not atoms:
@@ -778,6 +787,7 @@ def _joined_bindings(
             facts,
             variable_of=variable_of,
             work=work,
+            row_limit=row_limit,
         )
         for atom in atoms
     ]
@@ -820,6 +830,8 @@ def _joined_bindings(
                 merged = dict(binding)
                 for variable, value in candidate.items():
                     merged.setdefault(variable, value)
+                if row_limit is not None and len(joined) >= row_limit:
+                    raise _DomainLimit
                 joined.append(merged)
                 if work is not None:
                     work.join_matches_merged += 1
@@ -913,6 +925,7 @@ def _component_atoms(rule: dict[str, Any]) -> list[list[dict[str, Any]]]:
 def _component_product(
     component_bindings: Sequence[Sequence[Mapping[str, Scalar]]],
     work: _JoinWork,
+    row_limit: int | None = None,
 ) -> list[dict[str, Scalar]]:
     product: list[dict[str, Scalar]] = [{}]
     for component_index, bindings in enumerate(component_bindings):
@@ -928,6 +941,8 @@ def _component_product(
                     continue
                 merged = dict(left)
                 merged.update(right)
+                if row_limit is not None and len(next_product) >= row_limit:
+                    raise _DomainLimit
                 next_product.append(merged)
                 work.component_product_rows_emitted += 1
         product = next_product
@@ -975,11 +990,15 @@ def _clause_bindings(
     work: _JoinWork,
 ) -> list[dict[str, Scalar]]:
     """Retain the production component/product/negation sequence for every caller."""
-    components = [
-        _joined_bindings(atoms, facts, variable_of=_derivation_variable, work=work)
-        for atoms in _component_atoms(rule)
-    ]
-    bindings = _component_product(components, work)
+    limit = DOMAIN_ROW_LIMIT if "domain" in (rule.get("aggregate") or {}) else None
+    try:
+        components = [
+            _joined_bindings(atoms, facts, variable_of=_derivation_variable, work=work, row_limit=limit)
+            for atoms in _component_atoms(rule)
+        ]
+        bindings = _component_product(components, work, row_limit=limit)
+    except _DomainLimit:
+        return None
     return _apply_negation(bindings, rule.get("negate") or [], facts, work)
 
 
@@ -1137,7 +1156,7 @@ def _reuse_extension_unit(context, namespace, component, relations, unavailable,
     dependencies = sorted(set().union(*(graph.get(head, ()) for head in component)) - set(component))
     inputs = tuple((name, None if name not in relations else (
         relations[name].fact_type, relations[name].roles, relations[name].rows,
-        relations[name].row_lineage, relations[name].identity_codec_version,
+        relations[name].row_lineage, relations[name].identity_codec_version, relations[name].covered,
     ), unavailable.get(name)) for name in dependencies)
     input_rows = sum(len(relations[name].rows) for name in dependencies if name in relations)
     return owner.reuse(namespace, tuple(component), inputs, calculate, policy=policy,
@@ -1264,6 +1283,10 @@ def _aggregate_identity_token(value: Scalar | Fraction) -> bytes:
     return _identity_token(value)
 
 
+class _DomainLimit(Exception):
+    """An intermediate catalog-count join reached its inclusive bound."""
+
+
 DOMAIN_ROW_LIMIT = 10_000
 
 
@@ -1340,11 +1363,13 @@ def _aggregate_bindings(
         work.aggregate_maximum_value_bits = max(work.aggregate_maximum_value_bits, bits)
         return bits > DEFAULT_LIMITS.max_value_bits
 
+    if bindings is None:
+        return [], RelationUnavailable("<aggregate>", "aggregate:domain-row-limit", {})
     representatives = {}
     domain = aggregate.get("domain")
     if domain is not None:
         if len(facts.get(domain["fact_type"], ())) > DOMAIN_ROW_LIMIT or len(bindings) > DOMAIN_ROW_LIMIT:
-            return [], RelationUnavailable("<aggregate>", "term:dependency-unavailable", {})
+            return [], RelationUnavailable("<aggregate>", "aggregate:domain-row-limit", {})
         for member in _joined_atom_candidates(domain, facts, variable_of=_derivation_variable, work=work):
             key = tuple((name, _aggregate_identity_token(member[name])) for name in group_names)
             groups.setdefault(key, [])
@@ -1541,7 +1566,7 @@ def _prepared_stratified(function: Callable[..., _ExtensionResult | _ExactExtens
             for name, relation in relations.items():
                 relation_key.append((freeze(name), freeze(relation.fact_type),
                                      freeze(relation.roles), freeze(relation.rows),
-                                     freeze(relation.row_lineage), freeze(relation.identity_codec_version)))
+                                     freeze(relation.row_lineage), freeze(relation.identity_codec_version), relation.covered))
             limit_key = tuple((freeze(f.name), freeze(getattr(DEFAULT_LIMITS, f.name)))
                               for f in fields(DEFAULT_LIMITS))
             return (model_key, tuple(relation_key), limit_key)

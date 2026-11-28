@@ -267,6 +267,8 @@ def _derivation_cnl(
             f"distinctly over ({over}) as {result}"
         )
         prefix = " and ".join(item for item in (body, negated) if item)
+        if isinstance(aggregate.get("domain"), dict):
+            clause += f" for each {_guarded_atom(aggregate['domain'], fallbacks)} including zero"
         sentence = f"when {prefix}; {clause}"
         if comparisons:
             sentence += f"; where {comparisons}"

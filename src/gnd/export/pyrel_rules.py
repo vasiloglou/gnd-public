@@ -932,6 +932,8 @@ def _refuse_unsupported_model(doc: dict[str, Any]) -> None:
         if not isinstance(rule, dict):
             raise ExportInputError(f"fact type {fact_id!r} has an opaque (text) derivation rule; GND's treatment of "
                                    "those depends on the rest of the model, so the rules programs refuse them")
+        if "domain" in (rule.get("aggregate") or {}):
+            raise ExportInputError(f"fact type {fact_id!r} uses a count catalog unsupported by the rules export")
         if rule.get("aggregate") and fact.get("derivation") == "semiderived":
             raise ExportInputError(f"fact type {fact_id!r} is semiderived with an aggregate; GND's checker stops "
                                    "with an internal error on that combination, so there is no verdict to match")

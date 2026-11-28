@@ -1,0 +1,82 @@
+{
+  "base": "69d1788f",
+  "claims": [],
+  "created": "2026-11-28T18:03:09.737595+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA1-r1/diff.patch",
+      "sha256": "27aaa7fb465a618fb278697c4bf157d01b971e045ed0b3792e7e70497b73d66b"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json",
+      "sha256": "cc356fe63ff34708415c5e5c71b75c38114bfb7904ef170d5985169fe608229a"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/focused.log",
+      "sha256": "36af35a7d7a9618cc1ec09b389c7c17c5e822818f1cde6f40328fcb0bd16d584"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "d4ebf2ef898bd1d0ec23099403d623624376f004f2a946e29da84c295bc94370"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "fddc36aace24a01c803fd2ae548e6a7b36ee87582cae9080a2a6f4047307c6b1"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "bea50ced014a83d7acd26b846d41bb8dcb7cfe4048d8676bb4864e2ecb3d90b0"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "ba457eba2ede916a6a822501beb77f77413f62757c5c58238af1e4498e32a313"
+    },
+    {
+      "path": "src/gnd/model/_validation.py",
+      "sha256": "50d35514aa44d1e862be7c213d268eecdb2f2ac97a3e57639d185f2615e5b627"
+    },
+    {
+      "path": "src/gnd/schema/orm-meta.schema.json",
+      "sha256": "faf99ad72e8c311380719ce32921dbccd32212072d3739745bbed9e0e500c9a8"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+      "sha256": "faf99ad72e8c311380719ce32921dbccd32212072d3739745bbed9e0e500c9a8"
+    },
+    {
+      "path": "tests/fixtures/exact-numeric/count.orm.yaml",
+      "sha256": "8a74315f543600c88577291de2356f5817a95e447e6b5fc6b55da860961e7055"
+    },
+    {
+      "path": "tests/fixtures/exact-numeric/legacy-decimal.orm.yaml",
+      "sha256": "916f75aa2398ff16c83de7e186c296f16473bd86905f9563f8e4c8abcb877207"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "f03dc55af820d2df669e3024366828712613f61d1f620cf3eaef4800b40bc88e"
+    },
+    {
+      "path": "tests/test_exact_numeric_aggregates_phase1.py",
+      "sha256": "2a98f74e462a0b4f2a130d046819b9a1df67e2ffbebfe24588a5eb7016be8c92"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/shared.log",
+      "sha256": "fc2b0ecc5f159655202ff8c11630727405c0c80ae37bbb746ad3b72e94c1ce86"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/phase-NA1-spec.md",
+      "sha256": "c001ebf1d31463769dd207d0f7a9e07119d91893326791292bbaee1010558a02"
+    }
+  ],
+  "head": "86443a2e93f932fc9d3c605197dfbef78b8821c1",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/shared.log (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review ordinary catalog counts, dependency availability, caching, budgets, model binding and compatibility. Exercise legal instances. Report defects and precise fixes.",
+  "subject": "phase",
+  "version": 1
+}

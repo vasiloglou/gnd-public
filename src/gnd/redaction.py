@@ -17,7 +17,7 @@ from typing import Any, Literal
 from gnd.artifacts import canonical_json_text
 from gnd.atoms import atom_bind
 from gnd.branches import record_branch
-from gnd.model import Model, analyze_declared_aggregate, iter_derivation_clauses
+from gnd.model import Model, _derivation_atoms, analyze_declared_aggregate, iter_derivation_clauses
 from gnd.terms import is_function_term, term_variables
 
 RedactionMode = Literal["applied", "unredacted"]
@@ -122,7 +122,7 @@ class RedactionPolicy:
             fact_id = str(fact_type.get("id"))
             for rule in iter_derivation_clauses(fact_type.get("derivation_rule")):
                 variable_sources: dict[str, set[tuple[str, str]]] = {}
-                for atom in [*(rule.get("body") or []), *(rule.get("negate") or [])]:
+                for _, atom, _ in _derivation_atoms(rule):
                     if not isinstance(atom, Mapping):
                         continue
                     source_id = atom.get("fact_type")

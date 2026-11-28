@@ -300,13 +300,13 @@ Render a model's rules as a readable PyRel program, as requirements.
 | `Check` | class | 128 | (no docstring) |
 | `Requirement` | class | 137 | (no docstring) |
 | `spanning_uniqueness(doc) -> list[str]` | function | 896 | Uniqueness constraints over every role: only duplicate rows can break them (see the programs' header). |
-| `constraint_context(doc) -> _Model` | function | 1038 | Index the admitted source for lowerers that assign their own constraint IDs. |
-| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1043 | Lower one admitted constraint through the shared requirement IR. |
-| `requirements(doc, model) -> list[Requirement]` | function | 1095 | Lower every supported constraint to requirements, in model order. One walk for all families. |
-| `require_text(req, names, model) -> str` | function | 1300 | (no docstring) |
-| `denial_text(req, names, model) -> str` | function | 1312 | (no docstring) |
-| `render_report(model_path, target) -> tuple` | function | 2761 | The program, and the ids of the rules it lists as not checked. |
-| `render(model_path, target, *, not_checked_ids) -> str` | function | 2767 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
+| `constraint_context(doc) -> _Model` | function | 1040 | Index the admitted source for lowerers that assign their own constraint IDs. |
+| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1045 | Lower one admitted constraint through the shared requirement IR. |
+| `requirements(doc, model) -> list[Requirement]` | function | 1097 | Lower every supported constraint to requirements, in model order. One walk for all families. |
+| `require_text(req, names, model) -> str` | function | 1302 | (no docstring) |
+| `denial_text(req, names, model) -> str` | function | 1314 | (no docstring) |
+| `render_report(model_path, target) -> tuple` | function | 2763 | The program, and the ids of the rules it lists as not checked. |
+| `render(model_path, target, *, not_checked_ids) -> str` | function | 2769 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
 
 ## gnd.export.pyrel_runtime — `src/gnd/export/pyrel_runtime.py`
 Components: export.pyrel_runtime
@@ -381,7 +381,7 @@ Deterministic offline lowering to Souffle's bounded relational fragment.
 | `parse(raw, fmt, limits)` | function | 53 | (no docstring) |
 | `token(value, primitive)` | function | 73 | (no docstring) |
 | `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 91 | (no docstring) |
-| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 225 | (no docstring) |
+| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 226 | (no docstring) |
 
 ## gnd.export.souffle_cli — `src/gnd/export/souffle_cli.py`
 Components: export.command

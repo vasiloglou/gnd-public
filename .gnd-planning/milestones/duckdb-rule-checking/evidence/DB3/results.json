@@ -105,39 +105,64 @@
     }
   },
   "direct_duckdb": "1.5.5",
+  "generated_cap": {
+    "notice": "has_approved_outcome  truncated  (showing 100 of 125 bindings)",
+    "shown": 100,
+    "total": 125
+  },
   "generated_python_pyrel_duckdb": [
     "3.13.12",
     "1.30.1",
     "2.0.1"
   ],
   "generated_sha256": "67e9444957c962af483240661abe23be2a5d7810b9efd9807dc3a3f93bdf2055",
+  "gnd_tree": "90f97417982194c9206b86f54c92d42a1dcedfd7",
   "guarded": {
     "covered-empty": {
       "exit_code": 1,
       "generated": "has_approved_outcome  violated  {\"$i\": \"A\"}",
-      "native": "fail"
+      "native": "fail",
+      "population_sha256": "52db9eb5e680cc47461b022a7ae8f755030f566b13686b1225ef4f396bd6cf86",
+      "witness": [
+        {
+          "$i": "A"
+        }
+      ]
     },
     "inactive": {
       "exit_code": 2,
       "generated": "has_approved_outcome  vacuous  (no facts for it to apply to)",
-      "native": "vacuous"
+      "native": "vacuous",
+      "population_sha256": "c630bcaee0e2ca70134f0957424ce52948ce6adcf51ea94253a49c2509c37bac",
+      "witness": []
     },
     "matched": {
       "exit_code": 0,
       "generated": "has_approved_outcome  OK",
-      "native": "pass"
+      "native": "pass",
+      "population_sha256": "0904c04ac63bb5bca41486aad7e0a0c58c933221d2f3408b4cddd4900e039c10",
+      "witness": []
     },
     "uncovered": {
       "exit_code": 4,
       "generated": "has_approved_outcome  not checked  (guarded-exists-coverage-missing: approved)",
-      "native": "unchecked"
+      "native": "unchecked",
+      "population_sha256": "c785a04f7c893676301e186f7e807b3ef70b01af828d90f25c963bc3d2ff8f64",
+      "witness": []
     },
     "unrelated": {
       "exit_code": 1,
       "generated": "has_approved_outcome  violated  {\"$i\": \"A\"}",
-      "native": "fail"
+      "native": "fail",
+      "population_sha256": "88ace08694cf50218e93faff238ab6b11d4b50c4dad1650df449a961c8c0da6a",
+      "witness": [
+        {
+          "$i": "A"
+        }
+      ]
     }
   },
+  "guarded_model_sha256": "b2b923a4fc11cdc64418134ac9cb8ceea39b9bbab7acb430a49ccc790fd51982",
   "input_errors": {
     "absent_table": "missing-base-table",
     "null": "null-in-bound-column",
@@ -225,5 +250,11 @@
       }
     ]
   },
-  "python": "3.14.3"
+  "python": "3.14.3",
+  "settings": {
+    "enable_external_access": "false",
+    "max_temp_directory_size": "0 bytes",
+    "memory_limit": "244.1 MiB",
+    "threads": "1"
+  }
 }

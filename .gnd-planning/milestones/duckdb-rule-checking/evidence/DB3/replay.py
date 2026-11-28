@@ -1,4 +1,6 @@
 """Run with repository test dependencies and the pinned PyRel interpreter as argv[1]."""
+import argparse
+import gzip
 import hashlib
 import json
 import subprocess
@@ -10,6 +12,7 @@ from pathlib import Path
 
 import duckdb
 from gnd import api
+from gnd.duckdb_check import _open
 from gnd.export.pyrel_rules import render
 from gnd.model import load_model
 from gnd.model_index import ModelIndex
@@ -52,8 +55,16 @@ def direct_case(model, db, bindings, path):
             "population_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
-def run(root, interpreter):
+def run(root, interpreter, *, capture=False):
     model, db, bindings = fixture(root)
+    snapshot = Path(__file__).with_name("fixture.duckdb.gz")
+    if capture:
+        snapshot.write_bytes(gzip.compress(db.read_bytes(), mtime=0))
+    else:
+        db.write_bytes(gzip.decompress(snapshot.read_bytes()))
+    with _open(duckdb, db) as connection:
+        settings = dict(connection.execute("SELECT name,value FROM duckdb_settings() WHERE name IN "
+                                           "('threads','memory_limit','max_temp_directory_size','enable_external_access')").fetchall())
     path = root / "population.json"
     direct = {"duplicate": direct_case(model, db, bindings, path)}
     capped = api.check_duckdb(model, db, bindings=bindings, max_examples=1)["verdicts"][0]
@@ -110,15 +121,44 @@ def run(root, interpreter):
             expected = native["verdicts"][0]["offending_facts"]
             assert expected == [{"$i": "A"}]
             assert generated.stdout.strip() == "has_approved_outcome  violated  " + json.dumps(expected[0], sort_keys=True)
-        cases[label] = {"exit_code": code, "native": native["verdicts"][0]["verdict"], "generated": generated.stdout.strip()}
+        cases[label] = {"population_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                        "witness": native["verdicts"][0]["offending_facts"], "exit_code": code, "native": native["verdicts"][0]["verdict"], "generated": generated.stdout.strip()}
+    guarded_model_sha = hashlib.sha256(MODEL.read_bytes()).hexdigest()
+    keys = [f"key-{i:03}" for i in range(125)]
+    path.write_text(json.dumps(population([], requested=keys)))
+    native_many = api.check(MODEL, path)
+    generated_many = subprocess.run([interpreter, str(program), str(path)], cwd=root, text=True,
+                                    capture_output=True, timeout=90, check=False)
+    wanted = native_many["verdicts"][0]["offending_facts"]
+    assert native_many["exit_code"] == generated_many.returncode == 1 and len(wanted) == 125
+    lines = generated_many.stdout.splitlines()
+    assert lines[:-1] == ["has_approved_outcome  violated  " + json.dumps(w, sort_keys=True) for w in wanted[:100]]
+    assert lines[-1].endswith("(showing 100 of 125 bindings)")
     versions = subprocess.check_output([interpreter, "-c",
         "import json,sys; from importlib.metadata import version; print(json.dumps([sys.version.split()[0],version('relationalai'),version('duckdb')]))"], text=True)
-    return {"direct_duckdb": duckdb.__version__, "python": sys.version.split()[0], "direct": direct, "guarded": cases,
+    return {"gnd_tree": subprocess.check_output(["git", "rev-parse", "HEAD:src/gnd"], cwd=ROOT, text=True).strip(),
+            "settings": settings, "guarded_model_sha256": guarded_model_sha,
+            "generated_cap": {"total": len(wanted), "shown": len(lines) - 1, "notice": lines[-1]}, "direct_duckdb": duckdb.__version__, "python": sys.version.split()[0], "direct": direct, "guarded": cases,
             "generated_python_pyrel_duckdb": json.loads(versions), "generated_sha256": hashlib.sha256(program.read_bytes()).hexdigest(),
             "input_errors": errors, "omitted_binding": coverage,
             "bounded": {"rows": capped["examples"], "total": capped["violation_count"], "truncated": capped["truncated"]}}
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("interpreter", type=Path)
+    parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--verify", type=Path)
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
-        print(json.dumps(run(Path(directory), sys.argv[1]), indent=2, sort_keys=True))
+        observed = run(Path(directory), options.interpreter, capture=options.capture)
+    if options.verify:
+        expected = json.loads(options.verify.read_bytes())
+        # Initial file identity is pinned. DuckDB may assign different metadata after writes.
+        for case in ("empty-fact", "repaired"):
+            for result in (expected, observed):
+                result["direct"][case].pop("snapshot_sha256")
+        assert observed == expected, "observations differ from the retained run"
+        print("All semantic observations and pinned input identities agree.")
+    else:
+        print(json.dumps(observed, indent=2, sort_keys=True))

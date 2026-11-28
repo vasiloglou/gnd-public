@@ -1,0 +1,148 @@
+{
+  "bounded": {
+    "rows": [
+      [
+        7,
+        "a"
+      ]
+    ],
+    "total": 3,
+    "truncated": true
+  },
+  "direct": {
+    "duplicate": {
+      "exit_code": 1,
+      "model_sha256": "8b748f3c7a43637685b17f505f5060423c126c7958894c91d29e4bea9839a81e",
+      "population_sha256": "3e7fc36685ce319e225e173f150ccb9ac3d81a24cbc5636b29880a158e7dfff1",
+      "projection_sha256": "7e6cd7e99c77d29fe27436d4177f45c6c0914214005efdde4e3293f3fad3a5ae",
+      "rows": [
+        {
+          "constraint": "fact_types[pair].constraints[0]",
+          "examples": [
+            [
+              7,
+              "a"
+            ],
+            [
+              7,
+              "a"
+            ],
+            [
+              7,
+              "b"
+            ]
+          ],
+          "verdict": "fail"
+        },
+        {
+          "constraint": "fact_types[pair].constraints[1]",
+          "examples": [
+            [
+              11
+            ]
+          ],
+          "verdict": "fail"
+        },
+        {
+          "constraint": "constraints[0]",
+          "examples": [
+            [
+              7
+            ]
+          ],
+          "verdict": "fail"
+        }
+      ],
+      "snapshot_sha256": "77e248657de8587b276ee4a028101e021a2a561a8cd17e8d9b0e3d539a921389"
+    },
+    "empty-fact": {
+      "exit_code": 2,
+      "model_sha256": "8b748f3c7a43637685b17f505f5060423c126c7958894c91d29e4bea9839a81e",
+      "population_sha256": "a874eb3b15999f0586528619388a8ef4d0dc0767c0115f05bc8c5f4cf080556e",
+      "projection_sha256": "7e6cd7e99c77d29fe27436d4177f45c6c0914214005efdde4e3293f3fad3a5ae",
+      "rows": [
+        {
+          "constraint": "fact_types[pair].constraints[0]",
+          "examples": [],
+          "verdict": "vacuous"
+        },
+        {
+          "constraint": "fact_types[pair].constraints[1]",
+          "examples": [],
+          "verdict": "vacuous"
+        },
+        {
+          "constraint": "constraints[0]",
+          "examples": [],
+          "verdict": "pass"
+        }
+      ],
+      "snapshot_sha256": "88cdacad87c7eb9fcb033f117baae1de50a8829f7771b7e8a54f8aee5d4f9b2e"
+    },
+    "repaired": {
+      "exit_code": 0,
+      "model_sha256": "8b748f3c7a43637685b17f505f5060423c126c7958894c91d29e4bea9839a81e",
+      "population_sha256": "75c34e2d06bd64fc5e9844c89750d66d05671b2c7a0e037db5320c6bb56809f0",
+      "projection_sha256": "7e6cd7e99c77d29fe27436d4177f45c6c0914214005efdde4e3293f3fad3a5ae",
+      "rows": [
+        {
+          "constraint": "fact_types[pair].constraints[0]",
+          "examples": [],
+          "verdict": "pass"
+        },
+        {
+          "constraint": "fact_types[pair].constraints[1]",
+          "examples": [],
+          "verdict": "pass"
+        },
+        {
+          "constraint": "constraints[0]",
+          "examples": [],
+          "verdict": "pass"
+        }
+      ],
+      "snapshot_sha256": "fd00ea2a5e477ef9e4e26d3c51c3c20b39c62d3c38314400887daf713148cc71"
+    }
+  },
+  "direct_duckdb": "1.5.5",
+  "generated_python_pyrel_duckdb": [
+    "3.13.12",
+    "1.30.1",
+    "2.0.1"
+  ],
+  "generated_sha256": "67e9444957c962af483240661abe23be2a5d7810b9efd9807dc3a3f93bdf2055",
+  "guarded": {
+    "covered-empty": {
+      "exit_code": 1,
+      "generated": "has_approved_outcome  violated  {\"$i\": \"A\"}",
+      "native": "fail"
+    },
+    "inactive": {
+      "exit_code": 2,
+      "generated": "has_approved_outcome  vacuous  (no facts for it to apply to)",
+      "native": "vacuous"
+    },
+    "matched": {
+      "exit_code": 0,
+      "generated": "has_approved_outcome  OK",
+      "native": "pass"
+    },
+    "uncovered": {
+      "exit_code": 4,
+      "generated": "has_approved_outcome  not checked  (guarded-exists-coverage-missing: approved)",
+      "native": "unchecked"
+    },
+    "unrelated": {
+      "exit_code": 1,
+      "generated": "has_approved_outcome  violated  {\"$i\": \"A\"}",
+      "native": "fail"
+    }
+  },
+  "python": "3.14.3",
+  "refusals": [
+    "uncovered-fact",
+    "missing-base-table",
+    "incomplete-role-projection",
+    "null-in-bound-column"
+  ]
+}

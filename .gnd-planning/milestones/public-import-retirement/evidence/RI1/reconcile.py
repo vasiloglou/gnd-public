@@ -40,6 +40,21 @@ def summarize(before, after):
     if contracts(before) != contracts(after):
         raise ValueError("historical moves or compatibility contracts differ")
     previous, current = canonical(before), canonical(after)
+    fields = ("old_import_or_use", "patch_old", "patch_target")
+
+    def observed(table):
+        return {(row["historical"], field): row[field] for row in table for field in fields}
+
+    old_sites, sites = observed(before), observed(after)
+    changes = {
+        old: {
+            field: [old_sites[old, field], sites[old, field]]
+            for field in fields
+            if old_sites[old, field] != sites[old, field]
+        }
+        for old in current
+        if any(old_sites[old, field] != sites[old, field] for field in fields)
+    }
     return {
         "rows": len(after),
         "distinct_spellings": len(current),
@@ -48,6 +63,8 @@ def summarize(before, after):
         "changed_targets": {
             old: [previous[old], new] for old, new in current.items() if new != previous[old]
         },
+        "changed_observation_rows": sum(row["historical"] in changes for row in after),
+        "site_changes_by_spelling": changes,
         "static_observations": {
             field: sum(r[field] != "—" for r in after)
             for field in ("old_import_or_use", "patch_old", "patch_target")

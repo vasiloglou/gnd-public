@@ -512,3 +512,12 @@ The six November 27 milestone PRs have merged. The [refactoring close](milestone
 | 1 | [Input boundaries and portable session evidence](milestones/input-and-evidence-portability/notes/input-and-evidence-portability-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/8) | [#302](https://github.com/vasiloglou/gnd-public/issues/302), [#304](https://github.com/vasiloglou/gnd-public/issues/304) | [EP1](milestones/input-and-evidence-portability/notes/phase-EP1-spec.md) | Candidate media types enter evidence digests. Establish the portability baseline before changing readers or replay. |
 | 2 | [Model query migration](milestones/model-query-migration/notes/model-query-migration-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/9) | [#305](https://github.com/vasiloglou/gnd-public/issues/305) | [MQ1](milestones/model-query-migration/notes/phase-MQ1-spec.md) | Pin callers and migrate eligible traversals while the compatibility aliases are available. |
 | 3 | [Public import retirement](milestones/public-import-retirement/notes/public-import-retirement-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/10) | [#297](https://github.com/vasiloglou/gnd-public/issues/297) | [RI1](milestones/public-import-retirement/notes/phase-RI1-spec.md) | Refresh consumer and patch sites after migration. Removal waits for the notice-bearing release and the release owner’s later selection. |
+
+### Follow-ups reported November 28
+
+After the three refactoring milestones, process these two in order. Each is a separate one-phase milestone. The first concerns discovery budgets. The second concerns the external learner’s interchange format.
+
+| Order | Milestone | Issue | First phase |
+|---|---|---|---|
+| 4 | [Consolidation work limits](milestones/consolidation-work-limits/notes/consolidation-work-limits-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/11) | [#349](https://github.com/vasiloglou/gnd-public/issues/349) | [CW1](milestones/consolidation-work-limits/notes/phase-CW1-spec.md) |
+| 5 | [AMIE functional variables](milestones/amie-functional-variables/notes/amie-functional-variables-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/12) | [#351](https://github.com/vasiloglou/gnd-public/issues/351) | [AF1](milestones/amie-functional-variables/notes/phase-AF1-spec.md) |

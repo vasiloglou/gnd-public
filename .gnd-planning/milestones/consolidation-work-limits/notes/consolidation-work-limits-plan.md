@@ -1,6 +1,6 @@
 # Consolidation work limits
 
-Draft, November 28. Plan review awaits this milestone's turn in the sequence. The owner selected execution after the three refactoring milestones.
+The November 28 light plan panel covered the proposal at the digest recorded in the delegated gate.
 
 A caller can distinguish an incomplete search from a completed empty search. Budgets retain finite item and pair ceilings and explicit overrides. Help and the consolidation skill explain partial results and exits.
 
@@ -55,3 +55,11 @@ Prefer a documented distinct partial exit band compatible with repository exit c
 RI1 is accepted at 9473a9d1. Its release gate is independent of discovery. The [calibration](../evidence/CW1/calibration.jsonl) measured deterministic sparse and shared-prefix value types. With 1,729 sparse types, discovery completed at 414,993 items and 33,996 pairs. A 512-type shared-prefix case completed at 2,642,848 items and 130,816 pairs. With the same prefix and 1,729 types, a one-million-pair ceiling stopped the walk after 17,042,670 items. Try 20,000,000 items and 1,000,000 unique comparisons as finite defaults. Compare dense evidence emission separately before accepting the resource tradeoff. The reporter measured 15,510,386 items but did not report its pair count.
 
 Allocate exit 19 for a discovery interrupted by either budget. Preserve the JSON fields and complete report bytes. Print the limiting counter and the fact that later groups may outrank those seen. The decision driver should refuse to select a group on incomplete discovery and expose the same exit at its command-line boundary. Keep completed, replayed and decision-count outcomes distinct. No second traversal or remaining-work estimate is needed. Verify exact caps, group multiplicity, output streams and refusals.
+
+## Delegated decisions after plan review
+
+D1 adopts 20,000,000 item charges and 1,000,000 unique compared pairs with explicit nonnegative overrides and distinct exit 19 for exhausted discovery. Each pair costs once across trigram buckets, and each bucket visit still incurs item work. The JSON complete flag, reason, observed work and groups already convey completion to structured consumers. The CLI preserves stdout JSON and adds a warning on stderr when incomplete. Stream ranked output to avoid a full second serialized copy. The initial traversal charges one item even for an empty model. Exact caps complete if the traversal has no remaining charge. Partial groups are sorted by the same score and ID rule as complete groups, and unseen groups can rank ahead.
+
+Store the defaults with the candidate traversal, import them at the consolidation parser registration point, and allocate the exit in gnd.exits with the public CLI registry and disjointness checks. The decision loop carries cumulative charges across completed journal entries. It must stop before selecting a group on a partial result and return exit 19 only for item/pair discovery exhaustion. Test two successive decisions against the same cumulative budget and retry with a higher budget. Preserve the established completion, replay and decision-count outcomes.
+
+The positive emitting calibration at 256 similarly named types returned 32,640 groups and 16,002,898 serialized bytes. The sparse and shared-prefix measurements justify a larger finite search. Dense outputs can grow substantially. The private reporter's pair count and complete peak memory remain unknown. The largest measured dense collision case still stops on the pair limit; explicit overrides remain available. Document the counters, ranking, exit, retry and cumulative budget in the CLI reference, --help and the packaged gnd-consolidate skill. Verify the original conforming fixture, true empty, missing/invalid model, negative caps, exact or one-short budgets, and incomplete searches both with and without groups.

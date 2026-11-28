@@ -1,0 +1,3 @@
+# CW1 plan and spec ruling
+
+Delegated approval (auto=true), November 28, under the owner's explicit request to schedule and execute the two follow-ups in order. The light [plan panel](notes/plan-review-r1.md) reviewed plan 7358e63a03184444807cf549173f542bc765de7ff209572d3d463a13f4ecc5aa. The updated [plan](notes/consolidation-work-limits-plan.md) has SHA-256 60a42481b82807ac61a102f317fea48a5651b635005796df16b818e9124ba29a. The [spec](notes/phase-CW1-spec.md) has SHA-256 1167659a284afcd3ef78738518bc15b3edbb0ecfbaa5a1aa1d1614cdcec185f7. The amendment records the substantive decisions and the evidence required before close. The phase budget includes one independent Claude Code review, the affected suites and ordinary guards. The integrated close uses one light panel round.

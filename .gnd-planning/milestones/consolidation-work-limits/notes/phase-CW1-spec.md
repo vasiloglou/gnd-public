@@ -1,6 +1,6 @@
 # CW1 · Consolidation work limits
 
-Awaiting owner review.
+Approved under the November 28 scoped delegated ruling.
 
 ## Provenance
 
@@ -45,3 +45,11 @@ Estimate 35–90 runtime lines and 50–100 test lines plus CLI documentation.
 ## Approval instrument
 
 Gate this prose against the fixture outcomes and record the decision and digest before implementation.
+
+## Effective acceptance controls
+
+D1 adopts 20,000,000 item charges and 1,000,000 unique compared pairs with explicit nonnegative overrides and distinct exit 19 for exhausted discovery. Each pair costs once across trigram buckets, and each bucket visit still incurs item work. The JSON complete flag, reason, observed work and groups already convey completion to structured consumers. The CLI preserves stdout JSON and adds a warning on stderr when incomplete. Stream ranked output to avoid a full second serialized copy. The initial traversal charges one item even for an empty model. Exact caps complete if the traversal has no remaining charge. Partial groups are sorted by the same score and ID rule as complete groups, and unseen groups can rank ahead.
+
+Store the defaults with the candidate traversal, import them at the consolidation parser registration point, and allocate the exit in gnd.exits with the public CLI registry and disjointness checks. The decision loop carries cumulative charges across completed journal entries. It must stop before selecting a group on a partial result and return exit 19 only for item/pair discovery exhaustion. Test two successive decisions against the same cumulative budget and retry with a higher budget. Preserve the established completion, replay and decision-count outcomes.
+
+The positive emitting calibration at 256 similarly named types returned 32,640 groups and 16,002,898 serialized bytes. The sparse and shared-prefix measurements justify a larger finite search. Dense outputs can grow substantially. The private reporter's pair count and complete peak memory remain unknown. The largest measured dense collision case still stops on the pair limit; explicit overrides remain available. Document the counters, ranking, exit, retry and cumulative budget in the CLI reference, --help and the packaged gnd-consolidate skill. Verify the original conforming fixture, true empty, missing/invalid model, negative caps, exact or one-short budgets, and incomplete searches both with and without groups.

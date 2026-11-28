@@ -14,7 +14,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports
-- members_uses: agent.solve, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, … +81 more (graph.md)
+- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +82 more (graph.md)
 - flow: cli.dispatch -> cli.checking_command -> cli.api -> check.service -> model.loading -> model.population_loading -> checker.evaluate -> check.admission -> checker.reports
 - notes: Extension calculation, semantic snapshot adapters and redaction branch inside check.service and checker.evaluate. Anchored and composed checks add anchor binding before evaluation. Under `--rule-ids` (report version 15) the service adds declared rule identity, remedies and acyclic extents; `--baseline` checks the base population too and compares the two in check.baseline, and the exit band then comes from `band(report, comparison, allow_vacuous=)`.
 
@@ -2199,7 +2199,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/checking_service.py
 - uses: assurance.evidence, assurance.policy, check.admission, check.baseline, check.branches, check.calculation_scope, check.compiled_obligations, check.snapshot_decision, checker.evaluate, infra.artifacts, infra.errors, infra.exit_codes, infra.report_payloads, infra.report_redaction, model.address, model.anchors, model.composition, model.loading, model.population_loading, model.query_index, model.reference_binding, model.scalar_terms, semantics.transitions
-- used_by: cli.api, infra.text_output, model.diff
+- used_by: api.graph_paths, cli.api, infra.text_output, model.diff
 - part_of: subsystem.check
 - tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py
 - checked: partial
@@ -2213,13 +2213,26 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: report dictionaries or complete model review text; optional in-process receipt or session feedback
 - status: canonical
 - modules: src/gnd/api.py
-- uses: assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
 - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
 - part_of: subsystem.check
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py
 - checked: partial
 - notes: api.py also owns transition/validation orchestration and delegates lane exports; a single module has several public jobs.
 
+
+### api.graph_paths
+
+- does: Project covered asserted relations and apply disclosure before bounded path counting [graph_paths].
+- verbs: count routes, bind snapshot edges, report coverage
+- in: Model, validated population, relation bindings, endpoints and limits.
+- out: Bounded count and one shortest example, or a fixed reason.
+- status: canonical
+- modules: src/gnd/graph_snapshot.py
+- uses: check.population_structure, check.service, infra.disclosure, infra.errors, infra.graphs, infra.report_redaction, model.query_index
+- used_by: cli.api
+- tests: tests/test_graph_snapshot.py
+- docs: docs/reference/python-api.md
 
 ### check.duckdb
 - does: Evaluate supported asserted constraints over catalog-validated, read-only DuckDB projections [run].
@@ -2368,7 +2381,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/errors.py
 - uses: (none)
-- used_by: check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, evolve.population_check, … +32 more (graph.md)
+- used_by: api.graph_paths, check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, … +33 more (graph.md)
 - tests: tests/test_rf2_helpers.py, tests/test_rf3_core.py, tests/test_m3_population_schema.py, tests/test_incremental_state.py
 - notes: Defining home; historical gnd.model, gnd.population, gnd.checker and gnd.transition identities are retained through aliases and __module__ assignments.
 
@@ -2461,7 +2474,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/disclosure.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, check.duckdb, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, witness.service
+- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.duckdb, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, … +1 more (graph.md)
 - tests: tests/test_disclosure_mode.py, tests/test_disclosure_docs.py, tests/test_why_not_near_misses_public.py
 - notes: Customer mode wins over internal mode from either source. The surface registry includes both COUNT membership commands. Forward propagates only the restrictive customer setting.
 
@@ -2594,7 +2607,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, … +48 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +49 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows.
@@ -2675,7 +2688,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/popvalidate.py
 - uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
-- used_by: check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, … +4 more (graph.md)
+- used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, … +5 more (graph.md)
 - tests: tests/test_popvalidate.py
 - in: Parsed population document and Model.
 - out: Ordered ValidationIssue list including warning severity.
@@ -2815,7 +2828,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/redaction.py
 - uses: check.branches, check.compiled_obligations, infra.artifacts, model.atom_bindings, model.loading, model.scalar_terms
-- used_by: check.duckdb, check.service, cli.api, cli.checking_command, discover.service, exp.service, export.ilp_service, export.mined_rules, export.ossie, export.verification, infra.report_payloads, infra.text_output, … +3 more (graph.md)
+- used_by: api.graph_paths, check.duckdb, check.service, cli.api, cli.checking_command, discover.service, exp.service, export.ilp_service, export.mined_rules, export.ossie, export.verification, infra.report_payloads, … +4 more (graph.md)
 - tests: tests/test_v62_phase1_redaction.py, tests/test_public_redaction_reports.py
 - checked: partial
 - notes: Projection copies the completed payload after verdict evaluation; project_failure builds a separate witness-free failure envelope.
@@ -3007,7 +3020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/graphs.py
 - uses: (none)
-- used_by: export.pyrel_rules, model.validation, semantics.snapshot_spec
+- used_by: api.graph_paths, export.pyrel_rules, model.validation, semantics.snapshot_spec
 - tests: tests/test_rc2_acyclic_extent.py
 - checked: full
 

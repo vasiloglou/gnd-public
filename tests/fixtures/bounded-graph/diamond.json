@@ -1,0 +1,1 @@
+{"population":{"model":"model.orm.yaml","model_id":"graph-probe","source":"fixture","covers":["edge","terminal","reach"]},"facts":{"edge":[{"id":"a","s":1,"t":2},{"id":"b","s":1,"t":3},{"id":"c","s":2,"t":4},{"id":"d","s":3,"t":4}],"terminal":[{"id":"z","s":4,"t":1}],"reach":[{"s":1,"t":2},{"s":1,"t":3},{"s":2,"t":4},{"s":3,"t":4},{"s":1,"t":4}]}}

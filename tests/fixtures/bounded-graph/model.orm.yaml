@@ -1,0 +1,24 @@
+version: 1
+model_id: graph-probe
+object_types:
+  - {id: n, name: N, kind: value, primitive: Integer}
+  - {id: edge_id, name: Edge, kind: value, primitive: String}
+fact_types:
+  - id: edge
+    reading: '{Edge} links {N:s} to {N:t}'
+    roles: [{object_type: edge_id, role_name: id}, {object_type: n, role_name: s}, {object_type: n, role_name: t}]
+  - id: terminal
+    reading: '{Edge} closes {N:s} to {N:t}'
+    roles: [{object_type: edge_id, role_name: id}, {object_type: n, role_name: s}, {object_type: n, role_name: t}]
+  - id: reach
+    reading: '{N:s} reaches {N:t}'
+    roles: [{object_type: n, role_name: s}, {object_type: n, role_name: t}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      head: {s: '$s', t: '$t'}
+      clauses:
+        - body: [{fact_type: edge, bind: {id: '$edge', s: '$s', t: '$t'}}]
+        - body:
+            - {fact_type: reach, bind: {s: '$s', t: '$u'}}
+            - {fact_type: edge, bind: {id: '$edge', s: '$u', t: '$t'}}

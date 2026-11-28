@@ -124,7 +124,7 @@ from gnd.witness.service import (
     witness_inputs as _witness_inputs,  # noqa: F401 -- compatibility surface
 )
 
-__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb")  # noqa: RUF022 - approved stable order
+__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths")  # noqa: RUF022 - approved stable order
 
 
 
@@ -751,6 +751,14 @@ def _check_unresolved(
         **({"allow_vacuous": True} if allow_vacuous else {}),
         **({"composition": composition, "sources": sources} if composition is not None else {}),
     ).payload
+
+
+def graph_paths(model, population, source, target, *, edges, terminal=None, max_hops=16, max_work=100_000):
+    """Count bounded directed paths in explicitly covered asserted graph relations."""
+    from gnd.graph_snapshot import graph_paths as run
+
+    return run(model, population, source, target, edges=edges, terminal=terminal,
+               max_hops=max_hops, max_work=max_work)
 
 
 def check_duckdb(model: str | Path, database: str | Path, *, bindings: dict,

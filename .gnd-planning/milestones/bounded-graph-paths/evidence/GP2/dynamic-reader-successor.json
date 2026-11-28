@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "reason": "GP2 model-index binding and bounded traversal of validated snapshot rows.",
+  "predecessor": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json",
+  "predecessor_sha256": "e8e027ad9568807e55122a3c1621ae5ff170fbb3f1316084b0866fd5b751440f",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/graph_snapshot.py",
+      "graph_paths",
+      "_PRIMITIVE_PREDICATES[main[3]]",
+      1
+    ],
+    [
+      "src/gnd/graph_snapshot.py",
+      "graph_paths",
+      "pop.facts.get(name, ())",
+      2
+    ],
+    [
+      "src/gnd/graph_snapshot.py",
+      "graph_paths",
+      "row[role]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8536,
+  "result_occurrences": 10594
+}

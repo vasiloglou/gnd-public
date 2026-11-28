@@ -114,3 +114,21 @@ def test_exact_allowed_members(tmp_path, kind, allowed, cell):
     constraint["allowed"] = ["invalid"]
     m.write_text(json.dumps(model))
     assert api.validate(m)["exit_code"] == 3
+
+
+def test_adjacent_large_decimals_survive_typed_writer(tmp_path):
+    import runpy
+
+    from gnd.codegen.service import _cmd_codegen
+
+    values = ["9007199254740992.01", "9007199254740992.02"]
+    model, _ = measured(tmp_path, "Decimal", values)
+    project = tmp_path / "writer"
+    assert _cmd_codegen(str(model), str(project), typed_rows=True) == 0
+    typed = runpy.run_path(str(next(project.glob("*/typed_rows.py"))))
+    rows = [typed["Row_measured"](id=str(index), amount=value) for index, value in enumerate(values)]
+    doc = typed["make_population"](rows, covers=["measured"]).to_document()
+    path = tmp_path / "large-decimals.json"
+    path.write_text(json.dumps(doc))
+    assert [row.amount for row in typed["read_population"](path).rows] == values
+    assert api.check(model, path)["exit_code"] == 0

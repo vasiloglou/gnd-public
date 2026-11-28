@@ -1,4 +1,21 @@
 {
+  "runtime_commit": "bc0bb3459f1b83150c9dff5e4a289e6e69e2e8e9",
+  "module_sha256": {
+    "exact_numbers.py": "3fd724bcf909528ce81296ed052ca2841e4818e42923dd6a9b96d3ec0d192c3a",
+    "terms.py": "df6a33a2a747600d4061381527a31411f291c998b00573d9098b05b34e43f095",
+    "extensions.py": "5bcd8edd1032384b9f322557649b4923d9614a966dd86303c5917a4073dcac76",
+    "semantic_adapter.py": "171e03293a73bc8382265c3d2476cc095c7cd23ae5bf00d868a756163e06cde9",
+    "semantic_spec.py": "cb5bfcc612b6595d5ca2fce355f4e659278e7e32e6dcf3a0f18cbb804424751b",
+    "population.py": "6b9589d63a4d2718c438e76050ff9cd66012e3aa8085781b3a95beb083867f6a",
+    "model/_validation.py": "b0ffd3d6723a28119f627c0e27e4836b17c4ea256bc06fd7e12216ae68928440",
+    "schema/orm-meta.schema.json": "01368ad66cf879402c51d1fc85d41ac37cea03ca3e04aa479c81a9ee7fa7d95a"
+  },
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "dependencies": {
+    "pydantic": "2.13.4",
+    "ruamel.yaml": "0.19.1",
+    "jsonschema": "4.26.0"
+  },
   "python": "3.14.3",
   "gnd": "0.5.2",
   "sha256": {
@@ -36,6 +53,8 @@
     }
   ],
   "guarded_tenths": "pass",
+  "guard_ref": "constraints[0]",
+  "renamed_schema_replay_exit": 0,
   "legacy_number_distinct_tokens_exit": 1,
   "reversed_order": "identical",
   "changed_claim_exit": 1,

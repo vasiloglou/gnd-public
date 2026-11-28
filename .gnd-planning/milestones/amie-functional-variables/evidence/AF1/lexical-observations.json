@@ -1,0 +1,242 @@
+[
+  {
+    "head": "?b s site:north",
+    "spelling": "?a",
+    "accepted": true
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "?a",
+    "accepted": true
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "?a",
+    "accepted": true
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "?z",
+    "accepted": true
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "?z",
+    "accepted": true
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "?z",
+    "accepted": true
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-1",
+    "accepted": true
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-1",
+    "accepted": true
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-1",
+    "accepted": true
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-2",
+    "accepted": true
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-2",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-2",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-3",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-3",
+    "accepted": true
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-3",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-26",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-26",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-26",
+    "accepted": true
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-27",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-27",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-27",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-0",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-0",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-0",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-02",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-02",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-02",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "?B",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "?B",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "?B",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-2 ",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-2 ",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-2 ",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": " -2",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": " -2",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": " -2",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "+2",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "+2",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "+2",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "-\u0662",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "-\u0662",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "-\u0662",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "\u22122",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "\u22122",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "\u22122",
+    "accepted": false
+  },
+  {
+    "head": "?b s site:north",
+    "spelling": "",
+    "accepted": false
+  },
+  {
+    "head": "site:north s ?c",
+    "spelling": "",
+    "accepted": false
+  },
+  {
+    "head": "?z s ?a",
+    "spelling": "",
+    "accepted": false
+  }
+]

@@ -276,6 +276,8 @@
             "Integer",
             "Float",
             "Number",
+            "Decimal",
+            "Rational",
             "Date",
             "DateTime",
             "Boolean",
@@ -2040,6 +2042,8 @@
     "term": {
       "description": "One scalar term: a literal, a `$name` variable resolved by layer 2, or one closed exact function application. The same recursive language is used by derivation head/where and guarded comparison operands.",
       "oneOf": [
+        {"type": "object", "required": ["decimal"], "additionalProperties": false, "properties": {"decimal": {"type": "string", "minLength": 1, "maxLength": 1024}}},
+        {"type": "object", "required": ["rational"], "additionalProperties": false, "properties": {"rational": {"type": "string", "minLength": 1, "maxLength": 1024}}},
         {
           "$ref": "#/$defs/scalar"
         },
@@ -2155,7 +2159,8 @@
             "fn": {
               "enum": [
                 "neg",
-                "abs"
+                "abs",
+                "to_binary64"
               ]
             },
             "args": {
@@ -2172,7 +2177,8 @@
               "fn": {
                 "enum": [
                   "neg",
-                  "abs"
+                  "abs",
+                  "to_binary64"
                 ]
               }
             }
@@ -2594,6 +2600,9 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "domain": {
+          "$ref": "#/$defs/atom"
+        },
         "fn": {
           "enum": [
             "count",

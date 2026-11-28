@@ -1007,6 +1007,9 @@
     "gnd.temporal_guarded": {
       "layer": "checking"
     },
+    "gnd.exact_numbers": {
+      "layer": "infrastructure"
+    },
     "gnd.terms": {
       "layer": "model"
     },

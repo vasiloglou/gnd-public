@@ -245,4 +245,4 @@ Seeded primitive -> value dispatch that cannot emit loader-invalid data.
 | --- | --- | --- | --- |
 | `SynthDependencyError` | class(RuntimeError) | 48 | The optional ``synth`` extra (faker) is required but absent. |
 | `make_value(primitive, rng, *, allowed, value_range) -> Any` | function | 352 | Return one scalar of ``primitive`` that the population loader accepts. |
-| `predicate_for(primitive)` | function | 444 | The population loader's OWN predicate for ``primitive`` (never a copy). |
+| `predicate_for(primitive)` | function | 454 | The population loader's OWN predicate for ``primitive`` (never a copy). |

@@ -23,7 +23,7 @@ from gnd.popvalidate import _PRIMITIVE_PREDICATES
 
 _TYPES = {"String": "str", "Binary": "str", "Date": "str", "DateTime": "str",
           "Integer": "int", "Duration": "int", "Float": "int | float", "Number": "int | float",
-          "Boolean": "bool"}
+          "Boolean": "bool", "Decimal": "str", "Rational": "str"}
 
 
 @dataclass(frozen=True)
@@ -94,7 +94,11 @@ def _decode(document: dict[str, Any], model_path: str | Path, digest: str,
                     value = component(**{component._roles[k][0]: v for k, v in value.items()})
                 fields[cls._roles[key][0]] = value
             rows.append(cls(**fields))
-    return TypedPopulation(tuple(rows), deepcopy(document), tuple(population.warnings))
+    canonical = deepcopy(document)
+    for key in ("facts", "instances"):
+        if key in canonical:
+            canonical[key] = deepcopy(getattr(population, key))
+    return TypedPopulation(tuple(rows), canonical, tuple(population.warnings))
 
 
 def read_typed(path: str | Path, model_path: str | Path, digest: str,

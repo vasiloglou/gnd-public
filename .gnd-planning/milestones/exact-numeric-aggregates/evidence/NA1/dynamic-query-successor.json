@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "reason": "Account for explicit domain catalog, dependency and coverage reads",
+  "predecessor": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json",
+  "predecessor_sha256": "113399e9dfa098d6baf7b5793818e8b37722145389e478b533f002e0c2141357",
+  "removed": [
+    [
+      "src/gnd/extensions.py",
+      "_aggregate_bindings",
+      "members[0][name]",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/extensions.py",
+      "_aggregate_bindings",
+      "facts.get(domain['fact_type'], ())",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_aggregate_bindings",
+      "member[name]",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_aggregate_bindings",
+      "representatives[key]",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_aggregate_bindings",
+      "seed[name]",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_domain_unavailable",
+      "closures[head]",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_domain_unavailable",
+      "relations[name]",
+      2
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_evaluate_stratified_extensions",
+      "domain_failures[head]",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_exact_extension_calculator",
+      "domain_failures[fact_type_id]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8543,
+  "result_occurrences": 10602
+}

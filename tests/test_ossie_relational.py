@@ -454,6 +454,7 @@ def test_t15_the_datatype_map_covers_every_primitive(tmp_path):
     assert DATATYPES == {
         "String": "String", "Integer": "Integer", "Float": "Float", "Boolean": "Boolean", "Date": "Date",
         "DateTime": "DateTime", "Number": "Decimal", "Binary": "Opaque", "Duration": "Opaque",
+        "Decimal": "Opaque", "Rational": "Opaque",
     }
     document = corpus.load_yaml(MODEL_01)
     document["object_types"][2]["primitive"] = "Duration"

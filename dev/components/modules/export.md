@@ -266,13 +266,13 @@ Build the Ossie semantic model and mapping that accompany an exported ontology.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `OntologyView` | class | 67 | What the mapping reads from the ontology the same export run built. |
-| `extension_data(payload) -> str` | function | 84 | An extension's ``data``: canonical JSON without its trailing newline. |
-| `is_regular_identifier(name) -> bool` | function | 95 | Whether Ossie reads NAME as a regular identifier, one that can be written unquoted. |
-| `normalized_identifier(name) -> str` | function | 112 | Ossie's normalized form of a declared NAME: a regular identifier uppercased, any |
-| `build_semantic_model(schema, name, *, physical) -> dict[str, Any]` | function | 129 | One dataset per table, one field per column, one relationship per foreign key. |
-| `build_mapping(schema, dispositions, view, *, name, ontology_iri, semantic_model_name, semantic_mode…` | function | 275 | Map the ontology's concepts and relationships onto the semantic model. |
-| `validate_relational(semantic_model, mapping) -> None` | function | 364 | Check both documents against the pinned schemas; a failure is a renderer defect. |
+| `OntologyView` | class | 69 | What the mapping reads from the ontology the same export run built. |
+| `extension_data(payload) -> str` | function | 86 | An extension's ``data``: canonical JSON without its trailing newline. |
+| `is_regular_identifier(name) -> bool` | function | 97 | Whether Ossie reads NAME as a regular identifier, one that can be written unquoted. |
+| `normalized_identifier(name) -> str` | function | 114 | Ossie's normalized form of a declared NAME: a regular identifier uppercased, any |
+| `build_semantic_model(schema, name, *, physical) -> dict[str, Any]` | function | 131 | One dataset per table, one field per column, one relationship per foreign key. |
+| `build_mapping(schema, dispositions, view, *, name, ontology_iri, semantic_model_name, semantic_mode…` | function | 277 | Map the ontology's concepts and relationships onto the semantic model. |
+| `validate_relational(semantic_model, mapping) -> None` | function | 366 | Check both documents against the pinned schemas; a failure is a renderer defect. |
 
 ## gnd.export.physical_binding — `src/gnd/export/physical_binding.py`
 Components: export.physical_binding
@@ -300,13 +300,13 @@ Render a model's rules as a readable PyRel program, as requirements.
 | `Check` | class | 128 | (no docstring) |
 | `Requirement` | class | 137 | (no docstring) |
 | `spanning_uniqueness(doc) -> list[str]` | function | 896 | Uniqueness constraints over every role: only duplicate rows can break them (see the programs' header). |
-| `constraint_context(doc) -> _Model` | function | 1038 | Index the admitted source for lowerers that assign their own constraint IDs. |
-| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1043 | Lower one admitted constraint through the shared requirement IR. |
-| `requirements(doc, model) -> list[Requirement]` | function | 1095 | Lower every supported constraint to requirements, in model order. One walk for all families. |
-| `require_text(req, names, model) -> str` | function | 1300 | (no docstring) |
-| `denial_text(req, names, model) -> str` | function | 1312 | (no docstring) |
-| `render_report(model_path, target) -> tuple` | function | 2761 | The program, and the ids of the rules it lists as not checked. |
-| `render(model_path, target, *, not_checked_ids) -> str` | function | 2767 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
+| `constraint_context(doc) -> _Model` | function | 1040 | Index the admitted source for lowerers that assign their own constraint IDs. |
+| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1045 | Lower one admitted constraint through the shared requirement IR. |
+| `requirements(doc, model) -> list[Requirement]` | function | 1097 | Lower every supported constraint to requirements, in model order. One walk for all families. |
+| `require_text(req, names, model) -> str` | function | 1302 | (no docstring) |
+| `denial_text(req, names, model) -> str` | function | 1314 | (no docstring) |
+| `render_report(model_path, target) -> tuple` | function | 2763 | The program, and the ids of the rules it lists as not checked. |
+| `render(model_path, target, *, not_checked_ids) -> str` | function | 2769 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
 
 ## gnd.export.pyrel_runtime — `src/gnd/export/pyrel_runtime.py`
 Components: export.pyrel_runtime
@@ -381,7 +381,7 @@ Deterministic offline lowering to Souffle's bounded relational fragment.
 | `parse(raw, fmt, limits)` | function | 53 | (no docstring) |
 | `token(value, primitive)` | function | 73 | (no docstring) |
 | `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 91 | (no docstring) |
-| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 225 | (no docstring) |
+| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 226 | (no docstring) |
 
 ## gnd.export.souffle_cli — `src/gnd/export/souffle_cli.py`
 Components: export.command

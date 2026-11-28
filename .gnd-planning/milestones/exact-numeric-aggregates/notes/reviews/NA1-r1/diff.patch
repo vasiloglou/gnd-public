@@ -1,0 +1,584 @@
+diff --git a/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json
+new file mode 100644
+index 00000000..77f9d970
+--- /dev/null
++++ b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json
+@@ -0,0 +1,66 @@
++{
++  "schema_version": 1,
++  "reason": "Account for explicit domain catalog, dependency and coverage reads",
++  "predecessor": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json",
++  "predecessor_sha256": "113399e9dfa098d6baf7b5793818e8b37722145389e478b533f002e0c2141357",
++  "removed": [
++    [
++      "src/gnd/extensions.py",
++      "_aggregate_bindings",
++      "members[0][name]",
++      1
++    ]
++  ],
++  "added": [
++    [
++      "src/gnd/extensions.py",
++      "_aggregate_bindings",
++      "facts.get(domain['fact_type'], ())",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_aggregate_bindings",
++      "member[name]",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_aggregate_bindings",
++      "representatives[key]",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_aggregate_bindings",
++      "seed[name]",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_domain_unavailable",
++      "closures[head]",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_domain_unavailable",
++      "relations[name]",
++      2
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_evaluate_stratified_extensions",
++      "domain_failures[head]",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_exact_extension_calculator",
++      "domain_failures[fact_type_id]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 8543,
++  "result_occurrences": 10602
++}
+diff --git a/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/focused.log b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/focused.log
+new file mode 100644
+index 00000000..359be7be
+--- /dev/null
++++ b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/focused.log
+@@ -0,0 +1,4 @@
++........................................................................ [ 46%]
++........................................................................ [ 93%]
++..........                                                               [100%]
++154 passed in 2.42s
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index bffd220b..64bd8e17 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -547,15 +547,15 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ | `DerivationFinding` | class(BaseModel) | 96 | One missing or offending row in a structured derivation claim. |
+ | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
+ | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
+-| `RelationUnavailable` | class | 276 | (no docstring) |
+-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2043 | Canonical parity envelope for exact relations and unavailability. |
+-| `DynamicRefreshWork` | class | 2079 | (no docstring) |
+-| `StructuredExtensionView` | class | 2109 | (no docstring) |
+-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2167 | Compute all structured rows or selectively refresh named strata. |
+-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2425 | Compare one population's claims with another population's extension. |
+-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2596 | (no docstring) |
+-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2623 | (no docstring) |
+-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3023 | Validated effective facts for applicability, using the checker policies. |
++| `RelationUnavailable` | class | 277 | (no docstring) |
++| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2101 | Canonical parity envelope for exact relations and unavailability. |
++| `DynamicRefreshWork` | class | 2137 | (no docstring) |
++| `StructuredExtensionView` | class | 2167 | (no docstring) |
++| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2225 | Compute all structured rows or selectively refresh named strata. |
++| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2483 | Compare one population's claims with another population's extension. |
++| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2654 | (no docstring) |
++| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2681 | (no docstring) |
++| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3081 | Validated effective facts for applicability, using the checker policies. |
+ 
+ ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
+ Components: model.extraction_scope
+diff --git a/dev/components/modules/model.md b/dev/components/modules/model.md
+index 75802e6e..58f6b25c 100644
+--- a/dev/components/modules/model.md
++++ b/dev/components/modules/model.md
+@@ -134,18 +134,18 @@ Model loading with two-layer validation.
+ | `yaml_stream_guard_error(path) -> str \| None` | function | 120 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
+ | `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2156 | Do the roles the SUBJECT BINDS determine at most one value? |
+ | `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2873 | Present legacy sugar and every explicit clause without changing model bytes. |
+-| `AggregateAnalysis` | class | 3035 | The one shared, total interpretation of a structured aggregate. |
+-| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3049 | Analyze an aggregate without assuming schema-valid input. |
+-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3310 | Use the one aggregate policy walk with declared body-role primitives. |
+-| `body_components(rule) -> list[frozenset[str]]` | function | 3325 | The connected components of a rule body's join graph, canonically ordered. |
+-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3385 | Fact type -> the fact types its rule reads. |
+-| `DerivationEdge` | class | 3404 | (no docstring) |
+-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3412 | Keep every labelled atom edge, including duplicate and mixed edges. |
+-| `DerivationClassification` | class | 3436 | One structured fact type's stability under the declared operations. |
+-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3449 | Return asserted leaves beneath one structured head, failing closed. |
+-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3540 | Classify every structured fact type against every operation touch. |
+-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3667 | SCC-condensed, dependency-first deterministic structured strata. |
+-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4785 | Run every layer-2 semantic rule over a parsed model document. |
++| `AggregateAnalysis` | class | 3040 | The one shared, total interpretation of a structured aggregate. |
++| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3054 | Analyze an aggregate without assuming schema-valid input. |
++| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3320 | Use the one aggregate policy walk with declared body-role primitives. |
++| `body_components(rule) -> list[frozenset[str]]` | function | 3341 | The connected components of a rule body's join graph, canonically ordered. |
++| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3401 | Fact type -> the fact types its rule reads. |
++| `DerivationEdge` | class | 3420 | (no docstring) |
++| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3428 | Keep every labelled atom edge, including duplicate and mixed edges. |
++| `DerivationClassification` | class | 3452 | One structured fact type's stability under the declared operations. |
++| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3465 | Return asserted leaves beneath one structured head, failing closed. |
++| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3556 | Classify every structured fact type against every operation touch. |
++| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3683 | SCC-condensed, dependency-first deterministic structured strata. |
++| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4801 | Run every layer-2 semantic rule over a parsed model document. |
+ 
+ ## gnd.model.flattening — `src/gnd/model/flattening.py`
+ Components: model.loading
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index 7d6d7d07..6391b91f 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -104,3 +104,15 @@ The generated default model location is captured at generation time. Use `model_
+ ### Named composite values
+ 
+ Declare a value object type with `components: {region: String, id: Integer}` in place of its scalar primitive. Each population role or roster entry of that type carries exactly those fields, for example `{"region":"eu","id":7}`. Supply the model when loading the population. Field names and values determine identity independently of key order. Each component uses a scalar primitive, and a declaration admits up to 64 fields. A derivation head or comparison can select a member with `{of: "$key", component: region}`. The validator checks the member name and result type against the bound variable’s object type. Under typed codegen a value object named `key` generates `Value_key(region="eu", id=7)`; supply that object to its row constructor. Ordinary entities and multi-role keys retain their existing encodings.
++
++### Count over a finite catalog
++
++A count aggregate may name an asserted catalog atom, for example
++`domain: {fact_type: catalogue, bind: {id: $i}}`. Its bindings cover exactly
++the ordinary head group variables. The catalog is a membership filter. An
++out-of-catalog contribution never creates a group. Each distinct covered
++catalog key yields one row, including integer zero when the body has no
++matching contributions. A covered-empty catalog yields no rows. Missing
++coverage or an opaque cell in the asserted dependencies withholds the count.
++The domain path admits up to 10,000 catalog rows and 10,000 candidate body
++bindings. With no domain declaration, only contributing groups are materialized.
+diff --git a/src/gnd/extensions.py b/src/gnd/extensions.py
+index 64d07258..b7fb647d 100644
+--- a/src/gnd/extensions.py
++++ b/src/gnd/extensions.py
+@@ -191,6 +191,7 @@ class _TypedRelation:
+     rows: tuple[tuple[Scalar, ...], ...]
+     row_lineage: tuple[RowLineage, ...] = ()
+     identity_codec_version: IdentityCodecVersion = "gnd-identity-json/1"
++    covered: bool = True
+ 
+ 
+ @dataclass
+@@ -524,7 +525,11 @@ def _partial_clause_rows(
+         analysis = analyze_declared_aggregate(model, clause)
+         group_names = analysis.group_variables
+         result_name = analysis.result_variable or str(aggregate.get("as", "")).removeprefix("$")
+-        if definite:
++        if "domain" in aggregate:
++            bindings, failure = _aggregate_bindings(clause, bindings, work, analysis, source)
++            if failure:
++                raise _PartialTermFailure(failure.reason, failure.binding)
++        elif definite:
+             possible_bindings = _partial_negation(
+                 _partial_bindings(clause.get("body") or (), may_facts, work),
+                 clause.get("negate") or (), must_facts, definite=False,
+@@ -862,6 +867,7 @@ def _rows_from_facts(
+ 
+ def _base_relations(model: Model, population: Population) -> Mapping[str, _TypedRelation]:
+     relations: dict[str, _TypedRelation] = {}
++    covered = set(population.covers)
+     for fact_type in model.fact_types:
+         fact_type_id = str(fact_type.get("id"))
+         roles = _relation_roles(model, fact_type)
+@@ -876,7 +882,9 @@ def _base_relations(model: Model, population: Population) -> Mapping[str, _Typed
+             if isinstance(rule, dict)
+             else tuple((("facts", fact_type_id, index),) for index, _row in enumerate(rows))
+         )
+-        relations[fact_type_id] = _TypedRelation(fact_type_id, roles, rows, row_lineage=row_lineage)
++        relations[fact_type_id] = _TypedRelation(
++            fact_type_id, roles, rows, row_lineage=row_lineage, covered=fact_type_id in covered
++        )
+     return MappingProxyType(relations)
+ 
+ 
+@@ -1086,6 +1094,9 @@ def _build_incremental_context(model, relations):
+     if any(f.get("derivation") in ("derived", "semiderived")
+            and type(f.get("derivation_rule")) is not dict for f in facts):
+         return None
++    if any(isinstance(clause.get("aggregate"), dict) and "domain" in clause["aggregate"]
++           for fact in facts for clause in iter_derivation_clauses(fact.get("derivation_rule"))):
++        return None
+     if any(not row.complete for row in derivation_classifications(document)):
+         return None
+     policy = tuple(sorted((name, value) for name, value in globals().items()
+@@ -1253,11 +1264,34 @@ def _aggregate_identity_token(value: Scalar | Fraction) -> bytes:
+     return _identity_token(value)
+ 
+ 
++DOMAIN_ROW_LIMIT = 10_000
++
++
++def _domain_unavailable(model, relations):
++    """Resolve coverage over asserted leaves before creating any catalog zeros."""
++    heads = {name for name, fact in ModelIndex.fact_map(model, require_id=False).items()
++             if any(isinstance(clause.get("aggregate"), dict) and "domain" in clause["aggregate"]
++                    for clause in iter_derivation_clauses(fact.get("derivation_rule")))}
++    if not heads:
++        return {}
++    closures = model_validation._derivation_dependency_closures(model.model_dump())
++    failures = {}
++    for head in heads:
++        leaves, complete, _ = closures[head]
++        if not complete or any(name not in relations or not relations[name].covered for name in leaves):
++            failures[head] = RelationUnavailable(head, "term:dependency-unavailable", {})
++        elif any(isinstance(value, dict) and set(value) == {"$opaque"}
++                 for name in leaves for row in relations[name].rows for value in row):
++            failures[head] = RelationUnavailable(head, "opaque-value", {})
++    return failures
++
++
+ def _aggregate_bindings(
+     rule: dict[str, Any],
+     bindings: Sequence[Mapping[str, Scalar]],
+     work: _ExactJoinWork,
+     analysis: AggregateAnalysis | None = None,
++    facts=None,
+ ) -> tuple[list[dict[str, Any]], RelationUnavailable | None]:
+     """Collapse body bindings into exact aggregate groups.
+ 
+@@ -1306,6 +1340,18 @@ def _aggregate_bindings(
+         work.aggregate_maximum_value_bits = max(work.aggregate_maximum_value_bits, bits)
+         return bits > DEFAULT_LIMITS.max_value_bits
+ 
++    representatives = {}
++    domain = aggregate.get("domain")
++    if domain is not None:
++        if len(facts.get(domain["fact_type"], ())) > DOMAIN_ROW_LIMIT or len(bindings) > DOMAIN_ROW_LIMIT:
++            return [], RelationUnavailable("<aggregate>", "term:dependency-unavailable", {})
++        for member in _joined_atom_candidates(domain, facts, variable_of=_derivation_variable, work=work):
++            key = tuple((name, _aggregate_identity_token(member[name])) for name in group_names)
++            groups.setdefault(key, [])
++            representatives[key] = member
++            work.aggregate_identity_tokens += len(key)
++            work.aggregate_group_lookups += 1
++
+     for binding in bindings:
+         work.aggregate_candidate_bindings += 1
+         if any(too_wide(binding[name]) for name in group_names if name in binding):
+@@ -1319,7 +1365,8 @@ def _aggregate_bindings(
+         )
+         work.aggregate_identity_tokens += len(key)
+         work.aggregate_group_lookups += 1
+-        groups.setdefault(key, []).append(binding)
++        if domain is None or key in groups:
++            groups.setdefault(key, []).append(binding)
+     work.aggregate_groups += len(groups)
+ 
+     collapsed: list[dict[str, Any]] = []
+@@ -1405,7 +1452,8 @@ def _aggregate_bindings(
+                 return [], RelationUnavailable(
+                     "<aggregate>", "term:exact-value-too-wide", MappingProxyType(dict(members[0]))
+                 )
+-        representative = {name: members[0][name] for name in group_names}
++        seed = members[0] if members else representatives[key]
++        representative = {name: seed[name] for name in group_names}
+         representative[result_name] = result
+         collapsed.append(representative)
+     return collapsed, None
+@@ -1566,9 +1614,15 @@ def _evaluate_stratified_extensions(
+                 row_lineage=tuple(lineage for _, lineage in retained),
+             )
+         possible.update(prior_possible or {})
++    domain_failures = _domain_unavailable(model, relations)
+     for component in strata:
+         if selected is not None and not selected.intersection(component):
+             continue
++        if any(head in domain_failures for head in component):
++            failure = next(domain_failures[head] for head in component if head in domain_failures)
++            for head in component:
++                unavailable[head] = replace(failure, relation=head)
++            continue
+         for head_id in component:
+             fact_type = fact_types[head_id]
+             state[head_id] = _TypedRelation(head_id, _relation_roles(model, fact_type), ())
+@@ -1727,7 +1781,7 @@ def _evaluate_stratified_extensions(
+                     if aggregate:
+                         analysis = analyze_declared_aggregate(model, clause)
+                         bindings, aggregate_failure = _aggregate_bindings(
+-                            clause, bindings, work, analysis
++                            clause, bindings, work, analysis, fact_view
+                         )
+                         if aggregate_failure is not None:
+                             failure = RelationUnavailable(
+@@ -1894,10 +1948,14 @@ def _exact_extension_calculator(
+     if selected is not None:
+         for head in selected:
+             unavailable.pop(head, None)
++    domain_failures = _domain_unavailable(model, relations)
+     for component in derivation_strata(document):
+         fact_type_id = component[0]
+         if selected is not None and fact_type_id not in selected:
+             continue
++        if fact_type_id in domain_failures:
++            unavailable[fact_type_id] = domain_failures[fact_type_id]
++            continue
+         fact_type = fact_types[fact_type_id]
+         rule = fact_type["derivation_rule"]
+         derivation = str(fact_type.get("derivation"))
+@@ -1930,7 +1988,7 @@ def _exact_extension_calculator(
+         fact_view = MappingProxyType(facts)
+         bindings = _clause_bindings(rule, fact_view, work)
+         aggregate_analysis = analyze_declared_aggregate(model, rule) if uses_aggregate else None
+-        bindings, aggregate_failure = _aggregate_bindings(rule, bindings, work, aggregate_analysis)
++        bindings, aggregate_failure = _aggregate_bindings(rule, bindings, work, aggregate_analysis, fact_view)
+         if aggregate_failure is not None:
+             unavailable[fact_type_id] = RelationUnavailable(
+                 fact_type_id,
+diff --git a/src/gnd/model/_validation.py b/src/gnd/model/_validation.py
+index 7de9fac1..d95e53a9 100644
+--- a/src/gnd/model/_validation.py
++++ b/src/gnd/model/_validation.py
+@@ -2961,6 +2961,11 @@ def _derivation_atoms(rule: Any):
+                 yield f".{key}[{index}]", atom, polarity
+ 
+ 
++    aggregate = rule.get("aggregate")
++    if isinstance(aggregate, dict) and isinstance(aggregate.get("domain"), dict):
++        yield ".aggregate.domain", aggregate["domain"], "domain"
++
++
+ def _safe_key(key: Any) -> str:
+     """A bounded, exception-safe rendering of a mapping key for a message.
+ 
+@@ -3145,6 +3150,11 @@ def analyze_aggregate(
+         if isinstance(head, dict)
+         else ()
+     )
++    if "domain" in aggregate:
++        domain = aggregate["domain"]
++        variables = {_derivation_variable(term) for term in _derivation_bind(domain).values()}
++        if function != "count" or not group or variables != set(group) or not variables <= _derivation_positive_variables(rule):
++            return empty
+     if set(group) - set(variable_primitives):
+         return AggregateAnalysis(
+             function,
+@@ -3316,6 +3326,12 @@ def analyze_declared_aggregate(
+         if isinstance(model, Model)
+         else model
+     )
++    aggregate = rule.get("aggregate")
++    if isinstance(aggregate, dict) and isinstance(aggregate.get("domain"), dict):
++        catalog = next((row for row in document.get("fact_types", ()) if isinstance(row, dict)
++                        and row.get("id") == aggregate["domain"].get("fact_type")), None)
++        if catalog is None or catalog.get("derivation", "asserted") != "asserted":
++            return AggregateAnalysis(None, None, (), None, (), None, None, (), "semantic:aggregate-shape")
+     return analyze_aggregate(
+         rule,
+         _derivation_variable_primitives(document, rule, include_aggregate_result=False),
+@@ -3419,7 +3435,7 @@ def derivation_dependency_edges(doc: Any) -> tuple[DerivationEdge, ...]:
+             dependency = atom.get("fact_type")
+             if dependency is None:
+                 continue
+-            label = "aggregate" if polarity == "positive" and "aggregate" in clause else (
++            label = "aggregate" if polarity in {"positive", "domain"} and "aggregate" in clause else (
+                 "negative" if polarity == "negated" else "positive"
+             )
+             edges.append(DerivationEdge(
+diff --git a/src/gnd/schema/orm-meta.schema.json b/src/gnd/schema/orm-meta.schema.json
+index 1e7dd959..32ebcf5c 100644
+--- a/src/gnd/schema/orm-meta.schema.json
++++ b/src/gnd/schema/orm-meta.schema.json
+@@ -2594,6 +2594,9 @@
+       ],
+       "additionalProperties": false,
+       "properties": {
++        "domain": {
++          "$ref": "#/$defs/atom"
++        },
+         "fn": {
+           "enum": [
+             "count",
+diff --git a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+index 1e7dd959..32ebcf5c 100644
+--- a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
++++ b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+@@ -2594,6 +2594,9 @@
+       ],
+       "additionalProperties": false,
+       "properties": {
++        "domain": {
++          "$ref": "#/$defs/atom"
++        },
+         "fn": {
+           "enum": [
+             "count",
+diff --git a/tests/fixtures/exact-numeric/count.orm.yaml b/tests/fixtures/exact-numeric/count.orm.yaml
+new file mode 100644
+index 00000000..1f4473e1
+--- /dev/null
++++ b/tests/fixtures/exact-numeric/count.orm.yaml
+@@ -0,0 +1,17 @@
++version: 1
++model_id: numeric-facts
++object_types:
++- {id: item, name: Item, kind: value, primitive: String}
++- {id: count, name: Count, kind: value, primitive: Integer}
++- {id: amount, name: Amount, kind: value, primitive: Float}
++fact_types:
++- {id: catalogue, reading: '{Item} is catalogued', roles: [{object_type: item, role_name: id}]}
++- {id: reading, reading: '{Item} has reading {Amount}', roles: [{object_type: item, role_name: id}, {object_type: amount, role_name: amount}]}
++- id: reading_count
++  reading: '{Item} has {Count} readings'
++  roles: [{object_type: item, role_name: id}, {object_type: count, role_name: n}]
++  derivation: derived
++  derivation_rule:
++    body: [{fact_type: catalogue, bind: {id: $i}}, {fact_type: reading, bind: {id: $i, amount: $a}}]
++    aggregate: {fn: count, of: $a, over: [$a], as: $n}
++    head: {id: $i, n: $n}
+diff --git a/tests/fixtures/exact-numeric/legacy-decimal.orm.yaml b/tests/fixtures/exact-numeric/legacy-decimal.orm.yaml
+new file mode 100644
+index 00000000..b6075e04
+--- /dev/null
++++ b/tests/fixtures/exact-numeric/legacy-decimal.orm.yaml
+@@ -0,0 +1,16 @@
++version: 1
++model_id: decimal-values
++object_types:
++- {id: item, name: Item, kind: value, primitive: String}
++- {id: amount, name: Amount, kind: value, primitive: Number, precision: 20, scale: 2}
++fact_types:
++- id: measured
++  reading: '{Item} has amount {Amount}'
++  roles: [{object_type: item, role_name: id}, {object_type: amount, role_name: amount}]
++  constraints:
++  - type: uniqueness
++    roles: [amount]
++    source: explicit
++    status: confirmed
++    modality: alethic
++    provenance: {user_quote: "Amounts must be distinct."}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 49ed3544..9667aba7 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -181,6 +181,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json',
+     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json',
+     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json',
++    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_exact_numeric_aggregates_phase1.py b/tests/test_exact_numeric_aggregates_phase1.py
+new file mode 100644
+index 00000000..1d58908d
+--- /dev/null
++++ b/tests/test_exact_numeric_aggregates_phase1.py
+@@ -0,0 +1,100 @@
++import json
++from copy import deepcopy
++from pathlib import Path
++
++import pytest
++from ruamel.yaml import YAML
++
++from gnd import api
++
++FIXTURES = Path(__file__).parent / "fixtures/exact-numeric"
++
++
++def count_model():
++    doc = YAML(typ="safe").load((FIXTURES / "count.orm.yaml").read_text())
++    rule = doc["fact_types"][-1]["derivation_rule"]
++    rule["aggregate"]["domain"] = rule["body"].pop(0)
++    return doc
++
++
++def evaluate(tmp_path, model, facts, *, covers=None):
++    m = tmp_path / "model.orm.json"
++    p = tmp_path / "population.json"
++    m.write_text(json.dumps(model))
++    p.write_text(json.dumps({"population": {"model": m.name, "source": "fixture",
++                            "covers": list(facts) if covers is None else covers}, "facts": facts}))
++    return api.check_with_extensions(m, p, fact_types=["reading_count"])
++
++
++def rows():
++    return {"catalogue": [{"id": "a"}, {"id": "b"}, {"id": "b"}],
++            "reading": [{"id": "b", "amount": 1}, {"id": "b", "amount": 2},
++                        {"id": "b", "amount": 2}, {"id": "outside", "amount": 5}],
++            "reading_count": [{"id": "a", "n": 0}, {"id": "b", "n": 2}]}
++
++
++def test_explicit_domain_counts(tmp_path):
++    facts = rows()
++    expected = facts["reading_count"]
++    for source in (facts, {name: list(reversed(items)) for name, items in facts.items()}):
++        report = evaluate(tmp_path, count_model(), source)
++        assert report["report"]["exit_code"] == 0, report
++        assert report["extensions"][0]["rows"] == expected
++    facts["catalogue"] = []
++    facts["reading_count"] = []
++    report = evaluate(tmp_path, count_model(), facts)
++    assert report["extensions"][0]["rows"] == []
++
++
++@pytest.mark.parametrize("missing", ["reading", "catalogue"])
++def test_uncovered_is_unavailable(tmp_path, missing):
++    facts = rows()
++    del facts[missing]
++    result = evaluate(tmp_path, count_model(), facts)
++    assert result["extensions"][0]["status"] == "unavailable"
++
++
++def test_legacy_and_domain_validation(tmp_path):
++    model = count_model()
++    rule = model["fact_types"][-1]["derivation_rule"]
++    rule["body"].insert(0, rule["aggregate"].pop("domain"))
++    assert evaluate(tmp_path, model, rows())["report"]["exit_code"] == 1
++    for domain, function in (({"fact_type": "catalogue", "bind": {"id": "$other"}}, "count"),
++                             ({"fact_type": "catalogue", "bind": {"id": "$i"}}, "sum")):
++        invalid = deepcopy(model)
++        aggregate = invalid["fact_types"][-1]["derivation_rule"]["aggregate"]
++        aggregate.update(domain=domain, fn=function)
++        path = tmp_path / "invalid.orm.json"
++        path.write_text(json.dumps(invalid))
++        assert api.validate(path)["exit_code"] == 3
++
++
++def test_catalog_row_bound(tmp_path):
++    from gnd.extensions import DOMAIN_ROW_LIMIT
++
++    facts = rows()
++    facts["catalogue"] = [{"id": "a"}] * DOMAIN_ROW_LIMIT
++    facts["reading_count"] = [{"id": "a", "n": 0}]
++    assert evaluate(tmp_path, count_model(), facts)["extensions"][0]["rows"] == facts["reading_count"]
++    facts["catalogue"].append({"id": "a"})
++    assert evaluate(tmp_path, count_model(), facts)["extensions"][0]["status"] == "unavailable"
++
++
++def test_compound_group_key(tmp_path):
++    doc = count_model()
++    for fact in doc["fact_types"]:
++        fact["roles"].append({"object_type": "count", "role_name": "site"})
++        fact["reading"] = fact["reading"].replace("{Count}", "{Count:n}") + " at {Count:site}"
++    rule = doc["fact_types"][-1]["derivation_rule"]
++    rule["head"]["site"] = "$site"
++    rule["body"][0]["bind"]["site"] = "$site"
++    rule["aggregate"]["domain"]["bind"]["site"] = "$site"
++    facts = rows()
++    for table in facts.values():
++        for row in table:
++            row["site"] = 1
++    facts["catalogue"].append({"id": "b", "site": 2})
++    facts["reading_count"].append({"id": "b", "n": 0, "site": 2})
++    result = evaluate(tmp_path, doc, facts)
++    assert result["report"]["exit_code"] == 0, result
++    assert len(result["extensions"][0]["rows"]) == 3

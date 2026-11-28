@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "reason": "Typed guarded literals and canonical surface rendering",
+  "predecessor": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json",
+  "predecessor_sha256": "361cdb6c9c5d56f855012a9f5a084c4605fe6c1a5862aa51fca2da0ed68e186c",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/model_verbalization.py",
+      "_guarded_term",
+      "term[kind.lower()]",
+      1
+    ],
+    [
+      "src/gnd/semantic_adapter.py",
+      "_guarded_term",
+      "value[kind.lower()]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8553,
+  "result_occurrences": 10616
+}

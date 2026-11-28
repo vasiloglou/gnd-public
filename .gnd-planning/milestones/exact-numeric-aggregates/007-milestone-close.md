@@ -1,0 +1,12 @@
+# Exact numeric aggregates close
+
+Delegated approval (auto=true), 2026-11-28, for NA1 through NA3 on PR 348 under the owner’s request to complete the six issue milestones in sequence. The close accepts the native implementation of #336 at bc0bb3459f1b83150c9dff5e4a289e6e69e2e8e9. The phase gates are 69d1788f, 3ad2f6fe and cde24b4a. The numbered phase records and notes/reviews preserve all four independent phase opinions including the separate review of the final arithmetic repairs.
+
+All six close-panel reviewers delivered valid opinions against the plan, results and delta hashes in the request committed at beb44e0b. The project requires four. The run SHA-256 is addd2c60e66d6131d5cede9ce2a7d0b88945f0488e0c997f31b914125838b07e. The final synthesis SHA-256 is dc65d58ca72c9b552e13bba7c4533293e122ee41846efc610a91582214cc7848. notes/close-panel-r1.md retains the grouped dispositions and notes/close-verification.md maps them to runnable evidence and the exact revisions.
+
+The follow-up independent reviewer found one regression on 2ddb6257. A large input relation was rejected even when only one binding survived the join. Four paired checks failed on that revision and passed on bc0bb345. They cover both input declaration orders and both complete and uncertain evaluation. The previous repair introduced the only follow-up finding (1/1), triggering the repository's bounded-review stop rule. Final acceptance rests on the independent finding, the before/after checks and the true-limit regression suite.
+
+The integrated native oracle, renamed-schema replay and versioned legacy comparison passed again after the repair. Eight loaded evaluator and schema files matched the final Git source. The verified wheel produced identical replay JSON. Its SHA-256 is 5825e3184e8f18a614a590f1f137b0902c74278b90535e30d3017db4b426ce71. Evidence includes measured keyed counts, exact decimal sums, guarded rational equality, nearest-even conversion, signed underflow, contribution and bit limits, and the canonical writer for neighboring large decimal amounts. Unsupported backend and certificate shapes have documented limits. External reporter acceptance, certification of external backends, release and PR merge are outside this ruling.
+
+The final combined test selection includes the shared guards, original NA1 selection, all COUNT certificates and all three numeric phases. The raw output is in evidence/NA3/final-runtime-shared.log.
+1176 passed, 2 deselected in 153.00s (0:02:33)

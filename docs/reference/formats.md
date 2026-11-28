@@ -104,3 +104,47 @@ The generated default model location is captured at generation time. Use `model_
 ### Named composite values
 
 Declare a value object type with `components: {region: String, id: Integer}` in place of its scalar primitive. Each population role or roster entry of that type carries exactly those fields, for example `{"region":"eu","id":7}`. Supply the model when loading the population. Field names and values determine identity independently of key order. Each component uses a scalar primitive, and a declaration admits up to 64 fields. A derivation head or comparison can select a member with `{of: "$key", component: region}`. The validator checks the member name and result type against the bound variable’s object type. Under typed codegen a value object named `key` generates `Value_key(region="eu", id=7)`; supply that object to its row constructor. Ordinary entities and multi-role keys retain their existing encodings.
+
+### Count over a finite catalog
+
+A count aggregate may name an asserted catalog atom, for example
+`domain: {fact_type: catalogue, bind: {id: $i}}`. Its bindings cover exactly
+the ordinary head group variables. The catalog is a membership filter. An
+out-of-catalog contribution never creates a group. Each distinct covered
+catalog key yields one row, including integer zero when the body has no
+matching contributions. A covered-empty catalog yields no rows. Missing
+coverage or an opaque cell in the asserted dependencies withholds the count.
+The domain path admits up to 10,000 catalog rows and 10,000 candidate body
+bindings. With no domain declaration, only contributing groups are materialized.
+
+### Exact numeric values
+
+Use the opt-in `Decimal` or `Rational` primitive with quoted text.
+Decimal accepts an ASCII sign, digits and an optional fractional part, such
+as `"-001.2500"`. Its canonical value is `"-1.25"`. Rational accepts a
+signed numerator and strictly positive denominator, such as `"-04/06"`,
+which becomes `"-2/3"`. Zero becomes `"0"` or `"0/1"`. There is a
+1,024-character wire limit and a 4,096-bit limit for each reduced component.
+Use `{decimal: "0.1"}` and `{rational: "1/10"}` in typed terms. Each
+primitive has its own identity. Native checking and generated typed rows
+preserve those values. Existing Number roles continue to accept JSON numbers.
+
+Non-integer sum, min and max retain the input primitive. An average of
+Decimal or Rational inputs returns Rational. Float and Number aggregates
+operate on the exact ratios of the presented integers and finite binary64
+values, rounding once at the result. Contributions are distinct by the
+ordered over-binding and evaluated value. Values fold in canonical token
+order, so input row order cannot affect the result. These new aggregates
+admit up to 10,000 candidate body bindings. The same ceiling applies to
+matched intermediate joins and component products. A source relation may be
+larger when the join filters it down. These aggregates require each intermediate
+numerator and denominator to fit in 4,096 bits. An unavailable aggregate
+emits no partial group. Native integer aggregate behavior is unchanged.
+
+Same-kind exact operands support add, sub, mul, neg and abs. For example,
+`{fn: add, args: [{rational: "1/10"}, {rational: "2/10"}]}` yields
+`"3/10"`. Apply `{fn: to_binary64, args: [{decimal: "0.1"}]}`
+for explicit nearest-even binary64 conversion. This conversion permits
+signed underflow to zero and refuses overflow. An aggregate whose mathematical
+result is exactly zero emits positive zero, including a sum over negative zero. Ordinary div retains binary64
+semantics. Decimal and Rational each use their declared wire representation.

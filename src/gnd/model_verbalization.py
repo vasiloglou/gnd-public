@@ -157,6 +157,10 @@ def _bound_text(bound: Any) -> str:
 
 
 def _guarded_term(term: Any, fallbacks: list[str] | None = None) -> str:
+    from gnd.exact_numbers import literal
+
+    if kind := literal(term):
+        return f"{kind} {_canonical(term[kind.lower()])}"
     if isinstance(term, dict) and set(term) == {"duration_days"}:
         return f"{term['duration_days']} calendar days"
     if isinstance(term, dict) and set(term) == {"date"}:
@@ -267,6 +271,8 @@ def _derivation_cnl(
             f"distinctly over ({over}) as {result}"
         )
         prefix = " and ".join(item for item in (body, negated) if item)
+        if isinstance(aggregate.get("domain"), dict):
+            clause += f" for each {_guarded_atom(aggregate['domain'], fallbacks)} including zero"
         sentence = f"when {prefix}; {clause}"
         if comparisons:
             sentence += f"; where {comparisons}"

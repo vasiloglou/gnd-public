@@ -1,0 +1,4 @@
+{
+  "population": {"model":"legacy-decimal.orm.yaml","source":"fixture","covers":["measured"]},
+  "facts": {"measured":[{"id":"a","amount":9007199254740992.01},{"id":"b","amount":9007199254740992.02}]}
+}

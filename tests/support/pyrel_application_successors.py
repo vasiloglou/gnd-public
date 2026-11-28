@@ -20,6 +20,7 @@ QUERY_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/literature-identity/evidence/main-integration/query-successor.json',
     ROOT / '.gnd-planning/milestones/growth-round-outcomes/evidence/GO2/query-successor.json',
     ROOT / '.gnd-planning/milestones/refactoring-followups/evidence/F3/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/binding-shape-successor.json',
 ]
 
 
@@ -171,6 +172,10 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/python-snapshot-evaluation/evidence/PS1/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/python-snapshot-evaluation/evidence/PS2/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/python-snapshot-evaluation/evidence/PS3/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB1/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB1/review-query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/disclosure-registry-successor.json',
 ]
 
 

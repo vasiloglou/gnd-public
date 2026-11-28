@@ -1,17 +1,10 @@
-# Findings ledger: phase-EP3-r1
+# EP3 review dispositions
 
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
+Claude Code verified the brief against a04f0713. Its direct opinion requested changes. The [retained summary](../../EP3-Claude-review.md) identifies the original output by digest. The review helper has no managed opinion for this round.
 
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
+| Finding | Evidence and decision |
+|---|---|
+| F1, blocking | Inspection confirmed the older result branch returned before checking the launch's contract identity. At 6d3dcfd6 the first declared launch must bind the validated contract. Its profile determines if an older terminal envelope is allowed. The regression changes the bytes of a genuine retained contract and removes it in a separate control. Both historical prompt formats still accept complete genuine archives. |
+| F2, diagnostic | The previous message described an empty list of walk floors. At 6d3dcfd6 a session with no floor receives a contract-bound session diagnostic. A declared walk retains the case-specific wording. |
 
-If the review returned no findings, replace the table with the line: No findings.
-
-| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
-|---|---|---|---|---|---|---|
+No second independent opinion was requested on these repairs.

@@ -1,0 +1,28 @@
+{
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/input-and-evidence-portability-plan.md",
+    "sha256": "5a1fe01d1db3e329c226c52bb9f972d3c56d65c262c29576588f226a41f7563d",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/close-results.md",
+    "sha256": "64617378d459aaf83d2af82e435ed7650ae357d8b205af9dcd5ba966cb9521c2",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/close-delta.md",
+    "sha256": "7f6f4ce05d988e821955851a2039914a0d8d9fab137400a9cfa739ad82dcf2de",
+    "media_type": "text/markdown"
+  },
+  "schema_version": 2,
+  "rubric": {
+    "name": "input-and-evidence-portability milestone close",
+    "criteria": [
+      "Check each scoped issue and exit predicate against the actual measured observations, including controlled negative examples and stated exclusions. Identify unsupported closure claims.",
+      "Check whether the public behavior, compatibility, issue disposition and scope of the independent reviews match the evidence. Cite the exact subject and proposed discriminating control.",
+      "Read the three supplied artifacts or the plan, and only directly relevant local files. Do not execute tests, build or delegate.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

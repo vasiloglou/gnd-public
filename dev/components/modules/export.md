@@ -69,14 +69,14 @@ AMIE-style mined rules: the typed triple export and the Horn-rule reader (ilp-le
 | `render(model, population, population_sha256) -> dict[str, bytes]` | function | 228 | ``amie/facts.tsv`` and ``amie/relations.json`` for one population. |
 | `render_tables(relations, skipped, facts, population_sha256) -> dict[str, bytes]` | function | 242 | :func:`render` over a relation table and pairs already built, so the mined |
 | `parse_rules(text) -> list[dict[str, Any]]` | function | 292 | AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6). |
-| `extract_rules(stdout) -> str` | function | 345 | Keep variable- and constant-first rule rows in AMIE's printed order. |
-| `canonical(body, head) -> tuple[tuple[str, str, str], ...]` | function | 360 | A rule up to variable renaming and body order: the least renaming over every |
-| `MinedRule` | class | 379 | One rule after the mapping: its constraint core and its typed atoms. |
-| `mapped(rule, index, relations, uncovered, shape, closures) -> MinedRule` | function | 430 | The mapping table of spec §6, in :data:`MAPPING_REFUSALS` order. |
-| `provenance(head_pairs, satisfied, fact_id, fact_type) -> list[str]` | function | 521 | Each satisfied head pair's first fact, named by FACT_ID, in satisfied order. |
-| `Counts` | class | 536 | Distinct head pairs: those the body reaches (denominator) and those that hold. |
-| `recount_work(rule, facts, index, *, limit) -> int` | function | 545 | Bound join prefixes, distinct projection and two scans of the head relation. |
-| `count(rule, facts, index, *, limit) -> Counts` | function | 560 | Recount distinct exported head pairs reached by literal-aware body joins. |
+| `extract_rules(stdout) -> str` | function | 349 | Keep variable- and constant-first rule rows in AMIE's printed order. |
+| `canonical(body, head) -> tuple[tuple[str, str, str], ...]` | function | 364 | A rule up to variable renaming and body order: the least renaming over every |
+| `MinedRule` | class | 383 | One rule after the mapping: its constraint core and its typed atoms. |
+| `mapped(rule, index, relations, uncovered, shape, closures) -> MinedRule` | function | 434 | The mapping table of spec §6, in :data:`MAPPING_REFUSALS` order. |
+| `provenance(head_pairs, satisfied, fact_id, fact_type) -> list[str]` | function | 525 | Each satisfied head pair's first fact, named by FACT_ID, in satisfied order. |
+| `Counts` | class | 540 | Distinct head pairs: those the body reaches (denominator) and those that hold. |
+| `recount_work(rule, facts, index, *, limit) -> int` | function | 549 | Bound join prefixes, distinct projection and two scans of the head relation. |
+| `count(rule, facts, index, *, limit) -> Counts` | function | 564 | Recount distinct exported head pairs reached by literal-aware body joins. |
 
 ## gnd.export.ilp_asp — `src/gnd/export/ilp_asp.py`
 Components: export.ilasp

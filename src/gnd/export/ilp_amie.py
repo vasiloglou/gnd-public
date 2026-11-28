@@ -322,14 +322,18 @@ def parse_rules(text: str) -> list[dict[str, Any]]:
             raise _refuse(f"line {number}: the head is one atom")
         if len(body) + 1 > MAX_ATOMS:
             raise _refuse(f"line {number}: more than {MAX_ATOMS} atoms")
-        for name, value, pattern in (("head coverage", coverage, _FIGURE),
-                                     ("standard confidence", standard, _FIGURE),
-                                     ("PCA confidence", pca, _FIGURE), ("Support", support, _COUNT),
-                                     ("body size", body_size, _SIZE), ("PCA body size", pca_body, _SIZE)):
-            if not value.isascii() or pattern.fullmatch(value) is None:
+        fields_to_check = (
+            ("head coverage", coverage, _FIGURE.fullmatch),
+            ("standard confidence", standard, _FIGURE.fullmatch),
+            ("PCA confidence", pca, _FIGURE.fullmatch),
+            ("Support", support, _COUNT.fullmatch),
+            ("body size", body_size, _SIZE.fullmatch),
+            ("PCA body size", pca_body, _SIZE.fullmatch),
+            ("functional variable", functional, lambda value, atom=head[0]: _functional_spelling(value, atom)),
+        )
+        for name, value, accepts in fields_to_check:
+            if not value.isascii() or not accepts(value):
                 raise _refuse(f"line {number}: {name} {value[:40]!r} is not in AMIE's spelling")
-        if not _functional_spelling(functional, head[0]):
-            raise _refuse(f"line {number}: functional variable {functional[:40]!r} is not in AMIE's spelling")
         key = canonical(body, head[0])
         if key in seen:
             raise _refuse(f"line {number}: the rule is printed twice")

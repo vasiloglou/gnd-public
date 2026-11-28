@@ -105,3 +105,11 @@ def test_cycle_terminal_loop_and_mapping_refusals(tmp_path):
         actual = api.graph_paths(MODEL, path, 1, 4, edges=EDGE, max_hops=hops)
         assert actual["count"] == len(solutions)
         assert actual["shortest_edge_ids"] == min(solutions,key=lambda ids:(len(ids),ids),default=None)
+
+
+def test_unsupported_relations_and_structured_endpoint():
+    assert api.graph_paths(MODEL, POP, 1, 4, edges={**EDGE, "fact_type": "reach"})["reason"] == "unsupported-relation"
+    reference = FIXTURE.parent / "rof3-model-identity/models/reference/model.orm.yaml"
+    catalog = {**EDGE, "fact_type": "dispatch_catalog_allows"}
+    assert api.graph_paths(reference, POP, 1, 4, edges=catalog)["reason"] == "unsupported-relation"
+    assert api.graph_paths(MODEL, POP, {"n": 1}, 4, edges=EDGE)["reason"] == "invalid-scalar"

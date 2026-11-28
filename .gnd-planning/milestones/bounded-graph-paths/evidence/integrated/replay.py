@@ -41,6 +41,10 @@ with TemporaryDirectory() as temporary:
 assert reports["covered-empty"]["count"] == 0 and reports["uncovered"]["count"] is None
 ordinary = api.check(model,population)
 assert ordinary["exit_code"] == 0 and ordinary["derivations"][0]["verdict"] == "pass"
+extension = api.check_with_extensions(model, population, fact_types=["reach"])["extensions"][0]
+assert extension["status"] == "complete"
+target_rows = sum(row == {"s": 1, "t": 4} for row in extension["rows"])
+assert target_rows == 1
 print(json.dumps({"fixture_hashes":{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in (model,population)},
                   "reports":reports,"ordinary_reachability":ordinary["derivations"][0]["verdict"],
-                  "ordinary_target_rows":sum(r == {"s":1,"t":4} for r in raw["facts"]["reach"])},indent=2))
+                  "ordinary_target_rows":target_rows},indent=2))

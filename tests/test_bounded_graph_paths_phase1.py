@@ -95,3 +95,21 @@ def test_input_shape_precedes_duplicate_ids():
             count_simple_paths([*repeated, extra], 1, 2)
     with pytest.raises(GraphInputError, match="invalid-edge-collection"):
         count_simple_paths(repeated, 1, 2, terminal_edges="rows")
+
+
+def test_longest_accepted_chain_and_scalar_width():
+    edges = [(i, i, i + 1) for i in range(64)]
+    result = count_simple_paths(edges, 0, 64, max_hops=64, max_work=64)
+    assert result["shortest_edge_ids"] == list(range(64))
+    assert result["count"] == 1 and result["work_used"] == 64
+    assert count_simple_paths(edges, 0, 64, max_hops=63)["count"] == 0
+    for identifier in ("é" * 2048, 1 << 4095):
+        assert count_simple_paths([(identifier, 0, 1)], 0, 1)["shortest_edge_ids"] == [identifier]
+    with pytest.raises(GraphInputError, match="invalid-scalar"):
+        count_simple_paths([("é" * 2049, 0, 1)], 0, 1)
+
+
+def test_work_ceiling_is_inclusive():
+    assert count_simple_paths([], 0, 1, max_work=1_000_000)["status"] == "exact"
+    with pytest.raises(GraphInputError, match="invalid-limit"):
+        count_simple_paths([], 0, 1, max_work=1_000_001)

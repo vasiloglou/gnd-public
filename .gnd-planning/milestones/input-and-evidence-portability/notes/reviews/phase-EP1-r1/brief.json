@@ -1,0 +1,30 @@
+{
+  "base": "96a84b1b",
+  "claims": [
+    "All delta coordinates must respond to the isolated factor identified by the reference matrix. Missing or altered fields must fail."
+  ],
+  "created": "2026-11-28T20:06:54.515000+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/reviews/phase-EP1-r1/diff.patch",
+      "sha256": "d07f6e1b45a0eec89d91e57fe894650c9867111e3d0cc3fe0d733528a17dc6b0"
+    },
+    {
+      "path": "tests/fixtures/session-portability/portable-v1-coordinates.json",
+      "sha256": "6aa013b661aafdd73ee233125b329fb9911a6e8cb68f92201a3d2ec10ca5a918"
+    },
+    {
+      "path": "tests/test_session_evidence_portability.py",
+      "sha256": "0c5f109d336bd538bfe6364da2502738e3b720b2be5c0fa689e6a3a1c995b5aa"
+    }
+  ],
+  "head": "96a84b1bf7458139df560fa1ce07fcb84d92ff6c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which portability claims are established or missed by the controlled offline trials and independent presence pins?",
+  "subject": "phase",
+  "version": 1
+}

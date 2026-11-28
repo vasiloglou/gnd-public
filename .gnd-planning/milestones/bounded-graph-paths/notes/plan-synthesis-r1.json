@@ -1,0 +1,624 @@
+{
+  "schema_version": 1,
+  "run_sha256": "c9acf90e17341df06634234af85e1eab8314c47a5432e55d5cb99c0ef83b375b",
+  "summary": "Approve the amended bounded graph contract with explicit path identity, terminal semantics, limits, privacy, coverage and independently comparable acceptance cases.",
+  "agreed_concerns": [
+    {
+      "title": "Define edge-distinct sequences over vertex-simple prefixes, union ordinary and terminal-completed routes, inclusive hops, empty path and loop outcomes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "path-identity-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "endpoints-unspecified"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "terminal-path-semantics"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-01-counting-semantics-gating"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-05-self-loop-outcome-unstated"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-1"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "path-identity-simple-vs-edge-distinct"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "max-hops-boundary-deferral-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "critical",
+      "summary": "Define edge-distinct sequences over vertex-simple prefixes, union ordinary and terminal-completed routes, inclusive hops, empty path and loop outcomes."
+    },
+    {
+      "title": "Fix deterministic order and work accounting including rejected candidates; specify the last allowed operation, null partial results, domain ordering and capped input normalization.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cutoff-result-semantics"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exact-boundary-inclusivity"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "order-invariant-work"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "tie-break-key-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cross-type-node-equality"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mixed-id-tie-break"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-02-indeterminate-result-shape"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-03-work-unit-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-04-tie-break-mechanism-unspecified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-2"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-3"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "shortest-example-unsound-under-work-cap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "tie-break-comparator-and-disclosure-collision"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cutoff-result-shape-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "termination-argument-and-cap-default"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Fix deterministic order and work accounting including rejected candidates; specify the last allowed operation, null partial results, domain ordering and capped input normalization."
+    },
+    {
+      "title": "Publish validation and trust order, staleness, coverage and disclosure boundaries, with model-bound fixtures.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "boundary-validation-order"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "disclosure-scope"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "uncovered-count-result"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "public-validation-precedence"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "per-input-validation-order-unassigned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "coverage-states-unmapped"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "snapshot-binding-staleness"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Publish validation and trust order, staleness, coverage and disclosure boundaries, with model-bound fixtures."
+    },
+    {
+      "title": "Pin the external issue locally, identify ancestry and exact plan/spec hashes, add specific comparison fixtures and distinguish ordinary reachability from multiplicity.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "evaluator-recursion-interaction"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "duplicated-criteria-text"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-4"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "exit-criteria-restate-deliverables"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "intake-baseline-is-reachability-not-counting"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gp1-spec-and-stale-index-unpinned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "baseline-commit-underidentified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "risks-section-duplicates-binding-rules"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-4",
+      "severity": "medium",
+      "summary": "Pin the external issue locally, identify ancestry and exact plan/spec hashes, add specific comparison fixtures and distinguish ordinary reachability from multiplicity."
+    }
+  ],
+  "divergent_concerns": [],
+  "prioritized_fixes": [
+    {
+      "title": "Define edge-distinct sequences over vertex-simple prefixes, union ordinary and terminal-completed routes, inclusive hops, empty path and loop outcomes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "path-identity-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "endpoints-unspecified"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "terminal-path-semantics"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-01-counting-semantics-gating"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-05-self-loop-outcome-unstated"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-1"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "path-identity-simple-vs-edge-distinct"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "max-hops-boundary-deferral-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Define edge-distinct sequences over vertex-simple prefixes, union ordinary and terminal-completed routes, inclusive hops, empty path and loop outcomes.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "path-identity-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "endpoints-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "terminal-path-semantics",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-01-counting-semantics-gating",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-05-self-loop-outcome-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-1",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "path-identity-simple-vs-edge-distinct",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "max-hops-boundary-deferral-gate",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Fix deterministic order and work accounting including rejected candidates; specify the last allowed operation, null partial results, domain ordering and capped input normalization.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cutoff-result-semantics"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exact-boundary-inclusivity"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "order-invariant-work"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "tie-break-key-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cross-type-node-equality"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mixed-id-tie-break"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-02-indeterminate-result-shape"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-03-work-unit-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-04-tie-break-mechanism-unspecified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-2"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-3"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "shortest-example-unsound-under-work-cap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "tie-break-comparator-and-disclosure-collision"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cutoff-result-shape-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "termination-argument-and-cap-default"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Fix deterministic order and work accounting including rejected candidates; specify the last allowed operation, null partial results, domain ordering and capped input normalization.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cutoff-result-semantics",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exact-boundary-inclusivity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "order-invariant-work",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "tie-break-key-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cross-type-node-equality",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mixed-id-tie-break",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-02-indeterminate-result-shape",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-03-work-unit-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gpp-04-tie-break-mechanism-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-2",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-3",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "shortest-example-unsound-under-work-cap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "tie-break-comparator-and-disclosure-collision",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cutoff-result-shape-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "termination-argument-and-cap-default",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Publish validation and trust order, staleness, coverage and disclosure boundaries, with model-bound fixtures.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "boundary-validation-order"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "disclosure-scope"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "uncovered-count-result"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "public-validation-precedence"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "per-input-validation-order-unassigned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "coverage-states-unmapped"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "snapshot-binding-staleness"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Publish validation and trust order, staleness, coverage and disclosure boundaries, with model-bound fixtures.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "boundary-validation-order",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "disclosure-scope",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "uncovered-count-result",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "public-validation-precedence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "per-input-validation-order-unassigned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "coverage-states-unmapped",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "snapshot-binding-staleness",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Pin the external issue locally, identify ancestry and exact plan/spec hashes, add specific comparison fixtures and distinguish ordinary reachability from multiplicity.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "evaluator-recursion-interaction"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "duplicated-criteria-text"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-4"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "exit-criteria-restate-deliverables"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "intake-baseline-is-reachability-not-counting"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gp1-spec-and-stale-index-unpinned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "baseline-commit-underidentified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "risks-section-duplicates-binding-rules"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Pin the external issue locally, identify ancestry and exact plan/spec hashes, add specific comparison fixtures and distinguish ordinary reachability from multiplicity.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "evaluator-recursion-interaction",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "duplicated-criteria-text",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "BGP-4",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "exit-criteria-restate-deliverables",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "intake-baseline-is-reachability-not-counting",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gp1-spec-and-stale-index-unpinned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "baseline-commit-underidentified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "risks-section-duplicates-binding-rules",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

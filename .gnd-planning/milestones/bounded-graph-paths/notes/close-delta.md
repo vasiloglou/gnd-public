@@ -1,0 +1,3 @@
+# Bounded graph milestone delta
+
+Issue #335 is implemented by the bounded scalar traversal and model-bound snapshot API on PR 347. Existing set-valued reachability and recursion restrictions are preserved. Counts remain exact within the hop bound or become indeterminate on insufficient work or missing evidence. User-selected relation mappings, formal validation order, privacy boundaries, a one-command native example, exact fixture hashes, phase rulings and independent review dispositions are in this milestone. The API accepts asserted candidate relations; derived or reference-owned relations and structured endpoints have explicit refusals. No external reporter signoff or merge is included.

@@ -612,3 +612,22 @@ report = api.check_duckdb("model.orm.json", "snapshot.duckdb", bindings={
 ```
 
 The gnd-duckdb-check/1 report supports fact-level uniqueness and mandatory participation, and single-fact projections on each side of subset rules. Bind every role of each participating asserted fact. Mandatory participation requires an explicit roster and coverage of other facts involving that object type. The supported model uses value types without subtyping; the supported columns are VARCHAR, BOOLEAN and signed integer types. NULL, views, incomplete columns and incompatible types produce fixed input errors. An unbound required relation produces an unchecked constraint. The adapter preserves repeated physical facts for uniqueness. An empty applicable fact scope produces vacuous. A successful evaluation returns the model, file and projection digests plus the DuckDB version. Keep the database checkpointed. The connection is read-only, with external access disabled, one worker thread, 256 MB engine memory and no disk spill. The deadline is 1–120 seconds. Witnesses use role order and deterministic typed ordering, with a cap of 0–100 rows per rule. Customer mode or a model with restricted roles omits counts and examples.
+
+### Bounded path counts
+
+An ordinary edge sequence visits each vertex at most once. An explicitly terminal edge can finish the sequence even when it returns to a visited vertex. Both ordinary and terminal-completed routes ending at the target count; an empty path never counts. Edge IDs are globally unique, and parallel edges have distinct IDs. The example minimizes length, then the entire edge-ID sequence. IDs order by Boolean, numeric, then text domain; equal numeric values share identity. Maximum hops includes a terminal edge. Reaching the hop bound defines an exact bounded result. Running out of edge examinations returns an indeterminate result with no partial count or example. Default limits are 16 hops and 100,000 examinations, with ceilings of 64 and 1,000,000 respectively. Normalization separately limits input to 16,384 edges and 16 MiB of identifier payload.
+
+Use the same relation binding for both directions of an ordinary edge, naming the applicable source and target roles. For the shipped bounded-graph diamond:
+
+```python
+from pathlib import Path
+from gnd import api
+
+fixture = Path("tests/fixtures/bounded-graph")
+edge = {"fact_type": "edge", "id": "id", "source": "s", "target": "t"}
+report = api.graph_paths(fixture / "model.orm.yaml", fixture / "diamond.json",
+                         1, 4, edges=edge, max_hops=2, max_work=4)
+assert report["count"] == 2 and report["shortest_edge_ids"] == ["a", "c"]
+```
+
+A missing relation in the population's coverage gives `indeterminate`. A covered relation with zero rows contributes no routes. An opaque bound value gives `indeterminate`; a stale population or incompatible role mapping gives `refused`. Customer disclosure or model-declared protection gives `withheld`, omitting coverage, count, work and example. The operation supports asserted candidate relations and named scalar roles.

@@ -125,6 +125,7 @@ SURFACES: Mapping[str, Surface] = {
     **{f"api:{name}": Surface(**_VIEW) for name in (
         "witness", "replay", "why_not", "snapshot_verdict", "export_lean", "export_souffle", "run_souffle", "souffle_witness")},
     "api:EvaluationSession.check_with_feedback": Surface("every-mode", note="session feedback is applied"),
+    "api:graph_paths": Surface("site", convention="bounded-examples"),
     "api:check_duckdb": Surface("site", convention="bounded-examples"),
     "api:EvaluationSession.observe": Surface("every-mode", note="returns the caller's own population"),
     "api:compose": Surface("every-mode", note="returns the caller's own composed population"),

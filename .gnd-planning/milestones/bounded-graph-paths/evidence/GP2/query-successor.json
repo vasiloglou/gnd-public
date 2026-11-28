@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "reason": "GP2 native graph snapshot input binding and coverage.",
+  "predecessor": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/binding-shape-successor.json",
+  "predecessor_sha256": "08e1ab7066aa50213c1107ecf9b45493d89977d8f992d15cb466237366dcd304",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/graph_snapshot.py",
+      "graph_paths",
+      "declaration['fact_types']",
+      1
+    ]
+  ],
+  "result_distinct_rows": 287,
+  "result_occurrences": 351,
+  "original_metric_current": 292
+}

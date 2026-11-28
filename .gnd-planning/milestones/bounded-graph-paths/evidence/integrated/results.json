@@ -1,0 +1,88 @@
+{
+  "fixture_hashes": {
+    "model.orm.yaml": "ff7789844b66f650074f90cfcdf8bea620a5094448df543a4dbfa7eb7f7bde9f",
+    "diamond.json": "76bc8ccd084651f35322c592ca602f2f63cce6801c3c988e85a5af6b191ff91c"
+  },
+  "reports": {
+    "diamond": {
+      "status": "exact",
+      "reason": null,
+      "work_used": 4,
+      "count": 2,
+      "shortest_edge_ids": [
+        "a",
+        "c"
+      ],
+      "coverage": {
+        "edge": true
+      }
+    },
+    "one-hop": {
+      "status": "exact",
+      "reason": null,
+      "work_used": 2,
+      "count": 0,
+      "shortest_edge_ids": null,
+      "coverage": {
+        "edge": true
+      }
+    },
+    "budget": {
+      "status": "indeterminate",
+      "reason": "work-limit",
+      "work_used": 3,
+      "count": null,
+      "shortest_edge_ids": null,
+      "coverage": {
+        "edge": true
+      }
+    },
+    "terminal-return": {
+      "status": "exact",
+      "reason": null,
+      "work_used": 6,
+      "count": 2,
+      "shortest_edge_ids": [
+        "a",
+        "c",
+        "z"
+      ],
+      "coverage": {
+        "edge": true,
+        "terminal": true
+      }
+    },
+    "absent": {
+      "status": "exact",
+      "reason": null,
+      "work_used": 4,
+      "count": 0,
+      "shortest_edge_ids": null,
+      "coverage": {
+        "edge": true
+      }
+    },
+    "covered-empty": {
+      "status": "exact",
+      "reason": null,
+      "work_used": 0,
+      "count": 0,
+      "shortest_edge_ids": null,
+      "coverage": {
+        "edge": true
+      }
+    },
+    "uncovered": {
+      "status": "indeterminate",
+      "reason": "uncovered-relation",
+      "coverage": {
+        "edge": false
+      },
+      "count": null,
+      "shortest_edge_ids": null,
+      "work_used": null
+    }
+  },
+  "ordinary_reachability": "pass",
+  "ordinary_target_rows": 1
+}

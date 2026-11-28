@@ -116,25 +116,26 @@ Stable in-process access to GND validation and checking reports.
 | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
 | `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 671 | Validate a model path or reuse a loaded model, returning its report. |
 | `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 683 | Check one population and return the same payload emitted by the CLI. |
-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 756 | Check supported constraints against an existing read-only local DuckDB snapshot. |
-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 764 | Check a snapshot and select bounded derived rows from that execution. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 829 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 884 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1071 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1099 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1160 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1182 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1225 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1254 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1371 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1395 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1410 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1418 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1428 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1437 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1449 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1452 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1455 | (no docstring) |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 756 | Count bounded directed paths in explicitly covered asserted graph relations. |
+| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 764 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 772 | Check a snapshot and select bounded derived rows from that execution. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 837 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 892 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1079 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1107 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1168 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1190 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1233 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1262 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1379 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1403 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1418 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1426 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1436 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1445 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1457 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1460 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1463 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -459,7 +460,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 158 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 159 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -564,6 +565,14 @@ One policy walk for document-extraction fact-type scope.
 | --- | --- | --- | --- |
 | `fact_type_scope(model) -> dict[str, str \| None]` | function | 18 | Classify every fact type once; ``None`` means document-extractable. |
 
+## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
+Components: api.graph_paths
+Project a validated asserted snapshot into the finite graph traversal.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 47 | Count routes through explicitly bound, covered relations. All refusals use fixed reasons. |
+
 ## gnd.graphs — `src/gnd/graphs.py`
 Components: infra.graphs
 Graph algorithms shared across layers; imports nothing from gnd.
@@ -571,6 +580,10 @@ Graph algorithms shared across layers; imports nothing from gnd.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `strongly_connected_components(nodes, successors) -> list[list[N]]` | function | 11 | Every strongly connected component, in Tarjan completion order. |
+| `GraphInputError` | class(ValueError) | 74 | Fixed reason; it never contains a supplied node or edge identifier. |
+| `path_limits(max_hops, max_work)` | function | 78 | (no docstring) |
+| `graph_scalar(value)` | function | 84 | Stable sorting key and normalized-input byte charge for a native scalar. |
+| `count_simple_paths(edges, source, target, *, max_hops, max_work, terminal_edges)` | function | 104 | Count bounded edge sequences and return the first shortest witness under typed ID order. |
 
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse

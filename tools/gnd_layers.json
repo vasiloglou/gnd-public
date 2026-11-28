@@ -92,6 +92,9 @@
     "gnd.anchors": {
       "layer": "infrastructure"
     },
+    "gnd.graph_snapshot": {
+      "layer": "entry"
+    },
     "gnd.duckdb_check": {
       "layer": "entry"
     },

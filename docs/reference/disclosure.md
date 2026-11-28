@@ -207,7 +207,7 @@ exactly one row. A test keeps this table equal to the code.
 <!-- disclosure-table:start -->
 | Surfaces | What they disclose |
 |---|---|
-| `gnd.api`: `check_duckdb` | omits counts and examples under `customer` or when any model role is restricted |
+| `gnd.api`: `graph_paths`, `check_duckdb` | omits counts and examples under `customer` or when any model role is restricted |
 | Command: `gnd check`, `gnd validate`, `gnd diff`, `gnd verbalize population`, `gnd measure`, `gnd verify`, `gnd judgments check` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |
 | `gnd.api`: `validate`, `check`, `check_with_extensions`, `diff`, `verbalize`, `transition`, `check_with_receipt`, `judgments`, `EvaluationSession.check`, `EvaluationSession.check_with_receipt`, `EvaluationSession.transition` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |
 | Output kind: `validate`, `check`, `admission`, `verify`, `transition`, `plan`, `batch`, `measure`, `population-verbalization`, `diff` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |

@@ -1,0 +1,88 @@
+{
+  "base": "630834d1",
+  "claims": [],
+  "created": "2026-11-28T17:37:02.831159+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/notes/reviews/GP2-r1/diff.patch",
+      "sha256": "98d65c86bd9ea0e43ded5343ec68d8eeb8e02a74b36ff3dd29a5086b4f5946d2"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json",
+      "sha256": "113399e9dfa098d6baf7b5793818e8b37722145389e478b533f002e0c2141357"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP2/focused.txt",
+      "sha256": "a44fbe89d91082ec62d84fd3ed69c663ab6ce427d41f5d9e4545b31aa1ae1c02"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json",
+      "sha256": "1dc60fed73bfa367283759f980c3efd8bab1ae43dbe750f1243031ca3bdbf54c"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "9b446284f7f4181b324c8ad2b8229191b954e98ab6b408fe70c90795188cb769"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "bf921435e67b0333a0fdb328db1c4a8c8add3a6c00151d47d67639b1288447ce"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "3e414b28c7260023aa0db9f32a7741fb0595b6491b7b2c42dc5f454490a0502d"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "8afbed1b73341eed93b5a719fe1bf0c41fac40d5b7a806e18de5044442036f55"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "922977b1df4ea7726da3d9247fe05f24bd9d5062203a6cbee04614dd086c3ca3"
+    },
+    {
+      "path": "src/gnd/graph_snapshot.py",
+      "sha256": "a01a84b35c45c11a01bedb14f221a12dfe28ad73a46e9a63f42b3c0a32d1c544"
+    },
+    {
+      "path": "tests/fixtures/bounded-graph/diamond.json",
+      "sha256": "76bc8ccd084651f35322c592ca602f2f63cce6801c3c988e85a5af6b191ff91c"
+    },
+    {
+      "path": "tests/fixtures/bounded-graph/model.orm.yaml",
+      "sha256": "ff7789844b66f650074f90cfcdf8bea620a5094448df543a4dbfa7eb7f7bde9f"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "234fb4df2470c4ca54341acc63e66d9e0f60ff07ced47d3d328860143dfc6a1e"
+    },
+    {
+      "path": "tests/test_graph_snapshot.py",
+      "sha256": "b014e3c51db519e2a9fc2e5c7f89a326e862324b3305fac57622b7a6fc0ddc01"
+    },
+    {
+      "path": "tests/test_public_api.py",
+      "sha256": "4f2446af15a11da2f47a5a2e811fd16cf9e4bbeedf0711bebd5256a6372ff924"
+    },
+    {
+      "path": "tests/test_v61_phase2_api.py",
+      "sha256": "84879fb665fe87cff169851cd049e72121a765206469c466adc2e4c9495d8509"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "fd8cfd9ff62cdf777047ad5a40073da0289516f1104221712fa792322034de7b"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/notes/phase-GP2-spec.md",
+      "sha256": "1b0821ab4a5fba10ce5b5c19f295cf124023f737c9004a509c49700f4497fb0e"
+    }
+  ],
+  "head": "d02d48df9d9b9063f10a79f8737dd7e024ec88ee",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review model/population validation, coverage and result contracts, role identity, limits and disclosure at design level. Use small ordinary graph fixtures only. No vulnerability reproduction or attack simulation.",
+  "subject": "phase",
+  "version": 1
+}

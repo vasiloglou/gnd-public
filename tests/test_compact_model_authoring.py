@@ -70,3 +70,58 @@ def test_invalid_reading_request(directive, explicit):
     fact["generate_reading"] = directive
     with pytest.raises(ModelValidationError, match="generate_reading"):
         load_model_bytes(json.dumps(doc).encode(), source="bad.json")
+
+
+def test_nested_terms_and_pinned_includes(tmp_path):
+    import hashlib
+
+    doc = compact()
+    doc["object_types"][0]["primitive"] = "Integer"
+    derived = doc["fact_types"][-1]
+    clause = derived["derivation_rule"]
+    clause["head"]["id"] = {"fn": "abs", "args": [{"fn": "neg", "args": ["$x"]}]}
+    derived["derivation_rule"] = [clause, deepcopy(clause)]
+    derived.pop("reading")
+    derived["generate_reading"] = True
+    raw = json.dumps(doc).encode()
+    included = tmp_path / "vocab.json"
+    included.write_bytes(raw)
+    root = tmp_path / "root.json"
+    root.write_text(json.dumps({"version": 5, "source": {"kind": "fixture"},
+                                "includes": [{"id": "vocab", "path": included.name,
+                                              "sha256": hashlib.sha256(raw).hexdigest()}]}))
+    expanded = load_model(root).fact_types[-1]
+    assert expanded["reading"] == "billable {item:id}"
+    assert expanded["derivation_rule"] == {"clauses": [clause, clause]}
+    assert included.read_bytes() == raw
+
+
+def test_renamed_reversed_role_claims(tmp_path):
+    doc = compact()
+    base, derived = doc["fact_types"][0], doc["fact_types"][-1]
+    base.update(id="input_pair", roles=[{"object_type": "item", "role_name": n} for n in ("id", "peer")],
+                reading="{Item:id} precedes {Item:peer}")
+    base.pop("constraints")
+    derived.update(id="reversed_pair", roles=deepcopy(list(reversed(base["roles"]))), generate_reading=True)
+    derived.pop("reading")
+    clause = {"body": [{"fact_type": "input_pair", "bind": {"peer": "$b", "id": "$a"}}],
+              "head": {"peer": "$b", "id": "$a"}}
+    derived["derivation_rule"] = [clause]
+    doc["fact_types"] = [base, derived]
+    candidate = tmp_path / "compact.yaml"
+    with candidate.open("w") as stream:
+        YAML().dump(doc, stream)
+    derived["reading"] = "reversed_pair {item:peer} {item:id}"
+    derived.pop("generate_reading")
+    derived["derivation_rule"] = {"clauses": [clause]}
+    reference = tmp_path / "long.json"
+    reference.write_text(json.dumps(doc))
+    assert load_model(candidate).model_dump() == load_model(reference).model_dump()
+    row = {"id": "a", "peer": "b"}
+    pop = tmp_path / "population.json"
+    pop.write_text(json.dumps({"population": {"model": candidate.name, "source": "fixture",
+                                               "covers": ["input_pair", "reversed_pair"]},
+                               "facts": {"input_pair": [row], "reversed_pair": [row]}}))
+    result = api.check(candidate, pop)
+    assert result["exit_code"] == 0
+    assert result["verdicts"] == api.check(reference, pop)["verdicts"]

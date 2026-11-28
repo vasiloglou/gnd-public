@@ -93,4 +93,4 @@ The loader bounds raw input and inherited-field expansion independently. Each so
 
 ### Compact clauses and generated readings
 
-A list at `derivation_rule` expands to a `clauses` mapping containing that list. Each member supplies its own body and head. Ordinary clause validation and evaluation apply in order. On a fact type, `generate_reading: true` supplies the fact identifier followed by one `{object_type:role_name}` placeholder per role in declaration order. Supply either an explicit reading or the generation directive. These forms work in both JSON and YAML source files, including pinned includes.
+A list at a fact type’s `derivation_rule` expands to a `clauses` mapping containing that list. Each member supplies its own body and head. Ordinary clause validation and evaluation apply in order. On a fact type, `generate_reading: true` supplies the fact identifier followed by one `{object_type:role_name}` placeholder per role in declaration order. Supply either an explicit reading or the generation directive. These forms work in both JSON and YAML source files, including pinned includes.

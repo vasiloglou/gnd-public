@@ -1,0 +1,273 @@
+diff --git a/.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json
+new file mode 100644
+index 00000000..61e34e4f
+--- /dev/null
++++ b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json
+@@ -0,0 +1,35 @@
++{
++  "schema_version": 1,
++  "reason": "GP1 input validation, edge indexing and iterative prefix-local traversal.",
++  "predecessor": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json",
++  "predecessor_sha256": "c17c5b219d8e6aae28ac5a52dcc550a947fbb5cd21f1449a39fa54540a92fbaf",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/graphs.py",
++      "count_simple_paths",
++      "adjacency.get(destination, ())",
++      1
++    ],
++    [
++      "src/gnd/graphs.py",
++      "count_simple_paths",
++      "adjacency.get(start, ())",
++      1
++    ],
++    [
++      "src/gnd/graphs.py",
++      "count_simple_paths",
++      "ids[key]",
++      1
++    ],
++    [
++      "src/gnd/graphs.py",
++      "count_simple_paths",
++      "stack[-1]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 8533,
++  "result_occurrences": 10590
++}
+diff --git a/.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/focused.txt b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/focused.txt
+new file mode 100644
+index 00000000..16934f9f
+--- /dev/null
++++ b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/focused.txt
+@@ -0,0 +1,4 @@
++........................................................................ [ 47%]
++........................................................................ [ 94%]
++........                                                                 [100%]
++152 passed in 1.97s
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 0b89fa54..e164a72f 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -571,6 +571,10 @@ Graph algorithms shared across layers; imports nothing from gnd.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `strongly_connected_components(nodes, successors) -> list[list[N]]` | function | 11 | Every strongly connected component, in Tarjan completion order. |
++| `GraphInputError` | class(ValueError) | 74 | Fixed reason; it never contains a supplied node or edge identifier. |
++| `path_limits(max_hops, max_work)` | function | 78 | (no docstring) |
++| `graph_scalar(value)` | function | 84 | Stable sorting key and normalized-input byte charge for a native scalar. |
++| `count_simple_paths(edges, source, target, *, max_hops, max_work, terminal_edges)` | function | 104 | Count bounded edge sequences and return the first shortest witness under typed ID order. |
+ 
+ ## gnd.incremental_state — `src/gnd/incremental_state.py`
+ Components: check.incremental_reuse
+diff --git a/docs/reference/python-api.md b/docs/reference/python-api.md
+index d5586c85..0ae3f716 100644
+--- a/docs/reference/python-api.md
++++ b/docs/reference/python-api.md
+@@ -612,3 +612,7 @@ report = api.check_duckdb("model.orm.json", "snapshot.duckdb", bindings={
+ ```
+ 
+ The gnd-duckdb-check/1 report supports fact-level uniqueness and mandatory participation, and single-fact projections on each side of subset rules. Bind every role of each participating asserted fact. Mandatory participation requires an explicit roster and coverage of other facts involving that object type. The supported model uses value types without subtyping; the supported columns are VARCHAR, BOOLEAN and signed integer types. NULL, views, incomplete columns and incompatible types produce fixed input errors. An unbound required relation produces an unchecked constraint. The adapter preserves repeated physical facts for uniqueness. An empty applicable fact scope produces vacuous. A successful evaluation returns the model, file and projection digests plus the DuckDB version. Keep the database checkpointed. The connection is read-only, with external access disabled, one worker thread, 256 MB engine memory and no disk spill. The deadline is 1–120 seconds. Witnesses use role order and deterministic typed ordering, with a cap of 0–100 rows per rule. Customer mode or a model with restricted roles omits counts and examples.
++
++### Bounded path counts
++
++An ordinary edge sequence visits each vertex at most once. An explicitly terminal edge can finish the sequence even when it returns to a visited vertex. Both ordinary and terminal-completed routes ending at the target count; an empty path never counts. Edge IDs are globally unique, and parallel edges have distinct IDs. The example minimizes length, then the entire edge-ID sequence. IDs order by Boolean, numeric, then text domain; equal numeric values share identity. Maximum hops includes a terminal edge. Reaching the hop bound defines an exact bounded result. Running out of edge examinations returns an indeterminate result with no partial count or example. Default limits are 16 hops and 100,000 examinations, with ceilings of 64 and 1,000,000 respectively. Normalization separately limits input to 16,384 edges and 16 MiB of identifier payload.
+diff --git a/src/gnd/graphs.py b/src/gnd/graphs.py
+index e2bd0491..01e79886 100644
+--- a/src/gnd/graphs.py
++++ b/src/gnd/graphs.py
+@@ -63,3 +63,103 @@ def strongly_connected_components(
+                 parent = work[-1][0]
+                 low[parent] = min(low[parent], low[node])
+     return components
++
++
++MAX_GRAPH_EDGES = 16_384
++MAX_GRAPH_BYTES = 16 * 1024 * 1024
++MAX_GRAPH_HOPS = 64
++MAX_GRAPH_WORK = 1_000_000
++
++
++class GraphInputError(ValueError):
++    """Fixed reason; it never contains a supplied node or edge identifier."""
++
++
++def path_limits(max_hops, max_work):
++    for value, ceiling in ((max_hops, MAX_GRAPH_HOPS), (max_work, MAX_GRAPH_WORK)):
++        if type(value) is not int or not 0 <= value <= ceiling:
++            raise GraphInputError("invalid-limit")
++
++
++def graph_scalar(value):
++    """Stable sorting key and normalized-input byte charge for a native scalar."""
++    import math
++
++    if type(value) is bool:
++        return (0, value), 1
++    if type(value) is int and value.bit_length() <= 4096:
++        return (1, value), max(1, (value.bit_length() + 7) // 8)
++    if type(value) is float and math.isfinite(value):
++        return (1, value), 8
++    if isinstance(value, str) and len(value) <= 4096:
++        try:
++            size = len(value.encode("utf-8"))
++        except UnicodeEncodeError:
++            raise GraphInputError("invalid-scalar") from None
++        if size <= 4096:
++            return (2, value), size
++    raise GraphInputError("invalid-scalar")
++
++
++def count_simple_paths(edges, source, target, *, max_hops=16, max_work=100_000, terminal_edges=()):
++    """Count bounded edge sequences and return the first shortest witness under typed ID order."""
++    path_limits(max_hops, max_work)
++    start, start_size = graph_scalar(source)
++    stop, stop_size = graph_scalar(target)
++    input_size = start_size + stop_size
++    adjacency = {}
++    ids = {}
++    for collection, terminal in ((edges, False), (terminal_edges, True)):
++        if isinstance(collection, (str, bytes, Mapping)) or not isinstance(collection, Iterable):
++            raise GraphInputError("invalid-edge-collection")
++        for row in collection:
++            if len(ids) >= MAX_GRAPH_EDGES:
++                raise GraphInputError("edge-input-limit")
++            if not isinstance(row, (list, tuple)) or len(row) != 3:
++                raise GraphInputError("invalid-edge")
++            edge_id, origin, destination = row
++            key, id_size = graph_scalar(edge_id)
++            left, left_size = graph_scalar(origin)
++            right, right_size = graph_scalar(destination)
++            input_size += id_size + left_size + right_size
++            if input_size > MAX_GRAPH_BYTES:
++                raise GraphInputError("edge-input-limit")
++            if key in ids:
++                raise GraphInputError("duplicate-edge-id")
++            ids[key] = edge_id
++            adjacency.setdefault(left, []).append((key, right, terminal))
++    for outgoing in adjacency.values():
++        outgoing.sort(key=lambda item: item[0])
++
++    count = work = 0
++    best = None
++    path = []
++    visited = {start}
++    stack = [(start, iter(adjacency.get(start, ())))] if max_hops else []
++    while stack:
++        node, outgoing = stack[-1]
++        candidate = next(outgoing, None)
++        if candidate is None:
++            stack.pop()
++            if path:
++                path.pop()
++                visited.remove(node)
++            continue
++        if work == max_work:
++            return {"status": "indeterminate", "reason": "work-limit", "work_used": work,
++                    "count": None, "shortest_edge_ids": None}
++        work += 1
++        key, destination, terminal = candidate
++        if not terminal and destination in visited:
++            continue
++        if destination == stop:
++            count += 1
++            # Sorted depth-first order visits paths of a given length in lexicographic order.
++            if best is None or len(path) + 1 < len(best):
++                best = [*path, key]
++        if not terminal and len(path) + 1 < max_hops:
++            visited.add(destination)
++            path.append(key)
++            stack.append((destination, iter(adjacency.get(destination, ()))))
++    return {"status": "exact", "reason": None, "work_used": work, "count": count,
++            "shortest_edge_ids": None if best is None else [ids[key] for key in best]}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 19d03008..92e1e5cc 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -178,6 +178,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/disclosure-registry-successor.json',
+     ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json',
+     ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json',
++    ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_bounded_graph_paths_phase1.py b/tests/test_bounded_graph_paths_phase1.py
+new file mode 100644
+index 00000000..29b9f98d
+--- /dev/null
++++ b/tests/test_bounded_graph_paths_phase1.py
+@@ -0,0 +1,69 @@
++from itertools import pairwise, permutations
++
++import pytest
++
++from gnd.graphs import GraphInputError, count_simple_paths
++
++DIAMOND = [("a", 1, 2), ("b", 1, 3), ("c", 2, 4), ("d", 3, 4)]
++
++
++def test_diamond_and_budget_boundary():
++    for edges in (DIAMOND, reversed(DIAMOND)):
++        exact = count_simple_paths(edges, 1, 4, max_hops=2, max_work=4)
++        assert exact == {"status":"exact", "reason":None, "work_used":4, "count":2, "shortest_edge_ids":["a","c"]}
++    missing = count_simple_paths(DIAMOND, 1, 4, max_hops=2, max_work=3)
++    assert missing == {"status":"indeterminate", "reason":"work-limit", "work_used":3,
++                       "count":None, "shortest_edge_ids":None}
++    assert count_simple_paths(DIAMOND, 1, 4, max_hops=1)["count"] == 0
++    assert count_simple_paths(DIAMOND, 1, 1, max_hops=0, max_work=0)["count"] == 0
++    assert count_simple_paths(DIAMOND, "absent", 4, max_work=0)["status"] == "exact"
++
++
++def test_cycles_parallel_and_last_edge():
++    edges = [("a", 1, 2), ("b", 1, 2), ("c", 2, 1)]
++    assert count_simple_paths(edges, 1, 2)["count"] == 2
++    assert count_simple_paths(edges, 1, 1)["count"] == 0
++    assert count_simple_paths(edges, 1, 1, terminal_edges=[("x", 2, 1)])["count"] == 2
++    terminal = [("x", 1, 1)]
++    assert count_simple_paths(edges, 1, 1, terminal_edges=terminal)["shortest_edge_ids"] == ["x"]
++    assert count_simple_paths(edges, 1, 2, terminal_edges=[("z",2,2)])["count"] == 4
++
++
++def test_mixed_identities_shortest_and_preflight():
++    edges = [(True, 0, 1), (1, 0, 1), ("a", False, 1)]
++    assert count_simple_paths(edges, 0.0, 1)["count"] == 2
++    assert count_simple_paths(edges, 0, 1)["shortest_edge_ids"] == [True]
++    assert count_simple_paths(edges, False, 1)["shortest_edge_ids"] == ["a"]
++    assert count_simple_paths([*DIAMOND, ("z",1,4)], 1, 4)["shortest_edge_ids"] == ["z"]
++    for more in ([(1.0, 3, 1)], [(1, 0, 1)]):
++        with pytest.raises(GraphInputError, match="duplicate-edge-id"):
++            count_simple_paths(edges, 0, 1, max_hops=0, terminal_edges=more)
++    for invalid in (float("nan"), {}, 2**4096, "a" * 4097):
++        with pytest.raises(GraphInputError, match="invalid-scalar"):
++            count_simple_paths([], invalid, 1)
++    for invalid in (-1, True, 65):
++        with pytest.raises(GraphInputError, match="invalid-limit"):
++            count_simple_paths([], {}, 1, max_hops=invalid)
++
++
++def test_independent_edge_permutation_oracle():
++    edges = [("c", 1, 2), ("a", 1, 2), ("b", 2, 3), ("d", 3, 1), ("e", 2, 1)]
++    terminals = [("p", 3, 2), ("q", 1, 1)]
++    for target in (1, 2, 3, 4):
++        for hops in range(5):
++            answers = []
++            for length in range(1, hops + 1):
++                for path in permutations(edges + terminals, length):
++                    if path[0][1] != 1 or path[-1][2] != target:
++                        continue
++                    if any(a[2] != b[1] for a,b in pairwise(path)):
++                        continue
++                    if any(edge in terminals for edge in path[:-1]):
++                        continue
++                    prefix = path[:-1] if path[-1] in terminals else path
++                    nodes = [1, *(edge[2] for edge in prefix)]
++                    if len(nodes) == len(set(nodes)):
++                        answers.append([edge[0] for edge in path])
++            actual = count_simple_paths(edges, 1, target, max_hops=hops, terminal_edges=terminals)
++            assert actual["count"] == len(answers)
++            assert actual["shortest_edge_ids"] == min(answers, key=lambda ids:(len(ids),ids), default=None)

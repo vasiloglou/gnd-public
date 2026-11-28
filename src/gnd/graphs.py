@@ -91,7 +91,7 @@ def graph_scalar(value):
         return (1, value), max(1, (value.bit_length() + 7) // 8)
     if type(value) is float and math.isfinite(value):
         return (1, value), 8
-    if isinstance(value, str) and len(value) <= 4096:
+    if type(value) is str and len(value) <= 4096:
         try:
             size = len(value.encode("utf-8"))
         except UnicodeEncodeError:
@@ -109,11 +109,16 @@ def count_simple_paths(edges, source, target, *, max_hops=16, max_work=100_000, 
     input_size = start_size + stop_size
     adjacency = {}
     ids = {}
-    for collection, terminal in ((edges, False), (terminal_edges, True)):
+    rows_seen = 0
+    duplicate = False
+    collections = ((edges, False), (terminal_edges, True))
+    for collection, _ in collections:
         if isinstance(collection, (str, bytes, Mapping)) or not isinstance(collection, Iterable):
             raise GraphInputError("invalid-edge-collection")
+    for collection, terminal in collections:
         for row in collection:
-            if len(ids) >= MAX_GRAPH_EDGES:
+            rows_seen += 1
+            if rows_seen > MAX_GRAPH_EDGES:
                 raise GraphInputError("edge-input-limit")
             if not isinstance(row, (list, tuple)) or len(row) != 3:
                 raise GraphInputError("invalid-edge")
@@ -125,9 +130,12 @@ def count_simple_paths(edges, source, target, *, max_hops=16, max_work=100_000, 
             if input_size > MAX_GRAPH_BYTES:
                 raise GraphInputError("edge-input-limit")
             if key in ids:
-                raise GraphInputError("duplicate-edge-id")
+                duplicate = True
+                continue
             ids[key] = edge_id
             adjacency.setdefault(left, []).append((key, right, terminal))
+    if duplicate:
+        raise GraphInputError("duplicate-edge-id")
     for outgoing in adjacency.values():
         outgoing.sort(key=lambda item: item[0])
 

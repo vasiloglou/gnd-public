@@ -1,0 +1,3 @@
+# GP1 · Finite path enumeration
+
+Implementation 82ff9e4b and its reviewed validation-order fix implement bounded iterative DFS with a prefix-local visited set, deterministic edge ordering and explicit work accounting. Input normalization is bounded independently. Both exact and exhausted results have explicit field contracts. The independent permutation oracle enumerates small graphs without using adjacency traversal. The reviewer additionally compared mixed native identifiers, hop and exact-work boundary cases and reported one refusal precedence bug, repaired with a red/green test. Focused results after repairs: 154 passed. Existing reachability remains unchanged. See evidence/GP1 and notes/reviews/GP1-r1.

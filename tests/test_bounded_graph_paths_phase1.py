@@ -67,3 +67,31 @@ def test_independent_edge_permutation_oracle():
             actual = count_simple_paths(edges, 1, target, max_hops=hops, terminal_edges=terminals)
             assert actual["count"] == len(answers)
             assert actual["shortest_edge_ids"] == min(answers, key=lambda ids:(len(ids),ids), default=None)
+
+
+def test_normalization_limits_and_invalid_shapes():
+    from gnd.graphs import MAX_GRAPH_EDGES
+
+    def edges(n):
+        return ((i, 0, 1) for i in range(n))
+
+    assert count_simple_paths(edges(MAX_GRAPH_EDGES), 2, 3)["count"] == 0
+    with pytest.raises(GraphInputError, match="edge-input-limit"):
+        count_simple_paths(edges(MAX_GRAPH_EDGES + 1), 2, 3)
+    long_node = "q" * 4096
+    with pytest.raises(GraphInputError, match="edge-input-limit"):
+        count_simple_paths(((i, long_node, long_node) for i in range(2500)), 1, 2)
+    for invalid in ({}, "123", None):
+        with pytest.raises(GraphInputError, match="invalid-edge-collection"):
+            count_simple_paths(invalid, 0, 1)
+    with pytest.raises(GraphInputError, match="invalid-edge"):
+        count_simple_paths([(1, 2)], 0, 1)
+
+
+def test_input_shape_precedes_duplicate_ids():
+    repeated = [("edge", 1, 2)] * 2
+    for extra, reason in ((("x", 1), "invalid-edge"), (("x", 1, None), "invalid-scalar")):
+        with pytest.raises(GraphInputError, match=reason):
+            count_simple_paths([*repeated, extra], 1, 2)
+    with pytest.raises(GraphInputError, match="invalid-edge-collection"):
+        count_simple_paths(repeated, 1, 2, terminal_edges="rows")

@@ -1,0 +1,2 @@
+tests/test_rof4_accept_identities.py::test_t8_the_generated_plan_refuses_the_canonical_example [pyrel_oracle]
+tests/test_development_scaffold.py::test_manifest_bytes_modes_and_sizes [evidence]

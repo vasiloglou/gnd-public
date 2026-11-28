@@ -72,7 +72,9 @@ def replay():
             report = api.check(path, pp)
             results[name] = [report["exit_code"], report["verdicts"][0]["verdict"],
                              report["derivations"][0]["verdict"]]
-            assert api.check(other, pp)["exit_code"] == report["exit_code"]
+            baseline = api.check(other, pp)
+            for field in ("exit_code", "verdicts", "derivations"):
+                assert baseline[field] == report[field]
         assert results == {"original":[0,"pass","pass"],"reordered":[0,"pass","pass"],
                            "wrong-claim":[1,"pass","fail"],"duplicate":[1,"fail","pass"]}
         extension = next(project.glob("references/*.md"))
@@ -81,6 +83,8 @@ def replay():
         subprocess.run(command, check=True, capture_output=True)
         assert before == (digest(extension), digest(source)) and digest(path) == original
         return {"source_sha256":original,"fixture_sha256":digest(FIXTURE), "origin_fields":sorted(origin.fields),
+                "explicit_source_sha256":digest(other), "full_native_verdicts_equal":True,
+                "generated_before":before[1], "generated_after":digest(source),
                 "equivalent_explicit_model":True,"typed_roundtrip":True,"results":results,
                 "authored_extension_sha256":before[0],"generated_bytes_stable_on_regeneration":True}
 

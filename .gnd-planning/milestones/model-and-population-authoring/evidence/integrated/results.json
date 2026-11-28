@@ -1,7 +1,11 @@
 {
   "authored_extension_sha256": "44bf72090708c7e2452d08599178a13114b649afd6c4347015b380cf32660754",
   "equivalent_explicit_model": true,
+  "explicit_source_sha256": "69836c7f7f92b322f3c9adeda9ea228efddd934a4f40f92a64f33d20badc26f9",
   "fixture_sha256": "ab688cd6c849504d45ea665ded7115a32451bdc7cba6d09592a7aa7e2d41abf1",
+  "full_native_verdicts_equal": true,
+  "generated_after": "b80cd5dfc2322219185856977b6e5362eecca43c076ff3074bc9464e3e366964",
+  "generated_before": "b80cd5dfc2322219185856977b6e5362eecca43c076ff3074bc9464e3e366964",
   "generated_bytes_stable_on_regeneration": true,
   "origin_fields": [
     "modality",

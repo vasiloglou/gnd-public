@@ -1,0 +1,522 @@
+{
+  "schema_version": 1,
+  "run_sha256": "e8801850607199fd0c2189c7865c40daa92f4073b8361ebd3516350d7925d635",
+  "summary": "Six usable reviewers requested measurable gates around invalid inputs, include provenance, compatibility, scalar/compound identities and regeneration. The revision assigns each observation to a phase.",
+  "agreed_concerns": [
+    {
+      "title": "Pin file-local defaults, empty and invalid cases, and include provenance",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma1-no-concrete-acceptance"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "include-identity-unfixtured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ma-exit-criteria-not-observable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "include-scope-unowned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ma1-refusal-fixtures-unlisted"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "exit-criteria-duplicate-behavior-prose"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "binding-rule-vs-open-decision"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Pin file-local defaults, empty and invalid cases, and include provenance"
+    },
+    {
+      "title": "Refuse ambiguous shorthand with paired positive and negative cases",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma2-no-ambiguity-refusal"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "MA2-AMBIGUOUS-INPUT"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "invalid-inputs-only-ma4"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ma2-ma3-no-invalid-input-acceptance"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Refuse ambiguous shorthand with paired positive and negative cases"
+    },
+    {
+      "title": "Define strict typed builder coverage, invalid-role handling and legacy constructors",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ma3-missing-invalid-input-verification"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-intake-defect-not-acceptance"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-terms-underspecified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ma3-constructor-break-undecided"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Define strict typed builder coverage, invalid-role handling and legacy constructors"
+    },
+    {
+      "title": "Compare generation, regeneration and real legacy interfaces from fixed fixtures",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-interface-compatibility-verification"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "existing-caller-baseline-unnamed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "intake-claims-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "regeneration-no-observable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "component-index-stale-unchecked"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "existing-interfaces-not-located"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "prev-interface-comparison-unspecified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "acceptance-relies-on-mutable-issue-text"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-4",
+      "severity": "medium",
+      "summary": "Compare generation, regeneration and real legacy interfaces from fixed fixtures"
+    },
+    {
+      "title": "Assign composite encoding, compatibility and invalid/round-trip evidence",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "undocumented-dependency"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-ma4-interface-compat"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma4-error-paths-narrow"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "MA4-COMPOSITE-ROUNDTRIP"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "risk-section-has-no-risks"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-5",
+      "severity": "medium",
+      "summary": "Assign composite encoding, compatibility and invalid/round-trip evidence"
+    }
+  ],
+  "divergent_concerns": [],
+  "prioritized_fixes": [
+    {
+      "title": "Pin file-local defaults, empty and invalid cases, and include provenance",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma1-no-concrete-acceptance"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "include-identity-unfixtured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ma-exit-criteria-not-observable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "include-scope-unowned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ma1-refusal-fixtures-unlisted"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "exit-criteria-duplicate-behavior-prose"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "binding-rule-vs-open-decision"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Pin file-local defaults, empty and invalid cases, and include provenance",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma1-no-concrete-acceptance",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "include-identity-unfixtured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ma-exit-criteria-not-observable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "include-scope-unowned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ma1-refusal-fixtures-unlisted",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "exit-criteria-duplicate-behavior-prose",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "binding-rule-vs-open-decision",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Refuse ambiguous shorthand with paired positive and negative cases",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma2-no-ambiguity-refusal"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "MA2-AMBIGUOUS-INPUT"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "invalid-inputs-only-ma4"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ma2-ma3-no-invalid-input-acceptance"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Refuse ambiguous shorthand with paired positive and negative cases",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma2-no-ambiguity-refusal",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "MA2-AMBIGUOUS-INPUT",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "invalid-inputs-only-ma4",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ma2-ma3-no-invalid-input-acceptance",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Define strict typed builder coverage, invalid-role handling and legacy constructors",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ma3-missing-invalid-input-verification"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-intake-defect-not-acceptance"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-terms-underspecified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ma3-constructor-break-undecided"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Define strict typed builder coverage, invalid-role handling and legacy constructors",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ma3-missing-invalid-input-verification",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-intake-defect-not-acceptance",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-terms-underspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ma3-constructor-break-undecided",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Compare generation, regeneration and real legacy interfaces from fixed fixtures",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-interface-compatibility-verification"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "existing-caller-baseline-unnamed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "intake-claims-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "regeneration-no-observable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "component-index-stale-unchecked"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "existing-interfaces-not-located"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "prev-interface-comparison-unspecified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "acceptance-relies-on-mutable-issue-text"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Compare generation, regeneration and real legacy interfaces from fixed fixtures",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-interface-compatibility-verification",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "existing-caller-baseline-unnamed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "intake-claims-unevidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "regeneration-no-observable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "component-index-stale-unchecked",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "existing-interfaces-not-located",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "prev-interface-comparison-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "acceptance-relies-on-mutable-issue-text",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Assign composite encoding, compatibility and invalid/round-trip evidence",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "undocumented-dependency"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-ma4-interface-compat"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma4-error-paths-narrow"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "MA4-COMPOSITE-ROUNDTRIP"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "risk-section-has-no-risks"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Assign composite encoding, compatibility and invalid/round-trip evidence",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "undocumented-dependency",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-ma4-interface-compat",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma4-error-paths-narrow",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "MA4-COMPOSITE-ROUNDTRIP",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "risk-section-has-no-risks",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

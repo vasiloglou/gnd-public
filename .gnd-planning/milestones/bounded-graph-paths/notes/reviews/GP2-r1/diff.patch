@@ -1,0 +1,683 @@
+diff --git a/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json
+new file mode 100644
+index 00000000..45a2073b
+--- /dev/null
++++ b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json
+@@ -0,0 +1,29 @@
++{
++  "schema_version": 1,
++  "reason": "GP2 model-index binding and bounded traversal of validated snapshot rows.",
++  "predecessor": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json",
++  "predecessor_sha256": "e8e027ad9568807e55122a3c1621ae5ff170fbb3f1316084b0866fd5b751440f",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/graph_snapshot.py",
++      "graph_paths",
++      "_PRIMITIVE_PREDICATES[main[3]]",
++      1
++    ],
++    [
++      "src/gnd/graph_snapshot.py",
++      "graph_paths",
++      "pop.facts.get(name, ())",
++      2
++    ],
++    [
++      "src/gnd/graph_snapshot.py",
++      "graph_paths",
++      "row[role]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 8536,
++  "result_occurrences": 10594
++}
+diff --git a/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/focused.txt b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/focused.txt
+new file mode 100644
+index 00000000..18f77f0e
+--- /dev/null
++++ b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/focused.txt
+@@ -0,0 +1,2 @@
++...........................................                              [100%]
++43 passed in 0.94s
+diff --git a/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json
+new file mode 100644
+index 00000000..163421d5
+--- /dev/null
++++ b/.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json
+@@ -0,0 +1,18 @@
++{
++  "schema_version": 1,
++  "reason": "GP2 native graph snapshot input binding and coverage.",
++  "predecessor": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/binding-shape-successor.json",
++  "predecessor_sha256": "08e1ab7066aa50213c1107ecf9b45493d89977d8f992d15cb466237366dcd304",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/graph_snapshot.py",
++      "graph_paths",
++      "declaration['fact_types']",
++      1
++    ]
++  ],
++  "result_distinct_rows": 287,
++  "result_occurrences": 351,
++  "original_metric_current": 292
++}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 10d918bc..d72d7b6d 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -14,7 +14,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
+ - status: canonical
+ - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports
+-- members_uses: agent.solve, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, … +81 more (graph.md)
++- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +82 more (graph.md)
+ - flow: cli.dispatch -> cli.checking_command -> cli.api -> check.service -> model.loading -> model.population_loading -> checker.evaluate -> check.admission -> checker.reports
+ - notes: Extension calculation, semantic snapshot adapters and redaction branch inside check.service and checker.evaluate. Anchored and composed checks add anchor binding before evaluation. Under `--rule-ids` (report version 15) the service adds declared rule identity, remedies and acyclic extents; `--baseline` checks the base population too and compares the two in check.baseline, and the exit band then comes from `band(report, comparison, allow_vacuous=)`.
+ 
+@@ -2199,7 +2199,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/checking_service.py
+ - uses: assurance.evidence, assurance.policy, check.admission, check.baseline, check.branches, check.calculation_scope, check.compiled_obligations, check.snapshot_decision, checker.evaluate, infra.artifacts, infra.errors, infra.exit_codes, infra.report_payloads, infra.report_redaction, model.address, model.anchors, model.composition, model.loading, model.population_loading, model.query_index, model.reference_binding, model.scalar_terms, semantics.transitions
+-- used_by: cli.api, infra.text_output, model.diff
++- used_by: api.graph_paths, cli.api, infra.text_output, model.diff
+ - part_of: subsystem.check
+ - tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py
+ - checked: partial
+@@ -2213,7 +2213,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: report dictionaries or complete model review text; optional in-process receipt or session feedback
+ - status: canonical
+ - modules: src/gnd/api.py
+-- uses: assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
++- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ - part_of: subsystem.check
+ - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py
+@@ -2221,6 +2221,19 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - notes: api.py also owns transition/validation orchestration and delegates lane exports; a single module has several public jobs.
+ 
+ 
++### api.graph_paths
++
++- does: Project covered asserted relations and apply disclosure before bounded path counting [graph_paths].
++- verbs: count routes, bind snapshot edges, report coverage
++- in: Model, validated population, relation bindings, endpoints and limits.
++- out: Bounded count and one shortest example, or a fixed reason.
++- status: canonical
++- modules: src/gnd/graph_snapshot.py
++- uses: check.population_structure, check.service, infra.disclosure, infra.errors, infra.graphs, infra.report_redaction, model.query_index
++- used_by: cli.api
++- tests: tests/test_graph_snapshot.py
++- docs: docs/reference/python-api.md
++
+ ### check.duckdb
+ - does: Evaluate supported asserted constraints over catalog-validated, read-only DuckDB projections [run].
+ - verbs: check database snapshot, bind fact roles to tables, bound violation examples
+@@ -2368,7 +2381,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/errors.py
+ - uses: (none)
+-- used_by: check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, evolve.population_check, … +32 more (graph.md)
++- used_by: api.graph_paths, check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, … +33 more (graph.md)
+ - tests: tests/test_rf2_helpers.py, tests/test_rf3_core.py, tests/test_m3_population_schema.py, tests/test_incremental_state.py
+ - notes: Defining home; historical gnd.model, gnd.population, gnd.checker and gnd.transition identities are retained through aliases and __module__ assignments.
+ 
+@@ -2461,7 +2474,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/disclosure.py
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, check.duckdb, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, witness.service
++- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.duckdb, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, … +1 more (graph.md)
+ - tests: tests/test_disclosure_mode.py, tests/test_disclosure_docs.py, tests/test_why_not_near_misses_public.py
+ - notes: Customer mode wins over internal mode from either source. The surface registry includes both COUNT membership commands. Forward propagates only the restrictive customer setting.
+ 
+@@ -2594,7 +2607,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/model_index.py
+ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
+-- used_by: check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, … +48 more (graph.md)
++- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +49 more (graph.md)
+ - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
+ - in: Loaded Model and query identifiers.
+ - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows.
+@@ -2675,7 +2688,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/popvalidate.py
+ - uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
+-- used_by: check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, … +4 more (graph.md)
++- used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, … +5 more (graph.md)
+ - tests: tests/test_popvalidate.py
+ - in: Parsed population document and Model.
+ - out: Ordered ValidationIssue list including warning severity.
+@@ -2815,7 +2828,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/redaction.py
+ - uses: check.branches, check.compiled_obligations, infra.artifacts, model.atom_bindings, model.loading, model.scalar_terms
+-- used_by: check.duckdb, check.service, cli.api, cli.checking_command, discover.service, exp.service, export.ilp_service, export.mined_rules, export.ossie, export.verification, infra.report_payloads, infra.text_output, … +3 more (graph.md)
++- used_by: api.graph_paths, check.duckdb, check.service, cli.api, cli.checking_command, discover.service, exp.service, export.ilp_service, export.mined_rules, export.ossie, export.verification, infra.report_payloads, … +4 more (graph.md)
+ - tests: tests/test_v62_phase1_redaction.py, tests/test_public_redaction_reports.py
+ - checked: partial
+ - notes: Projection copies the completed payload after verdict evaluation; project_failure builds a separate witness-free failure envelope.
+@@ -3007,7 +3020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/graphs.py
+ - uses: (none)
+-- used_by: export.pyrel_rules, model.validation, semantics.snapshot_spec
++- used_by: api.graph_paths, export.pyrel_rules, model.validation, semantics.snapshot_spec
+ - tests: tests/test_rc2_acyclic_extent.py
+ - checked: full
+ 
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 83143238..b3fb9613 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -55,6 +55,31 @@ Generated by `scripts/components_index.py`.
+ #### agent.solve -> infra.input_policy
+ - `src/gnd/solve.py -> src/gnd/input_policy.py`
+ 
++### api.graph_paths
++- uses: check.population_structure, check.service, infra.disclosure, infra.errors, infra.graphs, infra.report_redaction, model.query_index
++- used_by: cli.api
++
++#### api.graph_paths -> check.population_structure
++- `src/gnd/graph_snapshot.py -> src/gnd/popvalidate.py`
++
++#### api.graph_paths -> check.service
++- `src/gnd/graph_snapshot.py -> src/gnd/checking_service.py`
++
++#### api.graph_paths -> infra.disclosure
++- `src/gnd/graph_snapshot.py -> src/gnd/disclosure.py`
++
++#### api.graph_paths -> infra.errors
++- `src/gnd/graph_snapshot.py -> src/gnd/errors.py`
++
++#### api.graph_paths -> infra.graphs
++- `src/gnd/graph_snapshot.py -> src/gnd/graphs.py`
++
++#### api.graph_paths -> infra.report_redaction
++- `src/gnd/graph_snapshot.py -> src/gnd/redaction.py`
++
++#### api.graph_paths -> model.query_index
++- `src/gnd/graph_snapshot.py -> src/gnd/model_index.py`
++
+ ### assurance.claim_graph
+ - uses: assurance.identity, assurance.inheritance
+ - used_by: assurance.claims, assurance.evidence
+@@ -410,7 +435,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### check.population_structure
+ - uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
+-- used_by: check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, synth.pool, synth.prediction, synth.values, witness.schema
++- used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, synth.pool, synth.prediction, synth.values, witness.schema
+ 
+ #### check.population_structure -> check.universe
+ - `src/gnd/popvalidate.py -> src/gnd/universe.py`
+@@ -441,7 +466,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### check.service
+ - uses: assurance.evidence, assurance.policy, check.admission, check.baseline, check.branches, check.calculation_scope, check.compiled_obligations, check.snapshot_decision, checker.evaluate, infra.artifacts, infra.errors, infra.exit_codes, infra.report_payloads, infra.report_redaction, model.address, model.anchors, model.composition, model.loading, model.population_loading, model.query_index, model.reference_binding, model.scalar_terms, semantics.transitions
+-- used_by: cli.api, infra.text_output, model.diff
++- used_by: api.graph_paths, cli.api, infra.text_output, model.diff
+ 
+ #### check.service -> assurance.evidence
+ - `src/gnd/checking_service.py -> src/gnd/assurance_evidence.py`
+@@ -678,9 +703,12 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/checker/_reports.py -> src/gnd/proof_kernel.py`
+ 
+ ### cli.api
+-- uses: assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
++- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ 
++#### cli.api -> api.graph_paths
++- `src/gnd/api.py -> src/gnd/graph_snapshot.py`
++
+ #### cli.api -> assurance.evidence
+ - `src/gnd/api.py -> src/gnd/assurance_evidence.py`
+ 
+@@ -3728,11 +3756,11 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.disclosure
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, check.duckdb, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, witness.service
++- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.duckdb, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, exp.service, export.service, review.adapters, witness.service
+ 
+ ### infra.errors
+ - uses: (none)
+-- used_by: check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, evolve.population_check, evolve.schema, evolve.service, examples.literature_interop, examples.literature_revision, examples.literature_verdict, export.applications, export.ilp_service, export.include_roots, export.lean_bundle, export.lean_lowering, export.pyrel_emit, export.pyrel_rules, export.souffle_bundle, extract.flatten_service, extract.manifest, extract.service, infra.report_payloads, infra.safe_filesystem, model.document, model.loading, model.ossie_import, model.population_loading, model.population_sentences, model.scalar_identity, model.scalar_terms, model.validation, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, synth.service, witness.count_membership, witness.service
++- used_by: api.graph_paths, check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, evolve.population_check, evolve.schema, evolve.service, examples.literature_interop, examples.literature_revision, examples.literature_verdict, export.applications, export.ilp_service, export.include_roots, export.lean_bundle, export.lean_lowering, export.pyrel_emit, export.pyrel_rules, export.souffle_bundle, extract.flatten_service, extract.manifest, extract.service, infra.report_payloads, infra.safe_filesystem, model.document, model.loading, model.ossie_import, model.population_loading, model.population_sentences, model.scalar_identity, model.scalar_terms, model.validation, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, synth.service, witness.count_membership, witness.service
+ 
+ ### infra.exit_codes
+ - uses: (none)
+@@ -3740,7 +3768,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.graphs
+ - uses: (none)
+-- used_by: export.pyrel_rules, model.validation, semantics.snapshot_spec
++- used_by: api.graph_paths, export.pyrel_rules, model.validation, semantics.snapshot_spec
+ 
+ ### infra.input_policy
+ - uses: (none)
+@@ -3798,7 +3826,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.report_redaction
+ - uses: check.branches, check.compiled_obligations, infra.artifacts, model.atom_bindings, model.loading, model.scalar_terms
+-- used_by: check.duckdb, check.service, cli.api, cli.checking_command, discover.service, exp.service, export.ilp_service, export.mined_rules, export.ossie, export.verification, infra.report_payloads, infra.text_output, measure.report, measure.service, model.population_sentences
++- used_by: api.graph_paths, check.duckdb, check.service, cli.api, cli.checking_command, discover.service, exp.service, export.ilp_service, export.mined_rules, export.ossie, export.verification, infra.report_payloads, infra.text_output, measure.report, measure.service, model.population_sentences
+ 
+ #### infra.report_redaction -> check.branches
+ - `src/gnd/redaction.py -> src/gnd/branches.py`
+@@ -4424,7 +4452,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.query_index
+ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
+-- used_by: check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.service, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, extract.guidelines, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
++- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.service, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, extract.guidelines, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
+ 
+ #### model.query_index -> infra.artifacts
+ - `src/gnd/model_index.py -> src/gnd/artifacts.py`
+@@ -5059,7 +5087,7 @@ Generated by `scripts/components_index.py`.
+ - used_by: (none)
+ 
+ ### subsystem.check
+-- members_uses: agent.solve, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
++- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
+ 
+ ### subsystem.codegen
+ - members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, synth.paths
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index e164a72f..488807e7 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -116,25 +116,26 @@ Stable in-process access to GND validation and checking reports.
+ | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
+ | `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 671 | Validate a model path or reuse a loaded model, returning its report. |
+ | `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 683 | Check one population and return the same payload emitted by the CLI. |
+-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 756 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 764 | Check a snapshot and select bounded derived rows from that execution. |
+-| `snapshot_verdict(report) -> dict[str, Any]` | function | 829 | Interpret an existing versioned check report without evaluating a population. |
+-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 884 | Read two models and optionally one directory of population documents. |
+-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1071 | Public population sentence view; applied redaction is the default. |
+-| `compose(model, directory) -> dict[str, Any]` | function | 1099 | Compose a composition directory's sources into one population (CT2). |
+-| `verbalize_model(model, *, for_growth) -> str` | function | 1160 | Render the complete model for review, or its canonical growth-prompt inventory. |
+-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1182 | Render derived fact types' rules in GND's controlled language. |
+-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1225 | Audit a declared post, or compute it when ``post`` is omitted. |
+-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1254 | Evaluate saved opinions without obtaining any external judgment. |
+-| `EvaluationSession` | class | 1371 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1395 | (no docstring) |
+-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1410 | (no docstring) |
+-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1418 | (no docstring) |
+-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1428 | Validate whole ordered relation replacements between evaluations. |
+-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1437 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+-| `EvaluationSession.reset(self) -> None` | method | 1449 | (no docstring) |
+-| `EvaluationSession.close(self) -> None` | method | 1452 | (no docstring) |
+-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1455 | (no docstring) |
++| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 756 | Count bounded directed paths in explicitly covered asserted graph relations. |
++| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 764 | Check supported constraints against an existing read-only local DuckDB snapshot. |
++| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 772 | Check a snapshot and select bounded derived rows from that execution. |
++| `snapshot_verdict(report) -> dict[str, Any]` | function | 837 | Interpret an existing versioned check report without evaluating a population. |
++| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 892 | Read two models and optionally one directory of population documents. |
++| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1079 | Public population sentence view; applied redaction is the default. |
++| `compose(model, directory) -> dict[str, Any]` | function | 1107 | Compose a composition directory's sources into one population (CT2). |
++| `verbalize_model(model, *, for_growth) -> str` | function | 1168 | Render the complete model for review, or its canonical growth-prompt inventory. |
++| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1190 | Render derived fact types' rules in GND's controlled language. |
++| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1233 | Audit a declared post, or compute it when ``post`` is omitted. |
++| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1262 | Evaluate saved opinions without obtaining any external judgment. |
++| `EvaluationSession` | class | 1379 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
++| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1403 | (no docstring) |
++| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1418 | (no docstring) |
++| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1426 | (no docstring) |
++| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1436 | Validate whole ordered relation replacements between evaluations. |
++| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1445 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
++| `EvaluationSession.reset(self) -> None` | method | 1457 | (no docstring) |
++| `EvaluationSession.close(self) -> None` | method | 1460 | (no docstring) |
++| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1463 | (no docstring) |
+ 
+ ## gnd.applicability — `src/gnd/applicability.py`
+ Components: check.applicability
+@@ -564,6 +565,14 @@ One policy walk for document-extraction fact-type scope.
+ | --- | --- | --- | --- |
+ | `fact_type_scope(model) -> dict[str, str \| None]` | function | 18 | Classify every fact type once; ``None`` means document-extractable. |
+ 
++## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
++Components: api.graph_paths
++Project a validated asserted snapshot into the finite graph traversal.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 47 | Count routes through explicitly bound, covered relations. All refusals use fixed reasons. |
++
+ ## gnd.graphs — `src/gnd/graphs.py`
+ Components: infra.graphs
+ Graph algorithms shared across layers; imports nothing from gnd.
+diff --git a/docs/reference/python-api.md b/docs/reference/python-api.md
+index 0ae3f716..fd479311 100644
+--- a/docs/reference/python-api.md
++++ b/docs/reference/python-api.md
+@@ -616,3 +616,18 @@ The gnd-duckdb-check/1 report supports fact-level uniqueness and mandatory parti
+ ### Bounded path counts
+ 
+ An ordinary edge sequence visits each vertex at most once. An explicitly terminal edge can finish the sequence even when it returns to a visited vertex. Both ordinary and terminal-completed routes ending at the target count; an empty path never counts. Edge IDs are globally unique, and parallel edges have distinct IDs. The example minimizes length, then the entire edge-ID sequence. IDs order by Boolean, numeric, then text domain; equal numeric values share identity. Maximum hops includes a terminal edge. Reaching the hop bound defines an exact bounded result. Running out of edge examinations returns an indeterminate result with no partial count or example. Default limits are 16 hops and 100,000 examinations, with ceilings of 64 and 1,000,000 respectively. Normalization separately limits input to 16,384 edges and 16 MiB of identifier payload.
++
++Use the same relation binding for both directions of an ordinary edge, naming the applicable source and target roles. For the shipped bounded-graph diamond:
++
++```python
++from pathlib import Path
++from gnd import api
++
++fixture = Path("tests/fixtures/bounded-graph")
++edge = {"fact_type": "edge", "id": "id", "source": "s", "target": "t"}
++report = api.graph_paths(fixture / "model.orm.yaml", fixture / "diamond.json",
++                         1, 4, edges=edge, max_hops=2, max_work=4)
++assert report["count"] == 2 and report["shortest_edge_ids"] == ["a", "c"]
++```
++
++A missing relation in the population's coverage gives `indeterminate`. A covered relation with zero rows contributes no routes. An opaque bound value gives `indeterminate`; a stale population or incompatible role mapping gives `refused`. Customer disclosure or model-declared protection gives `withheld`, omitting coverage, count, work and example. The operation supports asserted candidate relations and named scalar roles.
+diff --git a/src/gnd/api.py b/src/gnd/api.py
+index 2cb42f13..d80d4ecb 100644
+--- a/src/gnd/api.py
++++ b/src/gnd/api.py
+@@ -124,7 +124,7 @@ from gnd.witness.service import (
+     witness_inputs as _witness_inputs,  # noqa: F401 -- compatibility surface
+ )
+ 
+-__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb")  # noqa: RUF022 - approved stable order
++__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths")  # noqa: RUF022 - approved stable order
+ 
+ 
+ 
+@@ -753,6 +753,14 @@ def _check_unresolved(
+     ).payload
+ 
+ 
++def graph_paths(model, population, source, target, *, edges, terminal=None, max_hops=16, max_work=100_000):
++    """Count bounded directed paths in explicitly covered asserted graph relations."""
++    from gnd.graph_snapshot import graph_paths as run
++
++    return run(model, population, source, target, edges=edges, terminal=terminal,
++               max_hops=max_hops, max_work=max_work)
++
++
+ def check_duckdb(model: str | Path, database: str | Path, *, bindings: dict,
+                  max_examples: int = 20, timeout_seconds: int = 30) -> dict:
+     """Check supported constraints against an existing read-only local DuckDB snapshot."""
+diff --git a/src/gnd/graph_snapshot.py b/src/gnd/graph_snapshot.py
+new file mode 100644
+index 00000000..39da7ec8
+--- /dev/null
++++ b/src/gnd/graph_snapshot.py
+@@ -0,0 +1,95 @@
++"""Project a validated asserted snapshot into the finite graph traversal."""
++from __future__ import annotations
++
++from collections.abc import Mapping
++
++from gnd import disclosure
++from gnd.checking_service import resolve_model, resolve_population
++from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
++from gnd.graphs import (
++    MAX_GRAPH_EDGES,
++    GraphInputError,
++    count_simple_paths,
++    graph_scalar,
++    path_limits,
++)
++from gnd.model_index import ModelIndex
++from gnd.popvalidate import _PRIMITIVE_PREDICATES
++from gnd.redaction import RedactionPolicy
++
++
++def _empty(status, reason, coverage=None):
++    return {"status":status, "reason":reason, "coverage":coverage, "count":None, "shortest_edge_ids":None,
++            "work_used":None}
++
++
++def _binding(index, binding, owned):
++    if not isinstance(binding, Mapping) or set(binding) != {"fact_type", "id", "source", "target"}:
++        raise GraphInputError("invalid-binding")
++    if not all(type(value) is str for value in binding.values()):
++        raise GraphInputError("invalid-binding")
++    name = binding["fact_type"]
++    roles = (binding["id"], binding["source"], binding["target"])
++    fact = index.fact_type(name)
++    if fact is None or len(set(roles)) != 3:
++        raise GraphInputError("invalid-binding")
++    if fact.get("derivation", "asserted") != "asserted" or name in owned:
++        raise GraphInputError("unsupported-relation")
++    types = tuple(index.role_object_type(name, role) for role in roles)
++    if None in types or types[1] != types[2]:
++        raise GraphInputError("incompatible-role-binding")
++    primitives = tuple(index.primitive(obj, variant="strict") for obj in types)
++    if any(primitive not in _PRIMITIVE_PREDICATES for primitive in primitives):
++        raise GraphInputError("unsupported-endpoint-or-id-type")
++    return name, roles, types, primitives[1]
++
++
++def graph_paths(model, population, source, target, *, edges, terminal=None, max_hops=16, max_work=100_000):
++    """Count routes through explicitly bound, covered relations. All refusals use fixed reasons."""
++    try:
++        mode = disclosure.resolve()
++        if mode == "customer":
++            return _empty("withheld", "disclosure-policy")
++        checked_model, _ = resolve_model(model, safe=True)
++        if RedactionPolicy.from_model(checked_model).active:
++            return _empty("withheld", "disclosure-policy")
++        path_limits(max_hops, max_work)
++        graph_scalar(source)
++        graph_scalar(target)
++        index = ModelIndex.for_model(checked_model)
++        owned = {name for declaration in checked_model.reference_populations for name in declaration["fact_types"]}
++        main = _binding(index, edges, owned)
++        end = None if terminal is None else _binding(index, terminal, owned)
++        if end is not None and end[2] != main[2]:
++            raise GraphInputError("incompatible-terminal-binding")
++        validator = _PRIMITIVE_PREDICATES[main[3]]
++        if not validator(source) or not validator(target):
++            raise GraphInputError("endpoint-type-mismatch")
++        pop, _ = resolve_population(population, model=checked_model, name="population")
++        if not pop.matches_validation_marker(checked_model):
++            raise GraphInputError("unvalidated-snapshot")
++        relations = [main] if end is None else [main, end]
++        covered = set(pop.covers)
++        coverage = {name:name in covered for name, *_ in relations}
++        if not all(coverage.values()):
++            return _empty("indeterminate", "uncovered-relation", coverage)
++        if sum(len(pop.facts.get(name, ())) for name, *_ in relations) > MAX_GRAPH_EDGES:
++            raise GraphInputError("edge-input-limit")
++        projected = []
++        for name, roles, *_ in relations:
++            rows = []
++            for row in pop.facts.get(name, ()):
++                values = tuple(row[role] for role in roles)
++                if any(isinstance(value, dict) and set(value) == {"$opaque"} for value in values):
++                    return _empty("indeterminate", "opaque-value", coverage)
++                rows.append(values)
++            projected.append(rows)
++        result = count_simple_paths(projected[0], source, target, max_hops=max_hops, max_work=max_work,
++                                    terminal_edges=projected[1] if end is not None else ())
++        if not pop.matches_validation_marker(checked_model):
++            raise GraphInputError("unvalidated-snapshot")
++        return {**result, "coverage":coverage}
++    except GraphInputError as error:
++        return _empty("refused", str(error))
++    except (ModelValidationError, ModelLoadError, PopulationLoadError, OSError, ValueError, TypeError):
++        return _empty("refused", "invalid-input")
+diff --git a/tests/fixtures/bounded-graph/diamond.json b/tests/fixtures/bounded-graph/diamond.json
+new file mode 100644
+index 00000000..19270992
+--- /dev/null
++++ b/tests/fixtures/bounded-graph/diamond.json
+@@ -0,0 +1 @@
++{"population":{"model":"model.orm.yaml","model_id":"graph-probe","source":"fixture","covers":["edge","terminal","reach"]},"facts":{"edge":[{"id":"a","s":1,"t":2},{"id":"b","s":1,"t":3},{"id":"c","s":2,"t":4},{"id":"d","s":3,"t":4}],"terminal":[{"id":"z","s":4,"t":1}],"reach":[{"s":1,"t":2},{"s":1,"t":3},{"s":2,"t":4},{"s":3,"t":4},{"s":1,"t":4}]}}
+diff --git a/tests/fixtures/bounded-graph/model.orm.yaml b/tests/fixtures/bounded-graph/model.orm.yaml
+new file mode 100644
+index 00000000..6b33e5df
+--- /dev/null
++++ b/tests/fixtures/bounded-graph/model.orm.yaml
+@@ -0,0 +1,24 @@
++version: 1
++model_id: graph-probe
++object_types:
++  - {id: n, name: N, kind: value, primitive: Integer}
++  - {id: edge_id, name: Edge, kind: value, primitive: String}
++fact_types:
++  - id: edge
++    reading: '{Edge} links {N:s} to {N:t}'
++    roles: [{object_type: edge_id, role_name: id}, {object_type: n, role_name: s}, {object_type: n, role_name: t}]
++  - id: terminal
++    reading: '{Edge} closes {N:s} to {N:t}'
++    roles: [{object_type: edge_id, role_name: id}, {object_type: n, role_name: s}, {object_type: n, role_name: t}]
++  - id: reach
++    reading: '{N:s} reaches {N:t}'
++    roles: [{object_type: n, role_name: s}, {object_type: n, role_name: t}]
++    derivation: derived
++    storage: computed
++    derivation_rule:
++      head: {s: '$s', t: '$t'}
++      clauses:
++        - body: [{fact_type: edge, bind: {id: '$edge', s: '$s', t: '$t'}}]
++        - body:
++            - {fact_type: reach, bind: {s: '$s', t: '$u'}}
++            - {fact_type: edge, bind: {id: '$edge', s: '$u', t: '$t'}}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 92e1e5cc..49ed3544 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -21,6 +21,7 @@ QUERY_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/growth-round-outcomes/evidence/GO2/query-successor.json',
+     ROOT / '.gnd-planning/milestones/refactoring-followups/evidence/F3/query-successor.json',
+     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/binding-shape-successor.json',
++    ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json',
+ ]
+ 
+ 
+@@ -179,6 +180,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json',
+     ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json',
+     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json',
++    ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_graph_snapshot.py b/tests/test_graph_snapshot.py
+new file mode 100644
+index 00000000..d56927c9
+--- /dev/null
++++ b/tests/test_graph_snapshot.py
+@@ -0,0 +1,73 @@
++import json
++from pathlib import Path
++
++from ruamel.yaml import YAML
++
++from gnd import api
++from gnd.model import load_model
++from gnd.population import load_population
++
++FIXTURE = Path(__file__).parent / "fixtures/bounded-graph"
++MODEL, POP = FIXTURE / "model.orm.yaml", FIXTURE / "diamond.json"
++EDGE = {"fact_type":"edge", "source":"s", "target":"t", "id":"id"}
++END = {**EDGE, "fact_type":"terminal"}
++
++
++def write(tmp_path, data, name="graph.json"):
++    p = tmp_path / name
++    p.write_text(json.dumps(data))
++    return p
++
++
++def test_diamond_public_paths_and_ordinary_reachability(tmp_path):
++    result = api.graph_paths(MODEL, POP, 1, 4, edges=EDGE, max_hops=2, max_work=4)
++    assert result == {"coverage":{"edge":True}, "status":"exact", "reason":None,
++                      "work_used":4, "count":2, "shortest_edge_ids":["a","c"]}
++    assert api.check(MODEL, POP)["derivations"][0]["verdict"] == "pass"
++    assert api.graph_paths(MODEL, POP, 1, 4, edges=EDGE, max_hops=1)["count"] == 0
++    exhausted = api.graph_paths(MODEL, POP, 1, 4, edges=EDGE, max_work=3)
++    assert exhausted["status"] == "indeterminate" and exhausted["count"] is None
++    with_terminal = api.graph_paths(MODEL, POP, 1, 1, edges=EDGE, terminal=END)
++    assert with_terminal["count"] == 2 and with_terminal["shortest_edge_ids"] == ["a","c","z"]
++    doc = json.loads(POP.read_bytes())
++    doc["facts"]["edge"].reverse()
++    assert api.graph_paths(MODEL, write(tmp_path, doc), 1, 4, edges=EDGE) == result
++    model = YAML(typ="safe").load(MODEL.read_text())
++    model["fact_types"][-1]["derivation_rule"]["aggregate"] = {"fn":"count","of":"$s","over":["$s"],"as":"$n"}
++    refusal = api.validate(write(tmp_path, model, "recursive.json"))
++    assert refusal["exit_code"] == 3
++    assert any(i["rule_id"] == "semantic:derivation-unstratified" for i in refusal["issues"])
++
++
++def test_snapshot_coverage_binding_and_identity(tmp_path):
++    raw = json.loads(POP.read_bytes())
++    raw["facts"]["edge"] = []
++    assert api.graph_paths(MODEL, write(tmp_path, raw), 1, 4, edges=EDGE)["count"] == 0
++    raw["population"]["covers"].remove("edge")
++    unknown = api.graph_paths(MODEL, write(tmp_path, raw), 1, 4, edges=EDGE)
++    assert unknown["coverage"] == {"edge":False} and unknown["count"] is None
++    model = load_model(MODEL)
++    pop = load_population(POP, model=model)
++    assert api.graph_paths(model, pop, 1, 4, edges=EDGE)["count"] == 2
++    assert api.graph_paths(load_model(MODEL), pop, 1, 4, edges=EDGE)["reason"] == "unvalidated-snapshot"
++    pop.facts["edge"][0]["s"] = 33
++    assert api.graph_paths(model, pop, 1, 4, edges=EDGE)["reason"] == "unvalidated-snapshot"
++    for bad in ({**EDGE,"target":"bogus"}, {**EDGE,"target":"s"}, {**EDGE,"source":"id","id":"s"}):
++        assert api.graph_paths(MODEL, POP, 1, 4, edges=bad)["status"] == "refused"
++    assert api.graph_paths(MODEL, POP, True, 4, edges=EDGE)["reason"] == "endpoint-type-mismatch"
++
++
++def test_protected_opaque_and_parallel_values(tmp_path, monkeypatch):
++    raw = json.loads(POP.read_bytes())
++    raw["facts"]["edge"].append({"id":"parallel", "s":1, "t":2})
++    assert api.graph_paths(MODEL, write(tmp_path, raw), 1, 4, edges=EDGE)["count"] == 3
++    raw["facts"]["edge"][0]["id"] = {"$opaque":"hidden"}
++    raw["format_version"] = 2
++    assert api.graph_paths(MODEL, write(tmp_path, raw), 1, 4, edges=EDGE)["reason"] == "opaque-value"
++    model = YAML(typ="safe").load(MODEL.read_text())
++    model["fact_types"][0]["roles"][0]["redact"] = True
++    withheld = api.graph_paths(write(tmp_path, model, "sensitive.json"), POP, 1, 4, edges=EDGE)
++    assert withheld == {"status":"withheld", "reason":"disclosure-policy", "coverage":None,
++                        "count":None, "shortest_edge_ids":None, "work_used":None}
++    monkeypatch.setenv("GND_DISCLOSURE","customer")
++    assert api.graph_paths(MODEL, POP, 1, 4, edges=EDGE) == withheld
+diff --git a/tests/test_public_api.py b/tests/test_public_api.py
+index 9c815e38..a1e09732 100644
+--- a/tests/test_public_api.py
++++ b/tests/test_public_api.py
+@@ -13,7 +13,7 @@ FIXTURES = Path(__file__).parent / "fixtures/public-launch-phase-2"
+ 
+ 
+ def test_public_exports_and_current_keyword_signatures():
+-    assert api.__all__ == ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose") + ("verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb")
++    assert api.__all__ == ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose") + ("verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths")
+     expected = {
+         "validate": ("model", "unredacted", "references"),
+         "check": ("model", "population", "compiled_operations", "unredacted", "anchors", "document", "population_bytes", "admission", "references", "composition", "sources", "allow_vacuous"),
+diff --git a/tests/test_v61_phase2_api.py b/tests/test_v61_phase2_api.py
+index 81815aa4..a64ce21a 100644
+--- a/tests/test_v61_phase2_api.py
++++ b/tests/test_v61_phase2_api.py
+@@ -35,7 +35,7 @@ def _assert_subset(payload: dict[str, object], expected: dict[str, object]) -> N
+ def test_public_all_is_exact() -> None:
+     api = _api()
+     # Keep the ordered inventory exact, including IE3's additive session API.
+-    assert api.__all__ == ('validate', 'check', 'transition', 'verbalize', 'diff', 'witness', 'replay', 'check_with_receipt', 'CheckReceipt', 'ReceiptRefused', 'EvaluationSession', 'why_not', 'DisclosureRefused', 'verbalize_rules', 'compose', 'verbalize_model', 'snapshot_verdict', 'check_with_extensions', 'check_duckdb')
++    assert api.__all__ == ('validate', 'check', 'transition', 'verbalize', 'diff', 'witness', 'replay', 'check_with_receipt', 'CheckReceipt', 'ReceiptRefused', 'EvaluationSession', 'why_not', 'DisclosureRefused', 'verbalize_rules', 'compose', 'verbalize_model', 'snapshot_verdict', 'check_with_extensions', 'check_duckdb', 'graph_paths')
+     assert {name for name in vars(api) if not name.startswith('_')} >= set(api.__all__)
+ 
+ def test_public_signatures_are_stable() -> None:
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index 728a468d..da2e4985 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -92,6 +92,9 @@
+     "gnd.anchors": {
+       "layer": "infrastructure"
+     },
++    "gnd.graph_snapshot": {
++      "layer": "entry"
++    },
+     "gnd.duckdb_check": {
+       "layer": "entry"
+     },

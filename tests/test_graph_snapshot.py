@@ -71,3 +71,37 @@ def test_protected_opaque_and_parallel_values(tmp_path, monkeypatch):
                         "count":None, "shortest_edge_ids":None, "work_used":None}
     monkeypatch.setenv("GND_DISCLOSURE","customer")
     assert api.graph_paths(MODEL, POP, 1, 4, edges=EDGE) == withheld
+
+
+def test_cycle_terminal_loop_and_mapping_refusals(tmp_path):
+    raw = json.loads(POP.read_bytes())
+    raw["facts"]["edge"].append({"id":"back","s":4,"t":1})
+    raw["facts"]["terminal"] = [{"id":"loop","s":4,"t":4}]
+    path = write(tmp_path, raw)
+    assert api.graph_paths(MODEL, path, 1, 1, edges=EDGE)["count"] == 0
+    report = api.graph_paths(MODEL, path, 1, 4, edges=EDGE, terminal=END)
+    assert report["count"] == 4 and report["shortest_edge_ids"] == ["a","c"]
+    assert api.graph_paths(MODEL, path, 1, 4, edges={**EDGE,"fact_type":"absent"})["reason"] == "invalid-binding"
+    model = YAML(typ="safe").load(MODEL.read_text())
+    model["object_types"].append({"id":"terminal_id","kind":"value","name":"Terminal","primitive":"String"})
+    model["fact_types"][1]["roles"][0]["object_type"] = "terminal_id"
+    model["fact_types"][1]["reading"] = "{Terminal} closes {N:s} to {N:t}"
+    assert api.graph_paths(write(tmp_path, model, "m.json"), path, 1, 4, edges=EDGE,
+                           terminal=END)["reason"] == "incompatible-terminal-binding"
+    # Enumerate the tiny snapshot independently by extending all vertex-simple prefixes by hop.
+    for hops in range(4):
+        current = [(1, {1}, [])]
+        solutions = []
+        for _ in range(hops):
+            following = []
+            for node, seen, ids in current:
+                for row in raw["facts"]["edge"]:
+                    if row["s"] == node and row["t"] not in seen:
+                        witness = [*ids,row["id"]]
+                        if row["t"] == 4:
+                            solutions.append(witness)
+                        following.append((row["t"],seen | {row["t"]},witness))
+            current = following
+        actual = api.graph_paths(MODEL, path, 1, 4, edges=EDGE, max_hops=hops)
+        assert actual["count"] == len(solutions)
+        assert actual["shortest_edge_ids"] == min(solutions,key=lambda ids:(len(ids),ids),default=None)

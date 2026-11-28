@@ -1,0 +1,58 @@
+[
+  {
+    "body": [
+      [
+        "?a",
+        "f_assertion_cites_passage",
+        "?f"
+      ],
+      [
+        "?b",
+        "f_version_has_passage",
+        "?f"
+      ]
+    ],
+    "head": [
+      "?a",
+      "f_assertion_in_version",
+      "?b"
+    ],
+    "support": 30,
+    "body_size": 30,
+    "figures": {
+      "head_coverage": "1.000000",
+      "std_confidence": "1.000000",
+      "pca_confidence": "1.000000",
+      "pca_body_size": "30",
+      "functional_variable": "-1"
+    }
+  },
+  {
+    "body": [
+      [
+        "?e",
+        "f_assertion_cites_passage",
+        "?b"
+      ],
+      [
+        "?e",
+        "f_assertion_in_version",
+        "?a"
+      ]
+    ],
+    "head": [
+      "?a",
+      "f_version_has_passage",
+      "?b"
+    ],
+    "support": 30,
+    "body_size": 30,
+    "figures": {
+      "head_coverage": "1.000000",
+      "std_confidence": "1.000000",
+      "pca_confidence": "1.000000",
+      "pca_body_size": "30",
+      "functional_variable": "-2"
+    }
+  }
+]

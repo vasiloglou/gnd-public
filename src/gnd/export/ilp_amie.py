@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from string import ascii_lowercase
 from typing import Any
 
 from gnd.exits import EXIT_ILL_FORMED
@@ -66,7 +67,6 @@ _TOKEN = re.compile(r"[!-~]+")
 _COUNT = re.compile(rf"[0-9]{{1,{MAX_DIGITS}}}")
 _FIGURE = re.compile(rf"-?[0-9]{{1,{MAX_DIGITS}}}(?:\.[0-9]{{1,{MAX_DIGITS}}})?")
 _SIZE = re.compile(rf"-1|[0-9]{{1,{MAX_DIGITS}}}")
-_FUNCTIONAL = re.compile(r"-1|\?[a-z]")
 _ESCAPES = {"\\": "\\\\", "\t": "\\t", "\n": "\\n"}
 _UNESCAPE = {encoded: raw for raw, encoded in _ESCAPES.items()}
 _INTEGER_LITERAL = re.compile(r"0|-?[1-9][0-9]*")
@@ -278,6 +278,17 @@ def _atoms(tokens: list[str], number: int) -> list[list[str]]:
     return atoms
 
 
+def _functional_spelling(value: str, head: list[str]) -> bool:
+    # Older receipts admit a named figure or -1 independently of head membership.
+    if value == "-1" or _VARIABLE.fullmatch(value):
+        return True
+    # AMIE 4.0.0 numbers ?a, ?b, ... from -1 downward in either head position.
+    return any(
+        value == f"-{ascii_lowercase.index(term[1]) + 1}"
+        for term in (head[0], head[2]) if _VARIABLE.fullmatch(term)
+    )
+
+
 def parse_rules(text: str) -> list[dict[str, Any]]:
     """AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6).
 
@@ -314,10 +325,11 @@ def parse_rules(text: str) -> list[dict[str, Any]]:
         for name, value, pattern in (("head coverage", coverage, _FIGURE),
                                      ("standard confidence", standard, _FIGURE),
                                      ("PCA confidence", pca, _FIGURE), ("Support", support, _COUNT),
-                                     ("body size", body_size, _SIZE), ("PCA body size", pca_body, _SIZE),
-                                     ("functional variable", functional, _FUNCTIONAL)):
+                                     ("body size", body_size, _SIZE), ("PCA body size", pca_body, _SIZE)):
             if not value.isascii() or pattern.fullmatch(value) is None:
                 raise _refuse(f"line {number}: {name} {value[:40]!r} is not in AMIE's spelling")
+        if not _functional_spelling(functional, head[0]):
+            raise _refuse(f"line {number}: functional variable {functional[:40]!r} is not in AMIE's spelling")
         key = canonical(body, head[0])
         if key in seen:
             raise _refuse(f"line {number}: the rule is printed twice")

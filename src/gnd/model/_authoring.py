@@ -51,29 +51,32 @@ def _origins(document):
 
 
 def default_origins(document):
-    return tuple(origin for _, origin in _origins(document))
+    return tuple(dict.fromkeys(origin for _, origin in _origins(document)))
+
+
+def _origin_lookup(document):
+    return {path: origin for paths, origin in _origins(document) for path in paths}
+
+
+def _hint(path, origins):
+    for prefix, origin in origins.items():
+        if path == prefix or path.startswith((prefix + ".", prefix + "[")):
+            return (f" (rule {origin.address} in {origin.source}; "
+                    f"inherited from $.defaults.constraints: {', '.join(origin.fields)})")
+    return ""
+
+
+def default_hint(path, document):
+    return _hint(path, _origin_lookup(document))
 
 
 def explain_defaults(issues, document):
-    if not issues:
-        return issues
-    origins = {path: origin for paths, origin in _origins(document) for path in paths}
-    if not origins:
+    if not issues or not (origins := _origin_lookup(document)):
         return issues
     result = []
     for issue in issues:
-        origin = origins.get(issue.path)
-        if origin is None:
-            # Existing validators add suffixes like ".provenance.user_quote".
-            prefix = issue.path
-            while "." in prefix and origin is None:
-                prefix = prefix.rpartition(".")[0]
-                origin = origins.get(prefix)
-        if origin:
-            message = (f"{issue.message} (rule {origin.address} in {origin.source}; "
-                       f"inherited from $.defaults.constraints: {', '.join(origin.fields)})")
-            issue = issue.model_copy(update={"message": message})
-        result.append(issue)
+        hint = _hint(issue.path, origins)
+        result.append(issue.model_copy(update={"message": issue.message + hint}) if hint else issue)
     return result
 
 

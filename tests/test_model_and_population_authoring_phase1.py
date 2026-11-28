@@ -89,5 +89,36 @@ def test_each_included_file_and_attachment_owns_its_fields(tmp_path):
     model = load_model(path)
     assert [f["constraints"][0]["modality"] for f in model.fact_types] == ["deontic", "alethic"]
     origins = model.constraint_default_origins
+    assert len(origins) == len(set(origins)) == 4
     assert {Path(o.source).name for o in origins} == {"combined.orm.json", "left.orm.json", "right.orm.json"}
     assert {o.address for o in origins} >= {"$.constraints[0]", "$.fact_type_constraints[0].constraints[0]"}
+
+    left = tmp_path / "left.orm.json"
+    left_doc = json.loads(left.read_bytes())
+    left_doc["defaults"]["constraints"]["status"] = "rejected"
+    left.write_text(json.dumps(left_doc))
+    root["includes"][0]["sha256"] = hashlib.sha256(left.read_bytes()).hexdigest()
+    path.write_text(json.dumps(root))
+    with pytest.raises(ModelValidationError) as invalid:
+        load_model(path)
+    assert "inherited from $.defaults.constraints" in str(invalid.value) and left.name in str(invalid.value)
+
+
+def test_malformed_defaults_keep_service_refusals():
+    from gnd.evolve.service import EvolutionError, _parse_model_text
+    from gnd.model._includes import bytes_declare_includes
+
+    text = '{"defaults":{"constraints":{"unknown":true}}}'
+    assert not bytes_declare_includes(text.encode(), source="input.json")
+    with pytest.raises(EvolutionError, match="validation failed"):
+        _parse_model_text(text, label="candidate")
+
+
+def test_expansion_budget_on_added_fields():
+    from gnd.model._authoring import expand
+
+    doc = {"defaults": {"constraints": {"status": "confirmed"}}, "constraints": [{}]}
+    added = len(json.dumps("confirmed")) + len("status") + 4
+    assert expand(doc, "fixture.json", added)["constraints"][0]["status"] == "confirmed"
+    with pytest.raises(ModelValidationError, match="byte budget"):
+        expand(doc, "fixture.json", added - 1)

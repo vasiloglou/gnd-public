@@ -33,9 +33,10 @@ Expand opt-in authoring forms before validating a single source document.
 | --- | --- | --- | --- |
 | `DefaultOrigin` | class | 14 | (no docstring) |
 | `default_origins(document)` | function | 53 | (no docstring) |
-| `explain_defaults(issues, document)` | function | 57 | (no docstring) |
-| `load_meta_schema()` | function | 80 | (no docstring) |
-| `expand(document, source, byte_limit)` | function | 85 | (no docstring) |
+| `default_hint(path, document)` | function | 69 | (no docstring) |
+| `explain_defaults(issues, document)` | function | 73 | (no docstring) |
+| `load_meta_schema()` | function | 83 | (no docstring) |
+| `expand(document, source, byte_limit)` | function | 88 | (no docstring) |
 
 ## gnd.model._documents — `src/gnd/model/_documents.py`
 Components: model.json_document
@@ -67,14 +68,14 @@ One resolver and admission guards for pinned version-5 model includes.
 | `parse_included(raw, *, include_id, path) -> dict` | function | 92 | (no docstring) |
 | `include_reason(error) -> str \| None` | function | 118 | (no docstring) |
 | `compose(document, *, descriptor, source, historical, issues)` | function | 183 | (no docstring) |
-| `included_rows(document, origins) -> frozenset[int]` | function | 247 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
-| `include_attribution(model) -> list[dict[str, Any]]` | function | 265 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
-| `remap_issues(issues, origins)` | function | 291 | (no docstring) |
-| `refuse_unsupported(route) -> NoReturn` | function | 329 | (no docstring) |
-| `guard_document(document, route)` | function | 333 | (no docstring) |
-| `bytes_declare_includes(raw, *, source) -> bool` | function | 338 | True when RAW parses and declares includes or attachments. |
-| `guard_bytes(raw, *, source, route)` | function | 353 | (no docstring) |
-| `guard_path(path, route)` | function | 358 | (no docstring) |
+| `included_rows(document, origins) -> frozenset[int]` | function | 250 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+| `include_attribution(model) -> list[dict[str, Any]]` | function | 268 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+| `remap_issues(issues, origins)` | function | 294 | (no docstring) |
+| `refuse_unsupported(route) -> NoReturn` | function | 332 | (no docstring) |
+| `guard_document(document, route)` | function | 336 | (no docstring) |
+| `bytes_declare_includes(raw, *, source) -> bool` | function | 341 | True when RAW parses and declares includes or attachments. |
+| `guard_bytes(raw, *, source, route)` | function | 356 | (no docstring) |
+| `guard_path(path, route)` | function | 361 | (no docstring) |
 
 ## gnd.model._induction — `src/gnd/model/_induction.py`
 Components: model.validation

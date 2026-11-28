@@ -564,14 +564,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
 | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
 | `RelationUnavailable` | class | 277 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2173 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2209 | (no docstring) |
-| `StructuredExtensionView` | class | 2239 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2297 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2555 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2726 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2753 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3153 | Validated effective facts for applicability, using the checker policies. |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2168 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2204 | (no docstring) |
+| `StructuredExtensionView` | class | 2234 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2292 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2550 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2721 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2748 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3148 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope

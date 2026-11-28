@@ -142,3 +142,28 @@ def test_partial_population_limit_across_groups(tmp_path, monkeypatch):
     report = evaluate(tmp_path, model, facts, version=2)
     assert report["extensions"][0]["status"] == "unavailable"
     assert "contribution-limit" in report["report"]["derivations"][0]["message"]
+
+
+@pytest.mark.parametrize("uncertain", [False, True])
+@pytest.mark.parametrize("reversed_atoms", [False, True])
+def test_large_filtered_source_keeps_its_single_match(tmp_path, uncertain, reversed_atoms):
+    import json
+    from copy import deepcopy
+
+    aggregate_case(tmp_path, "Decimal", ["0"], "0")
+    model = json.loads((tmp_path / "model.orm.json").read_bytes())
+    body = model["fact_types"][-1]["derivation_rule"]["body"]
+    body.append({"fact_type": "catalogue", "bind": {"id": "$i"}})
+    if reversed_atoms:
+        body.reverse()
+    facts = {"catalogue": [{"id": "a"}], "reading": [{"id": "a", "amount": "0"}],
+             "reading_count": [{"id": "a", "n": "0"}]}
+    facts["reading"].extend({"id": f"other{i}", "amount": "1"} for i in range(10_000))
+    if uncertain:
+        unrelated = deepcopy(model["fact_types"][0])
+        unrelated["id"] = "unrelated"
+        model["fact_types"].append(unrelated)
+        facts["unrelated"] = [{"id": {"$opaque": "unknown"}}]
+    result = evaluate(tmp_path, model, facts, version=2)
+    assert result["report"]["exit_code"] == 0, result
+    assert result["extensions"][0]["rows"] == facts["reading_count"]

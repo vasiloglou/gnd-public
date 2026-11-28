@@ -390,7 +390,7 @@ def _partial_bindings(
     row_limit: int | None = None,
 ) -> list[dict[str, Scalar | _Wildcard]]:
     bindings: list[dict[str, Scalar | _Wildcard]] = [{}]
-    for atom in atoms:
+    for index_in_body, atom in enumerate(atoms):
         candidates: list[dict[str, Scalar | _Wildcard]] = []
         binds = atom_bind(atom)
         for fact in facts.get(str(atom.get("fact_type")), ()):
@@ -411,8 +411,6 @@ def _partial_bindings(
                 else:
                     candidate[variable] = value
             else:
-                if row_limit is not None and len(candidates) >= row_limit:
-                    raise _PartialTermFailure("aggregate:contribution-limit", {})
                 candidates.append(candidate)
                 work.positive_candidate_rows_emitted += 1
         if compact:
@@ -449,7 +447,8 @@ def _partial_bindings(
                     merged[name] = _partial_merge(merged[name], value) if name in merged else value
                 shape = _partial_binding_shape(merged) if compact else ()
                 if not compact or shape not in seen:
-                    if row_limit is not None and len(joined) >= row_limit:
+                    if (row_limit is not None and (index_in_body > 0 or len(atoms) == 1)
+                            and len(joined) >= row_limit):
                         raise _PartialTermFailure("aggregate:contribution-limit", {})
                     seen.add(shape)
                     joined.append(merged)
@@ -693,7 +692,6 @@ def _joined_atom_candidates(
     *,
     variable_of: VariableResolver,
     work: _JoinWork | None,
-    row_limit: int | None = None,
 ) -> list[dict[str, Scalar]]:
     """Match one antecedent atom without a seed binding.
 
@@ -731,8 +729,6 @@ def _joined_atom_candidates(
             else:
                 candidate[variable] = value
         if matches:
-            if row_limit is not None and len(candidates) >= row_limit:
-                raise _DomainLimit
             candidates.append(candidate)
             if work is not None:
                 work.positive_candidate_rows_emitted += 1
@@ -795,7 +791,6 @@ def _joined_bindings(
             facts,
             variable_of=variable_of,
             work=work,
-            row_limit=row_limit,
         )
         for atom in atoms
     ]

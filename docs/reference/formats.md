@@ -135,7 +135,9 @@ operate on the exact ratios of the presented integers and finite binary64
 values, rounding once at the result. Contributions are distinct by the
 ordered over-binding and evaluated value. Values fold in canonical token
 order, so input row order cannot affect the result. These new aggregates
-admit up to 10,000 candidate body bindings and require each intermediate
+admit up to 10,000 candidate body bindings. The same ceiling applies to
+matched intermediate joins and component products. A source relation may be
+larger when the join filters it down. These aggregates require each intermediate
 numerator and denominator to fit in 4,096 bits. An unavailable aggregate
 emits no partial group. Native integer aggregate behavior is unchanged.
 

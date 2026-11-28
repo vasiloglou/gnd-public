@@ -85,10 +85,51 @@ def load_meta_schema():
     return input_policy.loads(schema)
 
 
+def _compact_fact(fact):
+    return isinstance(fact, dict) and (
+        "generate_reading" in fact or isinstance(fact.get("derivation_rule"), list)
+    )
+
+
+def _expand_fact(fact, position, source):
+    clauses = fact.get("derivation_rule")
+    if isinstance(clauses, list):
+        fact["derivation_rule"] = {"clauses": clauses}
+    if "generate_reading" not in fact:
+        return
+    directive = fact.pop("generate_reading")
+    path = f"$.fact_types[{position}].generate_reading"
+    roles = fact.get("roles")
+    if directive is not True or "reading" in fact:
+        reason = "requires true and an omitted reading"
+    elif not isinstance(fact.get("id"), str) or not isinstance(roles, list) or not all(
+        isinstance(role, dict) and isinstance(role.get("object_type"), str)
+        and isinstance(role.get("role_name"), str) for role in roles
+    ):
+        reason = "requires a fact id and named roles with object types"
+    else:
+        labels = ["{" + role["object_type"] + ":" + role["role_name"] + "}" for role in roles]
+        fact["reading"] = " ".join([fact["id"], *labels])
+        return
+    raise ModelValidationError([ValidationIssue(path=path, message=f"{source}: {reason}",
+                                               rule_id="authoring:reading")])
+
+
 def expand(document, source, byte_limit):
-    if not isinstance(document, dict) or "defaults" not in document:
+    if not isinstance(document, dict):
         return document
-    defaults = document["defaults"]
+    facts = document.get("fact_types")
+    compact = isinstance(facts, list) and any(_compact_fact(fact) for fact in facts)
+    if "defaults" not in document and not compact:
+        return document
+    result = deepcopy(document)
+    if compact:
+        for position, fact in enumerate(result["fact_types"]):
+            if _compact_fact(fact):
+                _expand_fact(fact, position, source)
+    if "defaults" not in result:
+        return result
+    defaults = result.pop("defaults")
     if not isinstance(defaults, dict) or set(defaults) != {"constraints"} or not isinstance(defaults["constraints"], dict):
         _refuse(source, "$.defaults", "expected a constraints mapping")
     values = defaults["constraints"]
@@ -101,8 +142,6 @@ def expand(document, source, byte_limit):
                 _refuse(source, "$.defaults.constraints.provenance", "provenance must be a mapping")
         elif field not in permitted or value not in permitted[field]:
             _refuse(source, f"$.defaults.constraints.{field}", "unknown field or invalid constraint default")
-    result = deepcopy(document)
-    del result["defaults"]
     costs = {k: len(json.dumps(v, ensure_ascii=True, default=str).encode()) + len(k) + 4 for k, v in values.items()}
     added = 0
     for path, _, rules in _lists(result):

@@ -36,7 +36,7 @@ Expand opt-in authoring forms before validating a single source document.
 | `default_hint(path, document)` | function | 69 | (no docstring) |
 | `explain_defaults(issues, document)` | function | 73 | (no docstring) |
 | `load_meta_schema()` | function | 83 | (no docstring) |
-| `expand(document, source, byte_limit)` | function | 88 | (no docstring) |
+| `expand(document, source, byte_limit)` | function | 118 | (no docstring) |
 
 ## gnd.model._documents — `src/gnd/model/_documents.py`
 Components: model.json_document

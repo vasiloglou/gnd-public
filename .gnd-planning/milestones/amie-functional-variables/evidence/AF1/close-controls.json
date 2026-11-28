@@ -1,0 +1,84 @@
+[
+  {
+    "case": "body-only",
+    "figure": "-5",
+    "exit": 3,
+    "stderr": "unparsable: line 2: functional variable '-5' is not in AMIE's spelling",
+    "receipt_sha256": "7bad7d48867d8cc17ceb0fd5b7623487e22073d411a7da2c67b3e518b0f66f99",
+    "rules_sha256": "d6eddb6445ded6d41a0937e2e59b4b552bf7c6f556909c6533b997e02b361685",
+    "proposal_exists": false
+  },
+  {
+    "case": "absent",
+    "figure": "-26",
+    "exit": 3,
+    "stderr": "unparsable: line 2: functional variable '-26' is not in AMIE's spelling",
+    "receipt_sha256": "c91f62e5db093dd42342010e3774065d62af7ec125c609bc6b8a87a8f875f7b5",
+    "rules_sha256": "2babf68c29f141d9697b369a9723c66de5e00a97a778bde329b4f917f285a464",
+    "proposal_exists": false
+  },
+  {
+    "case": "out-of-range",
+    "figure": "-27",
+    "exit": 3,
+    "stderr": "unparsable: line 2: functional variable '-27' is not in AMIE's spelling",
+    "receipt_sha256": "69a8f1b97823454b77a9f79c13a3fad9c203a77bf258bfd457f38449e509ab11",
+    "rules_sha256": "078588750de88e05dfd6bf6cd049d38f75283f206b0b11f39fc9c0e218b5295b",
+    "proposal_exists": false
+  },
+  {
+    "case": "padded",
+    "figure": "-02",
+    "exit": 3,
+    "stderr": "unparsable: line 2: functional variable '-02' is not in AMIE's spelling",
+    "receipt_sha256": "c69d5d806d176102c2ea90afadc9c29727816ff78cdff08abc3767f89fadd3d8",
+    "rules_sha256": "d1ece3a5807866567bcaf8ef19701d284f8554139750b4a626e26166e0f9c484",
+    "proposal_exists": false
+  },
+  {
+    "case": "uppercase",
+    "figure": "?B",
+    "exit": 3,
+    "stderr": "unparsable: line 2: functional variable '?B' is not in AMIE's spelling",
+    "receipt_sha256": "b89f6a6dfcb5ea6291a0106725c833cdd789e61156408fe4494d0ce8ac0b868d",
+    "rules_sha256": "5bb53214eb455796908e58801e711992024cd39503a3a32a49ca3499c76b448f",
+    "proposal_exists": false
+  },
+  {
+    "case": "internal-space",
+    "figure": "? b",
+    "exit": 3,
+    "stderr": "unparsable: line 2: functional variable '? b' is not in AMIE's spelling",
+    "receipt_sha256": "008095a58da89be2877635d4addfb5962f1098e9a5f65351de1e84b4f4042924",
+    "rules_sha256": "a0af26ddf293b76e9c07da5f014a01355fc658b9c68b5d7fe101f5f337e00a1c",
+    "proposal_exists": false
+  },
+  {
+    "case": "wrong-support",
+    "figure": null,
+    "exit": 3,
+    "stderr": "rule 1: support-mismatch: amie reports Support 29, GND counts 30 of 30 head pairs",
+    "receipt_sha256": "ea635037ff90ba019a320a871933cf3e92e34614e8e69aafe2816fe295ac4aa5",
+    "rules_sha256": "f2f01da0a81a5f2894d5b2e7a9ffc9525abeb6fec1ac74a3340c7b9865325ab7",
+    "proposal_exists": false
+  },
+  {
+    "case": "empty",
+    "figure": null,
+    "exit": 3,
+    "stderr": "unparsable: no rule",
+    "receipt_sha256": "5d311d4889d9db1c1988454a18eabdb7e64154b9488a4e38514f88c9dd5a09ce",
+    "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "proposal_exists": false
+  },
+  {
+    "case": "restored",
+    "figure": null,
+    "exit": 0,
+    "stderr": "",
+    "receipt_sha256": "c6f00551eaae3a6654ec8cfd6a26f1c03b5c0560420b712880688999acb968e6",
+    "rules_sha256": "8e48395fe969d6f16f608f605843b5e3d0d71087494eafaa553d9264a56dccaa",
+    "proposal_exists": true,
+    "operations": 2
+  }
+]

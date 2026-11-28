@@ -49,3 +49,11 @@ Run `uv run pytest -q tests/test_ilp_amie.py tests/test_ilp_amie_constants.py --
 ## 10. Decisions
 
 Confirm whether numeric encodings denote positions or variable IDs at the pinned release. Admit the documented class verbatim, preserving existing accepted names. Bound supported tool versions and label the how-to command’s thresholds as an example.
+
+## Evidence for the selected light plan review
+
+The Java probe uses the upstream v4.0.0 release asset. Its SHA-256 matches the published digest in evidence/AF1/upstream-release.json. KB.map maps the supported single lowercase letters to -1 through -26. Rule.getOutputColumn(FunctionalVariable) returns the selected head term ID. On the reversed head `?b s ?a`, subject and object return -2 and -1. The head `?z s ?c` yields -26 and -3. The source and the six observations are in evidence/AF1. A real public staffing export with the proposed small-population command mined two rules with standard confidence 1.
+
+At 3c3d7f0b a two-row receipt with the second head `?b f_team_site ?c` and functional ID -2 fails on line two with exit 3 and no proposal. The historical staffing fixture also contains an accepted -1 on a head with no ?a. Keep -1 and the prior named forms compatible. Extend the reader to other canonical numeric IDs for either variable in the parsed head. A numeric ID naming only a body variable or an absent variable, padded integers and out-of-alphabet IDs must still be refused. Keep the final figure exactly as read and independently count each rule over the population. Document the verified 4.0.0 behavior and existing one-letter input subset.
+
+Pin the real public import for two different rules and receipt-bound support, a malformed second line, empty input and wrong support. Test variable permutations, both ends of the admitted range and at least one named-format compatibility case. The how-to should name -mins and -minis as distinct counts and show the command with illustrative thresholds. The default for each is 100 in this release.

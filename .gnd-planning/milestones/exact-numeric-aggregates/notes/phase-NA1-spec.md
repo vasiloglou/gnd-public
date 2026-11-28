@@ -57,3 +57,5 @@ Estimated 130–250 source lines and 100–210 test lines. Measure the actual di
 ## 11. Approval instrument
 
 This draft and its case expectations are the proposed approval instrument. Record an owner decision on the plan and this spec before phase execution.
+
+Approved revision 2 follows the final section of the plan. Verify compound/repeated and out-of-domain keys, asserted catalog lookup, uncovered body and catalog, opaque cells and old no-domain behavior. Exercise exactly 10,000 catalog rows and the first excess, count-only validation and ordinary derivation regressions. Membership is an explicit positive filter, with typed key identity. The other two phases require their own gates.

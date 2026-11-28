@@ -1,0 +1,237 @@
+{
+  "step-first": {
+    "exit": 0,
+    "stderr": "",
+    "report": {
+      "reason": "needs-decision",
+      "work": {
+        "items": 54,
+        "pairs": 0
+      }
+    },
+    "selected_group_id": "1b9bcf8deb6bbaefa62f93201044c4c363ed4dcdb521666d1ed1d3f3089cb752"
+  },
+  "step-completed": {
+    "exit": 0,
+    "stderr": "",
+    "report": {
+      "reason": "completed"
+    }
+  },
+  "step-insufficient": {
+    "exit": 19,
+    "stderr": "Partial consolidation search (items-limit). This scan used 0 items and 0 pairs. Unseen groups may rank higher. Increase the limiting budget to retry. Completed decisions used 54 items and 0 pairs.",
+    "report": {
+      "reason": "items-limit",
+      "work": {
+        "items": 0,
+        "pairs": 0
+      },
+      "budget": {
+        "available_at_start": {
+          "items": 0,
+          "pairs": 1000000
+        },
+        "completed": {
+          "items": 54,
+          "pairs": 0
+        },
+        "limit": {
+          "items": 54,
+          "pairs": 1000000
+        }
+      }
+    }
+  },
+  "step-retry": {
+    "exit": 0,
+    "stderr": "",
+    "report": {
+      "reason": "needs-decision",
+      "work": {
+        "items": 54,
+        "pairs": 0
+      }
+    },
+    "selected_group_id": "4540993708be747614aa90c0e3dd326606f456baaa0f5966ae34f1f7e6ea81f4"
+  },
+  "original-exact": {
+    "exit": 0,
+    "stderr": "",
+    "report": {
+      "complete": true,
+      "reason": "complete",
+      "work": {
+        "items": 189,
+        "pairs": 4
+      }
+    },
+    "ranked_groups": [
+      [
+        "near-name",
+        86,
+        "aba9141d17c8e3629999cdd0377e8a3c22bbf94442a5ad7572ca098e5d6a80ca"
+      ]
+    ]
+  },
+  "original-items-short": {
+    "exit": 19,
+    "stderr": "Partial consolidation search (items-limit). This scan used 188 items and 4 pairs. Unseen groups may rank higher. Increase the limiting budget to retry.",
+    "report": {
+      "complete": false,
+      "reason": "items-limit",
+      "work": {
+        "items": 188,
+        "pairs": 4
+      }
+    },
+    "ranked_groups": [
+      [
+        "near-name",
+        86,
+        "aba9141d17c8e3629999cdd0377e8a3c22bbf94442a5ad7572ca098e5d6a80ca"
+      ]
+    ]
+  },
+  "original-pairs-short": {
+    "exit": 19,
+    "stderr": "Partial consolidation search (pairs-limit). This scan used 176 items and 3 pairs. Unseen groups may rank higher. Increase the limiting budget to retry.",
+    "report": {
+      "complete": false,
+      "reason": "pairs-limit",
+      "work": {
+        "items": 176,
+        "pairs": 3
+      }
+    },
+    "ranked_groups": [
+      [
+        "near-name",
+        86,
+        "aba9141d17c8e3629999cdd0377e8a3c22bbf94442a5ad7572ca098e5d6a80ca"
+      ]
+    ]
+  },
+  "original-no-items": {
+    "exit": 19,
+    "stderr": "Partial consolidation search (items-limit). This scan used 0 items and 0 pairs. Unseen groups may rank higher. Increase the limiting budget to retry.",
+    "report": {
+      "complete": false,
+      "reason": "items-limit",
+      "work": {
+        "items": 0,
+        "pairs": 0
+      }
+    },
+    "ranked_groups": []
+  },
+  "ranking-complete": {
+    "exit": 0,
+    "stderr": "",
+    "report": {
+      "complete": true,
+      "reason": "complete",
+      "work": {
+        "items": 810,
+        "pairs": 15
+      }
+    },
+    "ranked_groups": [
+      [
+        "singleton",
+        100,
+        "5e67ade3723f9a57992b6f4e5b4059f2e6a4a7ff990f73c51e64f6a3c673f7a7"
+      ],
+      [
+        "near-name",
+        97,
+        "6d8a102a80f09c916d72017739b2e50927a7dcc858cdf741e3c16ef6f6535124"
+      ],
+      [
+        "unit",
+        90,
+        "2752ba0fcc0a1b4b1e55a9d3b163783b0cc68061e8c2bbe6a75afad6afe56ba5"
+      ],
+      [
+        "reading-shape",
+        90,
+        "4c6f8ffd33f14a35aa395e1e9375d890683b1cd7f1729e60fdb91281ccf408e7"
+      ],
+      [
+        "counted-noun",
+        90,
+        "5fb204b5351152639ce451b6952832b476f815eaa91199dcacc488ba7ed13d14"
+      ],
+      [
+        "role-players",
+        90,
+        "f68dfb663678cd68f9343d7a7e98717ea5766fe9b0fb5f2e4dd382c4b050697c"
+      ],
+      [
+        "near-name",
+        86,
+        "aba9141d17c8e3629999cdd0377e8a3c22bbf94442a5ad7572ca098e5d6a80ca"
+      ]
+    ]
+  },
+  "ranking-partial": {
+    "exit": 19,
+    "stderr": "Partial consolidation search (pairs-limit). This scan used 538 items and 0 pairs. Unseen groups may rank higher. Increase the limiting budget to retry.",
+    "report": {
+      "complete": false,
+      "reason": "pairs-limit",
+      "work": {
+        "items": 538,
+        "pairs": 0
+      }
+    },
+    "ranked_groups": [
+      [
+        "singleton",
+        100,
+        "5e67ade3723f9a57992b6f4e5b4059f2e6a4a7ff990f73c51e64f6a3c673f7a7"
+      ],
+      [
+        "unit",
+        90,
+        "2752ba0fcc0a1b4b1e55a9d3b163783b0cc68061e8c2bbe6a75afad6afe56ba5"
+      ],
+      [
+        "reading-shape",
+        90,
+        "4c6f8ffd33f14a35aa395e1e9375d890683b1cd7f1729e60fdb91281ccf408e7"
+      ],
+      [
+        "counted-noun",
+        90,
+        "5fb204b5351152639ce451b6952832b476f815eaa91199dcacc488ba7ed13d14"
+      ],
+      [
+        "role-players",
+        90,
+        "f68dfb663678cd68f9343d7a7e98717ea5766fe9b0fb5f2e4dd382c4b050697c"
+      ]
+    ]
+  },
+  "help": {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "usage: gnd consolidate candidates [-h] [--max-items MAX_ITEMS]\n                                  [--max-pairs MAX_PAIRS]\n                                  model\n\nComplete search exits 0. Partial search exits 19 and writes a warning to\nstderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66\n(missing file) or 74 (I/O).\n\npositional arguments:\n  model\n\noptions:\n  -h, --help            show this help message and exit\n  --max-items MAX_ITEMS\n                        maximum charged work items (default 20000000)\n  --max-pairs MAX_PAIRS\n                        maximum distinct name pairs compared (default 1000000)\n"
+  },
+  "bad": {
+    "exit": 3,
+    "stderr": "ERROR: could not load the model or its references"
+  },
+  "missing": {
+    "exit": 66,
+    "stderr": "ERROR: [Errno 2] No such file or directory: 'missing.json'"
+  },
+  "negative-items": {
+    "exit": 64,
+    "stderr": "usage: gnd consolidate candidates [-h] [--max-items MAX_ITEMS]\n                                  [--max-pairs MAX_PAIRS]\n                                  model\ngnd consolidate candidates: error: argument --max-items: must be at least 0"
+  },
+  "negative-pairs": {
+    "exit": 64,
+    "stderr": "usage: gnd consolidate candidates [-h] [--max-items MAX_ITEMS]\n                                  [--max-pairs MAX_PAIRS]\n                                  model\ngnd consolidate candidates: error: argument --max-pairs: must be at least 0"
+  }
+}

@@ -746,34 +746,35 @@ Detached model query snapshots with a bounded, content-keyed cache.
 | `independent_index_scope(model) -> Iterator[ModelIndex \| None]` | function | 77 | Own a fresh call scope even under a caller-held outer index scope. |
 | `cache_info() -> dict[str, int]` | function | 112 | (no docstring) |
 | `ModelIndex` | class | 118 | A retained snapshot: queries return detached values, never writable cache state. |
-| `ModelIndex.for_model(cls, model) -> ModelIndex` | method | 143 | (no docstring) |
-| `ModelIndex.ordered_fact_declarations(model) -> list[dict[str, Any]]` | method | 197 | Return live rows in stable display order, preserving equal-ID declarations. |
-| `ModelIndex.fact_map(model, *, require_id) -> dict[str, dict[str, Any]]` | method | 202 | Live fact rows by string id, with the last duplicate taking precedence. |
-| `ModelIndex.object_map(model) -> dict[str, dict[str, Any]]` | method | 209 | Compatibility lookup retains live rows and historical malformed errors. |
-| `ModelIndex.role_map(model) -> dict[str, dict[str, str]]` | method | 215 | (no docstring) |
-| `ModelIndex.constraint_roles(constraint) -> list[str]` | method | 223 | The role names a fact-type constraint spans (uniqueness, frequency), in declared order. |
-| `ModelIndex.scope_facts(model, targets) -> list[str]` | method | 229 | (no docstring) |
-| `ModelIndex.fact_types(self) -> tuple[dict[str, Any], ...]` | method | 234 | (no docstring) |
-| `ModelIndex.iter_fact_types(self) -> Iterator[dict[str, Any]]` | method | 237 | (no docstring) |
-| `ModelIndex.iter_fact_types_shared(self) -> Iterator[dict[str, Any]]` | method | 240 | Internal readers only: the index's own fact-type rows, not copied. |
-| `ModelIndex.role_object_types(self) -> dict[str, dict[str, str]]` | method | 249 | (no docstring) |
-| `ModelIndex.fact_type_roles(self) -> dict[str, set[str]]` | method | 259 | (no docstring) |
-| `ModelIndex.facts_for_objects(self, identifiers) -> list[str]` | method | 265 | (no docstring) |
-| `ModelIndex.legacy_fact_type(model, identifier) -> dict[str, Any] \| None` | method | 270 | (no docstring) |
-| `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 277 | (no docstring) |
-| `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 284 | (no docstring) |
-| `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 287 | (no docstring) |
-| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 290 | (no docstring) |
-| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 293 | (no docstring) |
-| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 300 | (no docstring) |
-| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 346 | object-type id -> the value type that denotes it, or None. |
-| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 369 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
-| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 383 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
-| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 397 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
-| `ModelIndex.kind(self, identifier) -> str \| None` | method | 415 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
-| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 426 | (no docstring) |
-| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 429 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
-| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 444 | (no docstring) |
+| `ModelIndex.declaration_count(model) -> int` | method | 143 | Count live declarations without materializing an index or copying their contents. |
+| `ModelIndex.for_model(cls, model) -> ModelIndex` | method | 148 | (no docstring) |
+| `ModelIndex.ordered_fact_declarations(model) -> list[dict[str, Any]]` | method | 202 | Return live rows in stable display order, preserving equal-ID declarations. |
+| `ModelIndex.fact_map(model, *, require_id) -> dict[str, dict[str, Any]]` | method | 207 | Live fact rows by string id, with the last duplicate taking precedence. |
+| `ModelIndex.object_map(model) -> dict[str, dict[str, Any]]` | method | 214 | Compatibility lookup retains live rows and historical malformed errors. |
+| `ModelIndex.role_map(model) -> dict[str, dict[str, str]]` | method | 220 | (no docstring) |
+| `ModelIndex.constraint_roles(constraint) -> list[str]` | method | 228 | The role names a fact-type constraint spans (uniqueness, frequency), in declared order. |
+| `ModelIndex.scope_facts(model, targets) -> list[str]` | method | 234 | (no docstring) |
+| `ModelIndex.fact_types(self) -> tuple[dict[str, Any], ...]` | method | 239 | (no docstring) |
+| `ModelIndex.iter_fact_types(self) -> Iterator[dict[str, Any]]` | method | 242 | (no docstring) |
+| `ModelIndex.iter_fact_types_shared(self) -> Iterator[dict[str, Any]]` | method | 245 | Internal readers only: the index's own fact-type rows, not copied. |
+| `ModelIndex.role_object_types(self) -> dict[str, dict[str, str]]` | method | 254 | (no docstring) |
+| `ModelIndex.fact_type_roles(self) -> dict[str, set[str]]` | method | 264 | (no docstring) |
+| `ModelIndex.facts_for_objects(self, identifiers) -> list[str]` | method | 270 | (no docstring) |
+| `ModelIndex.legacy_fact_type(model, identifier) -> dict[str, Any] \| None` | method | 275 | (no docstring) |
+| `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 282 | (no docstring) |
+| `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 289 | (no docstring) |
+| `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 292 | (no docstring) |
+| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 295 | (no docstring) |
+| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 298 | (no docstring) |
+| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 305 | (no docstring) |
+| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 351 | object-type id -> the value type that denotes it, or None. |
+| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 374 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
+| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 388 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
+| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 402 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
+| `ModelIndex.kind(self, identifier) -> str \| None` | method | 420 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
+| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 431 | (no docstring) |
+| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 434 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
+| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 449 | (no docstring) |
 
 ## gnd.model_queries — `src/gnd/model_queries.py`
 Components: model.reference_resolution

@@ -211,6 +211,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
 
     try:
         charge("items")
+        # Each validated declaration costs at least one visit before any group can be emitted.
+        if ModelIndex.declaration_count(model) > max_items - work["items"]:
+            raise _Limit("items")
         index = ModelIndex.for_model(model)
         objects = index.object_types_by_id()
         role_maps = index.role_object_types()

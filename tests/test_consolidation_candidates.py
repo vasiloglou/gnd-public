@@ -242,3 +242,19 @@ def test_missing_near_name_group_can_outrank_visible_groups(tmp_path):
               and group["score"] > partial["groups"][-1]["score"]]
     assert higher and higher[0]["signal"] == "near-name"
     assert partial["groups"] != full["groups"][:len(partial["groups"])]
+
+
+@pytest.mark.parametrize("count", [2, 128, 1024])
+def test_insufficient_declaration_budget_skips_model_index(monkeypatch, count):
+    from gnd.evolve.candidates import discover_candidates
+    from gnd.model import load_model_bytes
+    from gnd.model_index import ModelIndex
+
+    objects = [{"id": f"v{i}", "kind": "value", "primitive": "Integer"} for i in range(count)]
+    model = load_model_bytes(json.dumps({"version": 1, "object_types": objects,
+                                         "fact_types": []}).encode(), source="model.json")
+    monkeypatch.setattr(ModelIndex, "for_model", lambda *_: pytest.fail("entered full index setup"))
+    for limit in (1, count):
+        report = discover_candidates(model, max_items=limit)
+        assert report["reason"] == "items-limit" and not report["groups"]
+        assert report["work"] == {"items": 1, "pairs": 0}

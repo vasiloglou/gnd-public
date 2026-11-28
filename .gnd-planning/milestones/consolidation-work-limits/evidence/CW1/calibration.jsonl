@@ -1,0 +1,8 @@
+{"object_types": 512, "prefix": "", "max_items": 100000, "max_pairs": 25000, "complete": true, "reason": "complete", "work": {"items": 44679, "pairs": 2982}, "groups": 0, "seconds": 0.006}
+{"object_types": 512, "prefix": "", "max_items": 20000000, "max_pairs": 1000000, "complete": true, "reason": "complete", "work": {"items": 44679, "pairs": 2982}, "groups": 0, "seconds": 0.007}
+{"object_types": 512, "prefix": "Shared", "max_items": 100000, "max_pairs": 25000, "complete": false, "reason": "items-limit", "work": {"items": 99993, "pairs": 4829}, "groups": 0, "seconds": 0.009}
+{"object_types": 512, "prefix": "Shared", "max_items": 20000000, "max_pairs": 1000000, "complete": true, "reason": "complete", "work": {"items": 2642848, "pairs": 130816}, "groups": 0, "seconds": 0.124}
+{"object_types": 1729, "prefix": "", "max_items": 100000, "max_pairs": 25000, "complete": false, "reason": "items-limit", "work": {"items": 99997, "pairs": 5480}, "groups": 0, "seconds": 0.018}
+{"object_types": 1729, "prefix": "", "max_items": 20000000, "max_pairs": 1000000, "complete": true, "reason": "complete", "work": {"items": 414993, "pairs": 33996}, "groups": 0, "seconds": 0.031}
+{"object_types": 1729, "prefix": "Shared", "max_items": 100000, "max_pairs": 25000, "complete": false, "reason": "items-limit", "work": {"items": 99991, "pairs": 2328}, "groups": 0, "seconds": 0.018}
+{"object_types": 1729, "prefix": "Shared", "max_items": 20000000, "max_pairs": 1000000, "complete": false, "reason": "pairs-limit", "work": {"items": 17042670, "pairs": 1000000}, "groups": 0, "seconds": 0.701}

@@ -49,3 +49,9 @@ Run `uv run pytest -q tests/test_consolidation_candidates.py tests/test_consolid
 ## 10. Decisions
 
 Prefer a documented distinct partial exit band compatible with repository exit conventions. Decide at the gate whether existing scripts require a warning-only transition. Select finite defaults using the calibration and retain user-supplied caps. Report estimated remaining work only if its cost and accuracy are defensible.
+
+## Proposal for the selected light plan review
+
+RI1 is accepted at 9473a9d1. Its release gate is independent of discovery. The [calibration](../evidence/CW1/calibration.jsonl) measured deterministic sparse and shared-prefix value types. With 1,729 sparse types, discovery completed at 414,993 items and 33,996 pairs. A 512-type shared-prefix case completed at 2,642,848 items and 130,816 pairs. With the same prefix and 1,729 types, a one-million-pair ceiling stopped the walk after 17,042,670 items. Try 20,000,000 items and 1,000,000 unique comparisons as finite defaults. Compare dense evidence emission separately before accepting the resource tradeoff. The reporter measured 15,510,386 items but did not report its pair count.
+
+Allocate exit 19 for a discovery interrupted by either budget. Preserve the JSON fields and complete report bytes. Print the limiting counter and the fact that later groups may outrank those seen. The decision driver should refuse to select a group on incomplete discovery and expose the same exit at its command-line boundary. Keep completed, replayed and decision-count outcomes distinct. No second traversal or remaining-work estimate is needed. Verify exact caps, group multiplicity, output streams and refusals.

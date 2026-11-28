@@ -316,7 +316,7 @@ Components: cli.dispatch
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `main(argv) -> int` | function | 626 | (no docstring) |
+| `main(argv) -> int` | function | 627 | (no docstring) |
 
 ## gnd.compiled_obligations — `src/gnd/compiled_obligations.py`
 Components: check.compiled_obligations

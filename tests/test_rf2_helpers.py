@@ -142,6 +142,7 @@ def test_all_exit_allocations_have_one_home_and_old_aliases():
         assert getattr(exits, name) == getattr(cli, name) == value
         assert name in exits.__all__
     complete = {**EXIT_VALUES, "EXIT_OK": 0, "EXIT_ILL_FORMED": 3,
+                "EXIT_CONSOLIDATION_PARTIAL": 19,
                 "EXIT_USAGE": 64, "EXIT_NO_INPUT": 66, "EXIT_INTERNAL": 70,
                 "EXIT_IO": 74, "EXIT_EXPERIMENT_OPEN": 14, "EXIT_WALK_HALTED": 17}
     assert {name: value for name, value in vars(exits).items() if name.startswith("EXIT_")} == complete

@@ -1019,7 +1019,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Next group, bounded stop reason or one completed decision with publication evidence.
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py
-- uses: evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.input_policy, model.loading, model.query_index, model.scalar_identity
+- uses: evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, model.loading, model.query_index, model.scalar_identity
 - used_by: (none)
 
 ### evolve.candidates
@@ -2394,7 +2394,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exits.py
 - uses: (none)
-- used_by: agent.solve, check.service, cli.api, cli.arguments, cli.checking_command, cli.dispatch, cli.exp_command, cli.export_command, cli.lifecycle_command, cli.solve_command, codegen.service, conformance.service, … +23 more (graph.md)
+- used_by: agent.solve, check.service, cli.api, cli.arguments, cli.checking_command, cli.dispatch, cli.exp_command, cli.export_command, cli.lifecycle_command, cli.solve_command, codegen.service, conformance.service, … +24 more (graph.md)
 - tests: tests/test_rf2_helpers.py, tests/test_rf1_cli_pins.py, tests/test_coverage_cli.py
 - notes: Consumers preserve their older public names through imports or explicit aliases; quarantine and checker-defect names intentionally share value 6.
 

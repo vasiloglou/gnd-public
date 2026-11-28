@@ -34,9 +34,14 @@ def run(tmp_path, doc, *args):
     path.write_text(json.dumps(doc))
     before = path.read_bytes()
     result = run_main(["consolidate", "candidates", str(path), *args])
-    assert result.returncode == 0, (result.stderr, result.stdout)
+    report = json.loads(result.stdout)
+    assert result.returncode == (0 if report["complete"] else 19), (result.stderr, result.stdout)
+    if report["complete"]:
+        assert not result.stderr
+    else:
+        assert report["reason"].encode() in result.stderr and b"may rank higher" in result.stderr
     assert path.read_bytes() == before
-    return json.loads(result.stdout)
+    return report
 
 
 def test_signals_and_controls(tmp_path):
@@ -178,3 +183,47 @@ def test_included_candidates_are_read_only_context(tmp_path):
         {"id": "library", "path": library.name, "sha256": sha256(library.read_bytes()).hexdigest()}],
         "fact_types": [], "object_types": []}
     assert run(tmp_path, root)["groups"] == []
+
+
+def test_completed_empty_and_zero_budget_searches(tmp_path):
+    empty = {"version": 1, "object_types": [], "fact_types": []}
+    complete = run(tmp_path, empty, "--max-items", "1", "--max-pairs", "0")
+    assert complete == {"schema_version": 1, "complete": True, "reason": "complete",
+                        "work": {"items": 1, "pairs": 0}, "groups": []}
+    partial = run(tmp_path, empty, "--max-items", "0", "--max-pairs", "0")
+    assert not partial["complete"] and not partial["groups"] and partial["reason"] == "items-limit"
+    rich = corpus()
+    limited = run(tmp_path, rich, "--max-pairs", "0")
+    assert not limited["complete"] and limited["reason"] == "pairs-limit"
+    assert len(limited["groups"]) > 1
+    assert limited["groups"] == sorted(limited["groups"], key=lambda x: (-x["score"], x["group_id"]))
+
+
+def test_original_conforming_fixture_and_structured_api():
+    from gnd.evolve.candidates import discover_candidates
+    from gnd.model import load_model
+
+    path = Path(__file__).parent / "fixtures/unattended/conforming.orm.yaml"
+    model = load_model(path)
+    for items, pairs, expected_exit in ((189, 4, 0), (0, 4, 19), (189, 3, 19)):
+        result = run_main(["consolidate", "candidates", str(path), "--max-items", str(items),
+                           "--max-pairs", str(pairs)])
+        assert result.returncode == expected_exit
+        expected = discover_candidates(model, max_items=items, max_pairs=pairs)
+        assert result.stdout.decode() == json.dumps(expected, ensure_ascii=False, sort_keys=True) + "\n"
+        if expected_exit == 0:
+            assert expected["work"] == {"items": 189, "pairs": 4} and len(expected["groups"]) == 1
+        else:
+            assert expected["reason"].encode() in result.stderr
+
+
+def test_work_help_and_invalid_arguments():
+    prefix = ["consolidate", "candidates"]
+    result = run_main([*prefix, "--help"])
+    assert result.returncode == 0
+    for word in (b"20000000", b"1000000", b"19", b"stderr", b"distinct"):
+        assert word in result.stdout
+    for flag in ("--max-items", "--max-pairs"):
+        invalid = run_main([*prefix, "missing.json", flag, "-1"])
+        assert invalid.returncode == 64 and not invalid.stdout
+    assert run_main([*prefix, "missing.json"]).returncode == 66

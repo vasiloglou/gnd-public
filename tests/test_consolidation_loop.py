@@ -378,3 +378,28 @@ def test_score_and_positive_decision_boundaries(tmp_path):
     step(path, decision=decision(first, "leave"), max_decisions=1)
     assert step(path, max_decisions=1) == {"reason": "decision-limit", "completed": 1}
     assert step(path, max_decisions=2)["reason"] == "needs-decision"
+
+
+def test_cumulative_search_limit_exit_and_retry(tmp_path, capsys):
+    from gnd.evolve.consolidation import main
+
+    path, _ = workspace(tmp_path)
+    first = step(path)
+    original = path.read_bytes()
+    bound = str(first["work"]["items"])
+    args = [str(path), "--max-items", bound]
+    request = tmp_path / "leave.json"
+    request.write_text(json.dumps(decision(first, "leave")))
+    assert main([*args, "--decision", str(request)]) == 0
+    assert json.loads(capsys.readouterr().out)["reason"] == "completed"
+    assert main(args) == 19
+    out = capsys.readouterr()
+    assert json.loads(out.out) == {"reason": "items-limit", "work": {"items": 0, "pairs": 0}}
+    assert "This scan used 0 items" in out.err
+    assert main([*args, "--decision", str(request)]) == 0
+    assert json.loads(capsys.readouterr().out)["reason"] == "already-completed"
+    assert main([*args, "--max-decisions", "1"]) == 0
+    assert json.loads(capsys.readouterr().out)["reason"] == "decision-limit"
+    assert main([str(path), "--max-items", str(2 * int(bound))]) == 0
+    assert json.loads(capsys.readouterr().out)["reason"] == "needs-decision"
+    assert path.read_bytes() == original

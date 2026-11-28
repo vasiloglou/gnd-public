@@ -1,0 +1,106 @@
+{
+  "base": "e95e6a74",
+  "claims": [
+    "Completed searches preserve JSON and exit 0; partial searches expose exit 19 and both independent finite limits, including the cumulative journal path."
+  ],
+  "created": "2026-11-28T21:49:17.462270+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/consolidation-work-limits/notes/reviews/phase-CW1-r1/diff.patch",
+      "sha256": "24d1ad36121f4cf6c3faa1fa1711d8c2a73936ea8fbe56c8dc61a41d3835cb91"
+    },
+    {
+      "path": "README.md",
+      "sha256": "9534892298ecb57f19533368fe96b0e4e737b4ea139d8a51e76583f174bbdf56"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "641ed57cfe844fe6d8816f81b1dfe16f124c59218b939090ee13e845b55915e9"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "6007d509b82deb5643cd53b0da28495910e1311ebe8ce89e9ae88364c68a920c"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "8a3622e3c096954e0989ec652e38747f2a1c840464189f559c7f36f523d51848"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "8f950bc39a1edd3d58f42069ea12da42ee3cf71b0f9f12e863defe98ff7f81c7"
+    },
+    {
+      "path": "dev/components/modules/discover.md",
+      "sha256": "1d453346816183fd406cb7944c695cccbdf555f16c1b81351de21ac14c13e442"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "afbb83e722e947898aa2411185873514b5c118e3dd07c808e79442e7803104a8"
+    },
+    {
+      "path": "docs/reference/cli.md",
+      "sha256": "1914701a3569193564f8f98fa6609252d862a5b1ab38dbd844f28ac0e8f70c6c"
+    },
+    {
+      "path": "src/gnd/cli.py",
+      "sha256": "d70580a96af1259984b1e7cecde6d892ea21a07d70567c095945bded761d17ef"
+    },
+    {
+      "path": "src/gnd/commands/discover.py",
+      "sha256": "dcc170a07579b93e39d81276f5118e820d3191d9bedff27c1880f4ca962dcd40"
+    },
+    {
+      "path": "src/gnd/discover/service.py",
+      "sha256": "4130b618d79f6367ae5b1b2e9661e83890346c77dab912f2e495ab8afd3fa509"
+    },
+    {
+      "path": "src/gnd/evolve/candidates.py",
+      "sha256": "9790fb80120045e84e256db0c6e757d3bbde44a0dc341c23a9410ea69a1da0c0"
+    },
+    {
+      "path": "src/gnd/evolve/consolidation.py",
+      "sha256": "d9a56a8ec75990ebe83b7691e68f421c76276b65e61c4f78349ef69681c51ab4"
+    },
+    {
+      "path": "src/gnd/exits.py",
+      "sha256": "d66ea57b3aa99f44463d7f3f422e58aec5c7a9362fa0bf3477c4a9f7deab5a6e"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/SKILL.md",
+      "sha256": "6d23585bb84b62155fbc8c978d1dd369e35a3a04039d86419046da0599649b06"
+    },
+    {
+      "path": "tests/test_consolidation_candidates.py",
+      "sha256": "f5264dbbc4a93508f94aa97bb27be2db7731153e8553d700212dcf1387f3f975"
+    },
+    {
+      "path": "tests/test_consolidation_loop.py",
+      "sha256": "70a5c7298460d1445d866baf69b9d93f3652aec0ec45a64741499bbd1dcac308"
+    },
+    {
+      "path": "tests/test_exp_bands.py",
+      "sha256": "4c3b5b8b45c861221b1538c909c34e7062e82d742b7f25f486bf979d1ab95ffa"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "3e1c1526b31b450efce99a87ae4071864c98eb20d1031fbdd75ef09c01f955a8"
+    },
+    {
+      "path": "tests/test_rf2_helpers.py",
+      "sha256": "ca0f5cd4b9d82a58ab54e11970417fa1d8e08dc9212c2ca7ab51415d67535563"
+    },
+    {
+      "path": "tests/test_verification_fixes.py",
+      "sha256": "0bc232d0a8f22ae41a0c753db84fe36c3387acf272df83bdad76277bc2dd71df"
+    }
+  ],
+  "head": "e95e6a740f06a76bd1f596671fd251dfba1a96e8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Inspect the staged diff, boundary, ranking, streaming and cumulative decisions. Check any new matcher, split or special branch with a legal uncovered input. At most two quick ordinary probes, no full suite or delegates.",
+  "subject": "phase",
+  "version": 1
+}

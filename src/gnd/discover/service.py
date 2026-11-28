@@ -35,6 +35,7 @@ from gnd.discover.candidates import (
 )
 from gnd.discover.support import PopulationView, Work, work_ceiling
 from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
+from gnd.evolve import candidates as consolidation
 from gnd.evolve._includes import IncludeInputError, exclude_input_outputs, included_hosts
 from gnd.evolve.service import (
     MAX_EVOLUTION_PROPOSAL_BYTES,
@@ -43,6 +44,7 @@ from gnd.evolve.service import (
 )
 from gnd.exits import (
     EXIT_COLLISION,
+    EXIT_CONSOLIDATION_PARTIAL,
     EXIT_ILL_FORMED,
     EXIT_INTERNAL,
     EXIT_IO,
@@ -666,7 +668,6 @@ def run_candidates(args):
 
     from ruamel.yaml.error import YAMLError
 
-    from gnd.evolve.candidates import discover_candidates
     from gnd.model import load_model
 
     try:
@@ -683,6 +684,10 @@ def run_candidates(args):
     except (ModelLoadError, ReferenceInputError, YAMLError, ValueError):
         _stderr("could not load the model or its references")
         return EXIT_ILL_FORMED
-    print(json.dumps(discover_candidates(model, max_items=args.max_items, max_pairs=args.max_pairs),
-                     ensure_ascii=False, sort_keys=True))
-    return 0
+    report = consolidation.discover_candidates(model, max_items=args.max_items, max_pairs=args.max_pairs)
+    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+    sys.stdout.write("\n")
+    if not report["complete"]:
+        print(consolidation.partial_warning(report["reason"], report["work"]), file=sys.stderr)
+        return EXIT_CONSOLIDATION_PARTIAL
+    return EXIT_OK

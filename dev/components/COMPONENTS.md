@@ -633,7 +633,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: registered parsers or the selected command exit code
 - status: canonical
 - modules: src/gnd/commands/exp.py
-- uses: agent.declared_adapter, agent.invocation, cli.arguments, exp.adapter_policy, exp.close, exp.command, exp.schema, exp.service, exp.session_store, exp.spec, exp.tests_runner, infra.artifacts, infra.exit_codes, infra.input_policy, infra.output, infra.safe_filesystem
+- uses: agent.declared_adapter, agent.invocation, cli.arguments, exp.adapter_policy, exp.close, exp.command, exp.schema, exp.service, exp.session_store, exp.spec, exp.tests_runner, infra.artifacts, infra.exit_codes, infra.input_policy, infra.output
 - used_by: cli.dispatch
 - part_of: subsystem.experiment
 - tests: tests/test_exp_bands.py, tests/test_rf5_commands.py
@@ -2713,7 +2713,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/safefs.py, src/gnd/manifest_paths.py
 - uses: infra.artifacts, infra.errors
-- used_by: check.element_coverage, cli.checking_command, cli.exp_command, cli.export_command, codegen.emit, codegen.manifest, codegen.regenerate, codegen.service, evolve.command, evolve.service, exp.command, exp.frontmatter, … +25 more (graph.md)
+- used_by: check.element_coverage, cli.checking_command, cli.export_command, codegen.emit, codegen.manifest, codegen.regenerate, codegen.service, evolve.command, evolve.service, exp.command, exp.frontmatter, export.applications, … +24 more (graph.md)
 - tests: tests/test_rf4_peripheral.py, tests/test_rf7_consumers.py
 - checked: partial
 - notes: read_bytes_bounded and read_utf8_bounded follow regular-file links and cap the descriptor read. The anchored artifact reader preserves its separate no-follow contract. manifest_paths converts lexical path refusals into ValidationIssue values.

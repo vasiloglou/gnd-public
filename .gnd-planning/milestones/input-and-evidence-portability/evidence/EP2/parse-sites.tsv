@@ -20,8 +20,8 @@ src/gnd/codegen/manifest.py	322	_read_document	_rf7_input.loads	read_utf8_bounde
 src/gnd/codegen/manifest.py	374	read_manifest_bytes	_rf7_input.loads	data.decode('utf-8')
 src/gnd/commands/checking.py	594	_cmd_check_batch	_rf7_input.loads	files('gnd').joinpath('batch-report.schema.json').read_text(encoding='utf-8')
 src/gnd/commands/exp.py	28	_parse_covers	_rf7_input.loads	value
-src/gnd/commands/exp.py	328	verifier	TestsSessionResult.model_validate_json	tests_outcome.result_bytes
-src/gnd/commands/exp.py	370	_cmd_exp_run	SessionResult.model_validate_json	result_bytes
+src/gnd/commands/exp.py	327	verifier	TestsSessionResult.model_validate_json	tests_outcome.result_bytes
+src/gnd/commands/exp.py	369	_cmd_exp_run	SessionResult.model_validate_json	result_bytes
 src/gnd/composition.py	289	_load_source	load_population_bytes	population_raw
 src/gnd/composition.py	433	_compose	load_population_bytes	population_bytes
 src/gnd/conformance/architecture.py	352	_read_contract	parse_architecture_contract_bytes	data
@@ -77,9 +77,9 @@ src/gnd/exp/expectation_author.py	285	author_expectation	_rf7_input.loads	origin
 src/gnd/exp/frontmatter.py	82	_alias_issue	yaml.parse	io.StringIO(block)
 src/gnd/exp/frontmatter.py	166	read_frontmatter	YAML(typ='safe').load	block
 src/gnd/exp/session_contract.py	1269	_contract_json	_rf7_input.loads	raw
-src/gnd/exp/session_contract.py	1328	_read_contract_document	_rf7_input.loads	text
-src/gnd/exp/session_contract.py	1332	_read_contract_document	_rf7_input.loads	text
-src/gnd/exp/session_contract.py	1703	read_session_contract_with_digest	load_model_bytes	raw
+src/gnd/exp/session_contract.py	1331	_read_contract_document	_rf7_input.loads	text
+src/gnd/exp/session_contract.py	1335	_read_contract_document	_rf7_input.loads	text
+src/gnd/exp/session_contract.py	1706	read_session_contract_with_digest	load_model_bytes	raw
 src/gnd/exp/session_eval.py	1192	model_validate_json	_rf7_input.loads	json_data
 src/gnd/exp/session_eval.py	1389	_strict_object	decoder.raw_decode	text.lstrip()
 src/gnd/exp/session_eval.py	1890	validate_tests_payload	TestsAcceptanceFeedback.model_validate_json	raw

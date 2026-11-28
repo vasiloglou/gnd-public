@@ -155,8 +155,8 @@ Closed, digest-bound contracts for data-driven experiment sessions.
 | `DataDrivenContract.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1087 | Dispatch the closed wire version before parsing either schema. |
 | `DataDrivenContract.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1138 | Route JSON through the version dispatcher above. |
 | `DataDrivenContract.required_cases(self) -> tuple[SessionCase, ...]` | method | 1221 | Required cases in their contract order. |
-| `read_session_contract(path, *, experiment_root, experiment_id) -> DataDrivenContract` | function | 1611 | Load, close, path-check, and recompute every contract byte binding. |
-| `read_session_contract_with_digest(path, *, experiment_root, experiment_id) -> tuple[DataDrivenContr…` | function | 1625 | Return the validated contract and the SHA-256 of the same descriptor read. |
+| `read_session_contract(path, *, experiment_root, experiment_id) -> DataDrivenContract` | function | 1614 | Load, close, path-check, and recompute every contract byte binding. |
+| `read_session_contract_with_digest(path, *, experiment_root, experiment_id) -> tuple[DataDrivenContr…` | function | 1628 | Return the validated contract and the SHA-256 of the same descriptor read. |
 
 ## gnd.exp.session_control — `src/gnd/exp/session_control.py`
 Components: exp.service

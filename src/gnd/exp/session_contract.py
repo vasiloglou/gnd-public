@@ -1310,6 +1310,9 @@ def _read_contract_document(path: Path, root: Path) -> tuple[object, str]:
                     ],
                 )
             raw = stream.read(MAX_SESSION_CONTRACT_BYTES + 1)
+            if len(raw) > MAX_SESSION_CONTRACT_BYTES:
+                message = f"session contract exceeds the {MAX_SESSION_CONTRACT_BYTES}-byte cap"
+                raise SessionContractError(message, [_issue(str(path), message)])
     except SessionContractError:
         raise
     except ManifestError as error:

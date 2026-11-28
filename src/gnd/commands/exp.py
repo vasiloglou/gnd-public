@@ -133,7 +133,7 @@ def _cmd_exp_run(
     """Bridge one validated data-driven experiment into ``run_session`` once."""
 
     from gnd.agents import AgentAdapterId, AgentCLIError
-    from gnd.artifacts import canonical_json_bytes
+    from gnd.artifacts import ArtifactError, canonical_json_bytes, read_regular_bounded
     from gnd.declared_adapter import invoke_declared_adapter
     from gnd.exp.adapter_policy import AdapterPolicyError, read_adapter_policy
     from gnd.exp.session import (
@@ -151,7 +151,6 @@ def _cmd_exp_run(
     )
     from gnd.exp.session_store import MAX_SESSION_RESULT_BYTES, SessionResult
     from gnd.exp.spec import KIND_POLICY, SpecError, read_spec
-    from gnd.safefs import read_bytes_bounded
 
     root = Path(experiment_dir)
     try:
@@ -366,7 +365,7 @@ def _cmd_exp_run(
                 redaction=session_redaction,
             )
         )
-        result_bytes = read_bytes_bounded(run_root / "result.json", max_bytes=MAX_SESSION_RESULT_BYTES)
+        result_bytes, _ = read_regular_bounded(run_root, "result.json", max_bytes=MAX_SESSION_RESULT_BYTES)
         persisted = SessionResult.model_validate_json(result_bytes)
         if persisted != result:
             print("INTERNAL ERROR: persisted session result disagrees with controller result")
@@ -376,7 +375,7 @@ def _cmd_exp_run(
     except AgentCLIError as error:
         print(f"MISSING: {error}")
         return EXIT_NO_INPUT
-    except (OSError, ValueError) as error:
+    except (ArtifactError, OSError, ValueError) as error:
         print(f"IO ERROR: data-driven session could not be published: {error}")
         return EXIT_IO
     except Exception as error:  # noqa: BLE001 -- preserve predecessor refusal contract

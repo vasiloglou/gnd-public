@@ -96,3 +96,103 @@ def test_json_handle_honors_callers_byte_budget():
         input_policy.load(raw, max_bytes=3)
     assert raw.tell() == 4
     assert input_policy.load(io.BytesIO(b"{} "), max_bytes=3) == {}
+
+
+def test_contract_budget_after_inspection(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    from gnd.exp import session_contract as contracts
+
+    path = tmp_path / "session.contract.json"
+    document = b'{"schema_version":6}'
+    path.write_bytes(document)
+    monkeypatch.setattr(contracts, "MAX_SESSION_CONTRACT_BYTES", len(document))
+    assert contracts._read_contract_document(path, tmp_path)[0] == {"schema_version": 6}
+    opened = contracts.open_manifest_relative_path
+
+    @contextmanager
+    def grow_during_read(*args, **kwargs):
+        with opened(*args, **kwargs) as (resolved, stream):
+            class GrowingFile:
+                fileno = stream.fileno
+
+                def read(self, limit):
+                    with path.open("ab") as writer:
+                        writer.write(b" ")
+                    return stream.read(limit)
+
+            yield resolved, GrowingFile()
+
+    monkeypatch.setattr(contracts, "open_manifest_relative_path", grow_during_read)
+    with pytest.raises(contracts.SessionContractError, match="byte cap"):
+        contracts._read_contract_document(path, tmp_path)
+
+
+@pytest.mark.parametrize("kind", ["codegen", "extract", "coverage", "index"])
+def test_exact_and_growing_json_files_keep_validator_contract(tmp_path, monkeypatch, kind):
+    import json
+
+    from test_extract_manifest import _manifest_doc
+
+    from gnd import coverage
+
+    path = tmp_path / "source.json"
+    examples = {
+        "codegen": (
+            codegen, "MAX_CODEGEN_MANIFEST_BYTES", codegen.read_manifest, codegen.CodegenManifestError,
+            {"manifest_version": codegen.CODEGEN_MANIFEST_VERSION, "gnd_version": "0.0.0",
+             "model": {"path": "sample.yaml", "sha256": "0" * 64}, "files": []},
+        ),
+        "extract": (
+            extract, "MAX_MANIFEST_BYTES", extract.read_document_manifest, extract.ManifestError,
+            _manifest_doc(),
+        ),
+        "coverage": (
+            coverage, "MAX_EVIDENCE_BYTES", lambda p: read_json_document(p, kind="check"),
+            CoverageInputError, {"schema_version": coverage.PAYLOAD_SCHEMA_VERSION},
+        ),
+        "index": (input_policy, "MAX_BYTES", _read_index_json, IndexValidationError, {"x": 1}),
+    }
+    module, key, reader, error, document = examples[kind]
+    raw = json.dumps(document).encode()
+    monkeypatch.setattr(module, key, len(raw))
+    path.write_bytes(raw)
+    assert reader(path) is not None
+    open_regular = safefs.open_regular
+
+    def grow_before_open(source):
+        with path.open("ab") as stream:
+            stream.write(b" ")
+        return open_regular(source)
+
+    monkeypatch.setattr(safefs, "open_regular", grow_before_open)
+    with pytest.raises(error, match="cap"):
+        reader(path)
+
+
+def test_standalone_model_and_schema_budgets(tmp_path, monkeypatch):
+    import sys
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    from test_review_fixes import FALLBACK
+
+    spec = spec_from_file_location("standalone_ep2_validator", FALLBACK)
+    validator = module_from_spec(spec)
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "dont_write_bytecode", True)
+        spec.loader.exec_module(validator)
+    path = tmp_path / "model.yaml"
+    schema = tmp_path / "schema.json"
+    schema.write_text("{}")
+    path.write_text("a: 1")
+    args = [str(path), "--schema", str(schema)]
+    monkeypatch.setattr(validator, "MAX_DOCUMENT_BYTES", 4)
+    assert validator.main(args) == 0
+    path.write_text("a: 1 ")
+    assert validator.main(args) == 1
+    path.write_text("a: 1")
+    schema.write_text("{}   ")
+    assert validator.main(args) == validator.EX_DATAERR
+    monkeypatch.setattr(validator, "MAX_DOCUMENT_BYTES", 1024)
+    path.write_text("a: " + "[" * 64 + "0" + "]" * 64)
+    assert validator.main(args) == validator.EX_DATAERR

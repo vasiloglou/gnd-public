@@ -387,6 +387,7 @@ def _partial_bindings(
     work: _FixpointJoinWork,
     *,
     compact: bool = True,
+    row_limit: int | None = None,
 ) -> list[dict[str, Scalar | _Wildcard]]:
     bindings: list[dict[str, Scalar | _Wildcard]] = [{}]
     for atom in atoms:
@@ -410,6 +411,8 @@ def _partial_bindings(
                 else:
                     candidate[variable] = value
             else:
+                if row_limit is not None and len(candidates) >= row_limit:
+                    raise _PartialTermFailure("aggregate:contribution-limit", {})
                 candidates.append(candidate)
                 work.positive_candidate_rows_emitted += 1
         if compact:
@@ -446,6 +449,8 @@ def _partial_bindings(
                     merged[name] = _partial_merge(merged[name], value) if name in merged else value
                 shape = _partial_binding_shape(merged) if compact else ()
                 if not compact or shape not in seen:
+                    if row_limit is not None and len(joined) >= row_limit:
+                        raise _PartialTermFailure("aggregate:contribution-limit", {})
                     seen.add(shape)
                     joined.append(merged)
                     work.join_matches_merged += 1
@@ -516,18 +521,19 @@ def _partial_clause_rows(
 ) -> list[tuple[tuple[Scalar | _Wildcard, ...], RowLineage]]:
     source = must_facts if definite else may_facts
     aggregate = clause.get("aggregate")
+    analysis = analyze_declared_aggregate(model, clause) if isinstance(aggregate, dict) else None
+    limit = DOMAIN_ROW_LIMIT if _extended_numeric(analysis) else None
     if isinstance(aggregate, dict) and "domain" in aggregate:
         # Uncertain asserted dependencies have already withheld the whole domain
         # head. Both bounds can use the same concrete, row-limited join here.
         bindings = _clause_bindings(clause, source, work)
     else:
-        bindings = _partial_bindings(clause.get("body") or (), source, work, compact=not definite)
+        bindings = _partial_bindings(clause.get("body") or (), source, work, compact=not definite, row_limit=limit)
         bindings = _partial_negation(
             bindings, clause.get("negate") or (), may_facts if definite else must_facts,
             definite=definite,
         )
     if isinstance(aggregate, dict):
-        analysis = analyze_declared_aggregate(model, clause)
         group_names = analysis.group_variables
         result_name = analysis.result_variable or str(aggregate.get("as", "")).removeprefix("$")
         if "domain" in aggregate:
@@ -536,7 +542,7 @@ def _partial_clause_rows(
                 raise _PartialTermFailure(failure.reason, failure.binding)
         elif definite:
             possible_bindings = _partial_negation(
-                _partial_bindings(clause.get("body") or (), may_facts, work),
+                _partial_bindings(clause.get("body") or (), may_facts, work, row_limit=limit),
                 clause.get("negate") or (), must_facts, definite=False,
             )
             bindings = [
@@ -994,9 +1000,11 @@ def _clause_bindings(
     rule: Mapping[str, Any],
     facts: Mapping[str, Sequence[Mapping[str, Scalar]]],
     work: _JoinWork,
-) -> list[dict[str, Scalar]]:
-    """Retain the production component/product/negation sequence for every caller."""
-    limit = DOMAIN_ROW_LIMIT if "domain" in (rule.get("aggregate") or {}) else None
+    analysis: AggregateAnalysis | None = None,
+) -> list[dict[str, Scalar]] | None:
+    """Apply any new aggregate bound during each materialized join stage."""
+    limited = "domain" in (rule.get("aggregate") or {}) or _extended_numeric(analysis)
+    limit = DOMAIN_ROW_LIMIT if limited else None
     try:
         components = [
             _joined_bindings(atoms, facts, variable_of=_derivation_variable, work=work, row_limit=limit)
@@ -1315,6 +1323,11 @@ def _domain_unavailable(model, relations):
     return failures
 
 
+def _extended_numeric(analysis):
+    return (analysis is not None and analysis.function != "count"
+            and analysis.value_primitive in exact_numbers.EXTENDED_AGGREGATES)
+
+
 def _aggregate_bindings(
     rule: dict[str, Any],
     bindings: Sequence[Mapping[str, Scalar]],
@@ -1370,9 +1383,10 @@ def _aggregate_bindings(
         return bits > DEFAULT_LIMITS.max_value_bits
 
     if bindings is None:
-        return [], RelationUnavailable("<aggregate>", "aggregate:domain-row-limit", {})
+        reason = "aggregate:domain-row-limit" if "domain" in aggregate else "aggregate:contribution-limit"
+        return [], RelationUnavailable("<aggregate>", reason, {})
     numeric_kind = analysis.value_primitive if analysis and function != "count" else None
-    extended = numeric_kind in {"Decimal", "Rational", "Float", "Number"}
+    extended = _extended_numeric(analysis)
     if extended and len(bindings) > DOMAIN_ROW_LIMIT:
         return [], RelationUnavailable("<aggregate>", "aggregate:contribution-limit", {})
     representatives = {}
@@ -1834,10 +1848,10 @@ def _evaluate_stratified_extensions(
                     else:
                         fact_view = facts
                         lineage_view = lineages
-                    bindings = _clause_bindings(clause, fact_view, work)
                     aggregate = isinstance(clause.get("aggregate"), dict)
+                    analysis = analyze_declared_aggregate(model, clause) if aggregate else None
+                    bindings = _clause_bindings(clause, fact_view, work, analysis)
                     if aggregate:
-                        analysis = analyze_declared_aggregate(model, clause)
                         bindings, aggregate_failure = _aggregate_bindings(
                             clause, bindings, work, analysis, fact_view
                         )
@@ -2044,8 +2058,8 @@ def _exact_extension_calculator(
                 record_branch(f"derivation:extension:{derivation}:aggregate-unavailable-propagated")
             continue
         fact_view = MappingProxyType(facts)
-        bindings = _clause_bindings(rule, fact_view, work)
         aggregate_analysis = analyze_declared_aggregate(model, rule) if uses_aggregate else None
+        bindings = _clause_bindings(rule, fact_view, work, aggregate_analysis)
         bindings, aggregate_failure = _aggregate_bindings(rule, bindings, work, aggregate_analysis, fact_view)
         if aggregate_failure is not None:
             unavailable[fact_type_id] = RelationUnavailable(

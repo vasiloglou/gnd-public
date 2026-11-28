@@ -5,6 +5,8 @@ import re
 from fractions import Fraction
 
 KINDS = frozenset({"Decimal", "Rational"})
+BINARY_KINDS = frozenset({"Float", "Number"})
+EXTENDED_AGGREGATES = KINDS | BINARY_KINDS
 MAX_CHARS = 1024
 MAX_BITS = 4096
 _DECIMAL = re.compile(r"[+-]?[0-9]+(?:\.[0-9]+)?")

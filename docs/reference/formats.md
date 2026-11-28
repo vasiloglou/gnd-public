@@ -143,5 +143,6 @@ Same-kind exact operands support add, sub, mul, neg and abs. For example,
 `{fn: add, args: [{rational: "1/10"}, {rational: "2/10"}]}` yields
 `"3/10"`. Apply `{fn: to_binary64, args: [{decimal: "0.1"}]}`
 for explicit nearest-even binary64 conversion. This conversion permits
-signed underflow to zero and refuses overflow. Ordinary div retains binary64
+signed underflow to zero and refuses overflow. An aggregate whose mathematical
+result is exactly zero emits positive zero, including a sum over negative zero. Ordinary div retains binary64
 semantics. Decimal and Rational each use their declared wire representation.

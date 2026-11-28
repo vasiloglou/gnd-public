@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from gnd import exact_numbers
 from gnd import input_policy as _rf7_input
 
 if TYPE_CHECKING:
@@ -3213,7 +3214,7 @@ def analyze_aggregate(
                 value.variables,
                 "semantic:aggregate-where-scope",
             )
-    if function != "count" and value.primitive not in {"Integer", "Float", "Number", "Decimal", "Rational"}:
+    if function != "count" and value.primitive not in NUMERIC_PRIMITIVES | exact_numbers.KINDS:
         return AggregateAnalysis(
             function,
             aggregate.get("of"),
@@ -3243,6 +3244,14 @@ def analyze_aggregate(
             value.variables,
             "semantic:aggregate-head-needs-round",
         )
+    result_kind = value.primitive
+    if function == "count":
+        result_kind = "Integer"
+    elif function == "avg":
+        if value.primitive == "Integer":
+            result_kind = "ExactRational"
+        elif value.primitive in exact_numbers.KINDS:
+            result_kind = "Rational"
     return AggregateAnalysis(
         function,
         aggregate.get("of"),
@@ -3250,9 +3259,7 @@ def analyze_aggregate(
         result,
         group,
         value.primitive,
-        ("Integer" if function == "count" else
-         ("ExactRational" if value.primitive == "Integer" else "Rational")
-         if function == "avg" and value.primitive in {"Integer", "Decimal", "Rational"} else value.primitive),
+        result_kind,
         value.variables,
     )
 
@@ -3318,7 +3325,7 @@ def _derivation_variable_primitives(
                 resolved[result] = "Integer"
             elif function == "avg":
                 source = analyze_term(aggregate.get("of"), resolved, limits=DEFAULT_LIMITS).primitive
-                resolved[result] = "Rational" if source in {"Decimal", "Rational"} else (
+                resolved[result] = "Rational" if source in exact_numbers.KINDS else (
                     "Float" if source == "Float" else "Number")
             else:
                 analysis = analyze_term(aggregate.get("of"), resolved, limits=DEFAULT_LIMITS)
@@ -4131,6 +4138,7 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
         head = rule.get("head")
         if not isinstance(head, dict):
             continue
+        aggregate = analyze_declared_aggregate(doc, rule) if "aggregate" in rule else None
         for role_name, term in head.items():
             legacy_variable = _derivation_variable(term)
             if legacy_variable is not None and legacy_variable not in variable_primitives:
@@ -4163,6 +4171,12 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
                     and role_primitive in {"String", "Date", "DateTime", "Binary"}
                 )
             )
+            binary_projection = is_function_term(term) and term.get("fn") == "to_binary64"
+            binary_aggregate = (aggregate is not None and aggregate.function != "count"
+                                and aggregate.value_primitive in exact_numbers.BINARY_KINDS
+                                and legacy_variable == aggregate.result_variable)
+            if binary_projection or binary_aggregate:
+                compatible = role_primitive in {"Float", "Number"}
             if role_primitive is not None and not compatible:
                 issues.append(
                     ValidationIssue(

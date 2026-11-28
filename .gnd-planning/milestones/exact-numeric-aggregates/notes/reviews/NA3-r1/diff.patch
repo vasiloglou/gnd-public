@@ -1,0 +1,509 @@
+diff --git a/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/focused.log b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/focused.log
+new file mode 100644
+index 00000000..a6112f3c
+--- /dev/null
++++ b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/focused.log
+@@ -0,0 +1,3 @@
++........................................................................ [ 67%]
++...................................                                      [100%]
++107 passed in 2.79s
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 3d53595e..7fb0cfff 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -564,14 +564,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
+ | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
+ | `RelationUnavailable` | class | 277 | (no docstring) |
+-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2132 | Canonical parity envelope for exact relations and unavailability. |
+-| `DynamicRefreshWork` | class | 2168 | (no docstring) |
+-| `StructuredExtensionView` | class | 2198 | (no docstring) |
+-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2256 | Compute all structured rows or selectively refresh named strata. |
+-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2514 | Compare one population's claims with another population's extension. |
+-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2685 | (no docstring) |
+-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2712 | (no docstring) |
+-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3112 | Validated effective facts for applicability, using the checker policies. |
++| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2159 | Canonical parity envelope for exact relations and unavailability. |
++| `DynamicRefreshWork` | class | 2195 | (no docstring) |
++| `StructuredExtensionView` | class | 2225 | (no docstring) |
++| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2283 | Compute all structured rows or selectively refresh named strata. |
++| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2541 | Compare one population's claims with another population's extension. |
++| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2712 | (no docstring) |
++| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2739 | (no docstring) |
++| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3139 | Validated effective facts for applicability, using the checker policies. |
+ 
+ ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
+ Components: model.extraction_scope
+@@ -1299,32 +1299,32 @@ Closed exact scalar-term language shared by derivations and guarded rules.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `valid_duration(value) -> bool` | function | 57 | (no docstring) |
+-| `valid_date(value) -> bool` | function | 63 | (no docstring) |
+-| `temporal_nodes(value)` | function | 82 | Iterate authored syntax without descending into provenance, archived proposals or data. |
+-| `is_temporal_node(node) -> bool` | function | 110 | (no docstring) |
+-| `uses_temporal(model) -> bool` | function | 116 | (no docstring) |
+-| `require_non_temporal(model, consumer) -> None` | function | 133 | Refuse unsupported consumers before they publish artifacts or claims. |
+-| `ExactTermLimits` | class | 157 | (no docstring) |
+-| `TermAnalysis` | class | 167 | (no docstring) |
+-| `ExactTermResult` | class | 176 | (no docstring) |
+-| `ExactTermResult.available(self) -> bool` | method | 185 | (no docstring) |
+-| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 189 | Build the unpinned exact-term extension of the guarded operand seam. |
+-| `is_component_term(term)` | function | 275 | (no docstring) |
+-| `variable_name(term) -> str \| None` | function | 279 | (no docstring) |
+-| `is_function_term(term) -> bool` | function | 285 | (no docstring) |
+-| `term_variables(term) -> tuple[str, ...]` | function | 289 | Return variables without an unbounded recursive walk. |
+-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 328 | Infer one term's primitive and structural budget without evaluating it. |
+-| `membership_domain(primitive) -> str \| None` | function | 437 | (no docstring) |
+-| `compile_membership(terms) -> MembershipSet \| None` | function | 468 | Compile an authored literal list once for a guarded or derivation filter. |
+-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 486 | Return the membership verdict or unavailable for an incompatible value. |
+-| `where_uses_membership(where) -> bool` | function | 500 | (no docstring) |
+-| `guard_uses_membership(consequent) -> bool` | function | 507 | (no docstring) |
+-| `guarded_clause_refusal(constraint) -> str \| None` | function | 517 | Name the new clause shapes for profiles that cannot represent them. |
+-| `prepare_comparisons(comparisons)` | function | 531 | Keep the existing filter rows while compiling any membership lists. |
+-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 544 | Evaluate exactly, returning a named unavailable result instead of raising. |
+-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 803 | (no docstring) |
+-| `materialize_scalar(value) -> Any` | function | 914 | Return the existing wire scalar for a head value; fractions never escape. |
++| `valid_duration(value) -> bool` | function | 58 | (no docstring) |
++| `valid_date(value) -> bool` | function | 64 | (no docstring) |
++| `temporal_nodes(value)` | function | 83 | Iterate authored syntax without descending into provenance, archived proposals or data. |
++| `is_temporal_node(node) -> bool` | function | 111 | (no docstring) |
++| `uses_temporal(model) -> bool` | function | 117 | (no docstring) |
++| `require_non_temporal(model, consumer) -> None` | function | 134 | Refuse unsupported consumers before they publish artifacts or claims. |
++| `ExactTermLimits` | class | 158 | (no docstring) |
++| `TermAnalysis` | class | 168 | (no docstring) |
++| `ExactTermResult` | class | 177 | (no docstring) |
++| `ExactTermResult.available(self) -> bool` | method | 186 | (no docstring) |
++| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 190 | Build the unpinned exact-term extension of the guarded operand seam. |
++| `is_component_term(term)` | function | 291 | (no docstring) |
++| `variable_name(term) -> str \| None` | function | 295 | (no docstring) |
++| `is_function_term(term) -> bool` | function | 301 | (no docstring) |
++| `term_variables(term) -> tuple[str, ...]` | function | 305 | Return variables without an unbounded recursive walk. |
++| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 344 | Infer one term's primitive and structural budget without evaluating it. |
++| `membership_domain(primitive) -> str \| None` | function | 460 | (no docstring) |
++| `compile_membership(terms) -> MembershipSet \| None` | function | 491 | Compile an authored literal list once for a guarded or derivation filter. |
++| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 509 | Return the membership verdict or unavailable for an incompatible value. |
++| `where_uses_membership(where) -> bool` | function | 523 | (no docstring) |
++| `guard_uses_membership(consequent) -> bool` | function | 530 | (no docstring) |
++| `guarded_clause_refusal(constraint) -> str \| None` | function | 540 | Name the new clause shapes for profiles that cannot represent them. |
++| `prepare_comparisons(comparisons)` | function | 554 | Keep the existing filter rows while compiling any membership lists. |
++| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 567 | Evaluate exactly, returning a named unavailable result instead of raising. |
++| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 848 | (no docstring) |
++| `materialize_scalar(value) -> Any` | function | 959 | Return the existing wire scalar for a head value; fractions never escape. |
+ 
+ ## gnd.transition — `src/gnd/transition.py`
+ Components: semantics.transitions
+diff --git a/dev/components/modules/model.md b/dev/components/modules/model.md
+index b4e216ce..ce874a38 100644
+--- a/dev/components/modules/model.md
++++ b/dev/components/modules/model.md
+@@ -136,16 +136,16 @@ Model loading with two-layer validation.
+ | `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2879 | Present legacy sugar and every explicit clause without changing model bytes. |
+ | `AggregateAnalysis` | class | 3046 | The one shared, total interpretation of a structured aggregate. |
+ | `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3060 | Analyze an aggregate without assuming schema-valid input. |
+-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3326 | Use the one aggregate policy walk with declared body-role primitives. |
+-| `body_components(rule) -> list[frozenset[str]]` | function | 3347 | The connected components of a rule body's join graph, canonically ordered. |
+-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3407 | Fact type -> the fact types its rule reads. |
+-| `DerivationEdge` | class | 3426 | (no docstring) |
+-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3434 | Keep every labelled atom edge, including duplicate and mixed edges. |
+-| `DerivationClassification` | class | 3458 | One structured fact type's stability under the declared operations. |
+-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3471 | Return asserted leaves beneath one structured head, failing closed. |
+-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3562 | Classify every structured fact type against every operation touch. |
+-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3689 | SCC-condensed, dependency-first deterministic structured strata. |
+-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4807 | Run every layer-2 semantic rule over a parsed model document. |
++| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3330 | Use the one aggregate policy walk with declared body-role primitives. |
++| `body_components(rule) -> list[frozenset[str]]` | function | 3351 | The connected components of a rule body's join graph, canonically ordered. |
++| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3411 | Fact type -> the fact types its rule reads. |
++| `DerivationEdge` | class | 3430 | (no docstring) |
++| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3438 | Keep every labelled atom edge, including duplicate and mixed edges. |
++| `DerivationClassification` | class | 3462 | One structured fact type's stability under the declared operations. |
++| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3475 | Return asserted leaves beneath one structured head, failing closed. |
++| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3566 | Classify every structured fact type against every operation touch. |
++| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3693 | SCC-condensed, dependency-first deterministic structured strata. |
++| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4811 | Run every layer-2 semantic rule over a parsed model document. |
+ 
+ ## gnd.model.flattening — `src/gnd/model/flattening.py`
+ Components: model.loading
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index ab58daed..5d1da312 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -128,3 +128,20 @@ which becomes `"-2/3"`. Zero becomes `"0"` or `"0/1"`. There is a
+ Use `{decimal: "0.1"}` and `{rational: "1/10"}` in typed terms. Each
+ primitive has its own identity. Native checking and generated typed rows
+ preserve those values. Existing Number roles continue to accept JSON numbers.
++
++Non-integer sum, min and max retain the input primitive. An average of
++Decimal or Rational inputs returns Rational. Float and Number aggregates
++operate on the exact ratios of the presented integers and finite binary64
++values, rounding once at the result. Contributions are distinct by the
++ordered over-binding and evaluated value. Values fold in canonical token
++order, so input row order cannot affect the result. These new aggregates
++admit up to 10,000 candidate body bindings and require each intermediate
++numerator and denominator to fit in 4,096 bits. An unavailable aggregate
++emits no partial group. Native integer aggregate behavior is unchanged.
++
++Same-kind exact operands support add, sub, mul, neg and abs. For example,
++`{fn: add, args: [{rational: "1/10"}, {rational: "2/10"}]}` yields
++`"3/10"`. Apply `{fn: to_binary64, args: [{decimal: "0.1"}]}`
++for explicit nearest-even binary64 conversion. This conversion permits
++signed underflow to zero and refuses overflow. Ordinary div retains binary64
++semantics. Decimal and Rational each use their declared wire representation.
+diff --git a/src/gnd/extensions.py b/src/gnd/extensions.py
+index f33b2388..486be092 100644
+--- a/src/gnd/extensions.py
++++ b/src/gnd/extensions.py
+@@ -1371,6 +1371,10 @@ def _aggregate_bindings(
+ 
+     if bindings is None:
+         return [], RelationUnavailable("<aggregate>", "aggregate:domain-row-limit", {})
++    numeric_kind = analysis.value_primitive if analysis and function != "count" else None
++    extended = numeric_kind in {"Decimal", "Rational", "Float", "Number"}
++    if extended and len(bindings) > DOMAIN_ROW_LIMIT:
++        return [], RelationUnavailable("<aggregate>", "aggregate:contribution-limit", {})
+     representatives = {}
+     domain = aggregate.get("domain")
+     if domain is not None:
+@@ -1436,6 +1440,17 @@ def _aggregate_bindings(
+         else:
+             numbers: list[Fraction] = []
+             for value in values:
++                if extended:
++                    if isinstance(value, exact_numbers.ExactScalar):
++                        number = value.ratio()
++                    elif not isinstance(value, bool) and isinstance(value, (int, float, Fraction)):
++                        number = Fraction(value)
++                    else:
++                        return [], RelationUnavailable("<aggregate>", "aggregate:invalid-number", {})
++                    if not exact_numbers.bounded(number):
++                        return [], RelationUnavailable("<aggregate>", "term:exact-value-too-wide", {})
++                    numbers.append(number)
++                    continue
+                 if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
+                     return [], RelationUnavailable(
+                         "<aggregate>",
+@@ -1448,7 +1463,7 @@ def _aggregate_bindings(
+                 for number in numbers:
+                     result += number
+                     work.aggregate_exact_operations += 1
+-                    if too_wide(result):
++                    if too_wide(result) or (extended and not exact_numbers.bounded(result)):
+                         return [], RelationUnavailable(
+                             "<aggregate>",
+                             "term:exact-value-too-wide",
+@@ -1465,7 +1480,7 @@ def _aggregate_bindings(
+                 for number in numbers:
+                     result += number
+                     work.aggregate_exact_operations += 1
+-                    if too_wide(result):
++                    if too_wide(result) or (extended and not exact_numbers.bounded(result)):
+                         return [], RelationUnavailable(
+                             "<aggregate>",
+                             "term:exact-value-too-wide",
+@@ -1477,7 +1492,19 @@ def _aggregate_bindings(
+                 return [], RelationUnavailable(
+                     "<aggregate>", "aggregate:unknown-function", MappingProxyType(dict(members[0]))
+                 )
+-            if isinstance(result, Fraction) and result.denominator == 1:
++            if extended:
++                if not exact_numbers.bounded(result):
++                    return [], RelationUnavailable("<aggregate>", "term:exact-value-too-wide", {})
++                try:
++                    if numeric_kind in exact_numbers.KINDS:
++                        result = exact_numbers.encode("Rational" if function == "avg" else numeric_kind, result)
++                    else:
++                        result = float(result)
++                except ValueError:
++                    return [], RelationUnavailable("<aggregate>", "term:exact-value-too-wide", {})
++                except OverflowError:
++                    return [], RelationUnavailable("<aggregate>", "term:float-overflow", {})
++            elif isinstance(result, Fraction) and result.denominator == 1:
+                 result = result.numerator
+             if too_wide(result):
+                 return [], RelationUnavailable(
+diff --git a/src/gnd/model/_validation.py b/src/gnd/model/_validation.py
+index fba9e146..443ad546 100644
+--- a/src/gnd/model/_validation.py
++++ b/src/gnd/model/_validation.py
+@@ -3052,7 +3052,7 @@ class AggregateAnalysis:
+     result_variable: str | None
+     group_variables: tuple[str, ...]
+     value_primitive: str | None
+-    result_primitive: Literal["Integer", "ExactRational"] | None
++    result_primitive: str | None
+     variables: tuple[str, ...]
+     issue: str | None = None
+ 
+@@ -3213,7 +3213,7 @@ def analyze_aggregate(
+                 value.variables,
+                 "semantic:aggregate-where-scope",
+             )
+-    if function != "count" and value.primitive != "Integer":
++    if function != "count" and value.primitive not in {"Integer", "Float", "Number", "Decimal", "Rational"}:
+         return AggregateAnalysis(
+             function,
+             aggregate.get("of"),
+@@ -3231,7 +3231,7 @@ def analyze_aggregate(
+         if result in term_variables(term)
+         and not (is_function_term(term) and term.get("fn") == "round")
+     ]
+-    if function == "avg" and avg_head_terms_needing_round:
++    if function == "avg" and value.primitive == "Integer" and avg_head_terms_needing_round:
+         return AggregateAnalysis(
+             function,
+             aggregate.get("of"),
+@@ -3250,7 +3250,9 @@ def analyze_aggregate(
+         result,
+         group,
+         value.primitive,
+-        "Integer" if function != "avg" else "ExactRational",
++        ("Integer" if function == "count" else
++         ("ExactRational" if value.primitive == "Integer" else "Rational")
++         if function == "avg" and value.primitive in {"Integer", "Decimal", "Rational"} else value.primitive),
+         value.variables,
+     )
+ 
+@@ -3315,7 +3317,9 @@ def _derivation_variable_primitives(
+             if function == "count":
+                 resolved[result] = "Integer"
+             elif function == "avg":
+-                resolved[result] = "Number"
++                source = analyze_term(aggregate.get("of"), resolved, limits=DEFAULT_LIMITS).primitive
++                resolved[result] = "Rational" if source in {"Decimal", "Rational"} else (
++                    "Float" if source == "Float" else "Number")
+             else:
+                 analysis = analyze_term(aggregate.get("of"), resolved, limits=DEFAULT_LIMITS)
+                 if analysis.primitive is not None:
+@@ -4172,8 +4176,8 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
+                 )
+             if (
+                 is_function_term(term)
+-                and term.get("fn") != "round"
+-                and analysis.primitive != "Integer"
++                and term.get("fn") not in {"round", "to_binary64"}
++                and analysis.primitive not in {"Integer", "Decimal", "Rational"}
+             ):
+                 # Two rule ids, not one: an exact-tier function (Phase 3/4 --
+                 # add/sub/mul/neg/abs/mod) keeps the id Phase 3's closed,
+diff --git a/src/gnd/schema/orm-meta.schema.json b/src/gnd/schema/orm-meta.schema.json
+index 98b835e3..7e286ec3 100644
+--- a/src/gnd/schema/orm-meta.schema.json
++++ b/src/gnd/schema/orm-meta.schema.json
+@@ -2159,7 +2159,8 @@
+             "fn": {
+               "enum": [
+                 "neg",
+-                "abs"
++                "abs",
++                "to_binary64"
+               ]
+             },
+             "args": {
+@@ -2176,7 +2177,8 @@
+               "fn": {
+                 "enum": [
+                   "neg",
+-                  "abs"
++                  "abs",
++                  "to_binary64"
+                 ]
+               }
+             }
+diff --git a/src/gnd/semantic_adapter.py b/src/gnd/semantic_adapter.py
+index cb8f13bf..2f24306d 100644
+--- a/src/gnd/semantic_adapter.py
++++ b/src/gnd/semantic_adapter.py
+@@ -234,7 +234,7 @@ def _guarded_term(value: Any, primitives: Mapping[str, str], borrowed: str = "")
+             primitive=inferred,
+             function=function,
+             arguments=arguments,
+-            valid=function in {"add", "sub", "mul", "neg", "abs", "mod", "date_add", "date_sub"},
++            valid=function in {"add", "sub", "mul", "neg", "abs", "mod", "date_add", "date_sub", "to_binary64"},
+         )
+     own = primitives.get(value, "") if isinstance(value, str) else ""
+     return _term(value, own or borrowed)
+diff --git a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+index 98b835e3..7e286ec3 100644
+--- a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
++++ b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+@@ -2159,7 +2159,8 @@
+             "fn": {
+               "enum": [
+                 "neg",
+-                "abs"
++                "abs",
++                "to_binary64"
+               ]
+             },
+             "args": {
+@@ -2176,7 +2177,8 @@
+               "fn": {
+                 "enum": [
+                   "neg",
+-                  "abs"
++                  "abs",
++                  "to_binary64"
+                 ]
+               }
+             }
+diff --git a/src/gnd/terms.py b/src/gnd/terms.py
+index 56c0a8f9..6ea0d92d 100644
+--- a/src/gnd/terms.py
++++ b/src/gnd/terms.py
+@@ -20,6 +20,7 @@ EXACT_FUNCTION_ARITY = {
+     "neg": 1,
+     "abs": 1,
+     "mod": 2,
++    "to_binary64": 1,
+ }
+ FLOAT_FUNCTION_ARITY = {
+     "div": 2,
+@@ -243,6 +244,21 @@ def guarded_operand_evaluator(legacy, scalar_factory):
+                 True,
+                 "string",
+             )
++        if any(value is not None and value.kind in exact_numbers.KINDS for value in values):
++            if any(value is None or value.kind not in exact_numbers.KINDS for value in values):
++                return None
++            arguments = [exact_numbers.parse(value.kind, value.token) for value in values]
++            calculated = evaluate_term({"fn": operand.function, "args": arguments}, {})
++            if not calculated.available:
++                return None
++            outcome = calculated.value
++            if isinstance(outcome, exact_numbers.ExactScalar):
++                number = outcome.ratio()
++                return scalar_factory(outcome.primitive, str(outcome), number.numerator, number.denominator,
++                                      True, outcome.primitive)
++            number = Fraction(outcome)
++            return scalar_factory("number", f"{number.numerator}/{number.denominator}", number.numerator,
++                                  number.denominator, True, "number")
+         if any(value is None or value.kind != "number" for value in values):
+             return None
+         exact = [Fraction(value.num, value.den) for value in values if value is not None]
+@@ -406,6 +422,13 @@ def analyze_term(
+                 if primitives == ["Date", "Duration"]
+                 else (None, nodes, maximum_depth, "semantic:term-argument-type")
+             )
++        if function == "to_binary64":
++            return ("Float", nodes, maximum_depth, None) if primitives[0] in exact_numbers.KINDS else (
++                None, nodes, maximum_depth, "semantic:term-argument-type")
++        if any(item in exact_numbers.KINDS for item in primitives):
++            if len(set(primitives)) == 1 and function in {"add", "sub", "mul", "abs", "neg"}:
++                return primitives[0], nodes, maximum_depth, None
++            return None, nodes, maximum_depth, "semantic:term-argument-type"
+         if any(item not in NUMERIC_PRIMITIVES for item in primitives):
+             return None, nodes, maximum_depth, "semantic:term-argument-type"
+         if function == "mod" and any(item != "Integer" for item in primitives):
+@@ -749,7 +772,24 @@ def evaluate_term(
+             # every child that was evaluated, rather than that child's stale
+             # counter snapshot.
+             return unavailable(failed.reason or "term:dependency-unavailable")
+-        exact_values = [_exact_number(result.value) for result in results]
++        operands = [result.value for result in results]
++        if function == "to_binary64":
++            if not isinstance(operands[0], exact_numbers.ExactScalar):
++                return unavailable("term:argument-type")
++            try:
++                projected = float(operands[0].ratio())
++            except OverflowError:
++                return unavailable("term:float-overflow")
++            return ExactTermResult(projected, operations=operations + 1, nodes=nodes)
++        kind = None
++        if any(isinstance(item, exact_numbers.ExactScalar) for item in operands):
++            if (function not in {"add", "sub", "mul", "abs", "neg"}
++                    or not all(type(item) is type(operands[0]) for item in operands)):
++                return unavailable("term:argument-type")
++            kind = operands[0].primitive
++            exact_values = [item.ratio() for item in operands]
++        else:
++            exact_values = [_exact_number(item) for item in operands]
+         if any(item is None for item in exact_values):
+             return unavailable("term:argument-type")
+         operand_bits = max(
+@@ -789,6 +829,11 @@ def evaluate_term(
+         )
+         if _too_wide(result, limits):
+             return unavailable("term:exact-value-too-wide")
++        if kind is not None:
++            try:
++                result = exact_numbers.encode(kind, result)
++            except ValueError:
++                return unavailable("term:exact-value-too-wide")
+         return ExactTermResult(
+             result,
+             binding=dict(binding),
+diff --git a/tests/test_exact_numeric_aggregates_phase3.py b/tests/test_exact_numeric_aggregates_phase3.py
+new file mode 100644
+index 00000000..d607aa49
+--- /dev/null
++++ b/tests/test_exact_numeric_aggregates_phase3.py
+@@ -0,0 +1,69 @@
++import math
++from decimal import Decimal
++from fractions import Fraction
++
++import pytest
++
++from gnd.terms import evaluate_term
++from tests.test_exact_numeric_aggregates_phase1 import count_model, evaluate
++from tests.test_exact_numeric_aggregates_phase2 import guarded_check
++
++
++def aggregate_case(tmp_path, kind, values, claim, function="sum"):
++    model = count_model()
++    result_kind = "Rational" if function == "avg" and kind in ("Decimal", "Rational") else kind
++    model["object_types"][2]["primitive"] = kind
++    model["object_types"].append({"id": "answer", "name": "Answer", "kind": "value", "primitive": result_kind})
++    fact = model["fact_types"][-1]
++    fact["roles"][1]["object_type"] = "answer"
++    fact["reading"] = "{Item} has result {Answer}"
++    rule = fact["derivation_rule"]
++    del rule["aggregate"]["domain"]
++    rule["aggregate"]["fn"] = function
++    facts = {"reading": [{"id": "a", "amount": value} for value in values],
++             "reading_count": [{"id": "a", "n": claim}]}
++    return evaluate(tmp_path, model, facts)
++
++
++@pytest.mark.parametrize(("kind", "values", "function", "expected"), [
++    ("Decimal", ["0.1", "0.2", "0.10"], "sum", str(Decimal("0.1") + Decimal("0.2"))),
++    ("Rational", ["1/3", "2/3"], "sum", "1/1"),
++    ("Decimal", ["0.1", "0.2", "0.4"], "avg", "7/30"),
++    ("Rational", ["-8/7", "-2/7"], "min", "-8/7"),
++    ("Decimal", ["2", "11"], "max", "11"),
++    ("Float", [1e16, 1.0, -1e16], "sum", 1.0),
++    ("Number", [0.1, 0.2], "sum", float(Fraction(0.1) + Fraction(0.2)))])
++def test_native_aggregate(tmp_path, kind, values, function, expected):
++    for ordered in (values, list(reversed(values))):
++        result = aggregate_case(tmp_path, kind, ordered, expected, function)
++        assert result["report"]["exit_code"] == 0, result
++        assert result["extensions"][0]["rows"] == [{"id": "a", "n": expected}]
++
++
++def test_native_exact_fraction_comparison_and_legacy_binary(tmp_path):
++    exact = {"fn": "add", "args": [{"rational": "1/10"}, {"rational": "2/10"}]}
++    assert guarded_check(tmp_path, exact, "=", {"rational": "3/10"})["exit_code"] == 0
++    div = lambda n: {"fn": "div", "args": [n, 10]}
++    assert guarded_check(tmp_path, {"fn": "add", "args": [div(1), div(2)]}, "=", div(3))["exit_code"] == 1
++    converted = {"fn": "to_binary64", "args": [{"rational": "1/10"}]}
++    assert guarded_check(tmp_path, converted, "=", 0.1)["exit_code"] == 0
++
++
++@pytest.mark.parametrize(("number", "answer"), [
++    (Fraction(2**53 + 1, 2**53), 1.0),
++    (Fraction(2**53 + 3, 2**53), 1.0 + 2**-51),
++    (Fraction(-1, 2**1075), -0.0),
++    (Fraction(1, 2**1074), math.ulp(0.0))])
++def test_binary64_nearest_even(number, answer):
++    wire = f"{number.numerator}/{number.denominator}"
++    result = evaluate_term({"fn": "to_binary64", "args": [{"rational": wire}]}, {})
++    assert result.value.hex() == answer.hex()
++
++
++def test_overflow_does_not_emit_partial_rows(tmp_path):
++    result = aggregate_case(tmp_path, "Float", [1.7e308, 1.6e308], 0.0)
++    assert result["extensions"][0]["status"] == "unavailable"
++    huge = "1" + "0" * 400
++    assert evaluate_term({"fn": "to_binary64", "args": [{"decimal": huge}]}, {}).reason == "term:float-overflow"
++    result = aggregate_case(tmp_path, "Rational", [f"1/{2**2500}", f"1/{3**1500}"], "0/1")
++    assert result["extensions"][0]["status"] == "unavailable"

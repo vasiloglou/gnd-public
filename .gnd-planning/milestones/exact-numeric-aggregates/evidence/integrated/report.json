@@ -1,0 +1,46 @@
+{
+  "python": "3.14.3",
+  "gnd": "0.5.2",
+  "sha256": {
+    "integrated.orm.yaml": "aea15147f3b862728d88a40dc10946e0d2a35e419939dba291417856ef8ffa62",
+    "integrated.json": "f48bbf44c977c2d0d6fecfa6ed9cd71d06614d43f516c74c40e3c854d149b414"
+  },
+  "extensions": [
+    {
+      "fact_type": "reading_count",
+      "status": "complete",
+      "rows": [
+        {
+          "id": "1/2",
+          "n": 2
+        },
+        {
+          "id": "2/3",
+          "n": 0
+        }
+      ]
+    },
+    {
+      "fact_type": "reading_sum",
+      "status": "complete",
+      "rows": [
+        {
+          "id": "1/2",
+          "total": "0.3"
+        },
+        {
+          "id": "9/1",
+          "total": "18014398509481984.03"
+        }
+      ]
+    }
+  ],
+  "guarded_tenths": "pass",
+  "legacy_number_distinct_tokens_exit": 1,
+  "reversed_order": "identical",
+  "changed_claim_exit": 1,
+  "without_catalog": [
+    "unavailable",
+    "complete"
+  ]
+}

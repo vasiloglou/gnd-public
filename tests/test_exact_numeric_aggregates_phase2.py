@@ -24,7 +24,7 @@ def measured(tmp_path, kind, amounts):
 def test_large_decimals_and_legacy(tmp_path):
     amounts = ["9007199254740992.01", "9007199254740992.02"]
     assert api.check(*measured(tmp_path, "Decimal", amounts))["exit_code"] == 0
-    assert api.check(*measured(tmp_path, "Number", list(map(float, amounts))))["exit_code"] == 1
+    assert api.check(FIXTURES / "legacy-decimal.orm.yaml", FIXTURES / "legacy-tokens.json")["exit_code"] == 1
     m, p = measured(tmp_path, "Rational", ["-8/4", "-2/1"])
     assert api.check(m, p)["exit_code"] == 1
     pop = load_population(p, model=load_model(m))

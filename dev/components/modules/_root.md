@@ -525,15 +525,15 @@ Bounded, canonical text for model-declared decimal and rational scalars.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ExactScalar` | class(str) | 14 | Canonical JSON text carrying its declared type during native evaluation. |
-| `ExactScalar.ratio(self) -> Fraction` | method | 20 | (no docstring) |
-| `DecimalScalar` | class(ExactScalar) | 24 | (no docstring) |
-| `RationalScalar` | class(ExactScalar) | 29 | (no docstring) |
-| `bounded(value) -> bool` | function | 34 | (no docstring) |
-| `encode(kind, value) -> ExactScalar` | function | 38 | (no docstring) |
-| `parse(kind, text) -> ExactScalar` | function | 68 | (no docstring) |
-| `valid(kind, text) -> bool` | function | 80 | (no docstring) |
-| `literal(term) -> str \| None` | function | 88 | (no docstring) |
+| `ExactScalar` | class(str) | 16 | Canonical JSON text carrying its declared type during native evaluation. |
+| `ExactScalar.ratio(self) -> Fraction` | method | 22 | (no docstring) |
+| `DecimalScalar` | class(ExactScalar) | 26 | (no docstring) |
+| `RationalScalar` | class(ExactScalar) | 31 | (no docstring) |
+| `bounded(value) -> bool` | function | 36 | (no docstring) |
+| `encode(kind, value) -> ExactScalar` | function | 40 | (no docstring) |
+| `parse(kind, text) -> ExactScalar` | function | 70 | (no docstring) |
+| `valid(kind, text) -> bool` | function | 82 | (no docstring) |
+| `literal(term) -> str \| None` | function | 90 | (no docstring) |
 
 ## gnd.exits — `src/gnd/exits.py`
 Components: infra.exit_codes
@@ -564,14 +564,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
 | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
 | `RelationUnavailable` | class | 277 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2159 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2195 | (no docstring) |
-| `StructuredExtensionView` | class | 2225 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2283 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2541 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2712 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2739 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3139 | Validated effective facts for applicability, using the checker policies. |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2173 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2209 | (no docstring) |
+| `StructuredExtensionView` | class | 2239 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2297 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2555 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2726 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2753 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3153 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope

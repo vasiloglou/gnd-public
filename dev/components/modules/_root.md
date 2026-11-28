@@ -571,6 +571,10 @@ Graph algorithms shared across layers; imports nothing from gnd.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `strongly_connected_components(nodes, successors) -> list[list[N]]` | function | 11 | Every strongly connected component, in Tarjan completion order. |
+| `GraphInputError` | class(ValueError) | 74 | Fixed reason; it never contains a supplied node or edge identifier. |
+| `path_limits(max_hops, max_work)` | function | 78 | (no docstring) |
+| `graph_scalar(value)` | function | 84 | Stable sorting key and normalized-input byte charge for a native scalar. |
+| `count_simple_paths(edges, source, target, *, max_hops, max_work, terminal_edges)` | function | 104 | Count bounded edge sequences and return the first shortest witness under typed ID order. |
 
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse

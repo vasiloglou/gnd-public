@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "reason": "GP1 input validation, edge indexing and iterative prefix-local traversal.",
+  "predecessor": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json",
+  "predecessor_sha256": "c17c5b219d8e6aae28ac5a52dcc550a947fbb5cd21f1449a39fa54540a92fbaf",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/graphs.py",
+      "count_simple_paths",
+      "adjacency.get(destination, ())",
+      1
+    ],
+    [
+      "src/gnd/graphs.py",
+      "count_simple_paths",
+      "adjacency.get(start, ())",
+      1
+    ],
+    [
+      "src/gnd/graphs.py",
+      "count_simple_paths",
+      "ids[key]",
+      1
+    ],
+    [
+      "src/gnd/graphs.py",
+      "count_simple_paths",
+      "stack[-1]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8533,
+  "result_occurrences": 10590
+}

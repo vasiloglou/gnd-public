@@ -38,8 +38,8 @@ Components: cli.codegen_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 56 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 67 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 58 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 69 | (no docstring) |
 
 ## gnd.commands.conformance — `src/gnd/commands/conformance.py`
 Components: cli.conformance_command
@@ -93,8 +93,8 @@ Components: cli.export_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 225 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 254 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 228 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 257 | (no docstring) |
 
 ## gnd.commands.extract — `src/gnd/commands/extract.py`
 Components: cli.extract_command

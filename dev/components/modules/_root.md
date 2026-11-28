@@ -120,21 +120,21 @@ Stable in-process access to GND validation and checking reports.
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 764 | Check a snapshot and select bounded derived rows from that execution. |
 | `snapshot_verdict(report) -> dict[str, Any]` | function | 829 | Interpret an existing versioned check report without evaluating a population. |
 | `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 884 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1068 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1096 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1157 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1179 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1222 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1251 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1368 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1392 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1407 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1415 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1425 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1434 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1446 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1449 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1452 | (no docstring) |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1071 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1099 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1160 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1182 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1225 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1254 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1371 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1395 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1410 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1418 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1428 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1437 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1449 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1452 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1455 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -471,9 +471,10 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `ElementOrigin` | class | 20 | (no docstring) |
 | `IncludedFile` | class | 28 | (no docstring) |
 | `Model` | class(BaseModel) | 38 | A loaded, validated ORM conceptual model. |
-| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 89 | (no docstring) |
-| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 103 | The compiled and retained obligations of one operation, in order. |
-| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 119 | Ids of fact types whose ``derivation_rule`` is the structured object |
+| `Model.constraint_default_origins(self) -> tuple` | method | 71 | Per-rule source, original address and fields supplied by file-local defaults. |
+| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 96 | (no docstring) |
+| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 110 | The compiled and retained obligations of one operation, in order. |
+| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 126 | Ids of fact types whose ``derivation_rule`` is the structured object |
 
 ## gnd.duckdb_check — `src/gnd/duckdb_check.py`
 Components: check.duckdb
@@ -542,18 +543,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DerivationFinding` | class(BaseModel) | 95 | One missing or offending row in a structured derivation claim. |
-| `DerivationVerdict` | class(BaseModel) | 103 | One alethic comparison obligation for one derived fact type. |
-| `JoinDisconnectedError` | class(Exception) | 159 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 275 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2038 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2074 | (no docstring) |
-| `StructuredExtensionView` | class | 2104 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2162 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2420 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2591 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2618 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3018 | Validated effective facts for applicability, using the checker policies. |
+| `DerivationFinding` | class(BaseModel) | 96 | One missing or offending row in a structured derivation claim. |
+| `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
+| `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
+| `RelationUnavailable` | class | 276 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2043 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2079 | (no docstring) |
+| `StructuredExtensionView` | class | 2109 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2167 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2425 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2596 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2623 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3023 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -749,7 +750,8 @@ Shared strict reference traversal with compatibility entry points.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 111 | Retain both predecessor variant names under the approved strict policy. |
+| `CompositePrimitive` | class(str) | 33 | A named closed type for scalar-compatible type-resolution callers. |
+| `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 125 | Retain both predecessor variant names under the approved strict policy. |
 
 ## gnd.model_verbalization — `src/gnd/model_verbalization.py`
 Components: model.verbalization
@@ -831,9 +833,9 @@ Population loading — the ONE shared code path (D-11).
 | `Population.model_copy(self, *, update, deep) -> Population` | method | 170 | Copy, keeping the producer invariant that ``update`` would otherwise skip (issue 115). |
 | `Population.validated_against(self) -> Model \| None` | method | 183 | The :class:`~gnd.model.Model` OBJECT this population passed layer-2 |
 | `Population.matches_validation_marker(self, model) -> bool` | method | 198 | Whether THIS content passed layer 2 against THIS model object (D-02). |
-| `load_population_bytes(data, *, source, model) -> Population` | function | 537 | Load already-opened population bytes through the normal validation path. |
-| `load_population(path, *, model) -> Population` | function | 554 | Load a population file (YAML or JSON) through the single shared code path. |
-| `read_population_bytes(path) -> bytes` | function | 584 | The bytes of one regular population file, refused past the size cap. |
+| `load_population_bytes(data, *, source, model) -> Population` | function | 542 | Load already-opened population bytes through the normal validation path. |
+| `load_population(path, *, model) -> Population` | function | 559 | Load a population file (YAML or JSON) through the single shared code path. |
+| `read_population_bytes(path) -> bytes` | function | 589 | The bytes of one regular population file, refused past the size cap. |
 
 ## gnd.population_shape — `src/gnd/population_shape.py`
 Components: model.population_shape
@@ -850,6 +852,7 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `population_validate(doc, model) -> list[ValidationIssue]` | function | 623 | Run every layer-2 rule over a parsed population document, given a model. |
+| `composite_population_shape(doc, model)` | function | 631 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process
@@ -1278,20 +1281,21 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 | `ExactTermResult` | class | 175 | (no docstring) |
 | `ExactTermResult.available(self) -> bool` | method | 184 | (no docstring) |
 | `guarded_operand_evaluator(legacy, scalar_factory)` | function | 188 | Build the unpinned exact-term extension of the guarded operand seam. |
-| `variable_name(term) -> str \| None` | function | 274 | (no docstring) |
-| `is_function_term(term) -> bool` | function | 280 | (no docstring) |
-| `term_variables(term) -> tuple[str, ...]` | function | 284 | Return variables without an unbounded recursive walk. |
-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 321 | Infer one term's primitive and structural budget without evaluating it. |
-| `membership_domain(primitive) -> str \| None` | function | 421 | (no docstring) |
-| `compile_membership(terms) -> MembershipSet \| None` | function | 452 | Compile an authored literal list once for a guarded or derivation filter. |
-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 470 | Return the membership verdict or unavailable for an incompatible value. |
-| `where_uses_membership(where) -> bool` | function | 484 | (no docstring) |
-| `guard_uses_membership(consequent) -> bool` | function | 491 | (no docstring) |
-| `guarded_clause_refusal(constraint) -> str \| None` | function | 501 | Name the new clause shapes for profiles that cannot represent them. |
-| `prepare_comparisons(comparisons)` | function | 515 | Keep the existing filter rows while compiling any membership lists. |
-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 528 | Evaluate exactly, returning a named unavailable result instead of raising. |
-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 774 | (no docstring) |
-| `materialize_scalar(value) -> Any` | function | 881 | Return the existing wire scalar for a head value; fractions never escape. |
+| `is_component_term(term)` | function | 274 | (no docstring) |
+| `variable_name(term) -> str \| None` | function | 278 | (no docstring) |
+| `is_function_term(term) -> bool` | function | 284 | (no docstring) |
+| `term_variables(term) -> tuple[str, ...]` | function | 288 | Return variables without an unbounded recursive walk. |
+| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 327 | Infer one term's primitive and structural budget without evaluating it. |
+| `membership_domain(primitive) -> str \| None` | function | 433 | (no docstring) |
+| `compile_membership(terms) -> MembershipSet \| None` | function | 464 | Compile an authored literal list once for a guarded or derivation filter. |
+| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 482 | Return the membership verdict or unavailable for an incompatible value. |
+| `where_uses_membership(where) -> bool` | function | 496 | (no docstring) |
+| `guard_uses_membership(consequent) -> bool` | function | 503 | (no docstring) |
+| `guarded_clause_refusal(constraint) -> str \| None` | function | 513 | Name the new clause shapes for profiles that cannot represent them. |
+| `prepare_comparisons(comparisons)` | function | 527 | Keep the existing filter rows while compiling any membership lists. |
+| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 540 | Evaluate exactly, returning a named unavailable result instead of raising. |
+| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 793 | (no docstring) |
+| `materialize_scalar(value) -> Any` | function | 900 | Return the existing wire scalar for a head value; fractions never escape. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions
@@ -1368,15 +1372,16 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `vocabulary_digest(model) -> str` | function | 196 | Bind positional model rows, including loader-accepted non-JSON metadata. |
-| `reference_model_digest(model) -> str` | function | 227 | (no docstring) |
-| `ModelIdentityError` | class(ValueError) | 237 | A loaded model that has no canonical identity, or a version it does not define. |
-| `model_identity_document(model) -> dict[str, Any]` | function | 281 | The canonical identity document of a loaded model. |
-| `model_identity_bytes(model) -> bytes` | function | 294 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
-| `model_identity(model, version) -> str` | function | 299 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
-| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 314 | Which identity of ``model`` the ``supplied`` value names, or None. |
-| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 344 | The identities :func:`model_identity_matches` accepts, legacy first. |
-| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 386 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
+| `vocabulary_digest(model) -> str` | function | 199 | Bind positional model rows, including loader-accepted non-JSON metadata. |
+| `reference_model_digest(model) -> str` | function | 230 | (no docstring) |
+| `ModelIdentityError` | class(ValueError) | 240 | A loaded model that has no canonical identity, or a version it does not define. |
+| `model_identity_document(model) -> dict[str, Any]` | function | 284 | The canonical identity document of a loaded model. |
+| `model_identity_bytes(model) -> bytes` | function | 297 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
+| `model_identity(model, version) -> str` | function | 302 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
+| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 317 | Which identity of ``model`` the ``supplied`` value names, or None. |
+| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 347 | The identities :func:`model_identity_matches` accepts, legacy first. |
+| `record_token(value)` | function | 389 | Order-independent named coordinates with native Boolean and exact numeric identities. |
+| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 402 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
 
 ## gnd.verbalize — `src/gnd/verbalize.py`
 Components: infra.verdict_prose
@@ -1456,8 +1461,9 @@ Deterministic, projected sentences for population facts and complete witnesses.
 | --- | --- | --- | --- |
 | `PopulationVerbalizationError` | class(ValueError) | 25 | An input cannot be represented without inventing a role or reading. |
 | `validate_model_object(model) -> None` | function | 29 | Recheck both loader layers for a possibly mutated in-memory model. |
-| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 187 | Render every occurrence, with source indices preserved after sorting. |
-| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 235 | Render one complete offending-fact binding as a forward sentence. |
+| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 75 | A bound population contains a named record outside the verbalizer fragment. |
+| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 193 | Render every occurrence, with source indices preserved after sorting. |
+| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 241 | Render one complete offending-fact binding as a forward sentence. |
 
 ## gnd.vocabulary — `src/gnd/vocabulary.py`
 Components: model.extraction_vocabulary

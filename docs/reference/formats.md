@@ -84,3 +84,23 @@ reference](rule-check-report.md).
 Reference-aware reports can wrap the mechanical report, while the base diff
 schema has its own shape. Use the [API examples](python-api.md) for concrete
 access patterns rather than reaching into private evaluator internals.
+
+### File-local constraint defaults
+
+A parsed JSON or YAML model may declare `defaults.constraints` with any of `source`, `status`, `modality` and `provenance`. Absent rule fields inherit their complete values. A supplied field, including null or an invalid value, wins and is validated as supplied. Provenance mappings replace each other as a whole. Each active inline, top-level or attached rule still has to meet its own evidence policy. Rejected proposals remain explicit. Defaults apply in the declaring file before include composition. The loader retains each affected rule's original source, address and inherited field names in `model.constraint_default_origins`; errors on an affected rule also identify its inherited fields. Raw source files and include digests retain their original bytes.
+
+The loader bounds raw input and inherited-field expansion independently. Each source may contribute up to 10 MiB of raw input and up to 10 MiB of estimated added fields. Each copied field charges its ASCII JSON value size, its key length and four bytes of mapping overhead.
+
+### Compact clauses and generated readings
+
+A list at a fact type’s `derivation_rule` expands to a `clauses` mapping containing that list. Each member supplies its own body and head. Ordinary clause validation and evaluation apply in order. On a fact type, `generate_reading: true` supplies the fact identifier followed by one `{object_type:role_name}` placeholder per role in declaration order. Supply either an explicit reading or the generation directive. These forms work in both JSON and YAML source files, including pinned includes.
+
+### Typed Python populations
+
+Run `gnd codegen MODEL --out PROJECT --typed-rows` to add a derived `typed_rows.py` beside the generated tools. Import a `Row_<fact>` class and pass its instances to `make_population(rows, covers=[...])`. Keyword roles use the same Python symbol mapping as the generated tools. The typed reader takes a population path. Both entry points accept `model_path=` to locate the bound model after moving the project. A change in model content requires regeneration. The returned bundle provides typed `rows` and a detached `to_document()` for JSON interchange. Coverage is explicit, including for empty relations. The existing constructors in `tools.py` retain their dictionary interface.
+
+The generated default model location is captured at generation time. Use `model_path` when the model moves. For a format-version-2 opaque value, pass `OpaqueValue("label")` in a typed row. The builder selects version 2 when needed. It also accepts `instances`, `model_id`, `label`, `producer` and `format_version`. The bundle exposes native loader warnings.
+
+### Named composite values
+
+Declare a value object type with `components: {region: String, id: Integer}` in place of its scalar primitive. Each population role or roster entry of that type carries exactly those fields, for example `{"region":"eu","id":7}`. Supply the model when loading the population. Field names and values determine identity independently of key order. Each component uses a scalar primitive, and a declaration admits up to 64 fields. A derivation head or comparison can select a member with `{of: "$key", component: region}`. The validator checks the member name and result type against the bound variable’s object type. Under typed codegen a value object named `key` generates `Value_key(region="eu", id=7)`; supply that object to its row constructor. Ordinary entities and multi-role keys retain their existing encodings.

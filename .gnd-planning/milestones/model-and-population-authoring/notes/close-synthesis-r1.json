@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "run_sha256": "84cf4caa7f06ecc77099cd285b5be179d1e9e2e3f2962e26cb13690632b0835b",
+  "summary": "Five valid independent reviews. Repaired the installed typing contract, re-ran mypy without ignoring imports, strengthened native parity and captured exact inputs, commands, deselections, runtime and hashes. One unrelated historical pin failure is separately attributed.",
+  "agreed_concerns": [
+    {
+      "title": "Repaired the wheel typing contract with a codegen package marker and runtime stub. A wheel-installed mypy 1.18.2 with ordinary import checking accepts the valid client and exits 1 with both expected argument errors on the invalid client.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mypy-invalid-client-rejection-unevidenced"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "MA3-MYPY-INVALID-CONTRADICTED"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Repaired the wheel typing contract with a codegen package marker and runtime stub. A wheel-installed mypy 1.18.2 with ordinary import checking accepts the valid client and exits 1 with both expected argument errors on the invalid client."
+    },
+    {
+      "title": "The integrated replay now compares full native verdicts, findings and derivations on both inputs and retains explicit-model/source hashes and generated-module hashes before and after regeneration.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-runtime-input-identity"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "generated-hash-not-retained"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-result-parity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-replay-input-identity-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-replay-ma4-composite-coverage-unclear"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-regenerated-bytes-hash-not-measured"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "The integrated replay now compares full native verdicts, findings and derivations on both inputs and retains explicit-model/source hashes and generated-module hashes before and after regeneration."
+    },
+    {
+      "title": "Added verbatim pytest summaries and enumerated deselected node IDs with markers. Separate overlapping phase selections, repaired inventory checks, optional oracle, legacy entity and compound-role controls, and final CLI results are identified.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "suite-counts-and-known-failure"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "multi-role-key-control-missing"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "PLAN-VERBATIM-PYTEST-NOT-RETAINED"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-phase-test-evidence-not-reproducible"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-deselection-rationale-absent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-cli-refusal-regressions-coverage-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Added verbatim pytest summaries and enumerated deselected node IDs with markers. Separate overlapping phase selections, repaired inventory checks, optional oracle, legacy entity and compound-role controls, and final CLI results are identified."
+    },
+    {
+      "title": "The closed-input matrix covers native YAML/JSON verdict and derivation parity, two headed clauses and malformed wrappers. Existing checked-in tests exercise renamed reversed roles, unknown keys and a pinned include. Covered-empty vs omitted, builtin and keyword identifiers, and identical extension hashes are independently exercised.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma2-refusals-not-in-close"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-empty-cover-and-identifiers"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-ma2-output-and-diagnostics-not-compared"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-ma3-covered-empty-relation-not-evidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-4",
+      "severity": "medium",
+      "summary": "The closed-input matrix covers native YAML/JSON verdict and derivation parity, two headed clauses and malformed wrappers. Existing checked-in tests exercise renamed reversed roles, unknown keys and a pinned include. Covered-empty vs omitted, builtin and keyword identifiers, and identical extension hashes are independently exercised."
+    },
+    {
+      "title": "Recorded the unrelated historical failure on identical source at intake, pre-phase and current commits. It is outside these issues and remains open in the verification inventory.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "encoder-pin-test-fails-on-closing-branch"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-failing-guard-test-no-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-5",
+      "severity": "high",
+      "summary": "Recorded the unrelated historical failure on identical source at intake, pre-phase and current commits. It is outside these issues and remains open in the verification inventory."
+    },
+    {
+      "title": "The close and phase records enumerate unsupported consumers, unverified external acceptance, runtime and tool versions, phase review paths and hashes, separate 10 MiB limits and measured threshold behavior.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unverified-claims-inventory"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-unverified-claims-inventory-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-runtime-and-tool-identity-not-stated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-expansion-limit-boundary-undocumented"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-phase-review-records-unidentified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-6",
+      "severity": "medium",
+      "summary": "The close and phase records enumerate unsupported consumers, unverified external acceptance, runtime and tool versions, phase review paths and hashes, separate 10 MiB limits and measured threshold behavior."
+    }
+  ],
+  "divergent_concerns": [],
+  "prioritized_fixes": [
+    {
+      "title": "Repaired the wheel typing contract with a codegen package marker and runtime stub. A wheel-installed mypy 1.18.2 with ordinary import checking accepts the valid client and exits 1 with both expected argument errors on the invalid client.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mypy-invalid-client-rejection-unevidenced"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "MA3-MYPY-INVALID-CONTRADICTED"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Repaired the wheel typing contract with a codegen package marker and runtime stub. A wheel-installed mypy 1.18.2 with ordinary import checking accepts the valid client and exits 1 with both expected argument errors on the invalid client.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mypy-invalid-client-rejection-unevidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "MA3-MYPY-INVALID-CONTRADICTED",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The integrated replay now compares full native verdicts, findings and derivations on both inputs and retains explicit-model/source hashes and generated-module hashes before and after regeneration.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-runtime-input-identity"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "generated-hash-not-retained"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-result-parity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-replay-input-identity-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-replay-ma4-composite-coverage-unclear"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-regenerated-bytes-hash-not-measured"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "The integrated replay now compares full native verdicts, findings and derivations on both inputs and retains explicit-model/source hashes and generated-module hashes before and after regeneration.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-runtime-input-identity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "generated-hash-not-retained",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-result-parity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-replay-input-identity-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-replay-ma4-composite-coverage-unclear",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-regenerated-bytes-hash-not-measured",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Added verbatim pytest summaries and enumerated deselected node IDs with markers. Separate overlapping phase selections, repaired inventory checks, optional oracle, legacy entity and compound-role controls, and final CLI results are identified.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "suite-counts-and-known-failure"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "multi-role-key-control-missing"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "PLAN-VERBATIM-PYTEST-NOT-RETAINED"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-phase-test-evidence-not-reproducible"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-deselection-rationale-absent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-cli-refusal-regressions-coverage-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Added verbatim pytest summaries and enumerated deselected node IDs with markers. Separate overlapping phase selections, repaired inventory checks, optional oracle, legacy entity and compound-role controls, and final CLI results are identified.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "suite-counts-and-known-failure",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "multi-role-key-control-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "PLAN-VERBATIM-PYTEST-NOT-RETAINED",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-phase-test-evidence-not-reproducible",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-deselection-rationale-absent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-cli-refusal-regressions-coverage-order",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The closed-input matrix covers native YAML/JSON verdict and derivation parity, two headed clauses and malformed wrappers. Existing checked-in tests exercise renamed reversed roles, unknown keys and a pinned include. Covered-empty vs omitted, builtin and keyword identifiers, and identical extension hashes are independently exercised.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma2-refusals-not-in-close"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-empty-cover-and-identifiers"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-ma2-output-and-diagnostics-not-compared"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-ma3-covered-empty-relation-not-evidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "The closed-input matrix covers native YAML/JSON verdict and derivation parity, two headed clauses and malformed wrappers. Existing checked-in tests exercise renamed reversed roles, unknown keys and a pinned include. Covered-empty vs omitted, builtin and keyword identifiers, and identical extension hashes are independently exercised.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma2-refusals-not-in-close",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ma3-empty-cover-and-identifiers",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-ma2-output-and-diagnostics-not-compared",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-ma3-covered-empty-relation-not-evidenced",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Recorded the unrelated historical failure on identical source at intake, pre-phase and current commits. It is outside these issues and remains open in the verification inventory.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "encoder-pin-test-fails-on-closing-branch"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-failing-guard-test-no-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Recorded the unrelated historical failure on identical source at intake, pre-phase and current commits. It is outside these issues and remains open in the verification inventory.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "encoder-pin-test-fails-on-closing-branch",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-failing-guard-test-no-disposition",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The close and phase records enumerate unsupported consumers, unverified external acceptance, runtime and tool versions, phase review paths and hashes, separate 10 MiB limits and measured threshold behavior.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unverified-claims-inventory"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-unverified-claims-inventory-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-runtime-and-tool-identity-not-stated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-expansion-limit-boundary-undocumented"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-phase-review-records-unidentified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "The close and phase records enumerate unsupported consumers, unverified external acceptance, runtime and tool versions, phase review paths and hashes, separate 10 MiB limits and measured threshold behavior.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unverified-claims-inventory",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-unverified-claims-inventory-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-runtime-and-tool-identity-not-stated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-expansion-limit-boundary-undocumented",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-phase-review-records-unidentified",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

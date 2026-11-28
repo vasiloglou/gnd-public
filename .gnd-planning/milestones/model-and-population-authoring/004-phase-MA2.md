@@ -1,0 +1,3 @@
+# MA2 · Compact clauses and generated readings
+
+The implementation at 92d527bb passes compact source forms through ordinary clause and reading validation. No alternate evaluator was added. Twelve MA2 tests passed, with JSON and YAML, native verdict equivalence, alias discipline and a digest-pinned include. Shared checks passed 888 with two deselected, Ruff passed, and the component check found zero fixes and zero warnings. The independent verdict was APPROVE with two minor findings disposed alongside the brief. Refactoring retained the shared per-source copy, unchanged fast path and declarative model forms. No pending MA2 decision.

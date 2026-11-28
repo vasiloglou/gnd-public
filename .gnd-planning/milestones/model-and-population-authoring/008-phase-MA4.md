@@ -1,0 +1,5 @@
+# MA4 · Declared record values
+
+Commit 06baed0e and review repairs implement closed composite roles in native populations, typed value classes, unordered named-field identity and type-checked component selection in derivations and comparisons. Model-bound scope avoids reinterpreting arbitrary untyped mapping inputs. The generated interface and native core round-trip the same mapping. Exact numerical extensions remain on their separate milestone.
+
+Seven initial phase cases passed alongside typed rows, schema sync, set relationships and legacy entity-reference and extraction projection controls. The full affected guard result was 1023 passed and two deselected. The independent review verified native head/where selection, opaque coexistence, role-name mapping, component order, changed component identity and compatibility. Its unsupported-consumer and constraint-target corrections are covered by an additional CLI and model validation regression. The architecture sweep retained common primitive resolution and ordinary parser/validation boundaries. Measured checkout results are retained in the integrated replay and the close results.

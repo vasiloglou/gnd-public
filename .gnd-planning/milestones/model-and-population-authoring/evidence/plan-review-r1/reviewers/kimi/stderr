@@ -1,0 +1,110 @@
+8115c1bb11a18dff514c64c77ac3eadf23a0bc3bbcb4f740a24235ca7f76aea4  .gnd-planning/milestones/model-and-population-authoring/notes/model-and-population-authoring-plan.md
+model-and-population-authoring-plan.md
+phase-MA1-spec.md
+plan-request-r1.json
+---
+aggregate-count-certificates
+analytics-m3-repairs
+bounded-graph-paths
+code-refactoring
+compact-growth-context
+compiled-snapshot-obligations
+composition-and-type-induction
+cross-document-growth
+derivation-why-not
+duckdb-rule-checking
+exact-numeric-aggregates
+growth-round-outcomes
+guarded-rule-authoring
+guarded-rule-clauses
+guarded-rule-workflows
+ilp-import-hardening
+ilp-learners
+include-root-routes
+incremental-evaluation
+induced-knowledge
+induction-skill
+literature-depth
+literature-host-interfaces
+literature-identity
+literature-interop
+literature-reading-reference
+model-and-population-authoring
+model-composition
+model-growth-guardrails
+ossie-interchange
+ossie-relational-bundle
+pins-and-review-check
+public-launch
+pyrel-agent-loop
+pyrel-applications
+pyrel-rules-coverage
+python-snapshot-evaluation
+refactoring-followups
+release-0.3.0
+release-0.4.0
+release-0.5.0
+report-output-fidelity
+reviewed-vocabulary-growth
+rule-check-adoption
+rule-check-followups
+rule-check-release
+seeded-routes-and-identifiers
+transition-check-performance
+type-induction-skills
+unattended-model-growth
+why-not-near-misses
+---
+001-plan-gate.md
+002-phase-CT1.md
+003-phase-CT2.md
+004-phase-CT3.md
+005-phase-CT4.md
+006-phase-CT5.md
+007-milestone-close.md
+008-owner-rulings.md
+009-owner-merge.md
+README.md
+checkpoints
+evidence
+notes
+docs/reference/formats.md
+src/gnd/model/_parsing.py
+64:    remembers and, when the outermost scope exits, raises AssertionError if the
+95:    that raises is not remembered. The remembered document is shared by
+112:            raise AssertionError(f"a remembered model document was written to: {changed}")
+145:        raise ModelLoadError("model exceeds the 10 MiB input cap")
+156:            from gnd.input_policy import InputRefusal
+160:                    or isinstance(error.__cause__, InputRefusal)):
+161:                raise ModelLoadError("model JSON input refused") from error
+173:                raise ModelLoadError("model YAML alias/event guard refused input")
+---
+     179 src/gnd/model/_parsing.py
+test_model_identity.py
+test_model_multivalued_skill.py
+test_public_book_identity.py
+test_public_derivation_identity.py
+test_public_patch_publication_identity.py
+test_rof3_model_identity.py
+test_si2_reference_identity.py
+test_v6_phase6_runtime_identity.py
+---
+tests/test_v6_phase2_set_relations.py
+tests/test_synth_boundary.py
+tests/test_pyrel_rules.py
+tests/test_checker_families.py
+tests/test_pyrel_rules_families.py
+anchors.md
+capabilities.md
+cli.md
+composition.md
+disclosure.md
+discover.md
+evolve-policy.md
+formats.md
+ilp-bridge.md
+measure-labels.md
+python-api.md
+rule-check-report.md
+rule-verbalization.md
+why-not.md

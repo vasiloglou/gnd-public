@@ -349,7 +349,7 @@ def _parse_model_text(text: str, label: str = "candidate model") -> dict[str, An
 
     try:
         parsed = parse_model_document(text.encode("utf-8"), source="model.orm.yaml")
-    except (ValueError, ModelLoadError) as error:
+    except (ValueError, ModelLoadError, ModelValidationError) as error:
         raise EvolutionError(f"{label} validation failed: {error}") from error
     except YAMLError as error:
         raise _yaml_refusal(label, error) from None

@@ -296,3 +296,5 @@ rows do not become asserted reference rows. Reference sources are bound by their
 exact bytes, not by the population header's declarative model path.
 
 For explicitly selected candidate-occurrence opinions, see the [judgment contract](../../gnd-dev-session/references/judgment-contract.md).
+
+A model-bound population may carry a closed mapping at a role or roster entry whose value type declares named components. For example, a type declaring `{region: String, id: Integer}` accepts `{"region":"eu","id":7}`. Validation reports a missing, extra or ill-typed component at its field path. A model-free read continues to use the standalone scalar and opaque-marker interchange schema.

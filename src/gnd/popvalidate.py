@@ -626,3 +626,58 @@ def population_validate(doc: dict[str, Any], model: Model) -> list[ValidationIss
     for rule in _POPULATION_RULES:
         issues.extend(rule(doc, model))
     return issues
+
+
+def composite_population_shape(doc, model):
+    """Check every bound record, then expose its slot to the ordinary scalar-shape gate.
+
+    Only the transient shape copy receives a scalar placeholder. All model-relative
+    rules, validation markers, reports and derivations receive the original document.
+    """
+    from gnd.model_queries import CompositePrimitive
+
+    if not isinstance(doc, dict) or not any("components" in obj for obj in model.object_types):
+        return doc, []
+    index = ModelIndex.for_model(model)
+    roles = index.role_object_types()
+    problems = []
+
+    def check(value, primitive, path):
+        if not isinstance(primitive, CompositePrimitive):
+            return value
+        if doc.get("format_version") == 2 and isinstance(value, dict) and set(value) == {"$opaque"}:
+            return value
+        def issue(at, message):
+            problems.append(ValidationIssue(path=at, message=message, rule_id="population:component"))
+        if not isinstance(value, dict):
+            issue(path, "expected a declared component mapping")
+        else:
+            fields = dict(primitive.fields)
+            for key in value.keys() - fields.keys():
+                issue(f"{path}.{verbalize.path_segment(key)}", "undeclared component")
+            for key, scalar in fields.items():
+                if key not in value or not _PRIMITIVE_PREDICATES[scalar](value[key]):
+                    issue(f"{path}.{key}", f"required component of type {scalar}")
+        return ""
+
+    result = dict(doc)
+    if isinstance(doc.get("facts"), dict):
+        tables = dict(doc["facts"])
+        for name, rows in tables.items():
+            layout = {key: index.primitive(obj, variant="strict") for key, obj in roles.get(name, {}).items()}
+            if not isinstance(rows, list) or not any(isinstance(p, CompositePrimitive) for p in layout.values()):
+                continue
+            tables[name] = [
+                {key: check(value, layout.get(key), f"$.facts.{name}[{i}].{verbalize.path_segment(key)}")
+                 for key, value in row.items()} if isinstance(row, dict) else row
+                for i, row in enumerate(rows)
+            ]
+        result["facts"] = tables
+    if isinstance(doc.get("instances"), dict):
+        rosters = dict(doc["instances"])
+        for name, rows in rosters.items():
+            primitive = index.primitive(name, variant="strict")
+            if isinstance(rows, list) and isinstance(primitive, CompositePrimitive):
+                rosters[name] = [check(value, primitive, f"$.instances.{name}[{i}]") for i, value in enumerate(rows)]
+        result["instances"] = rosters
+    return result, problems

@@ -246,7 +246,7 @@ Render a GND model as a pinned Ossie ontology and bound interchange metadata.
 | --- | --- | --- | --- |
 | `OssieInputError` | class(ValueError) | 58 | The source cannot be exported with the selected policy. |
 | `OssieArtifacts` | class | 67 | (no docstring) |
-| `render_ossie(model_path, *, output_format, strict, max_output_bytes, relational, document_name, phy…` | function | 539 | Render the deterministic artifacts of one bounded, admitted model read. |
+| `render_ossie(model_path, *, output_format, strict, max_output_bytes, relational, document_name, phy…` | function | 542 | Render the deterministic artifacts of one bounded, admitted model read. |
 
 ## gnd.export.ossie_formulas — `src/gnd/export/ossie_formulas.py`
 Components: export.ossie
@@ -327,32 +327,33 @@ Independent constraint translation runtime shared by oracle and exporter.
 | `PyrelOracle.pattern(self, ft_id, bind) -> Any` | method | 273 | A relation atom with ``bind`` at named roles, fresh refs elsewhere. |
 | `PyrelOracle.evaluate(self, constraint, ft_id) -> tuple[str, Any]` | method | 316 | Return (status, witnesses-or-reason) for one constraint. |
 | `ExportInputError` | class(ValueError) | 898 | Malformed input to the independent export reader/compiler. |
-| `load_document(path, *, max_bytes) -> dict[str, Any]` | function | 955 | Bounded YAML 1.2 admission, independent of production GND loaders. |
-| `admit_model(document) -> ModelIndex` | function | 1073 | (no docstring) |
-| `admit_population(document, model) -> None` | function | 1082 | (no docstring) |
-| `local_config(path) -> dict[str, Any]` | function | 1135 | (no docstring) |
-| `evaluate_document(model, population, *, mode, config) -> list[dict[str, Any]]` | function | 1141 | (no docstring) |
-| `report_document(model, population, *, mode, config, model_name, population_name) -> dict[str, Any]` | function | 1169 | (no docstring) |
-| `run(model_path, population_path, mode) -> dict[str, Any]` | function | 1182 | (no docstring) |
-| `write_new(path, text) -> None` | function | 1188 | Create one artifact exclusively; remove only our own partial inode on error. |
-| `ProfileRefusal` | class(Exception) | 1213 | An honest unsupported/coverage/work boundary, never a policy violation. |
-| `ApplicationOracle` | class(PyrelOracle) | 1477 | Native policy execution for the bounded, explicitly selected profile. |
-| `ApplicationOracle.guarded(self, constraint) -> tuple[str, Any]` | method | 1550 | (no docstring) |
-| `ApplicationOracle.profile_evaluate(self, constraint, ft_id) -> tuple[str, Any]` | method | 1617 | (no docstring) |
-| `NativeApp` | class | 1638 | Public seam for a developer-owned native query (applications-v1 profile). |
-| `NativeApp.has(self, fact_type) -> bool` | method | 1656 | (no docstring) |
-| `NativeApp.ref(self, fact_type, role) -> Any` | method | 1659 | (no docstring) |
-| `NativeApp.match(self, fact_type, **roles) -> Any` | method | 1662 | (no docstring) |
-| `NativeApp.relationship(self, name, **fields) -> Any` | method | 1665 | (no docstring) |
-| `NativeApp.rows(self, query) -> list[list[Any]]` | method | 1671 | (no docstring) |
-| `NativeApp.check_work(self, estimate, what) -> None` | method | 1674 | (no docstring) |
-| `NativeApp.candidate(self) -> dict[str, Any]` | method | 1678 | (no docstring) |
-| `NativeApp.propose(self, candidate, calculation) -> None` | method | 1686 | (no docstring) |
-| `NativeApp.refuse(self, kind, reason) -> None` | method | 1691 | (no docstring) |
-| `open_app(population_path, output_path) -> NativeApp` | function | 1696 | Admit the input population and open a local PyRel model over it. |
-| `run_app(handler, argv) -> int` | function | 1732 | Run ``handler(app, *args)`` with the applications exit protocol (0/2/3/70). |
-| `acceptance_document(model, population, *, model_sha256, population_sha256, execution_refusal) -> di…` | function | 1746 | Explicit acceptance; supplied hashes bind caller-owned exact input reads. |
-| `program_main(argv) -> int` | function | 1841 | (no docstring) |
+| `UnsupportedExportType` | class(ExportInputError) | 902 | Valid model type outside the exporter fragment. |
+| `load_document(path, *, max_bytes) -> dict[str, Any]` | function | 959 | Bounded YAML 1.2 admission, independent of production GND loaders. |
+| `admit_model(document) -> ModelIndex` | function | 1079 | (no docstring) |
+| `admit_population(document, model) -> None` | function | 1088 | (no docstring) |
+| `local_config(path) -> dict[str, Any]` | function | 1141 | (no docstring) |
+| `evaluate_document(model, population, *, mode, config) -> list[dict[str, Any]]` | function | 1147 | (no docstring) |
+| `report_document(model, population, *, mode, config, model_name, population_name) -> dict[str, Any]` | function | 1175 | (no docstring) |
+| `run(model_path, population_path, mode) -> dict[str, Any]` | function | 1188 | (no docstring) |
+| `write_new(path, text) -> None` | function | 1194 | Create one artifact exclusively; remove only our own partial inode on error. |
+| `ProfileRefusal` | class(Exception) | 1219 | An honest unsupported/coverage/work boundary, never a policy violation. |
+| `ApplicationOracle` | class(PyrelOracle) | 1483 | Native policy execution for the bounded, explicitly selected profile. |
+| `ApplicationOracle.guarded(self, constraint) -> tuple[str, Any]` | method | 1556 | (no docstring) |
+| `ApplicationOracle.profile_evaluate(self, constraint, ft_id) -> tuple[str, Any]` | method | 1623 | (no docstring) |
+| `NativeApp` | class | 1644 | Public seam for a developer-owned native query (applications-v1 profile). |
+| `NativeApp.has(self, fact_type) -> bool` | method | 1662 | (no docstring) |
+| `NativeApp.ref(self, fact_type, role) -> Any` | method | 1665 | (no docstring) |
+| `NativeApp.match(self, fact_type, **roles) -> Any` | method | 1668 | (no docstring) |
+| `NativeApp.relationship(self, name, **fields) -> Any` | method | 1671 | (no docstring) |
+| `NativeApp.rows(self, query) -> list[list[Any]]` | method | 1677 | (no docstring) |
+| `NativeApp.check_work(self, estimate, what) -> None` | method | 1680 | (no docstring) |
+| `NativeApp.candidate(self) -> dict[str, Any]` | method | 1684 | (no docstring) |
+| `NativeApp.propose(self, candidate, calculation) -> None` | method | 1692 | (no docstring) |
+| `NativeApp.refuse(self, kind, reason) -> None` | method | 1697 | (no docstring) |
+| `open_app(population_path, output_path) -> NativeApp` | function | 1702 | Admit the input population and open a local PyRel model over it. |
+| `run_app(handler, argv) -> int` | function | 1738 | Run ``handler(app, *args)`` with the applications exit protocol (0/2/3/70). |
+| `acceptance_document(model, population, *, model_sha256, population_sha256, execution_refusal) -> di…` | function | 1752 | Explicit acceptance; supplied hashes bind caller-owned exact input reads. |
+| `program_main(argv) -> int` | function | 1847 | (no docstring) |
 
 ## gnd.export.service — `src/gnd/export/service.py`
 Components: export.service

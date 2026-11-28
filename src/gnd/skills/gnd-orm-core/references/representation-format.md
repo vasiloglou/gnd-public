@@ -2600,3 +2600,7 @@ rules. A caller may branch on them.
 A relationship of a foreign ontology whose first reading does not bind each
 role once is not a refusal of the import. The relationship is omitted and its
 pointers are reported as `foreign:unsupported`.
+
+### Named composite value types
+
+For a value type, `components` can replace `primitive`. It maps one to 64 unique component identifiers to scalar primitives. A population that supplies the corresponding model represents a value by a closed mapping with all declared scalar fields. Key order does not affect value identity. A bound variable can supply a named member to an exact term using `{of: "$variable", component: field_name}`. Model validation resolves the field and its primitive before evaluation.

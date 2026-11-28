@@ -50,6 +50,8 @@ def _register_codegen(subparsers):
         ),
     )
 
+    codegen_parser.add_argument("--typed-rows", action="store_true", help="emit model-bound typed population rows and reader")
+
     return {'codegen_parser': codegen_parser}
 
 
@@ -66,7 +68,7 @@ def add_parsers(subparsers, *, command: str | None = None):
 
 def handle(args, parsers) -> int:
     if args.command == "codegen":
-        return _handler_codegen_service._cmd_codegen(args.model, args.out, force=args.force)
+        return _handler_codegen_service._cmd_codegen(args.model, args.out, force=args.force, **({"typed_rows": True} if args.typed_rows else {}))
 
     raise ValueError(f"unsupported command: {args.command}")
 

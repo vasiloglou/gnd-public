@@ -57,3 +57,5 @@ Estimated 160–290 source lines and 120–220 test lines. Measure the actual di
 ## 11. Approval instrument
 
 This draft and its case expectations are the proposed approval instrument. Record an owner decision on the plan and this spec before phase execution.
+
+Approve file-local defaults with whole-field override and per-expanded-constraint evidence validation. The two original sources are plain data; no YAML alias behavior changes. Inherited fields must be traceable to defaults.constraints at a source file and constraint address. For a valid model, expose or retain the provenance without changing model serialization. For an invalid rule report its local or inherited field context. Validate the defaults structure and member types even if nothing consumes them. Rejected proposals remain explicit. Omitted fact readings are MA2. Exercise attached fact-type constraints before composition as well as inline and top-level ones.

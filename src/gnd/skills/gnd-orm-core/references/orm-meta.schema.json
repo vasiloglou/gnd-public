@@ -344,6 +344,27 @@
             "$ref": "#/$defs/description_extra"
           },
           "description": "Optional explanation of what one instance of this object type is. Core keys are rendered, never interpreted; any other key is an extra, carried unchanged and never rendered as prose. See representation-format.md."
+        },
+        "components": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "enum": [
+              "String",
+              "Integer",
+              "Float",
+              "Number",
+              "Date",
+              "DateTime",
+              "Boolean",
+              "Binary",
+              "Duration"
+            ]
+          }
         }
       },
       "allOf": [
@@ -381,8 +402,17 @@
             ]
           },
           "then": {
-            "required": [
-              "primitive"
+            "oneOf": [
+              {
+                "required": [
+                  "primitive"
+                ]
+              },
+              {
+                "required": [
+                  "components"
+                ]
+              }
             ]
           }
         },
@@ -416,6 +446,20 @@
             "required": [
               "derivation_rule"
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "components"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "value"
+              }
+            }
           }
         }
       ]
@@ -2007,6 +2051,23 @@
         },
         {
           "$ref": "#/$defs/duration_literal"
+        },
+        {
+          "type": "object",
+          "required": [
+            "component",
+            "of"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "$ref": "#/$defs/identifier"
+            },
+            "of": {
+              "type": "string",
+              "pattern": "^\\$[a-z][a-z0-9_]*$"
+            }
+          }
         }
       ]
     },

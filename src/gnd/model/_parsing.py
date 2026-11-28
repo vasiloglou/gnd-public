@@ -128,14 +128,16 @@ def parse_model_document(data: bytes, *, source: str | Path) -> Any:
 
     Inside a ``parse_scope`` the same bytes under the same reader return the
     document already built, shared and not copied."""
+    from gnd.model._authoring import expand
+
     scope = _active()
     if scope is None or len(data) > MAX_MODEL_BYTES:
-        return _parse_model_document(data, source=source)
+        return expand(_parse_model_document(data, source=source), source, MAX_MODEL_BYTES)
     key = (hashlib.sha256(data).hexdigest(), _strict_json_source(source))
     if key not in scope.documents:
         document = _parse_model_document(data, source=source)
         scope.documents[key] = [document, _snapshot(document) if _VERIFY else None]
-    return scope.documents[key][0]
+    return expand(scope.documents[key][0], source, MAX_MODEL_BYTES)
 
 
 def _parse_model_document(data: bytes, *, source: str | Path) -> Any:

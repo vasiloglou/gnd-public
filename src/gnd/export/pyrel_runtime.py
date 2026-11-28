@@ -899,6 +899,10 @@ class ExportInputError(ValueError):
     """Malformed input to the independent export reader/compiler."""
 
 
+class UnsupportedExportType(ExportInputError):
+    """Valid model type outside the exporter fragment."""
+
+
 class _UsageParser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         self.print_usage(sys.stderr)
@@ -1005,6 +1009,8 @@ def _admit_model(document: dict[str, Any]) -> ModelIndex:
     for obj in objects:
         if obj.get("kind") not in {"entity", "value"}:
             raise ExportInputError("object kind must be entity or value")
+        if obj.get("kind") == "value" and "components" in obj:
+            raise UnsupportedExportType("PyRel export does not support named composite values")
         if obj.get("kind") == "value" and obj.get("primitive") not in primitives:
             raise ExportInputError(f"unsupported primitive: {obj.get('primitive')}")
         supers = obj.get("subtype_of", [])

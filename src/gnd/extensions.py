@@ -41,6 +41,7 @@ from gnd.terms import (
     analyze_term,
     compare_terms,
     evaluate_term,
+    is_component_term,
     is_function_term,
     materialize_scalar,
     prepare_comparisons,
@@ -598,7 +599,7 @@ def _partial_clause_rows(
             variable = _derivation_variable(term)
             if variable is not None:
                 row.append(binding[variable])
-            elif is_function_term(term):
+            elif is_function_term(term) or is_component_term(term):
                 if any(isinstance(value, _Wildcard) for value in binding.values()):
                     row.append(_Wildcard(_relation_roles(model, fact_type)[len(row)][1],
                                          (str(fact_type.get("id")), 0, role)))
@@ -657,6 +658,10 @@ def _identity_token(value: Scalar) -> bytes:
             raise ValueError("non-finite values have no identity token")
         numerator, denominator = value.as_integer_ratio()
         payload = ["number", [numerator, denominator]]
+    elif isinstance(value, dict) and set(value) != {"$opaque"}:
+        from gnd.values import record_token
+
+        payload = ["record", record_token(value)]
     elif isinstance(value, str):
         payload = ["string", value]
     else:
@@ -1223,7 +1228,7 @@ def _rule_uses_exact_terms(rule: Any) -> bool:
     return any(
         "where" in clause or "aggregate" in clause
         or (isinstance(clause.get("head"), dict) and any(
-            is_function_term(term) for term in clause["head"].values()
+            is_function_term(term) or is_component_term(term) for term in clause["head"].values()
         ))
         for clause in iter_derivation_clauses(rule)
     )
@@ -2496,7 +2501,7 @@ def _derivation_obligation(
         _rows_from_facts(computed.roles, population.facts.get(fact_type_id, ())),
     )
     computed_rows = _rows_by_identity(computed)
-    opaque_claims = [row for row in claimed.rows if any(isinstance(v, dict) for v in row)]
+    opaque_claims = [row for row in claimed.rows if any(isinstance(v, dict) and set(v) == {"$opaque"} for v in row)]
     claim_patterns = [
         tuple(_symbolic_value(value, primitive, (fact_type_id, index, role))
               for (role, primitive), value in zip(claimed.roles, row, strict=True))
@@ -2504,7 +2509,7 @@ def _derivation_obligation(
     ]
     concrete_claimed = _TypedRelation(
         fact_type_id, claimed.roles,
-        tuple(row for row in claimed.rows if not any(isinstance(v, dict) for v in row)),
+        tuple(row for row in claimed.rows if not any(isinstance(v, dict) and set(v) == {"$opaque"} for v in row)),
     )
     claimed_rows = _rows_by_identity(concrete_claimed)
     missing = sorted(
@@ -2552,7 +2557,7 @@ def _derivation_obligation(
     if unresolved or opaque_claims:
         record_branch(f"derivation:finding:{derivation}:unresolved")
         witness = (_witness(claimed, claimed_rows[unresolved[0]]) if unresolved
-                   else {role: None if isinstance(value, dict) else value
+                   else {role: None if isinstance(value, dict) and set(value) == {"$opaque"} else value
                          for (role, _primitive), value in zip(
                              claimed.roles, opaque_claims[0], strict=True)})
         findings.append(

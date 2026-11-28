@@ -43,8 +43,8 @@ The model -> file-tree emitter: deterministic, self-parsing, provider-free.
 | `render_smoke_module() -> str` | function | 875 | Render the create-once smoke module: three lines, all behaviour delegated. |
 | `smoke_module_relpath(discriminator) -> str` | function | 892 | The one home for the emitted smoke module's path. |
 | `smoke_module_pattern() -> str` | function | 908 | The glob every emitted smoke module matches, whatever its project. |
-| `emit_project(model, model_path, *, skill_name) -> GeneratedProject` | function | 924 | Describe the whole tree for ``model`` — WITHOUT writing anything. |
-| `write_project(project_, out_root, *, manifest_text, parent_fd, parent_path, root_parts, root_fd) ->…` | function | 1187 | Publish ``project_`` under ``out_root`` atomically, or raise. |
+| `emit_project(model, model_path, *, skill_name, typed_rows) -> GeneratedProject` | function | 924 | Describe the whole tree for ``model`` — WITHOUT writing anything. |
+| `write_project(project_, out_root, *, manifest_text, parent_fd, parent_path, root_parts, root_fd) ->…` | function | 1192 | Publish ``project_`` under ``out_root`` atomically, or raise. |
 
 ## gnd.codegen.identifiers — `src/gnd/codegen/identifiers.py`
 Components: codegen.identifiers
@@ -99,3 +99,17 @@ Components: codegen.service
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
+
+## gnd.codegen.typed_rows — `src/gnd/codegen/typed_rows.py`
+Components: codegen.emit
+Runtime and source generation for opt-in, model-bound Python population rows.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `OpaqueValue` | class | 30 | (no docstring) |
+| `TypedRow` | class | 38 | (no docstring) |
+| `TypedPopulation` | class(Generic[R]) | 67 | (no docstring) |
+| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 72 | (no docstring) |
+| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 100 | (no docstring) |
+| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 110 | (no docstring) |
+| `render_typed_rows(model, model_path)` | function | 142 | (no docstring) |

@@ -1,0 +1,545 @@
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py
+new file mode 100644
+index 00000000..a2e545b2
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py
+@@ -0,0 +1,3 @@
++from events.typed_rows import Row_event
++
++row = Row_event(key={"region": "eu"}, seq="one")
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-invalid.txt b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-invalid.txt
+new file mode 100644
+index 00000000..e2a442f3
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-invalid.txt
+@@ -0,0 +1,3 @@
++.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py:3: error: Argument "key" to "Row_event" has incompatible type "dict[str, str]"; expected "str"  [arg-type]
++.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py:3: error: Argument "seq" to "Row_event" has incompatible type "str"; expected "int"  [arg-type]
++Found 2 errors in 1 file (checked 1 source file)
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-valid.txt b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-valid.txt
+new file mode 100644
+index 00000000..8539cd2e
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-valid.txt
+@@ -0,0 +1 @@
++Success: no issues found in 1 source file
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/regeneration.json b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/regeneration.json
+new file mode 100644
+index 00000000..e77715f4
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/regeneration.json
+@@ -0,0 +1,13 @@
++{
++  "before": {
++    "references/gnd-events-notes.md": "bc1d0be9f9e5b12a38b19d15f8ab9db3f74ec75cb885ea60fcba1e2532d3634c",
++    "events/typed_rows.py": "9fc53f87825bd241bd4705f5c02c5d43e82745064105b9314769a3b6b80a8e88",
++    "events/tools.py": "47211722ab5478b22f8b2bc9e501bdf71ae3bb405d9036502fbe325586c5d212"
++  },
++  "after": {
++    "references/gnd-events-notes.md": "bc1d0be9f9e5b12a38b19d15f8ab9db3f74ec75cb885ea60fcba1e2532d3634c",
++    "events/typed_rows.py": "9fc53f87825bd241bd4705f5c02c5d43e82745064105b9314769a3b6b80a8e88",
++    "events/tools.py": "47211722ab5478b22f8b2bc9e501bdf71ae3bb405d9036502fbe325586c5d212"
++  },
++  "exit": 0
++}
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/valid.py b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/valid.py
+new file mode 100644
+index 00000000..397d3073
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/valid.py
+@@ -0,0 +1,4 @@
++from events.typed_rows import Row_event, make_population
++
++row = Row_event(key="region:7", seq=1)
++population = make_population([row], covers=["event", "import"])
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index f6b17a5b..009f0dac 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -136,8 +136,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - in: Loaded model, model path and optional skill name
+ - out: GeneratedProject descriptions or published project paths
+ - status: canonical
+-- modules: src/gnd/codegen/__init__.py, src/gnd/codegen/emit.py, src/gnd/codegen/docstrings.py
+-- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.query_index, model.scalar_terms, synth.paths
++- modules: src/gnd/codegen/__init__.py, src/gnd/codegen/emit.py, src/gnd/codegen/docstrings.py, src/gnd/codegen/typed_rows.py
++- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.population_loading, model.query_index, model.scalar_terms, synth.paths
+ - used_by: codegen.service, conformance.structural
+ - part_of: subsystem.codegen
+ - tests: tests/test_codegen_emit.py, tests/test_codegen_derivation.py, tests/test_codegen_manifest.py, tests/test_codegen_smoke_naming.py
+@@ -2580,7 +2580,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/population.py
+ - uses: check.population_structure, infra.errors, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
+-- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, discover.population_view, discover.service, evolve.population_check, … +34 more (graph.md)
++- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, … +35 more (graph.md)
+ - part_of: subsystem.check
+ - tests: tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
+ - in: Population path or bytes; optional loaded Model.
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 047d1eb4..972e14f2 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -1282,14 +1282,16 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/commands/witness.py -> src/gnd/witness/count_cli.py`
+ 
+ ### codegen.emit
+-- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.query_index, model.scalar_terms, synth.paths
++- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.population_loading, model.query_index, model.scalar_terms, synth.paths
+ - used_by: codegen.service, conformance.structural
+ 
+ #### codegen.emit -> check.population_structure
+ - `src/gnd/codegen/docstrings.py -> src/gnd/popvalidate.py`
++- `src/gnd/codegen/typed_rows.py -> src/gnd/popvalidate.py`
+ 
+ #### codegen.emit -> codegen.identifiers
+ - `src/gnd/codegen/emit.py -> src/gnd/codegen/identifiers.py`
++- `src/gnd/codegen/typed_rows.py -> src/gnd/codegen/identifiers.py`
+ 
+ #### codegen.emit -> codegen.manifest
+ - `src/gnd/codegen/emit.py -> src/gnd/codegen/manifest.py`
+@@ -1329,9 +1331,14 @@ Generated by `scripts/components_index.py`.
+ #### codegen.emit -> model.loading
+ - `src/gnd/codegen/emit.py -> src/gnd/model/__init__.py`
+ - `src/gnd/codegen/emit.py -> src/gnd/model/_includes.py`
++- `src/gnd/codegen/typed_rows.py -> src/gnd/model/__init__.py`
++
++#### codegen.emit -> model.population_loading
++- `src/gnd/codegen/typed_rows.py -> src/gnd/population.py`
+ 
+ #### codegen.emit -> model.query_index
+ - `src/gnd/codegen/emit.py -> src/gnd/model_index.py`
++- `src/gnd/codegen/typed_rows.py -> src/gnd/model_index.py`
+ 
+ #### codegen.emit -> model.scalar_terms
+ - `src/gnd/codegen/emit.py -> src/gnd/terms.py`
+@@ -4330,7 +4337,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.population_loading
+ - uses: check.population_structure, infra.errors, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
+-- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, discover.population_view, discover.service, evolve.population_check, examples.literature_interop, examples.plan_apps, exp.session_judgments, exp.session_replay, exp.session_runtime, export.ilp_service, export.souffle_lowering, export.verification, fidelity.doccheck, fidelity.service, measure.labels, measure.service, model.composition, model.diff, model.loading, model.population_sentences, model.validation, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.assemble, synth.boundary, synth.constructive, synth.frontier, synth.mutations, synth.provenance, synth.service, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service
++- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, evolve.population_check, examples.literature_interop, examples.plan_apps, exp.session_judgments, exp.session_replay, exp.session_runtime, export.ilp_service, export.souffle_lowering, export.verification, fidelity.doccheck, fidelity.service, measure.labels, measure.service, model.composition, model.diff, model.loading, model.population_sentences, model.validation, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.assemble, synth.boundary, synth.constructive, synth.frontier, synth.mutations, synth.provenance, synth.service, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service
+ 
+ #### model.population_loading -> check.population_structure
+ - `src/gnd/population.py -> src/gnd/popvalidate.py`
+diff --git a/dev/components/modules/codegen.md b/dev/components/modules/codegen.md
+index 2c2cc02c..ccf7d11e 100644
+--- a/dev/components/modules/codegen.md
++++ b/dev/components/modules/codegen.md
+@@ -43,8 +43,8 @@ The model -> file-tree emitter: deterministic, self-parsing, provider-free.
+ | `render_smoke_module() -> str` | function | 875 | Render the create-once smoke module: three lines, all behaviour delegated. |
+ | `smoke_module_relpath(discriminator) -> str` | function | 892 | The one home for the emitted smoke module's path. |
+ | `smoke_module_pattern() -> str` | function | 908 | The glob every emitted smoke module matches, whatever its project. |
+-| `emit_project(model, model_path, *, skill_name) -> GeneratedProject` | function | 924 | Describe the whole tree for ``model`` — WITHOUT writing anything. |
+-| `write_project(project_, out_root, *, manifest_text, parent_fd, parent_path, root_parts, root_fd) ->…` | function | 1187 | Publish ``project_`` under ``out_root`` atomically, or raise. |
++| `emit_project(model, model_path, *, skill_name, typed_rows) -> GeneratedProject` | function | 924 | Describe the whole tree for ``model`` — WITHOUT writing anything. |
++| `write_project(project_, out_root, *, manifest_text, parent_fd, parent_path, root_parts, root_fd) ->…` | function | 1192 | Publish ``project_`` under ``out_root`` atomically, or raise. |
+ 
+ ## gnd.codegen.identifiers — `src/gnd/codegen/identifiers.py`
+ Components: codegen.identifiers
+@@ -99,3 +99,16 @@ Components: codegen.service
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
++
++## gnd.codegen.typed_rows — `src/gnd/codegen/typed_rows.py`
++Components: codegen.emit
++Runtime and source generation for opt-in, model-bound Python population rows.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `TypedRow` | class | 28 | (no docstring) |
++| `TypedPopulation` | class(Generic[R]) | 49 | (no docstring) |
++| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 53 | (no docstring) |
++| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 73 | (no docstring) |
++| `build_typed(rows, covers, model_path, digest, classes, source) -> TypedPopulation[R]` | function | 83 | (no docstring) |
++| `render_typed_rows(model, model_path)` | function | 98 | (no docstring) |
+diff --git a/dev/components/modules/commands.md b/dev/components/modules/commands.md
+index f35d9288..147db56b 100644
+--- a/dev/components/modules/commands.md
++++ b/dev/components/modules/commands.md
+@@ -38,8 +38,8 @@ Components: cli.codegen_command
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `add_parsers(subparsers, *, command)` | function | 56 | (no docstring) |
+-| `handle(args, parsers) -> int` | function | 67 | (no docstring) |
++| `add_parsers(subparsers, *, command)` | function | 58 | (no docstring) |
++| `handle(args, parsers) -> int` | function | 69 | (no docstring) |
+ 
+ ## gnd.commands.conformance — `src/gnd/commands/conformance.py`
+ Components: cli.conformance_command
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index 78ff4129..2ded9bc1 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -94,3 +94,7 @@ The loader bounds raw input and inherited-field expansion independently. Each so
+ ### Compact clauses and generated readings
+ 
+ A list at a fact type’s `derivation_rule` expands to a `clauses` mapping containing that list. Each member supplies its own body and head. Ordinary clause validation and evaluation apply in order. On a fact type, `generate_reading: true` supplies the fact identifier followed by one `{object_type:role_name}` placeholder per role in declaration order. Supply either an explicit reading or the generation directive. These forms work in both JSON and YAML source files, including pinned includes.
++
++### Typed Python populations
++
++Run `gnd codegen MODEL --out PROJECT --typed-rows` to add a derived `typed_rows.py` beside the generated tools. Import a `Row_<fact>` class and pass its instances to `make_population(rows, covers=[...])`. Keyword roles use the same Python symbol mapping as the generated tools. The typed reader takes a population path. Both entry points accept `model_path=` to locate the bound model after moving the project. A change in model content requires regeneration. The returned bundle provides typed `rows` and a detached `to_document()` for JSON interchange. Coverage is explicit, including for empty relations. The existing constructors in `tools.py` retain their dictionary interface.
+diff --git a/src/gnd/codegen/emit.py b/src/gnd/codegen/emit.py
+index ad93d798..b2551f41 100644
+--- a/src/gnd/codegen/emit.py
++++ b/src/gnd/codegen/emit.py
+@@ -921,7 +921,7 @@ def smoke_module_pattern() -> str:
+ # --------------------------------------------------------------------------
+ 
+ 
+-def emit_project(model: Any, model_path: str, *, skill_name: str | None = None) -> GeneratedProject:
++def emit_project(model: Any, model_path: str, *, skill_name: str | None = None, typed_rows: bool = False) -> GeneratedProject:
+     """Describe the whole tree for ``model`` — WITHOUT writing anything.
+ 
+     The split from :func:`write_project` is load-bearing rather than tidy:
+@@ -1025,6 +1025,11 @@ def emit_project(model: Any, model_path: str, *, skill_name: str | None = None)
+         ),
+     ]
+ 
++    if typed_rows:
++        from gnd.codegen.typed_rows import render_typed_rows
++
++        files.append(GeneratedFile(relpath=f"{package}/typed_rows.py", text=render_typed_rows(model, model_path), ownership=DERIVED))
++
+     assert_emitted_python_parses(files)
+ 
+     offenders = provider_import_offenders({file.relpath: file.text for file in files})
+diff --git a/src/gnd/codegen/service.py b/src/gnd/codegen/service.py
+index dedec41c..6f5b7f87 100644
+--- a/src/gnd/codegen/service.py
++++ b/src/gnd/codegen/service.py
+@@ -35,7 +35,7 @@ def _stale_smoke_modules(root_fd: int | None, project: object) -> frozenset[str]
+         name for name in present if fnmatch(name, smoke_module_pattern()) and name not in emitted
+     )
+ 
+-def _cmd_codegen(model_path: str, out_dir: str, *, force: bool = False) -> int:
++def _cmd_codegen(model_path: str, out_dir: str, *, force: bool = False, typed_rows: bool = False) -> int:
+     """``gnd codegen MODEL --out DIR [--force]`` — the model becomes a project.
+ 
+     GEN-01's emitter. The generated project has the GND shape (G-01): tools
+@@ -137,6 +137,7 @@ def _cmd_codegen(model_path: str, out_dir: str, *, force: bool = False) -> int:
+             model,
+             model_path,
+             skill_name=Path(out_dir).resolve(strict=False).name,
++            **({"typed_rows": True} if typed_rows else {}),
+         )
+     except SkillNameError as error:
+         print(f"ERROR: invalid generated skill directory: {error}")
+diff --git a/src/gnd/codegen/typed_rows.py b/src/gnd/codegen/typed_rows.py
+new file mode 100644
+index 00000000..bd44f90e
+--- /dev/null
++++ b/src/gnd/codegen/typed_rows.py
+@@ -0,0 +1,128 @@
++"""Runtime and source generation for opt-in, model-bound Python population rows."""
++from __future__ import annotations
++
++import math
++from collections.abc import Iterable, Mapping
++from copy import deepcopy
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Any, ClassVar, Generic, TypeVar
++
++from gnd.codegen.identifiers import IdentifierError, symbol_table
++from gnd.model import load_model
++from gnd.model_index import ModelIndex
++from gnd.population import (
++    MAX_POPULATION_BYTES,
++    PopulationLoadError,
++    _build_population,
++    _parse_document_bytes,
++    read_population_bytes,
++)
++from gnd.popvalidate import _PRIMITIVE_PREDICATES
++
++_TYPES = {"String": "str", "Binary": "str", "Date": "str", "DateTime": "str",
++          "Integer": "int", "Duration": "int", "Float": "int | float", "Number": "int | float",
++          "Boolean": "bool"}
++
++
++class TypedRow:
++    _fact: ClassVar[str]
++    _roles: ClassVar[dict[str, tuple[str, str | None]]]
++
++    def __post_init__(self) -> None:
++        for wire, (field, primitive) in self._roles.items():
++            value = getattr(self, field)
++            predicate = _PRIMITIVE_PREDICATES.get(primitive or "")
++            if predicate is not None:
++                valid = predicate(value)
++            else:
++                valid = isinstance(value, (str, int, float)) and (
++                    not isinstance(value, float) or math.isfinite(value))
++            if not valid:
++                raise ValueError(f"{self._fact}.{wire} requires {primitive or 'a scalar'}")
++
++
++R = TypeVar("R", bound=TypedRow)
++
++
++@dataclass(frozen=True)
++class TypedPopulation(Generic[R]):
++    rows: tuple[R, ...]
++    _document: dict[str, Any]
++
++    def to_document(self) -> dict[str, Any]:
++        return deepcopy(self._document)
++
++
++def _decode(document: dict[str, Any], model_path: str | Path, digest: str,
++            classes: Mapping[str, type[R]]) -> TypedPopulation[R]:
++    model = load_model(model_path)
++    if ModelIndex.for_model(model).digest != digest:
++        raise ValueError("typed rows require regeneration for this model")
++    population = _build_population(document, model=model)
++    if "covers" not in document["population"]:
++        raise ValueError("typed population requires explicit covers")
++    rows = []
++    for fact, records in population.facts.items():
++        cls = classes[fact]
++        for record in records:
++            rows.append(cls(**{cls._roles[key][0]: value for key, value in record.items()}))
++    return TypedPopulation(tuple(rows), deepcopy(document))
++
++
++def read_typed(path: str | Path, model_path: str | Path, digest: str,
++               classes: Mapping[str, type[R]]) -> TypedPopulation[R]:
++    source = Path(path)
++    raw = read_population_bytes(source)
++    if len(raw) > MAX_POPULATION_BYTES:
++        raise PopulationLoadError("population exceeds the native byte cap")
++    document = _parse_document_bytes(raw, suffix=source.suffix, source=str(source))
++    return _decode(document, model_path, digest, classes)
++
++
++def build_typed(rows: Iterable[R], covers: Iterable[str], model_path: str | Path, digest: str,
++                classes: Mapping[str, type[R]], source: str) -> TypedPopulation[R]:
++    if isinstance(covers, (str, bytes)):
++        raise TypeError("covers must be a sequence of fact ids")
++    facts: dict[str, list[dict[str, Any]]] = {}
++    for row in rows:
++        if not isinstance(row, TypedRow) or classes.get(row._fact) is not type(row):
++            raise ValueError("row belongs to a different generated interface")
++        facts.setdefault(row._fact, []).append({key: getattr(row, field)
++                                               for key, (field, _) in row._roles.items()})
++    document = {"population": {"model": str(model_path), "source": source, "covers": list(covers)},
++                "facts": facts}
++    return _decode(document, model_path, digest, classes)
++
++
++def render_typed_rows(model, model_path):
++    index = ModelIndex.for_model(model)
++    if index.digest is None:
++        raise IdentifierError("typed rows require a canonical model identity")
++    facts = index.role_object_types()
++    symbols = symbol_table(facts, kind="fact type")
++    lines = ["from __future__ import annotations", "from collections.abc import Iterable",
++             "from dataclasses import dataclass", "from pathlib import Path",
++             "from typing import ClassVar, TypeAlias",
++             "from gnd.codegen.typed_rows import TypedPopulation, TypedRow, build_typed, read_typed", ""]
++    entries = []
++    for fact, roles in facts.items():
++        cls = "Row_" + symbols[fact]
++        entries.append((fact, cls))
++        fields = symbol_table(roles, kind=f"role of {fact}")
++        layout = {key: (fields[key], index.primitive(obj, variant="strict")) for key, obj in roles.items()}
++        lines.extend(["", "@dataclass(frozen=True)", f"class {cls}(TypedRow):",
++                      f"    _fact: ClassVar[str] = {fact!r}",
++                      f"    _roles: ClassVar[dict[str, tuple[str, str | None]]] = {layout!r}"])
++        for name, primitive in layout.values():
++            lines.append(f"    {name}: {_TYPES.get(primitive, 'str | int | float | bool')}")
++    union = " | ".join(cls for _, cls in entries) or "TypedRow"
++    registry = ", ".join(f"{fact!r}: {cls}" for fact, cls in entries)
++    lines.extend(["", f"Row: TypeAlias = {union}", f"_classes: dict[str, type[Row]] = {{{registry}}}",
++                  f"_model = {str(model_path)!r}", f"_digest = {index.digest!r}", "",
++                  "def make_population(rows: Iterable[Row], *, covers: Iterable[str],",
++                  "                    model_path: str | Path = _model, source: str = 'fixture') -> TypedPopulation[Row]:",
++                  "    return build_typed(rows, covers, model_path, _digest, _classes, source)", "",
++                  "def read_population(path: str | Path, *, model_path: str | Path = _model) -> TypedPopulation[Row]:",
++                  "    return read_typed(path, model_path, _digest, _classes)", ""])
++    return "\n".join(lines)
+diff --git a/src/gnd/commands/codegen.py b/src/gnd/commands/codegen.py
+index 5c27763d..540a8d1b 100644
+--- a/src/gnd/commands/codegen.py
++++ b/src/gnd/commands/codegen.py
+@@ -50,6 +50,8 @@ def _register_codegen(subparsers):
+         ),
+     )
+ 
++    codegen_parser.add_argument("--typed-rows", action="store_true", help="emit model-bound typed population rows and reader")
++
+     return {'codegen_parser': codegen_parser}
+ 
+ 
+@@ -66,7 +68,7 @@ def add_parsers(subparsers, *, command: str | None = None):
+ 
+ def handle(args, parsers) -> int:
+     if args.command == "codegen":
+-        return _handler_codegen_service._cmd_codegen(args.model, args.out, force=args.force)
++        return _handler_codegen_service._cmd_codegen(args.model, args.out, force=args.force, **({"typed_rows": True} if args.typed_rows else {}))
+ 
+     raise ValueError(f"unsupported command: {args.command}")
+ 
+diff --git a/tests/fixtures/typed-populations/events.orm.yaml b/tests/fixtures/typed-populations/events.orm.yaml
+new file mode 100644
+index 00000000..0de66e82
+--- /dev/null
++++ b/tests/fixtures/typed-populations/events.orm.yaml
+@@ -0,0 +1,15 @@
++version: 1
++model_id: account-events
++object_types:
++  - {id: key, name: Key, kind: value, primitive: String}
++  - {id: n, name: Sequence, kind: value, primitive: Integer}
++fact_types:
++  - id: event
++    reading: '{Key} has event {Sequence}'
++    roles: [{object_type: key, role_name: key}, {object_type: n, role_name: seq}]
++  - id: import
++    reading: '{Key} is imported'
++    roles: [{object_type: key, role_name: from}]
++  - id: pending
++    reading: '{Key} is pending'
++    roles: [{object_type: key, role_name: key}]
+diff --git a/tests/test_rf1_cli_pins.py b/tests/test_rf1_cli_pins.py
+index 6e026afa..d7c181fd 100644
+--- a/tests/test_rf1_cli_pins.py
++++ b/tests/test_rf1_cli_pins.py
+@@ -541,6 +541,19 @@ def _guarded_workflows_check_successor():
+     return base, parser
+ 
+ 
++def _typed_rows_successor():
++    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["codegen"]
++    base["actions"].append({
++        "class": "_StoreTrueAction", "dest": "typed_rows", "option_strings": ["--typed-rows"],
++        "default": False, "const": True, "choices": None, "metavar": None, "nargs": 0,
++        "required": False, "type": None,
++        "help": "emit model-bound typed population rows and reader",
++    })
++    parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
++    _restore_frozen(parser, base)
++    return base, parser
++
++
+ def _guarded_cases_synth_successor():
+     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["synth"]
+     base["actions"].insert(-1, {
+@@ -640,6 +653,7 @@ def test_cli_tree(tree):
+     # Preserve RF1's historical bytes; approve only this additive successor.
+     expected = json.loads(golden_path("cli", "tree").read_text())
+     expected["subcommands"]["check"] = _guarded_workflows_check_successor()[0]
++    expected["subcommands"]["codegen"] = _typed_rows_successor()[0]
+     expected["subcommands"]["synth"] = _guarded_cases_synth_successor()[0]
+     expected["subcommands"]["discover"] = _guarded_join_discover_successor()[0]
+     expected["subcommands"]["validate"]["actions"].insert(
+@@ -705,6 +719,10 @@ def test_cli_help(tree, path):
+         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                           {"path": path, "help": _guarded_join_discover_successor()[1].format_help()})
+         return
++    if path == "gnd codegen":
++        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
++                          {"path": path, "help": _typed_rows_successor()[1].format_help()})
++        return
+     if path == "gnd synth":
+         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                           {"path": path, "help": _guarded_cases_synth_successor()[1].format_help()})
+@@ -786,7 +804,7 @@ def test_cli_exit_probe(path, monkeypatch):
+                     'unknown_flag': {'exit': refused.returncode, 'stdout': refused.stdout.decode(), 'stderr': refused.stderr.decode()}}
+         _assert_successor('cli-exit', path, observed, _model_review_successor()['exit_probe'][path])
+         return
+-    if path in ("gnd check", "gnd validate", "gnd synth", "gnd discover"):
++    if path in ("gnd check", "gnd validate", "gnd synth", "gnd discover", "gnd codegen"):
+         observed = {
+             "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
+             "unknown_flag": {
+@@ -795,7 +813,7 @@ def test_cli_exit_probe(path, monkeypatch):
+                 "stderr": refused.stderr.decode(),
+             },
+         }
+-        successors = {"gnd check": _guarded_workflows_check_successor,
++        successors = {"gnd codegen": _typed_rows_successor, "gnd check": _guarded_workflows_check_successor,
+                       "gnd synth": _guarded_cases_synth_successor,
+                       "gnd discover": _guarded_join_discover_successor}
+         expected = (VALIDATE_DOCUMENTS_SUCCESSOR["exit_probe"] if path == "gnd validate"
+diff --git a/tests/test_typed_populations.py b/tests/test_typed_populations.py
+new file mode 100644
+index 00000000..5be380f2
+--- /dev/null
++++ b/tests/test_typed_populations.py
+@@ -0,0 +1,57 @@
++import hashlib
++import json
++import runpy
++from pathlib import Path
++
++import pytest
++
++from gnd import api
++from gnd.codegen.service import _cmd_codegen
++from gnd.population import PopulationLoadError
++
++MODEL = Path(__file__).parent / "fixtures/typed-populations/events.orm.yaml"
++
++
++def test_generated_typed_population(tmp_path):
++    project = tmp_path / "events-project"
++    assert _cmd_codegen(str(MODEL), str(project), typed_rows=True) == 0
++    typed_path = next(project.glob("*/typed_rows.py"))
++    typed = runpy.run_path(str(typed_path))
++    legacy = runpy.run_path(str(typed_path.with_name("tools.py")))
++    row = typed["Row_event"](key="region:7", seq=1)
++    bundle = typed["make_population"]([row], covers=["event", "import"])
++    assert bundle.rows == (row,)
++    assert typed["Row_import_"](from_="abc").from_ == "abc"
++    raw = bundle.to_document()
++    raw["facts"]["import"] = []
++    path = tmp_path / "input.json"
++    path.write_text(json.dumps(raw))
++    read = typed["read_population"](path)
++    assert read.rows == bundle.rows and read.to_document() == raw
++    assert read.to_document()["population"]["covers"] == ["event", "import"]
++    assert "pending" not in read.to_document()["facts"]
++    assert api.check(MODEL, path)["exit_code"] == 0
++    for kwargs in ({"key": {}, "seq": 1}, {"key": "foo", "seq": True}, {"key": "foo"},
++                   {"key": "foo", "seq": 1, "extra": 2}):
++        with pytest.raises((ValueError, TypeError)):
++            typed["Row_event"](**kwargs)
++    assert legacy["event"]({}, 1) == {"key": {}, "seq": 1}
++    for roles in ({"key": "a"}, {"key": {}, "seq": 1}, {"key": "b", "seq": 1, "extra": 2}):
++        path.write_text(json.dumps({**raw, "facts": {"event": [roles]}}))
++        with pytest.raises(PopulationLoadError):
++            typed["read_population"](path)
++    del raw["population"]["covers"]
++    path.write_text(json.dumps(raw))
++    with pytest.raises(ValueError, match="explicit covers"):
++        typed["read_population"](path)
++    other = tmp_path / "other.yaml"
++    other.write_text(MODEL.read_text().replace("account-events", "other-events"))
++    with pytest.raises(ValueError, match="regeneration"):
++        typed["make_population"]([], covers=[], model_path=other)
++    extension = next(project.glob("references/*md"))
++    extension.write_text("Owner-authored extension.\n")
++    def hashes():
++        return tuple(hashlib.sha256(p.read_bytes()).hexdigest() for p in (extension, typed_path))
++    before = hashes()
++    assert _cmd_codegen(str(MODEL), str(project), typed_rows=True) == 0
++    assert hashes() == before
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index 2f19dc92..728a468d 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -188,6 +188,10 @@
+       "lane": "codegen",
+       "layer": "lanes"
+     },
++    "gnd.codegen.typed_rows": {
++      "lane": "codegen",
++      "layer": "lanes"
++    },
+     "gnd.codegen.identifiers": {
+       "lane": "codegen",
+       "layer": "lanes"

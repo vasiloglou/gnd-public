@@ -1,6 +1,7 @@
 """RF3 shared dependency home; algorithms retain predecessor semantics."""
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
@@ -27,6 +28,8 @@ def _identity_key(value: Any) -> tuple[Any, ...]:
         return ("string", value)
     if value is None:
         return ("null",)
+    if isinstance(value, dict) and set(value) != {"$opaque"}:
+        return ("record", tuple((key, _identity_key(value[key])) for key in sorted(value)))
     if isinstance(value, tuple):
         return ("tuple", *(_identity_key(item) for item in value))
     return (f"python:{type(value).__qualname__}", repr(value))
@@ -383,6 +386,19 @@ _model_digest.__module__ = 'gnd.population'
 reference_model_digest.__module__ = 'gnd.references'
 
 
+def record_token(value):
+    """Order-independent named coordinates with native Boolean and exact numeric identities."""
+    fields = []
+    for key, item in sorted(value.items()):
+        if not isinstance(item, (str, int, float)):
+            raise TypeError("a record component requires a scalar")
+        cell = canonical_scalar(item, None)
+        if not isinstance(cell, Scalar):
+            raise TypeError("invalid record component")
+        fields.append([key, cell.kind, cell.token])
+    return json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+
+
 def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque | None:
     """Exact identity plus optional ordering coordinates; never stringify a type mismatch."""
     if isinstance(value, dict) and set(value) == {"$opaque"}:
@@ -390,6 +406,8 @@ def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque | 
         if isinstance(label, str) and label:
             return Opaque(label)
         return None
+    if isinstance(value, dict) and primitive and primitive.startswith("Composite:"):
+        return Scalar("record", record_token(value), 0, 1, False, "record")
     if type(value) is bool:
         if primitive in ("Integer", "Float", "Number"):
             return None

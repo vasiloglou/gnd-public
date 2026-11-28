@@ -1,6 +1,6 @@
 # AF1 · AMIE functional variables
 
-Awaiting owner review.
+Approved under the November 28 scoped delegated ruling.
 
 ## Provenance
 
@@ -45,3 +45,9 @@ Estimate 2–15 reader lines and 20–65 test lines plus two documentation edits
 ## Approval instrument
 
 Gate this prose against the fixture outcomes and record the decision and digest before implementation.
+
+## Effective acceptance controls
+
+D1 is resolved by the official AMIE 4.0.0 writer. The legacy forms are exactly -1 and a question mark plus one lowercase ASCII letter; their historic acceptance is unconditional with respect to head membership. The second rule in public fixture il4/rules.json import case a2 has head ?b ... ?c and figure -1. A named figure outside the head also remains accepted. Only the new numeric spellings -2 through -26 require the corresponding variable to occupy the head subject or object. No body-only ID, absent ID, padded number or other syntactically invalid figure qualifies under that extension. The tested miner release is 4.0.0. The existing receipt version policy and rule term subset stay in force.
+
+Use tests/test_ilp_amie.py and tests/test_ilp_amie_constants.py at gnd import mined-rules, with tests/test_ih1_counting.py and tests/test_il6_walk.py as public counting and tutorial consumers. The run record binds exact input bytes. Population recount independently determines admissibility; a mismatched reported support still refuses the whole import. Verify raw figures, typed counts, restored clean input, an invalid second row producing exit 3 and no new proposal, and collision protection for existing output. Cover both swapped head positions, endpoint letters, a non-head ID, and zero rules. The upstream help and four public staffing runs record separate support and initial-support flags. Both thresholds default to 100 in the help; either alone suffices on this public fixture. Three is an illustrative choice, not a general threshold.

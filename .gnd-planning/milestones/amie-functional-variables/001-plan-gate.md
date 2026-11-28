@@ -1,0 +1,3 @@
+# AF1 plan and spec ruling
+
+Delegated approval (auto=true), November 28, under the owner's explicit request to schedule and execute the two follow-ups in order. The light [plan panel](notes/plan-review-r1.md) reviewed plan 812b57650f5ba7e336f0381b2164694043f3428cbc1239bd12430d748a22ea27. The updated [plan](notes/amie-functional-variables-plan.md) has SHA-256 75153dc8a85beedd6b00c3784a9bbbe06777b6ed17d4914e14c9a935c91972fd. The [spec](notes/phase-AF1-spec.md) has SHA-256 fc6960ecbdda2d8e8c74f2c9ea70f052dcefa00e3fc48ce2ac2fc932598f28eb. The amendment records the substantive decisions and the evidence required before close. The phase budget includes one independent Claude Code review, the affected suites and ordinary guards. The integrated close uses one light panel round.

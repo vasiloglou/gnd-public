@@ -1,0 +1,9 @@
+ -minis,--min-initial-support <arg>               Minimum size of the
+                                                  relations to be
+                                                  considered as head
+                                                  relations. Default: 100
+                                                  (facts or entities
+                                                  depending on the bias)
+ -mins,--min-support <arg>                        Minimum absolute
+                                                  support. Default: 100
+                                                  positive examples

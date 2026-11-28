@@ -1,0 +1,15 @@
+version: 1
+model_id: account-events
+object_types:
+  - {id: key, name: Key, kind: value, primitive: String}
+  - {id: n, name: Sequence, kind: value, primitive: Integer}
+fact_types:
+  - id: event
+    reading: '{Key} has event {Sequence}'
+    roles: [{object_type: key, role_name: key}, {object_type: n, role_name: seq}]
+  - id: import
+    reading: '{Key} is imported'
+    roles: [{object_type: key, role_name: from}]
+  - id: pending
+    reading: '{Key} is pending'
+    roles: [{object_type: key, role_name: key}]

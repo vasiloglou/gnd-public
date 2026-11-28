@@ -921,7 +921,7 @@ def smoke_module_pattern() -> str:
 # --------------------------------------------------------------------------
 
 
-def emit_project(model: Any, model_path: str, *, skill_name: str | None = None) -> GeneratedProject:
+def emit_project(model: Any, model_path: str, *, skill_name: str | None = None, typed_rows: bool = False) -> GeneratedProject:
     """Describe the whole tree for ``model`` — WITHOUT writing anything.
 
     The split from :func:`write_project` is load-bearing rather than tidy:
@@ -1024,6 +1024,11 @@ def emit_project(model: Any, model_path: str, *, skill_name: str | None = None) 
             ownership=EXTENSION,
         ),
     ]
+
+    if typed_rows:
+        from gnd.codegen.typed_rows import render_typed_rows
+
+        files.append(GeneratedFile(relpath=f"{package}/typed_rows.py", text=render_typed_rows(model, model_path), ownership=DERIVED))
 
     assert_emitted_python_parses(files)
 

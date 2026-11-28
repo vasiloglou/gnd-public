@@ -188,6 +188,10 @@
       "lane": "codegen",
       "layer": "lanes"
     },
+    "gnd.codegen.typed_rows": {
+      "lane": "codegen",
+      "layer": "lanes"
+    },
     "gnd.codegen.identifiers": {
       "lane": "codegen",
       "layer": "lanes"

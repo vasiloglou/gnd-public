@@ -1,0 +1,3 @@
+.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py:3: error: Argument "key" to "Row_event" has incompatible type "dict[str, str]"; expected "str"  [arg-type]
+.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py:3: error: Argument "seq" to "Row_event" has incompatible type "str"; expected "int"  [arg-type]
+Found 2 errors in 1 file (checked 1 source file)

@@ -38,8 +38,8 @@ Components: cli.codegen_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 56 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 67 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 58 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 69 | (no docstring) |
 
 ## gnd.commands.conformance — `src/gnd/commands/conformance.py`
 Components: cli.conformance_command

@@ -541,6 +541,19 @@ def _guarded_workflows_check_successor():
     return base, parser
 
 
+def _typed_rows_successor():
+    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["codegen"]
+    base["actions"].append({
+        "class": "_StoreTrueAction", "dest": "typed_rows", "option_strings": ["--typed-rows"],
+        "default": False, "const": True, "choices": None, "metavar": None, "nargs": 0,
+        "required": False, "type": None,
+        "help": "emit model-bound typed population rows and reader",
+    })
+    parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    _restore_frozen(parser, base)
+    return base, parser
+
+
 def _guarded_cases_synth_successor():
     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["synth"]
     base["actions"].insert(-1, {
@@ -640,6 +653,7 @@ def test_cli_tree(tree):
     # Preserve RF1's historical bytes; approve only this additive successor.
     expected = json.loads(golden_path("cli", "tree").read_text())
     expected["subcommands"]["check"] = _guarded_workflows_check_successor()[0]
+    expected["subcommands"]["codegen"] = _typed_rows_successor()[0]
     expected["subcommands"]["synth"] = _guarded_cases_synth_successor()[0]
     expected["subcommands"]["discover"] = _guarded_join_discover_successor()[0]
     expected["subcommands"]["validate"]["actions"].insert(
@@ -704,6 +718,10 @@ def test_cli_help(tree, path):
     if path == "gnd discover":
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
                           {"path": path, "help": _guarded_join_discover_successor()[1].format_help()})
+        return
+    if path == "gnd codegen":
+        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                          {"path": path, "help": _typed_rows_successor()[1].format_help()})
         return
     if path == "gnd synth":
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
@@ -786,7 +804,7 @@ def test_cli_exit_probe(path, monkeypatch):
                     'unknown_flag': {'exit': refused.returncode, 'stdout': refused.stdout.decode(), 'stderr': refused.stderr.decode()}}
         _assert_successor('cli-exit', path, observed, _model_review_successor()['exit_probe'][path])
         return
-    if path in ("gnd check", "gnd validate", "gnd synth", "gnd discover"):
+    if path in ("gnd check", "gnd validate", "gnd synth", "gnd discover", "gnd codegen"):
         observed = {
             "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
             "unknown_flag": {
@@ -795,7 +813,7 @@ def test_cli_exit_probe(path, monkeypatch):
                 "stderr": refused.stderr.decode(),
             },
         }
-        successors = {"gnd check": _guarded_workflows_check_successor,
+        successors = {"gnd codegen": _typed_rows_successor, "gnd check": _guarded_workflows_check_successor,
                       "gnd synth": _guarded_cases_synth_successor,
                       "gnd discover": _guarded_join_discover_successor}
         expected = (VALIDATE_DOCUMENTS_SUCCESSOR["exit_probe"] if path == "gnd validate"

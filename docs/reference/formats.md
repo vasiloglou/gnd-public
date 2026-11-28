@@ -104,3 +104,15 @@ The generated default model location is captured at generation time. Use `model_
 ### Named composite values
 
 Declare a value object type with `components: {region: String, id: Integer}` in place of its scalar primitive. Each population role or roster entry of that type carries exactly those fields, for example `{"region":"eu","id":7}`. Supply the model when loading the population. Field names and values determine identity independently of key order. Each component uses a scalar primitive, and a declaration admits up to 64 fields. A derivation head or comparison can select a member with `{of: "$key", component: region}`. The validator checks the member name and result type against the bound variable’s object type. Under typed codegen a value object named `key` generates `Value_key(region="eu", id=7)`; supply that object to its row constructor. Ordinary entities and multi-role keys retain their existing encodings.
+
+### Count over a finite catalog
+
+A count aggregate may name an asserted catalog atom, for example
+`domain: {fact_type: catalogue, bind: {id: $i}}`. Its bindings cover exactly
+the ordinary head group variables. The catalog is a membership filter. An
+out-of-catalog contribution never creates a group. Each distinct covered
+catalog key yields one row, including integer zero when the body has no
+matching contributions. A covered-empty catalog yields no rows. Missing
+coverage or an opaque cell in the asserted dependencies withholds the count.
+The domain path admits up to 10,000 catalog rows and 10,000 candidate body
+bindings. With no domain declaration, only contributing groups are materialized.

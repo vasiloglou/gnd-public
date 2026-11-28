@@ -547,15 +547,15 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DerivationFinding` | class(BaseModel) | 96 | One missing or offending row in a structured derivation claim. |
 | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
 | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 276 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2043 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2079 | (no docstring) |
-| `StructuredExtensionView` | class | 2109 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2167 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2425 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2596 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2623 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3023 | Validated effective facts for applicability, using the checker policies. |
+| `RelationUnavailable` | class | 277 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2101 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2137 | (no docstring) |
+| `StructuredExtensionView` | class | 2167 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2225 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2483 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2654 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2681 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3081 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope

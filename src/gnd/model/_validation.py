@@ -2961,6 +2961,11 @@ def _derivation_atoms(rule: Any):
                 yield f".{key}[{index}]", atom, polarity
 
 
+    aggregate = rule.get("aggregate")
+    if isinstance(aggregate, dict) and isinstance(aggregate.get("domain"), dict):
+        yield ".aggregate.domain", aggregate["domain"], "domain"
+
+
 def _safe_key(key: Any) -> str:
     """A bounded, exception-safe rendering of a mapping key for a message.
 
@@ -3145,6 +3150,11 @@ def analyze_aggregate(
         if isinstance(head, dict)
         else ()
     )
+    if "domain" in aggregate:
+        domain = aggregate["domain"]
+        variables = {_derivation_variable(term) for term in _derivation_bind(domain).values()}
+        if function != "count" or not group or variables != set(group) or not variables <= _derivation_positive_variables(rule):
+            return empty
     if set(group) - set(variable_primitives):
         return AggregateAnalysis(
             function,
@@ -3316,6 +3326,12 @@ def analyze_declared_aggregate(
         if isinstance(model, Model)
         else model
     )
+    aggregate = rule.get("aggregate")
+    if isinstance(aggregate, dict) and isinstance(aggregate.get("domain"), dict):
+        catalog = next((row for row in document.get("fact_types", ()) if isinstance(row, dict)
+                        and row.get("id") == aggregate["domain"].get("fact_type")), None)
+        if catalog is None or catalog.get("derivation", "asserted") != "asserted":
+            return AggregateAnalysis(None, None, (), None, (), None, None, (), "semantic:aggregate-shape")
     return analyze_aggregate(
         rule,
         _derivation_variable_primitives(document, rule, include_aggregate_result=False),
@@ -3419,7 +3435,7 @@ def derivation_dependency_edges(doc: Any) -> tuple[DerivationEdge, ...]:
             dependency = atom.get("fact_type")
             if dependency is None:
                 continue
-            label = "aggregate" if polarity == "positive" and "aggregate" in clause else (
+            label = "aggregate" if polarity in {"positive", "domain"} and "aggregate" in clause else (
                 "negative" if polarity == "negated" else "positive"
             )
             edges.append(DerivationEdge(

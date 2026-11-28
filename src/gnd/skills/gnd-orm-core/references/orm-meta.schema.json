@@ -2594,6 +2594,9 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "domain": {
+          "$ref": "#/$defs/atom"
+        },
         "fn": {
           "enum": [
             "count",

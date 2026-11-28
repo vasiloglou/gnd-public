@@ -191,6 +191,7 @@ class _TypedRelation:
     rows: tuple[tuple[Scalar, ...], ...]
     row_lineage: tuple[RowLineage, ...] = ()
     identity_codec_version: IdentityCodecVersion = "gnd-identity-json/1"
+    covered: bool = True
 
 
 @dataclass
@@ -524,7 +525,11 @@ def _partial_clause_rows(
         analysis = analyze_declared_aggregate(model, clause)
         group_names = analysis.group_variables
         result_name = analysis.result_variable or str(aggregate.get("as", "")).removeprefix("$")
-        if definite:
+        if "domain" in aggregate:
+            bindings, failure = _aggregate_bindings(clause, bindings, work, analysis, source)
+            if failure:
+                raise _PartialTermFailure(failure.reason, failure.binding)
+        elif definite:
             possible_bindings = _partial_negation(
                 _partial_bindings(clause.get("body") or (), may_facts, work),
                 clause.get("negate") or (), must_facts, definite=False,
@@ -862,6 +867,7 @@ def _rows_from_facts(
 
 def _base_relations(model: Model, population: Population) -> Mapping[str, _TypedRelation]:
     relations: dict[str, _TypedRelation] = {}
+    covered = set(population.covers)
     for fact_type in model.fact_types:
         fact_type_id = str(fact_type.get("id"))
         roles = _relation_roles(model, fact_type)
@@ -876,7 +882,9 @@ def _base_relations(model: Model, population: Population) -> Mapping[str, _Typed
             if isinstance(rule, dict)
             else tuple((("facts", fact_type_id, index),) for index, _row in enumerate(rows))
         )
-        relations[fact_type_id] = _TypedRelation(fact_type_id, roles, rows, row_lineage=row_lineage)
+        relations[fact_type_id] = _TypedRelation(
+            fact_type_id, roles, rows, row_lineage=row_lineage, covered=fact_type_id in covered
+        )
     return MappingProxyType(relations)
 
 
@@ -1086,6 +1094,9 @@ def _build_incremental_context(model, relations):
     if any(f.get("derivation") in ("derived", "semiderived")
            and type(f.get("derivation_rule")) is not dict for f in facts):
         return None
+    if any(isinstance(clause.get("aggregate"), dict) and "domain" in clause["aggregate"]
+           for fact in facts for clause in iter_derivation_clauses(fact.get("derivation_rule"))):
+        return None
     if any(not row.complete for row in derivation_classifications(document)):
         return None
     policy = tuple(sorted((name, value) for name, value in globals().items()
@@ -1253,11 +1264,34 @@ def _aggregate_identity_token(value: Scalar | Fraction) -> bytes:
     return _identity_token(value)
 
 
+DOMAIN_ROW_LIMIT = 10_000
+
+
+def _domain_unavailable(model, relations):
+    """Resolve coverage over asserted leaves before creating any catalog zeros."""
+    heads = {name for name, fact in ModelIndex.fact_map(model, require_id=False).items()
+             if any(isinstance(clause.get("aggregate"), dict) and "domain" in clause["aggregate"]
+                    for clause in iter_derivation_clauses(fact.get("derivation_rule")))}
+    if not heads:
+        return {}
+    closures = model_validation._derivation_dependency_closures(model.model_dump())
+    failures = {}
+    for head in heads:
+        leaves, complete, _ = closures[head]
+        if not complete or any(name not in relations or not relations[name].covered for name in leaves):
+            failures[head] = RelationUnavailable(head, "term:dependency-unavailable", {})
+        elif any(isinstance(value, dict) and set(value) == {"$opaque"}
+                 for name in leaves for row in relations[name].rows for value in row):
+            failures[head] = RelationUnavailable(head, "opaque-value", {})
+    return failures
+
+
 def _aggregate_bindings(
     rule: dict[str, Any],
     bindings: Sequence[Mapping[str, Scalar]],
     work: _ExactJoinWork,
     analysis: AggregateAnalysis | None = None,
+    facts=None,
 ) -> tuple[list[dict[str, Any]], RelationUnavailable | None]:
     """Collapse body bindings into exact aggregate groups.
 
@@ -1306,6 +1340,18 @@ def _aggregate_bindings(
         work.aggregate_maximum_value_bits = max(work.aggregate_maximum_value_bits, bits)
         return bits > DEFAULT_LIMITS.max_value_bits
 
+    representatives = {}
+    domain = aggregate.get("domain")
+    if domain is not None:
+        if len(facts.get(domain["fact_type"], ())) > DOMAIN_ROW_LIMIT or len(bindings) > DOMAIN_ROW_LIMIT:
+            return [], RelationUnavailable("<aggregate>", "term:dependency-unavailable", {})
+        for member in _joined_atom_candidates(domain, facts, variable_of=_derivation_variable, work=work):
+            key = tuple((name, _aggregate_identity_token(member[name])) for name in group_names)
+            groups.setdefault(key, [])
+            representatives[key] = member
+            work.aggregate_identity_tokens += len(key)
+            work.aggregate_group_lookups += 1
+
     for binding in bindings:
         work.aggregate_candidate_bindings += 1
         if any(too_wide(binding[name]) for name in group_names if name in binding):
@@ -1319,7 +1365,8 @@ def _aggregate_bindings(
         )
         work.aggregate_identity_tokens += len(key)
         work.aggregate_group_lookups += 1
-        groups.setdefault(key, []).append(binding)
+        if domain is None or key in groups:
+            groups.setdefault(key, []).append(binding)
     work.aggregate_groups += len(groups)
 
     collapsed: list[dict[str, Any]] = []
@@ -1405,7 +1452,8 @@ def _aggregate_bindings(
                 return [], RelationUnavailable(
                     "<aggregate>", "term:exact-value-too-wide", MappingProxyType(dict(members[0]))
                 )
-        representative = {name: members[0][name] for name in group_names}
+        seed = members[0] if members else representatives[key]
+        representative = {name: seed[name] for name in group_names}
         representative[result_name] = result
         collapsed.append(representative)
     return collapsed, None
@@ -1566,8 +1614,14 @@ def _evaluate_stratified_extensions(
                 row_lineage=tuple(lineage for _, lineage in retained),
             )
         possible.update(prior_possible or {})
+    domain_failures = _domain_unavailable(model, relations)
     for component in strata:
         if selected is not None and not selected.intersection(component):
+            continue
+        if any(head in domain_failures for head in component):
+            failure = next(domain_failures[head] for head in component if head in domain_failures)
+            for head in component:
+                unavailable[head] = replace(failure, relation=head)
             continue
         for head_id in component:
             fact_type = fact_types[head_id]
@@ -1727,7 +1781,7 @@ def _evaluate_stratified_extensions(
                     if aggregate:
                         analysis = analyze_declared_aggregate(model, clause)
                         bindings, aggregate_failure = _aggregate_bindings(
-                            clause, bindings, work, analysis
+                            clause, bindings, work, analysis, fact_view
                         )
                         if aggregate_failure is not None:
                             failure = RelationUnavailable(
@@ -1894,9 +1948,13 @@ def _exact_extension_calculator(
     if selected is not None:
         for head in selected:
             unavailable.pop(head, None)
+    domain_failures = _domain_unavailable(model, relations)
     for component in derivation_strata(document):
         fact_type_id = component[0]
         if selected is not None and fact_type_id not in selected:
+            continue
+        if fact_type_id in domain_failures:
+            unavailable[fact_type_id] = domain_failures[fact_type_id]
             continue
         fact_type = fact_types[fact_type_id]
         rule = fact_type["derivation_rule"]
@@ -1930,7 +1988,7 @@ def _exact_extension_calculator(
         fact_view = MappingProxyType(facts)
         bindings = _clause_bindings(rule, fact_view, work)
         aggregate_analysis = analyze_declared_aggregate(model, rule) if uses_aggregate else None
-        bindings, aggregate_failure = _aggregate_bindings(rule, bindings, work, aggregate_analysis)
+        bindings, aggregate_failure = _aggregate_bindings(rule, bindings, work, aggregate_analysis, fact_view)
         if aggregate_failure is not None:
             unavailable[fact_type_id] = RelationUnavailable(
                 fact_type_id,

@@ -509,6 +509,9 @@ def _relational(
     Rmap is then not run.
     """
     schema = map_model(model, variant=RmapVariant.HALPIN) if bound is None else bound.schema  # D5
+    if any(isinstance(column.datatype, str) and column.datatype.startswith("Composite:")
+           for table in schema.tables for column in table.columns):
+        raise OssieInputError("relational Ossie export does not support named composite columns")
     if not schema.tables:
         # The pinned core-spec requires at least one dataset. A model that maps to no
         # table has no relational files; the run then writes the ontology's three.

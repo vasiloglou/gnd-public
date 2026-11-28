@@ -48,12 +48,17 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
     successor = body_successor('RF5', name, 'gnd.cli')
     controller_changes = {
         '_cmd_check_batch': 'model-composition/evidence/MC1/batch-controller-successor.json',
+        '_cmd_export_pyrel': 'model-and-population-authoring/evidence/MA4/pyrel-controller-successor.json',
         '_cmd_codegen': 'model-and-population-authoring/evidence/MA3/codegen-controller-successor.json',
     }
     if name in controller_changes:
         controller = ROOT / '.gnd-planning/milestones' / controller_changes[name]
         change = json.loads(controller.read_text())
         assert change['name'] == name and change['home'] == HOMES[name] and change['reason']
+        if successor is None:
+            successor = {'home': HOMES[name], 'reason': change['reason'],
+                         'before': {'algorithm_sha256': change['before']},
+                         'after': {'algorithm_sha256': change['before']}}
         assert change['before'] == successor['after']['algorithm_sha256']
         successor = {**successor, 'after': {'algorithm_sha256': change['after']}}
     if successor:

@@ -120,21 +120,21 @@ Stable in-process access to GND validation and checking reports.
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 764 | Check a snapshot and select bounded derived rows from that execution. |
 | `snapshot_verdict(report) -> dict[str, Any]` | function | 829 | Interpret an existing versioned check report without evaluating a population. |
 | `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 884 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1068 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1096 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1157 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1179 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1222 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1251 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1368 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1392 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1407 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1415 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1425 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1434 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1446 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1449 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1452 | (no docstring) |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1071 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1099 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1160 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1182 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1225 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1254 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1371 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1395 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1410 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1418 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1428 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1437 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1449 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1452 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1455 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -1294,8 +1294,8 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 | `guarded_clause_refusal(constraint) -> str \| None` | function | 513 | Name the new clause shapes for profiles that cannot represent them. |
 | `prepare_comparisons(comparisons)` | function | 527 | Keep the existing filter rows while compiling any membership lists. |
 | `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 540 | Evaluate exactly, returning a named unavailable result instead of raising. |
-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 792 | (no docstring) |
-| `materialize_scalar(value) -> Any` | function | 899 | Return the existing wire scalar for a head value; fractions never escape. |
+| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 793 | (no docstring) |
+| `materialize_scalar(value) -> Any` | function | 900 | Return the existing wire scalar for a head value; fractions never escape. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions
@@ -1461,8 +1461,9 @@ Deterministic, projected sentences for population facts and complete witnesses.
 | --- | --- | --- | --- |
 | `PopulationVerbalizationError` | class(ValueError) | 25 | An input cannot be represented without inventing a role or reading. |
 | `validate_model_object(model) -> None` | function | 29 | Recheck both loader layers for a possibly mutated in-memory model. |
-| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 187 | Render every occurrence, with source indices preserved after sorting. |
-| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 235 | Render one complete offending-fact binding as a forward sentence. |
+| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 75 | A bound population contains a named record outside the verbalizer fragment. |
+| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 193 | Render every occurrence, with source indices preserved after sorting. |
+| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 241 | Render one complete offending-fact binding as a forward sentence. |
 
 ## gnd.vocabulary — `src/gnd/vocabulary.py`
 Components: model.extraction_vocabulary

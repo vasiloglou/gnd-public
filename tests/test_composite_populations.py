@@ -77,3 +77,19 @@ def test_native_identity_and_unknown_component(tmp_path):
     model["fact_types"][1]["derivation_rule"]["head"]["region"]["component"] = "unknown"
     with pytest.raises(ModelValidationError):
         load_model(write(tmp_path, model, "invalid.json"))
+
+
+def test_scalar_constraints_and_unsupported_export_routes(tmp_path):
+    from support.cli_runner import run_main
+
+    model = YAML(typ="safe").load(MODEL.read_text())
+    model["constraints"] = [{"type": "value", "object_type": "key", "allowed": ["eu"],
+                             "modality": "alethic", "source":"user-supplied", "status":"confirmed",
+                             "provenance":{"user_quote":"Only Europe."}}]
+    with pytest.raises(ModelValidationError, match="scalar target"):
+        load_model(write(tmp_path, model, "invalid.json"))
+    for backend in ("ossie", "pyrel"):
+        result = run_main(["export", backend, str(MODEL), "--out", str(tmp_path / backend)])
+        assert result.returncode == 3 and b"composite" in result.stderr
+    result = run_main(["verbalize", "population", str(MODEL), str(write(tmp_path, document()))])
+    assert result.returncode == 3 and b"record" in result.stderr + result.stdout

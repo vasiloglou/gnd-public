@@ -1,0 +1,36 @@
+{
+  "authored_extension_sha256": "44bf72090708c7e2452d08599178a13114b649afd6c4347015b380cf32660754",
+  "equivalent_explicit_model": true,
+  "fixture_sha256": "ab688cd6c849504d45ea665ded7115a32451bdc7cba6d09592a7aa7e2d41abf1",
+  "generated_bytes_stable_on_regeneration": true,
+  "origin_fields": [
+    "modality",
+    "provenance",
+    "source",
+    "status"
+  ],
+  "results": {
+    "duplicate": [
+      1,
+      "fail",
+      "pass"
+    ],
+    "original": [
+      0,
+      "pass",
+      "pass"
+    ],
+    "reordered": [
+      0,
+      "pass",
+      "pass"
+    ],
+    "wrong-claim": [
+      1,
+      "pass",
+      "fail"
+    ]
+  },
+  "source_sha256": "58ea2e02463de57b9a17c079bb09178fb7b1a36fd320b2278b24a6b26d6f4216",
+  "typed_roundtrip": true
+}

@@ -1,0 +1,1290 @@
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json
+new file mode 100644
+index 00000000..5d90f62e
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json
+@@ -0,0 +1,162 @@
++{
++  "schema_version": 1,
++  "reason": "MA4 checks declared component field mappings, population shapes, structured projection and shared term and identity operations.",
++  "predecessor": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json",
++  "predecessor_sha256": "c70d28ce06b818f33efc1846042704f525b75e475e3a6a2a20fb7bc9f65a420f",
++  "removed": [
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "render_typed_rows",
++      "_TYPES.get(primitive, 'str | int | float | bool')",
++      1
++    ]
++  ],
++  "added": [
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "TypedRow",
++      "ClassVar[bool]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "TypedRow",
++      "ClassVar[dict[str, type[TypedRow]]]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "TypedRow",
++      "dict[str, type[TypedRow]]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "TypedRow",
++      "type[TypedRow]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "__post_init__",
++      "self._components[wire]",
++      2
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "_decode",
++      "cls._components[key]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "_decode",
++      "component._roles[k]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "build_typed",
++      "getattr(value, field_name)",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "emit_class",
++      "_TYPES.get(primitive, 'str | int | float | bool')",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "emit_class",
++      "components.get(wire)",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "render_typed_rows",
++      "fields[key]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "render_typed_rows",
++      "names[owner]",
++      1
++    ],
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "render_typed_rows",
++      "value_classes[primitive]",
++      1
++    ],
++    [
++      "src/gnd/extract/projection.py",
++      "_build_projection",
++      "role_types[str(fact_type['id'])]",
++      1
++    ],
++    [
++      "src/gnd/extract/projection.py",
++      "_build_projection",
++      "role_types[str(fact_type['id'])][name]",
++      1
++    ],
++    [
++      "src/gnd/extract/projection.py",
++      "_expected_required",
++      "segs[4:6]",
++      1
++    ],
++    [
++      "src/gnd/extract/projection.py",
++      "_expected_required",
++      "segs[:3]",
++      2
++    ],
++    [
++      "src/gnd/popvalidate.py",
++      "check",
++      "_PRIMITIVE_PREDICATES[scalar]",
++      1
++    ],
++    [
++      "src/gnd/popvalidate.py",
++      "check",
++      "value[key]",
++      1
++    ],
++    [
++      "src/gnd/popvalidate.py",
++      "composite_population_shape",
++      "layout.get(key)",
++      1
++    ],
++    [
++      "src/gnd/popvalidate.py",
++      "composite_population_shape",
++      "roles.get(name, {})",
++      1
++    ],
++    [
++      "src/gnd/terms.py",
++      "walk",
++      "dict(owner.fields).get(value['component'])",
++      1
++    ],
++    [
++      "src/gnd/terms.py",
++      "walk",
++      "owner.value[value['component']]",
++      1
++    ],
++    [
++      "src/gnd/values.py",
++      "_identity_key",
++      "value[key]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 8529,
++  "result_occurrences": 10586
++}
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/mypy-valid.txt b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/mypy-valid.txt
+new file mode 100644
+index 00000000..8539cd2e
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/mypy-valid.txt
+@@ -0,0 +1 @@
++Success: no issues found in 1 source file
+diff --git a/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/valid.py b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/valid.py
+new file mode 100644
+index 00000000..cb3600d5
+--- /dev/null
++++ b/.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/valid.py
+@@ -0,0 +1,4 @@
++from structured.typed_rows import Row_event, Value_key, make_population
++
++key = Value_key(region="eu", id=3)
++population = make_population([Row_event(key=key)], covers=["event"])
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 009f0dac..10d918bc 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -32,7 +32,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: gnd codegen, generate project, scaffold agent, regenerate project, model to code, ownership manifest
+ - status: canonical
+ - components: cli.codegen_command, codegen.service, model.loading, codegen.emit, codegen.identifiers, codegen.manifest, codegen.regenerate
+-- members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, … +13 more (graph.md)
++- members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, … +14 more (graph.md)
+ - flow: cli.codegen_command -> codegen.service -> model.loading -> codegen.emit -> codegen.identifiers -> codegen.manifest -> codegen.regenerate
+ - notes: A fresh run bypasses the planner part of regeneration. An existing project is classified and reclassified before mutation.
+ 
+@@ -50,7 +50,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
+ - status: canonical
+ - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
+-- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +10 more (graph.md)
++- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +11 more (graph.md)
+ - notes: Three entry points share the manifest and bundle helpers: extract writes artifacts, fidelity matches extracted facts to source facts, doccheck validates rendered documents.
+ 
+ ### subsystem.measure
+@@ -137,7 +137,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: GeneratedProject descriptions or published project paths
+ - status: canonical
+ - modules: src/gnd/codegen/__init__.py, src/gnd/codegen/emit.py, src/gnd/codegen/docstrings.py, src/gnd/codegen/typed_rows.py
+-- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.population_loading, model.query_index, model.scalar_terms, synth.paths
++- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_terms, synth.paths
+ - used_by: codegen.service, conformance.structural
+ - part_of: subsystem.codegen
+ - tests: tests/test_codegen_emit.py, tests/test_codegen_derivation.py, tests/test_codegen_manifest.py, tests/test_codegen_smoke_naming.py
+@@ -408,7 +408,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: Audited per-model JSON Schema or ProjectionGateError
+ - status: canonical
+ - modules: src/gnd/extract/projection.py
+-- uses: model.query_index, model.scalar_terms
++- uses: model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: codegen.emit, codegen.service, extract.service
+ - part_of: subsystem.extract
+ - tests: tests/test_extract_projection.py, tests/test_codegen_emit.py, tests/test_object_type_description.py
+@@ -2606,7 +2606,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/model_queries.py
+ - uses: (none)
+-- used_by: check.universe, model.query_index, model.relational_mapping, model.validation, semantics.extensions
++- used_by: check.population_structure, check.universe, codegen.emit, extract.projection, model.query_index, model.relational_mapping, model.scalar_terms, model.validation, semantics.extensions
+ - tests: tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py
+ - notes: Both accepted variant names currently use strict inheritance semantics; callers still select their variant explicitly.
+ 
+@@ -2674,7 +2674,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: population conformance, validate facts, missing role, extra role, unknown fact type, unknown object type, covers declarations, primitive mismatch, roster types, model id, structured derived facts, population_validate
+ - status: canonical
+ - modules: src/gnd/popvalidate.py
+-- uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.scalar_terms
++- uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, … +4 more (graph.md)
+ - tests: tests/test_popvalidate.py
+ - in: Parsed population document and Model.
+@@ -2885,7 +2885,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: TermAnalysis or ExactTermResult with values, primitives, variables, counters and named failures; wire scalars from materialize_scalar.
+ - status: canonical
+ - modules: src/gnd/terms.py
+-- uses: infra.errors, semantics.snapshot_ir
++- uses: infra.errors, model.reference_resolution, semantics.snapshot_ir
+ - used_by: check.applicability, check.baseline, check.population_structure, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, exp.service, exp.session_replay, … +23 more (graph.md)
+ - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
+ - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 972e14f2..fcf51d39 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -409,7 +409,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/incremental_state.py -> src/gnd/model_index.py`
+ 
+ ### check.population_structure
+-- uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.scalar_terms
++- uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, synth.pool, synth.prediction, synth.values, witness.schema
+ 
+ #### check.population_structure -> check.universe
+@@ -433,6 +433,9 @@ Generated by `scripts/components_index.py`.
+ #### check.population_structure -> model.query_index
+ - `src/gnd/popvalidate.py -> src/gnd/model_index.py`
+ 
++#### check.population_structure -> model.reference_resolution
++- `src/gnd/popvalidate.py -> src/gnd/model_queries.py`
++
+ #### check.population_structure -> model.scalar_terms
+ - `src/gnd/popvalidate.py -> src/gnd/terms.py`
+ 
+@@ -1282,7 +1285,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/commands/witness.py -> src/gnd/witness/count_cli.py`
+ 
+ ### codegen.emit
+-- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.population_loading, model.query_index, model.scalar_terms, synth.paths
++- uses: check.population_structure, codegen.identifiers, codegen.manifest, codegen.regenerate, exp.frontmatter, extract.bundle, extract.projection, extract.reference_schemes, extract.vocabulary, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_terms, synth.paths
+ - used_by: codegen.service, conformance.structural
+ 
+ #### codegen.emit -> check.population_structure
+@@ -1340,6 +1343,9 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/codegen/emit.py -> src/gnd/model_index.py`
+ - `src/gnd/codegen/typed_rows.py -> src/gnd/model_index.py`
+ 
++#### codegen.emit -> model.reference_resolution
++- `src/gnd/codegen/typed_rows.py -> src/gnd/model_queries.py`
++
+ #### codegen.emit -> model.scalar_terms
+ - `src/gnd/codegen/emit.py -> src/gnd/terms.py`
+ 
+@@ -3482,12 +3488,15 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/extract/manifest.py -> src/gnd/manifest_paths.py`
+ 
+ ### extract.projection
+-- uses: model.query_index, model.scalar_terms
++- uses: model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: codegen.emit, codegen.service, extract.service
+ 
+ #### extract.projection -> model.query_index
+ - `src/gnd/extract/projection.py -> src/gnd/model_index.py`
+ 
++#### extract.projection -> model.reference_resolution
++- `src/gnd/extract/projection.py -> src/gnd/model_queries.py`
++
+ #### extract.projection -> model.scalar_terms
+ - `src/gnd/extract/projection.py -> src/gnd/terms.py`
+ 
+@@ -4461,7 +4470,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.reference_resolution
+ - uses: (none)
+-- used_by: check.universe, model.query_index, model.relational_mapping, model.validation, semantics.extensions
++- used_by: check.population_structure, check.universe, codegen.emit, extract.projection, model.query_index, model.relational_mapping, model.scalar_terms, model.validation, semantics.extensions
+ 
+ ### model.reference_schemes
+ - uses: check.universe, model.extraction_scope, model.query_index, model.relational_mapping
+@@ -4509,12 +4518,15 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/values.py -> src/gnd/semantic_ir.py`
+ 
+ ### model.scalar_terms
+-- uses: infra.errors, semantics.snapshot_ir
++- uses: infra.errors, model.reference_resolution, semantics.snapshot_ir
+ - used_by: check.applicability, check.baseline, check.population_structure, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, exp.service, exp.session_replay, export.lean_lowering, export.mined_rules, export.ossie, export.pyrel_emit, export.pyrel_rules, export.souffle_lowering, extract.projection, extract.service, fidelity.doccheck, infra.report_payloads, infra.report_redaction, measure.service, model.diff, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, semantics.temporal_guards, synth.assemble, synth.guarded, synth.service, synth.values
+ 
+ #### model.scalar_terms -> infra.errors
+ - `src/gnd/terms.py -> src/gnd/errors.py`
+ 
++#### model.scalar_terms -> model.reference_resolution
++- `src/gnd/terms.py -> src/gnd/model_queries.py`
++
+ #### model.scalar_terms -> semantics.snapshot_ir
+ - `src/gnd/terms.py -> src/gnd/semantic_ir.py`
+ 
+@@ -5049,7 +5061,7 @@ Generated by `scripts/components_index.py`.
+ - members_uses: agent.solve, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
+ 
+ ### subsystem.codegen
+-- members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.scalar_identity, model.scalar_terms, model.validation, synth.paths
++- members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, synth.paths
+ 
+ ### subsystem.conformance
+ - members_uses: cli.arguments, codegen.emit, codegen.identifiers, extract.bundle, extract.manifest, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation
+@@ -5061,7 +5073,7 @@ Generated by `scripts/components_index.py`.
+ - members_uses: agent.invocation, assurance.evidence, assurance.policy, assurance.transport, check.branches, checker.evaluate, cli.arguments, conformance.integrity, conformance.report, conformance.service, exp.conclusions, exp.evidence_paths, exp.expectation_author, exp.frontmatter, exp.session_profile, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, exp.verifier_environment, extract.manifest, infra.artifacts, infra.bounded_json, infra.bounded_process, infra.disclosure, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.text_output, model.loading, model.query_index, model.scalar_terms, semantics.transitions, synth.paths
+ 
+ ### subsystem.extract
+-- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.document, model.extraction_scope, model.labels, model.loading, model.population_loading, model.query_index, model.reference_schemes, model.scalar_terms, model.validation, synth.paths
++- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.document, model.extraction_scope, model.labels, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_terms, model.validation, synth.paths
+ 
+ ### subsystem.measure
+ - members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, model.address, model.document, model.json_document, model.labels, model.operation_obligations, model.population_loading, model.query_index, model.scalar_identity, model.scalar_terms, model.validation, synth.assemble, synth.boundary, synth.comparison, synth.corpus, synth.frontier, synth.paths, synth.pool, synth.provenance
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 0c2351f0..2672a230 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -543,18 +543,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `DerivationFinding` | class(BaseModel) | 95 | One missing or offending row in a structured derivation claim. |
+-| `DerivationVerdict` | class(BaseModel) | 103 | One alethic comparison obligation for one derived fact type. |
+-| `JoinDisconnectedError` | class(Exception) | 159 | The referenced fact types cannot be chained through shared anchor object |
+-| `RelationUnavailable` | class | 275 | (no docstring) |
+-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2038 | Canonical parity envelope for exact relations and unavailability. |
+-| `DynamicRefreshWork` | class | 2074 | (no docstring) |
+-| `StructuredExtensionView` | class | 2104 | (no docstring) |
+-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2162 | Compute all structured rows or selectively refresh named strata. |
+-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2420 | Compare one population's claims with another population's extension. |
+-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2591 | (no docstring) |
+-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2618 | (no docstring) |
+-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3018 | Validated effective facts for applicability, using the checker policies. |
++| `DerivationFinding` | class(BaseModel) | 96 | One missing or offending row in a structured derivation claim. |
++| `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
++| `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
++| `RelationUnavailable` | class | 276 | (no docstring) |
++| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2043 | Canonical parity envelope for exact relations and unavailability. |
++| `DynamicRefreshWork` | class | 2079 | (no docstring) |
++| `StructuredExtensionView` | class | 2109 | (no docstring) |
++| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2167 | Compute all structured rows or selectively refresh named strata. |
++| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2425 | Compare one population's claims with another population's extension. |
++| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2596 | (no docstring) |
++| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2623 | (no docstring) |
++| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3023 | Validated effective facts for applicability, using the checker policies. |
+ 
+ ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
+ Components: model.extraction_scope
+@@ -750,7 +750,8 @@ Shared strict reference traversal with compatibility entry points.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 111 | Retain both predecessor variant names under the approved strict policy. |
++| `CompositePrimitive` | class(str) | 33 | A named closed type for scalar-compatible type-resolution callers. |
++| `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 125 | Retain both predecessor variant names under the approved strict policy. |
+ 
+ ## gnd.model_verbalization — `src/gnd/model_verbalization.py`
+ Components: model.verbalization
+@@ -832,9 +833,9 @@ Population loading — the ONE shared code path (D-11).
+ | `Population.model_copy(self, *, update, deep) -> Population` | method | 170 | Copy, keeping the producer invariant that ``update`` would otherwise skip (issue 115). |
+ | `Population.validated_against(self) -> Model \| None` | method | 183 | The :class:`~gnd.model.Model` OBJECT this population passed layer-2 |
+ | `Population.matches_validation_marker(self, model) -> bool` | method | 198 | Whether THIS content passed layer 2 against THIS model object (D-02). |
+-| `load_population_bytes(data, *, source, model) -> Population` | function | 537 | Load already-opened population bytes through the normal validation path. |
+-| `load_population(path, *, model) -> Population` | function | 554 | Load a population file (YAML or JSON) through the single shared code path. |
+-| `read_population_bytes(path) -> bytes` | function | 584 | The bytes of one regular population file, refused past the size cap. |
++| `load_population_bytes(data, *, source, model) -> Population` | function | 542 | Load already-opened population bytes through the normal validation path. |
++| `load_population(path, *, model) -> Population` | function | 559 | Load a population file (YAML or JSON) through the single shared code path. |
++| `read_population_bytes(path) -> bytes` | function | 589 | The bytes of one regular population file, refused past the size cap. |
+ 
+ ## gnd.population_shape — `src/gnd/population_shape.py`
+ Components: model.population_shape
+@@ -851,6 +852,7 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `population_validate(doc, model) -> list[ValidationIssue]` | function | 623 | Run every layer-2 rule over a parsed population document, given a model. |
++| `composite_population_shape(doc, model)` | function | 631 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
+ 
+ ## gnd.process — `src/gnd/process.py`
+ Components: infra.bounded_process
+@@ -1279,20 +1281,21 @@ Closed exact scalar-term language shared by derivations and guarded rules.
+ | `ExactTermResult` | class | 175 | (no docstring) |
+ | `ExactTermResult.available(self) -> bool` | method | 184 | (no docstring) |
+ | `guarded_operand_evaluator(legacy, scalar_factory)` | function | 188 | Build the unpinned exact-term extension of the guarded operand seam. |
+-| `variable_name(term) -> str \| None` | function | 274 | (no docstring) |
+-| `is_function_term(term) -> bool` | function | 280 | (no docstring) |
+-| `term_variables(term) -> tuple[str, ...]` | function | 284 | Return variables without an unbounded recursive walk. |
+-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 321 | Infer one term's primitive and structural budget without evaluating it. |
+-| `membership_domain(primitive) -> str \| None` | function | 421 | (no docstring) |
+-| `compile_membership(terms) -> MembershipSet \| None` | function | 452 | Compile an authored literal list once for a guarded or derivation filter. |
+-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 470 | Return the membership verdict or unavailable for an incompatible value. |
+-| `where_uses_membership(where) -> bool` | function | 484 | (no docstring) |
+-| `guard_uses_membership(consequent) -> bool` | function | 491 | (no docstring) |
+-| `guarded_clause_refusal(constraint) -> str \| None` | function | 501 | Name the new clause shapes for profiles that cannot represent them. |
+-| `prepare_comparisons(comparisons)` | function | 515 | Keep the existing filter rows while compiling any membership lists. |
+-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 528 | Evaluate exactly, returning a named unavailable result instead of raising. |
+-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 774 | (no docstring) |
+-| `materialize_scalar(value) -> Any` | function | 881 | Return the existing wire scalar for a head value; fractions never escape. |
++| `is_component_term(term)` | function | 274 | (no docstring) |
++| `variable_name(term) -> str \| None` | function | 278 | (no docstring) |
++| `is_function_term(term) -> bool` | function | 284 | (no docstring) |
++| `term_variables(term) -> tuple[str, ...]` | function | 288 | Return variables without an unbounded recursive walk. |
++| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 327 | Infer one term's primitive and structural budget without evaluating it. |
++| `membership_domain(primitive) -> str \| None` | function | 433 | (no docstring) |
++| `compile_membership(terms) -> MembershipSet \| None` | function | 464 | Compile an authored literal list once for a guarded or derivation filter. |
++| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 482 | Return the membership verdict or unavailable for an incompatible value. |
++| `where_uses_membership(where) -> bool` | function | 496 | (no docstring) |
++| `guard_uses_membership(consequent) -> bool` | function | 503 | (no docstring) |
++| `guarded_clause_refusal(constraint) -> str \| None` | function | 513 | Name the new clause shapes for profiles that cannot represent them. |
++| `prepare_comparisons(comparisons)` | function | 527 | Keep the existing filter rows while compiling any membership lists. |
++| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 540 | Evaluate exactly, returning a named unavailable result instead of raising. |
++| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 792 | (no docstring) |
++| `materialize_scalar(value) -> Any` | function | 899 | Return the existing wire scalar for a head value; fractions never escape. |
+ 
+ ## gnd.transition — `src/gnd/transition.py`
+ Components: semantics.transitions
+@@ -1369,15 +1372,16 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `vocabulary_digest(model) -> str` | function | 196 | Bind positional model rows, including loader-accepted non-JSON metadata. |
+-| `reference_model_digest(model) -> str` | function | 227 | (no docstring) |
+-| `ModelIdentityError` | class(ValueError) | 237 | A loaded model that has no canonical identity, or a version it does not define. |
+-| `model_identity_document(model) -> dict[str, Any]` | function | 281 | The canonical identity document of a loaded model. |
+-| `model_identity_bytes(model) -> bytes` | function | 294 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
+-| `model_identity(model, version) -> str` | function | 299 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
+-| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 314 | Which identity of ``model`` the ``supplied`` value names, or None. |
+-| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 344 | The identities :func:`model_identity_matches` accepts, legacy first. |
+-| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 386 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
++| `vocabulary_digest(model) -> str` | function | 199 | Bind positional model rows, including loader-accepted non-JSON metadata. |
++| `reference_model_digest(model) -> str` | function | 230 | (no docstring) |
++| `ModelIdentityError` | class(ValueError) | 240 | A loaded model that has no canonical identity, or a version it does not define. |
++| `model_identity_document(model) -> dict[str, Any]` | function | 284 | The canonical identity document of a loaded model. |
++| `model_identity_bytes(model) -> bytes` | function | 297 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
++| `model_identity(model, version) -> str` | function | 302 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
++| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 317 | Which identity of ``model`` the ``supplied`` value names, or None. |
++| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 347 | The identities :func:`model_identity_matches` accepts, legacy first. |
++| `record_token(value)` | function | 389 | Order-independent named coordinates with native Boolean and exact numeric identities. |
++| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 402 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
+ 
+ ## gnd.verbalize — `src/gnd/verbalize.py`
+ Components: infra.verdict_prose
+diff --git a/dev/components/modules/codegen.md b/dev/components/modules/codegen.md
+index cd29078c..4b8c9abb 100644
+--- a/dev/components/modules/codegen.md
++++ b/dev/components/modules/codegen.md
+@@ -106,10 +106,10 @@ Runtime and source generation for opt-in, model-bound Python population rows.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `OpaqueValue` | class | 29 | (no docstring) |
+-| `TypedRow` | class | 37 | (no docstring) |
+-| `TypedPopulation` | class(Generic[R]) | 60 | (no docstring) |
+-| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 65 | (no docstring) |
+-| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 90 | (no docstring) |
+-| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 100 | (no docstring) |
+-| `render_typed_rows(model, model_path)` | function | 130 | (no docstring) |
++| `OpaqueValue` | class | 30 | (no docstring) |
++| `TypedRow` | class | 38 | (no docstring) |
++| `TypedPopulation` | class(Generic[R]) | 67 | (no docstring) |
++| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 72 | (no docstring) |
++| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 100 | (no docstring) |
++| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 110 | (no docstring) |
++| `render_typed_rows(model, model_path)` | function | 142 | (no docstring) |
+diff --git a/dev/components/modules/extract.md b/dev/components/modules/extract.md
+index 7d97fc50..d1d5f8ed 100644
+--- a/dev/components/modules/extract.md
++++ b/dev/components/modules/extract.md
+@@ -72,8 +72,8 @@ The closed, shape-only per-model projection and its recursive allowlist gate.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `ProjectionGateError` | class(ValueError) | 71 | The built projection failed the allowlist audit. |
+-| `audit_allowlist(schema) -> list[tuple[str, str, str]]` | function | 219 | Every allowlist violation in ``schema`` as ``(json_path, keyword, reason)``. |
+-| `project(model) -> dict[str, Any]` | function | 308 | The audited, closed, shape-only projection for ``model``. |
++| `audit_allowlist(schema) -> list[tuple[str, str, str]]` | function | 224 | Every allowlist violation in ``schema`` as ``(json_path, keyword, reason)``. |
++| `project(model) -> dict[str, Any]` | function | 325 | The audited, closed, shape-only projection for ``model``. |
+ 
+ ## gnd.extract.refscheme — `src/gnd/extract/refscheme.py`
+ Components: extract.reference_schemes
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index 7b3e84fe..7d6d7d07 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -100,3 +100,7 @@ A list at a fact type’s `derivation_rule` expands to a `clauses` mapping conta
+ Run `gnd codegen MODEL --out PROJECT --typed-rows` to add a derived `typed_rows.py` beside the generated tools. Import a `Row_<fact>` class and pass its instances to `make_population(rows, covers=[...])`. Keyword roles use the same Python symbol mapping as the generated tools. The typed reader takes a population path. Both entry points accept `model_path=` to locate the bound model after moving the project. A change in model content requires regeneration. The returned bundle provides typed `rows` and a detached `to_document()` for JSON interchange. Coverage is explicit, including for empty relations. The existing constructors in `tools.py` retain their dictionary interface.
+ 
+ The generated default model location is captured at generation time. Use `model_path` when the model moves. For a format-version-2 opaque value, pass `OpaqueValue("label")` in a typed row. The builder selects version 2 when needed. It also accepts `instances`, `model_id`, `label`, `producer` and `format_version`. The bundle exposes native loader warnings.
++
++### Named composite values
++
++Declare a value object type with `components: {region: String, id: Integer}` in place of its scalar primitive. Each population role or roster entry of that type carries exactly those fields, for example `{"region":"eu","id":7}`. Supply the model when loading the population. Field names and values determine identity independently of key order. Each component uses a scalar primitive, and a declaration admits up to 64 fields. A derivation head or comparison can select a member with `{of: "$key", component: region}`. The validator checks the member name and result type against the bound variable’s object type. Under typed codegen a value object named `key` generates `Value_key(region="eu", id=7)`; supply that object to its row constructor. Ordinary entities and multi-role keys retain their existing encodings.
+diff --git a/src/gnd/codegen/typed_rows.py b/src/gnd/codegen/typed_rows.py
+index 4e80e200..deeaaf60 100644
+--- a/src/gnd/codegen/typed_rows.py
++++ b/src/gnd/codegen/typed_rows.py
+@@ -11,6 +11,7 @@ from typing import Any, ClassVar, Generic, TypeVar
+ from gnd.codegen.identifiers import IdentifierError, symbol_table
+ from gnd.model import load_model
+ from gnd.model_index import ModelIndex
++from gnd.model_queries import CompositePrimitive
+ from gnd.population import (
+     MAX_POPULATION_BYTES,
+     PopulationLoadError,
+@@ -36,12 +37,18 @@ class OpaqueValue:
+ 
+ class TypedRow:
+     _fact: ClassVar[str]
++    _components: ClassVar[dict[str, type[TypedRow]]] = {}
++    _allows_opaque: ClassVar[bool] = True
+     _roles: ClassVar[dict[str, tuple[str, str | None]]]
+ 
+     def __post_init__(self) -> None:
+         for wire, (field, primitive) in self._roles.items():
+             value = getattr(self, field)
+-            if isinstance(value, OpaqueValue):
++            if self._allows_opaque and isinstance(value, OpaqueValue):
++                continue
++            if wire in self._components:
++                if type(value) is not self._components[wire]:
++                    raise ValueError(f"{self._fact}.{wire} requires {self._components[wire].__name__}")
+                 continue
+             predicate = _PRIMITIVE_PREDICATES.get(primitive or "")
+             if predicate is not None:
+@@ -82,6 +89,9 @@ def _decode(document: dict[str, Any], model_path: str | Path, digest: str,
+             for key, value in record.items():
+                 if isinstance(value, dict) and set(value) == {"$opaque"}:
+                     value = OpaqueValue(value["$opaque"])
++                elif key in cls._components and isinstance(value, dict):
++                    component = cls._components[key]
++                    value = component(**{component._roles[k][0]: v for k, v in value.items()})
+                 fields[cls._roles[key][0]] = value
+             rows.append(cls(**fields))
+     return TypedPopulation(tuple(rows), deepcopy(document), tuple(population.warnings))
+@@ -113,6 +123,8 @@ def build_typed(rows: Iterable[R], covers: Iterable[str], model_path: str | Path
+             if isinstance(value, OpaqueValue):
+                 has_opaque = True
+                 value = {"$opaque": value.label}
++            elif key in row._components:
++                value = {k: getattr(value, field_name) for k, (field_name, _) in value._roles.items()}
+             record[key] = value
+         facts.setdefault(row._fact, []).append(record)
+     document = {"population": {"model": str(model_path), "source": source, "covers": list(covers)},
+@@ -138,18 +150,39 @@ def render_typed_rows(model, model_path):
+              "from typing import Any, ClassVar, TypeAlias",
+              "from gnd.codegen.typed_rows import OpaqueValue as OpaqueValue, TypedPopulation, TypedRow, build_typed, read_typed", ""]
+     entries = []
++    value_classes = {}
++    def emit_class(cls, identifier, layout, components, *, opaque):
++        lines.extend(["", "@dataclass(frozen=True)", f"class {cls}(TypedRow):",
++                      f"    _fact: ClassVar[_b.str] = {identifier!r}",
++                      f"    _roles: ClassVar[_b.dict[_b.str, _b.tuple[_b.str, _b.str | None]]] = {layout!r}"])
++        if not opaque:
++            lines.append("    _allows_opaque: ClassVar[_b.bool] = False")
++        if components:
++            registry = ", ".join(f"{wire!r}: {value}" for wire, value in components.items())
++            lines.append(f"    _components: ClassVar[_b.dict[_b.str, _b.type[TypedRow]]] = {{{registry}}}")
++        for wire, (field, primitive) in layout.items():
++            annotation = _TYPES.get(primitive, "str | int | float | bool")
++            scalar = components.get(wire) or " | ".join("_b." + token for token in annotation.split(" | "))
++            lines.append(f"    {field}: {scalar}" + (" | OpaqueValue" if opaque else ""))
++
++    declared = {name: primitive for name in index.object_types_by_id()
++                if isinstance(primitive := index.primitive(name, variant="strict"), CompositePrimitive)}
++    owners = {primitive: primitive.removeprefix("Composite:") for primitive in declared.values()}
++    names = symbol_table(owners.values(), kind="composite value type")
++    for primitive, owner in owners.items():
++        cls = "Value_" + names[owner]
++        value_classes[primitive] = cls
++        fields = symbol_table(dict(primitive.fields), kind=f"component of {owner}")
++        layout = {key: (fields[key], scalar) for key, scalar in primitive.fields}
++        emit_class(cls, owner, layout, {}, opaque=False)
+     for fact, roles in facts.items():
+         cls = "Row_" + symbols[fact]
+         entries.append((fact, cls))
+         fields = symbol_table(roles, kind=f"role of {fact}")
+         layout = {key: (fields[key], index.primitive(obj, variant="strict")) for key, obj in roles.items()}
+-        lines.extend(["", "@dataclass(frozen=True)", f"class {cls}(TypedRow):",
+-                      f"    _fact: ClassVar[_b.str] = {fact!r}",
+-                      f"    _roles: ClassVar[_b.dict[_b.str, _b.tuple[_b.str, _b.str | None]]] = {layout!r}"])
+-        for name, primitive in layout.values():
+-            annotation = _TYPES.get(primitive, "str | int | float | bool")
+-            scalar = " | ".join("_b." + token for token in annotation.split(" | "))
+-            lines.append(f"    {name}: {scalar} | OpaqueValue")
++        components = {key: value_classes[primitive] for key, (_, primitive) in layout.items()
++                      if primitive in value_classes}
++        emit_class(cls, fact, layout, components, opaque=True)
+     union = " | ".join(cls for _, cls in entries) or "TypedRow"
+     registry = ", ".join(f"{fact!r}: {cls}" for fact, cls in entries)
+     lines.extend(["", f"Row: TypeAlias = {union}", f"_classes: dict[str, type[Row]] = {{{registry}}}",
+diff --git a/src/gnd/extensions.py b/src/gnd/extensions.py
+index b26c959e..64d07258 100644
+--- a/src/gnd/extensions.py
++++ b/src/gnd/extensions.py
+@@ -41,6 +41,7 @@ from gnd.terms import (
+     analyze_term,
+     compare_terms,
+     evaluate_term,
++    is_component_term,
+     is_function_term,
+     materialize_scalar,
+     prepare_comparisons,
+@@ -598,7 +599,7 @@ def _partial_clause_rows(
+             variable = _derivation_variable(term)
+             if variable is not None:
+                 row.append(binding[variable])
+-            elif is_function_term(term):
++            elif is_function_term(term) or is_component_term(term):
+                 if any(isinstance(value, _Wildcard) for value in binding.values()):
+                     row.append(_Wildcard(_relation_roles(model, fact_type)[len(row)][1],
+                                          (str(fact_type.get("id")), 0, role)))
+@@ -657,6 +658,10 @@ def _identity_token(value: Scalar) -> bytes:
+             raise ValueError("non-finite values have no identity token")
+         numerator, denominator = value.as_integer_ratio()
+         payload = ["number", [numerator, denominator]]
++    elif isinstance(value, dict) and set(value) != {"$opaque"}:
++        from gnd.values import record_token
++
++        payload = ["record", record_token(value)]
+     elif isinstance(value, str):
+         payload = ["string", value]
+     else:
+@@ -1223,7 +1228,7 @@ def _rule_uses_exact_terms(rule: Any) -> bool:
+     return any(
+         "where" in clause or "aggregate" in clause
+         or (isinstance(clause.get("head"), dict) and any(
+-            is_function_term(term) for term in clause["head"].values()
++            is_function_term(term) or is_component_term(term) for term in clause["head"].values()
+         ))
+         for clause in iter_derivation_clauses(rule)
+     )
+@@ -2496,7 +2501,7 @@ def _derivation_obligation(
+         _rows_from_facts(computed.roles, population.facts.get(fact_type_id, ())),
+     )
+     computed_rows = _rows_by_identity(computed)
+-    opaque_claims = [row for row in claimed.rows if any(isinstance(v, dict) for v in row)]
++    opaque_claims = [row for row in claimed.rows if any(isinstance(v, dict) and set(v) == {"$opaque"} for v in row)]
+     claim_patterns = [
+         tuple(_symbolic_value(value, primitive, (fact_type_id, index, role))
+               for (role, primitive), value in zip(claimed.roles, row, strict=True))
+@@ -2504,7 +2509,7 @@ def _derivation_obligation(
+     ]
+     concrete_claimed = _TypedRelation(
+         fact_type_id, claimed.roles,
+-        tuple(row for row in claimed.rows if not any(isinstance(v, dict) for v in row)),
++        tuple(row for row in claimed.rows if not any(isinstance(v, dict) and set(v) == {"$opaque"} for v in row)),
+     )
+     claimed_rows = _rows_by_identity(concrete_claimed)
+     missing = sorted(
+@@ -2552,7 +2557,7 @@ def _derivation_obligation(
+     if unresolved or opaque_claims:
+         record_branch(f"derivation:finding:{derivation}:unresolved")
+         witness = (_witness(claimed, claimed_rows[unresolved[0]]) if unresolved
+-                   else {role: None if isinstance(value, dict) else value
++                   else {role: None if isinstance(value, dict) and set(value) == {"$opaque"} else value
+                          for (role, _primitive), value in zip(
+                              claimed.roles, opaque_claims[0], strict=True)})
+         findings.append(
+diff --git a/src/gnd/extract/projection.py b/src/gnd/extract/projection.py
+index 1ae8903c..3a599adb 100644
+--- a/src/gnd/extract/projection.py
++++ b/src/gnd/extract/projection.py
+@@ -95,6 +95,11 @@ def _expected_required(
+     metadata fields, and a fact-items node names exactly its enclosing role
+     set — a binary fact type has two role slots the way a tuple has two slots.
+     """
++    if ((len(segs) == 7 and segs[:3] == ("properties", "facts", "properties")
++         and segs[4:6] == ("items", "properties"))
++            or (len(segs) == 5 and segs[:3] == ("properties", "instances", "properties")
++                and segs[4] == "items")) and node.get("type") == "object":
++        return list(node.get("properties") or {})
+     if segs == ():
+         return ["population", "facts"]
+     if segs == ("properties", "population"):
+@@ -245,8 +250,20 @@ def _build_projection(model: Any) -> dict[str, Any]:
+     * fact items carry ``additionalProperties: false`` plus full-role
+       ``required`` (arity, validated to reject none of the 451).
+     """
++    from gnd.model_queries import CompositePrimitive
++
++    index = ModelIndex.for_model(model)
++    role_types = index.role_object_types()
++
++    def value_shape(object_id):
++        primitive = index.primitive(object_id, variant="strict")
++        if isinstance(primitive, CompositePrimitive):
++            fields = {name: {"$ref": "#/$defs/scalar"} for name, _ in primitive.fields}
++            return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
++        return {"$ref": "#/$defs/scalar"}
++
+     instance_properties = {
+-        str(object_type["id"]): {"type": "array", "items": {"$ref": "#/$defs/scalar"}}
++        str(object_type["id"]): {"type": "array", "items": value_shape(object_type["id"])}
+         for object_type in model.object_types
+     }
+     fact_properties: dict[str, Any] = {}
+@@ -261,7 +278,7 @@ def _build_projection(model: Any) -> dict[str, Any]:
+                 "type": "object",
+                 "additionalProperties": False,
+                 "required": roles,
+-                "properties": {name: {"$ref": "#/$defs/scalar"} for name in roles},
++                "properties": {name: value_shape(role_types[str(fact_type["id"])][name]) for name in roles},
+             },
+         }
+     return {
+diff --git a/src/gnd/model_queries.py b/src/gnd/model_queries.py
+index 234d08ff..807e7676 100644
+--- a/src/gnd/model_queries.py
++++ b/src/gnd/model_queries.py
+@@ -30,10 +30,24 @@ def _supertype_parents(doc: dict[str, Any]) -> dict[str, list[str]]:
+     }
+ 
+ 
++class CompositePrimitive(str):
++    """A named closed type for scalar-compatible type-resolution callers."""
++
++    def __new__(cls, name, fields):
++        result = super().__new__(cls, "Composite:" + name)
++        result.fields = tuple(sorted(fields.items()))
++        return result
++
++    def __getnewargs__(self):
++        return self.removeprefix("Composite:"), dict(self.fields)
++
++
+ def _identifying_primitive(_object_type_id: str, object_type: dict[str, Any]) -> str | None:
+     """Extractor: the primitive an identifying value type carries."""
+     # The meta-schema guarantees `primitive` is present when kind is value
+     # (`$defs/object_type.allOf[1]`).
++    if isinstance(fields := object_type.get("components"), dict) and all(isinstance(v, str) for v in fields.values()):
++        return CompositePrimitive(_object_type_id, fields)
+     primitive = object_type.get("primitive")
+     return str(primitive) if primitive is not None else None
+ 
+diff --git a/src/gnd/population.py b/src/gnd/population.py
+index 2d77b124..c8409602 100644
+--- a/src/gnd/population.py
++++ b/src/gnd/population.py
+@@ -471,7 +471,12 @@ def _build_population(
+                 unique.setdefault(repr(row), row)
+             facts[fact_type] = list(unique.values())
+         shape = {**doc, "facts": facts}
+-    issues = _schema_issues(shape)
++    component_issues = []
++    if model is not None:
++        from gnd.popvalidate import composite_population_shape
++
++        shape, component_issues = composite_population_shape(shape, model)
++    issues = component_issues + _schema_issues(shape)
+     if issues:
+         raise PopulationValidationError(issues)
+ 
+diff --git a/src/gnd/popvalidate.py b/src/gnd/popvalidate.py
+index bd1bfeac..ee4d4629 100644
+--- a/src/gnd/popvalidate.py
++++ b/src/gnd/popvalidate.py
+@@ -626,3 +626,58 @@ def population_validate(doc: dict[str, Any], model: Model) -> list[ValidationIss
+     for rule in _POPULATION_RULES:
+         issues.extend(rule(doc, model))
+     return issues
++
++
++def composite_population_shape(doc, model):
++    """Check every bound record, then expose its slot to the ordinary scalar-shape gate.
++
++    Only the transient shape copy receives a scalar placeholder. All model-relative
++    rules, validation markers, reports and derivations receive the original document.
++    """
++    from gnd.model_queries import CompositePrimitive
++
++    if not isinstance(doc, dict) or not any("components" in obj for obj in model.object_types):
++        return doc, []
++    index = ModelIndex.for_model(model)
++    roles = index.role_object_types()
++    problems = []
++
++    def check(value, primitive, path):
++        if not isinstance(primitive, CompositePrimitive):
++            return value
++        if doc.get("format_version") == 2 and isinstance(value, dict) and set(value) == {"$opaque"}:
++            return value
++        def issue(at, message):
++            problems.append(ValidationIssue(path=at, message=message, rule_id="population:component"))
++        if not isinstance(value, dict):
++            issue(path, "expected a declared component mapping")
++        else:
++            fields = dict(primitive.fields)
++            for key in value.keys() - fields.keys():
++                issue(f"{path}.{verbalize.path_segment(key)}", "undeclared component")
++            for key, scalar in fields.items():
++                if key not in value or not _PRIMITIVE_PREDICATES[scalar](value[key]):
++                    issue(f"{path}.{key}", f"required component of type {scalar}")
++        return ""
++
++    result = dict(doc)
++    if isinstance(doc.get("facts"), dict):
++        tables = dict(doc["facts"])
++        for name, rows in tables.items():
++            layout = {key: index.primitive(obj, variant="strict") for key, obj in roles.get(name, {}).items()}
++            if not isinstance(rows, list) or not any(isinstance(p, CompositePrimitive) for p in layout.values()):
++                continue
++            tables[name] = [
++                {key: check(value, layout.get(key), f"$.facts.{name}[{i}].{verbalize.path_segment(key)}")
++                 for key, value in row.items()} if isinstance(row, dict) else row
++                for i, row in enumerate(rows)
++            ]
++        result["facts"] = tables
++    if isinstance(doc.get("instances"), dict):
++        rosters = dict(doc["instances"])
++        for name, rows in rosters.items():
++            primitive = index.primitive(name, variant="strict")
++            if isinstance(rows, list) and isinstance(primitive, CompositePrimitive):
++                rosters[name] = [check(value, primitive, f"$.instances.{name}[{i}]") for i, value in enumerate(rows)]
++        result["instances"] = rosters
++    return result, problems
+diff --git a/src/gnd/schema/orm-meta.schema.json b/src/gnd/schema/orm-meta.schema.json
+index 67d4ae27..1e7dd959 100644
+--- a/src/gnd/schema/orm-meta.schema.json
++++ b/src/gnd/schema/orm-meta.schema.json
+@@ -344,6 +344,27 @@
+             "$ref": "#/$defs/description_extra"
+           },
+           "description": "Optional explanation of what one instance of this object type is. Core keys are rendered, never interpreted; any other key is an extra, carried unchanged and never rendered as prose. See representation-format.md."
++        },
++        "components": {
++          "type": "object",
++          "minProperties": 1,
++          "maxProperties": 64,
++          "propertyNames": {
++            "$ref": "#/$defs/identifier"
++          },
++          "additionalProperties": {
++            "enum": [
++              "String",
++              "Integer",
++              "Float",
++              "Number",
++              "Date",
++              "DateTime",
++              "Boolean",
++              "Binary",
++              "Duration"
++            ]
++          }
+         }
+       },
+       "allOf": [
+@@ -381,8 +402,17 @@
+             ]
+           },
+           "then": {
+-            "required": [
+-              "primitive"
++            "oneOf": [
++              {
++                "required": [
++                  "primitive"
++                ]
++              },
++              {
++                "required": [
++                  "components"
++                ]
++              }
+             ]
+           }
+         },
+@@ -417,6 +447,20 @@
+               "derivation_rule"
+             ]
+           }
++        },
++        {
++          "if": {
++            "required": [
++              "components"
++            ]
++          },
++          "then": {
++            "properties": {
++              "kind": {
++                "const": "value"
++              }
++            }
++          }
+         }
+       ]
+     },
+@@ -2007,6 +2051,23 @@
+         },
+         {
+           "$ref": "#/$defs/duration_literal"
++        },
++        {
++          "type": "object",
++          "required": [
++            "component",
++            "of"
++          ],
++          "additionalProperties": false,
++          "properties": {
++            "component": {
++              "$ref": "#/$defs/identifier"
++            },
++            "of": {
++              "type": "string",
++              "pattern": "^\\$[a-z][a-z0-9_]*$"
++            }
++          }
+         }
+       ]
+     },
+diff --git a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+index 67d4ae27..1e7dd959 100644
+--- a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
++++ b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+@@ -344,6 +344,27 @@
+             "$ref": "#/$defs/description_extra"
+           },
+           "description": "Optional explanation of what one instance of this object type is. Core keys are rendered, never interpreted; any other key is an extra, carried unchanged and never rendered as prose. See representation-format.md."
++        },
++        "components": {
++          "type": "object",
++          "minProperties": 1,
++          "maxProperties": 64,
++          "propertyNames": {
++            "$ref": "#/$defs/identifier"
++          },
++          "additionalProperties": {
++            "enum": [
++              "String",
++              "Integer",
++              "Float",
++              "Number",
++              "Date",
++              "DateTime",
++              "Boolean",
++              "Binary",
++              "Duration"
++            ]
++          }
+         }
+       },
+       "allOf": [
+@@ -381,8 +402,17 @@
+             ]
+           },
+           "then": {
+-            "required": [
+-              "primitive"
++            "oneOf": [
++              {
++                "required": [
++                  "primitive"
++                ]
++              },
++              {
++                "required": [
++                  "components"
++                ]
++              }
+             ]
+           }
+         },
+@@ -417,6 +447,20 @@
+               "derivation_rule"
+             ]
+           }
++        },
++        {
++          "if": {
++            "required": [
++              "components"
++            ]
++          },
++          "then": {
++            "properties": {
++              "kind": {
++                "const": "value"
++              }
++            }
++          }
+         }
+       ]
+     },
+@@ -2007,6 +2051,23 @@
+         },
+         {
+           "$ref": "#/$defs/duration_literal"
++        },
++        {
++          "type": "object",
++          "required": [
++            "component",
++            "of"
++          ],
++          "additionalProperties": false,
++          "properties": {
++            "component": {
++              "$ref": "#/$defs/identifier"
++            },
++            "of": {
++              "type": "string",
++              "pattern": "^\\$[a-z][a-z0-9_]*$"
++            }
++          }
+         }
+       ]
+     },
+diff --git a/src/gnd/skills/gnd-orm-core/references/population-format.md b/src/gnd/skills/gnd-orm-core/references/population-format.md
+index 911ef595..8af912e3 100644
+--- a/src/gnd/skills/gnd-orm-core/references/population-format.md
++++ b/src/gnd/skills/gnd-orm-core/references/population-format.md
+@@ -296,3 +296,5 @@ rows do not become asserted reference rows. Reference sources are bound by their
+ exact bytes, not by the population header's declarative model path.
+ 
+ For explicitly selected candidate-occurrence opinions, see the [judgment contract](../../gnd-dev-session/references/judgment-contract.md).
++
++A model-bound population may carry a closed mapping at a role or roster entry whose value type declares named components. For example, a type declaring `{region: String, id: Integer}` accepts `{"region":"eu","id":7}`. Validation reports a missing, extra or ill-typed component at its field path. A model-free read continues to use the standalone scalar and opaque-marker interchange schema.
+diff --git a/src/gnd/skills/gnd-orm-core/references/representation-format.md b/src/gnd/skills/gnd-orm-core/references/representation-format.md
+index 2c579aee..d4ea039c 100644
+--- a/src/gnd/skills/gnd-orm-core/references/representation-format.md
++++ b/src/gnd/skills/gnd-orm-core/references/representation-format.md
+@@ -2600,3 +2600,7 @@ rules. A caller may branch on them.
+ A relationship of a foreign ontology whose first reading does not bind each
+ role once is not a refusal of the import. The relationship is omitted and its
+ pointers are reported as `foreign:unsupported`.
++
++### Named composite value types
++
++For a value type, `components` can replace `primitive`. It maps one to 64 unique component identifiers to scalar primitives. A population that supplies the corresponding model represents a value by a closed mapping with all declared scalar fields. Key order does not affect value identity. A bound variable can supply a named member to an exact term using `{of: "$variable", component: field_name}`. Model validation resolves the field and its primitive before evaluation.
+diff --git a/src/gnd/terms.py b/src/gnd/terms.py
+index 321daeb3..cfd110df 100644
+--- a/src/gnd/terms.py
++++ b/src/gnd/terms.py
+@@ -271,6 +271,10 @@ def guarded_operand_evaluator(legacy, scalar_factory):
+     return evaluate
+ 
+ 
++def is_component_term(term):
++    return isinstance(term, dict) and set(term) == {"component", "of"}
++
++
+ def variable_name(term: object) -> str | None:
+     if isinstance(term, str) and len(term) > 1 and term.startswith("$"):
+         return term[1:]
+@@ -299,6 +303,8 @@ def term_variables(term: object) -> tuple[str, ...]:
+             if variable not in found:
+                 found.append(variable)
+             continue
++        if depth < DEFAULT_LIMITS.max_depth and is_component_term(value):
++            stack.append((value["of"], depth + 1))
+         if depth < DEFAULT_LIMITS.max_depth and is_function_term(value):
+             arguments = value["args"]  # type: ignore[index]
+             if isinstance(arguments, list):
+@@ -347,6 +353,12 @@ def analyze_term(
+                 return None, 1, depth, "semantic:term-non-finite-number"
+             primitive = _literal_primitive(value)
+             return primitive, 1, depth, None if primitive is not None else "semantic:term-shape"
++        if is_component_term(value):
++            from gnd.model_queries import CompositePrimitive
++
++            owner, nodes, maximum_depth, issue = walk(value["of"], depth + 1)
++            member = dict(owner.fields).get(value["component"]) if isinstance(owner, CompositePrimitive) else None
++            return member, nodes + 1, maximum_depth, issue or (None if member else "semantic:term-shape")
+         if set(value) != {"fn", "args"}:
+             if set(value) == {"date"}:
+                 return (
+@@ -672,6 +684,12 @@ def evaluate_term(
+                 nodes=nodes,
+                 max_value_bits=maximum_value_bits,
+             )
++        if is_component_term(value):
++            owner = walk(value["of"], depth + 1)
++            if not owner.available or not isinstance(owner.value, dict) or value["component"] not in owner.value:
++                return unavailable("term:component-unavailable")
++            return ExactTermResult(owner.value[value["component"]], operations=operations + 1,
++                                   nodes=nodes, binding=dict(binding))
+         if not is_function_term(value):
+             if set(value) == {"date"} and valid_date(value["date"]):
+                 return ExactTermResult(value["date"], operations=operations)
+diff --git a/src/gnd/values.py b/src/gnd/values.py
+index df78f58d..c444b215 100644
+--- a/src/gnd/values.py
++++ b/src/gnd/values.py
+@@ -1,6 +1,7 @@
+ """RF3 shared dependency home; algorithms retain predecessor semantics."""
+ from __future__ import annotations
+ 
++import json
+ import math
+ from collections.abc import Iterable
+ from collections.abc import Set as AbstractSet
+@@ -27,6 +28,8 @@ def _identity_key(value: Any) -> tuple[Any, ...]:
+         return ("string", value)
+     if value is None:
+         return ("null",)
++    if isinstance(value, dict) and set(value) != {"$opaque"}:
++        return ("record", tuple((key, _identity_key(value[key])) for key in sorted(value)))
+     if isinstance(value, tuple):
+         return ("tuple", *(_identity_key(item) for item in value))
+     return (f"python:{type(value).__qualname__}", repr(value))
+@@ -383,6 +386,19 @@ _model_digest.__module__ = 'gnd.population'
+ reference_model_digest.__module__ = 'gnd.references'
+ 
+ 
++def record_token(value):
++    """Order-independent named coordinates with native Boolean and exact numeric identities."""
++    fields = []
++    for key, item in sorted(value.items()):
++        if not isinstance(item, (str, int, float)):
++            raise TypeError("a record component requires a scalar")
++        cell = canonical_scalar(item, None)
++        if not isinstance(cell, Scalar):
++            raise TypeError("invalid record component")
++        fields.append([key, cell.kind, cell.token])
++    return json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
++
++
+ def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque | None:
+     """Exact identity plus optional ordering coordinates; never stringify a type mismatch."""
+     if isinstance(value, dict) and set(value) == {"$opaque"}:
+@@ -390,6 +406,8 @@ def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque |
+         if isinstance(label, str) and label:
+             return Opaque(label)
+         return None
++    if isinstance(value, dict) and primitive and primitive.startswith("Composite:"):
++        return Scalar("record", record_token(value), 0, 1, False, "record")
+     if type(value) is bool:
+         if primitive in ("Integer", "Float", "Number"):
+             return None
+diff --git a/tests/fixtures/typed-populations/structured.orm.yaml b/tests/fixtures/typed-populations/structured.orm.yaml
+new file mode 100644
+index 00000000..825342d3
+--- /dev/null
++++ b/tests/fixtures/typed-populations/structured.orm.yaml
+@@ -0,0 +1,16 @@
++version: 2
++model_id: structured-events
++object_types:
++  - {id: key, name: Key, kind: value, components: {region: String, id: Integer}}
++  - {id: region, name: Region, kind: value, primitive: String}
++fact_types:
++  - id: event
++    reading: '{Key} occurs'
++    roles: [{object_type: key, role_name: key}]
++  - id: observed_region
++    reading: '{Region} occurs'
++    roles: [{object_type: region, role_name: region}]
++    derivation: derived
++    derivation_rule:
++      body: [{fact_type: event, bind: {key: '$k'}}]
++      head: {region: {of: '$k', component: region}}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 19ccec55..19d03008 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -177,6 +177,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/query-successor.json',
+     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/disclosure-registry-successor.json',
+     ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json',
++    ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_composite_populations.py b/tests/test_composite_populations.py
+new file mode 100644
+index 00000000..c881329d
+--- /dev/null
++++ b/tests/test_composite_populations.py
+@@ -0,0 +1,79 @@
++import json
++import runpy
++from copy import deepcopy
++from pathlib import Path
++
++import pytest
++from ruamel.yaml import YAML
++
++from gnd import api
++from gnd.codegen.service import _cmd_codegen
++from gnd.model import ModelValidationError, load_model
++from gnd.population import PopulationLoadError, load_population
++
++MODEL = Path(__file__).parent / "fixtures/typed-populations/structured.orm.yaml"
++
++
++def document():
++    return {"population": {"model": MODEL.name, "source": "fixture", "model_id": "structured-events",
++                           "covers": ["event", "observed_region"]},
++            "instances": {"key": [{"id": 3, "region": "eu"}]},
++            "facts": {"event": [{"key": {"id": 3, "region": "eu"}}], "observed_region": [{"region": "eu"}]}}
++
++
++def write(tmp_path, data, name="input.json"):
++    path = tmp_path / name
++    path.write_text(json.dumps(data))
++    return path
++
++
++def test_component_derivation_and_typed_round_trip(tmp_path):
++    raw = document()
++    path = write(tmp_path, raw)
++    result = api.check(MODEL, path)
++    assert result["exit_code"] == 0 and result["derivations"][0]["verdict"] == "pass"
++    project = tmp_path / "structured-project"
++    assert _cmd_codegen(str(MODEL), str(project), typed_rows=True) == 0
++    typed = runpy.run_path(str(next(project.glob("*/typed_rows.py"))))
++    value = typed["Value_key"](region="eu", id=3)
++    rows = (typed["Row_event"](value), typed["Row_observed_region"]("eu"))
++    assert typed["read_population"](path).rows == rows
++    built = typed["make_population"](rows, covers=raw["population"]["covers"],
++                                     instances=raw["instances"], model_id="structured-events")
++    assert built.to_document()["facts"] == raw["facts"]
++    assert api.check(MODEL, write(tmp_path, built.to_document()))["exit_code"] == 0
++    with pytest.raises(ValueError):
++        typed["Row_event"]({"region": "eu", "id": 3})
++    with pytest.raises(ValueError):
++        typed["Value_key"](region="eu", id=True)
++    raw["facts"]["observed_region"][0]["region"] = "us"
++    assert api.check(MODEL, write(tmp_path, raw))["exit_code"] == 1
++
++
++@pytest.mark.parametrize("value, field", [({"region": "eu"}, "id"), ({"region": "eu", "id": True}, "id"),
++                                          ({"region": "eu", "id": 1, "count": 0}, "count"),
++                                          ("eu", "key"), ({"region": [], "id": 1}, "region")])
++def test_invalid_fields(tmp_path, value, field):
++    raw = document()
++    raw["facts"]["event"][0]["key"] = value
++    with pytest.raises(PopulationLoadError) as caught:
++        load_population(write(tmp_path, raw), model=load_model(MODEL))
++    assert any(issue.path.endswith("." + field) for issue in caught.value.issues)
++
++
++def test_native_identity_and_unknown_component(tmp_path):
++    model = YAML(typ="safe").load(MODEL.read_text())
++    mirror = deepcopy(model["fact_types"][-1])
++    mirror.update(id="mirror", reading="{Key} is mirrored", roles=[{"object_type":"key","role_name":"key"}])
++    mirror["derivation_rule"]["head"] = {"key": "$k"}
++    model["fact_types"].append(mirror)
++    path = write(tmp_path, model, "mirror.json")
++    raw = document()
++    raw["population"]["covers"].append("mirror")
++    raw["facts"]["mirror"] = [{"key": {"region": "eu", "id": 3}}]
++    assert api.check(path, write(tmp_path, raw))["exit_code"] == 0
++    raw["facts"]["mirror"][0]["key"]["id"] = 4
++    assert api.check(path, write(tmp_path, raw))["exit_code"] == 1
++    model["fact_types"][1]["derivation_rule"]["head"]["region"]["component"] = "unknown"
++    with pytest.raises(ModelValidationError):
++        load_model(write(tmp_path, model, "invalid.json"))

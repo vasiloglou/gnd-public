@@ -1003,6 +1003,7 @@ def _run_verbalize(
     from gnd.redaction import RedactionProjectionError
     from gnd.verbalize_population import (
         PopulationVerbalizationError,
+        UnsupportedRecordVerbalization,
         validate_model_object,
         verbalize_population,
     )
@@ -1053,6 +1054,8 @@ def _run_verbalize(
             emitter_id=emitter_id,
         )
         return {"rows": list(rows), "exit_code": 0, "error": None}
+    except UnsupportedRecordVerbalization:
+        return failure(3, "unsupported", "population verbalization does not support named record values")
     except RedactionProjectionError:
         return failure(70, "projection", "projection failed")
     except (

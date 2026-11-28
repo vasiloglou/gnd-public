@@ -688,7 +688,8 @@ def evaluate_term(
             owner = walk(value["of"], depth + 1)
             if not owner.available or not isinstance(owner.value, dict) or value["component"] not in owner.value:
                 return unavailable("term:component-unavailable")
-            return ExactTermResult(owner.value[value["component"]], operations=operations + 1,
+            operations += 1
+            return ExactTermResult(owner.value[value["component"]], operations=operations,
                                    nodes=nodes, binding=dict(binding))
         if not is_function_term(value):
             if set(value) == {"date"} and valid_date(value["date"]):

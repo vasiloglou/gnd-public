@@ -799,6 +799,12 @@ def _rule_value_range_order(doc: dict[str, Any]) -> list[ValidationIssue]:
             continue
         target = str(constraint.get("object_type"))
         primitive = _resolved_primitive(target, object_types)
+        from gnd.model_queries import CompositePrimitive
+
+        if isinstance(primitive, CompositePrimitive):
+            issues.append(ValidationIssue(path=path, message="scalar value constraints require a scalar target",
+                                          rule_id="semantic:value-range-type"))
+            continue
         if primitive is None:
             continue
         range_specs: list[tuple[str, dict[str, Any]]] = []

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reason": "MA4 checks declared component field mappings, population shapes, structured projection and shared term and identity operations.",
+  "reason": "MA4 field, term, projection, identity and unsupported-consumer reads.",
   "predecessor": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json",
   "predecessor_sha256": "c70d28ce06b818f33efc1846042704f525b75e475e3a6a2a20fb7bc9f65a420f",
   "removed": [

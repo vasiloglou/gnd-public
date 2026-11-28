@@ -1,0 +1,7 @@
+{
+  "name": "_cmd_export_pyrel",
+  "home": "gnd.commands.export",
+  "reason": "MA4 names unsupported composite records separately from invalid model inputs.",
+  "before": "dba15359e90b5914a75c195cf92bfcc5ac2e4c1d4e4ae4e8e0267133a22aff4b",
+  "after": "b4628286469f63761f89ab604ebdac77dfc136c7f0eba82072c933d75a4fcd0c"
+}

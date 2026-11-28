@@ -74,6 +74,7 @@ from gnd.errors import ValidationIssue
 from gnd.exact_numbers import valid as valid_exact
 from gnd.extraction_scope import fact_type_scope
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.terms import valid_duration
 from gnd.universe import (
     identifying_id as _identifying_id,  # noqa: F401 -- compatibility export
@@ -528,7 +529,7 @@ def _rule_anchored_empty_string(doc: dict[str, Any], model: Model) -> list[Valid
         fact_type_id = str(fact_type.get("id"))
         declared = {
             str(role.get("role_name"))
-            for role in fact_type.get("roles") or []
+            for role in ordered_declared_roles(fact_type)
             if isinstance(role, dict) and role.get("role_name") is not None
         }
         anchored_roles: set[str] = set()

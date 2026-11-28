@@ -5,7 +5,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Any
 
-from gnd.semantic_ir import IRConstraint, IROperand, Scalar, SnapshotIR
+from gnd.semantic_ir import IRConstraint, IROperand, Scalar, SnapshotIR, fact_types_by_id
 from gnd.terms import MEMBERSHIP_OPERATORS, TEMPORAL_FUNCTIONS, evaluate_term, membership_verdict
 
 
@@ -58,7 +58,7 @@ def evaluate_temporal_guard(constraint: IRConstraint, snapshot: SnapshotIR):
         return None
     from gnd import semantic_spec
 
-    facts = {fact.id: fact for fact in snapshot.fact_types}
+    facts = fact_types_by_id(snapshot)
     relations = {relation.fact_type: relation for relation in snapshot.relations}
     # Preserve the existing any-empty-antecedent vacuity rule.
     if any(not relations[atom.fact_type].rows for atom in constraint.antecedent):

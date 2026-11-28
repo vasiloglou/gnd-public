@@ -6,6 +6,7 @@ from typing import Any
 
 from gnd.extraction_scope import fact_type_scope
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.rmap import external_uniqueness_order, is_confirmed_alethic
 from gnd.universe import resolve_reference_value_type
 
@@ -33,7 +34,7 @@ def _referenced_object_type(role_ref: dict[str, Any], model: Any) -> str | None:
     fact_type = _fact_types_by_id(model).get(str(role_ref.get("fact_type")))
     if fact_type is None:
         return None
-    for role in fact_type.get("roles") or []:
+    for role in ordered_declared_roles(fact_type):
         if str(role.get("role_name")) == str(role_ref.get("role")):
             return str(role.get("object_type"))
     return None
@@ -54,7 +55,7 @@ def _anchors_on(role_refs: list[dict[str, Any]], oid: str, model: Any, *, _facts
         fact_type = fact_types.get(str(role_ref.get("fact_type")))
         if fact_type is None:
             return False
-        roles = fact_type.get("roles") or []
+        roles = ordered_declared_roles(fact_type)
         named = str(role_ref.get("role"))
         if not any(str(role.get("role_name")) == named for role in roles):
             return False
@@ -258,7 +259,7 @@ def applicable_set(model: Any) -> dict[str, Any]:
             )
             continue
         offending: list[str] = []
-        for role in fact_type.get("roles") or []:
+        for role in ordered_declared_roles(fact_type):
             oid = str(role.get("object_type"))
             kind, payload = dispositions.get(
                 oid, ("unmatchable", f"role names undeclared object type {oid!r}")

@@ -22,6 +22,7 @@ QUERY_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/refactoring-followups/evidence/F3/query-successor.json',
     ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/binding-shape-successor.json',
     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json',
+    ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/query-successor.json',
 ]
 
 
@@ -186,6 +187,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/guarded-query-successor.json',
     ROOT / '.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/dynamic-query-successor.json',
 ]
 
 

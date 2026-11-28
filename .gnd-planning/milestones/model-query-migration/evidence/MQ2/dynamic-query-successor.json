@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "reason": "MQ2 moves ordered declaration access and typed IR map construction into their checked owners.",
+  "predecessor": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/dynamic-query-successor.json",
+  "predecessor_sha256": "5fbbdfa971ef3b125a7ff14e863f2a6db9814f3e130fb9b1f502f4a0331c544d",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/model_queries.py",
+      "ordered_declared_roles",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/model_queries.py",
+      "reference_fact_ids",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/semantic_ir.py",
+      "fact_types_by_id",
+      "dict[str, IRFactType]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8557,
+  "result_occurrences": 10620
+}

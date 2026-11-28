@@ -184,3 +184,8 @@ class SnapshotIR:
     derivation_order: tuple[str, ...]
     refusals: tuple[IRRefusal, ...]
     computed_available: frozenset[str] = field(default_factory=frozenset)
+
+
+def fact_types_by_id(snapshot: SnapshotIR) -> dict[str, IRFactType]:
+    """Index typed rows in declaration order, using the final row for duplicate IDs."""
+    return {fact.id: fact for fact in snapshot.fact_types}

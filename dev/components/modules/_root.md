@@ -38,8 +38,8 @@ Read-only occurrence admission projection for a completed check report.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `build_admission(model, population, report, *, max_cells) -> dict[str, list[dict[str, Any]]]` | function | 68 | Partition asserted occurrences using typed joins and completed verdicts. |
-| `wire_verdicts(payload, report, population, model) -> None` | function | 206 | Put typed occurrence addresses on v10 without touching old report rows. |
+| `build_admission(model, population, report, *, max_cells) -> dict[str, list[dict[str, Any]]]` | function | 69 | Partition asserted occurrences using typed joins and completed verdicts. |
+| `wire_verdicts(payload, report, population, model) -> None` | function | 207 | Put typed occurrence addresses on v10 without touching old report rows. |
 
 ## gnd.admission_validation — `src/gnd/admission_validation.py`
 Components: check.admission
@@ -143,7 +143,7 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `applicable_scope_ids(model, population) -> tuple[str, ...]` | function | 13 | All outcomes owed by admitted input, independently of any proof declaration. |
+| `applicable_scope_ids(model, population) -> tuple[str, ...]` | function | 14 | All outcomes owed by admitted input, independently of any proof declaration. |
 
 ## gnd.architecture — `src/gnd/architecture.py`
 Components: model.architecture
@@ -291,16 +291,16 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Branch` | class | 80 | (no docstring) |
-| `UnregisteredBranchError` | class(LookupError) | 96 | An internal decision has no matching production branch contract. |
-| `branch(scope_id) -> Branch` | function | 1354 | (no docstring) |
-| `is_registered(scope_id) -> bool` | function | 1361 | (no docstring) |
-| `snapshot_branch(family, variant, event) -> str` | function | 1365 | Resolve a non-violation outcome; this lookup alone records no execution. |
-| `violated_branch(family, variant, modality) -> str` | function | 1370 | (no docstring) |
-| `capture_branches() -> Iterator[set[str]]` | function | 1380 | Collect observed ids in this context, including nested observations. |
-| `record_branch(scope_id, *, outcome) -> str` | function | 1390 | (no docstring) |
-| `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1406 | The first inline clock operand, preserving the evaluator's role precedence. |
-| `constraint_variant(constraint, fact_type) -> str` | function | 1417 | Classify the evaluator's representation variant, without evaluating it. |
+| `Branch` | class | 81 | (no docstring) |
+| `UnregisteredBranchError` | class(LookupError) | 97 | An internal decision has no matching production branch contract. |
+| `branch(scope_id) -> Branch` | function | 1355 | (no docstring) |
+| `is_registered(scope_id) -> bool` | function | 1362 | (no docstring) |
+| `snapshot_branch(family, variant, event) -> str` | function | 1366 | Resolve a non-violation outcome; this lookup alone records no execution. |
+| `violated_branch(family, variant, modality) -> str` | function | 1371 | (no docstring) |
+| `capture_branches() -> Iterator[set[str]]` | function | 1381 | Collect observed ids in this context, including nested observations. |
+| `record_branch(scope_id, *, outcome) -> str` | function | 1391 | (no docstring) |
+| `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1407 | The first inline clock operand, preserving the evaluator's role precedence. |
+| `constraint_variant(constraint, fact_type) -> str` | function | 1418 | Classify the evaluator's representation variant, without evaluating it. |
 
 ## gnd.checking_service — `src/gnd/checking_service.py`
 Components: check.service
@@ -561,18 +561,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DerivationFinding` | class(BaseModel) | 96 | One missing or offending row in a structured derivation claim. |
-| `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
-| `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 277 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2168 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2204 | (no docstring) |
-| `StructuredExtensionView` | class | 2234 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2292 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2550 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2721 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2748 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3148 | Validated effective facts for applicability, using the checker policies. |
+| `DerivationFinding` | class(BaseModel) | 97 | One missing or offending row in a structured derivation claim. |
+| `DerivationVerdict` | class(BaseModel) | 105 | One alethic comparison obligation for one derived fact type. |
+| `JoinDisconnectedError` | class(Exception) | 161 | The referenced fact types cannot be chained through shared anchor object |
+| `RelationUnavailable` | class | 278 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2169 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2205 | (no docstring) |
+| `StructuredExtensionView` | class | 2235 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2293 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2551 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2722 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2749 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3149 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -588,7 +588,7 @@ Project a validated asserted snapshot into the finite graph traversal.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 47 | Count routes through explicitly bound, covered relations. All refusals use fixed reasons. |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 48 | Count routes through explicitly bound, covered relations. All refusals use fixed reasons. |
 
 ## gnd.graphs — `src/gnd/graphs.py`
 Components: infra.graphs
@@ -747,32 +747,33 @@ Detached model query snapshots with a bounded, content-keyed cache.
 | `cache_info() -> dict[str, int]` | function | 112 | (no docstring) |
 | `ModelIndex` | class | 118 | A retained snapshot: queries return detached values, never writable cache state. |
 | `ModelIndex.for_model(cls, model) -> ModelIndex` | method | 143 | (no docstring) |
-| `ModelIndex.fact_map(model, *, require_id) -> dict[str, dict[str, Any]]` | method | 197 | Live fact rows by string id, with the last duplicate taking precedence. |
-| `ModelIndex.object_map(model) -> dict[str, dict[str, Any]]` | method | 204 | Compatibility lookup retains live rows and historical malformed errors. |
-| `ModelIndex.role_map(model) -> dict[str, dict[str, str]]` | method | 210 | (no docstring) |
-| `ModelIndex.constraint_roles(constraint) -> list[str]` | method | 218 | The role names a fact-type constraint spans (uniqueness, frequency), in declared order. |
-| `ModelIndex.scope_facts(model, targets) -> list[str]` | method | 224 | (no docstring) |
-| `ModelIndex.fact_types(self) -> tuple[dict[str, Any], ...]` | method | 229 | (no docstring) |
-| `ModelIndex.iter_fact_types(self) -> Iterator[dict[str, Any]]` | method | 232 | (no docstring) |
-| `ModelIndex.iter_fact_types_shared(self) -> Iterator[dict[str, Any]]` | method | 235 | Internal readers only: the index's own fact-type rows, not copied. |
-| `ModelIndex.role_object_types(self) -> dict[str, dict[str, str]]` | method | 244 | (no docstring) |
-| `ModelIndex.fact_type_roles(self) -> dict[str, set[str]]` | method | 254 | (no docstring) |
-| `ModelIndex.facts_for_objects(self, identifiers) -> list[str]` | method | 260 | (no docstring) |
-| `ModelIndex.legacy_fact_type(model, identifier) -> dict[str, Any] \| None` | method | 265 | (no docstring) |
-| `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 272 | (no docstring) |
-| `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 279 | (no docstring) |
-| `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 282 | (no docstring) |
-| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 285 | (no docstring) |
-| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 288 | (no docstring) |
-| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 295 | (no docstring) |
-| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 341 | object-type id -> the value type that denotes it, or None. |
-| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 364 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
-| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 378 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
-| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 392 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
-| `ModelIndex.kind(self, identifier) -> str \| None` | method | 410 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
-| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 421 | (no docstring) |
-| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 424 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
-| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 439 | (no docstring) |
+| `ModelIndex.ordered_fact_declarations(model) -> list[dict[str, Any]]` | method | 197 | Return live rows in stable display order, preserving equal-ID declarations. |
+| `ModelIndex.fact_map(model, *, require_id) -> dict[str, dict[str, Any]]` | method | 202 | Live fact rows by string id, with the last duplicate taking precedence. |
+| `ModelIndex.object_map(model) -> dict[str, dict[str, Any]]` | method | 209 | Compatibility lookup retains live rows and historical malformed errors. |
+| `ModelIndex.role_map(model) -> dict[str, dict[str, str]]` | method | 215 | (no docstring) |
+| `ModelIndex.constraint_roles(constraint) -> list[str]` | method | 223 | The role names a fact-type constraint spans (uniqueness, frequency), in declared order. |
+| `ModelIndex.scope_facts(model, targets) -> list[str]` | method | 229 | (no docstring) |
+| `ModelIndex.fact_types(self) -> tuple[dict[str, Any], ...]` | method | 234 | (no docstring) |
+| `ModelIndex.iter_fact_types(self) -> Iterator[dict[str, Any]]` | method | 237 | (no docstring) |
+| `ModelIndex.iter_fact_types_shared(self) -> Iterator[dict[str, Any]]` | method | 240 | Internal readers only: the index's own fact-type rows, not copied. |
+| `ModelIndex.role_object_types(self) -> dict[str, dict[str, str]]` | method | 249 | (no docstring) |
+| `ModelIndex.fact_type_roles(self) -> dict[str, set[str]]` | method | 259 | (no docstring) |
+| `ModelIndex.facts_for_objects(self, identifiers) -> list[str]` | method | 265 | (no docstring) |
+| `ModelIndex.legacy_fact_type(model, identifier) -> dict[str, Any] \| None` | method | 270 | (no docstring) |
+| `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 277 | (no docstring) |
+| `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 284 | (no docstring) |
+| `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 287 | (no docstring) |
+| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 290 | (no docstring) |
+| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 293 | (no docstring) |
+| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 300 | (no docstring) |
+| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 346 | object-type id -> the value type that denotes it, or None. |
+| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 369 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
+| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 383 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
+| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 397 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
+| `ModelIndex.kind(self, identifier) -> str \| None` | method | 415 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
+| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 426 | (no docstring) |
+| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 429 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
+| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 444 | (no docstring) |
 
 ## gnd.model_queries — `src/gnd/model_queries.py`
 Components: model.reference_resolution
@@ -782,6 +783,8 @@ Shared strict reference traversal with compatibility entry points.
 | --- | --- | --- | --- |
 | `CompositePrimitive` | class(str) | 33 | A named closed type for scalar-compatible type-resolution callers. |
 | `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 125 | Retain both predecessor variant names under the approved strict policy. |
+| `ordered_declared_roles(fact) -> Any` | function | 139 | Read authored role declarations in place, with a fresh empty fallback. |
+| `reference_fact_ids(declaration) -> Any` | function | 144 | Return the required, ordered fact IDs owned by a reference population. |
 
 ## gnd.model_verbalization — `src/gnd/model_verbalization.py`
 Components: model.verbalization
@@ -789,12 +792,12 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `VerbalizationError` | class(ValueError) | 38 | The caller supplied a value that is not a validated ORM model. |
-| `render_growth_view(model) -> str` | function | 603 | Render a versioned, evidence-free vocabulary for an unattended host. |
-| `render_model_verbalization(model) -> str` | function | 636 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 770 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 779 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 788 | Render each selected derived fact type's rule in stable id order. |
+| `VerbalizationError` | class(ValueError) | 39 | The caller supplied a value that is not a validated ORM model. |
+| `render_growth_view(model) -> str` | function | 604 | Render a versioned, evidence-free vocabulary for an unattended host. |
+| `render_model_verbalization(model) -> str` | function | 637 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 771 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 780 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 789 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -881,8 +884,8 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `population_validate(doc, model) -> list[ValidationIssue]` | function | 627 | Run every layer-2 rule over a parsed population document, given a model. |
-| `composite_population_shape(doc, model)` | function | 635 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
+| `population_validate(doc, model) -> list[ValidationIssue]` | function | 628 | Run every layer-2 rule over a parsed population document, given a model. |
+| `composite_population_shape(doc, model)` | function | 636 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process
@@ -901,10 +904,10 @@ The two admitted-value bridges, and the verified gates they submit to.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `adapt_phase1_slice(model, population, constraint, fact_type, constraint_ref) -> SliceInput \| None` | function | 39 | Admitted values to the bounded slice value, or None (never an exception). |
-| `phase1_refusal_reason(model, population, constraint, fact_type, constraint_ref) -> str \| None` | function | 59 | Which A14.4 refusal token a refused constraint earned, or None. |
-| `project_phase1_result(verdicts, *, band, coverage, applicable, current, in_scope) -> dict[str, Any]` | function | 86 | N8. Containers around values the verified kernel already decided. |
-| `public_witness(row) -> list[Any]` | function | 135 | A14.3. Today's family-specific public witness shape, byte for byte. |
+| `adapt_phase1_slice(model, population, constraint, fact_type, constraint_ref) -> SliceInput \| None` | function | 40 | Admitted values to the bounded slice value, or None (never an exception). |
+| `phase1_refusal_reason(model, population, constraint, fact_type, constraint_ref) -> str \| None` | function | 60 | Which A14.4 refusal token a refused constraint earned, or None. |
+| `project_phase1_result(verdicts, *, band, coverage, applicable, current, in_scope) -> dict[str, Any]` | function | 87 | N8. Containers around values the verified kernel already decided. |
+| `public_witness(row) -> list[Any]` | function | 136 | A14.3. Today's family-specific public witness shape, byte for byte. |
 
 ## gnd.proof_currency — `src/gnd/proof_currency.py`
 Components: semantics.proof_currency
@@ -956,23 +959,23 @@ Post-verdict witness projection for model-declared sensitive roles.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RedactionProjectionError` | class(RuntimeError) | 48 | The output could not be copied or projected without guessing. |
-| `RedactionDeclaration` | class | 53 | (no docstring) |
-| `RedactionDeclaration.as_dict(self) -> dict[str, Any]` | method | 59 | (no docstring) |
-| `RedactionPolicy` | class | 69 | (no docstring) |
-| `RedactionPolicy.from_model(cls, model, *, case_id) -> RedactionPolicy` | method | 91 | (no docstring) |
-| `RedactionPolicy.active(self) -> bool` | method | 362 | (no docstring) |
-| `RedactionPolicy.marker(self, roles) -> dict[str, Any]` | method | 365 | (no docstring) |
-| `RedactionPolicy.fact_roles(self, fact_type) -> frozenset[tuple[str, str]]` | method | 371 | (no docstring) |
-| `RedactionPolicy.parameter_roles(self, operation, parameter) -> frozenset[tuple[str, str]]` | method | 376 | (no docstring) |
-| `RedactionPolicy.derivation_roles(self, fact_type) -> frozenset[tuple[str, str]]` | method | 379 | (no docstring) |
-| `RedactionPolicy.verdict_roles(self, row) -> frozenset[tuple[str, str]]` | method | 382 | (no docstring) |
-| `RedactionPolicy.metadata(self, mode) -> dict[str, Any]` | method | 394 | (no docstring) |
-| `EmitterSpec` | class | 402 | (no docstring) |
-| `emitter_specs() -> tuple[EmitterSpec, ...]` | function | 411 | The closed output census exercised by the Phase-4 leak matrix. |
-| `project_output(kind, value, *, policy, mode, case_id, emitter_id) -> dict[str, Any]` | function | 759 | Return a projected copy of one completed output payload. |
-| `render_text_header(payload) -> str \| None` | function | 871 | Render the symmetric first text line for a successor payload. |
-| `project_failure(kind, value, *, policy, mode) -> dict[str, Any]` | function | 889 | Select the successor envelope after projection itself failed. |
+| `RedactionProjectionError` | class(RuntimeError) | 49 | The output could not be copied or projected without guessing. |
+| `RedactionDeclaration` | class | 54 | (no docstring) |
+| `RedactionDeclaration.as_dict(self) -> dict[str, Any]` | method | 60 | (no docstring) |
+| `RedactionPolicy` | class | 70 | (no docstring) |
+| `RedactionPolicy.from_model(cls, model, *, case_id) -> RedactionPolicy` | method | 92 | (no docstring) |
+| `RedactionPolicy.active(self) -> bool` | method | 363 | (no docstring) |
+| `RedactionPolicy.marker(self, roles) -> dict[str, Any]` | method | 366 | (no docstring) |
+| `RedactionPolicy.fact_roles(self, fact_type) -> frozenset[tuple[str, str]]` | method | 372 | (no docstring) |
+| `RedactionPolicy.parameter_roles(self, operation, parameter) -> frozenset[tuple[str, str]]` | method | 377 | (no docstring) |
+| `RedactionPolicy.derivation_roles(self, fact_type) -> frozenset[tuple[str, str]]` | method | 380 | (no docstring) |
+| `RedactionPolicy.verdict_roles(self, row) -> frozenset[tuple[str, str]]` | method | 383 | (no docstring) |
+| `RedactionPolicy.metadata(self, mode) -> dict[str, Any]` | method | 395 | (no docstring) |
+| `EmitterSpec` | class | 403 | (no docstring) |
+| `emitter_specs() -> tuple[EmitterSpec, ...]` | function | 412 | The closed output census exercised by the Phase-4 leak matrix. |
+| `project_output(kind, value, *, policy, mode, case_id, emitter_id) -> dict[str, Any]` | function | 760 | Return a projected copy of one completed output payload. |
+| `render_text_header(payload) -> str \| None` | function | 872 | Render the symmetric first text line for a successor payload. |
+| `project_failure(kind, value, *, policy, mode) -> dict[str, Any]` | function | 890 | Select the successor envelope after projection itself failed. |
 
 ## gnd.references — `src/gnd/references.py`
 Components: model.reference_binding
@@ -987,11 +990,11 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reference_identity(object_type_id, model, *, _seen) -> tuple[str, Any]` | function | 131 | ``("direct", value_type_id)`` \| ``("composite", resolved_role_refs)`` \| |
-| `applicable_set(model) -> dict[str, Any]` | function | 218 | The per-model applicable set as the first-class artifact dict. |
-| `role_player_signature(role_players) -> tuple[str, ...]` | function | 303 | The sorted multiset of role-player object-type ids of one fact type. |
-| `fact_type_signatures(index) -> dict[str, tuple[str, ...]]` | function | 313 | Every fact type's role-player signature, read through ``ModelIndex``. |
-| `entity_reference(object_type_id, model) -> tuple[str, str \| None]` | function | 321 | ``(kind, value_type)`` for one entity: the kind ``reference_identity`` |
+| `reference_identity(object_type_id, model, *, _seen) -> tuple[str, Any]` | function | 132 | ``("direct", value_type_id)`` \| ``("composite", resolved_role_refs)`` \| |
+| `applicable_set(model) -> dict[str, Any]` | function | 219 | The per-model applicable set as the first-class artifact dict. |
+| `role_player_signature(role_players) -> tuple[str, ...]` | function | 304 | The sorted multiset of role-player object-type ids of one fact type. |
+| `fact_type_signatures(index) -> dict[str, tuple[str, ...]]` | function | 314 | Every fact type's role-player signature, read through ``ModelIndex``. |
+| `entity_reference(object_type_id, model) -> tuple[str, str \| None]` | function | 322 | ``(kind, value_type)`` for one entity: the kind ``reference_identity`` |
 
 ## gnd.report — `src/gnd/report.py`
 Components: infra.report_payloads
@@ -1081,6 +1084,7 @@ Immutable snapshot inputs for the v6 formal specification.
 | `IRDerivation` | class | 130 | (no docstring) |
 | `IRConstraint` | class | 141 | (no docstring) |
 | `SnapshotIR` | class | 174 | (no docstring) |
+| `fact_types_by_id(snapshot) -> dict[str, IRFactType]` | function | 189 | Index typed rows in declaration order, using the final row for duplicate IDs. |
 
 ## gnd.semantic_origins — `src/gnd/semantic_origins.py`
 Components: semantics.witness_origins
@@ -1335,31 +1339,31 @@ Transition evaluation -- the loader half (Phase 2, lane 1).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `operations_digest(operations) -> str` | function | 96 | The digest of exactly the ``operations`` section, as loaded. |
-| `transition_model_identity(model) -> str` | function | 116 | The same function ``population.py`` uses, called from a second place. |
-| `population_file_digest(path) -> str` | function | 125 | sha256 over the population FILE BYTES as read. |
-| `read_steps_document(path) -> dict[str, Any]` | function | 160 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
-| `validate_steps_document(document) -> dict[str, Any]` | function | 206 | Copy and validate an already-loaded steps document through layer 1. |
-| `verify_digests(document, model, pre_path) -> None` | function | 249 | Stage 2. Each mismatch has its own rule id, so a caller is never left |
-| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 302 | Validate one operation plus either exact bindings or a binding subset. |
-| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 376 | Stage 3. Every step names a declared operation and binds exactly its |
-| `touched_fact_types(model, steps) -> set[str]` | function | 409 | Every fact type any step's operation asserts into or retracts from. |
-| `assert_frame_coverage(union, populations, supplied) -> None` | function | 431 | Stage 4. A population whose declared coverage omits a touched fact type |
-| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 459 | Require complete asserted inputs for static derivations used by the walk. |
-| `assert_dynamic_derivation_coverage(model, steps, populations, supplied) -> None` | function | 508 | Require selected/read dynamic heads and every transitive asserted leaf. |
-| `TransitionVerdict` | class(BaseModel) | 572 | One finding about one walk. |
-| `DerivedChange` | class(BaseModel) | 636 | One changed computed extension, observational and never banded. |
-| `StepResult` | class(BaseModel) | 650 | One step: what it was asked to do, what was found, and the state after. |
-| `FrameGrading` | class(BaseModel) | 666 | How one touched fact type is graded, and by whose declaration. |
-| `TransitionReport` | class(BaseModel) | 675 | Four claim families, never merged into an aggregate. |
-| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 714 | (no docstring) |
-| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 721 | (no docstring) |
-| `ComputedTransition` | class | 726 | A transition report paired with the final population it computed. |
-| `band(report) -> int` | function | 734 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
-| `UnknownComparisonError` | class(ValueError) | 774 | A dynamic rule named an operator the evaluator does not implement. |
-| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2051 | The whole declared-post walk, in the normative evaluation order. |
-| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2093 | Apply a walk and return its computed post without a frame comparison. |
-| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2142 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
+| `operations_digest(operations) -> str` | function | 97 | The digest of exactly the ``operations`` section, as loaded. |
+| `transition_model_identity(model) -> str` | function | 117 | The same function ``population.py`` uses, called from a second place. |
+| `population_file_digest(path) -> str` | function | 126 | sha256 over the population FILE BYTES as read. |
+| `read_steps_document(path) -> dict[str, Any]` | function | 161 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
+| `validate_steps_document(document) -> dict[str, Any]` | function | 207 | Copy and validate an already-loaded steps document through layer 1. |
+| `verify_digests(document, model, pre_path) -> None` | function | 250 | Stage 2. Each mismatch has its own rule id, so a caller is never left |
+| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 303 | Validate one operation plus either exact bindings or a binding subset. |
+| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 377 | Stage 3. Every step names a declared operation and binds exactly its |
+| `touched_fact_types(model, steps) -> set[str]` | function | 410 | Every fact type any step's operation asserts into or retracts from. |
+| `assert_frame_coverage(union, populations, supplied) -> None` | function | 432 | Stage 4. A population whose declared coverage omits a touched fact type |
+| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 460 | Require complete asserted inputs for static derivations used by the walk. |
+| `assert_dynamic_derivation_coverage(model, steps, populations, supplied) -> None` | function | 509 | Require selected/read dynamic heads and every transitive asserted leaf. |
+| `TransitionVerdict` | class(BaseModel) | 573 | One finding about one walk. |
+| `DerivedChange` | class(BaseModel) | 637 | One changed computed extension, observational and never banded. |
+| `StepResult` | class(BaseModel) | 651 | One step: what it was asked to do, what was found, and the state after. |
+| `FrameGrading` | class(BaseModel) | 667 | How one touched fact type is graded, and by whose declaration. |
+| `TransitionReport` | class(BaseModel) | 676 | Four claim families, never merged into an aggregate. |
+| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 715 | (no docstring) |
+| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 722 | (no docstring) |
+| `ComputedTransition` | class | 727 | A transition report paired with the final population it computed. |
+| `band(report) -> int` | function | 735 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
+| `UnknownComparisonError` | class(ValueError) | 775 | A dynamic rule named an operator the evaluator does not implement. |
+| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2052 | The whole declared-post walk, in the normative evaluation order. |
+| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2094 | Apply a walk and return its computed post without a frame comparison. |
+| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2143 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
 
 ## gnd.transition_kernel — `src/gnd/transition_kernel.py`
 Components: semantics.transitions
@@ -1394,9 +1398,9 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `resolved_primitive(object_type_id, object_types, seen) -> str \| None` | function | 37 | Historical model-intake signature, explicitly choosing truthy resolution. |
-| `resolve_reference_value_type(object_type_id, model) -> str \| None` | function | 59 | The id of the value type whose values DENOTE this object type's instances. |
-| `resolve_primitive(object_type_id, model) -> str \| None` | function | 85 | The primitive an object type's values carry, or ``None`` (D-05). |
+| `resolved_primitive(object_type_id, object_types, seen) -> str \| None` | function | 42 | Historical model-intake signature, explicitly choosing truthy resolution. |
+| `resolve_reference_value_type(object_type_id, model) -> str \| None` | function | 64 | The id of the value type whose values DENOTE this object type's instances. |
+| `resolve_primitive(object_type_id, model) -> str \| None` | function | 90 | The primitive an object type's values carry, or ``None`` (D-05). |
 
 ## gnd.values — `src/gnd/values.py`
 Components: model.scalar_identity
@@ -1503,8 +1507,8 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reading_text(reading) -> str` | function | 18 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
-| `render_verbalization(model) -> str` | function | 96 | The constraint-blind verbalization document for ``model``. |
+| `reading_text(reading) -> str` | function | 19 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
+| `render_verbalization(model) -> str` | function | 97 | The constraint-blind verbalization document for ``model``. |
 
 ## gnd.yaml_comments — `src/gnd/yaml_comments.py`
 Components: infra.yaml_comments

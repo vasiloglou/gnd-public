@@ -17,6 +17,7 @@ from gnd import input_policy as _rf7_input
 from gnd.artifacts import ArtifactError, read_regular_bounded
 from gnd.artifacts import sha256_hex as _sha256
 from gnd.model import ModelValidationError, load_model
+from gnd.model_queries import ordered_declared_roles
 from gnd.model_verbalization import VerbalizationError, render_model_verbalization
 from gnd.recovery.inventory import (
     RecoveryInventoryError,
@@ -314,7 +315,7 @@ def _expected_model_elements(model: dict[str, Any]) -> dict[str, tuple[str, str]
         fact_pointer = f"/fact_types/{fact_index}"
         fact_id = str(fact_type.get("id"))
         expected[fact_pointer] = ("fact-type", f"fact:{fact_id}")
-        for role_index, role in enumerate(fact_type.get("roles") or []):
+        for role_index, role in enumerate(ordered_declared_roles(fact_type)):
             expected[f"{fact_pointer}/roles/{role_index}"] = (
                 "role",
                 f"role:{fact_id}:{role.get('role_name')}",

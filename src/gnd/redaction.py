@@ -18,6 +18,7 @@ from gnd.artifacts import canonical_json_text
 from gnd.atoms import atom_bind
 from gnd.branches import record_branch
 from gnd.model import Model, _derivation_atoms, analyze_declared_aggregate, iter_derivation_clauses
+from gnd.model_queries import ordered_declared_roles
 from gnd.terms import is_function_term, term_variables
 
 RedactionMode = Literal["applied", "unredacted"]
@@ -93,13 +94,13 @@ class RedactionPolicy:
         effective: set[tuple[str, str]] = set()
         for fact_type in model.fact_types:
             fact_id = str(fact_type.get("id"))
-            roles = tuple(str(role.get("role_name")) for role in fact_type.get("roles") or [])
+            roles = tuple(str(role.get("role_name")) for role in ordered_declared_roles(fact_type))
             if fact_type.get("redact") is True:
                 declarations.append(
                     RedactionDeclaration(case_id, "fact-type", fact_id, tuple(sorted(roles)))
                 )
                 effective.update((fact_id, role) for role in roles)
-            for role in fact_type.get("roles") or []:
+            for role in ordered_declared_roles(fact_type):
                 if role.get("redact") is not True:
                     continue
                 role_name = str(role.get("role_name"))

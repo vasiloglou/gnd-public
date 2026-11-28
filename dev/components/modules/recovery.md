@@ -63,4 +63,4 @@ Fail-closed verification of a complete code-recovery evidence bundle.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `verify_recovery_bundle(bundle_root, *, expected_root_identity) -> RecoveryVerificationResult` | function | 516 | Verify all bundle bytes, model elements, locators, and selected paths. |
+| `verify_recovery_bundle(bundle_root, *, expected_root_identity) -> RecoveryVerificationResult` | function | 517 | Verify all bundle bytes, model elements, locators, and selected paths. |

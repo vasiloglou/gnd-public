@@ -71,9 +71,9 @@ The closed, shape-only per-model projection and its recursive allowlist gate.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ProjectionGateError` | class(ValueError) | 71 | The built projection failed the allowlist audit. |
-| `audit_allowlist(schema) -> list[tuple[str, str, str]]` | function | 224 | Every allowlist violation in ``schema`` as ``(json_path, keyword, reason)``. |
-| `project(model) -> dict[str, Any]` | function | 325 | The audited, closed, shape-only projection for ``model``. |
+| `ProjectionGateError` | class(ValueError) | 72 | The built projection failed the allowlist audit. |
+| `audit_allowlist(schema) -> list[tuple[str, str, str]]` | function | 225 | Every allowlist violation in ``schema`` as ``(json_path, keyword, reason)``. |
+| `project(model) -> dict[str, Any]` | function | 326 | The audited, closed, shape-only projection for ``model``. |
 
 ## gnd.extract.refscheme — `src/gnd/extract/refscheme.py`
 Components: extract.reference_schemes

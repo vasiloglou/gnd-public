@@ -8,7 +8,12 @@ from gnd.atoms import atom_has_bind
 from gnd.constraint_families import FAMILIES, resolve_hook
 from gnd.documents import Model
 from gnd.model_index import ModelIndex
-from gnd.model_queries import _identifying_id, _identifying_primitive, _resolve_reference
+from gnd.model_queries import (
+    _identifying_id,
+    _identifying_primitive,
+    _resolve_reference,
+    ordered_declared_roles,
+)
 
 
 def _fact_type_roles(doc: dict[str, Any]) -> dict[str, set[str]]:
@@ -16,7 +21,7 @@ def _fact_type_roles(doc: dict[str, Any]) -> dict[str, set[str]]:
     return {
         str(ft.get("id")): {
             str(role.get("role_name"))
-            for role in ft.get("roles") or []
+            for role in ordered_declared_roles(ft)
             if isinstance(role, dict) and role.get("role_name")
         }
         for ft in doc.get("fact_types") or []
@@ -333,7 +338,7 @@ def _instance_values_of(object_type_id: str, model: Model, population: Populatio
     for fact_type in ModelIndex.for_model(model).iter_fact_types_shared():
         typed_roles = [
             role.get("role_name")
-            for role in fact_type.get("roles") or []
+            for role in ordered_declared_roles(fact_type)
             if str(role.get("object_type")) in collected
         ]
         if not typed_roles:

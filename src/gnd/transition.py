@@ -66,6 +66,7 @@ from gnd.extensions import calculation_scope, derivation_claims_against, structu
 from gnd.extensions import partial_compatible as _partial_compatible
 from gnd.model import derivation_classifications, dynamic_subject_is_functional
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population, load_population_bytes
 from gnd.universe import descendant_closure as _descendant_closure
 from gnd.universe import resolve_primitive
@@ -905,7 +906,7 @@ def _instance_keys(object_type_id: str, model: Model, state: State) -> set[Any]:
     for fact_type in model.fact_types:
         roles = [
             str(role.get("role_name"))
-            for role in fact_type.get("roles") or []
+            for role in ordered_declared_roles(fact_type)
             if str(role.get("object_type")) in wanted
         ]
         if not roles:

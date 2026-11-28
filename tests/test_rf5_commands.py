@@ -61,9 +61,13 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
                          'after': {'algorithm_sha256': change['before']}}
         assert change['before'] == successor['after']['algorithm_sha256']
         successor = {**successor, 'after': {'algorithm_sha256': change['after']}}
-    evidence = ROOT / '.gnd-planning/milestones/input-and-evidence-portability/evidence'
-    for phase, reason in (('EP2', 'bounded input acquisition'), ('EP3', 'portable prompt locator')):
-        intake = json.loads((evidence / phase / 'cli-successors.json').read_text()).get(name)
+    milestones = ROOT / '.gnd-planning/milestones'
+    for directory, reason in (
+        ('input-and-evidence-portability/evidence/EP2', 'bounded input acquisition'),
+        ('input-and-evidence-portability/evidence/EP3', 'portable prompt locator'),
+        ('model-query-migration/evidence/MQ2', 'ordered fact-role declarations'),
+    ):
+        intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
         if not intake:
             continue
         predecessor = (successor['after']['algorithm_sha256'] if successor else

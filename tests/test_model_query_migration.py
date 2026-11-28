@@ -2,6 +2,8 @@
 
 import ast
 import csv
+import importlib
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,32 +25,63 @@ def tree_for(path):
     return tree, {child: n for n in ast.walk(tree) for child in ast.iter_child_nodes(n)}
 
 
+ROUTES = {
+    "ordered declared roles": "ordered_declared_roles",
+    "required reference facts": "reference_fact_ids",
+    "IR fact map": "fact_types_by_id",
+    "verbalization facts": "ModelIndex.ordered_fact_declarations",
+}
+
+
+def expected_binding(row):
+    original = ast.parse(row["expression"], mode="eval").body
+    receiver = original.func.value if isinstance(original, ast.Call) else original.value
+    return row["owner"], ROUTES[row["proposed_route"]], ast.unparse(receiver)
+
+
+@lru_cache
+def caller_bindings(path):
+    tree, parents = tree_for(path)
+    found = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or ast.unparse(node.func) not in ROUTES.values():
+            continue
+        owner = node
+        while not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            owner = parents[owner]
+        (arg,) = node.args
+        key = owner.name, ast.unparse(node.func), ast.unparse(arg)
+        found.setdefault(key, []).append(node)
+    return {
+        key: sorted(nodes, key=lambda n: (n.lineno, n.col_offset)) for key, nodes in found.items()
+    }
+
+
+def test_all_mq1_qualified_sites_are_routed():
+    expected = Counter((row["path"], *expected_binding(row)) for row in QUALIFIED)
+    actual = Counter(
+        {
+            (path, *key): len(nodes)
+            for path in {r["path"] for r in QUALIFIED}
+            for key, nodes in caller_bindings(path).items()
+        }
+    )
+    assert actual == expected
+
+
 def lookup_for(row):
-    tree, parents = tree_for(row["path"])
-    (node,) = [
-        n
-        for n in ast.walk(tree)
-        if getattr(n, "lineno", 0) == int(row["line"])
-        and getattr(n, "col_offset", -1) == int(row["column"])
-        and ast.unparse(n) == row["expression"]
-    ]
-    owner = node
-    while not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
-        owner = parents[owner]
-    assert owner.name == row["owner"]
-    group = row["proposed_route"]
-    if group == "ordered declared roles":
-        expression, name = parents[node], node.func.value.id
-    elif group == "required reference facts":
-        expression, name = node, node.value.id
-    elif group == "IR fact map":
-        expression, name = parents[parents[node]], "snapshot"
-        assert isinstance(expression, ast.DictComp)
-    else:
-        expression, name = parents[node], "loaded"
-        assert isinstance(expression, ast.Call) and ast.unparse(expression.func) == "sorted"
-    code = compile(ast.Expression(expression), row["path"], "eval")
-    return lambda value: eval(code, {name: value})
+    path = row["path"]
+    key = expected_binding(row)
+    peers = sorted(
+        (r for r in QUALIFIED if r["path"] == path and expected_binding(r) == key),
+        key=lambda r: (int(r["line"]), int(r["column"])),
+    )
+    node = caller_bindings(path)[key][peers.index(row)]
+    module = importlib.import_module(
+        path.removeprefix("src/").removesuffix(".py").replace("/", ".")
+    )
+    code = compile(ast.Expression(node), path, "eval")
+    return lambda value: eval(code, vars(module), {key[2]: value})
 
 
 @pytest.mark.parametrize(
@@ -87,7 +120,10 @@ def test_qualified_lookup(row):
         first, middle, last = model.fact_types
         sorted_facts = observe(model)
         assert [row["tag"] for row in sorted_facts] == [2, 3, 1]
-        assert all(actual is source for actual, source in zip(sorted_facts, (middle, first, last), strict=True))
+        assert all(
+            actual is source
+            for actual, source in zip(sorted_facts, (middle, first, last), strict=True)
+        )
         first["id"] = "0"
         assert observe(model)[0] is first
 

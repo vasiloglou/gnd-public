@@ -21,6 +21,7 @@ from gnd.atoms import atom_bind
 from gnd.documents import Model
 from gnd.model import analyze_declared_aggregate, iter_derivation_clauses, load_model
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.refscheme import reference_identity
 from gnd.terms import term_variables
 from gnd.universe import resolve_primitive
@@ -116,7 +117,7 @@ def _fact_type_cnl(item: dict[str, Any], model: Model) -> str:
     sentence = reading_text(item.get("reading")).strip()
     if sentence and not sentence.endswith("."):
         sentence += "."
-    roles = item.get("roles") or []
+    roles = ordered_declared_roles(item)
     object_ids = [str(role.get("object_type")) for role in roles]
     if len(roles) > 1 and len(set(object_ids)) < len(object_ids):
         role_names = " and ".join(str(role.get("role_name")) for role in roles)
@@ -657,7 +658,7 @@ def render_model_verbalization(model: Model | str | Path) -> str:
     for declaration in sorted(loaded.reference_populations, key=lambda d: d["id"]):
         lines.append(
             line_text(
-                f"Reference {declaration['id']} owns {', '.join(declaration['fact_types'])}; fixed supplied facts."
+                f"Reference {declaration['id']} owns {', '.join(reference_fact_ids(declaration))}; fixed supplied facts."
             )
         )
 
@@ -687,7 +688,7 @@ def render_model_verbalization(model: Model | str | Path) -> str:
         )
 
     lines.extend(["", "=== Fact Types ==="])
-    for item in sorted(loaded.fact_types, key=lambda value: str(value.get("id"))):
+    for item in ModelIndex.ordered_fact_declarations(loaded):
         fact_id = str(item["id"])
         # Roles and constraints are independently addressable model elements and
         # receive their own lines below.  Excluding them from the fact header is
@@ -716,7 +717,7 @@ def render_model_verbalization(model: Model | str | Path) -> str:
                 f"{' '.join(details)} canonical={_canonical(fact_header)}"
             )
         )
-        for role in item.get("roles") or []:
+        for role in ordered_declared_roles(item):
             role_name = str(role.get("role_name"))
             object_type = str(role.get("object_type"))
             lines.append(

@@ -134,3 +134,13 @@ def primitive_for(
         return _resolved_primitive(object_type_id, object_types, seen)
     raise ValueError(f"unknown primitive resolver variant: {variant!r}")
 
+
+
+def ordered_declared_roles(fact: dict[str, Any]) -> Any:
+    """Read authored role declarations in place, with a fresh empty fallback."""
+    return fact.get("roles") or []
+
+
+def reference_fact_ids(declaration: dict[str, Any]) -> Any:
+    """Return the required, ordered fact IDs owned by a reference population."""
+    return declaration["fact_types"]

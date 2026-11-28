@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/bounded-graph-paths/notes/bounded-graph-paths-plan.md",
+    "sha256": "a5195a05b9d77fbb635fcf68470fa29374adf93b20b3e47c839190bd62908516",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Bounded graph paths plan",
+    "criteria": [
+      "Review enumeration and constraints, path identity, cycles and termination, exact boundaries, disclosure and deterministic per-input validation."
+    ]
+  }
+}

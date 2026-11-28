@@ -1,0 +1,11 @@
+{
+  "predecessor_sha256": "ff7322e955e1561a587bbb101f4549335cb739c7ede9d4aa34ac1589c08fb6da",
+  "source_commit": "86443a2e",
+  "added": [
+    [
+      "src/gnd/extensions.py",
+      "_domain_unavailable",
+      false
+    ]
+  ]
+}

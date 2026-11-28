@@ -59,8 +59,9 @@ def test_qualified_lookup(row):
     group = row["proposed_route"]
     if group == "ordered declared roles":
         roles = [{"role_name": "z"}, {"role_name": "a"}, {"role_name": "z"}]
-        assert observe({"roles": roles}) is roles
-        for doc in ({}, {"roles": None}, {"roles": []}):
+        for value in (roles, tuple(roles), {"z": "a"}, "za", 1):
+            assert observe({"roles": value}) is value
+        for doc in ({}, {"roles": None}, {"roles": []}, {"roles": ()}, {"roles": 0}):
             first = observe(doc)
             assert first == [] and first is not observe(doc)
             assert first is not doc.get("roles")
@@ -82,8 +83,13 @@ def test_qualified_lookup(row):
         assert observe(SimpleNamespace(fact_types=())) == {}
     else:
         model = built()
-        model.fact_types[:] = [{"id": "Z", "tag": 1}, {"id": "A", "tag": 2}, {"id": "Z", "tag": 3}]
-        assert [row["tag"] for row in observe(model)] == [2, 1, 3]
+        model.fact_types[:] = [{"id": "Z", "tag": 3}, {"id": "A", "tag": 2}, {"id": "Z", "tag": 1}]
+        first, middle, last = model.fact_types
+        sorted_facts = observe(model)
+        assert [row["tag"] for row in sorted_facts] == [2, 3, 1]
+        assert all(actual is source for actual, source in zip(sorted_facts, (middle, first, last), strict=True))
+        first["id"] = "0"
+        assert observe(model)[0] is first
 
 
 def test_render_preserves_order_and_strict_reference_access():

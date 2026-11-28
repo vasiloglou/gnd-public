@@ -60,7 +60,7 @@ def classify(file, owner, node, parent, layer):
         return (
             "validated Model",
             "verbalization facts",
-            "Detached read-only iteration for sorted rendering; preserve all rows and stable tie order",
+            "Stable live fact order for rendering; retain row identity, duplicate order and subsequent caller edits",
         )
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
         return (

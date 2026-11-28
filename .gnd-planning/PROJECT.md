@@ -515,6 +515,8 @@ The six November 27 milestone PRs have merged. The [refactoring close](milestone
 
 ### Follow-ups reported November 28
 
+The [consolidation close record](milestones/consolidation-work-limits/003-milestone-close.md) and [PR #355](https://github.com/vasiloglou/gnd-public/pull/355) record the fourth milestone.
+
 After the three refactoring milestones, process these two in order. Each is a separate one-phase milestone. The first concerns discovery budgets. The second concerns the external learner’s interchange format.
 
 | Order | Milestone | Issue | First phase |

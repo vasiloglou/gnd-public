@@ -3,7 +3,6 @@
 import hashlib
 import json
 import mimetypes
-import re
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,29 +17,38 @@ from gnd.exp import session, session_runtime
 MATRIX = Path(__file__).parent / "fixtures/session-portability/portable-v1-coordinates.json"
 
 
-def digest_coordinates(files):
-    """Keep nulls and array positions, including maps of named digests."""
-    result = {}
+def coordinates(files):
+    """Observe each raw leaf, JSON container and typed scalar without normalization."""
+    observed = {}
 
-    def visit(value, path, digest=False):
+    def visit(value, path):
+        # Container tags keep empty arrays, objects, and null distinguishable.
         if isinstance(value, dict):
+            observed[path] = "object"
             for key, item in value.items():
-                visit(item, (*path, key), digest or key.endswith("sha256"))
+                visit(item, (*path, key))
         elif isinstance(value, list):
+            observed[path] = "array"
             for index, item in enumerate(value):
-                visit(item, (*path, index), digest)
-        elif digest or isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value):
-            result[path] = value
+                visit(item, (*path, index))
+        else:
+            observed[path] = ("scalar", type(value).__name__, value)
 
     for leaf, raw in files.items():
+        observed[("raw", leaf)] = hashlib.sha256(raw).hexdigest()
         if leaf.endswith(".json"):
-            visit(json.loads(raw), (leaf,))
-    return result
+            visit(json.loads(raw), ("json", leaf))
+    return observed
 
 
-def differences(left, right):
-    assert left.keys() == right.keys(), left.keys() ^ right.keys()
-    return {path for path in left if left[path] != right[path]}
+def changed_coordinates(left, right):
+    return (left.keys() ^ right.keys()) | {p for p in left.keys() & right.keys() if left[p] != right[p]}
+
+
+def roster_digest(observed):
+    # JSON array encoding preserves the distinction between a key "0" and index 0.
+    names = sorted(json.dumps(path, ensure_ascii=True) for path in observed)
+    return hashlib.sha256("\n".join(names).encode()).hexdigest()
 
 
 def measure(version, tmp_path, monkeypatch):
@@ -117,30 +125,27 @@ def _relocate(root, work):
 def test_portable_evidence_factors(version, tmp_path, monkeypatch):
     outputs = measure(version, tmp_path, monkeypatch)
     exit_code, baseline = outputs["baseline"]
-    expected = digest_coordinates(baseline)
+    expected = coordinates(baseline)
     assert all(code == exit_code for code, _ in outputs.values())
     assert outputs["root"][1] == baseline
     matrix = json.loads(MATRIX.read_bytes())[str(version)]
-    assert set(baseline) == set(matrix["leaves"])
-    coordinates = {tuple(row["path"]): row["changes"] for row in matrix["coordinates"]}
-    assert expected.keys() == coordinates.keys()
-    assert not differences(expected, digest_coordinates(outputs["root"][1]))
+    assert roster_digest(expected) == matrix["coordinate_roster_sha256"]
     launch = "launches/0001.json"
-    for trial in ("host", "candidate", "clock", "contract"):
-        changed = differences(expected, digest_coordinates(outputs[trial][1]))
-        assert changed == {path for path, factors in coordinates.items() if trial in factors}
-        assert changed, trial
+    for trial, (_, files) in outputs.items():
+        if trial == "baseline":
+            continue
+        changed = changed_coordinates(expected, coordinates(files))
+        pinned = {tuple(row["path"]) for row in matrix["changes"] if trial in row["factors"]}
+        assert changed == pinned, (trial, changed ^ pinned)
         if trial in ("host", "candidate"):
-            assert (launch, "candidate_inventory_sha256") in changed
-            assert (launch, "candidate_sha256") in changed
+            assert ("json", launch, "candidate_inventory_sha256") in changed
+            assert ("json", launch, "candidate_sha256") in changed
         if trial == "contract":
             for key in ("contract_sha256", "base_prompt_sha256", "controller_prompt_sha256", "effective_prompt_sha256"):
-                assert (launch, key) in changed
+                assert ("json", launch, key) in changed
         if trial == "clock":
-            assert (launch, "candidate_sha256") not in changed
+            assert ("json", launch, "candidate_sha256") not in changed
             assert any(path[-1] == "best_attempt_manifest_sha256" for path in changed)
-    renamed_fields = digest_coordinates(outputs["extension"][1])
-    assert differences(expected, renamed_fields) == {path for path, factors in coordinates.items() if "extension" in factors}
     renamed = json.loads(outputs["extension"][1][launch])
     original = json.loads(baseline[launch])
     assert renamed["candidate_sha256"] != original["candidate_sha256"]
@@ -149,12 +154,14 @@ def test_portable_evidence_factors(version, tmp_path, monkeypatch):
         assert entry["media_type"] == media_type
         assert entry["sha256"] == hashlib.sha256(b"a").hexdigest()
 
-def test_comparison_detects_absent_and_null():
-    raw = {"launches/0001.json": b'{"feedback_sha256":null}'}
-    removed = {"launches/0001.json": b'{}'}
-    expected = digest_coordinates(raw)
-    with pytest.raises(AssertionError):
-        differences(expected, digest_coordinates(removed))
-    observed = set(digest_coordinates(removed))
-    pinned = json.loads(MATRIX.read_bytes())["6"]["coordinates"]
-    assert ("launches/0001.json", "feedback_sha256") in {tuple(row["path"]) for row in pinned} - observed
+def test_comparison_detects_absence_and_opaque_values():
+    source = {"attempt.json": b'{"scope_digest":null,"other":"sha256:abc","empty":[]}', "receipt": b"x"}
+    baseline = coordinates(source)
+    altered = coordinates({"attempt.json": b'{"other":"sha256:def","empty":{}}'})
+    changed = changed_coordinates(baseline, altered)
+    assert changed == {
+        ("raw", "attempt.json"), ("raw", "receipt"), ("json", "attempt.json", "scope_digest"),
+        ("json", "attempt.json", "empty"), ("json", "attempt.json", "other"),
+    }
+    assert roster_digest(baseline) != roster_digest(altered)
+    assert changed_coordinates(coordinates({"r.json": b"true"}), coordinates({"r.json": b"1"}))

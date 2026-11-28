@@ -40,8 +40,8 @@ The close gate — a two-set difference plus pointer resolvability (plan 03-02).
 | --- | --- | --- | --- |
 | `CloseFinding` | class | 260 | One undischarged obligation. |
 | `CloseResult` | class | 277 | The gate's evaluation. ``findings`` empty means the experiment closes. |
-| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1245 | Evaluate every close obligation and return them ALL. |
-| `close_outcome(result) -> int` | function | 1354 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
+| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1261 | Evaluate every close obligation and return them ALL. |
+| `close_outcome(result) -> int` | function | 1370 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
 
 ## gnd.exp.conclusions — `src/gnd/exp/conclusions.py`
 Components: exp.conclusions

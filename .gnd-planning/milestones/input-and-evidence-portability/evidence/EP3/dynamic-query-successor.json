@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "reason": "EP3 declares both selector types, the fixed media table lookup and the typed close findings.",
+  "predecessor": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/guarded-query-successor.json",
+  "predecessor_sha256": "03f7b310c48a3b15ed8e3af4712ee3e36afa752185c5299788001cdc2aebdc0a",
+  "removed": [
+    [
+      "src/gnd/exp/session_contract.py",
+      "DataDrivenContract",
+      "Literal['absolute-v1', 'portable-v1']",
+      1
+    ],
+    [
+      "src/gnd/exp/session_contract.py",
+      "_DataDrivenContractV6",
+      "Literal['absolute-v1', 'portable-v1']",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/exp/close.py",
+      "_unbound_result_findings",
+      "list[CloseFinding]",
+      1
+    ],
+    [
+      "src/gnd/exp/session_contract.py",
+      "DataDrivenContract",
+      "Literal['absolute-v1', 'portable-v1', 'portable-v2']",
+      1
+    ],
+    [
+      "src/gnd/exp/session_contract.py",
+      "_DataDrivenContractV6",
+      "Literal['absolute-v1', 'portable-v1', 'portable-v2']",
+      1
+    ],
+    [
+      "src/gnd/exp/session_records.py",
+      "_classify",
+      "_PORTABLE_MEDIA.get(PurePosixPath(path).suffix.lower(), 'application/octet-stream')",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8555,
+  "result_occurrences": 10618
+}

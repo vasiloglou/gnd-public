@@ -84,7 +84,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - verbs: gnd exp, experiment session, session contract, run agent against verifier, close experiment, retained attempts
 - status: canonical
 - components: cli.exp_command, exp.command, exp.spec, exp.schema, exp.adapter_policy, exp.service, exp.declared_invocation, agent.declared_adapter, exp.acceptance, exp.close
-- members_uses: agent.invocation, assurance.evidence, assurance.policy, assurance.transport, check.branches, checker.evaluate, cli.arguments, conformance.integrity, conformance.report, conformance.service, exp.conclusions, exp.evidence_paths, … +25 more (graph.md)
+- members_uses: agent.invocation, assurance.evidence, assurance.policy, assurance.transport, check.branches, checker.evaluate, cli.arguments, conformance.integrity, conformance.report, conformance.service, exp.conclusions, exp.evidence_paths, … +26 more (graph.md)
 - notes: Version 7 and 8 patch sessions go through exp.session_runtime and the session store. Verifier branches use exp.verifier_environment or exp.tests_runner.
 
 ### subsystem.witness
@@ -1393,7 +1393,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: CloseResult findings and exit 14 for any finding, otherwise 0
 - status: canonical
 - modules: src/gnd/exp/close.py
-- uses: conformance.integrity, conformance.report, conformance.service, exp.acceptance, exp.conclusions, exp.evidence_paths, exp.schema, exp.service, exp.session_replay, exp.session_store, exp.spec, exp.tests_runner, infra.exit_codes, infra.input_policy
+- uses: conformance.integrity, conformance.report, conformance.service, exp.acceptance, exp.conclusions, exp.evidence_paths, exp.schema, exp.service, exp.session_evidence, exp.session_replay, exp.session_store, exp.spec, exp.tests_runner, infra.artifacts, infra.exit_codes, infra.input_policy
 - used_by: cli.exp_command, exp.command
 - part_of: subsystem.experiment
 - tests: tests/test_exp_close.py, tests/test_exp_close_codegen_gate.py, tests/test_exp_close_work_gate.py
@@ -1423,7 +1423,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exp/session_records.py
 - uses: agent.invocation, assurance.transport, exp.acceptance, exp.declared_invocation, exp.schema, infra.artifacts, infra.input_policy, infra.report_payloads
-- used_by: exp.candidate_patch, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store
+- used_by: exp.candidate_patch, exp.close, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store
 - tests: tests/test_exp_session_store.py, tests/test_exp_session_evidence_compat.py, tests/test_rf8_sessions.py, tests/test_public_session_wire_guards.py, tests/test_public_session_version_relabel.py
 - notes: session_store.py preserves historical identity aliases for these moved types and helpers; qualification remains gnd.exp.session_store. This module also owns bounded descriptor-based candidate intake and exclusive evidence-file creation.
 
@@ -2045,7 +2045,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +82 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +83 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.

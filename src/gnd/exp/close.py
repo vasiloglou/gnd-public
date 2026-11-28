@@ -847,6 +847,39 @@ SESSION_CONTRACT_FILENAME = "session.contract.json"
 MAX_SESSION_CONTRACT_READ_BYTES = 1 * 1024 * 1024
 
 
+def _close_contract(root: Path, experiment_id: str | None):
+    from gnd.exp.session_contract import read_session_contract_with_digest
+
+    path = root / SESSION_CONTRACT_FILENAME
+    if experiment_id is None:
+        experiment_id = _rf7_input.loads(_read_capped(path, MAX_SESSION_CONTRACT_READ_BYTES))["experiment_id"]
+    return read_session_contract_with_digest(path, experiment_root=root, experiment_id=experiment_id)
+
+
+def _unbound_result_findings(run: _SessionRun, experiment_root: Path, experiment_id: str | None) -> list[CloseFinding]:
+    """An older result from a declared adapter still has a contract-bound launch."""
+    from gnd.artifacts import ArtifactError, read_regular_bounded
+    from gnd.exp.session_contract import SessionContractError
+    from gnd.exp.session_records import MAX_CANDIDATE_FILE_BYTES, DeclaredLaunchIntent
+
+    try:
+        data, _ = read_regular_bounded(run.root, "launches/0001.json", max_bytes=MAX_CANDIDATE_FILE_BYTES)
+        document = _rf7_input.loads(data)
+        if isinstance(document, dict) and document.get("schema_version") == 1:
+            return []
+        launch = DeclaredLaunchIntent.model_validate(document)
+        if launch.run_id != run.root.name or launch.attempt_index != 1:
+            raise ValueError("first launch belongs to a different run or attempt")
+        contract, digest = _close_contract(experiment_root, experiment_id)
+        if launch.contract_sha256 != digest:
+            raise ValueError("launch is bound to a different session contract digest")
+        if contract.portable_media or contract.profile.patch:
+            raise ValueError(f"{contract.prompt_format} requires a contract-bound terminal result for this session")
+    except (ArtifactError, OSError, ValueError, TypeError, KeyError, RecursionError, SessionContractError) as error:
+        return [_session_finding(run.root.name, f"could not verify the declared session launch: {error}")]
+    return []
+
+
 def _declared_case_findings(
     run: _SessionRun,
     experiment_root: Path,
@@ -877,7 +910,6 @@ def _declared_case_findings(
     from gnd.exp.session_contract import (
         SessionContractError,
         TransitionAcceptance,
-        read_session_contract_with_digest,
     )
     from gnd.exp.session_eval import case_decision
     from gnd.exp.session_store import SessionResult, SessionStore
@@ -888,27 +920,10 @@ def _declared_case_findings(
     except (ValidationError, ValueError, RecursionError):
         session_result = None
     if session_result is not None:
-        contract_path = experiment_root / SESSION_CONTRACT_FILENAME
         if session_result.schema_version not in {5, 6, 7}:
-            # An older terminal envelope has no binding. Historical runs may
-            # lack a retained contract, but portable-v2 requires that binding.
-            try:
-                declared = _rf7_input.loads(_read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES))
-            except (OSError, ValueError, RecursionError):
-                return []
-            if isinstance(declared, dict) and declared.get("prompt_format") == "portable-v2":
-                return [_session_finding(run.root.name, "portable-v2 requires a contract-bound terminal result")]
-            return []
+            return _unbound_result_findings(run, experiment_root, experiment_id)
         try:
-            selected_id = experiment_id
-            if selected_id is None:
-                raw = _read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES)
-                selected_id = _rf7_input.loads(raw)["experiment_id"]
-            contract, contract_digest = read_session_contract_with_digest(
-                contract_path,
-                experiment_root=experiment_root,
-                experiment_id=selected_id,
-            )
+            contract, contract_digest = _close_contract(experiment_root, experiment_id)
         except (
             OSError,
             ValueError,
@@ -920,7 +935,7 @@ def _declared_case_findings(
             return [
                 _session_finding(
                     run.root.name,
-                    f"{run.root.name}/{SESSION_RESULT_FILENAME} reports walk-floor "
+                    f"{run.root.name}/{SESSION_RESULT_FILENAME} reports contract-bound "
                     f"accounting, but {SESSION_CONTRACT_FILENAME} could not be read "
                     f"and rebound: {error}",
                 )
@@ -941,12 +956,13 @@ def _declared_case_findings(
             row.case_id: (row.role, row.required_ops, row.forbidden_ops)
             for row in session_result.walk_floors
         }
-        case_names = ", ".join(sorted(expected)) or "<none>"
+        case_names = ", ".join(sorted(expected))
+        subject = f"walk-floor result for declared case(s) {case_names}" if expected else "contract-bound session result"
         if session_result.contract_sha256 != contract_digest:
             return [
                 _session_finding(
                     run.root.name,
-                    f"walk-floor result for declared case(s) {case_names} is bound "
+                    f"{subject} is bound "
                     "to a different session contract digest",
                 )
             ]
@@ -996,7 +1012,7 @@ def _declared_case_findings(
             return [
                 _session_finding(
                     run.root.name,
-                    f"walk-floor result for declared case(s) {case_names} is not "
+                    f"{subject} is not "
                     f"bound to its named immutable attempt: {error}",
                 )
             ]

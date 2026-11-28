@@ -172,6 +172,26 @@ def test_v2_raw_evidence_repeats_across_root_and_registry(version, tmp_path, mon
     outputs = measure(version, tmp_path, monkeypatch, "portable-v2")
     _, baseline = outputs["baseline"]
     assert baseline == outputs["root"][1] == outputs["host"][1]
+    observed = coordinates(baseline)
+    # The prior profile pins this population independently. The opt-in v6
+    # terminal adds exactly three fields to its existing envelope.
+    historical_roster = dict(observed)
+    if version == 6:
+        for field in ("contract_sha256", "walk_floors", "redaction"):
+            del historical_roster[("json", "result.json", field)]
+    assert roster_digest(historical_roster) == json.loads(MATRIX.read_bytes())[str(version)]["coordinate_roster_sha256"]
+    retained_path = Path(__file__).resolve().parents[1] / (
+        ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/portable-v2-observations.json"
+    )
+    expected = json.loads(retained_path.read_bytes())[str(version)]
+    assert roster_digest(observed) == expected["coordinate_roster_sha256"]
+    for trial, (code, files) in outputs.items():
+        changed = changed_coordinates(observed, coordinates(files))
+        assert expected["trials"][trial] == {
+            "exit": code,
+            "changed_json_coordinates": sum(path[0] == "json" for path in changed),
+            "changed_raw_leaves": sum(path[0] == "raw" for path in changed),
+        }
     for trial in ("extension", "contract", "candidate", "clock"):
         if trial != "extension":
             assert baseline.keys() == outputs[trial][1].keys()
@@ -203,15 +223,22 @@ def test_v2_media_and_encoding_are_independent(filename, media):
 @pytest.mark.parametrize("selector", ["absolute-v1", "portable-v1", "portable-v2"])
 @pytest.mark.parametrize("version", [6, 7, 8])
 def test_retained_evidence_replays_after_relocation(version, selector, tmp_path, monkeypatch):
-    from gnd.exp.close import _declared_case_findings, _session_runs
+    from gnd.exp.close import _session_runs, _work_findings
+    from gnd.exp.frontmatter import read_frontmatter, render_frontmatter
     from gnd.exp.session import case_payload_versions
     from gnd.exp.session_contract import read_session_contract
     from gnd.exp.session_store import SessionStore
+    from gnd.exp.spec import read_spec
 
     measure(version, tmp_path, monkeypatch, selector, ("baseline",))
     original, = (tmp_path / "baseline").rglob("session.contract.json")
     root = tmp_path / "copied-experiment"
     shutil.copytree(original.parent, root)
+    spec_path = root / "SPEC.md"
+    fields, body = read_frontmatter(spec_path)
+    fields["kind"] = "work"
+    spec_path.write_text(render_frontmatter(fields, body))
+    spec = read_spec(spec_path)
     path = root / original.name
     run, = _session_runs(root)[0]
     terminal = run.root / "result.json"
@@ -229,7 +256,7 @@ def test_retained_evidence_replays_after_relocation(version, selector, tmp_path,
     with pytest.raises(ValueError, match="terminal"):
         store.read_resume_state(contract)
     def findings():
-        return _declared_case_findings(run, root, terminal.read_bytes(), experiment_id=contract.experiment_id)
+        return _work_findings(spec, spec_path)
 
     assert findings() == []
     assert evidence_tree(run.root) == retained
@@ -254,6 +281,12 @@ def test_retained_evidence_replays_after_relocation(version, selector, tmp_path,
         leaf.write_bytes(b"tampered")
         assert findings()
     elif version == 6:
+        contract_bytes = path.read_bytes()
+        path.write_bytes(contract_bytes + b" ")
+        assert "different session contract digest" in str(findings())
+        path.unlink()
+        assert findings()
+        path.write_bytes(contract_bytes)
         # Historical v6 without a walk floor used an unbound terminal envelope.
         # Exercise its complete immutable attempt reader on a disposable copy.
         terminal.unlink()

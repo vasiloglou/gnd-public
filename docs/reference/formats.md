@@ -84,3 +84,7 @@ reference](rule-check-report.md).
 Reference-aware reports can wrap the mechanical report, while the base diff
 schema has its own shape. Use the [API examples](python-api.md) for concrete
 access patterns rather than reaching into private evaluator internals.
+
+### File-local constraint defaults
+
+A parsed JSON or YAML model may declare `defaults.constraints` with any of `source`, `status`, `modality` and `provenance`. Absent rule fields inherit their complete values. A supplied field, including null or an invalid value, wins and is validated as supplied. Provenance mappings replace each other as a whole. Each active inline, top-level or attached rule still has to meet its own evidence policy. Rejected proposals remain explicit. Defaults apply in the declaring file before include composition. The loader retains each affected rule's original source, address and inherited field names in `model.constraint_default_origins`; errors on an affected rule also identify its inherited fields. Raw source files and include digests retain their original bytes.

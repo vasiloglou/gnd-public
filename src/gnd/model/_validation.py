@@ -35,7 +35,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from importlib.resources import files
+from importlib.resources import files as files  # noqa: PLC0414 -- historical model import
 from pathlib import Path
 from typing import Any, Literal
 
@@ -62,6 +62,7 @@ from gnd.errors import (
     issues_from_validation_error,  # historical compatibility export
 )
 from gnd.graphs import strongly_connected_components
+from gnd.model._authoring import load_meta_schema as _load_meta_schema
 from gnd.model._guarded import (
     _GUARDED_LITERAL_DOMAIN_WORK,
     _guarded_alternatives,
@@ -148,12 +149,6 @@ def yaml_stream_guard_error(path: str | Path) -> str | None:
 
 
 from gnd.documents import structured_derivation_ids  # historical compatibility export
-
-
-def _load_meta_schema() -> dict[str, Any]:
-    schema_text = files("gnd").joinpath("schema/orm-meta.schema.json").read_text(encoding="utf-8")
-    return _rf7_input.loads(schema_text)
-
 
 #: The keys the structured derivation arm admits. Named here as well as in the
 #: meta-schema because the hint below has to say WHICH key was wrong, and a

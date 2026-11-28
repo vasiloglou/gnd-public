@@ -762,6 +762,9 @@
     "gnd.model._guarded": {
       "layer": "model"
     },
+    "gnd.model._authoring": {
+      "layer": "model"
+    },
     "gnd.model._parsing": {
       "layer": "model"
     },

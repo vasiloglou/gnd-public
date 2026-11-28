@@ -65,6 +65,13 @@ class Model(BaseModel):
     reference_populations: list[dict[str, Any]] = Field(default_factory=list)
     includes: list[dict[str, Any]] = Field(default_factory=list)
     fact_type_constraints: list[dict[str, Any]] = Field(default_factory=list)
+    _constraint_defaults: tuple = PrivateAttr(default=())
+
+    @property
+    def constraint_default_origins(self) -> tuple:
+        """Per-rule source, original address and fields supplied by file-local defaults."""
+        return self._constraint_defaults
+
     _provenance: tuple[ElementOrigin, ...] = PrivateAttr(default=())
     _included: tuple[IncludedFile, ...] = PrivateAttr(default=())
     _composed_vocabulary_digest: str | None = PrivateAttr(default=None)

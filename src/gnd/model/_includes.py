@@ -101,7 +101,8 @@ def parse_included(raw: bytes, *, include_id: str, path: str) -> dict:
 
 def _structural(document):
     try:
-        return _layer1_structural(document)
+        from gnd.model._authoring import explain_defaults
+        return explain_defaults(_layer1_structural(document), document)
     except (TypeError, ValueError, RecursionError):
         _refuse('declaration')
 

@@ -471,9 +471,10 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `ElementOrigin` | class | 20 | (no docstring) |
 | `IncludedFile` | class | 28 | (no docstring) |
 | `Model` | class(BaseModel) | 38 | A loaded, validated ORM conceptual model. |
-| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 89 | (no docstring) |
-| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 103 | The compiled and retained obligations of one operation, in order. |
-| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 119 | Ids of fact types whose ``derivation_rule`` is the structured object |
+| `Model.constraint_default_origins(self) -> tuple` | method | 71 | Per-rule source, original address and fields supplied by file-local defaults. |
+| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 96 | (no docstring) |
+| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 110 | The compiled and retained obligations of one operation, in order. |
+| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 126 | Ids of fact types whose ``derivation_rule`` is the structured object |
 
 ## gnd.duckdb_check — `src/gnd/duckdb_check.py`
 Components: check.duckdb

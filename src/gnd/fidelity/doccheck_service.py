@@ -12,6 +12,7 @@ from gnd.extract.service import _artifact_index_issue, _extract_stem
 from gnd.model import ModelValidationError, load_model
 from gnd.output import _print_issues
 from gnd.population import PopulationValidationError, load_population
+from gnd.safefs import read_bytes_bounded
 
 
 def _cmd_doccheck(model_path: str, manifest_path: str, artifacts_dir: str) -> int:
@@ -111,7 +112,10 @@ def _cmd_doccheck(model_path: str, manifest_path: str, artifacts_dir: str) -> in
     try:
         document_bytes = document_path.read_bytes()
         population_bytes = population_path.read_bytes()
-        applicable_bytes = applicable_path.read_bytes()
+        applicable_bytes = read_bytes_bounded(applicable_path, max_bytes=_rf7_input.MAX_BYTES)
+    except ValueError as error:
+        print(f"VIOLATION applicable-set: {error}")
+        return 3
     except OSError as error:
         print(f"MISSING: a manifest-named file could not be read: {error}")
         return EXIT_NO_INPUT

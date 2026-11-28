@@ -16,7 +16,7 @@ Conservative static inventory for one-time brownfield model recovery.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `RecoveryInventoryError` | class(ValueError) | 145 | The requested recovery scope cannot be inventoried safely or fully. |
-| `scan_recovery_scope(repository_root, selected_roots, *, excluded_roots, max_file_bytes, max_total_b…` | function | 794 | Inventory explicit roots as inert bytes and closed static observations. |
+| `scan_recovery_scope(repository_root, selected_roots, *, excluded_roots, max_file_bytes, max_total_b…` | function | 797 | Inventory explicit roots as inert bytes and closed static observations. |
 
 ## gnd.recovery.report — `src/gnd/recovery/report.py`
 Components: recovery.schema

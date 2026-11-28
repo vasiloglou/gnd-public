@@ -70,4 +70,8 @@ def reader_expected(row):
 
     evidence = Path(__file__).resolve().parents[2] / '.gnd-planning/milestones/code-refactoring/evidence'
     successor = json.loads((evidence / 'RF9-repair/reconstruct-successor.json').read_text())
-    return successor['ast_sha256']
+    ep2 = evidence.parents[1] / 'input-and-evidence-portability/evidence/EP2/reconstruct-successor.json'
+    current = json.loads(ep2.read_text())
+    assert current['predecessor_sha256'] == successor['ast_sha256']
+    assert (current['function'], current['path']) == (successor['function'], successor['path'])
+    return current['ast_sha256']

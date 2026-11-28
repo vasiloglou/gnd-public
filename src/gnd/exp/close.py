@@ -412,7 +412,6 @@ def _conformance_findings(spec: ExperimentSpec, spec_path: Path) -> list[CloseFi
     # Imported at call time: `gnd.exp` must stay importable without pulling the
     # generation lane in behind it, and the conformance package reaches
     # `gnd.codegen.emit` through assertion #3.
-    import json  # noqa: F811 -- historical compatibility binding
 
     from jsonschema import Draft202012Validator, ValidationError
 
@@ -445,8 +444,8 @@ def _conformance_findings(spec: ExperimentSpec, spec_path: Path) -> list[CloseFi
         ]
 
     try:
-        payload = _rf7_input.loads(payload_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        payload = _rf7_input.loads(_read_capped(payload_path, MAX_CONFORMANCE_BYTES).decode("utf-8"))
+    except (OSError, ValueError, RecursionError) as error:
         return [
             _conformance_finding(
                 f"{CONFORMANCE_EVIDENCE} could not be read as JSON, so the "

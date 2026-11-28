@@ -149,8 +149,9 @@ def _cmd_exp_run(
         TestsAcceptance,
         read_session_contract_with_digest,
     )
-    from gnd.exp.session_store import SessionResult
+    from gnd.exp.session_store import MAX_SESSION_RESULT_BYTES, SessionResult
     from gnd.exp.spec import KIND_POLICY, SpecError, read_spec
+    from gnd.safefs import read_bytes_bounded
 
     root = Path(experiment_dir)
     try:
@@ -365,7 +366,7 @@ def _cmd_exp_run(
                 redaction=session_redaction,
             )
         )
-        result_bytes = (run_root / "result.json").read_bytes()
+        result_bytes = read_bytes_bounded(run_root / "result.json", max_bytes=MAX_SESSION_RESULT_BYTES)
         persisted = SessionResult.model_validate_json(result_bytes)
         if persisted != result:
             print("INTERNAL ERROR: persisted session result disagrees with controller result")

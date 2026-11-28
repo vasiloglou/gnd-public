@@ -7,7 +7,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from gnd import input_policy as _rf7_input
-from gnd.safefs import rename_noreplace
+from gnd.safefs import read_utf8_bounded, rename_noreplace
 
 
 class IndexValidationError(ValueError):
@@ -191,16 +191,21 @@ class _SynthCorpusTransaction:
             if not self._active and backup.exists():
                 shutil.rmtree(backup, ignore_errors=True)
 
+def _read_index_json(path: Path) -> Any:
+    try:
+        return _rf7_input.loads(read_utf8_bounded(path, max_bytes=_rf7_input.MAX_BYTES))
+    except (ValueError, RecursionError) as error:
+        raise IndexValidationError(f"index.json is not valid JSON: {error}") from error
+
+
 def _validate_existing_synth_index(out_root: Path) -> None:
     """Fail closed on the old manifest before the transaction writes anything."""
     index_path = out_root / "index.json"
     if not index_path.exists():
         return
     try:
-        document = _validate_index_document(_rf7_input.loads(index_path.read_text(encoding="utf-8")))
+        document = _validate_index_document(_read_index_json(index_path))
         _resolve_unique_index_entries(out_root, document)
-    except json.JSONDecodeError as error:
-        raise IndexValidationError(f"index.json is not valid JSON: {error}") from error
     except CorpusPathError as error:
         raise IndexValidationError(str(error)) from error
 
@@ -338,14 +343,12 @@ def _merge_index(
     existing_downs: dict[tuple[str, str], dict[str, Any]] = {}
     if index_path.exists():
         try:
-            document = _validate_index_document(_rf7_input.loads(index_path.read_text(encoding="utf-8")))
+            document = _validate_index_document(_read_index_json(index_path))
             _resolve_unique_index_entries(out_root, document)
             for entry in document["populations"]:
                 existing[entry["population"]] = entry
             for record in document["not_derivable"]:
                 existing_downs[(record["constraint_ref"], str(record.get("operator")))] = record
-        except json.JSONDecodeError as error:
-            raise IndexValidationError(f"index.json is not valid JSON: {error}") from error
         except CorpusPathError as error:
             raise IndexValidationError(str(error)) from error
     for entry in written:

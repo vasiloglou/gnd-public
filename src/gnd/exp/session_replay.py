@@ -17,7 +17,7 @@ from gnd.exp.session_contract import (
     ConstraintSatisfactionAcceptance,
     TestsAcceptance,
     TransitionAcceptance,
-    read_session_contract,
+    read_session_contract_with_digest,
 )
 from gnd.exp.session_eval import (
     AttemptEvaluation,
@@ -279,7 +279,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
         from gnd.exp.session_judgments import verify_authority
 
         verify_authority(contract, experiment, store.root)
-    current = read_session_contract(
+    current, contract_sha = read_session_contract_with_digest(
         contract_path, experiment_root=experiment, experiment_id=contract.experiment_id
     )
     bound_wall = current.wall_seconds
@@ -291,7 +291,6 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
         current = current.model_copy(update={"wall_seconds": contract.wall_seconds})
     if current.model_dump(mode="json") != contract.model_dump(mode="json"):
         raise ValueError("resume contract differs from bound bytes")
-    contract_sha = _sha(contract_path.read_bytes())
     directories = sorted(store._attempts_root.iterdir())
     launches = sorted(store._launches_root.iterdir())
     if len(launches) != len(directories):

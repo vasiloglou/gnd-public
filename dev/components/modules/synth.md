@@ -56,7 +56,7 @@ Components: synth.corpus
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `IndexValidationError` | class(ValueError) | 13 | The synthesis corpus manifest is not a supported closed document. |
-| `CorpusPathError` | class(Exception) | 207 | An ``index.json`` entry does not resolve to a file inside the corpus root. |
+| `CorpusPathError` | class(Exception) | 212 | An ``index.json`` entry does not resolve to a file inside the corpus root. |
 
 ## gnd.synth.frontier — `src/gnd/synth/frontier.py`
 Components: synth.frontier

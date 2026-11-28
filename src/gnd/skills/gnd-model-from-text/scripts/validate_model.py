@@ -69,13 +69,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import stat
 import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
-from ruamel.yaml.events import AliasEvent
+from ruamel.yaml.events import AliasEvent, CollectionEndEvent, CollectionStartEvent
 
 #: EX_NOINPUT from sysexits.h. The schema-missing case must stay OUT of the
 #: 0-4 verdict bands: 2 means "vacuous population", and a consumer keying on
@@ -97,22 +99,46 @@ EX_DATAERR = 65
 MAX_YAML_EVENTS = 1_000_000
 
 
-def yaml_stream_guard_error(path: str | Path) -> str | None:
-    """Reject aliases and event streams that can amplify before node loading."""
-    yaml = YAML(typ="safe")
-    with open(path, encoding="utf-8") as handle:
-        for count, event in enumerate(yaml.parse(handle), start=1):
-            if count > MAX_YAML_EVENTS:
-                return (
-                    f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} "
-                    "parse-event budget for untrusted input"
-                )
-            if isinstance(event, AliasEvent):
-                return (
-                    f"YAML document '{path}' uses an anchor/alias "
-                    f"('*{event.anchor}') — aliases are rejected for untrusted "
-                    "input (alias-amplification defense)"
-                )
+MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
+MAX_YAML_DEPTH = 64
+
+
+class _DocumentTooLarge(ValueError):
+    pass
+
+
+def _read_document(path: str | Path) -> str:
+    """Keep the installed script independent of the GND distribution."""
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(f"{path} is not a regular file")
+        data = bytearray()
+        while chunk := os.read(fd, min(65536, MAX_DOCUMENT_BYTES + 1 - len(data))):
+            data.extend(chunk)
+            if len(data) > MAX_DOCUMENT_BYTES:
+                raise _DocumentTooLarge(f"{path} exceeds the {MAX_DOCUMENT_BYTES}-byte cap")
+        return data.decode("utf-8")
+    finally:
+        os.close(fd)
+
+
+def yaml_stream_guard_error(path: str | Path, *, text: str | None = None) -> str | None:
+    """Walk the same bounded text the constructor receives."""
+    if text is None:
+        text = _read_document(path)
+    depth = 0
+    for count, event in enumerate(YAML(typ="safe").parse(text), start=1):
+        if count > MAX_YAML_EVENTS:
+            return f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} parse-event budget"
+        if isinstance(event, AliasEvent):
+            return f"YAML document '{path}' uses a refused alias '*{event.anchor}'"
+        if isinstance(event, CollectionStartEvent):
+            depth += 1
+            if depth > MAX_YAML_DEPTH:
+                return f"YAML document '{path}' exceeds the {MAX_YAML_DEPTH}-level nesting cap"
+        elif isinstance(event, CollectionEndEvent):
+            depth -= 1
     return None
 
 
@@ -176,16 +202,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return EX_NOINPUT
 
-    # WR-05: same 10 MB stat-based cap as the gnd loaders — model documents
-    # are untrusted input and the cap bounds parser exposure before parsing.
-    max_model_bytes = 10 * 1024 * 1024
-    model_path = Path(args.model)
-    if model_path.is_file() and model_path.stat().st_size > max_model_bytes:
-        print(
-            f"ERROR at $: model file {args.model} is "
-            f"{model_path.stat().st_size} bytes, exceeding the "
-            f"{max_model_bytes}-byte cap for untrusted model input"
-        )
+    # Preserve the historical oversize verdict and its precedence over schema parsing.
+    try:
+        model_size = Path(args.model).stat().st_size
+    except OSError:
+        model_size = 0  # The read below diagnoses missing and unreadable models.
+    if model_size > MAX_DOCUMENT_BYTES:
+        print(f"ERROR at $: model file {args.model} exceeds the {MAX_DOCUMENT_BYTES}-byte cap")
         return 1
 
     # CR-03: an unreadable meta-schema, an absent model file and a model that is
@@ -194,20 +217,23 @@ def main(argv: list[str] | None = None) -> int:
     # from "your model violates an alethic constraint". They are read failures,
     # not verdicts, so they get EX_DATAERR and a diagnosed message.
     try:
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+        schema = json.loads(_read_document(schema_path))
+    except (OSError, ValueError, RecursionError) as error:
         print(f"ERROR: meta-schema {schema_path} could not be read or parsed: {error}")
         return EX_DATAERR
 
     try:
-        guard_error = yaml_stream_guard_error(args.model)
+        text = _read_document(args.model)
+        guard_error = yaml_stream_guard_error(args.model, text=text)
         if guard_error is not None:
             print(f"ERROR at $: model {args.model} could not be safely parsed: {guard_error}")
             return EX_DATAERR
         yaml = YAML(typ="safe")
-        with open(args.model, encoding="utf-8") as handle:
-            doc = yaml.load(handle)
-    except (OSError, ValueError, YAMLError) as error:
+        doc = yaml.load(text)
+    except _DocumentTooLarge as error:
+        print(f"ERROR at $: {error}")
+        return 1
+    except (OSError, ValueError, YAMLError, RecursionError) as error:
         print(f"ERROR at $: model {args.model} could not be read or parsed: {error}")
         return EX_DATAERR
 

@@ -148,10 +148,18 @@ def _load_qwen_settings(path: Path) -> dict[str, Any]:
             raise UpdateError(f"Qwen settings must be a regular non-symlink file: {path}")
         if info.st_size > MAX_QWEN_SETTINGS_BYTES:
             raise UpdateError(f"Qwen settings exceed the {MAX_QWEN_SETTINGS_BYTES}-byte cap")
-        document = json.loads(path.read_bytes())
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(path, flags), "rb", buffering=0) as stream:
+            opened = os.fstat(stream.fileno())
+            if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(info, opened):
+                raise UpdateError(f"Qwen settings changed before reading: {path}")
+            data = stream.read(MAX_QWEN_SETTINGS_BYTES + 1)
+        if len(data) > MAX_QWEN_SETTINGS_BYTES:
+            raise UpdateError(f"Qwen settings exceed the {MAX_QWEN_SETTINGS_BYTES}-byte cap")
+        document = json.loads(data)
     except UpdateError:
         raise
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise UpdateError(f"could not read Qwen settings at {path}: {error}") from error
     if not isinstance(document, dict):
         raise UpdateError(f"Qwen settings are not a JSON object: {path}")

@@ -65,18 +65,18 @@ The codegen manifest: GND's third digest-bound record, and the first with a
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `CodegenManifestError` | class(Exception) | 165 | The manifest failed to read, parse, validate, or named an unsafe path. |
-| `ManifestModelRef` | class(BaseModel) | 174 | The model this project was generated from, bound by digest. |
-| `ManagedFile` | class(BaseModel) | 188 | One file codegen placed: where it is, what it hashed to, who owns it. |
-| `CodegenManifest` | class(BaseModel) | 198 | The whole record. Closed (``extra="forbid"``) at every level, so a |
-| `CodegenManifest.entries(self) -> dict[str, ManagedFile]` | method | 209 | ``{relpath: entry}`` — the classifier's lookup. |
-| `digest_text(text) -> str` | function | 214 | Content identity by BYTES, over the UTF-8 encoding the emitter writes. |
-| `manifest_path(root) -> Path` | function | 224 | ``<project root>/.gnd-codegen.json``. |
-| `build_manifest(project, model_path, *, entries) -> CodegenManifest` | function | 229 | The manifest for ``project``, or for an explicit ``entries`` list. |
-| `render_manifest(manifest) -> str` | function | 267 | The manifest's canonical BYTES. |
-| `write_manifest(root, manifest) -> Path` | function | 286 | Write the manifest at ``root``, atomically, and return its path. |
-| `read_manifest_bytes(data, *, source) -> CodegenManifest` | function | 365 | Load strict manifest bytes already read through a bound descriptor. |
-| `read_manifest(path) -> CodegenManifest` | function | 379 | Load a manifest strictly, or raise :class:`CodegenManifestError`. |
+| `CodegenManifestError` | class(Exception) | 166 | The manifest failed to read, parse, validate, or named an unsafe path. |
+| `ManifestModelRef` | class(BaseModel) | 175 | The model this project was generated from, bound by digest. |
+| `ManagedFile` | class(BaseModel) | 189 | One file codegen placed: where it is, what it hashed to, who owns it. |
+| `CodegenManifest` | class(BaseModel) | 199 | The whole record. Closed (``extra="forbid"``) at every level, so a |
+| `CodegenManifest.entries(self) -> dict[str, ManagedFile]` | method | 210 | ``{relpath: entry}`` — the classifier's lookup. |
+| `digest_text(text) -> str` | function | 215 | Content identity by BYTES, over the UTF-8 encoding the emitter writes. |
+| `manifest_path(root) -> Path` | function | 225 | ``<project root>/.gnd-codegen.json``. |
+| `build_manifest(project, model_path, *, entries) -> CodegenManifest` | function | 230 | The manifest for ``project``, or for an explicit ``entries`` list. |
+| `render_manifest(manifest) -> str` | function | 268 | The manifest's canonical BYTES. |
+| `write_manifest(root, manifest) -> Path` | function | 287 | Write the manifest at ``root``, atomically, and return its path. |
+| `read_manifest_bytes(data, *, source) -> CodegenManifest` | function | 366 | Load strict manifest bytes already read through a bound descriptor. |
+| `read_manifest(path) -> CodegenManifest` | function | 380 | Load a manifest strictly, or raise :class:`CodegenManifestError`. |
 
 ## gnd.codegen.plan — `src/gnd/codegen/plan.py`
 Components: codegen.regenerate

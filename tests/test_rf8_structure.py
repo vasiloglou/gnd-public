@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 import pytest
-from support.rf8_sources import predecessor_body
+from support.rf8_sources import predecessor_body, reader_expected
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / '.gnd-planning/milestones/code-refactoring/evidence/RF8'
@@ -66,8 +66,7 @@ def test_unchanged_moved_bodies_and_shim_identity():
                       and n.name == row['name']]
         node = next((n for n in candidates if hashlib.sha256(predecessor_body(copy.deepcopy(n)).encode()).hexdigest() == row['ast_sha256']), candidates[-1])
         if row['name'] == 'reconstruct':
-            successor = json.loads((EVIDENCE.parent / 'RF9-repair/reconstruct-successor.json').read_text())
-            row = dict(row, ast_sha256=successor['ast_sha256'])
+            row = dict(row, ast_sha256=reader_expected({'function': 'reconstruct'}))
         if row['name'] == '_model':
             successors = json.loads((ROOT / '.gnd-planning/milestones/model-composition/evidence/MC1/body-successors.json').read_text())
             successor, = successors
@@ -91,8 +90,7 @@ def test_reader_body_observer_can_fail():
     rows = json.loads((EVIDENCE / 'reader-base.json').read_text())['functions']
     for row in rows:
         if row['function'] == 'reconstruct':
-            successor = json.loads((EVIDENCE.parent / 'RF9-repair/reconstruct-successor.json').read_text())
-            row = dict(row, ast_sha256=successor['ast_sha256'])
+            row = dict(row, ast_sha256=reader_expected({'function': 'reconstruct'}))
         source = (ROOT / row['physical_path']).read_text()
         node = next(n for n in ast.walk(ast.parse(source))
                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == row['function'])

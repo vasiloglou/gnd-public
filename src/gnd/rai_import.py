@@ -108,16 +108,20 @@ def _guard_scalar(value: Any, *, depth: int = 0) -> None:
 def parse_rai_model_bytes(data: bytes, *, source: str) -> MutableMapping[str, Any]:
     """Parse one plain UTF-8 YAML mapping or raise a named total refusal."""
 
+    if len(data) > MAX_RAI_MODEL_BYTES:
+        raise _refuse("size", "$", f"model exceeds the {MAX_RAI_MODEL_BYTES}-byte cap")
     try:
         text = data.decode("utf-8")
         yaml = configure_comment_scanner(YAML(typ="rt"))
         yaml.preserve_quotes = True
         documents = 0
+        depth = 0
         for count, event in enumerate(yaml.parse(text), start=1):
             if count > MAX_YAML_EVENTS:
                 raise _refuse("parse", "$", "YAML event cap exceeded")
             if isinstance(event, AliasEvent):
                 raise _refuse("parse", "$", "YAML aliases are not admitted")
+            depth = _rf7_input.checked_yaml_depth(depth, event, max_depth=129)
             if isinstance(event, DocumentStartEvent):
                 documents += 1
         if documents != 1:

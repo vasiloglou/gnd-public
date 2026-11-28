@@ -40,8 +40,8 @@ The close gate — a two-set difference plus pointer resolvability (plan 03-02).
 | --- | --- | --- | --- |
 | `CloseFinding` | class | 260 | One undischarged obligation. |
 | `CloseResult` | class | 277 | The gate's evaluation. ``findings`` empty means the experiment closes. |
-| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1235 | Evaluate every close obligation and return them ALL. |
-| `close_outcome(result) -> int` | function | 1344 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
+| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1234 | Evaluate every close obligation and return them ALL. |
+| `close_outcome(result) -> int` | function | 1343 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
 
 ## gnd.exp.conclusions — `src/gnd/exp/conclusions.py`
 Components: exp.conclusions
@@ -80,9 +80,9 @@ The ``---``-fenced YAML frontmatter reader/writer (plan 03-01).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `FrontmatterError` | class(Exception) | 59 | A document could not be read, was unfenced, or its block was not a mapping. |
-| `read_frontmatter(path) -> tuple[dict[str, Any], str]` | function | 124 | Return ``(mapping, body)`` for a fenced document, or raise. |
-| `render_frontmatter(mapping, body) -> str` | function | 171 | Render ``mapping`` as a fenced block above ``body``, byte-deterministically. |
+| `FrontmatterError` | class(Exception) | 62 | A document could not be read, was unfenced, or its block was not a mapping. |
+| `read_frontmatter(path) -> tuple[dict[str, Any], str]` | function | 131 | Return ``(mapping, body)`` for a fenced document, or raise. |
+| `render_frontmatter(mapping, body) -> str` | function | 180 | Render ``mapping`` as a fenced block above ``body``, byte-deterministically. |
 
 ## gnd.exp.junit — `src/gnd/exp/junit.py`
 Components: exp.junit

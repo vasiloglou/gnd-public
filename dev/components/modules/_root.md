@@ -161,9 +161,9 @@ Closed, bounded architecture contracts for generated agent projects.
 | `ArchitectureEntryPoint` | class(BaseModel) | 142 | (no docstring) |
 | `ArchitectureSmoke` | class(BaseModel) | 153 | (no docstring) |
 | `ArchitectureContract` | class(BaseModel) | 162 | (no docstring) |
-| `parse_architecture_contract_bytes(data, *, source) -> ArchitectureContract` | function | 371 | Return one validated contract, or one closed error surface for any bytes. |
-| `read_architecture_contract_bytes(project_root, *, root_fd) -> tuple[bytes, LeafSnapshot]` | function | 421 | Read and bind the project-root contract without parsing it. |
-| `load_architecture_contract(project_root, *, root_fd) -> ArchitectureContract` | function | 453 | Read and validate the project-root contract through no-follow descriptors. |
+| `parse_architecture_contract_bytes(data, *, source) -> ArchitectureContract` | function | 375 | Return one validated contract, or one closed error surface for any bytes. |
+| `read_architecture_contract_bytes(project_root, *, root_fd) -> tuple[bytes, LeafSnapshot]` | function | 425 | Read and bind the project-root contract without parsing it. |
+| `load_architecture_contract(project_root, *, root_fd) -> ArchitectureContract` | function | 457 | Read and validate the project-root contract through no-follow descriptors. |
 
 ## gnd.archsmoke — `src/gnd/archsmoke.py`
 Components: agent.architecture_smoke
@@ -407,20 +407,20 @@ Read-only element coverage over models and previously emitted evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `SourceBindingGap` | class | 76 | One accepted check/verify source that never named its model. |
-| `SourceBindingGap.row(self) -> dict[str, Any]` | method | 84 | (no docstring) |
-| `SourceBindingGap.order(self) -> tuple[str, str]` | method | 92 | (no docstring) |
-| `Claim` | class | 97 | One covers row from one experiment. |
-| `Evidence` | class | 108 | One previously emitted payload row naming a model element. |
-| `ElementRow` | class | 117 | (no docstring) |
-| `CoverageResult` | class | 127 | (no docstring) |
-| `build_payload(result, *, gnd_version) -> dict[str, Any]` | function | 170 | Serialize a result into the closed coverage output contract. |
-| `render_coverage(payload) -> str` | function | 248 | Render the human element roadmap without an aggregate or grade. |
-| `CoverageInputError` | class(Exception) | 359 | A named source could not be consumed as the declared evidence kind. |
-| `CoverageMissingError` | class(Exception) | 363 | A path explicitly named by the caller does not exist. |
-| `CoveragePathError` | class(Exception) | 367 | A source path crossed a symlink or had a refused file type. |
-| `guard_named_source(path, *, directory) -> None` | function | 388 | Apply existence before the path guard for one argv-named source. |
-| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 459 | Read one evidence object, or raise :class:`CoverageInputError`. |
+| `SourceBindingGap` | class | 77 | One accepted check/verify source that never named its model. |
+| `SourceBindingGap.row(self) -> dict[str, Any]` | method | 85 | (no docstring) |
+| `SourceBindingGap.order(self) -> tuple[str, str]` | method | 93 | (no docstring) |
+| `Claim` | class | 98 | One covers row from one experiment. |
+| `Evidence` | class | 109 | One previously emitted payload row naming a model element. |
+| `ElementRow` | class | 118 | (no docstring) |
+| `CoverageResult` | class | 128 | (no docstring) |
+| `build_payload(result, *, gnd_version) -> dict[str, Any]` | function | 171 | Serialize a result into the closed coverage output contract. |
+| `render_coverage(payload) -> str` | function | 249 | Render the human element roadmap without an aggregate or grade. |
+| `CoverageInputError` | class(Exception) | 360 | A named source could not be consumed as the declared evidence kind. |
+| `CoverageMissingError` | class(Exception) | 364 | A path explicitly named by the caller does not exist. |
+| `CoveragePathError` | class(Exception) | 368 | A source path crossed a symlink or had a refused file type. |
+| `guard_named_source(path, *, directory) -> None` | function | 389 | Apply existence before the path guard for one argv-named source. |
+| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 460 | Read one evidence object, or raise :class:`CoverageInputError`. |
 | `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 628 | Read and validate one document as exactly the evidence kind declared. |
 | `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 961 | Build one coverage view by indexing sources, then walking elements once. |
 
@@ -632,10 +632,10 @@ RF7 shared JSON, YAML and ISO datetime input restrictions.
 | `JSONDecoder` | class(json.JSONDecoder) | 76 | Native decoder interface with one duplicate/finite/depth policy. |
 | `JSONDecoder.raw_decode(self, text, idx)` | method | 108 | (no docstring) |
 | `loads(raw, *, max_bytes, **kwargs)` | function | 114 | Decode with native numeric types or caller hooks; refuse unsafe syntax. |
-| `load(handle, **kwargs)` | function | 124 | Apply the byte cap to the read, before decoding or constructing nodes. |
-| `checked_yaml_depth(depth, event, *, max_depth, error_type)` | function | 130 | Advance one collection event, refusing the first over-limit collection. |
-| `guard_yaml(raw, *, max_bytes, max_events, max_depth)` | function | 141 | Reject amplification and over-budget input before constructing YAML nodes. |
-| `parse_datetime(value)` | function | 164 | Parse the approved ASCII extended ISO grammar, retaining naive values. |
+| `load(handle, *, max_bytes, **kwargs)` | function | 124 | Apply the byte cap to the read, before decoding or constructing nodes. |
+| `checked_yaml_depth(depth, event, *, max_depth, error_type)` | function | 131 | Advance one collection event, refusing the first over-limit collection. |
+| `guard_yaml(raw, *, max_bytes, max_events, max_depth)` | function | 142 | Reject amplification and over-budget input before constructing YAML nodes. |
+| `parse_datetime(value)` | function | 165 | Parse the approved ASCII extended ISO grammar, retaining naive values. |
 
 ## gnd.install — `src/gnd/install.py`
 Components: install.skill_lifecycle
@@ -643,39 +643,39 @@ Place the packaged skill tree into a runtime's skill directory (PKG-02).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ManifestError` | class(InstallError) | 248 | A manifest on disk could not be read as a manifest. |
-| `ManifestSchemaError` | class(ManifestError) | 252 | The manifest declares a schema version this build does not understand. |
-| `packaged_skills_root() -> Traversable` | function | 261 | The ``Traversable`` for ``gnd/skills`` inside the installed distribution. |
-| `iter_skill_files(root, prefix) -> Iterator[tuple[str, Traversable]]` | function | 278 | Yield ``(posix-relative-path, resource)`` for every file beneath ``root``. |
-| `InstallTarget` | class(BaseModel) | 305 | One resolved destination: which runtime, which scope, which root. |
-| `InstallTarget.label(self) -> str` | method | 314 | (no docstring) |
-| `resolve_targets(runtimes, scope, project) -> list[InstallTarget]` | function | 330 | One :class:`InstallTarget` per requested runtime. |
-| `standard_targets(project) -> list[InstallTarget]` | function | 351 | Every root in the standard set — both runtimes, both scopes. |
-| `ManifestFile` | class(BaseModel) | 408 | One placed asset. ``size`` is redundant with the digest but makes a |
-| `ManifestSkill` | class(BaseModel) | 418 | (no docstring) |
-| `Manifest` | class(BaseModel) | 428 | ``<target-root>/.gnd-install.json``. |
-| `Manifest.link_entries(self) -> list[str]` | method | 452 | Recorded skill names, validated. The artifact set in ``symlink`` mode. |
-| `Manifest.file_entries(self) -> dict[str, ManifestFile]` | method | 465 | Recorded relpaths flattened to ``<skill>/<rest>``, every one validated. |
-| `read_manifest(root) -> Manifest \| None` | function | 481 | The manifest at ``root``, or ``None`` when there is none. |
-| `write_manifest(root, manifest) -> Path` | function | 536 | Serialize the manifest through the same atomic writer every asset uses. |
-| `SkillFileState` | class(BaseModel) | 553 | Per-artifact classification record. |
-| `ApplyResult` | class(BaseModel) | 570 | What :func:`apply` did, in numbers a test can assert on. |
-| `plan(skills_root, target, manifest, *, mode) -> list[SkillFileState]` | function | 816 | Classify every GND-owned artifact at ``target.root``. Writes nothing. |
-| `apply(skills_root, target, records, *, mode, force, manifest) -> ApplyResult` | function | 1040 | Write only the deltas ``records`` names, then the manifest, last. |
-| `TargetDiagnosis` | class(BaseModel) | 1349 | What one target root looks like right now. |
-| `TargetDiagnosis.counts(self) -> dict[str, int]` | method | 1373 | (no docstring) |
-| `TargetDiagnosis.has_collision(self) -> bool` | method | 1379 | (no docstring) |
-| `TargetDiagnosis.has_drift(self) -> bool` | method | 1382 | (no docstring) |
-| `Shadowing` | class(BaseModel) | 1386 | A user-scope install of a skill name that a project-scope install also has. |
-| `DoctorReport` | class(BaseModel) | 1403 | Per-target diagnoses plus the two environment facts that explain most |
-| `DoctorReport.installed_anywhere(self) -> bool` | method | 1414 | (no docstring) |
-| `DoctorReport.has_collision(self) -> bool` | method | 1417 | (no docstring) |
-| `DoctorReport.has_drift(self) -> bool` | method | 1420 | (no docstring) |
-| `executable_directory() -> Path` | function | 1424 | The directory the running ``gnd`` was **found in** — never where it points. |
-| `directory_is_on_path(directory, path_value) -> bool` | function | 1467 | Whether ``directory`` appears in ``PATH``, compared as resolved paths. |
-| `diagnose(skills_root, targets) -> DoctorReport` | function | 1588 | Report the state of every GND-owned asset at every ``targets`` root. |
-| `RemoveResult` | class(BaseModel) | 1619 | What :func:`remove` did, in terms a report can name. |
-| `remove(skills_root, target, manifest) -> RemoveResult` | function | 1712 | Delete only what the manifest claims AND still owns. Two hard rules. |
+| `ManifestError` | class(InstallError) | 249 | A manifest on disk could not be read as a manifest. |
+| `ManifestSchemaError` | class(ManifestError) | 253 | The manifest declares a schema version this build does not understand. |
+| `packaged_skills_root() -> Traversable` | function | 262 | The ``Traversable`` for ``gnd/skills`` inside the installed distribution. |
+| `iter_skill_files(root, prefix) -> Iterator[tuple[str, Traversable]]` | function | 279 | Yield ``(posix-relative-path, resource)`` for every file beneath ``root``. |
+| `InstallTarget` | class(BaseModel) | 306 | One resolved destination: which runtime, which scope, which root. |
+| `InstallTarget.label(self) -> str` | method | 315 | (no docstring) |
+| `resolve_targets(runtimes, scope, project) -> list[InstallTarget]` | function | 331 | One :class:`InstallTarget` per requested runtime. |
+| `standard_targets(project) -> list[InstallTarget]` | function | 352 | Every root in the standard set — both runtimes, both scopes. |
+| `ManifestFile` | class(BaseModel) | 409 | One placed asset. ``size`` is redundant with the digest but makes a |
+| `ManifestSkill` | class(BaseModel) | 419 | (no docstring) |
+| `Manifest` | class(BaseModel) | 429 | ``<target-root>/.gnd-install.json``. |
+| `Manifest.link_entries(self) -> list[str]` | method | 453 | Recorded skill names, validated. The artifact set in ``symlink`` mode. |
+| `Manifest.file_entries(self) -> dict[str, ManifestFile]` | method | 466 | Recorded relpaths flattened to ``<skill>/<rest>``, every one validated. |
+| `read_manifest(root) -> Manifest \| None` | function | 482 | The manifest at ``root``, or ``None`` when there is none. |
+| `write_manifest(root, manifest) -> Path` | function | 538 | Serialize the manifest through the same atomic writer every asset uses. |
+| `SkillFileState` | class(BaseModel) | 555 | Per-artifact classification record. |
+| `ApplyResult` | class(BaseModel) | 572 | What :func:`apply` did, in numbers a test can assert on. |
+| `plan(skills_root, target, manifest, *, mode) -> list[SkillFileState]` | function | 818 | Classify every GND-owned artifact at ``target.root``. Writes nothing. |
+| `apply(skills_root, target, records, *, mode, force, manifest) -> ApplyResult` | function | 1042 | Write only the deltas ``records`` names, then the manifest, last. |
+| `TargetDiagnosis` | class(BaseModel) | 1351 | What one target root looks like right now. |
+| `TargetDiagnosis.counts(self) -> dict[str, int]` | method | 1375 | (no docstring) |
+| `TargetDiagnosis.has_collision(self) -> bool` | method | 1381 | (no docstring) |
+| `TargetDiagnosis.has_drift(self) -> bool` | method | 1384 | (no docstring) |
+| `Shadowing` | class(BaseModel) | 1388 | A user-scope install of a skill name that a project-scope install also has. |
+| `DoctorReport` | class(BaseModel) | 1405 | Per-target diagnoses plus the two environment facts that explain most |
+| `DoctorReport.installed_anywhere(self) -> bool` | method | 1416 | (no docstring) |
+| `DoctorReport.has_collision(self) -> bool` | method | 1419 | (no docstring) |
+| `DoctorReport.has_drift(self) -> bool` | method | 1422 | (no docstring) |
+| `executable_directory() -> Path` | function | 1426 | The directory the running ``gnd`` was **found in** — never where it points. |
+| `directory_is_on_path(directory, path_value) -> bool` | function | 1469 | Whether ``directory`` appears in ``PATH``, compared as resolved paths. |
+| `diagnose(skills_root, targets) -> DoctorReport` | function | 1590 | Report the state of every GND-owned asset at every ``targets`` root. |
+| `RemoveResult` | class(BaseModel) | 1621 | What :func:`remove` did, in terms a report can name. |
+| `remove(skills_root, target, manifest) -> RemoveResult` | function | 1714 | Delete only what the manifest claims AND still owns. Two hard rules. |
 
 ## gnd.json_input — `src/gnd/json_input.py`
 Components: infra.bounded_json
@@ -946,8 +946,8 @@ Deterministic import of the bounded ``rai-orm-from-schema`` dialect.
 | `RaiImportRequest` | class | 63 | (no docstring) |
 | `RaiImportResult` | class | 71 | (no docstring) |
 | `parse_rai_model_bytes(data, *, source) -> MutableMapping[str, Any]` | function | 108 | Parse one plain UTF-8 YAML mapping or raise a named total refusal. |
-| `plan_rai_import(request) -> RaiImportResult` | function | 391 | Read, classify, rewrite and validate without touching ``output_dir``. |
-| `publish_rai_import(request, result) -> None` | function | 656 | Publish the validated pair create-once, with the alias map last. |
+| `plan_rai_import(request) -> RaiImportResult` | function | 395 | Read, classify, rewrite and validate without touching ``output_dir``. |
+| `publish_rai_import(request, result) -> None` | function | 660 | Publish the validated pair create-once, with the alias map last. |
 
 ## gnd.redaction — `src/gnd/redaction.py`
 Components: infra.report_redaction
@@ -1041,7 +1041,9 @@ Public filesystem seams; variants retain predecessor behavior.
 | `NotRegularFileError` | class(OSError) | 529 | A caller path names a FIFO, socket, device or directory, not a regular file. |
 | `publish_new_files(outputs) -> None` | function | 533 | Stage a create-once set, then publish in the caller's order. |
 | `open_regular(path) -> int` | function | 606 | Open a caller path for reading; never block waiting for a FIFO writer. |
-| `file_sha256(path) -> str` | function | 623 | Stream a stable regular leaf; never block waiting for a FIFO writer. |
+| `read_bytes_bounded(path, *, max_bytes) -> bytes` | function | 623 | Read at most max_bytes + 1 physical bytes, following regular-file links. |
+| `read_utf8_bounded(path, *, max_bytes, preserve_newlines) -> str` | function | 639 | Decode a bounded regular file, retaining the caller's newline convention. |
+| `file_sha256(path) -> str` | function | 645 | Stream a stable regular leaf; never block waiting for a FIFO writer. |
 
 ## gnd.semantic_adapter — `src/gnd/semantic_adapter.py`
 Components: semantics.snapshot_adapter

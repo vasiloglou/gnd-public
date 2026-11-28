@@ -61,6 +61,17 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
                          'after': {'algorithm_sha256': change['before']}}
         assert change['before'] == successor['after']['algorithm_sha256']
         successor = {**successor, 'after': {'algorithm_sha256': change['after']}}
+    ep2 = ROOT / '.gnd-planning/milestones/input-and-evidence-portability/evidence/EP2/cli-successors.json'
+    intake = json.loads(ep2.read_text()).get(name)
+    if intake:
+        predecessor = (successor['after']['algorithm_sha256'] if successor else
+                       hashlib.sha256(portable_dump(DEFINITIONS[name]).encode()).hexdigest())
+        assert intake['home'] == HOMES[name] and intake['before'] == predecessor
+        successor = {
+            'home': intake['home'], 'reason': 'EP2 bounded input acquisition',
+            'before': successor['before'] if successor else {'algorithm_sha256': predecessor},
+            'after': {'algorithm_sha256': intake['after']},
+        }
     if successor:
         assert successor['home'] == HOMES[name] and successor['reason']
         assert hashlib.sha256(portable_dump(DEFINITIONS[name]).encode()).hexdigest() == successor['before']['algorithm_sha256']

@@ -633,7 +633,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: registered parsers or the selected command exit code
 - status: canonical
 - modules: src/gnd/commands/exp.py
-- uses: agent.declared_adapter, agent.invocation, cli.arguments, exp.adapter_policy, exp.close, exp.command, exp.schema, exp.service, exp.session_store, exp.spec, exp.tests_runner, infra.artifacts, infra.exit_codes, infra.input_policy, infra.output
+- uses: agent.declared_adapter, agent.invocation, cli.arguments, exp.adapter_policy, exp.close, exp.command, exp.schema, exp.service, exp.session_store, exp.spec, exp.tests_runner, infra.artifacts, infra.exit_codes, infra.input_policy, infra.output, infra.safe_filesystem
 - used_by: cli.dispatch
 - part_of: subsystem.experiment
 - tests: tests/test_exp_bands.py, tests/test_rf5_commands.py
@@ -906,7 +906,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: measurement output and command exit code; optional promoted regression inputs
 - status: canonical
 - modules: src/gnd/measure/service.py, src/gnd/measure/__init__.py
-- uses: checker.evaluate, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.version, measure.agreement, measure.labels, measure.promote, measure.report, measure.score, measure.truth, model.loading, model.population_loading, model.scalar_identity, model.scalar_terms, synth.corpus, synth.pool, synth.provenance
+- uses: checker.evaluate, infra.exit_codes, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.version, measure.agreement, measure.labels, measure.promote, measure.report, measure.score, measure.truth, model.loading, model.population_loading, model.scalar_identity, model.scalar_terms, synth.corpus, synth.pool, synth.provenance
 - used_by: cli.dispatch, cli.measure_command
 - part_of: subsystem.measure
 - tests: tests/test_measure_offline.py, tests/test_measure_labels.py, tests/test_measure_negative_control.py, tests/test_measure_coverage.py
@@ -962,7 +962,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: text violations and exit 0 or refusal code
 - status: canonical
 - modules: src/gnd/fidelity/doccheck_service.py
-- uses: extract.manifest, extract.reference_schemes, extract.scalar_identity, extract.service, fidelity.match, infra.exit_codes, infra.input_policy, infra.text_output, infra.verdict_prose, model.loading, model.population_loading, model.scalar_terms
+- uses: extract.manifest, extract.reference_schemes, extract.scalar_identity, extract.service, fidelity.match, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, model.loading, model.population_loading, model.scalar_terms
 - used_by: cli.dispatch, cli.doccheck_command
 - part_of: subsystem.extract
 - tests: tests/test_doccheck.py, tests/test_fidelity_payload.py
@@ -1228,7 +1228,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Canonical CLI summary payloads, panel evidence or a new Markdown report, and classified exits.
 - status: canonical
 - modules: src/gnd/review/service.py
-- uses: infra.exit_codes, infra.text_output, infra.version, review.adapters, review.report, review.schema, review.service
+- uses: infra.artifacts, infra.exit_codes, infra.text_output, infra.version, review.adapters, review.report, review.schema, review.service
 - used_by: cli.dispatch, cli.review_command
 - part_of: subsystem.review_panel
 - tests: tests/test_review_bands.py
@@ -1354,10 +1354,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Parsed mapping/body pair or deterministically rendered fenced text
 - status: canonical
 - modules: src/gnd/exp/frontmatter.py
-- uses: model.loading
+- uses: infra.input_policy, infra.safe_filesystem, model.loading
 - used_by: codegen.emit, exp.command, exp.conclusions, exp.spec
 - tests: tests/test_exp_frontmatter.py
-- notes: The reader checks stat size before read_text; it does not enforce a streaming byte cap during the read.
+- notes: The document descriptor read and fenced header have separate physical byte limits. The YAML event scan checks aliases and depth before loading.
 
 
 ### exp.conclusions
@@ -1738,7 +1738,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Standalone Python program assembled from shared Requirement records and target-specific execution code.
 - status: canonical
 - modules: src/gnd/export/pyrel_rules.py
-- uses: check.snapshot_decision, export.include_roots, export.pyrel_runtime, infra.artifacts, infra.errors, infra.graphs, model.loading, model.query_index, model.scalar_terms, semantics.transitions
+- uses: check.snapshot_decision, export.include_roots, export.pyrel_runtime, infra.artifacts, infra.errors, infra.graphs, infra.safe_filesystem, model.loading, model.query_index, model.scalar_terms, semantics.transitions
 - used_by: examples.plan_apps, export.ossie, export.pyrel_emit
 - tests: tests/test_pyrel_rules.py, tests/test_pyrel_rules_calendar.py, tests/test_pyrel_rules_derivations.py, tests/test_pyrel_rules_families.py, tests/test_pyrel_rules_plans.py, tests/test_plan_apps.py
 - checked: partial
@@ -1897,7 +1897,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Ordered ValidationIssue errors or warnings; aggregate analyses, labelled dependency edges, classifications and strata.
 - status: canonical
 - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
-- uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+- uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
 - used_by: evolve.candidates, evolve.command, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
 - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py
 - checked: partial
@@ -2045,7 +2045,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +81 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +82 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2314,7 +2314,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: ArchitectureContract or ordered ArchitectureIssue diagnostics
 - status: canonical
 - modules: src/gnd/architecture.py
-- uses: infra.artifacts
+- uses: infra.artifacts, infra.input_policy
 - used_by: agent.architecture_smoke, codegen.emit, conformance.architecture
 - tests: tests/test_architecture_contract.py, tests/test_architecture_implementation.py
 - notes: Declarations are checked lexically; this loader does not execute project code or inspect declared source modules.
@@ -2552,7 +2552,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: CoverageResult and coverage payload with element claims/evidence, census, unmatched addresses and source gaps
 - status: canonical
 - modules: src/gnd/coverage.py
-- uses: conformance.report, exp.spec, infra.artifacts, infra.input_policy, infra.report_payloads, model.address, model.loading, model.query_index, model.scalar_identity, semantics.transitions
+- uses: conformance.report, exp.spec, infra.artifacts, infra.input_policy, infra.report_payloads, infra.safe_filesystem, model.address, model.loading, model.query_index, model.scalar_identity, semantics.transitions
 - used_by: cli.checking_command
 - tests: tests/test_coverage_cli.py, tests/test_coverage_payload.py, tests/test_coverage_scaling.py, tests/test_public_coverage_goldens.py, tests/test_coverage_derivation.py, tests/test_v62_phase6_coverage.py
 - checked: partial
@@ -2713,10 +2713,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/safefs.py, src/gnd/manifest_paths.py
 - uses: infra.artifacts, infra.errors
-- used_by: cli.checking_command, cli.export_command, codegen.emit, codegen.manifest, codegen.regenerate, codegen.service, evolve.command, evolve.service, exp.command, export.applications, export.ossie, export.physical_binding, … +19 more (graph.md)
+- used_by: check.element_coverage, cli.checking_command, cli.exp_command, cli.export_command, codegen.emit, codegen.manifest, codegen.regenerate, codegen.service, evolve.command, evolve.service, exp.command, exp.frontmatter, … +25 more (graph.md)
 - tests: tests/test_rf4_peripheral.py, tests/test_rf7_consumers.py
 - checked: partial
-- notes: safefs retains installer and artifact filesystem variants as distinct public seams; manifest_paths converts lexical path refusals into ValidationIssue values.
+- notes: read_bytes_bounded and read_utf8_bounded follow regular-file links and cap the descriptor read. The anchored artifact reader preserves its separate no-follow contract. manifest_paths converts lexical path refusals into ValidationIssue values.
 
 
 ### infra.bounded_process
@@ -3259,7 +3259,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Ordinary synth artifacts or a guarded case manifest, matched populations and scoped ordinary corpus. A checker disagreement retains quarantine evidence.
 - status: canonical
 - modules: src/gnd/synth/service.py, src/gnd/synth/guarded_service.py
-- uses: checker.evaluate, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.safe_filesystem, infra.version, model.address, model.loading, model.population_loading, model.query_index, model.scalar_terms, synth.assemble, synth.boundary, synth.corpus, synth.frontier, synth.guarded, synth.mutations, synth.paths, synth.pool, synth.provenance, synth.values
+- uses: checker.evaluate, infra.errors, infra.exit_codes, infra.report_payloads, infra.safe_filesystem, infra.version, model.address, model.loading, model.population_loading, model.query_index, model.scalar_terms, synth.assemble, synth.boundary, synth.corpus, synth.frontier, synth.guarded, synth.mutations, synth.paths, synth.pool, synth.provenance, synth.values
 - used_by: cli.dispatch, cli.synth_command
 - part_of: subsystem.synth
 - tests: tests/test_synth_conforming.py, tests/test_synth_mutate.py, tests/test_synth_boundary.py, tests/test_synth_false_pass_quarantine.py, tests/test_synth_derivation_refusal.py, tests/test_synth_guarded_cases.py

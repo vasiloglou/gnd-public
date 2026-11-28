@@ -459,7 +459,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 157 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 158 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -482,7 +482,7 @@ Read-only constraint checks over explicitly bound, local DuckDB base tables.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `BindingError` | class(ValueError) | 22 | A fixed refusal code suitable for a projected report. |
-| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 163 | (no docstring) |
+| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 164 | (no docstring) |
 
 ## gnd.errors — `src/gnd/errors.py`
 Components: infra.errors

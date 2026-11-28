@@ -65,7 +65,8 @@ def _projection(execute, table, columns, primitives):
             raise BindingError("missing-column")
         if schema[column] not in _TYPES.get(primitive, ()):
             raise BindingError("incompatible-column-type")
-        fields.append(f"{quoted} AS c{position}")
+        expression = f'{quoted} COLLATE "binary"' if primitive == "String" else quoted
+        fields.append(f"{expression} AS c{position}")
     source = f"(SELECT {', '.join(fields)} FROM main.{_identifier(table)})"
     nulls = " OR ".join(f"c{i} IS NULL" for i in range(len(fields)))
     if execute(f"SELECT EXISTS (SELECT 1 FROM {source} WHERE {nulls})").fetchone()[0]:
@@ -216,7 +217,7 @@ def run(model, database, bindings, max_examples, timeout_seconds):
                 timer.join()
         verdicts = {r["verdict"] for r in rows}
         undecided = any(r["verdict"] == "unchecked" and r["modality"] == "alethic" for r in rows)
-        code = 1 if "fail" in verdicts else 4 if undecided or not rows else 2 if "vacuous" in verdicts else 0
+        code = 1 if "fail" in verdicts else 4 if undecided else 2 if "vacuous" in verdicts else 0
         return {**report, "exit_code": code, "verdicts": rows, "model_sha256": hashlib.sha256(raw).hexdigest(),
                 "snapshot_sha256": digest, "projection_sha256": hashlib.sha256(normalized).hexdigest(),
                 "duckdb_version": duckdb.__version__}

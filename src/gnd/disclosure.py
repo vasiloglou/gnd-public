@@ -74,7 +74,7 @@ def invocation(mode: str | None) -> Iterator[None]:
 @dataclass(frozen=True)
 class Surface:
     kind: Literal["site", "value-free", "every-mode"]
-    convention: Literal["declared", "view", "option"] | None = None
+    convention: Literal["declared", "view", "option", "bounded-examples"] | None = None
     spawns: bool = False
     note: str = ""
 
@@ -119,12 +119,13 @@ SURFACES: Mapping[str, Surface] = {
     "gnd import ossie": Surface(
         "every-mode", note="restores whatever model content the ontology and its sidecar carry"),
     **{f"api:{name}": Surface(**_DECLARED) for name in (
-        "validate", "check", "check_with_extensions", "check_duckdb", "diff", "verbalize", "transition", "check_with_receipt", "judgments")},
+        "validate", "check", "check_with_extensions", "diff", "verbalize", "transition", "check_with_receipt", "judgments")},
     **{f"api:EvaluationSession.{name}": Surface(**_DECLARED, note="delegates to the gnd.api function")
        for name in ("check", "check_with_receipt", "transition")},
     **{f"api:{name}": Surface(**_VIEW) for name in (
         "witness", "replay", "why_not", "snapshot_verdict", "export_lean", "export_souffle", "run_souffle", "souffle_witness")},
     "api:EvaluationSession.check_with_feedback": Surface("every-mode", note="session feedback is applied"),
+    "api:check_duckdb": Surface("site", convention="bounded-examples"),
     "api:EvaluationSession.observe": Surface("every-mode", note="returns the caller's own population"),
     "api:compose": Surface("every-mode", note="returns the caller's own composed population"),
     "api:verbalize_model": Surface("every-mode", note="reviews the caller's own model and authored samples"),

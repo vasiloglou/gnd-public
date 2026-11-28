@@ -1,0 +1,80 @@
+{
+  "base": "5803abd4",
+  "claims": [],
+  "created": "2026-11-28T16:09:53.369232+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB2-r1/diff.patch",
+      "sha256": "696cfb05d8c3ed1908257da5b2eccf0ec0212aeb5324173a8fe365eadad4bfdc"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/query-successor.json",
+      "sha256": "6eb8a5e3a59bf50e535a917967e1a8fefccc081a62add03268562bb7eef450e4"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "55f63ff71b71df2007cac9b8246e83c32ac5a2e76d5eaf5f12010d035cd2720a"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "490c2a2459c993ac25d83820b804bd5b874917be0736bf804e33316041d2b04a"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "64e5f3757f71669ffa8b5bb9d56e5aec749e17c430f5152497db4bd99036c369"
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "sha256": "5b6aa64abedda7af2d95368878c5eeedcbee5b3472564b83f7440824f140cd90"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "d5417238a09cd27a1c99dc91a6414b84b3a8c4a52180d2f6a6a7f0700f726b53"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "8cf79fc6d7529c6dce51607c7dde9138c06122dbb3b2534ba5edbf795f6b7148"
+    },
+    {
+      "path": "src/gnd/disclosure.py",
+      "sha256": "cbc2fc024796edfe3af36a7d415ee94138c085fac45cd857a501bcd68054be92"
+    },
+    {
+      "path": "src/gnd/duckdb_check.py",
+      "sha256": "e04648f138abd1a52663de00de28b11025d3c4b9f00d0e9f7b601a064cb7ae2d"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "520ca8de17795dbcf0c5e5737be413ed52870d5b9cbdd645ec8f6907293bc06c"
+    },
+    {
+      "path": "tests/test_duckdb_bindings.py",
+      "sha256": "690bf6b2d9f9b02eb8aef128e798d58e1b00882d48f9682d727704d2c1b32cc7"
+    },
+    {
+      "path": "tests/test_public_api.py",
+      "sha256": "ad18c8d97d1eeb9c86ddd5a661231e196993f520502c90f59f9bd8656f89e695"
+    },
+    {
+      "path": "tests/test_v61_phase2_api.py",
+      "sha256": "b4eacf6b17098c0c74a3073e55038fea316e3405734f04889ee3c052e5612cda"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "deaa24642302b640890fc2f80b947acec49ef34921fb46e9c57ec65a38e5475b"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/phase-DB2-spec.md",
+      "sha256": "ac7be8d6454d3fe0878c4edbfdd7d283d84f03875757435db22116c6cac5d9bf"
+    }
+  ],
+  "head": "028a9d540c63bdc472fbcc0d2b4d0a4807c8f18f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review functional data semantics and the read-only API. Check identity, modality, coverage, duplicates, supported shapes and disclosure by inspection and small ordinary-data fixtures. The worktree .venv has DuckDB 1.5.5. Bound individual commands to 45 seconds. Do not conduct attack simulation or vulnerability reproduction.",
+  "subject": "phase",
+  "version": 1
+}

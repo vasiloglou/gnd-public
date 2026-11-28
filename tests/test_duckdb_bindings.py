@@ -82,3 +82,45 @@ def test_refusals_and_disclosure(tmp_path, monkeypatch):
     with duckdb.connect(str(db)) as conn:
         conn.execute("INSERT INTO listed VALUES (NULL)")
     assert api.check_duckdb(model, db, bindings=bindings)["error"] == "null-in-bound-column"
+
+
+def test_deadline_and_protected_role(tmp_path, monkeypatch):
+    from gnd import duckdb_check
+
+    model, db, bindings = fixture(tmp_path)
+    doc = json.loads(model.read_text())
+    doc["fact_types"][0]["roles"][1]["redact"] = True
+    model.write_text(json.dumps(doc))
+    projected = api.check_duckdb(model, db, bindings=bindings)
+    assert projected["exit_code"] == 1
+    assert all("examples" not in row for row in projected["verdicts"])
+    for limit in (-1, 101, True):
+        assert api.check_duckdb(model, db, bindings=bindings, max_examples=limit)["error"] == "invalid-example-limit"
+    assert "error" not in api.check_duckdb(model, db, bindings=bindings, max_examples=100)
+    class Clock:
+        def __init__(self):
+            self.now = 0
+
+        def monotonic(self):
+            self.now += 1
+            return self.now
+    monkeypatch.setattr(duckdb_check, "time", Clock())
+    assert api.check_duckdb(model, db, bindings=bindings, timeout_seconds=1)["error"] == "deadline-exceeded"
+
+
+def test_column_collation_and_model_without_constraints(tmp_path):
+    model, db, bindings = fixture(tmp_path)
+    doc = json.loads(model.read_text())
+    pair = doc["fact_types"][0]
+    pair["constraints"] = [rule("uniqueness", roles=["label"])]
+    doc["constraints"] = []
+    model.write_text(json.dumps(doc))
+    with duckdb.connect(str(db)) as conn:
+        conn.execute('CREATE TABLE collated (k INTEGER, v VARCHAR COLLATE NOCASE)')
+        conn.execute("INSERT INTO collated VALUES (1, 'A'), (2, 'a')")
+    bindings["facts"]["pair"] = {"table": "collated", "roles": {"key": "k", "label": "v"}}
+    assert api.check_duckdb(model, db, bindings=bindings)["exit_code"] == 0
+    del pair["constraints"]
+    model.write_text(json.dumps(doc))
+    result = api.check_duckdb(model, db, bindings=bindings)
+    assert result["exit_code"] == 0 and result["verdicts"] == []

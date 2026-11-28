@@ -51,3 +51,7 @@ The DuckDB lowering keeps variables correlated across the consequent atoms and m
 No repository files were changed. My only write was the review summary at `~/.claude/plans/review-brief-a-elegant-river.md`. The probes passed models and populations in memory or through pipes, and the generated programs used their own self-removing temporary directory.
 
 VERDICT: CHANGES_REQUESTED
+
+My first probe batch was stopped when it hit its 10-minute background limit, and it printed nothing first. It doesn't change the review: I re-ran the same cases unbuffered in a later batch, and those results are what the review reports.
+
+One case from that batch never re-ran: a three-atom existential chain whose two consequent atoms share a variable that the antecedent never binds. Add it to the "not checked" list. The verdict stays CHANGES_REQUESTED.

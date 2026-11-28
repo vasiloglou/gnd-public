@@ -877,7 +877,7 @@ def _declared_case_findings(
     from gnd.exp.session_contract import (
         SessionContractError,
         TransitionAcceptance,
-        read_session_contract,
+        read_session_contract_with_digest,
     )
     from gnd.exp.session_eval import case_decision
     from gnd.exp.session_store import SessionResult, SessionStore
@@ -888,14 +888,23 @@ def _declared_case_findings(
     except (ValidationError, ValueError, RecursionError):
         session_result = None
     if session_result is not None:
-        if session_result.schema_version not in {5, 6, 7}:
-            return []
         contract_path = experiment_root / SESSION_CONTRACT_FILENAME
+        if session_result.schema_version not in {5, 6, 7}:
+            # An older terminal envelope has no binding. Historical runs may
+            # lack a retained contract, but portable-v2 requires that binding.
+            try:
+                declared = _rf7_input.loads(_read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES))
+            except (OSError, ValueError, RecursionError):
+                return []
+            if isinstance(declared, dict) and declared.get("prompt_format") == "portable-v2":
+                return [_session_finding(run.root.name, "portable-v2 requires a contract-bound terminal result")]
+            return []
         try:
-            raw = _read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES)
-            document = _rf7_input.loads(raw)
-            selected_id = experiment_id or document["experiment_id"]
-            contract = read_session_contract(
+            selected_id = experiment_id
+            if selected_id is None:
+                raw = _read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES)
+                selected_id = _rf7_input.loads(raw)["experiment_id"]
+            contract, contract_digest = read_session_contract_with_digest(
                 contract_path,
                 experiment_root=experiment_root,
                 experiment_id=selected_id,
@@ -933,7 +942,7 @@ def _declared_case_findings(
             for row in session_result.walk_floors
         }
         case_names = ", ".join(sorted(expected)) or "<none>"
-        if session_result.contract_sha256 != hashlib.sha256(raw).hexdigest():
+        if session_result.contract_sha256 != contract_digest:
             return [
                 _session_finding(
                     run.root.name,
@@ -956,6 +965,7 @@ def _declared_case_findings(
                 run.root,
                 run_id=run.root.name,
                 contract_id=contract.experiment_id,
+                portable_media=contract.portable_media,
             )
             if session_result.schema_version in {6, 7}:
                 from gnd.exp.session_replay import reconstruct
@@ -976,7 +986,8 @@ def _declared_case_findings(
                     expected_payload_versions=case_payload_versions(contract, experiment_root),
                 )
             if (
-                hashlib.sha256(attempt_bytes).hexdigest()
+                record.evaluation.contract_sha256 != contract_digest
+                or hashlib.sha256(attempt_bytes).hexdigest()
                 != session_result.best_attempt_manifest_sha256
                 or record.candidate_inventory.tree_sha256 != session_result.best_candidate_sha256
             ):

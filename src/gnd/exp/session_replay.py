@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json  # noqa: F401 -- historical compatibility binding
+from functools import partial
 
 from gnd import input_policy as _rf7_input
 from gnd.admission_validation import constraint_annotations, validate_reference_transport
@@ -75,7 +76,7 @@ def _model(case, experiment):
     return model, references
 
 
-def _evaluate(case, raw, process_exit, snapshot, experiment, digest, contract_sha, run_root=None):
+def _evaluate(case, raw, process_exit, snapshot, experiment, digest, contract_sha, run_root=None, *, portable_media=False):
     if isinstance(case.acceptance, TestsAcceptance):
         return validate_tests_payload(
             raw,
@@ -150,7 +151,7 @@ def _evaluate(case, raw, process_exit, snapshot, experiment, digest, contract_sh
             update={"coverage": {ft: row for ft, row in result.coverage.items() if ft not in owned}}
         )
     observations = observe_expected_outputs(
-        case, {f.entry.path: f.entry.sha256 for f in _collect_candidate(snapshot)[1]}
+        case, {f.entry.path: f.entry.sha256 for f in _collect_candidate(snapshot, portable_media=portable_media)[1]}
     )
     result = result.model_copy(update={"expected_outputs": observations})
     if case.judgment_gate is not None:
@@ -262,6 +263,7 @@ def _feedback(contract, evaluation, invocation, disposition, experiment, redacti
 
 def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
     """Reject partial, stale or tampered evidence before another invocation."""
+    collect = partial(_collect_candidate, portable_media=contract.portable_media)
     store._assert_store_layout()
     if (store.root / "result.json").exists() and not allow_terminal:
         raise ValueError("terminal runs cannot resume")
@@ -338,7 +340,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
             or (policy_sha256 is not None and launch.policy_sha256 != policy_sha256)
         ):
             raise ValueError("launch/invocation binding differs")
-        inventory, _ = _collect_candidate(directory / record.candidate_snapshot)
+        inventory, _ = collect(directory / record.candidate_snapshot)
         if inventory != record.candidate_inventory:
             raise ValueError("snapshot inventory differs")
         edit = record.candidate_edit
@@ -359,7 +361,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
                     if index > 1
                     else directory / "base"
                 )
-                base_hash = _collect_candidate(base)[0].tree_sha256
+                base_hash = collect(base)[0].tree_sha256
                 parsed_proposal = read_patch_document(proposal)
                 mode = proposal_mode(parsed_proposal, contract)
                 if edit.mode != mode:
@@ -374,7 +376,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
                     allow_initial_seed=index == 1,
                 )
                 if files != {
-                    f.entry.path: f.data for f in _collect_candidate(directory / "candidate")[1]
+                    f.entry.path: f.data for f in collect(directory / "candidate")[1]
                 }:
                     raise ValueError("proposal reconstruction differs")
         results = []
@@ -391,6 +393,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
                     inventory.tree_sha256,
                     contract_sha,
                     store.root,
+                    portable_media=contract.portable_media,
                 )
             )
         rebuilt = AttemptEvaluation(

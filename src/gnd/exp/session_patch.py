@@ -144,7 +144,7 @@ def apply_candidate_patch(
         try:
             from gnd.exp.session_records import _collect_candidate
 
-            inventory, collected = _collect_candidate(base_root)
+            inventory, collected = _collect_candidate(base_root, portable_media=contract.portable_media)
             if inventory.tree_sha256 != base_sha256:
                 _refuse("stale-base", "base bytes differ from bound identity")
             files = {leaf.entry.path: leaf.data for leaf in collected}

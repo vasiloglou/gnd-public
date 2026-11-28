@@ -63,15 +63,24 @@ def predecessor_body(node):
 
 
 def reader_expected(row):
-    if row['function'] != 'reconstruct':
-        return row['ast_sha256']
     import json
     from pathlib import Path
 
     evidence = Path(__file__).resolve().parents[2] / '.gnd-planning/milestones/code-refactoring/evidence'
-    successor = json.loads((evidence / 'RF9-repair/reconstruct-successor.json').read_text())
-    ep2 = evidence.parents[1] / 'input-and-evidence-portability/evidence/EP2/reconstruct-successor.json'
-    current = json.loads(ep2.read_text())
-    assert current['predecessor_sha256'] == successor['ast_sha256']
-    assert (current['function'], current['path']) == (successor['function'], successor['path'])
-    return current['ast_sha256']
+    portability = evidence.parents[1] / 'input-and-evidence-portability/evidence'
+    name = row['function']
+    expected = row['ast_sha256']
+    path = row['physical_path']
+    if name == 'reconstruct':
+        successor = json.loads((evidence / 'RF9-repair/reconstruct-successor.json').read_text())
+        ep2 = evidence.parents[1] / 'input-and-evidence-portability/evidence/EP2/reconstruct-successor.json'
+        current = json.loads(ep2.read_text())
+        assert current['predecessor_sha256'] == successor['ast_sha256']
+        assert (current['function'], current['path']) == (successor['function'], successor['path'])
+        expected = current['ast_sha256']
+    changes = json.loads((portability / 'EP3/session-body-successors.json').read_text())
+    if name in changes:
+        change = changes[name]
+        assert change['path'] == path and change['predecessor_sha256'] == expected
+        expected = change['ast_sha256']
+    return expected

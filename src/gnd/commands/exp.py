@@ -343,7 +343,7 @@ def _cmd_exp_run(
 
         locator = (
             f"../session.contract.json (sha256:{contract_sha256})"
-            if contract.prompt_format == "portable-v1"
+            if contract.prompt_format in {"portable-v1", "portable-v2"}
             else str(contract_path.absolute())
         )
         prompt = (

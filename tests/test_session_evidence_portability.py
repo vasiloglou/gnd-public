@@ -1,4 +1,4 @@
-"""Compare raw portable-v1 session evidence while varying one input at a time."""
+"""Compare raw versioned session evidence while varying one input at a time."""
 
 import hashlib
 import json
@@ -51,7 +51,7 @@ def roster_digest(observed):
     return hashlib.sha256("\n".join(names).encode()).hexdigest()
 
 
-def measure(version, tmp_path, monkeypatch):
+def measure(version, tmp_path, monkeypatch, selector="portable-v1", trials=None):
     # The fixture includes the external command, its state and its policy.
     # Rebuild each trial from the same pristine tree at the same absolute path.
     work = tmp_path / "work"
@@ -60,14 +60,14 @@ def measure(version, tmp_path, monkeypatch):
     relative = built.root.relative_to(work)
     contract = built.root / "session.contract.json"
     content = json.loads(contract.read_bytes())
-    content["prompt_format"] = "portable-v1"
+    content["prompt_format"] = selector
     contract.write_text(json.dumps(content, sort_keys=True))
     (built.root / "candidate" / "portable.txt").write_bytes(b"a")
     seed = tmp_path / "seed"
     work.rename(seed)
     return {
         trial: run_trial(trial, work, seed, relative, built, monkeypatch)
-        for trial in ("baseline", "root", "host", "extension", "contract", "candidate", "clock")
+        for trial in trials or ("baseline", "root", "host", "extension", "contract", "candidate", "clock")
     }
 
 
@@ -165,3 +165,97 @@ def test_comparison_detects_absence_and_opaque_values():
     }
     assert roster_digest(baseline) != roster_digest(altered)
     assert changed_coordinates(coordinates({"r.json": b"true"}), coordinates({"r.json": b"1"}))
+
+
+@pytest.mark.parametrize("version", [6, 7, 8])
+def test_v2_raw_evidence_repeats_across_root_and_registry(version, tmp_path, monkeypatch):
+    outputs = measure(version, tmp_path, monkeypatch, "portable-v2")
+    _, baseline = outputs["baseline"]
+    assert baseline == outputs["root"][1] == outputs["host"][1]
+    for trial in ("extension", "contract", "candidate", "clock"):
+        if trial != "extension":
+            assert baseline.keys() == outputs[trial][1].keys()
+        assert baseline != outputs[trial][1], trial
+    launch = json.loads(baseline["launches/0001.json"])
+    terminal = json.loads(baseline["result.json"])
+    assert terminal["contract_sha256"] == launch["contract_sha256"]
+    for trial in ("candidate", "extension"):
+        other = json.loads(outputs[trial][1]["launches/0001.json"])
+        assert other["candidate_inventory_sha256"] != launch["candidate_inventory_sha256"]
+    other = json.loads(outputs["contract"][1]["result.json"])
+    assert other["contract_sha256"] != terminal["contract_sha256"]
+    assert json.loads(outputs["clock"][1]["result.json"])["best_attempt_manifest_sha256"] != terminal["best_attempt_manifest_sha256"]
+
+
+@pytest.mark.parametrize(("filename", "media"), [
+    ("nested/X.CsV", "text/csv"), ("foo.JSON", "application/json"), ("README.md", "text/markdown"),
+    ("a.b.py", "text/x-python"), ("data.tsv", "text/tab-separated-values"), ("file.TXT", "text/plain"),
+    ("m.YAML", "application/yaml"), ("m.yml", "application/yaml"), ("a.unknown", "application/octet-stream"),
+    (".yaml", "application/octet-stream"), ("NOTICE", "application/octet-stream"),
+])
+def test_v2_media_and_encoding_are_independent(filename, media):
+    from gnd.exp.session_records import _classify
+
+    assert _classify(filename, b"x", portable_media=True) == (media, "utf-8")
+    assert _classify(filename, b"\xff", portable_media=True) == (media, None)
+
+
+@pytest.mark.parametrize("selector", ["absolute-v1", "portable-v1", "portable-v2"])
+@pytest.mark.parametrize("version", [6, 7, 8])
+def test_retained_evidence_replays_after_relocation(version, selector, tmp_path, monkeypatch):
+    from gnd.exp.close import _declared_case_findings, _session_runs
+    from gnd.exp.session import case_payload_versions
+    from gnd.exp.session_contract import read_session_contract
+    from gnd.exp.session_store import SessionStore
+
+    measure(version, tmp_path, monkeypatch, selector, ("baseline",))
+    original, = (tmp_path / "baseline").rglob("session.contract.json")
+    root = tmp_path / "copied-experiment"
+    shutil.copytree(original.parent, root)
+    path = root / original.name
+    run, = _session_runs(root)[0]
+    terminal = run.root / "result.json"
+    retained = evidence_tree(run.root)
+    # Old contracts reproduce their publishing registry. v2 must also replay on
+    # a host that disagrees about every type in the same candidate.
+    def registry(name, *, strict):
+        if selector == "portable-v2":
+            return "text/x-other", None
+        return ("text/plain" if Path(name).suffix == ".txt" else "application/octet-stream"), None
+
+    monkeypatch.setattr(mimetypes, "guess_type", registry)
+    contract = read_session_contract(path, experiment_root=root, experiment_id=json.loads(path.read_bytes())["experiment_id"])
+    store = SessionStore(run.root, run_id=run.root.name, contract_id=contract.experiment_id)
+    with pytest.raises(ValueError, match="terminal"):
+        store.read_resume_state(contract)
+    def findings():
+        return _declared_case_findings(run, root, terminal.read_bytes(), experiment_id=contract.experiment_id)
+
+    assert findings() == []
+    assert evidence_tree(run.root) == retained
+    if selector == "portable-v2":
+        if version == 6:
+            terminal_bytes = terminal.read_bytes()
+            downgraded = json.loads(terminal_bytes)
+            downgraded["schema_version"] = 3
+            for field in ("contract_sha256", "walk_floors", "redaction"):
+                del downgraded[field]
+            terminal.write_text(json.dumps(downgraded))
+            assert "contract-bound terminal" in str(findings())
+            terminal.write_bytes(terminal_bytes)
+        contract_bytes = path.read_bytes()
+        relabeled = json.loads(contract_bytes)
+        relabeled["prompt_format"] = "portable-v1"
+        path.write_text(json.dumps(relabeled))
+        assert "different session contract digest" in str(findings())
+        path.write_bytes(contract_bytes)
+        best = json.loads(terminal.read_bytes())["best_attempt"]
+        leaf, = (run.root / "attempts" / f"{best:04d}").rglob("portable.txt")
+        leaf.write_bytes(b"tampered")
+        assert findings()
+    elif version == 6:
+        # Historical v6 without a walk floor used an unbound terminal envelope.
+        # Exercise its complete immutable attempt reader on a disposable copy.
+        terminal.unlink()
+        state = store.read_resume_state(contract, expected_payload_versions=case_payload_versions(contract, root))
+        assert state.next_attempt_index > 1

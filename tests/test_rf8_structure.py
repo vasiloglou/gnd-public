@@ -65,8 +65,6 @@ def test_unchanged_moved_bodies_and_shim_identity():
                       if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
                       and n.name == row['name']]
         node = next((n for n in candidates if hashlib.sha256(predecessor_body(copy.deepcopy(n)).encode()).hexdigest() == row['ast_sha256']), candidates[-1])
-        if row['name'] == 'reconstruct':
-            row = dict(row, ast_sha256=reader_expected({'function': 'reconstruct'}))
         if row['name'] == '_model':
             successors = json.loads((ROOT / '.gnd-planning/milestones/model-composition/evidence/MC1/body-successors.json').read_text())
             successor, = successors
@@ -80,7 +78,8 @@ def test_unchanged_moved_bodies_and_shim_identity():
             row = dict(row, ast_sha256=change["ast_sha256"])
         # Run's public identity lookup intentionally changes; its end-to-end matrix is G3.
         if row['name'] != 'run':
-            assert hashlib.sha256(predecessor_body(node).encode()).hexdigest() == row['ast_sha256'], row['name']
+            expected = reader_expected({'function': row['name'], 'physical_path': row['new'], 'ast_sha256': row['ast_sha256']})
+            assert hashlib.sha256(predecessor_body(node).encode()).hexdigest() == expected, row['name']
         old = importlib.import_module(row['old'][4:-3].replace('/', '.'))
         new = importlib.import_module(row['new'][4:-3].replace('/', '.'))
         assert getattr(old, row['name']) is getattr(new, row['name'])
@@ -89,8 +88,7 @@ def test_unchanged_moved_bodies_and_shim_identity():
 def test_reader_body_observer_can_fail():
     rows = json.loads((EVIDENCE / 'reader-base.json').read_text())['functions']
     for row in rows:
-        if row['function'] == 'reconstruct':
-            row = dict(row, ast_sha256=reader_expected({'function': 'reconstruct'}))
+        row = dict(row, ast_sha256=reader_expected(row))
         source = (ROOT / row['physical_path']).read_text()
         node = next(n for n in ast.walk(ast.parse(source))
                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == row['function'])

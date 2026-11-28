@@ -260,33 +260,33 @@ def test_retained_evidence_replays_after_relocation(version, selector, tmp_path,
 
     assert findings() == []
     assert evidence_tree(run.root) == retained
-    if selector == "portable-v2":
-        if version == 6:
-            terminal_bytes = terminal.read_bytes()
-            downgraded = json.loads(terminal_bytes)
-            downgraded["schema_version"] = 3
-            for field in ("contract_sha256", "walk_floors", "redaction"):
-                del downgraded[field]
-            terminal.write_text(json.dumps(downgraded))
-            assert "contract-bound terminal" in str(findings())
-            terminal.write_bytes(terminal_bytes)
-        contract_bytes = path.read_bytes()
-        relabeled = json.loads(contract_bytes)
-        relabeled["prompt_format"] = "portable-v1"
-        path.write_text(json.dumps(relabeled))
-        assert "different session contract digest" in str(findings())
-        path.write_bytes(contract_bytes)
-        best = json.loads(terminal.read_bytes())["best_attempt"]
-        leaf, = (run.root / "attempts" / f"{best:04d}").rglob("portable.txt")
-        leaf.write_bytes(b"tampered")
-        assert findings()
-    elif version == 6:
-        contract_bytes = path.read_bytes()
-        path.write_bytes(contract_bytes + b" ")
-        assert "different session contract digest" in str(findings())
-        path.unlink()
-        assert findings()
-        path.write_bytes(contract_bytes)
+    if version == 6 and selector == "portable-v2":
+        terminal_bytes = terminal.read_bytes()
+        downgraded = json.loads(terminal_bytes)
+        downgraded["schema_version"] = 3
+        for field in ("contract_sha256", "walk_floors", "redaction"):
+            del downgraded[field]
+        terminal.write_text(json.dumps(downgraded))
+        assert "contract-bound terminal" in str(findings())
+        terminal.write_bytes(terminal_bytes)
+
+    contract_bytes = path.read_bytes()
+    relabeled = json.loads(contract_bytes)
+    relabeled["prompt_format"] = "absolute-v1" if selector == "portable-v1" else "portable-v1"
+    path.write_text(json.dumps(relabeled))
+    assert "different session contract digest" in str(findings())
+    path.unlink()
+    assert findings()
+    path.write_bytes(contract_bytes)
+
+    best = json.loads(terminal.read_bytes())["best_attempt"]
+    leaf, = (run.root / "attempts" / f"{best:04d}").rglob("portable.txt")
+    original_bytes = leaf.read_bytes()
+    leaf.write_bytes(b"changed")
+    assert findings()
+    leaf.write_bytes(original_bytes)
+    assert findings() == []
+    if version == 6 and selector != "portable-v2":
         # Historical v6 without a walk floor used an unbound terminal envelope.
         # Exercise its complete immutable attempt reader on a disposable copy.
         terminal.unlink()

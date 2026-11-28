@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reason": "EP3 declares both selector types, the fixed media table lookup and the typed close findings.",
+  "reason": "EP3 declares both selector types and the fixed media table lookup.",
   "predecessor": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/guarded-query-successor.json",
   "predecessor_sha256": "03f7b310c48a3b15ed8e3af4712ee3e36afa752185c5299788001cdc2aebdc0a",
   "removed": [
@@ -18,12 +18,6 @@
     ]
   ],
   "added": [
-    [
-      "src/gnd/exp/close.py",
-      "_unbound_result_findings",
-      "list[CloseFinding]",
-      1
-    ],
     [
       "src/gnd/exp/session_contract.py",
       "DataDrivenContract",
@@ -43,6 +37,6 @@
       1
     ]
   ],
-  "result_distinct_rows": 8555,
-  "result_occurrences": 10618
+  "result_distinct_rows": 8554,
+  "result_occurrences": 10617
 }

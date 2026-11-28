@@ -856,28 +856,19 @@ def _close_contract(root: Path, experiment_id: str | None):
     return read_session_contract_with_digest(path, experiment_root=root, experiment_id=experiment_id)
 
 
-def _unbound_result_findings(run: _SessionRun, experiment_root: Path, experiment_id: str | None) -> list[CloseFinding]:
-    """An older result from a declared adapter still has a contract-bound launch."""
-    from gnd.artifacts import ArtifactError, read_regular_bounded
-    from gnd.exp.session_contract import SessionContractError
+def _declared_launch_digest(run: _SessionRun) -> str | None:
+    """Locate the contract binding when an older terminal has no digest field."""
+    from gnd.artifacts import read_regular_bounded
     from gnd.exp.session_records import MAX_CANDIDATE_FILE_BYTES, DeclaredLaunchIntent
 
-    try:
-        data, _ = read_regular_bounded(run.root, "launches/0001.json", max_bytes=MAX_CANDIDATE_FILE_BYTES)
-        document = _rf7_input.loads(data)
-        if isinstance(document, dict) and document.get("schema_version") == 1:
-            return []
-        launch = DeclaredLaunchIntent.model_validate(document)
-        if launch.run_id != run.root.name or launch.attempt_index != 1:
-            raise ValueError("first launch belongs to a different run or attempt")
-        contract, digest = _close_contract(experiment_root, experiment_id)
-        if launch.contract_sha256 != digest:
-            raise ValueError("launch is bound to a different session contract digest")
-        if contract.portable_media or contract.profile.patch:
-            raise ValueError(f"{contract.prompt_format} requires a contract-bound terminal result for this session")
-    except (ArtifactError, OSError, ValueError, TypeError, KeyError, RecursionError, SessionContractError) as error:
-        return [_session_finding(run.root.name, f"could not verify the declared session launch: {error}")]
-    return []
+    data, _ = read_regular_bounded(run.root, "launches/0001.json", max_bytes=MAX_CANDIDATE_FILE_BYTES)
+    document = _rf7_input.loads(data)
+    if isinstance(document, dict) and document.get("schema_version") == 1:
+        return None
+    launch = DeclaredLaunchIntent.model_validate(document)
+    if launch.run_id != run.root.name or launch.attempt_index != 1:
+        raise ValueError("first launch belongs to a different run or attempt")
+    return launch.contract_sha256
 
 
 def _declared_case_findings(
@@ -906,6 +897,7 @@ def _declared_case_findings(
     """
     from pydantic import ValidationError
 
+    from gnd.artifacts import ArtifactError
     from gnd.exp.session import case_payload_versions
     from gnd.exp.session_contract import (
         SessionContractError,
@@ -920,11 +912,17 @@ def _declared_case_findings(
     except (ValidationError, ValueError, RecursionError):
         session_result = None
     if session_result is not None:
-        if session_result.schema_version not in {5, 6, 7}:
-            return _unbound_result_findings(run, experiment_root, experiment_id)
+        result_digest = session_result.contract_sha256
         try:
+            if result_digest is None:
+                result_digest = _declared_launch_digest(run)
+                if result_digest is None:
+                    return []
             contract, contract_digest = _close_contract(experiment_root, experiment_id)
+            if session_result.contract_sha256 is None and (contract.portable_media or contract.profile.patch):
+                raise ValueError(f"{contract.prompt_format} requires a contract-bound terminal result for this session")
         except (
+            ArtifactError,
             OSError,
             ValueError,
             TypeError,
@@ -958,7 +956,7 @@ def _declared_case_findings(
         }
         case_names = ", ".join(sorted(expected))
         subject = f"walk-floor result for declared case(s) {case_names}" if expected else "contract-bound session result"
-        if session_result.contract_sha256 != contract_digest:
+        if result_digest != contract_digest:
             return [
                 _session_finding(
                     run.root.name,

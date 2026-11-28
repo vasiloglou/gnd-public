@@ -1,0 +1,96 @@
+{
+  "base": "741aa5f1",
+  "claims": [],
+  "created": "2026-11-28T16:50:18.763343+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/reviews/MA3-r1/diff.patch",
+      "sha256": "be6dcaf53dfc912e1b4e5285ce77f3be76c04d6036bc0d84d1c918a5e728c015"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/invalid.py",
+      "sha256": "62b991a8a386bb1126faa686bb65901c6cb7da42518fc148950fe2b20afa9cf1"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-invalid.txt",
+      "sha256": "77b423ec7aebde0be8de3a085b665a4ff957ff70b749dbe148ee90f46ef8e222"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/mypy-valid.txt",
+      "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/regeneration.json",
+      "sha256": "cc990673225e66f05a88c2135759670616637da278672a6633da0d4d985a637d"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA3/valid.py",
+      "sha256": "5c76c3dcbaf8a128a5b9ed25b4d2360125ba4eb5a85ed4bc15b7016e5fd0c38a"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "402612a8883a66f2a1fd4a1ce16c75583d1e519c47174cdb17517293eded3af9"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "3bcd540a3c101b3ea7fe75dea22d1db7854b1f149eb88f891ddcc57d2b35d233"
+    },
+    {
+      "path": "dev/components/modules/codegen.md",
+      "sha256": "a3c6332a8e94280900eefc61d60acd317acfdc17f13cea0fbabc9b2cc8ac88b2"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "bc1d825416eb7fc14de0d1bf8217f303b3aa1a612b8cd31f2be029b121cb76cd"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "7eca9e004d656ad2d6caaec21cf3edcbc57925a743deab701f30da2f94822d4d"
+    },
+    {
+      "path": "src/gnd/codegen/emit.py",
+      "sha256": "a1ad92c39e8c347b99aa3deaa5dd885ffa3c9d8e0709f0036c3e95c5d9afab71"
+    },
+    {
+      "path": "src/gnd/codegen/service.py",
+      "sha256": "f3cf82a0643d2874d184cdd58b154e8645434115a4158a789419636bc135895d"
+    },
+    {
+      "path": "src/gnd/codegen/typed_rows.py",
+      "sha256": "d94cc2dab9707cdc85a26adb7c653b1c056a0eddb390dfc7694d82ecc41949f2"
+    },
+    {
+      "path": "src/gnd/commands/codegen.py",
+      "sha256": "cb565dab4c0ca9933e134b3569ea9531825496851f6e364e9534f4a9238d265c"
+    },
+    {
+      "path": "tests/fixtures/typed-populations/events.orm.yaml",
+      "sha256": "61cd4ecfee3fc06adfc6c173ceba83b215870d37a1b1867c6726f547ce85a467"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "9ecdc96c535333e630488d51f69c952d71ef2902d89400fb39ac66ee3380e5ac"
+    },
+    {
+      "path": "tests/test_typed_populations.py",
+      "sha256": "a0189084f0a57bc0a398772d24b640f7e2660f6241ebad3e0b02f1b613626029"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "0e748ce41f1259e51e3eee7b15dedbc2060317cb40489d8585c35187dd336ed0"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/phase-MA3-spec.md",
+      "sha256": "5f179d2ae0b61be6d2f2a010efd6314917c7be63bfb3c537f3ad8351582e6a9f"
+    }
+  ],
+  "head": "14ea97b99dea8f698f23526f2878ea628271ace8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review typed row generation, runtime decoding, input compatibility, native loader semantics and static typing. Try legal atypical models and bound all commands. No attack simulation or vulnerability reproduction.",
+  "subject": "phase",
+  "version": 1
+}

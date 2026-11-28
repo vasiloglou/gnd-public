@@ -98,3 +98,5 @@ A list at a fact type’s `derivation_rule` expands to a `clauses` mapping conta
 ### Typed Python populations
 
 Run `gnd codegen MODEL --out PROJECT --typed-rows` to add a derived `typed_rows.py` beside the generated tools. Import a `Row_<fact>` class and pass its instances to `make_population(rows, covers=[...])`. Keyword roles use the same Python symbol mapping as the generated tools. The typed reader takes a population path. Both entry points accept `model_path=` to locate the bound model after moving the project. A change in model content requires regeneration. The returned bundle provides typed `rows` and a detached `to_document()` for JSON interchange. Coverage is explicit, including for empty relations. The existing constructors in `tools.py` retain their dictionary interface.
+
+The generated default model location is captured at generation time. Use `model_path` when the model moves. For a format-version-2 opaque value, pass `OpaqueValue("label")` in a typed row. The builder selects version 2 when needed. It also accepts `instances`, `model_id`, `label`, `producer` and `format_version`. The bundle exposes native loader warnings.

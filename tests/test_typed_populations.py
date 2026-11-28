@@ -55,3 +55,37 @@ def test_generated_typed_population(tmp_path):
     before = hashes()
     assert _cmd_codegen(str(MODEL), str(project), typed_rows=True) == 0
     assert hashes() == before
+
+
+def test_portable_calls_and_opaque_values(tmp_path, monkeypatch):
+    import os
+
+    here = Path.cwd()
+    project = tmp_path / "typed-project"
+    relative = os.path.relpath(MODEL, here)
+    assert _cmd_codegen(relative, str(project), typed_rows=True) == 0
+    monkeypatch.chdir(tmp_path)
+    typed = runpy.run_path(str(next(project.glob("*/typed_rows.py"))))
+    marker = typed["OpaqueValue"]("unobserved")
+    row = typed["Row_event"](key=marker, seq=2)
+    pop = typed["make_population"]([row], covers=["event"], model_id="account-events",
+                                   instances={"n": [2]}, label="boundary")
+    document = pop.to_document()
+    assert document["format_version"] == 2
+    assert document["facts"]["event"][0]["key"] == {"$opaque": "unobserved"}
+    assert document["instances"] == {"n": [2]}
+    path = tmp_path / "opaque.json"
+    path.write_text(json.dumps(document))
+    loaded = typed["read_population"](path)
+    assert loaded.rows == (row,) and loaded.to_document() == document
+
+
+def test_builtin_type_names_as_roles(tmp_path):
+    model = tmp_path / "symbols.orm.yaml"
+    model.write_text(MODEL.read_text().replace("role_name: key", "role_name: str")
+                     .replace("role_name: seq", "role_name: int"))
+    project = tmp_path / "symbols-project"
+    assert _cmd_codegen(str(model), str(project), typed_rows=True) == 0
+    path = next(project.glob("*/typed_rows.py"))
+    typed = runpy.run_path(str(path))
+    assert typed["Row_event"](str="k", int=2).int == 2

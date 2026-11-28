@@ -106,9 +106,10 @@ Runtime and source generation for opt-in, model-bound Python population rows.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `TypedRow` | class | 28 | (no docstring) |
-| `TypedPopulation` | class(Generic[R]) | 49 | (no docstring) |
-| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 53 | (no docstring) |
-| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 73 | (no docstring) |
-| `build_typed(rows, covers, model_path, digest, classes, source) -> TypedPopulation[R]` | function | 83 | (no docstring) |
-| `render_typed_rows(model, model_path)` | function | 98 | (no docstring) |
+| `OpaqueValue` | class | 29 | (no docstring) |
+| `TypedRow` | class | 37 | (no docstring) |
+| `TypedPopulation` | class(Generic[R]) | 60 | (no docstring) |
+| `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 65 | (no docstring) |
+| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 90 | (no docstring) |
+| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 100 | (no docstring) |
+| `render_typed_rows(model, model_path)` | function | 130 | (no docstring) |

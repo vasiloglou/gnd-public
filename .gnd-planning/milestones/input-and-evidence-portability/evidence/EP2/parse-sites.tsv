@@ -5,9 +5,9 @@ src/gnd/api.py	1143	_compose_with_inputs	model_module.load_model_bytes	raw
 src/gnd/api.py	1163	_compose_with_inputs	_rf7_input.loads	composed.population_bytes
 src/gnd/api.py	1328	judgments	load_model_bytes	mr
 src/gnd/api.py	1329	judgments	load_population_bytes	pr
-src/gnd/architecture.py	193	_preflight_yaml	YAML(typ='safe').parse	text
-src/gnd/architecture.py	224	_load_yaml	YAML(typ='safe').load	text
-src/gnd/architecture.py	468	load_architecture_contract	parse_architecture_contract_bytes	data
+src/gnd/architecture.py	192	_preflight_yaml	YAML(typ='safe').parse	text
+src/gnd/architecture.py	223	_load_yaml	YAML(typ='safe').load	text
+src/gnd/architecture.py	467	load_architecture_contract	parse_architecture_contract_bytes	data
 src/gnd/assurance/_wire.py	122	_json	_rf7_input.loads	text
 src/gnd/assurance/inheritance.py	209	_exports	ast.parse	text
 src/gnd/checking_service.py	418	_run_check_raw	load_population_bytes	base_bytes
@@ -196,11 +196,11 @@ src/gnd/population.py	456	_parse_document_bytes	yaml.load	text
 src/gnd/population.py	472	cell	parse	primitive
 src/gnd/population.py	611	load_population	load_population_bytes	read_population_bytes(path)
 src/gnd/population_shape.py	321	_prepared	_rf7_input.loads	content
-src/gnd/rai_import.py	119	parse_rai_model_bytes	yaml.parse	text
-src/gnd/rai_import.py	129	parse_rai_model_bytes	yaml.load	text
-src/gnd/rai_import.py	424	plan_rai_import	_rf7_input.loads	files('gnd').joinpath('rai-alias.schema.json').read_text(encoding='utf-8')
-src/gnd/rai_import.py	428	plan_rai_import	parse_rai_model_bytes	data
-src/gnd/rai_import.py	649	plan_rai_import	_rf7_input.loads	files('gnd').joinpath('rai-alias.schema.json').read_text(encoding='utf-8')
+src/gnd/rai_import.py	120	parse_rai_model_bytes	yaml.parse	text
+src/gnd/rai_import.py	133	parse_rai_model_bytes	yaml.load	text
+src/gnd/rai_import.py	428	plan_rai_import	_rf7_input.loads	files('gnd').joinpath('rai-alias.schema.json').read_text(encoding='utf-8')
+src/gnd/rai_import.py	432	plan_rai_import	parse_rai_model_bytes	data
+src/gnd/rai_import.py	653	plan_rai_import	_rf7_input.loads	files('gnd').joinpath('rai-alias.schema.json').read_text(encoding='utf-8')
 src/gnd/recovery/inventory.py	67	<module>	_YAML.load	'{}\n'
 src/gnd/recovery/inventory.py	750	_load_yaml_static	_YAML.parse	text
 src/gnd/recovery/inventory.py	752	_load_yaml_static	_YAML.load	text
@@ -219,13 +219,13 @@ src/gnd/review/runner.py	735	_strict_json	_rf7_input.loads	text
 src/gnd/review/runner.py	1599	load_panel_run	PanelRun.model_validate_json	marker
 src/gnd/review/service.py	253	_cmd_review_finalize	PanelSynthesis.model_validate_json	raw
 src/gnd/semantic_spec.py	1866	_guarded_term_scalar	parse	value.kind
-src/gnd/skills/gnd-adopt/scripts/verify_migration.py	164	load_migration	json.loads	raw
-src/gnd/skills/gnd-adopt/scripts/verify_migration.py	180	load_migration	json.loads	read_bounded_bytes(_SCHEMA_PATH, budget=budget)
-src/gnd/skills/gnd-adopt/scripts/verify_migration.py	209	_load_model_surface	YAML(typ='safe').parse	text
-src/gnd/skills/gnd-adopt/scripts/verify_migration.py	218	_load_model_surface	YAML(typ='safe').load	text
+src/gnd/skills/gnd-adopt/scripts/verify_migration.py	166	load_migration	json.loads	raw
+src/gnd/skills/gnd-adopt/scripts/verify_migration.py	182	load_migration	json.loads	read_bounded_bytes(_SCHEMA_PATH, budget=budget)
+src/gnd/skills/gnd-adopt/scripts/verify_migration.py	211	_load_model_surface	YAML(typ='safe').parse	text
+src/gnd/skills/gnd-adopt/scripts/verify_migration.py	220	_load_model_surface	YAML(typ='safe').load	text
 src/gnd/skills/gnd-model-from-text/scripts/validate_model.py	131	yaml_stream_guard_error	YAML(typ='safe').parse	text
-src/gnd/skills/gnd-model-from-text/scripts/validate_model.py	220	main	json.loads	_read_document(schema_path)
-src/gnd/skills/gnd-model-from-text/scripts/validate_model.py	232	main	yaml.load	text
+src/gnd/skills/gnd-model-from-text/scripts/validate_model.py	230	main	json.loads	_read_document(schema_path)
+src/gnd/skills/gnd-model-from-text/scripts/validate_model.py	242	main	yaml.load	text
 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py	114	_npm_inventory	json.loads	raw
 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py	132	_npm_latest	json.loads	raw
 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py	159	_load_qwen_settings	json.loads	data
@@ -234,7 +234,7 @@ src/gnd/snapshot_worker.py	58	check	load_population_bytes	population_bytes
 src/gnd/snapshot_worker.py	65	reply	input_policy.loads	raw
 src/gnd/solve.py	1281	_exp_run_index_from_stdout	_rf7_input.loads	bytes(chunks)
 src/gnd/synth/assemble.py	624	_materialize_structured_claims	_rf7_input.loads	json.dumps(asserted)
-src/gnd/synth/corpus_service.py	196	_read_index_json	_rf7_input.loads	read_utf8_bounded(path, max_bytes=_rf7_input.MAX_BYTES)
+src/gnd/synth/corpus_service.py	200	_read_index_json	_rf7_input.loads	read_utf8_bounded(path, max_bytes=_rf7_input.MAX_BYTES)
 src/gnd/synth/guarded_service.py	47	_confirm	load_population_bytes	json.dumps(population_doc, allow_nan=False).encode()
 src/gnd/synth/guarded_service.py	92	_ordinary_corpus	load_model_bytes	path.read_bytes()
 src/gnd/synth/poolfile.py	170	_load_pool_schema	_rf7_input.loads	text

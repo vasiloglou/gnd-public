@@ -130,9 +130,16 @@ def yaml_stream_guard_error(path: str | Path, *, text: str | None = None) -> str
     depth = 0
     for count, event in enumerate(YAML(typ="safe").parse(text), start=1):
         if count > MAX_YAML_EVENTS:
-            return f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} parse-event budget"
+            return (
+                f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} "
+                "parse-event budget for untrusted input"
+            )
         if isinstance(event, AliasEvent):
-            return f"YAML document '{path}' uses a refused alias '*{event.anchor}'"
+            return (
+                f"YAML document '{path}' uses an anchor/alias "
+                f"('*{event.anchor}') — aliases are rejected for untrusted "
+                "input (alias-amplification defense)"
+            )
         if isinstance(event, CollectionStartEvent):
             depth += 1
             if depth > MAX_YAML_DEPTH:
@@ -208,7 +215,10 @@ def main(argv: list[str] | None = None) -> int:
     except OSError:
         model_size = 0  # The read below diagnoses missing and unreadable models.
     if model_size > MAX_DOCUMENT_BYTES:
-        print(f"ERROR at $: model file {args.model} exceeds the {MAX_DOCUMENT_BYTES}-byte cap")
+        print(
+            f"ERROR at $: model file {args.model} is {model_size} bytes, exceeding the "
+            f"{MAX_DOCUMENT_BYTES}-byte cap for untrusted model input"
+        )
         return 1
 
     # CR-03: an unreadable meta-schema, an absent model file and a model that is

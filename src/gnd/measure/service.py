@@ -19,6 +19,7 @@ from gnd.model import load_model
 from gnd.population import load_population
 from gnd.synth.corpus_service import (
     CorpusPathError,
+    IndexReadError,
     IndexValidationError,
     _read_index_json,
     _resolve_corpus_path,
@@ -96,6 +97,8 @@ def _cmd_measure(
         return fail(3, f"no index.json under {populations_dir} — nothing to measure.")
     try:
         index = _validate_index_document(_read_index_json(index_path))
+    except IndexReadError as error:
+        return fail(3, f"could not read {index_path}: {error.__cause__}")
     except IndexValidationError as error:
         return fail(3, str(error))
     except (OSError, ValueError, RecursionError) as error:

@@ -1100,11 +1100,13 @@ def test_an_oversized_result_is_refused_without_reading_past_the_cap(
     _run(root, 1, b"{" + b"x" * 100_000)
 
     real_read = os.read
+    result_stat = (run_root / SESSION_RESULT_FILENAME).stat()
     observed: list[int] = []
 
     def counting_read(fd: int, length: int) -> bytes:
         chunk = real_read(fd, length)
-        observed.append(len(chunk))
+        if os.path.samestat(os.fstat(fd), result_stat):
+            observed.append(len(chunk))
         return chunk
 
     monkeypatch.setattr(os, "read", counting_read)

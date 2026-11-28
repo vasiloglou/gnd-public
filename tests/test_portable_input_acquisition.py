@@ -196,3 +196,27 @@ def test_standalone_model_and_schema_budgets(tmp_path, monkeypatch):
     monkeypatch.setattr(validator, "MAX_DOCUMENT_BYTES", 1024)
     path.write_text("a: " + "[" * 64 + "0" + "]" * 64)
     assert validator.main(args) == validator.EX_DATAERR
+
+
+def test_review_synthesis_size_band_when_file_grows(tmp_path, monkeypatch, capsys):
+    from gnd import artifacts
+    from gnd.review import runner, service
+
+    run = tmp_path / "run"
+    run.mkdir()
+    source = tmp_path / "synthesis.json"
+    source.write_bytes(b"{}")
+    report = tmp_path / "review.md"
+    monkeypatch.setattr(runner, "MAX_RUN_MARKER_BYTES", 2)
+    monkeypatch.setattr(runner, "load_panel_run", lambda path: object())
+    read = artifacts.read_regular_bounded
+
+    def grow_after_preflight(*args, **kwargs):
+        with source.open("ab") as handle:
+            handle.write(b" ")
+        return read(*args, **kwargs)
+
+    monkeypatch.setattr(artifacts, "read_regular_bounded", grow_after_preflight)
+    assert service._cmd_review_finalize(str(run), str(source), str(report)) == 3
+    assert "2-byte cap" in capsys.readouterr().out
+    assert not report.exists()

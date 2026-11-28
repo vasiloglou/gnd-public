@@ -151,19 +151,19 @@ Closed, bounded architecture contracts for generated agent projects.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ArchitectureIssue` | class | 90 | One ordered architecture-contract diagnostic. |
-| `ArchitectureContractError` | class(ValueError) | 98 | An architecture contract could not be safely loaded and validated. |
-| `ArchitectureContractNotFoundError` | class(ArchitectureContractError) | 106 | The project does not contain its architecture contract leaf. |
-| `ArchitectureSymbol` | class(BaseModel) | 114 | (no docstring) |
-| `ArchitectureModule` | class(BaseModel) | 121 | (no docstring) |
-| `ArchitectureArtifact` | class(BaseModel) | 128 | (no docstring) |
-| `ArchitectureExit` | class(BaseModel) | 135 | (no docstring) |
-| `ArchitectureEntryPoint` | class(BaseModel) | 142 | (no docstring) |
-| `ArchitectureSmoke` | class(BaseModel) | 153 | (no docstring) |
-| `ArchitectureContract` | class(BaseModel) | 162 | (no docstring) |
-| `parse_architecture_contract_bytes(data, *, source) -> ArchitectureContract` | function | 375 | Return one validated contract, or one closed error surface for any bytes. |
-| `read_architecture_contract_bytes(project_root, *, root_fd) -> tuple[bytes, LeafSnapshot]` | function | 425 | Read and bind the project-root contract without parsing it. |
-| `load_architecture_contract(project_root, *, root_fd) -> ArchitectureContract` | function | 457 | Read and validate the project-root contract through no-follow descriptors. |
+| `ArchitectureIssue` | class | 91 | One ordered architecture-contract diagnostic. |
+| `ArchitectureContractError` | class(ValueError) | 99 | An architecture contract could not be safely loaded and validated. |
+| `ArchitectureContractNotFoundError` | class(ArchitectureContractError) | 107 | The project does not contain its architecture contract leaf. |
+| `ArchitectureSymbol` | class(BaseModel) | 115 | (no docstring) |
+| `ArchitectureModule` | class(BaseModel) | 122 | (no docstring) |
+| `ArchitectureArtifact` | class(BaseModel) | 129 | (no docstring) |
+| `ArchitectureExit` | class(BaseModel) | 136 | (no docstring) |
+| `ArchitectureEntryPoint` | class(BaseModel) | 143 | (no docstring) |
+| `ArchitectureSmoke` | class(BaseModel) | 154 | (no docstring) |
+| `ArchitectureContract` | class(BaseModel) | 163 | (no docstring) |
+| `parse_architecture_contract_bytes(data, *, source) -> ArchitectureContract` | function | 374 | Return one validated contract, or one closed error surface for any bytes. |
+| `read_architecture_contract_bytes(project_root, *, root_fd) -> tuple[bytes, LeafSnapshot]` | function | 424 | Read and bind the project-root contract without parsing it. |
+| `load_architecture_contract(project_root, *, root_fd) -> ArchitectureContract` | function | 456 | Read and validate the project-root contract through no-follow descriptors. |
 
 ## gnd.archsmoke — `src/gnd/archsmoke.py`
 Components: agent.architecture_smoke
@@ -188,34 +188,35 @@ Bounded, no-follow artifact reads and publication primitives.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ArtifactError` | class(Exception) | 76 | An artifact path, identity, bound, or publication invariant failed. |
-| `ArtifactIdentityError` | class(ArtifactError) | 80 | A descriptor-bound leaf changed from an identity already budgeted. |
-| `LeafSnapshot` | class(BaseModel) | 84 | Stable identity observed while one regular leaf descriptor was open. |
-| `TreeFile` | class(BaseModel) | 99 | One regular leaf in a complete tree inventory. |
-| `TrackedRegularEntry` | class(BaseModel) | 111 | One LISTED regular leaf, observed while its descriptor was open. |
-| `TrackedSymlinkEntry` | class(BaseModel) | 126 | One LISTED symlink leaf, described by its LEXICAL target, never followed. |
-| `TreeInventory` | class(BaseModel) | 140 | Canonical identity of all regular leaves beneath one real directory. |
-| `is_sha256_hex(value) -> bool` | function | 165 | Whether value is an unprefixed lowercase ASCII SHA-256 hex string. |
-| `canonical_json_bytes(value, *, exact_numbers) -> bytes` | function | 174 | Return the one canonical JSON document form every stored digest is over. |
-| `json_pointer(parts) -> str` | function | 216 | The RFC 6901 JSON pointer for PARTS: each part after a ``/``, with ``~`` written |
-| `canonical_json_text(value) -> str` | function | 222 | Return the canonical JSON form as text, without the trailing newline. |
-| `sha256_hex(data) -> str` | function | 232 | Return the lowercase hex content digest of ``data``. |
-| `tree_sha256_from_inventory(files) -> str` | function | 244 | Return the tree identity of a *declared* file inventory. |
-| `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 257 | Read one regular leaf from an explicitly trusted directory anchor. |
-| `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 287 | Return the tree identity of a real directory root, by walking descriptors. |
-| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 715 | Read one leaf beneath a caller-owned retained root descriptor. |
-| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 739 | No-follow stat one leaf beneath a caller-owned root descriptor. |
-| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 773 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
-| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 827 | Observe exactly the leaves a caller listed, and return their identity. |
-| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 906 | Read one contained regular leaf through no-follow descriptors. |
-| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1076 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
-| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1287 | Remove one regular leaf only while it has the identity already read. |
-| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1392 | Publish one complete leaf, requiring absence or an exact prior identity. |
-| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1523 | Publish one descriptor-bound directory, writing its manifest leaf last. |
-| `canonical_report_text(payload) -> str` | function | 1735 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
-| `reject_json_constant(token) -> None` | function | 1746 | (no docstring) |
-| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1750 | (no docstring) |
-| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1759 | (no docstring) |
+| `ArtifactError` | class(Exception) | 77 | An artifact path, identity, bound, or publication invariant failed. |
+| `ArtifactSizeError` | class(ArtifactError) | 81 | A regular file exceeds the caller's byte budget. |
+| `ArtifactIdentityError` | class(ArtifactError) | 85 | A descriptor-bound leaf changed from an identity already budgeted. |
+| `LeafSnapshot` | class(BaseModel) | 89 | Stable identity observed while one regular leaf descriptor was open. |
+| `TreeFile` | class(BaseModel) | 104 | One regular leaf in a complete tree inventory. |
+| `TrackedRegularEntry` | class(BaseModel) | 116 | One LISTED regular leaf, observed while its descriptor was open. |
+| `TrackedSymlinkEntry` | class(BaseModel) | 131 | One LISTED symlink leaf, described by its LEXICAL target, never followed. |
+| `TreeInventory` | class(BaseModel) | 145 | Canonical identity of all regular leaves beneath one real directory. |
+| `is_sha256_hex(value) -> bool` | function | 170 | Whether value is an unprefixed lowercase ASCII SHA-256 hex string. |
+| `canonical_json_bytes(value, *, exact_numbers) -> bytes` | function | 179 | Return the one canonical JSON document form every stored digest is over. |
+| `json_pointer(parts) -> str` | function | 221 | The RFC 6901 JSON pointer for PARTS: each part after a ``/``, with ``~`` written |
+| `canonical_json_text(value) -> str` | function | 227 | Return the canonical JSON form as text, without the trailing newline. |
+| `sha256_hex(data) -> str` | function | 237 | Return the lowercase hex content digest of ``data``. |
+| `tree_sha256_from_inventory(files) -> str` | function | 249 | Return the tree identity of a *declared* file inventory. |
+| `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 262 | Read one regular leaf from an explicitly trusted directory anchor. |
+| `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 292 | Return the tree identity of a real directory root, by walking descriptors. |
+| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 720 | Read one leaf beneath a caller-owned retained root descriptor. |
+| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 744 | No-follow stat one leaf beneath a caller-owned root descriptor. |
+| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 778 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
+| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 832 | Observe exactly the leaves a caller listed, and return their identity. |
+| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 911 | Read one contained regular leaf through no-follow descriptors. |
+| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1081 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
+| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1292 | Remove one regular leaf only while it has the identity already read. |
+| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1397 | Publish one complete leaf, requiring absence or an exact prior identity. |
+| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1528 | Publish one descriptor-bound directory, writing its manifest leaf last. |
+| `canonical_report_text(payload) -> str` | function | 1740 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
+| `reject_json_constant(token) -> None` | function | 1751 | (no docstring) |
+| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1755 | (no docstring) |
+| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1764 | (no docstring) |
 
 ## gnd.assurance_claims — `src/gnd/assurance_claims.py`
 Components: assurance.claims
@@ -939,15 +940,15 @@ Deterministic import of the bounded ``rai-orm-from-schema`` dialect.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RaiImportError` | class(Exception) | 40 | A named, input-caused import refusal. |
-| `RaiImportCollision` | class(RaiImportError) | 50 | The create-once output directory already exists. |
-| `RaiImportIO` | class(RaiImportError) | 54 | A bounded input read or descriptor-bound publication failed. |
-| `RaiImportMissing` | class(RaiImportError) | 58 | A required import input is missing. |
-| `RaiImportRequest` | class | 63 | (no docstring) |
-| `RaiImportResult` | class | 71 | (no docstring) |
-| `parse_rai_model_bytes(data, *, source) -> MutableMapping[str, Any]` | function | 108 | Parse one plain UTF-8 YAML mapping or raise a named total refusal. |
-| `plan_rai_import(request) -> RaiImportResult` | function | 395 | Read, classify, rewrite and validate without touching ``output_dir``. |
-| `publish_rai_import(request, result) -> None` | function | 660 | Publish the validated pair create-once, with the alias map last. |
+| `RaiImportError` | class(Exception) | 41 | A named, input-caused import refusal. |
+| `RaiImportCollision` | class(RaiImportError) | 51 | The create-once output directory already exists. |
+| `RaiImportIO` | class(RaiImportError) | 55 | A bounded input read or descriptor-bound publication failed. |
+| `RaiImportMissing` | class(RaiImportError) | 59 | A required import input is missing. |
+| `RaiImportRequest` | class | 64 | (no docstring) |
+| `RaiImportResult` | class | 72 | (no docstring) |
+| `parse_rai_model_bytes(data, *, source) -> MutableMapping[str, Any]` | function | 109 | Parse one plain UTF-8 YAML mapping or raise a named total refusal. |
+| `plan_rai_import(request) -> RaiImportResult` | function | 399 | Read, classify, rewrite and validate without touching ``output_dir``. |
+| `publish_rai_import(request, result) -> None` | function | 664 | Publish the validated pair create-once, with the alias map last. |
 
 ## gnd.redaction — `src/gnd/redaction.py`
 Components: infra.report_redaction

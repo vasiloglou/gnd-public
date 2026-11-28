@@ -114,7 +114,7 @@ def _cmd_doccheck(model_path: str, manifest_path: str, artifacts_dir: str) -> in
         population_bytes = population_path.read_bytes()
         applicable_bytes = read_bytes_bounded(applicable_path, max_bytes=_rf7_input.MAX_BYTES)
     except ValueError as error:
-        print(f"VIOLATION applicable-set: {error}")
+        print(f"VIOLATION applicable-set: {applicable_path} is not a readable applicable-set artifact ({error})")
         return 3
     except OSError as error:
         print(f"MISSING: a manifest-named file could not be read: {error}")

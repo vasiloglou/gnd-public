@@ -31,6 +31,7 @@ from gnd.model import MAX_MODEL_BYTES, MAX_YAML_EVENTS, ModelValidationError, lo
 from gnd.yaml_comments import configure_comment_scanner
 
 MAX_RAI_MODEL_BYTES = MAX_MODEL_BYTES
+MAX_IMPORT_DEPTH = 128
 RAI_ALIAS_SCHEMA_VERSION = 1
 _IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]*$")
 _CAMEL_1 = re.compile(r"([A-Z]+)([A-Z][a-z])")
@@ -90,8 +91,8 @@ def _caused_by(error: BaseException, kind: type[BaseException]) -> bool:
 
 
 def _guard_scalar(value: Any, *, depth: int = 0) -> None:
-    if depth > 128:
-        raise _refuse("parse", "$", "document nesting exceeds the 128-level import cap")
+    if depth > MAX_IMPORT_DEPTH:
+        raise _refuse("parse", "$", f"document nesting exceeds the {MAX_IMPORT_DEPTH}-level import cap")
     if isinstance(value, float) and not math.isfinite(value):
         raise _refuse("parse", "$", "non-finite numbers are not admitted")
     if isinstance(value, int) and len(str(abs(value))) > 1_000:
@@ -121,7 +122,10 @@ def parse_rai_model_bytes(data: bytes, *, source: str) -> MutableMapping[str, An
                 raise _refuse("parse", "$", "YAML event cap exceeded")
             if isinstance(event, AliasEvent):
                 raise _refuse("parse", "$", "YAML aliases are not admitted")
-            depth = _rf7_input.checked_yaml_depth(depth, event, max_depth=129)
+            try:
+                depth = _rf7_input.checked_yaml_depth(depth, event, max_depth=MAX_IMPORT_DEPTH + 1)
+            except ValueError as error:
+                raise _refuse("parse", "$", f"document nesting exceeds the {MAX_IMPORT_DEPTH}-level import cap") from error
             if isinstance(event, DocumentStartEvent):
                 documents += 1
         if documents != 1:

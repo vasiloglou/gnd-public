@@ -201,7 +201,7 @@ def _cmd_review_panel(
 def _cmd_review_finalize(run_dir: str, synthesis_path: str, out_path: str) -> int:
     """Validate one semantic synthesis against immutable run evidence and render it."""
 
-    from gnd.artifacts import ArtifactError, read_regular_bounded
+    from gnd.artifacts import ArtifactError, ArtifactSizeError, read_regular_bounded
     from gnd.review.report import (
         PanelSynthesis,
         ReviewReportError,
@@ -251,6 +251,9 @@ def _cmd_review_finalize(run_dir: str, synthesis_path: str, out_path: str) -> in
             synthesis_file.parent.resolve(strict=True), synthesis_file.name, max_bytes=MAX_RUN_MARKER_BYTES,
         )
         synthesis = PanelSynthesis.model_validate_json(raw, strict=True)
+    except ArtifactSizeError:
+        print(f"ERROR: synthesis {synthesis_file} exceeds the {MAX_RUN_MARKER_BYTES}-byte cap")
+        return 3
     except (OSError, ArtifactError) as error:
         print(f"IO ERROR: synthesis {synthesis_file} could not be read: {error}")
         return EXIT_IO

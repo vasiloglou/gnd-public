@@ -13,6 +13,10 @@ from gnd.safefs import read_utf8_bounded, rename_noreplace
 class IndexValidationError(ValueError):
     """The synthesis corpus manifest is not a supported closed document."""
 
+class IndexReadError(IndexValidationError):
+    """A bounded corpus index could not be decoded as JSON."""
+
+
 _INDEX_SCHEMA: dict[str, Any] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
@@ -195,7 +199,7 @@ def _read_index_json(path: Path) -> Any:
     try:
         return _rf7_input.loads(read_utf8_bounded(path, max_bytes=_rf7_input.MAX_BYTES))
     except (ValueError, RecursionError) as error:
-        raise IndexValidationError(f"index.json is not valid JSON: {error}") from error
+        raise IndexReadError(f"index.json is not valid JSON: {error}") from error
 
 
 def _validate_existing_synth_index(out_root: Path) -> None:

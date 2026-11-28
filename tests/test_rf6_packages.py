@@ -131,6 +131,11 @@ def test_original_definition_body_is_verbatim(row):
     if mc1:
         assert mc1['before'] == expected and mc1['reason']
         expected = mc1['after']
+    changes = ROOT / ".gnd-planning/milestones/model-query-migration/evidence/MQ2/checker-definition-successors.json"
+    for change in json.loads(changes.read_text()):
+        if (change["module"], change["name"]) == (row["module"], row["name"]):
+            assert change["before"] == expected and change["path"] == path.relative_to(ROOT).as_posix()
+            expected = change["after"]
     assert hashlib.sha256(body.encode()).hexdigest() == expected
     value = getattr(importlib.import_module(row['module']), row['name'])
     assert pickle.loads(pickle.dumps(value)) is value

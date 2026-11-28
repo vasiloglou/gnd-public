@@ -1,0 +1,234 @@
+{
+  "base": "b437e30d",
+  "claims": [
+    "67 migrated reads across 63 policy rows preserve their caller semantics. Three counted owner reads are added. The resulting 227 rows and 287 occurrences match the exact scanner."
+  ],
+  "created": "2026-11-28T21:21:43.327615+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/notes/reviews/phase-MQ2-r1/diff.patch",
+      "sha256": "03210a2dacfc4481773ad41d3a78277029cf8ab0ee534f05af8a80d577ff36d9"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/cli-successors.json",
+      "sha256": "90527a870adfba979d18a36d641b15e38e16a685eb5363ce564891eabc8697e3"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/cold-imports.json",
+      "sha256": "5b56bea689fc43cdddaf7e1916a7fac9307ac26283d498a0bba73ce2264aac0d"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/dispositions.tsv",
+      "sha256": "99c25019ef84baecb66f6aec268753813e2613c8443962fba796576a6ecdb1a9"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/dynamic-query-successor.json",
+      "sha256": "381b9ff93f16753c4bbdf2c95cde027c61045ecbc41d34bc1fe49a28ab6a50cb"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/query-successor.json",
+      "sha256": "4c321b3519653c88eddee9e3abac8269bc7b036057b594eba611ea7a5321da45"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/notes/MQ2-routing.md",
+      "sha256": "c603e12afd21d44179577d635fb84284ada80f55ce0f83c8c08b97e1bbc46908"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "cdb892e42ff28978086c69d269f3a0c8b5160db2e607bae717a1e1f60f19f4c7"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "7e176b2061d4cc052850954a352603a0e04908bce51b93ddc7e00fd3931b5f33"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "92af02965eb78c3db3d055fc557320630a5df84ddaaaf47ccb743c3734842609"
+    },
+    {
+      "path": "dev/components/modules/checker.md",
+      "sha256": "78235db481a17121390eb8e4f32ad4076b3f9633260c2a08d2f9d3a1d342ec76"
+    },
+    {
+      "path": "dev/components/modules/codegen.md",
+      "sha256": "7a6482912512c7f028d037a174f93a72ee0111620ed05a24dc3de2678ac43a19"
+    },
+    {
+      "path": "dev/components/modules/conformance.md",
+      "sha256": "6fe22643ee01ceec1f83ef9a526b2cb5ccc206e86859c674867614d7c8c5350a"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "a1e4c902f6a7d97979c0e8304a7fce725b4a65d2adb156236fcbd8ab24a1bcf6"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "d0d3b55547759a0ec120f870c504efa018c217ff2bc78398e01431a495d986c1"
+    },
+    {
+      "path": "dev/components/modules/fidelity.md",
+      "sha256": "50331c0ee3a37e5d31f6e2dcd3bac1cbdbe832ac4919ffc86394bb6f17b205f5"
+    },
+    {
+      "path": "dev/components/modules/recovery.md",
+      "sha256": "794f6034992fbc13f4cc0baccc05beffc8da47dc0647aa4e1a83159b84866cec"
+    },
+    {
+      "path": "dev/components/modules/synth.md",
+      "sha256": "5e9a2f49ebc06485848272d22c225f079b2bc7934458a4970ed4d3c44a62b4b1"
+    },
+    {
+      "path": "src/gnd/admission.py",
+      "sha256": "6f159202a6e9aaebdeabbc3a018b3e39d3bd981182a1a968d5f25478a0170e52"
+    },
+    {
+      "path": "src/gnd/applicability.py",
+      "sha256": "c1342b21e049d010b5c5dbdb813bb9a33ef32bf884d6d304b6f51288cb5841c8"
+    },
+    {
+      "path": "src/gnd/branches.py",
+      "sha256": "3f597c33ca14c49ec774c44eb8b56130b311cb472a798446d890296f3e0c504d"
+    },
+    {
+      "path": "src/gnd/checker/_core.py",
+      "sha256": "e1a4d003fbbd1cbf73d52b02ba1ac94108545b34c871c9fe9734f6e7690e9e3b"
+    },
+    {
+      "path": "src/gnd/codegen/docstrings.py",
+      "sha256": "733c87fc0ac4f78bbe2e360ca7717afa2f7957db25a69c5302a10d8b5c864ce3"
+    },
+    {
+      "path": "src/gnd/codegen/emit.py",
+      "sha256": "81d22df3876b219a3792314cdefda58098cba457ff6dd0d55210b297954e11e4"
+    },
+    {
+      "path": "src/gnd/conformance/structural.py",
+      "sha256": "dced9ce599bd5d008781fd827b98e33217c38d813640f436589c74e7e2fb04a5"
+    },
+    {
+      "path": "src/gnd/correspondence.py",
+      "sha256": "fea40f68f506b92f8aeaf46d8bcb56025ada93541411db28aff3bba1af4fc652"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "294f674ca346d3656a566915cb996923b267243c9c1c38484b3e16426c62b323"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "dcd63f8bc94dfe71479721de2193fa79818cb9a0e94bb41f987aa5bf4d0d3b22"
+    },
+    {
+      "path": "src/gnd/extract/projection.py",
+      "sha256": "79286abb39d908a8b7a08b831eb8f870aadb1aac969caec429500f87ada8c7a8"
+    },
+    {
+      "path": "src/gnd/fidelity/doccheck_service.py",
+      "sha256": "afe837910e125052fe536e7dd70089f7726a3b55b3d0248bd376f9b3519713da"
+    },
+    {
+      "path": "src/gnd/fidelity/match.py",
+      "sha256": "6d0da2682040fac80225dd8aba4492dc1f0e763e3c933bcd8f63339548ca393a"
+    },
+    {
+      "path": "src/gnd/graph_snapshot.py",
+      "sha256": "2c7468fb3739c328bca037808a133e9897e31b069dd5b0a450999a62be3a282c"
+    },
+    {
+      "path": "src/gnd/model_index.py",
+      "sha256": "76b0f8ee1519b70e0572ed46f7825f544fe680febd5c56af7d504a1e027f5523"
+    },
+    {
+      "path": "src/gnd/model_queries.py",
+      "sha256": "6d5f632b8584fe17e90a74b6164d7345c840c1425557404df7e087d090a20afa"
+    },
+    {
+      "path": "src/gnd/model_verbalization.py",
+      "sha256": "e9565f307cc21897b3f35254410842c603e8fb206317743576393041558b9959"
+    },
+    {
+      "path": "src/gnd/popvalidate.py",
+      "sha256": "a32f103ac5768762dfe7d2c935ab79fac90ab70d401d09a5a239951b2a5d8029"
+    },
+    {
+      "path": "src/gnd/proof_bridge.py",
+      "sha256": "a0df787848c62f32315b1f2e57564d02e8e07c98f574ecb8025bad14116ad3d5"
+    },
+    {
+      "path": "src/gnd/recovery/verify.py",
+      "sha256": "db76b75b91f28e291d6e9474e27e81f925e9894746edd8108fd3cc46ecd326c4"
+    },
+    {
+      "path": "src/gnd/redaction.py",
+      "sha256": "e26c5ef7b31d606415ab5bb0d6340d1c1e6726724c42a3fddfcaca5b8cfc3ebc"
+    },
+    {
+      "path": "src/gnd/refscheme.py",
+      "sha256": "ce3fc3ec755641ef5e4526024ad9c921cbf5a1e3a7d80984c91411da3ce26d1c"
+    },
+    {
+      "path": "src/gnd/semantic_ir.py",
+      "sha256": "a01a42547f2345a0636ec3e4fbe0792a29df019984b9d558ebe0d715e6d274c4"
+    },
+    {
+      "path": "src/gnd/synth/assemble.py",
+      "sha256": "7187ccae37a199f7296f3e8f41363fdec249414e8748a98653ff35690081a56c"
+    },
+    {
+      "path": "src/gnd/synth/boundary.py",
+      "sha256": "12f068e69dae72a237e6fe9e1f981c18a6a5463881ea5e982fbabfac85e208c4"
+    },
+    {
+      "path": "src/gnd/synth/comparison.py",
+      "sha256": "e17e555bf1e83a8cfd73b9000a7b187c5874f26ac6e04ad9ae96df89cee2ff15"
+    },
+    {
+      "path": "src/gnd/synth/oracle/constructive.py",
+      "sha256": "ad64e571c4ee0763676118c19fc3e6d3f8a40cbad2c9643537dedb75b8f48154"
+    },
+    {
+      "path": "src/gnd/synth/oracle/mutations.py",
+      "sha256": "e8c44226fab1e5e1eb3bf915a1ff89f4c0f04ce6b729807a1d791830a31735cf"
+    },
+    {
+      "path": "src/gnd/synth/oracle/state.py",
+      "sha256": "f18b80a373b4a7b22fd6338ec00ba3c9e1f8cc742bf3569a60bf363a50401243"
+    },
+    {
+      "path": "src/gnd/temporal_guarded.py",
+      "sha256": "a9b86205d769c49242c5408b52f49642a0911968dbd6478b912cdd9deb2fdd5e"
+    },
+    {
+      "path": "src/gnd/transition.py",
+      "sha256": "e1ed5249474b0b67263f4c10e5cd5f8321d19f3836f73780edabd9e712f2901e"
+    },
+    {
+      "path": "src/gnd/universe.py",
+      "sha256": "b05940ec0dfc86dccf27b23fcfbfeccaa9c9796dc07a25144c05075c402348e1"
+    },
+    {
+      "path": "src/gnd/vocabulary.py",
+      "sha256": "904a8bb8d5852a66a4f9253b325de810532a4a89726b2a568cb68a47027adc4d"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "ba55ebb9a3189cb87b75136cfb86950805ed260332698ba323f061ca58618838"
+    },
+    {
+      "path": "tests/test_model_query_migration.py",
+      "sha256": "e34520081ce09ca538e20c61008e09f9195978b0693ad9952d956fba574e0b30"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "86bc56897e4156696fbc706f554896b7ada426875f8961ac2ed57269831cfe98"
+    }
+  ],
+  "head": "b437e30d2689c6b868803bea20d6078110266a24",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Inspect the four new lookup contracts and their actual consumer bindings. Can they change malformed-input behavior, identity, freshness, cold imports, or ordering? Check a small sample of the disposition table for misclassified retained reads. Use at most two ordinary targeted probes. Do not rerun suites or delegate.",
+  "subject": "phase",
+  "version": 1
+}

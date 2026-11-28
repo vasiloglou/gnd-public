@@ -1371,6 +1371,10 @@ def _aggregate_bindings(
 
     if bindings is None:
         return [], RelationUnavailable("<aggregate>", "aggregate:domain-row-limit", {})
+    numeric_kind = analysis.value_primitive if analysis and function != "count" else None
+    extended = numeric_kind in {"Decimal", "Rational", "Float", "Number"}
+    if extended and len(bindings) > DOMAIN_ROW_LIMIT:
+        return [], RelationUnavailable("<aggregate>", "aggregate:contribution-limit", {})
     representatives = {}
     domain = aggregate.get("domain")
     if domain is not None:
@@ -1436,6 +1440,17 @@ def _aggregate_bindings(
         else:
             numbers: list[Fraction] = []
             for value in values:
+                if extended:
+                    if isinstance(value, exact_numbers.ExactScalar):
+                        number = value.ratio()
+                    elif not isinstance(value, bool) and isinstance(value, (int, float, Fraction)):
+                        number = Fraction(value)
+                    else:
+                        return [], RelationUnavailable("<aggregate>", "aggregate:invalid-number", {})
+                    if not exact_numbers.bounded(number):
+                        return [], RelationUnavailable("<aggregate>", "term:exact-value-too-wide", {})
+                    numbers.append(number)
+                    continue
                 if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
                     return [], RelationUnavailable(
                         "<aggregate>",
@@ -1448,7 +1463,7 @@ def _aggregate_bindings(
                 for number in numbers:
                     result += number
                     work.aggregate_exact_operations += 1
-                    if too_wide(result):
+                    if too_wide(result) or (extended and not exact_numbers.bounded(result)):
                         return [], RelationUnavailable(
                             "<aggregate>",
                             "term:exact-value-too-wide",
@@ -1465,7 +1480,7 @@ def _aggregate_bindings(
                 for number in numbers:
                     result += number
                     work.aggregate_exact_operations += 1
-                    if too_wide(result):
+                    if too_wide(result) or (extended and not exact_numbers.bounded(result)):
                         return [], RelationUnavailable(
                             "<aggregate>",
                             "term:exact-value-too-wide",
@@ -1477,7 +1492,19 @@ def _aggregate_bindings(
                 return [], RelationUnavailable(
                     "<aggregate>", "aggregate:unknown-function", MappingProxyType(dict(members[0]))
                 )
-            if isinstance(result, Fraction) and result.denominator == 1:
+            if extended:
+                if not exact_numbers.bounded(result):
+                    return [], RelationUnavailable("<aggregate>", "term:exact-value-too-wide", {})
+                try:
+                    if numeric_kind in exact_numbers.KINDS:
+                        result = exact_numbers.encode("Rational" if function == "avg" else numeric_kind, result)
+                    else:
+                        result = float(result)
+                except ValueError:
+                    return [], RelationUnavailable("<aggregate>", "term:exact-value-too-wide", {})
+                except OverflowError:
+                    return [], RelationUnavailable("<aggregate>", "term:float-overflow", {})
+            elif isinstance(result, Fraction) and result.denominator == 1:
                 result = result.numerator
             if too_wide(result):
                 return [], RelationUnavailable(

@@ -234,7 +234,7 @@ def _guarded_term(value: Any, primitives: Mapping[str, str], borrowed: str = "")
             primitive=inferred,
             function=function,
             arguments=arguments,
-            valid=function in {"add", "sub", "mul", "neg", "abs", "mod", "date_add", "date_sub"},
+            valid=function in {"add", "sub", "mul", "neg", "abs", "mod", "date_add", "date_sub", "to_binary64"},
         )
     own = primitives.get(value, "") if isinstance(value, str) else ""
     return _term(value, own or borrowed)

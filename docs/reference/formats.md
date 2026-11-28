@@ -128,3 +128,20 @@ which becomes `"-2/3"`. Zero becomes `"0"` or `"0/1"`. There is a
 Use `{decimal: "0.1"}` and `{rational: "1/10"}` in typed terms. Each
 primitive has its own identity. Native checking and generated typed rows
 preserve those values. Existing Number roles continue to accept JSON numbers.
+
+Non-integer sum, min and max retain the input primitive. An average of
+Decimal or Rational inputs returns Rational. Float and Number aggregates
+operate on the exact ratios of the presented integers and finite binary64
+values, rounding once at the result. Contributions are distinct by the
+ordered over-binding and evaluated value. Values fold in canonical token
+order, so input row order cannot affect the result. These new aggregates
+admit up to 10,000 candidate body bindings and require each intermediate
+numerator and denominator to fit in 4,096 bits. An unavailable aggregate
+emits no partial group. Native integer aggregate behavior is unchanged.
+
+Same-kind exact operands support add, sub, mul, neg and abs. For example,
+`{fn: add, args: [{rational: "1/10"}, {rational: "2/10"}]}` yields
+`"3/10"`. Apply `{fn: to_binary64, args: [{decimal: "0.1"}]}`
+for explicit nearest-even binary64 conversion. This conversion permits
+signed underflow to zero and refuses overflow. Ordinary div retains binary64
+semantics. Decimal and Rational each use their declared wire representation.

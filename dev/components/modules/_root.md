@@ -564,14 +564,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
 | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
 | `RelationUnavailable` | class | 277 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2132 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2168 | (no docstring) |
-| `StructuredExtensionView` | class | 2198 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2256 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2514 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2685 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2712 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3112 | Validated effective facts for applicability, using the checker policies. |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2159 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2195 | (no docstring) |
+| `StructuredExtensionView` | class | 2225 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2283 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2541 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2712 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2739 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3139 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -1299,32 +1299,32 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `valid_duration(value) -> bool` | function | 57 | (no docstring) |
-| `valid_date(value) -> bool` | function | 63 | (no docstring) |
-| `temporal_nodes(value)` | function | 82 | Iterate authored syntax without descending into provenance, archived proposals or data. |
-| `is_temporal_node(node) -> bool` | function | 110 | (no docstring) |
-| `uses_temporal(model) -> bool` | function | 116 | (no docstring) |
-| `require_non_temporal(model, consumer) -> None` | function | 133 | Refuse unsupported consumers before they publish artifacts or claims. |
-| `ExactTermLimits` | class | 157 | (no docstring) |
-| `TermAnalysis` | class | 167 | (no docstring) |
-| `ExactTermResult` | class | 176 | (no docstring) |
-| `ExactTermResult.available(self) -> bool` | method | 185 | (no docstring) |
-| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 189 | Build the unpinned exact-term extension of the guarded operand seam. |
-| `is_component_term(term)` | function | 275 | (no docstring) |
-| `variable_name(term) -> str \| None` | function | 279 | (no docstring) |
-| `is_function_term(term) -> bool` | function | 285 | (no docstring) |
-| `term_variables(term) -> tuple[str, ...]` | function | 289 | Return variables without an unbounded recursive walk. |
-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 328 | Infer one term's primitive and structural budget without evaluating it. |
-| `membership_domain(primitive) -> str \| None` | function | 437 | (no docstring) |
-| `compile_membership(terms) -> MembershipSet \| None` | function | 468 | Compile an authored literal list once for a guarded or derivation filter. |
-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 486 | Return the membership verdict or unavailable for an incompatible value. |
-| `where_uses_membership(where) -> bool` | function | 500 | (no docstring) |
-| `guard_uses_membership(consequent) -> bool` | function | 507 | (no docstring) |
-| `guarded_clause_refusal(constraint) -> str \| None` | function | 517 | Name the new clause shapes for profiles that cannot represent them. |
-| `prepare_comparisons(comparisons)` | function | 531 | Keep the existing filter rows while compiling any membership lists. |
-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 544 | Evaluate exactly, returning a named unavailable result instead of raising. |
-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 803 | (no docstring) |
-| `materialize_scalar(value) -> Any` | function | 914 | Return the existing wire scalar for a head value; fractions never escape. |
+| `valid_duration(value) -> bool` | function | 58 | (no docstring) |
+| `valid_date(value) -> bool` | function | 64 | (no docstring) |
+| `temporal_nodes(value)` | function | 83 | Iterate authored syntax without descending into provenance, archived proposals or data. |
+| `is_temporal_node(node) -> bool` | function | 111 | (no docstring) |
+| `uses_temporal(model) -> bool` | function | 117 | (no docstring) |
+| `require_non_temporal(model, consumer) -> None` | function | 134 | Refuse unsupported consumers before they publish artifacts or claims. |
+| `ExactTermLimits` | class | 158 | (no docstring) |
+| `TermAnalysis` | class | 168 | (no docstring) |
+| `ExactTermResult` | class | 177 | (no docstring) |
+| `ExactTermResult.available(self) -> bool` | method | 186 | (no docstring) |
+| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 190 | Build the unpinned exact-term extension of the guarded operand seam. |
+| `is_component_term(term)` | function | 291 | (no docstring) |
+| `variable_name(term) -> str \| None` | function | 295 | (no docstring) |
+| `is_function_term(term) -> bool` | function | 301 | (no docstring) |
+| `term_variables(term) -> tuple[str, ...]` | function | 305 | Return variables without an unbounded recursive walk. |
+| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 344 | Infer one term's primitive and structural budget without evaluating it. |
+| `membership_domain(primitive) -> str \| None` | function | 460 | (no docstring) |
+| `compile_membership(terms) -> MembershipSet \| None` | function | 491 | Compile an authored literal list once for a guarded or derivation filter. |
+| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 509 | Return the membership verdict or unavailable for an incompatible value. |
+| `where_uses_membership(where) -> bool` | function | 523 | (no docstring) |
+| `guard_uses_membership(consequent) -> bool` | function | 530 | (no docstring) |
+| `guarded_clause_refusal(constraint) -> str \| None` | function | 540 | Name the new clause shapes for profiles that cannot represent them. |
+| `prepare_comparisons(comparisons)` | function | 554 | Keep the existing filter rows while compiling any membership lists. |
+| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 567 | Evaluate exactly, returning a named unavailable result instead of raising. |
+| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 848 | (no docstring) |
+| `materialize_scalar(value) -> Any` | function | 959 | Return the existing wire scalar for a head value; fractions never escape. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions

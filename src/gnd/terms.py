@@ -20,6 +20,7 @@ EXACT_FUNCTION_ARITY = {
     "neg": 1,
     "abs": 1,
     "mod": 2,
+    "to_binary64": 1,
 }
 FLOAT_FUNCTION_ARITY = {
     "div": 2,
@@ -243,6 +244,21 @@ def guarded_operand_evaluator(legacy, scalar_factory):
                 True,
                 "string",
             )
+        if any(value is not None and value.kind in exact_numbers.KINDS for value in values):
+            if any(value is None or value.kind not in exact_numbers.KINDS for value in values):
+                return None
+            arguments = [exact_numbers.parse(value.kind, value.token) for value in values]
+            calculated = evaluate_term({"fn": operand.function, "args": arguments}, {})
+            if not calculated.available:
+                return None
+            outcome = calculated.value
+            if isinstance(outcome, exact_numbers.ExactScalar):
+                number = outcome.ratio()
+                return scalar_factory(outcome.primitive, str(outcome), number.numerator, number.denominator,
+                                      True, outcome.primitive)
+            number = Fraction(outcome)
+            return scalar_factory("number", f"{number.numerator}/{number.denominator}", number.numerator,
+                                  number.denominator, True, "number")
         if any(value is None or value.kind != "number" for value in values):
             return None
         exact = [Fraction(value.num, value.den) for value in values if value is not None]
@@ -406,6 +422,13 @@ def analyze_term(
                 if primitives == ["Date", "Duration"]
                 else (None, nodes, maximum_depth, "semantic:term-argument-type")
             )
+        if function == "to_binary64":
+            return ("Float", nodes, maximum_depth, None) if primitives[0] in exact_numbers.KINDS else (
+                None, nodes, maximum_depth, "semantic:term-argument-type")
+        if any(item in exact_numbers.KINDS for item in primitives):
+            if len(set(primitives)) == 1 and function in {"add", "sub", "mul", "abs", "neg"}:
+                return primitives[0], nodes, maximum_depth, None
+            return None, nodes, maximum_depth, "semantic:term-argument-type"
         if any(item not in NUMERIC_PRIMITIVES for item in primitives):
             return None, nodes, maximum_depth, "semantic:term-argument-type"
         if function == "mod" and any(item != "Integer" for item in primitives):
@@ -749,7 +772,24 @@ def evaluate_term(
             # every child that was evaluated, rather than that child's stale
             # counter snapshot.
             return unavailable(failed.reason or "term:dependency-unavailable")
-        exact_values = [_exact_number(result.value) for result in results]
+        operands = [result.value for result in results]
+        if function == "to_binary64":
+            if not isinstance(operands[0], exact_numbers.ExactScalar):
+                return unavailable("term:argument-type")
+            try:
+                projected = float(operands[0].ratio())
+            except OverflowError:
+                return unavailable("term:float-overflow")
+            return ExactTermResult(projected, operations=operations + 1, nodes=nodes)
+        kind = None
+        if any(isinstance(item, exact_numbers.ExactScalar) for item in operands):
+            if (function not in {"add", "sub", "mul", "abs", "neg"}
+                    or not all(type(item) is type(operands[0]) for item in operands)):
+                return unavailable("term:argument-type")
+            kind = operands[0].primitive
+            exact_values = [item.ratio() for item in operands]
+        else:
+            exact_values = [_exact_number(item) for item in operands]
         if any(item is None for item in exact_values):
             return unavailable("term:argument-type")
         operand_bits = max(
@@ -789,6 +829,11 @@ def evaluate_term(
         )
         if _too_wide(result, limits):
             return unavailable("term:exact-value-too-wide")
+        if kind is not None:
+            try:
+                result = exact_numbers.encode(kind, result)
+            except ValueError:
+                return unavailable("term:exact-value-too-wide")
         return ExactTermResult(
             result,
             binding=dict(binding),

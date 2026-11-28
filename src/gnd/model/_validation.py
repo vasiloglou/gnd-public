@@ -3052,7 +3052,7 @@ class AggregateAnalysis:
     result_variable: str | None
     group_variables: tuple[str, ...]
     value_primitive: str | None
-    result_primitive: Literal["Integer", "ExactRational"] | None
+    result_primitive: str | None
     variables: tuple[str, ...]
     issue: str | None = None
 
@@ -3213,7 +3213,7 @@ def analyze_aggregate(
                 value.variables,
                 "semantic:aggregate-where-scope",
             )
-    if function != "count" and value.primitive != "Integer":
+    if function != "count" and value.primitive not in {"Integer", "Float", "Number", "Decimal", "Rational"}:
         return AggregateAnalysis(
             function,
             aggregate.get("of"),
@@ -3231,7 +3231,7 @@ def analyze_aggregate(
         if result in term_variables(term)
         and not (is_function_term(term) and term.get("fn") == "round")
     ]
-    if function == "avg" and avg_head_terms_needing_round:
+    if function == "avg" and value.primitive == "Integer" and avg_head_terms_needing_round:
         return AggregateAnalysis(
             function,
             aggregate.get("of"),
@@ -3250,7 +3250,9 @@ def analyze_aggregate(
         result,
         group,
         value.primitive,
-        "Integer" if function != "avg" else "ExactRational",
+        ("Integer" if function == "count" else
+         ("ExactRational" if value.primitive == "Integer" else "Rational")
+         if function == "avg" and value.primitive in {"Integer", "Decimal", "Rational"} else value.primitive),
         value.variables,
     )
 
@@ -3315,7 +3317,9 @@ def _derivation_variable_primitives(
             if function == "count":
                 resolved[result] = "Integer"
             elif function == "avg":
-                resolved[result] = "Number"
+                source = analyze_term(aggregate.get("of"), resolved, limits=DEFAULT_LIMITS).primitive
+                resolved[result] = "Rational" if source in {"Decimal", "Rational"} else (
+                    "Float" if source == "Float" else "Number")
             else:
                 analysis = analyze_term(aggregate.get("of"), resolved, limits=DEFAULT_LIMITS)
                 if analysis.primitive is not None:
@@ -4172,8 +4176,8 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
                 )
             if (
                 is_function_term(term)
-                and term.get("fn") != "round"
-                and analysis.primitive != "Integer"
+                and term.get("fn") not in {"round", "to_binary64"}
+                and analysis.primitive not in {"Integer", "Decimal", "Rational"}
             ):
                 # Two rule ids, not one: an exact-tier function (Phase 3/4 --
                 # add/sub/mul/neg/abs/mod) keeps the id Phase 3's closed,

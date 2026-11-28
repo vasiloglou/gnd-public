@@ -2159,7 +2159,8 @@
             "fn": {
               "enum": [
                 "neg",
-                "abs"
+                "abs",
+                "to_binary64"
               ]
             },
             "args": {
@@ -2176,7 +2177,8 @@
               "fn": {
                 "enum": [
                   "neg",
-                  "abs"
+                  "abs",
+                  "to_binary64"
                 ]
               }
             }

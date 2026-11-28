@@ -394,7 +394,12 @@ def test_cumulative_search_limit_exit_and_retry(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["reason"] == "completed"
     assert main(args) == 19
     out = capsys.readouterr()
-    assert json.loads(out.out) == {"reason": "items-limit", "work": {"items": 0, "pairs": 0}}
+    partial = json.loads(out.out)
+    assert partial["reason"] == "items-limit" and partial["work"] == {"items": 0, "pairs": 0}
+    assert partial["budget"]["completed"] == first["work"]
+    assert partial["budget"]["limit"]["items"] == int(bound)
+    assert partial["budget"]["available_at_start"]["items"] == 0
+    assert f"Completed decisions used {bound} items" in out.err
     assert "This scan used 0 items" in out.err
     assert main([*args, "--decision", str(request)]) == 0
     assert json.loads(capsys.readouterr().out)["reason"] == "already-completed"
@@ -403,3 +408,22 @@ def test_cumulative_search_limit_exit_and_retry(tmp_path, capsys):
     assert main([str(path), "--max-items", str(2 * int(bound))]) == 0
     assert json.loads(capsys.readouterr().out)["reason"] == "needs-decision"
     assert path.read_bytes() == original
+
+
+def test_decision_driver_never_selects_from_partial_pair_results(tmp_path, capsys):
+    from gnd.evolve.consolidation import main
+
+    path, doc = workspace(tmp_path)
+    proto = doc["object_types"][0]
+    for suffix in ("alpha", "alphb"):
+        doc["object_types"].append(dict(proto, id="transit_" + suffix,
+                                        name="SynchronizedTransitProcessingTime" + suffix))
+    original = json.dumps(doc).encode()
+    path.write_bytes(original)
+    assert main([str(path), "--max-pairs", "0"]) == 19
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    assert result["reason"] == "pairs-limit" and "group" not in result
+    assert "pairs-limit" in output.err and path.read_bytes() == original
+    assert main([str(path)]) == 0
+    assert json.loads(capsys.readouterr().out)["reason"] == "needs-decision"

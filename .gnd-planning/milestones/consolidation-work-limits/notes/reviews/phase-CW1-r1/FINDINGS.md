@@ -1,17 +1,8 @@
-# Findings ledger: phase-CW1-r1
+# CW1 findings
 
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
+Claude Code approved the 22 named review inputs in d003c307.
 
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
-
-If the review returned no findings, replace the table with the line: No findings.
-
-| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
-|---|---|---|---|---|---|---|
+| Finding | Reproduced | Class | Disposition |
+|---|---|---|---|
+| F1. Streaming a large report takes longer than constructing one large output string | Yes, the reviewer directly timed 108 MB of identical output | Hardening | Retain the bounded-memory emission selected at the plan gate. The JSON byte controls pass. Either strategy can leave an interrupted operating-system write incomplete. |
+| F2. A cumulative partial report lacks prior journal charges | Yes, a scan following one completed decision can start with zero allowance | Completeness | Include the limits, completed charges and allowance available at scan start in partial decision-driver JSON. Stderr now identifies both the current scan and completed decisions. Tests verify the exact zero frontier, resumed decision and both budget reasons. |

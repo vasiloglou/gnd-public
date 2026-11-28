@@ -299,13 +299,18 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             counter: sum(entry["work"][counter] for entry in state["completed"])
             for counter in ("items", "pairs")
         }
-        report = discover_candidates(
-            model,
-            max_items=max(0, max_items - spent["items"]),
-            max_pairs=max(0, max_pairs - spent["pairs"]),
-        )
+        limits = {"items": max_items, "pairs": max_pairs}
+        available = {
+            "items": max(0, max_items - spent["items"]),
+            "pairs": max(0, max_pairs - spent["pairs"]),
+        }
+        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"])
         if not report["complete"]:
-            return {"reason": report["reason"], "work": report["work"]}
+            return {
+                "reason": report["reason"],
+                "work": report["work"],
+                "budget": {"limit": limits, "completed": spent, "available_at_start": available},
+            }
         declined = {
             (d["group_id"], d["evidence_sha256"])
             for d in state["completed"]
@@ -440,7 +445,10 @@ def main(argv=None):
         return 3
     print(canonical_json_bytes(result).decode())
     if result["reason"] in LIMIT_REASONS:
-        print(partial_warning(result["reason"], result["work"]), file=sys.stderr)
+        spent = result["budget"]["completed"]
+        print(partial_warning(result["reason"], result["work"]),
+              f"Completed decisions used {spent['items']} items and {spent['pairs']} pairs.",
+              file=sys.stderr)
         return EXIT_CONSOLIDATION_PARTIAL
     return 0
 

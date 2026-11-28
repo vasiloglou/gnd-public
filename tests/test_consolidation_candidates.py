@@ -227,3 +227,18 @@ def test_work_help_and_invalid_arguments():
         invalid = run_main([*prefix, "missing.json", flag, "-1"])
         assert invalid.returncode == 64 and not invalid.stdout
     assert run_main([*prefix, "missing.json"]).returncode == 66
+
+
+def test_missing_near_name_group_can_outrank_visible_groups(tmp_path):
+    doc = corpus()
+    proto = next(obj for obj in doc["object_types"] if obj["id"] == "order_no")
+    for suffix in ("alpha", "alphb"):
+        doc["object_types"].append(dict(proto, id="transit_" + suffix,
+                                        name="SynchronizedTransitProcessingTime" + suffix))
+    partial = run(tmp_path, doc, "--max-pairs", "0")
+    full = run(tmp_path, doc)
+    visible = {group["group_id"] for group in partial["groups"]}
+    higher = [group for group in full["groups"] if group["group_id"] not in visible
+              and group["score"] > partial["groups"][-1]["score"]]
+    assert higher and higher[0]["signal"] == "near-name"
+    assert partial["groups"] != full["groups"][:len(partial["groups"])]

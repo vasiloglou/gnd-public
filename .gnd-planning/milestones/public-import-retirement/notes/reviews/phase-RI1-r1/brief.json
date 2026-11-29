@@ -1,0 +1,50 @@
+{
+  "base": "ace8b640",
+  "claims": [
+    "RI1 reconciles all historical imports and shows the release trigger is pending."
+  ],
+  "created": "2026-11-28T21:39:00.560392+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/notes/reviews/phase-RI1-r1/diff.patch",
+      "sha256": "705261d6d49cd5d7dd8051eb02255672bc3d1fffd278b798e46fb7b98aef20b6"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI1/historical-suite.json",
+      "sha256": "11f0789ffbf8704fc55fd45613fd563100ea7e08933426fd0c93801b2eda8694"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI1/live-imports.tsv",
+      "sha256": "b02d106e80575d727024673d4dcea905cd4d3c67ee53790d41e50503e968de93"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI1/observations.json",
+      "sha256": "1dcc0a2a30627385f43a2e69936bc83de880c409341fcb89f574e94a0bc1757d"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI1/reconcile.py",
+      "sha256": "f43ac035e299fc0bc7c727e0d7a39440f72d7700ea2ed3a22e84cbde9391d72e"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI1/releases.json",
+      "sha256": "f07228aab74c3cc041f152fcc1015bc191d11691c20e502fbd347d468c973362"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI1/test_packet.py",
+      "sha256": "7b5ab1ee1fcc80258ed79ae897db382d455ce9e192fb2d69c06cdbad779b6f13"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/notes/RI1-release-packet.md",
+      "sha256": "6d3b83593dc56d27c59231c0b7939ac2922603c74e1a6c20cd39788eaf451694"
+    }
+  ],
+  "head": "ace8b64053c7e6916d8f8e9367e6824e21764eaa",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check release chronology, canonical targets, live patch controls and source vs external use. Read the staged files, at most two short probes, no full suite or delegates.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,64 @@
+{
+  "base": "97b4d429",
+  "claims": [],
+  "created": "2026-11-29T20:34:57.193692+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/notes/reviews/phase-RI2-r1/diff.patch",
+      "sha256": "455fcd2e6b29ce6516b68c99c96dc8877b6382db37ac0c856986a0164924f20c"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/003-RI2-spec-gate.md",
+      "sha256": "f4176b681eaddd12abd8c93e63a9d501f9ad16c7d9169d632a4d4a557a127289"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI2/checker-exports.json",
+      "sha256": "170b256b0a68c79a963ac530b7f367d2a142f5b4890eef19a723eee9f8e84f52"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/evidence/RI2/migration.py",
+      "sha256": "4e2ad6ced64621e1f04fbcf6a4213cbd180039762510894fccb30888ef7f88d8"
+    },
+    {
+      "path": ".gnd-planning/milestones/public-import-retirement/notes/phase-RI2-spec.md",
+      "sha256": "8c36b8f6e7e4ee23aaf283e67196e2e1fddf15c25bcb6fe0c0536f9e6bccd640"
+    },
+    {
+      "path": "docs/assets/refactoring-import-migration-0.7.0.tsv",
+      "sha256": "486f4e340eff57751679497a9c65cd309a8f705f403a3a220b78e83fdc500928"
+    },
+    {
+      "path": "docs/refactoring-import-migration.md",
+      "sha256": "fc6aa23dbe564bc4324f47b0501405afec34834d08128ef6e26bde1520ad60b9"
+    },
+    {
+      "path": "docs/reference/evolve-policy.md",
+      "sha256": "13a4ea2e645861596621a545481bf421a071a0fef81f6d1254113bb675b9ced8"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "sha256": "abf4e9f810b6d4e5579b37141314beb3b6b4ed271f706a89b8a7823d9d5f920c"
+    },
+    {
+      "path": "src/gnd/checker/__init__.py",
+      "sha256": "2723d0312b96b335905f98b53ae41af5ee750c1b9d4293941f8440024de3084a"
+    },
+    {
+      "path": "tests/test_rf6_packages.py",
+      "sha256": "78d530e146c00deaecb57ff759531c43004328e392c6756866cfdc941cd0ffee"
+    },
+    {
+      "path": "tests/test_ri2_checker_exports.py",
+      "sha256": "92cc9015a582e71673b4f38c6ad151edb7e2c6c803721f33f50aab57d9036116"
+    }
+  ],
+  "head": "100c98411bb171d41e9b78d6649783c65cb1d954",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does RI2 remove exactly the selected fa\u00e7ade names while preserving other bindings, correct patch sites, historical records and accurate public migration guidance? Inspect the code and discriminating negative controls; cite reproducible blocking issues.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,19 @@
+{
+  "Any": "typing.Any",
+  "CycleError": "graphlib.CycleError",
+  "Iterable": "collections.abc.Iterable",
+  "Literal": "typing.Literal",
+  "Mapping": "collections.abc.Mapping",
+  "MappingProxyType": "types.MappingProxyType",
+  "NamedTuple": "typing.NamedTuple",
+  "Protocol": "typing.Protocol",
+  "Sequence": "collections.abc.Sequence",
+  "TopologicalSorter": "graphlib.TopologicalSorter",
+  "UTC": "datetime.UTC",
+  "annotations": "__future__.annotations",
+  "dataclass": "dataclasses.dataclass",
+  "date": "datetime.date",
+  "datetime": "datetime.datetime",
+  "math": "math",
+  "replace": "dataclasses.replace"
+}

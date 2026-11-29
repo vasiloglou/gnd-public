@@ -58,7 +58,10 @@ def live_baseline():
     from support.rf9_ci_sources import retired_names
     baseline = json.loads(runtime_baseline('import-baseline').read_text())
     assert {k: len(v) for k, v in baseline.items()} == {'gnd.model': 238, 'gnd.checker': 230}
-    retired = retired_names()
+    retired = set(retired_names())
+    # RI2 removes only façade exports. FU5's two-home absence rule still applies to its own helpers.
+    exports = ROOT / '.gnd-planning/milestones/public-import-retirement/evidence/RI2/checker-exports.json'
+    retired.update(('gnd.checker', name) for name in json.loads(exports.read_bytes()))
     assert retired <= {(module, row['name']) for module, rows in baseline.items() for row in rows}
     return {module: [row for row in rows if (module, row['name']) not in retired]
             for module, rows in baseline.items()}
@@ -66,8 +69,13 @@ def live_baseline():
 
 def test_all_predecessor_import_bindings_and_metadata():
     baseline = live_baseline()
-    assert {k: len(v) for k, v in baseline.items()} == {'gnd.model': 238, 'gnd.checker': 227}
+    assert {k: len(v) for k, v in baseline.items()} == {'gnd.model': 238, 'gnd.checker': 210}
     assert_bindings(baseline)
+
+
+def test_retained_checker_exports_match_predecessor_metadata():
+    # Independently exercise the checker even when an unrelated model binding has drifted.
+    assert_bindings({'gnd.checker': live_baseline()['gnd.checker']})
 
 
 def test_deleted_binding_is_observed(monkeypatch):

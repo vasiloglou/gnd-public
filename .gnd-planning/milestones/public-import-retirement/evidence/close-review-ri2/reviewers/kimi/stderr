@@ -1,0 +1,74 @@
+7ccd9b8bde0fbd2e7de16fffd7b98509f4d547f8403d36bc3f6c854b149f51ec  .gnd-planning/milestones/public-import-retirement/notes/public-import-retirement-plan.md
+a1b34c8cd60a1a4559cde2e7f59687df950fee076e01d99129e7f6ae42f70a9c  .gnd-planning/milestones/public-import-retirement/notes/RI2-results.md
+ef33cc9a312f9021c0325ac232efc3ae32b0c416c7b6aa9ddc12467fe2f0c789  .gnd-planning/milestones/public-import-retirement/notes/RI2-close-delta.md
+.gnd-planning/milestones/public-import-retirement/:
+total 32
+drwxr-xr-x@  8 ***  wheel   256 Nov 29 15:40 .
+drwxr-xr-x@ 58 ***  wheel  1856 Nov 29 15:40 ..
+-rw-r--r--@  1 ***  wheel   915 Nov 29 15:40 001-plan-gate.md
+-rw-r--r--@  1 ***  wheel  2005 Nov 29 15:40 002-phase-RI1.md
+-rw-r--r--@  1 ***  wheel   540 Nov 29 15:40 003-RI2-spec-gate.md
+-rw-r--r--@  1 ***  wheel  4005 Nov 29 15:40 004-phase-RI2.md
+drwxr-xr-x@  5 ***  wheel   160 Nov 29 15:40 evidence
+drwxr-xr-x@ 15 ***  wheel   480 Nov 29 15:40 notes
+
+.gnd-planning/milestones/public-import-retirement/evidence/:
+total 0
+drwxr-xr-x@  5 ***  wheel  160 Nov 29 15:40 .
+drwxr-xr-x@  8 ***  wheel  256 Nov 29 15:40 ..
+drwxr-xr-x@ 10 ***  wheel  320 Nov 29 15:40 RI1
+drwxr-xr-x@  5 ***  wheel  160 Nov 29 15:40 RI2
+drwxr-xr-x@  5 ***  wheel  160 Nov 29 15:40 plan-review-r1
+
+.gnd-planning/milestones/public-import-retirement/notes/:
+total 168
+drwxr-xr-x@ 15 ***  wheel    480 Nov 29 15:40 .
+drwxr-xr-x@  8 ***  wheel    256 Nov 29 15:40 ..
+-rw-r--r--@  1 ***  wheel   4913 Nov 29 15:40 RI1-Claude-review.md
+-rw-r--r--@  1 ***  wheel   3071 Nov 29 15:40 RI1-release-packet.md
+-rw-r--r--@  1 ***  wheel   4157 Nov 29 15:40 RI2-Claude-review.md
+-rw-r--r--@  1 ***  wheel    833 Nov 29 15:40 RI2-close-delta.md
+-rw-r--r--@  1 ***  wheel   2412 Nov 29 15:40 RI2-results.md
+-rw-r--r--@  1 ***  wheel   1714 Nov 29 15:40 close-request-ri2.json
+-rw-r--r--@  1 ***  wheel   4335 Nov 29 15:40 phase-RI1-spec.md
+-rw-r--r--@  1 ***  wheel   3169 Nov 29 15:40 phase-RI2-spec.md
+-rw-r--r--@  1 ***  wheel   1402 Nov 29 15:40 plan-request-r1.json
+-rw-r--r--@  1 ***  wheel  19157 Nov 29 15:40 plan-review-r1.md
+-rw-r--r--@  1 ***  wheel   7973 Nov 29 15:40 plan-synthesis-r1.json
+-rw-r--r--@  1 ***  wheel   5368 Nov 29 15:40 public-import-retirement-plan.md
+drwxr-xr-x@  4 ***  wheel    128 Nov 29 15:40 reviews
+total 24
+drwxr-xr-x@ 5 ***  wheel   160 Nov 29 15:40 .
+drwxr-xr-x@ 5 ***  wheel   160 Nov 29 15:40 ..
+-rw-r--r--@ 1 ***  wheel   615 Nov 29 15:40 checker-exports.json
+-rw-r--r--@ 1 ***  wheel  2591 Nov 29 15:40 migration.py
+-rw-r--r--@ 1 ***  wheel  3464 Nov 29 15:40 verification.json
+.gnd-planning/milestones/public-import-retirement/evidence/RI1/:
+total 920
+drwxr-xr-x@ 10 ***  wheel     320 Nov 29 15:40 .
+drwxr-xr-x@  5 ***  wheel     160 Nov 29 15:40 ..
+-rw-r--r--@  1 ***  wheel    1718 Nov 29 15:40 historical-suite.json
+-rw-r--r--@  1 ***  wheel  376023 Nov 29 15:40 live-imports.tsv
+-rw-r--r--@  1 ***  wheel   64177 Nov 29 15:40 observations.json
+-rw-r--r--@  1 ***  wheel    2592 Nov 29 15:40 reconcile.py
+-rw-r--r--@  1 ***  wheel    4801 Nov 29 15:40 releases.json
+-rw-r--r--@  1 ***  wheel      78 Nov 29 15:40 source-use.json
+-rw-r--r--@  1 ***  wheel     804 Nov 29 15:40 source_use.py
+-rw-r--r--@  1 ***  wheel    1904 Nov 29 15:40 test_packet.py
+
+.gnd-planning/milestones/public-import-retirement/notes/reviews/:
+total 0
+drwxr-xr-x@  4 ***  wheel  128 Nov 29 15:40 .
+drwxr-xr-x@ 15 ***  wheel  480 Nov 29 15:40 ..
+drwxr-xr-x@  6 ***  wheel  192 Nov 29 15:40 phase-RI1-r1
+drwxr-xr-x@  9 ***  wheel  288 Nov 29 15:40 phase-RI2-r1
+total 712
+drwxr-xr-x@ 9 ***  wheel     288 Nov 29 15:40 .
+drwxr-xr-x@ 4 ***  wheel     128 Nov 29 15:40 ..
+-rw-r--r--@ 1 ***  wheel    4776 Nov 29 15:40 BRIEF.md
+-rw-r--r--@ 1 ***  wheel     975 Nov 29 15:40 FINDINGS.md
+-rw-r--r--@ 1 ***  wheel    2536 Nov 29 15:40 brief.json
+-rw-r--r--@ 1 ***  wheel  338758 Nov 29 15:40 diff.patch
+-rw-r--r--@ 1 ***  wheel     305 Nov 29 15:40 review.log
+-rw-r--r--@ 1 ***  wheel       0 Nov 29 15:40 review.md
+-rw-r--r--@ 1 ***  wheel     596 Nov 29 15:40 run.json

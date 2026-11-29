@@ -1,13 +1,21 @@
 # Release notes and milestones
 
-Version 0.5.0, published on 2026-11-25, is the latest release; 0.4.0, 0.3.0,
-0.2.0 and 0.1.0 came before it. Version 0.5.1 is a GitHub tag only and is not
-published on the package index. Version 0.5.2 is a GitHub tag only and is not
-published on the package index. Releases follow the [release
+Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
+0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## 0.6.0 (prepared, not published)
+## Unreleased: targeted growth repairs
+
+Targeted repairs preserve previously accepted growth rows. [PR #361](https://github.com/vasiloglou/gnd-public/pull/361).
+
+## 0.6.0 (2026-11-29)
+
+The published wheel and source distribution match the artifacts built from
+`4fa91552`. All 91 acceptance checks passed. A fresh PyPI install rejected the
+invalid dispatch and release plans and accepted both repairs.
+[PyPI files](https://pypi.org/project/get-nick-done/0.6.0/#files) ·
+[Preparation run](https://github.com/vasiloglou/gnd-public/actions/runs/46275728424).
 
 ### Migration of Python import paths
 

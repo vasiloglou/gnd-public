@@ -112,6 +112,8 @@ Before eliciting examples, ask the user:
 
 If no answer: default to **MVP-fast** when the stated goal is a prototype or an MVP slice, and to **Guided** otherwise. Record the choice in `source.mode` of the YAML.
 
+For a source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
+
 #### Unattended mode — no human in the loop
 
 A host pipeline that runs this skill without a person to answer (an LLM proposing the model from document passages) uses **Unattended**, not One-shot. One-shot still assumes a reviewer edits the YAML afterwards and auto-confirms library-tier constraints; Unattended confirms nothing. The host runs the LLM; GND validates the result.

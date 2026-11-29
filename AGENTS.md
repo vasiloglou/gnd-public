@@ -41,6 +41,7 @@ stated scope; handoffs between skills require an explicit user selection.
 
 | Skill | Entry point |
 |---|---|
+| gnd-authoring | [gnd-authoring](src/gnd/skills/gnd-authoring/SKILL.md) |
 | gnd-adopt | [gnd-adopt](src/gnd/skills/gnd-adopt/SKILL.md) |
 | gnd-codegen | [gnd-codegen](src/gnd/skills/gnd-codegen/SKILL.md) |
 | gnd-consolidate | [gnd-consolidate](src/gnd/skills/gnd-consolidate/SKILL.md) |

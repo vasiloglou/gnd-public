@@ -44,14 +44,29 @@ class SourceQuantity:
     def __post_init__(self):
         if not isinstance(self.value, Fraction) or not isinstance(self.scale, Fraction):
             raise TypeError("source quantity and conversion scale require exact fractions")
-        if self.scale <= 0 or not self.source_unit or not self.target_unit:
+        if self.scale <= 0 or not all(isinstance(u, str) and u.strip() for u in (self.source_unit, self.target_unit)):
             raise ValueError("a conversion needs named units and a positive scale")
 
 
 # The host resolves the row's quote to trusted evidence on the pinned source.
-# A string is a canonical identifier. None means the binding could not be verified.
-BindingResolver = Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | None]
+# A scalar is a canonical identifier in its population wire type. None means unresolved.
+BindingResolver = Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | int | float | bool | None]
 _NUMERIC = BINARY_KINDS | KINDS | {"Integer"}
+
+
+def _wire_quantity(value):
+    # Preserve the shortest round-tripping decimal of a JSON float. Integers
+    # and exact numeric strings already have a lossless Fraction constructor.
+    return Fraction(str(value) if isinstance(value, float) else value)
+
+
+def _conversion_hint(role, expected):
+    prefix = f"{role} uses {expected.target_unit}; convert the source value"
+    try:
+        return f"{prefix} {expected.value} {expected.source_unit} by factor {expected.scale}"
+    except ValueError:
+        # Python can refuse decimal display of large integers or fractions.
+        return f"{prefix} from {expected.source_unit} using the declared scale"
 
 
 def _binding_issues(index, layouts, contracts, reply, host_drops):
@@ -83,13 +98,25 @@ def _binding_issues(index, layouts, contracts, reply, host_drops):
                 expected = contracts[player](fact["id"], role, values, row)
                 if expected is None:
                     issues.append(f"{role} lacks resolvable source evidence for {player}")
-                elif isinstance(expected, str):
-                    if value != expected:
-                        issues.append(f"{role} requires the source identifier {expected!r}")
+                elif isinstance(expected, (str, int, float)):
+                    if numeric or primitive == "Boolean":
+                        if not accepts_population_scalar(primitive, expected):
+                            raise TypeError(f"source identifier for {player} must use the {primitive} wire type")
+                        matches = typed and (_wire_quantity(value) == _wire_quantity(expected) if numeric
+                                             else isinstance(value, bool) and value == expected)
+                    elif isinstance(expected, str):
+                        matches = value == expected
+                    else:
+                        raise TypeError(f"invalid source identifier type for {player}")
+                    if not matches:
+                        try:
+                            explanation = repr(expected)
+                        except ValueError:
+                            explanation = f"in the declared {primitive} wire type"
+                        issues.append(f"{role} requires the source identifier {explanation}")
                 elif isinstance(expected, SourceQuantity) and numeric:
-                    if not typed or Fraction(str(value)) != expected.value * expected.scale:
-                        issues.append(f"{role} uses {expected.target_unit}; convert the source value "
-                                      f"{expected.value} {expected.source_unit} by factor {expected.scale}")
+                    if not typed or _wire_quantity(value) != expected.value * expected.scale:
+                        issues.append(_conversion_hint(role, expected))
                 else:
                     raise TypeError(f"invalid binding contract for {player}")
             if issues:
@@ -182,7 +209,9 @@ class GrowthRowRepair:
             raise TypeError("a row repair must be a replacement row object")
         replacements = dict(patch)
         for slot, replacement in patch.items():
-            if set(replacement) == {"fact_type", "row"}:
+            if "fact_type" in replacement and "row" in replacement:
+                if replacement.keys() - {"fact_type", "row", "reason"}:
+                    raise ValueError("unexpected fields in tagged repair")
                 fact, _ = self._slots[slot]
                 if replacement["fact_type"] != fact["id"] or not isinstance(replacement["row"], dict):
                     raise ValueError("tagged repair must carry its original fact id and a row object")

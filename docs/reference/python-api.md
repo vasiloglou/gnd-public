@@ -22,7 +22,7 @@ For partial row rejection in unattended growth, `gnd.growth_rows.GrowthRowRepair
 keeps the gated reply. Its `repair_with` method sends the grower the rejected
 slots and reasons, rechecks sparse corrections through the host gate, and
 returns the cumulative state. Use `GrowthRowRepair.for_model(reply, gate, before_model, bindings=...)`
-to validate reused numeric values. Supply source resolvers for unit conversions
+to validate numeric values in rows of pre-existing fact types. Supply source resolvers for unit conversions
 and canonical identifiers when those depend on the input format. Use `accepted_reply()` for final application.
 
 A changed composed vocabulary must be reloaded from its root before rendering.

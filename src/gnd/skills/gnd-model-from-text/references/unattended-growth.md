@@ -137,12 +137,16 @@ state = state.repair_with(grower.repair_rows, max_retries=retry_limit)
 apply_checked_reply(state.accepted_reply())
 ```
 
-Pass the validated before-model used for this round. Every existing numeric role
-uses its population wire type, including exact Decimal and Rational encodings.
+Use this model-aware path for hosts that accept population rows on fact types
+already declared in the validated before-model. Those fact IDs determine the
+role layouts and numeric population wire types, including exact Decimal and
+Rational encodings. The host gate owns validation of new fact declarations
+and their sample populations. A newly proposed fact may reference existing
+role players while introducing its own role layout.
 For units and identifiers, pass a mapping from role-player object type ID to a
 source resolver. The resolver receives the fact ID, role name, complete role
 values and row. Resolve the host-located quote in the pinned document. Return
-the canonical string key for an identifier, or a `gnd.growth_rows.SourceQuantity`
+the canonical scalar key in its population wire type for an identifier, or a `gnd.growth_rows.SourceQuantity`
 for a measurement. Its four arguments are the exact source value (a
 `fractions.Fraction`), source unit, stored unit, and exact multiplicative scale.
 For example, 0.5 metres in a centimetre role uses
@@ -161,7 +165,8 @@ the whole candidate or a non-row rejection belongs to the outer host loop and
 must raise. An empty mapping means the gate accepted every row.
 
 Ask the grower for a JSON object mapping rejected locations to corrected row
-objects. A tagged replacement with exactly `fact_type` and `row` fields is also accepted when the tag matches the rejected slot. Each slot retains its original fact and role contract. An omitted slot
+objects. A tagged replacement carries `fact_type` and `row` and may echo the request’s
+`reason` field. The tag must match the rejected slot. Each slot retains its original fact and role contract. An omitted slot
 keeps its row contents. The gate reassesses every row in the candidate,
 including unchanged rows affected by a correction elsewhere.
 

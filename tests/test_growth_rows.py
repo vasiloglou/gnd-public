@@ -276,3 +276,64 @@ def test_model_repair_missing_evidence_and_host_drop_take_precedence():
                                       bindings={"device": evidence})
     assert state.repair_request()[first]["reason"] == "quote missing"
     assert "lacks resolvable source evidence" in state.repair_request()[second]["reason"]
+
+
+def test_model_repair_large_quantity_comparison_and_reason():
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    value = 10**4500
+    contract = SourceQuantity(Fraction(value), "bytes", "bytes", Fraction(1))
+    reply = {"fact_types": [{"id": "reading", "rows": [
+        {"values": ["channel", value]}, {"values": ["channel", 0]},
+    ]}]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(),
+                                      bindings={"length": lambda *_: contract})
+    assert set(state.repair_request()) == {"fact_types[0].rows[1]"}
+    assert "bytes" in state.repair_request()["fact_types[0].rows[1]"]["reason"]
+
+
+@pytest.mark.parametrize("unit", ["   ", 7])
+def test_source_quantity_requires_named_unit_strings(unit):
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    with pytest.raises(ValueError, match="named units"):
+        SourceQuantity(Fraction(1), unit, "metres", Fraction(1))
+
+
+def test_integer_referenced_identifier_rejects_boolean_and_repairs():
+    from gnd.documents import Model
+
+    model = Model(version=1, object_types=[
+        {"id": "number", "kind": "value", "primitive": "Integer"},
+        {"id": "sensor", "kind": "entity", "reference": {"mode": "popular", "value_type": "number"}},
+    ], fact_types=[{"id": "online", "roles": [{"role_name": "s", "object_type": "sensor"}]}])
+    reply = {"fact_types": [{"id": "online", "rows": [{"values": [True]}, {"values": [1]}]}]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, model, bindings={"sensor": lambda *_: 1})
+    slot = "fact_types[0].rows[0]"
+    assert set(state.repair_request()) == {slot}
+    assert state.retry({slot: {"values": [1]}}).repair_request() == {}
+
+
+def test_tagged_request_echo_cannot_change_fact_or_introduce_fields():
+    slot = "fact_types[0].rows[0]"
+    reply = {"fact_types": [{"id": "original", "rows": [{"needs_fix": True}]}]}
+    def gate(candidate):
+        return {slot: "repair"} if candidate["fact_types"][0]["rows"][0].get("needs_fix") else {}
+    state = GrowthRowRepair(reply, gate)
+    tagged = {**state.repair_request()[slot], "row": {"values": [42]}}
+    with pytest.raises(ValueError, match="original fact"):
+        state.retry({slot: {**tagged, "fact_type": "another"}})
+    with pytest.raises(ValueError, match="unexpected fields"):
+        state.retry({slot: {**tagged, "typo": 1}})
+    fixed = state.retry({slot: tagged})
+    assert fixed.accepted_reply()["fact_types"][0]["rows"] == [{"values": [42]}]
+
+
+@pytest.mark.parametrize(("primitive", "stored", "key"), [("Decimal", "2.00", "2.0"), ("Rational", "4/2", "2/1")])
+def test_numeric_identifiers_use_the_declared_numeric_identity(primitive, stored, key):
+    reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["channel", stored]}]}]}
+    result = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(primitive),
+                                       bindings={"length": lambda *_: key})
+    assert result.repair_request() == {}

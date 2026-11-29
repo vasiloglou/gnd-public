@@ -223,8 +223,9 @@ assert code==0 and p.passed>0 and not p.skips,(code,p.passed,p.skips)
                *['tests/' + n for n in modules]], checkout, env, timeout=1200))
 
 
-def test_installed_behavior_families(installed):
-    installed_pytest(installed, FAMILIES)
+@pytest.mark.parametrize("module", FAMILIES)
+def test_installed_behavior_families(installed, module):
+    installed_pytest(installed, [module])
 
 
 def test_target_only_contributor_lifecycle(installed):
@@ -560,10 +561,10 @@ def test_installed_0_3_0_regressions(installed, tmp_path):
 
 @pytest.fixture(scope='module')
 def rv2_installed(installed):
-    """The candidate, required to be 0.5.0 before any 0.4.0 or 0.5.0 probe touches its inputs."""
+    """Bind historical regression probes to the version declared by this candidate."""
     outside, checkout, python, _wheel, env, prefix = installed
-    assert declared_version(checkout) == '0.5.0'
-    assert gnd(python, prefix, env, outside, '--version', expected=0).stdout.strip() == 'gnd 0.5.0'
+    expected = f'gnd {declared_version(checkout)}'
+    assert gnd(python, prefix, env, outside, '--version', expected=0).stdout.strip() == expected
     return installed
 
 

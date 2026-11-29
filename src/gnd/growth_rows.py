@@ -9,11 +9,20 @@ Reply = dict[str, Any]
 RowGate = Callable[[Reply], Mapping[str, str]]
 
 
-def _row_slots(reply: Reply):
+def _row_groups(reply: Reply):
     for collection in ("fact_types", "derived_fact_types"):
-        for fact_index, fact in enumerate(reply.get(collection, [])):
-            for row_index, _ in enumerate(fact.get("rows", [])):
-                yield f"{collection}[{fact_index}].rows[{row_index}]", (collection, fact_index, row_index)
+        facts = reply.get(collection, [])
+        if not isinstance(facts, list):
+            raise TypeError(f"{collection} must be a list")
+        for index, fact in enumerate(facts):
+            if not isinstance(fact, dict):
+                raise TypeError(f"{collection}[{index}] must be a fact object")
+            if "rows" in fact:
+                if not isinstance(fact["rows"], list):
+                    raise TypeError(f"{collection}[{index}].rows must be a list")
+                if fact["rows"] and not isinstance(fact.get("id"), str):
+                    raise ValueError(f"{collection}[{index}] needs a fact id for row repair")
+                yield collection, index, fact
 
 
 class GrowthRowRepairFailed(RuntimeError):
@@ -29,20 +38,44 @@ class GrowthRowRepair:
 
     def __init__(self, reply: Reply, gate: RowGate):
         self._reply = deepcopy(reply)
-        self._slots = dict(_row_slots(self._reply))
         self._gate = gate
-        self._rejected = dict(gate(deepcopy(self._reply)))
+        self._rejected = self._check(self._reply)
+        self._slots = {
+            f"{collection}[{index}].rows[{i}]": (fact, i)
+            for collection, index, fact in _row_groups(self._reply)
+            for i in range(len(fact["rows"]))
+        }
         if self._rejected.keys() - self._slots.keys():
             raise ValueError("gate reported a rejection outside the candidate rows")
-        if any(not isinstance(reason, str) or not reason for reason in self._rejected.values()):
+
+    def _check(self, reply: Reply) -> dict[str, str]:
+        rejected = self._gate(deepcopy(reply))
+        if not isinstance(rejected, Mapping):
+            raise TypeError("gate must return a mapping of rejected slots to reasons")
+        if any(not isinstance(reason, str) or not reason for reason in rejected.values()):
             raise ValueError("each rejected row needs a reason")
+        return dict(rejected)
+
+    def _project(self, *, patch=None, omit=()) -> Reply:
+        # Rebuild each row-bearing path separately. A Python caller may reuse a
+        # fact or rows list in another slot or in unrelated reply metadata.
+        result = self._reply.copy()
+        for collection, index, fact in _row_groups(self._reply):
+            if result[collection] is self._reply[collection]:
+                result[collection] = list(result[collection])
+            rows = []
+            for i, row in enumerate(fact["rows"]):
+                slot = f"{collection}[{index}].rows[{i}]"
+                if slot not in omit:
+                    rows.append(patch.get(slot, row) if patch is not None else row)
+            result[collection][index] = {**fact, "rows": rows}
+        return result
 
     def repair_request(self) -> dict[str, dict[str, Any]]:
         """Return just the rows the grower can patch, keyed by stable location."""
         request = {}
         for slot, reason in self._rejected.items():
-            collection, fact_index, row_index = self._slots[slot]
-            fact = self._reply[collection][fact_index]
+            fact, row_index = self._slots[slot]
             request[slot] = {"fact_type": fact["id"], "row": deepcopy(fact["rows"][row_index]), "reason": reason}
         return request
 
@@ -52,13 +85,9 @@ class GrowthRowRepair:
             raise ValueError("repair may address only rejected row locations")
         if not patch:
             return self
-        candidate = deepcopy(self._reply)
-        for slot, row in patch.items():
-            if not isinstance(row, dict):
-                raise TypeError("a row repair must be a replacement row object")
-            collection, fact_index, row_index = self._slots[slot]
-            candidate[collection][fact_index]["rows"][row_index] = deepcopy(row)
-        result = GrowthRowRepair(candidate, self._gate)
+        if any(not isinstance(row, dict) for row in patch.values()):
+            raise TypeError("a row repair must be a replacement row object")
+        result = GrowthRowRepair(self._project(patch=patch), self._gate)
         if result._rejected.keys() - self._rejected.keys():
             raise ValueError("repair would invalidate a previously accepted row")
         return result
@@ -88,9 +117,9 @@ class GrowthRowRepair:
 
     def accepted_reply(self) -> Reply:
         """Return the cumulative reply with rejected rows removed for final application."""
-        reply = deepcopy(self._reply)
-        # Remove from the end within each fact so original locations remain valid.
-        for slot, (collection, fact_index, row_index) in reversed(self._slots.items()):
-            if slot in self._rejected:
-                del reply[collection][fact_index]["rows"][row_index]
-        return reply
+        if not self._rejected:
+            return deepcopy(self._reply)
+        reply = self._project(omit=self._rejected)
+        if self._check(reply):
+            raise ValueError("gate rejected remaining rows after unresolved rows were removed")
+        return deepcopy(reply)

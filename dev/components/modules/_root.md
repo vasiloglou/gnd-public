@@ -608,12 +608,12 @@ Rejected-row repairs for one unattended growth reply on a pinned snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `GrowthRowRepairFailed` | class(RuntimeError) | 19 | A bounded loop stopped after obtaining a usable gated state. |
-| `GrowthRowRepair` | class | 27 | A gated candidate. Each repair returns a new state on the same host gate. |
-| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 40 | Return just the rows the grower can patch, keyed by stable location. |
-| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 49 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
-| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 66 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
-| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 89 | Return the cumulative reply with rejected rows removed for final application. |
+| `GrowthRowRepairFailed` | class(RuntimeError) | 28 | A bounded loop stopped after obtaining a usable gated state. |
+| `GrowthRowRepair` | class | 36 | A gated candidate. Each repair returns a new state on the same host gate. |
+| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 74 | Return just the rows the grower can patch, keyed by stable location. |
+| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 82 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
+| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 95 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
+| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 118 | Return the cumulative reply with rejected rows removed for final application. |
 
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse

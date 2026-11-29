@@ -146,13 +146,19 @@ must raise. An empty mapping means the gate accepted every row.
 
 Ask the grower for a JSON object mapping rejected locations to corrected row
 objects. Each slot retains its original fact and role contract. An omitted slot
-keeps its last decision. An out-of-scope patch or a recheck that would reject
-an already accepted row stops the loop. If the grower or gate fails during
-`repair_with`, `GrowthRowRepairFailed.state` holds the last successful state. On budget
-exhaustion, log the remaining `repair_request()` entries as unresolved. Apply
-the accumulated accepted reply once through the ordinary gates. Keep the
-source/model digest checks and the host's treatment of reused population rows
-at application time.
+keeps its row contents. The gate reassesses every row in the candidate,
+including unchanged rows affected by a correction elsewhere.
+
+An out-of-scope patch or a recheck that would reject an already accepted row
+stops the loop. During `repair_with`, a `GrowthRowRepairFailed` exception carries
+the last successful state in `.state` and the original error in `.__cause__`.
+Direct calls to `retry` and `accepted_reply` propagate gate exceptions.
+
+On budget exhaustion, log the remaining `repair_request()` entries as unresolved.
+If removing those rows invalidates the remaining candidate, `accepted_reply()`
+raises. The host can then use the prior state to reconsider the unresolved rows.
+Apply the accumulated accepted reply through the ordinary gates with the
+source/model digest checks and the host's treatment of reused population rows.
 
 ### Acting on a shape match
 

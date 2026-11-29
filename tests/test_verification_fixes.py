@@ -163,7 +163,7 @@ def test_f02_doctor_still_says_not_on_path_when_it_genuinely_is_not(tmp_path: Pa
     assert '(NOT on PATH)' in line, f'this directory really is not on PATH.\n{line}'
     assert 'uv tool update-shell' in result.stdout, 'the remedy must accompany the verdict that calls for it'
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SHIPPED_EXIT_REGISTRY: dict[str, int] = {'EXIT_GENERATOR': 5, 'EXIT_QUARANTINE': 6, 'EXIT_CHECKER_DEFECT': 6, 'EXIT_DRIFT': 10, 'EXIT_COLLISION': 11, 'EXIT_NO_INSTALL': 12, 'EXIT_MODEL_CODE_DRIFT': 13, 'EXIT_EXPERIMENT_OPEN': 14, 'EXIT_SESSION_NOT_ACCEPTED': 15, 'EXIT_REVIEW_INCONCLUSIVE': 16, 'EXIT_WALK_HALTED': 17, 'EXIT_EVOLUTION_OPERATIONS_GATED': 18, 'EXIT_USAGE': 64, 'EXIT_NO_INPUT': 66, 'EXIT_INTERNAL': 70, 'EXIT_IO': 74}
+SHIPPED_EXIT_REGISTRY: dict[str, int] = {'EXIT_GENERATOR': 5, 'EXIT_QUARANTINE': 6, 'EXIT_CHECKER_DEFECT': 6, 'EXIT_DRIFT': 10, 'EXIT_COLLISION': 11, 'EXIT_NO_INSTALL': 12, 'EXIT_MODEL_CODE_DRIFT': 13, 'EXIT_EXPERIMENT_OPEN': 14, 'EXIT_SESSION_NOT_ACCEPTED': 15, 'EXIT_REVIEW_INCONCLUSIVE': 16, 'EXIT_WALK_HALTED': 17, 'EXIT_EVOLUTION_OPERATIONS_GATED': 18, 'EXIT_CONSOLIDATION_PARTIAL': 19, 'EXIT_USAGE': 64, 'EXIT_NO_INPUT': 66, 'EXIT_INTERNAL': 70, 'EXIT_IO': 74}
 SANCTIONED_EXIT_ALIASES: frozenset[frozenset[str]] = frozenset({frozenset({'EXIT_QUARANTINE', 'EXIT_CHECKER_DEFECT'})})
 VERDICT_BANDS = frozenset({0, 1, 2, 3, 4})
 UNALLOCATED_HEADROOM = frozenset({7, 8, 9})

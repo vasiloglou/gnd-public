@@ -139,6 +139,11 @@ class ModelIndex:
         object.__setattr__(self, '_objects', objects)
         object.__setattr__(self, '_tables', {})
 
+    @staticmethod
+    def declaration_count(model: Model) -> int:
+        """Count live declarations without materializing an index or copying their contents."""
+        return len(model.object_types) + len(model.fact_types)
+
     @classmethod
     def for_model(cls, model: Model) -> ModelIndex:
         if not isinstance(model, Model):

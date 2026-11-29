@@ -626,10 +626,11 @@ def _count_cli_successor(base):
 
             group = children.add_parser("consolidate", help="review consolidation candidates in one model")
             actions = group.add_subparsers(dest="consolidate_action", required=True)
-            leaf = actions.add_parser("candidates", help="find candidate groups with source locations")
+            leaf = actions.add_parser("candidates", help="find candidate groups with source locations",
+                                      description="Complete search exits 0. Partial search exits 19 and writes a warning to stderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66 (missing file) or 74 (I/O).")
             leaf.add_argument("model")
-            leaf.add_argument("--max-items", type=_at_least(0), default=100_000)
-            leaf.add_argument("--max-pairs", type=_at_least(0), default=25_000)
+            leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")
+            leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct name pairs compared (default %(default)s)")
         if name != "why-not":
             continue
         for count_name, help_text in additions.items():
@@ -851,7 +852,10 @@ def test_cli_exit_map():
         "gnd.evolve.service._EXIT_PRECEDENCE": encode(evolve_service._EXIT_PRECEDENCE),
         "gnd.exp.session_eval.OUTCOME_BY_EXIT": encode(session_eval.OUTCOME_BY_EXIT),
     }
-    assert_golden("cli", "exit-map", observed)
+    before = json.loads(golden_path("cli", "exit-map").read_text())
+    assert "EXIT_CONSOLIDATION_PARTIAL" not in before["gnd.cli"]
+    before["gnd.cli"]["EXIT_CONSOLIDATION_PARTIAL"] = 19
+    assert observed == before
 
 
 def test_cli_coverage(tree):

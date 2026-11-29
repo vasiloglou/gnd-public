@@ -23,11 +23,20 @@ from gnd.errors import (
     PopulationLoadError,
     ReferenceInputError,
 )
+from gnd.exits import EXIT_CONSOLIDATION_PARTIAL
 from gnd.model import load_model_bytes_composed
 from gnd.model_index import ModelIndex
 from gnd.values import identity_key
 
-from .candidates import discover_candidates
+from .candidates import (
+    DEFAULT_MAX_ITEMS,
+    DEFAULT_MAX_PAIRS,
+    ITEMS_HELP,
+    LIMIT_REASONS,
+    PAIRS_HELP,
+    discover_candidates,
+    partial_warning,
+)
 from .models import ConstraintLocator, ElementLocator, EvolutionPreview, RoleLocator
 from .population_check import sample_population_report
 from .service import EvolutionError, EvolutionService, _missing_artifact
@@ -226,8 +235,8 @@ def step(
     decision=None,
     minimum_score=0,
     max_decisions=100,
-    max_items=100_000,
-    max_pairs=25_000,
+    max_items=DEFAULT_MAX_ITEMS,
+    max_pairs=DEFAULT_MAX_PAIRS,
 ):
     """Recover a pending decision, apply one supplied decision, or return the next group."""
     from fcntl import LOCK_EX, flock
@@ -290,13 +299,18 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             counter: sum(entry["work"][counter] for entry in state["completed"])
             for counter in ("items", "pairs")
         }
-        report = discover_candidates(
-            model,
-            max_items=max(0, max_items - spent["items"]),
-            max_pairs=max(0, max_pairs - spent["pairs"]),
-        )
+        limits = {"items": max_items, "pairs": max_pairs}
+        available = {
+            "items": max(0, max_items - spent["items"]),
+            "pairs": max(0, max_pairs - spent["pairs"]),
+        }
+        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"])
         if not report["complete"]:
-            return {"reason": report["reason"], "work": report["work"]}
+            return {
+                "reason": report["reason"],
+                "work": report["work"],
+                "budget": {"limit": limits, "completed": spent, "available_at_start": available},
+            }
         declined = {
             (d["group_id"], d["evidence_sha256"])
             for d in state["completed"]
@@ -393,13 +407,13 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Work limits are cumulative across completed decisions. Partial discovery exits 19.")
     parser.add_argument("model", type=Path)
     parser.add_argument("--decision", type=Path, help="one reviewed JSON decision")
     parser.add_argument("--minimum-score", type=int, default=0)
     parser.add_argument("--max-decisions", type=int, default=100)
-    parser.add_argument("--max-items", type=int, default=100_000)
-    parser.add_argument("--max-pairs", type=int, default=25_000)
+    parser.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS, help=ITEMS_HELP)
+    parser.add_argument("--max-pairs", type=int, default=DEFAULT_MAX_PAIRS, help=PAIRS_HELP)
     args = parser.parse_args(argv)
     try:
         decision = None
@@ -430,6 +444,12 @@ def main(argv=None):
         print(f"consolidation refused: {error}", file=sys.stderr)
         return 3
     print(canonical_json_bytes(result).decode())
+    if result["reason"] in LIMIT_REASONS:
+        spent = result["budget"]["completed"]
+        print(partial_warning(result["reason"], result["work"]),
+              f"Completed decisions used {spent['items']} items and {spent['pairs']} pairs.",
+              file=sys.stderr)
+        return EXIT_CONSOLIDATION_PARTIAL
     return 0
 
 

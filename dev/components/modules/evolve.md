@@ -36,7 +36,8 @@ Read-only consolidation signals for one validated conceptual model.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `discover_candidates(model, *, max_items, max_pairs)` | function | 141 | Return deterministic groups, provenance and explicit charged work. |
+| `partial_warning(reason, work)` | function | 21 | (no docstring) |
+| `discover_candidates(model, *, max_items, max_pairs)` | function | 155 | Return deterministic groups, provenance and explicit charged work. |
 
 ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
 Components: evolve.command
@@ -51,10 +52,10 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 36 | (no docstring) |
-| `Decision` | class(BaseModel) | 43 | (no docstring) |
-| `step(model_path, *, decision, minimum_score, max_decisions, max_items, max_pairs)` | function | 223 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `main(argv)` | function | 395 | (no docstring) |
+| `Move` | class(BaseModel) | 45 | (no docstring) |
+| `Decision` | class(BaseModel) | 52 | (no docstring) |
+| `step(model_path, *, decision, minimum_score, max_decisions, max_items, max_pairs)` | function | 232 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `main(argv)` | function | 409 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema

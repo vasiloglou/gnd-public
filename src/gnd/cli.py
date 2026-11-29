@@ -396,6 +396,7 @@ from gnd.evolve.cli_service import (
 from gnd.exits import (
     EXIT_CHECKER_DEFECT,  # noqa: F401 -- historical CLI binding
     EXIT_COLLISION,  # noqa: F401 -- historical CLI binding
+    EXIT_CONSOLIDATION_PARTIAL,  # noqa: F401 -- public CLI exit registry
     EXIT_DRIFT,  # noqa: F401 -- historical CLI binding
     EXIT_EVOLUTION_OPERATIONS_GATED,  # noqa: F401 -- historical CLI binding
     EXIT_EXPERIMENT_OPEN,  # noqa: F401 -- historical CLI binding

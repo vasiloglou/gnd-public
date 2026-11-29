@@ -11,6 +11,20 @@ from gnd.model_index import ModelIndex
 from gnd.refscheme import role_player_signature
 from gnd.values import identity_key
 
+DEFAULT_MAX_ITEMS = 20_000_000
+DEFAULT_MAX_PAIRS = 1_000_000
+ITEMS_HELP = "maximum charged work items (default %(default)s)"
+PAIRS_HELP = "maximum distinct name pairs compared (default %(default)s)"
+LIMIT_REASONS = frozenset({"items-limit", "pairs-limit"})
+
+
+def partial_warning(reason, work):
+    return (
+        f"Partial consolidation search ({reason}). This scan used {work['items']} items "
+        f"and {work['pairs']} pairs. Unseen groups may rank higher. "
+        "Increase the limiting budget to retry."
+    )
+
 
 def _digest(value):
     return sha256_hex(canonical_json_bytes(value, exact_numbers=True))
@@ -138,7 +152,7 @@ def _reading_shape(reading, players, spans_by_object):
     )
 
 
-def discover_candidates(model, *, max_items=100_000, max_pairs=25_000):
+def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS):
     """Return deterministic groups, provenance and explicit charged work."""
     if min(max_items, max_pairs) < 0:
         raise ValueError("discovery budgets must be nonnegative")
@@ -197,6 +211,9 @@ def discover_candidates(model, *, max_items=100_000, max_pairs=25_000):
 
     try:
         charge("items")
+        # Each validated declaration costs at least one visit before any group can be emitted.
+        if ModelIndex.declaration_count(model) > max_items - work["items"]:
+            raise _Limit("items")
         index = ModelIndex.for_model(model)
         objects = index.object_types_by_id()
         role_maps = index.role_object_types()

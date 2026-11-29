@@ -204,3 +204,164 @@ def test_returned_nested_rows_can_be_edited_independently():
         first["values"]["n"] = 0
         assert second["values"]["n"] == 7
         assert state.accepted_reply()["fact_types"][0]["rows"] == [row, row]
+
+
+def _measurement_model(amount_type="Number"):
+    from gnd.documents import Model
+
+    return Model(
+        version=1,
+        object_types=[
+            {"id": "device", "kind": "value", "primitive": "String"},
+            {"id": "length", "kind": "value", "primitive": amount_type},
+        ],
+        fact_types=[{
+            "id": "reading", "roles": [
+                {"role_name": "sensor", "object_type": "device"},
+                {"role_name": "distance", "object_type": "length"},
+            ],
+        }],
+    )
+
+
+def test_model_repair_checks_units_and_canonical_id_on_every_attempt():
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    bindings = {
+        "length": lambda *_: SourceQuantity(Fraction(3, 4), "m", "cm", Fraction(100)),
+        "device": lambda *_: "rack|02",
+    }
+    valid = {"values": {"sensor": "rack|02", "distance": 75}}
+    wrong = {"values": ["rack:02", 0.75]}
+    reply = {"derived_fact_types": [{"id": "reading", "rows": [valid, wrong]}]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(), bindings=bindings)
+    slot = "derived_fact_types[0].rows[1]"
+    assert set(state.repair_request()) == {slot}
+    reason = state.repair_request()[slot]["reason"]
+    assert "rack|02" in reason and "cm" in reason
+    partial = state.retry({slot: {"values": ["rack|02", 0.75]}})
+    assert "cm" in partial.repair_request()[slot]["reason"]
+    assert partial.accepted_reply()["derived_fact_types"][0]["rows"] == [valid]
+    with pytest.raises(ValueError, match="original fact"):
+        partial.retry({slot: {"fact_type": "another", "row": valid}})
+    fixed = partial.retry({slot: {"fact_type": "reading", "row": valid}})
+    assert fixed.accepted_reply()["derived_fact_types"][0]["rows"] == [valid, valid]
+    assert reply["derived_fact_types"][0]["rows"][1] == wrong
+
+
+@pytest.mark.parametrize(("primitive", "bad", "good"), [
+    ("Number", "4k", 4000), ("Integer", True, 0), ("Float", float("nan"), 1.2),
+    ("Number", float("inf"), 10**500), ("Decimal", 1.25, "1.25"), ("Rational", "1/0", "1/4"),
+])
+def test_model_repair_uses_population_numeric_representation(primitive, bad, good):
+    reply = {"fact_types": [
+        {"id": "reading", "rows": [{"values": ["channel", bad]}, {"values": ["channel", good]}]},
+        {"id": "new_fact", "rows": [{"values": ["unconstrained"]}]},
+    ]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(primitive))
+    assert set(state.repair_request()) == {"fact_types[0].rows[0]"}
+    accepted = state.accepted_reply()["fact_types"]
+    assert accepted[0]["rows"] == [{"values": ["channel", good]}]
+    assert accepted[1] == reply["fact_types"][1]
+
+
+def test_model_repair_missing_evidence_and_host_drop_take_precedence():
+    reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["a", 1]}, {"values": ["b", 2]}]}]}
+    def evidence(_, role, values, row):
+        assert values[role] == "b"
+        return None
+    first, second = "fact_types[0].rows[0]", "fact_types[0].rows[1]"
+    state = GrowthRowRepair.for_model(reply, lambda _: {first: "quote missing"}, _measurement_model(),
+                                      bindings={"device": evidence})
+    assert state.repair_request()[first]["reason"] == "quote missing"
+    assert "lacks resolvable source evidence" in state.repair_request()[second]["reason"]
+
+
+def test_model_repair_large_quantity_comparison_and_reason():
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    value = 10**4500
+    contract = SourceQuantity(Fraction(value), "bytes", "bytes", Fraction(1))
+    reply = {"fact_types": [{"id": "reading", "rows": [
+        {"values": ["channel", value]}, {"values": ["channel", 0]},
+    ]}]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(),
+                                      bindings={"length": lambda *_: contract})
+    assert set(state.repair_request()) == {"fact_types[0].rows[1]"}
+    assert "bytes" in state.repair_request()["fact_types[0].rows[1]"]["reason"]
+
+
+@pytest.mark.parametrize("unit", ["   ", 7])
+def test_source_quantity_requires_named_unit_strings(unit):
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    with pytest.raises(ValueError, match="named units"):
+        SourceQuantity(Fraction(1), unit, "metres", Fraction(1))
+
+
+def test_integer_referenced_identifier_rejects_boolean_and_repairs():
+    from gnd.documents import Model
+
+    model = Model(version=1, object_types=[
+        {"id": "number", "kind": "value", "primitive": "Integer"},
+        {"id": "sensor", "kind": "entity", "reference": {"mode": "popular", "value_type": "number"}},
+    ], fact_types=[{"id": "online", "roles": [{"role_name": "s", "object_type": "sensor"}]}])
+    reply = {"fact_types": [{"id": "online", "rows": [{"values": [True]}, {"values": [1]}]}]}
+    state = GrowthRowRepair.for_model(reply, lambda _: {}, model, bindings={"sensor": lambda *_: 1})
+    slot = "fact_types[0].rows[0]"
+    assert set(state.repair_request()) == {slot}
+    assert state.retry({slot: {"values": [1]}}).repair_request() == {}
+
+
+def test_tagged_request_echo_cannot_change_fact_or_introduce_fields():
+    slot = "fact_types[0].rows[0]"
+    reply = {"fact_types": [{"id": "original", "rows": [{"needs_fix": True}]}]}
+    def gate(candidate):
+        return {slot: "repair"} if candidate["fact_types"][0]["rows"][0].get("needs_fix") else {}
+    state = GrowthRowRepair(reply, gate)
+    tagged = {**state.repair_request()[slot], "row": {"values": [42]}}
+    with pytest.raises(ValueError, match="original fact"):
+        state.retry({slot: {**tagged, "fact_type": "another"}})
+    with pytest.raises(ValueError, match="unexpected fields"):
+        state.retry({slot: {**tagged, "typo": 1}})
+    fixed = state.retry({slot: tagged})
+    assert fixed.accepted_reply()["fact_types"][0]["rows"] == [{"values": [42]}]
+
+
+@pytest.mark.parametrize(("primitive", "stored", "key"), [("Decimal", "2.00", "2.0"), ("Rational", "4/2", "2/1")])
+def test_numeric_identifiers_use_the_declared_numeric_identity(primitive, stored, key):
+    reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["channel", stored]}]}]}
+    result = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(primitive),
+                                       bindings={"length": lambda *_: key})
+    assert result.repair_request() == {}
+
+
+@pytest.mark.parametrize(("primitive","value","issue"), [
+    ("Number", 100/3600, None), ("Float", 100/3600, None),
+    ("Float", 0.0278, "convert"), ("Decimal", "0.027777777777777778", "exactly"),
+    ("Integer", 0, "fractional"), ("Rational", "1/36", None),
+])
+def test_unit_conversion_uses_target_precision(primitive, value, issue):
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["channel", value]}]}]}
+    s = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(primitive),
+                                  bindings={"length": lambda *_: SourceQuantity(Fraction(100),"s","h",Fraction(1,3600))})
+    if issue is None:
+        assert not s.repair_request()
+    else:
+        assert issue in s.repair_request()["fact_types[0].rows[0]"]["reason"]
+
+
+@pytest.mark.parametrize("partial", [{"fact_type":"another","values":[1]}, {"row":{"values":[1]},"reason":"x"}])
+def test_partial_tag_cannot_fall_through_to_plain_gate(partial):
+    slot = "fact_types[0].rows[0]"
+    r = {"fact_types": [{"id": "reading", "rows": [{"missing": True}]}]}
+    def gate(candidate):
+        return {slot:"repair"} if candidate["fact_types"][0]["rows"][0].get("missing") else {}
+    with pytest.raises(ValueError, match="both fact_type and row"):
+        GrowthRowRepair(r, gate).retry({slot: partial})

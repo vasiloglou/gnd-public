@@ -1,7 +1,14 @@
 """Rejected-row repairs for one unattended growth reply on a pinned snapshot."""
 from collections.abc import Callable, Mapping
 from copy import deepcopy
+from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
+
+from gnd.documents import Model
+from gnd.exact_numbers import BINARY_KINDS, KINDS, encode
+from gnd.model_index import ModelIndex
+from gnd.popvalidate import accepts_population_scalar
 
 Reply = dict[str, Any]
 # Run the ordinary host gate in isolation. Return dropped row locations and
@@ -23,6 +30,115 @@ def _row_groups(reply: Reply):
                 if fact["rows"] and not isinstance(fact.get("id"), str):
                     raise ValueError(f"{collection}[{index}] needs a fact id for row repair")
                 yield collection, index, fact
+
+
+@dataclass(frozen=True)
+class SourceQuantity:
+    """A trusted source measurement and its exact scale into the role's unit."""
+
+    value: Fraction
+    source_unit: str
+    target_unit: str
+    scale: Fraction
+
+    def __post_init__(self):
+        if not isinstance(self.value, Fraction) or not isinstance(self.scale, Fraction):
+            raise TypeError("source quantity and conversion scale require exact fractions")
+        if self.scale <= 0 or not all(isinstance(u, str) and u.strip() for u in (self.source_unit, self.target_unit)):
+            raise ValueError("a conversion needs named units and a positive scale")
+
+
+# The host resolves the row's quote to trusted evidence on the pinned source.
+# A scalar is a canonical identifier in its population wire type. None means unresolved.
+BindingResolver = Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | int | float | bool | None]
+_NUMERIC = BINARY_KINDS | KINDS | {"Integer"}
+
+
+def _conversion_hint(role, expected):
+    prefix = f"{role} uses {expected.target_unit}; convert the source value"
+    try:
+        return f"{prefix} {expected.value} {expected.source_unit} by factor {expected.scale}"
+    except ValueError:
+        # Python can refuse decimal display of large integers or fractions.
+        return f"{prefix} from {expected.source_unit} using the declared scale"
+
+
+def _quantity_issue(role, primitive, value, typed, expected):
+    target = expected.value * expected.scale
+    if primitive in BINARY_KINDS:
+        # Integral results have an exact JSON integer representation, even past
+        # binary64 precision. Round fractional results only once at the boundary.
+        try:
+            target = target.numerator if target.denominator == 1 else float(target)
+        except OverflowError:
+            return f"{role} exceeds the finite {primitive} range in {expected.target_unit}"
+        matches = typed and value == target
+    else:
+        if primitive in KINDS:
+            try:
+                encode(primitive, target)
+            except ValueError:
+                return f"{role} cannot represent the source conversion exactly as {primitive} in {expected.target_unit}"
+        elif target.denominator != 1:
+            return f"{role} cannot represent a fractional source conversion as Integer in {expected.target_unit}"
+        matches = typed and Fraction(value) == target
+    return None if matches else _conversion_hint(role, expected)
+
+
+def _binding_issues(index, layouts, contracts, reply, host_drops):
+    rejected = {}
+    for collection, n, fact in _row_groups(reply):
+        layout = layouts.get(fact.get("id")) if fact["rows"] else None
+        if layout is None:
+            continue
+        for i, row in enumerate(fact["rows"]):
+            slot = f"{collection}[{n}].rows[{i}]"
+            if slot in host_drops:
+                continue
+            values = row.get("values") if isinstance(row, Mapping) else None
+            if isinstance(values, list) and len(values) == len(layout):
+                values = dict(zip(layout, values, strict=True))
+            if not isinstance(values, Mapping) or values.keys() != layout.keys():
+                rejected[slot] = "expected values for the declared roles " + ", ".join(layout)
+                continue
+            issues = []
+            for role, player in layout.items():
+                value = values[role]
+                primitive = index.primitive(player, variant="strict")
+                numeric = isinstance(primitive, str) and primitive in _NUMERIC
+                typed = not numeric or accepts_population_scalar(primitive, value)
+                if not typed:
+                    issues.append(f"{role} requires a finite {primitive} in its population representation")
+                if player not in contracts:
+                    continue
+                expected = contracts[player](fact["id"], role, values, row)
+                if expected is None:
+                    issues.append(f"{role} lacks resolvable source evidence for {player}")
+                elif isinstance(expected, (str, int, float)):
+                    if numeric or primitive == "Boolean":
+                        if not accepts_population_scalar(primitive, expected):
+                            raise TypeError(f"source identifier for {player} must use the {primitive} wire type")
+                        matches = typed and (Fraction(value) == Fraction(expected) if numeric
+                                             else isinstance(value, bool) and value == expected)
+                    elif isinstance(expected, str):
+                        matches = value == expected
+                    else:
+                        raise TypeError(f"invalid source identifier type for {player}")
+                    if not matches:
+                        try:
+                            explanation = repr(expected)
+                        except ValueError:
+                            explanation = f"in the declared {primitive} wire type"
+                        issues.append(f"{role} requires the source identifier {explanation}")
+                elif isinstance(expected, SourceQuantity) and numeric:
+                    issue = _quantity_issue(role, primitive, value, typed, expected)
+                    if issue:
+                        issues.append(issue)
+                else:
+                    raise TypeError(f"invalid binding contract for {player}")
+            if issues:
+                rejected[slot] = "; ".join(issues)
+    return rejected
 
 
 class GrowthRowRepairFailed(RuntimeError):
@@ -47,6 +163,24 @@ class GrowthRowRepair:
         }
         if self._rejected.keys() - self._slots.keys():
             raise ValueError("gate reported a rejection outside the candidate rows")
+
+    @classmethod
+    def for_model(cls, reply: Reply, gate: RowGate, model: Model, *,
+                  bindings: Mapping[str, BindingResolver] | None = None) -> "GrowthRowRepair":
+        """Recheck reused numeric and source-contracted bindings on every sparse repair."""
+        index = ModelIndex.for_model(model)
+        layouts = index.role_object_types()
+        contracts = dict(bindings or {})
+
+        def checked(candidate):
+            # The ordinary host handles quote and input-shape failures first.
+            dropped = gate(deepcopy(candidate))
+            if not isinstance(dropped, Mapping):
+                raise TypeError("gate must return a mapping of rejected slots to reasons")
+            issues = _binding_issues(index, layouts, contracts, candidate, dropped)
+            return {**issues, **dropped}
+
+        return cls(reply, checked)
 
     def _check(self, reply: Reply) -> dict[str, str]:
         rejected = self._gate(deepcopy(reply))
@@ -90,7 +224,18 @@ class GrowthRowRepair:
             return self
         if any(not isinstance(row, dict) for row in patch.values()):
             raise TypeError("a row repair must be a replacement row object")
-        result = GrowthRowRepair(self._project(patch=patch), self._gate)
+        replacements = dict(patch)
+        for slot, replacement in patch.items():
+            if "fact_type" in replacement or "row" in replacement:
+                if not {"fact_type", "row"} <= replacement.keys():
+                    raise ValueError("tagged repair requires both fact_type and row")
+                if replacement.keys() - {"fact_type", "row", "reason"}:
+                    raise ValueError("unexpected fields in tagged repair")
+                fact, _ = self._slots[slot]
+                if replacement["fact_type"] != fact["id"] or not isinstance(replacement["row"], dict):
+                    raise ValueError("tagged repair must carry its original fact id and a row object")
+                replacements[slot] = replacement["row"]
+        result = GrowthRowRepair(self._project(patch=replacements), self._gate)
         if result._rejected.keys() - self._rejected.keys():
             raise ValueError("repair would invalidate a previously accepted row")
         if result._rejected:

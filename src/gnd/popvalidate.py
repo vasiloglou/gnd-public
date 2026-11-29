@@ -161,11 +161,7 @@ def _is_number(value: Any) -> bool:
     # RFC 8259 §6 permits neither in JSON, so accepting them would also break
     # D-11 YAML/JSON parity (WR-04 rejects both at the JSON front end).
     # `_is_integer` needs no such guard: a Python `int` is always finite.
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    )
+    return _is_integer(value) or (isinstance(value, float) and math.isfinite(value))
 
 
 def _is_boolean(value: Any) -> bool:
@@ -223,6 +219,11 @@ _PRIMITIVE_PREDICATES: dict[str, Callable[[Any], bool]] = {
     "Binary": _is_binary,
     "Duration": valid_duration,
 }
+
+
+def accepts_population_scalar(primitive: str, value: Any) -> bool:
+    """Test a value against a declared scalar population wire type."""
+    return _PRIMITIVE_PREDICATES[primitive](value)
 
 
 # --- layer-2 rules (each: pure function (doc, model) -> list[ValidationIssue]) ---

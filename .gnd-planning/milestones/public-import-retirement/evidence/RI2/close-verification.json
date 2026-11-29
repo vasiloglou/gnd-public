@@ -1,0 +1,20 @@
+{
+  "measured_candidate": "332b3d0cd84f88db4b04869da4b3ee80c07e9614",
+  "phase_reviewed_candidate": "2323c518cda2d33a89e4ca1bf4ccd469b3bee2ce",
+  "base_commit": "97b4d429db36d43af123ade3b81276d6ce1ee114",
+  "base_guard_failures": [
+    "tests/test_packaged_skills.py::test_console_script_reports_the_single_sourced_version",
+    "tests/test_rf6_query_policy.py::test_dynamic_candidate_inventory_is_complete_and_live",
+    "tests/test_rf6_query_policy.py::test_dynamic_duplicate_inventory_row_is_refused"
+  ],
+  "candidate_guard_failures": [
+    "tests/test_rf6_query_policy.py::test_dynamic_candidate_inventory_is_complete_and_live",
+    "tests/test_rf6_query_policy.py::test_dynamic_duplicate_inventory_row_is_refused"
+  ],
+  "base_console_rerun_with_venv_on_PATH": "1 passed",
+  "base_policy_module": "2 failed, 15 passed",
+  "candidate_direct_3_14": "285 passed",
+  "candidate_imports_and_checker_metadata_3_11": "19 passed",
+  "rf6_failure_sets_equal": true,
+  "full_ruff_output_equal": true
+}

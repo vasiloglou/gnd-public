@@ -1,7 +1,7 @@
 """Build the 0.7.0 public migration table from RI1 and the RI2 owner decision.
 
-Run from the repository root. The archived F7 generator and public 0.6 table
-remain available for reproducing the notice-bearing release.
+Run from the repository root. Use the tagged v0.6.0 tree for its published table.
+The archived F7 generator belongs to the historical revision it measured.
 """
 import csv
 import importlib

@@ -1,7 +1,14 @@
 """Rejected-row repairs for one unattended growth reply on a pinned snapshot."""
 from collections.abc import Callable, Mapping
 from copy import deepcopy
+from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
+
+from gnd.documents import Model
+from gnd.exact_numbers import BINARY_KINDS, KINDS
+from gnd.model_index import ModelIndex
+from gnd.popvalidate import accepts_population_scalar
 
 Reply = dict[str, Any]
 # Run the ordinary host gate in isolation. Return dropped row locations and
@@ -23,6 +30,71 @@ def _row_groups(reply: Reply):
                 if fact["rows"] and not isinstance(fact.get("id"), str):
                     raise ValueError(f"{collection}[{index}] needs a fact id for row repair")
                 yield collection, index, fact
+
+
+@dataclass(frozen=True)
+class SourceQuantity:
+    """A trusted source measurement and its exact scale into the role's unit."""
+
+    value: Fraction
+    source_unit: str
+    target_unit: str
+    scale: Fraction
+
+    def __post_init__(self):
+        if not isinstance(self.value, Fraction) or not isinstance(self.scale, Fraction):
+            raise TypeError("source quantity and conversion scale require exact fractions")
+        if self.scale <= 0 or not self.source_unit or not self.target_unit:
+            raise ValueError("a conversion needs named units and a positive scale")
+
+
+# The host resolves the row's quote to trusted evidence on the pinned source.
+# A string is a canonical identifier. None means the binding could not be verified.
+BindingResolver = Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | None]
+_NUMERIC = BINARY_KINDS | KINDS | {"Integer"}
+
+
+def _binding_issues(index, layouts, contracts, reply, host_drops):
+    rejected = {}
+    for collection, n, fact in _row_groups(reply):
+        layout = layouts.get(fact.get("id")) if fact["rows"] else None
+        if layout is None:
+            continue
+        for i, row in enumerate(fact["rows"]):
+            slot = f"{collection}[{n}].rows[{i}]"
+            if slot in host_drops:
+                continue
+            values = row.get("values") if isinstance(row, Mapping) else None
+            if isinstance(values, list) and len(values) == len(layout):
+                values = dict(zip(layout, values, strict=True))
+            if not isinstance(values, Mapping) or values.keys() != layout.keys():
+                rejected[slot] = "expected values for the declared roles " + ", ".join(layout)
+                continue
+            issues = []
+            for role, player in layout.items():
+                value = values[role]
+                primitive = index.primitive(player, variant="strict")
+                numeric = isinstance(primitive, str) and primitive in _NUMERIC
+                typed = not numeric or accepts_population_scalar(primitive, value)
+                if not typed:
+                    issues.append(f"{role} requires a finite {primitive} in its population representation")
+                if player not in contracts:
+                    continue
+                expected = contracts[player](fact["id"], role, values, row)
+                if expected is None:
+                    issues.append(f"{role} lacks resolvable source evidence for {player}")
+                elif isinstance(expected, str):
+                    if value != expected:
+                        issues.append(f"{role} requires the source identifier {expected!r}")
+                elif isinstance(expected, SourceQuantity) and numeric:
+                    if not typed or Fraction(str(value)) != expected.value * expected.scale:
+                        issues.append(f"{role} uses {expected.target_unit}; convert the source value "
+                                      f"{expected.value} {expected.source_unit} by factor {expected.scale}")
+                else:
+                    raise TypeError(f"invalid binding contract for {player}")
+            if issues:
+                rejected[slot] = "; ".join(issues)
+    return rejected
 
 
 class GrowthRowRepairFailed(RuntimeError):
@@ -47,6 +119,24 @@ class GrowthRowRepair:
         }
         if self._rejected.keys() - self._slots.keys():
             raise ValueError("gate reported a rejection outside the candidate rows")
+
+    @classmethod
+    def for_model(cls, reply: Reply, gate: RowGate, model: Model, *,
+                  bindings: Mapping[str, BindingResolver] | None = None) -> "GrowthRowRepair":
+        """Recheck reused numeric and source-contracted bindings on every sparse repair."""
+        index = ModelIndex.for_model(model)
+        layouts = index.role_object_types()
+        contracts = dict(bindings or {})
+
+        def checked(candidate):
+            # The ordinary host handles quote and input-shape failures first.
+            dropped = gate(deepcopy(candidate))
+            if not isinstance(dropped, Mapping):
+                raise TypeError("gate must return a mapping of rejected slots to reasons")
+            issues = _binding_issues(index, layouts, contracts, candidate, dropped)
+            return {**issues, **dropped}
+
+        return cls(reply, checked)
 
     def _check(self, reply: Reply) -> dict[str, str]:
         rejected = self._gate(deepcopy(reply))
@@ -90,7 +180,14 @@ class GrowthRowRepair:
             return self
         if any(not isinstance(row, dict) for row in patch.values()):
             raise TypeError("a row repair must be a replacement row object")
-        result = GrowthRowRepair(self._project(patch=patch), self._gate)
+        replacements = dict(patch)
+        for slot, replacement in patch.items():
+            if set(replacement) == {"fact_type", "row"}:
+                fact, _ = self._slots[slot]
+                if replacement["fact_type"] != fact["id"] or not isinstance(replacement["row"], dict):
+                    raise ValueError("tagged repair must carry its original fact id and a row object")
+                replacements[slot] = replacement["row"]
+        result = GrowthRowRepair(self._project(patch=replacements), self._gate)
         if result._rejected.keys() - self._rejected.keys():
             raise ValueError("repair would invalidate a previously accepted row")
         if result._rejected:

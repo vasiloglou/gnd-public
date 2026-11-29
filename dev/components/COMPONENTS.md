@@ -1907,11 +1907,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### model.growth_row_repair
-- does: Retains gated rows across sparse unattended growth retries.
-- verbs: retry rejected rows, retain accepted growth rows
+- does: Validates reused numeric values and source bindings, and retains accepted rows across sparse growth retries.
+- verbs: retry rejected rows, retain accepted growth rows, validate units, validate segment IDs
 - status: canonical
 - modules: src/gnd/growth_rows.py
-- uses: (none)
+- uses: check.population_structure, infra.exact_numbers, model.document, model.query_index
 - used_by: (none)
 - tests: tests/test_growth_rows.py
 
@@ -2420,7 +2420,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/documents.py
 - uses: infra.errors
-- used_by: check.admission, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, extract.guidelines, … +17 more (graph.md)
+- used_by: check.admission, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, extract.guidelines, … +18 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf3_review_regressions.py, tests/test_v51_phase2_extraction_scope.py
 - notes: IncludedFile privately retains exact raw bytes for authenticated evolution snapshots, with a default preserving six-positional construction and unchanged public serialization. Defining home for types and the structured-rule predicate exposed historically through gnd.model; attribute freezing does not freeze nested collections.
 - reread: 2026-11-26, beside the diff of its modules since c7fc66d (code at a223ac7); still accurate.
@@ -2665,7 +2665,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +49 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +50 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
@@ -2743,11 +2743,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### check.population_structure
 - does: Validate population facts, roles and primitive values against a supplied model [population_validate].
-- verbs: population conformance, validate facts, missing role, extra role, unknown fact type, unknown object type, covers declarations, primitive mismatch, roster types, model id, structured derived facts, population_validate
+- verbs: population conformance, validate facts, missing role, extra role, unknown fact type, unknown object type, covers declarations, primitive mismatch, roster types, model id, structured derived facts, population_validate, accepts_population_scalar, validate a numeric role value
 - status: canonical
 - modules: src/gnd/popvalidate.py
 - uses: check.universe, infra.errors, infra.exact_numbers, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
-- used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, … +5 more (graph.md)
+- used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.growth_row_repair, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, … +6 more (graph.md)
 - tests: tests/test_popvalidate.py
 - in: Parsed population document and Model.
 - out: Ordered ValidationIssue list including warning severity.
@@ -3088,7 +3088,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.population_structure, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, synth.values
+- used_by: check.population_structure, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, synth.values
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs

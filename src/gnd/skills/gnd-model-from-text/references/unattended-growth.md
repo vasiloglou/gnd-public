@@ -132,12 +132,28 @@ and its source/model digests. Use the packaged host helper on the complete reply
 ```python
 from gnd.growth_rows import GrowthRowRepair
 
-state = GrowthRowRepair(reply, gate_rows)
+state = GrowthRowRepair.for_model(reply, gate_rows, before_model, bindings=source_bindings)
 state = state.repair_with(grower.repair_rows, max_retries=retry_limit)
 apply_checked_reply(state.accepted_reply())
 ```
 
-The host supplies the three callbacks in this example. `gate_rows` runs the
+Pass the validated before-model used for this round. Every existing numeric role
+uses its population wire type, including exact Decimal and Rational encodings.
+For units and identifiers, pass a mapping from role-player object type ID to a
+source resolver. The resolver receives the fact ID, role name, complete role
+values and row. Resolve the host-located quote in the pinned document. Return
+the canonical string key for an identifier, or a `gnd.growth_rows.SourceQuantity`
+for a measurement. Its four arguments are the exact source value (a
+`fractions.Fraction`), source unit, stored unit, and exact multiplicative scale.
+For example, 0.5 metres in a centimetre role uses
+`SourceQuantity(Fraction(1, 2), "m", "cm", Fraction(100))`. Derive scale and
+identity conventions from the source format and schema. Return `None` if a
+registered binding lacks evidence. The grower receives all failed role checks
+for its slot. Without source bindings, numeric representation checks still run.
+Hosts that already perform these checks inside their own gate may continue
+using `GrowthRowRepair(reply, gate_rows)`.
+
+The host supplies the callbacks in this example. `gate_rows` runs the
 ordinary gates on an isolated candidate against the same pinned inputs each
 time. After successful validation it returns a mapping from each dropped row's
 original location (e.g. `fact_types[1].rows[2]`) to its reason. A failure of
@@ -145,7 +161,7 @@ the whole candidate or a non-row rejection belongs to the outer host loop and
 must raise. An empty mapping means the gate accepted every row.
 
 Ask the grower for a JSON object mapping rejected locations to corrected row
-objects. Each slot retains its original fact and role contract. An omitted slot
+objects. A tagged replacement with exactly `fact_type` and `row` fields is also accepted when the tag matches the rejected slot. Each slot retains its original fact and role contract. An omitted slot
 keeps its row contents. The gate reassesses every row in the candidate,
 including unchanged rows affected by a correction elsewhere.
 

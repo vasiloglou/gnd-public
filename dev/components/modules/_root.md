@@ -608,12 +608,14 @@ Rejected-row repairs for one unattended growth reply on a pinned snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `GrowthRowRepairFailed` | class(RuntimeError) | 28 | The loop stopped; .state retains its last full candidate and row decisions. |
-| `GrowthRowRepair` | class | 36 | A gated candidate. Each repair returns a new state on the same host gate. |
-| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 75 | Return just the rows the grower can patch, keyed by stable location. |
-| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 83 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
-| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 100 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
-| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 129 | Return the cumulative reply with rejected rows removed for final application. |
+| `SourceQuantity` | class | 36 | A trusted source measurement and its exact scale into the role's unit. |
+| `GrowthRowRepairFailed` | class(RuntimeError) | 100 | The loop stopped; .state retains its last full candidate and row decisions. |
+| `GrowthRowRepair` | class | 108 | A gated candidate. Each repair returns a new state on the same host gate. |
+| `GrowthRowRepair.for_model(cls, reply, gate, model, *, bindings) -> "GrowthRowRepair"` | method | 124 | Recheck reused numeric and source-contracted bindings on every sparse repair. |
+| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 165 | Return just the rows the grower can patch, keyed by stable location. |
+| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 173 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
+| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 197 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
+| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 226 | Return the cumulative reply with rejected rows removed for final application. |
 
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse
@@ -898,8 +900,9 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `population_validate(doc, model) -> list[ValidationIssue]` | function | 628 | Run every layer-2 rule over a parsed population document, given a model. |
-| `composite_population_shape(doc, model)` | function | 636 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
+| `accepts_population_scalar(primitive, value) -> bool` | function | 224 | Test a value against a declared scalar population wire type. |
+| `population_validate(doc, model) -> list[ValidationIssue]` | function | 629 | Run every layer-2 rule over a parsed population document, given a model. |
+| `composite_population_shape(doc, model)` | function | 637 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

@@ -1,0 +1,206 @@
+from copy import deepcopy
+
+import pytest
+
+from gnd.growth_rows import GrowthRowRepair, GrowthRowRepairFailed
+
+
+def test_repair_keeps_accepted_and_unrelated_reply_content_across_sparse_attempts():
+    reply = {
+        "fact_types": [{"id": "measure", "rows": [{"quote": "a"}, {"quote": "?"}, {"quote": "?"}]},
+                       {"id": "total", "rows": [{"quote": "?"}]}],
+        "derived_fact_types": [{"id": "derived_total"}],
+        "open_questions": [{"note": "source unclear"}],
+    }
+    first, second, third = "fact_types[0].rows[1]", "fact_types[0].rows[2]", "fact_types[1].rows[0]"
+
+    def gate(candidate):
+        return {
+            f"fact_types[{index}].rows[{i}]": "ambiguous"
+            for index, fact in enumerate(candidate["fact_types"])
+            for i, row in enumerate(fact["rows"])
+            if row["quote"] == "?"
+        }
+
+    state = GrowthRowRepair(reply, gate)
+    assert set(state.repair_request()) == {first, second, third}
+    state.repair_request()[first]["row"]["quote"] = "leaked"
+    assert state.repair_request()[first]["row"]["quote"] == "?"
+    repaired = state.retry({second: {"quote": "c"}})
+    assert repaired.accepted_reply()["fact_types"][0]["rows"] == [{"quote": "a"}, {"quote": "c"}]
+    assert set(repaired.repair_request()) == {first, third}
+    with pytest.raises(ValueError, match="only rejected"):
+        repaired.retry({third: {"quote": "d"}, second: {"quote": "overwrite"}})
+    assert repaired.retry({}) is repaired
+    complete = repaired.retry({first: {"quote": "b"}, third: {"quote": "d"}})
+    assert complete.repair_request() == {}
+    expected = deepcopy(reply)
+    expected["fact_types"][0]["rows"] = [{"quote": q} for q in "abc"]
+    expected["fact_types"][1]["rows"] = [{"quote": "d"}]
+    assert complete.accepted_reply() == expected
+    assert reply["fact_types"][0]["rows"][1] == {"quote": "?"}
+
+
+def test_failed_or_regressing_gate_preserves_last_accepted_state():
+    reply = {"fact_types": [{"id": "fact", "rows": [{"quote": "good"}, {"quote": "bad"}]}]}
+    first, second = "fact_types[0].rows[0]", "fact_types[0].rows[1]"
+
+    def gate(candidate):
+        rows = candidate["fact_types"][0]["rows"]
+        if len(rows) == 1:
+            return {}
+        quote = rows[1]["quote"]
+        if quote == "error":
+            raise RuntimeError("candidate rejected")
+        return {first if quote == "regression" else second: "invalid"}
+
+    state = GrowthRowRepair(reply, gate)
+    with pytest.raises(RuntimeError, match="candidate rejected"):
+        state.retry({second: {"quote": "error"}})
+    with pytest.raises(ValueError, match="previously accepted"):
+        state.retry({second: {"quote": "regression"}})
+    with pytest.raises(ValueError, match="outside"):
+        GrowthRowRepair(reply, lambda _: {"fact_types[1].rows[0]": "unknown"})
+    assert state.accepted_reply() == {"fact_types": [{"id": "fact", "rows": [{"quote": "good"}]}]}
+
+
+def test_grower_only_receives_remaining_rejections_and_never_runs_after_acceptance():
+    reply = {"fact_types": [{"id": "fact", "rows": [{"quote": "bad"}, {"quote": "ok"}, {"quote": "bad"}]}]}
+    def gate(candidate):
+        return {f"fact_types[0].rows[{i}]": "ambiguous" for i, row in enumerate(candidate["fact_types"][0]["rows"])
+                if row["quote"] == "bad"}
+
+    requests = []
+    def grower(rejected):
+        requests.append(list(rejected))
+        return {next(iter(rejected)): {"quote": "fixed"}}
+
+    state = GrowthRowRepair(reply, gate)
+    assert state.repair_with(grower, max_retries=0) is state
+    result = state.repair_with(grower, max_retries=4)
+    assert requests == [["fact_types[0].rows[0]", "fact_types[0].rows[2]"], ["fact_types[0].rows[2]"]]
+    assert result.accepted_reply()["fact_types"][0]["rows"] == [{"quote": q} for q in ("fixed", "ok", "fixed")]
+    assert state.repair_with(lambda _: {}, max_retries=4) is state
+
+
+def test_failure_after_partial_success_exposes_latest_gated_state():
+    reply = {"fact_types": [{"id": "f", "rows": [{"quote": "?"}, {"quote": "?"}]}]}
+    def gate(candidate):
+        return {f"fact_types[0].rows[{i}]": "missing" for i, r in enumerate(candidate["fact_types"][0]["rows"])
+                if r["quote"] == "?"}
+
+    def repair(request):
+        if len(request) == 1:
+            raise OSError("grower unavailable")
+        return {"fact_types[0].rows[1]": {"quote": "repaired"}}
+
+    with pytest.raises(GrowthRowRepairFailed) as caught:
+        GrowthRowRepair(reply, gate).repair_with(repair, max_retries=2)
+    assert isinstance(caught.value.__cause__, OSError)
+    last = caught.value.state
+    assert last.accepted_reply()["fact_types"][0]["rows"] == [{"quote": "repaired"}]
+    assert list(last.repair_request()) == ["fact_types[0].rows[0]"]
+
+
+def test_partial_projection_passes_the_exact_candidate_to_the_gate():
+    slot = "fact_types[0].rows[1]"
+    reply = {"fact_types": [{"id": "f", "rows": [{"quote": "a"}, {"quote": "?"}]}]}
+
+    def gate(candidate):
+        if len(candidate["fact_types"][0]["rows"]) < 2:
+            raise RuntimeError("constraint lost its sample evidence")
+        return {slot: "ambiguous"}
+
+    state = GrowthRowRepair(reply, gate).repair_with(lambda _: {}, max_retries=1)
+    with pytest.raises(RuntimeError, match="sample evidence"):
+        state.accepted_reply()
+    assert list(state.repair_request()) == [slot]
+
+    def cross_row_gate(candidate):
+        if len(candidate["fact_types"][0]["rows"]) < 2:
+            return {"fact_types[0].rows[0]": "missing supporting row"}
+        return {slot: "ambiguous"}
+
+    with pytest.raises(ValueError, match="rejected remaining rows"):
+        GrowthRowRepair(reply, cross_row_gate).accepted_reply()
+
+
+def test_shared_containers_are_independent_slots():
+    shared = [{"quote": "original"}]
+    reply = {"fact_types": [{"id": "a", "rows": shared}, {"id": "b", "rows": shared}], "metadata": shared}
+    second = "fact_types[1].rows[0]"
+
+    def gate(candidate):
+        return {second: "ambiguous"} if candidate["fact_types"][1]["rows"] == shared else {}
+
+    state = GrowthRowRepair(reply, gate)
+    projected = state.accepted_reply()
+    assert projected["fact_types"][0]["rows"] == projected["metadata"] == shared
+    assert not projected["fact_types"][1]["rows"]
+    fixed = state.retry({second: {"quote": "repaired"}}).accepted_reply()
+    assert fixed["fact_types"][0]["rows"] == fixed["metadata"] == shared
+    assert fixed["fact_types"][1]["rows"] == [{"quote": "repaired"}]
+
+
+@pytest.mark.parametrize(("reply", "error", "message"), [
+    ({"fact_types": None}, TypeError, "must be a list"),
+    ({"fact_types": [{"id": "f", "rows": None}]}, TypeError, "rows must be a list"),
+    ({"fact_types": [{"rows": [{}]}]}, ValueError, "needs a fact id"),
+])
+def test_malformed_row_paths_report_the_invalid_field(reply, error, message):
+    with pytest.raises(error, match=message):
+        GrowthRowRepair(reply, lambda _: {})
+
+
+def test_joint_gate_can_clear_an_unchanged_rejected_row():
+    reply = {"fact_types": [{"id": "f", "rows": [{"quote": "a"}, {"quote": "a"}]}]}
+    first, second = "fact_types[0].rows[0]", "fact_types[0].rows[1]"
+
+    def gate(candidate):
+        a, b = candidate["fact_types"][0]["rows"]
+        return {first: "duplicate", second: "duplicate"} if a == b else {}
+
+    state = GrowthRowRepair(reply, gate).retry({first: {"quote": "b"}})
+    assert state.repair_request() == {}
+    assert state.accepted_reply()["fact_types"][0]["rows"] == [{"quote": "b"}, {"quote": "a"}]
+
+
+def test_repair_keeps_the_last_applicable_projection_when_rows_depend_on_a_rejected_peer():
+    reply = {"fact_types": [{"id": "f", "rows": [{"q": "X?"}, {"q": "Y?"}]}]}
+    def gate(candidate):
+        rows = candidate["fact_types"][0]["rows"]
+        has_x = any(row["q"].startswith("X") for row in rows)
+        return {f"fact_types[0].rows[{i}]": "unresolved" for i, row in enumerate(rows)
+                if row["q"].endswith("?") or (row["q"] == "Y" and not has_x)}
+
+    state = GrowthRowRepair(reply, gate)
+    original = state.accepted_reply()
+    with pytest.raises(GrowthRowRepairFailed) as caught:
+        state.repair_with(lambda _: {"fact_types[0].rows[1]": {"q": "Y"}})
+    assert caught.value.state is state
+    assert caught.value.state.accepted_reply() == original
+    assert len(caught.value.state.repair_request()) == 2
+    fixed = state.retry({"fact_types[0].rows[0]": {"q": "X"}, "fact_types[0].rows[1]": {"q": "Y"}})
+    assert fixed.accepted_reply()["fact_types"][0]["rows"] == [{"q": "X"}, {"q": "Y"}]
+
+
+def test_non_mapping_patch_explains_the_required_shape():
+    state = GrowthRowRepair({}, lambda _: {})
+    with pytest.raises(TypeError, match="patch must be a mapping"):
+        state.retry([])
+
+
+def test_returned_nested_rows_can_be_edited_independently():
+    def gate(candidate):
+        return {f"fact_types[0].rows[{i}]": "missing binding" for i, row in enumerate(candidate["fact_types"][0]["rows"])
+                if not row}
+
+    row = {"values": {"n": 7}}
+    base = GrowthRowRepair({"fact_types": [{"id": "f", "rows": [{}, {}]}]}, gate)
+    repaired = base.retry(dict.fromkeys(base.repair_request(), row))
+    initial = GrowthRowRepair({"fact_types": [{"id": "f", "rows": [row, row]}]}, gate)
+    for state in (initial, repaired):
+        first, second = state.accepted_reply()["fact_types"][0]["rows"]
+        first["values"]["n"] = 0
+        assert second["values"]["n"] == 7
+        assert state.accepted_reply()["fact_types"][0]["rows"] == [row, row]

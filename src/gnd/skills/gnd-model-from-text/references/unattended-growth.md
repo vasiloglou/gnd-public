@@ -124,6 +124,46 @@ One round is one document, in four moves.
    what it reused, dropped, proposed, admitted and added (the fields are the evolution
    contract's "Round summary").
 
+### Repairing rejected rows
+
+When a growth reply has both accepted and rejected rows, keep the original round
+and its source/model digests. Use the packaged host helper on the complete reply:
+
+```python
+from gnd.growth_rows import GrowthRowRepair
+
+state = GrowthRowRepair(reply, gate_rows)
+state = state.repair_with(grower.repair_rows, max_retries=retry_limit)
+apply_checked_reply(state.accepted_reply())
+```
+
+The host supplies the three callbacks in this example. `gate_rows` runs the
+ordinary gates on an isolated candidate against the same pinned inputs each
+time. After successful validation it returns a mapping from each dropped row's
+original location (e.g. `fact_types[1].rows[2]`) to its reason. A failure of
+the whole candidate or a non-row rejection belongs to the outer host loop and
+must raise. An empty mapping means the gate accepted every row.
+
+Ask the grower for a JSON object mapping rejected locations to corrected row
+objects. Each slot retains its original fact and role contract. An omitted slot
+keeps its row contents. The gate reassesses every row in the candidate,
+including unchanged rows affected by a correction elsewhere.
+
+An out-of-scope patch or a recheck that would reject an already accepted row
+stops the loop. Before advancing to a partially repaired state, the host gate
+also checks that its accepted rows can stand without the unresolved rows.
+During `repair_with`, a `GrowthRowRepairFailed` exception carries
+the last full candidate and its row decisions in `.state` and the original
+error in `.__cause__`.
+Direct calls to `retry` and `accepted_reply` propagate gate exceptions.
+
+On budget exhaustion, log the remaining `repair_request()` entries as unresolved.
+If removing those rows invalidates the remaining candidate, `accepted_reply()`
+raises. The host retains the unresolved rows for further repair. This can
+happen on the initial candidate before any repair has succeeded.
+Apply the accumulated accepted reply through the ordinary gates with the
+source/model digest checks and the host's treatment of reused population rows.
+
 ### Acting on a shape match
 
 For each existing fact type the report names beside an added one, the host does one of three

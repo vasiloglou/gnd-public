@@ -790,6 +790,9 @@
     "gnd.model_queries": {
       "layer": "model"
     },
+    "gnd.growth_rows": {
+      "layer": "checking"
+    },
     "gnd.model_verbalization": {
       "layer": "checking"
     },

@@ -119,6 +119,7 @@ A host pipeline that runs this skill without a person to answer (an LLM proposin
 - Set `source.mode: unattended`, `source.reviewer: none`, and list every source document in `source.documents` with the SHA-256 of its raw bytes. A growth round declares a new document with a `source-document` operation in its `gnd evolve` proposal.
 - Every object type, fact type and sample row, and every constraint except `common-sense` (which cites `library_entry`) and `induced` (which cites its `induction` evidence), carries a span of the document it came from.
 - Every constraint stays `proposed`, and every constraint this workflow emits stays `deontic`; no `explicit` or `user-supplied` source, since nobody said it.
+- For a partial row rejection, use the [row repair loop](references/unattended-growth.md#repairing-rejected-rows) and send the grower only the rejected slots.
 - Validate with `gnd validate MODEL --document DOC ... --require-documents`, supplying every declared document, not `scripts/validate_model.py`, which checks the schema only and cannot see these rules.
 
 The rules, span units and refusals are in [representation-format.md](../gnd-orm-core/references/representation-format.md) ("Unattended source").

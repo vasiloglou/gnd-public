@@ -602,6 +602,19 @@ Graph algorithms shared across layers; imports nothing from gnd.
 | `graph_scalar(value)` | function | 84 | Stable sorting key and normalized-input byte charge for a native scalar. |
 | `count_simple_paths(edges, source, target, *, max_hops, max_work, terminal_edges)` | function | 104 | Count bounded edge sequences and return the first shortest witness under typed ID order. |
 
+## gnd.growth_rows — `src/gnd/growth_rows.py`
+Components: model.growth_row_repair
+Rejected-row repairs for one unattended growth reply on a pinned snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `GrowthRowRepairFailed` | class(RuntimeError) | 28 | The loop stopped; .state retains its last full candidate and row decisions. |
+| `GrowthRowRepair` | class | 36 | A gated candidate. Each repair returns a new state on the same host gate. |
+| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 75 | Return just the rows the grower can patch, keyed by stable location. |
+| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 83 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
+| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 100 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
+| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 129 | Return the cumulative reply with rejected rows removed for final application. |
+
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse
 Explicit, bounded in-process reuse ownership. Never an admission authority.

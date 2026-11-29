@@ -45,6 +45,10 @@ covers a pip virtual environment and the Claude Code plugin.
 A passing check means the supplied facts satisfy the modeled rules. GND verifies
 the output, never the producer.
 
+## Migrating older Python imports
+
+This release retains the live compatibility aliases for Python names moved during refactoring. When updating an import or a test patch, look up the historical path in the [import migration guide](https://vasiloglou.github.io/gnd-public/refactoring-import-migration/). A later release may retire individual aliases after a separate release-owner decision.
+
 ## Where to go next
 
 - [Run a check in 60 seconds](https://vasiloglou.github.io/gnd-public/quickstart/)

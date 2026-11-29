@@ -81,7 +81,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### subsystem.experiment
 - does: Run data-driven development sessions: contracts, bounded agent and verifier attempts, immutable evidence and the closure gate.
-- verbs: gnd exp, experiment session, session contract, run agent against verifier, close experiment, retained attempts
+- verbs: gnd exp, experiment session, session contract, run agent against verifier, close experiment, retained attempts, list trial dispositions
 - status: canonical
 - components: cli.exp_command, exp.command, exp.spec, exp.schema, exp.adapter_policy, exp.service, exp.declared_invocation, agent.declared_adapter, exp.acceptance, exp.close
 - members_uses: agent.invocation, assurance.evidence, assurance.policy, assurance.transport, check.branches, checker.evaluate, cli.arguments, conformance.integrity, conformance.report, conformance.service, exp.conclusions, exp.evidence_paths, … +26 more (graph.md)
@@ -640,7 +640,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### cli.exp_command
 - does: Register experiment lifecycle commands and dispatch initialization, validation, expectation authoring, runs and closure.
-- verbs: experiment command, initialize experiment, validate specification, author expectation, run experiment, close experiment, session contract, adapter policy, test argv, wall seconds, register parser, dispatch handler, portable prompt, contract digest in prompt, prompt locator, read contract once
+- verbs: experiment command, initialize experiment, validate specification, author expectation, run experiment, close experiment, session contract, adapter policy, test argv, wall seconds, register parser, dispatch handler, portable prompt, contract digest in prompt, prompt locator, read contract once, list experiments
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
 - status: canonical
@@ -1384,7 +1384,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### exp.conclusions
 - does: Load closed experiment question resolutions with evidence citations and reasons for nonanswers [read_conclusions].
-- verbs: read_conclusions, ExperimentConclusions, Resolution, conclusion document, question resolution, answered outcome, unanswered reason, invalidated reason, evidence citation, unique resolution, closed vocabulary, experiment identity
+- verbs: read_conclusions, ExperimentConclusions, Resolution, conclusion document, question resolution, answered outcome, unanswered reason, invalidated reason, evidence citation, unique resolution, closed vocabulary, experiment identity, kept or dropped disposition
 - in: CONCLUSIONS.md fenced metadata
 - out: Validated ExperimentConclusions or structured ConclusionsError
 - status: canonical
@@ -1410,7 +1410,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### exp.close
 - does: Evaluate experiment closure from question coverage, evidence, predecessor references, conformance, and session records.
-- verbs: evaluate_close, close_outcome, close experiment, forgotten question, orphan resolution, resolve evidence, follows reference, conformance gate, live conformance, latest accepted session, recorded launch, close obligations, open experiment, completeness, honest nonanswer
+- verbs: evaluate_close, close_outcome, close experiment, forgotten question, orphan resolution, resolve evidence, follows reference, conformance gate, live conformance, latest accepted session, recorded launch, close obligations, open experiment, completeness, honest nonanswer, missing trial disposition
 - in: ExperimentSpec, ExperimentConclusions, and SPEC.md location
 - out: CloseResult findings and exit 14 for any finding, otherwise 0
 - status: canonical
@@ -1425,7 +1425,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### exp.command
 - does: Handle experiment initialization, validation, expectation authoring, and closure CLI requests.
-- verbs: _cmd_exp_init, _cmd_exp_validate, _cmd_exp_author_expectation, _cmd_exp_close, scaffold experiment, initialize SPEC, validate experiment, author expectation, close experiment, collision refusal, atomic staging, exit precedence, print findings
+- verbs: _cmd_exp_init, _cmd_exp_validate, _cmd_exp_author_expectation, _cmd_exp_close, scaffold experiment, initialize SPEC, validate experiment, author expectation, close experiment, collision refusal, atomic staging, exit precedence, print findings, read-only experiment listing
 - in: Parsed CLI arguments and experiment artifact paths
 - out: Scaffolded SPEC.md or authored expectation, diagnostics, and command exit code
 - status: canonical
@@ -1534,7 +1534,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### exp.spec
 - does: Parse closed experiment SPEC.md declarations and centralize per-kind run, expectation and close policies [read_spec].
-- verbs: read experiment spec, parse SPEC, experiment kinds, declared questions, question ids, duplicate questions, covers addresses, follows references, model project pairing, kind policy, session runnable, expectation authoring, close obligations, validation issues, read_spec, KIND_POLICY
+- verbs: read experiment spec, parse SPEC, experiment kinds, declared questions, question ids, duplicate questions, covers addresses, follows references, model project pairing, kind policy, session runnable, expectation authoring, close obligations, validation issues, read_spec, KIND_POLICY, paid trial authorization and work location
 - in: SPEC.md path with fenced YAML frontmatter.
 - out: ExperimentSpec with declared questions and bindings, or SpecError carrying ValidationIssue records; immutable KIND_POLICY table.
 - status: canonical
@@ -2514,7 +2514,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### infra.disclosure
 - does: Resolve customer/internal disclosure policy and gate population-value output at public boundaries.
-- verbs: disclosure mode, customer mode, internal mode, output policy, population values, value emission, disclosure refusal, environment mode, nested invocation, child environment, forward policy, surface registry, GND_DISCLOSURE, values_allowed, resolve, invocation, bearing
+- verbs: disclosure mode, customer mode, internal mode, output policy, population values, value emission, disclosure refusal, environment mode, nested invocation, child environment, forward policy, surface registry, GND_DISCLOSURE, values_allowed, resolve, invocation, bearing, experiment listing surface
 - in: GND_DISCLOSURE environment, invocation context and explicit value-output requests
 - out: Effective mode, allowed-output decisions, child environment additions and classified public surfaces
 - status: canonical

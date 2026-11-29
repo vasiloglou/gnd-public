@@ -7,9 +7,23 @@ published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased
+## 0.6.0 (prepared, not published)
+
+### Migration of Python import paths
 
 The first release carrying this notice keeps the live refactoring aliases. The migration guide lists replacements and patch sites. See the [import migration guide](refactoring-import-migration.md).
+
+### Changes for CLI and Python callers
+
+- `gnd exp list DIR --format json` reports experiment status, work location, spending authorization and disposition. Newly initialized experiments require `kept` or `dropped` in their conclusions. Older experiments retain their closure rules. [Experiment listing](reference/cli.md#listing-experiment-trials).
+
+- A consolidation search that exhausts its work budget writes a partial JSON report and exits with status 19. Exit 0 means the search completed, including a completed search with no groups. Callers can raise the budget and resume the decision command. [Consolidation work limits](https://github.com/vasiloglou/gnd-public/pull/355).
+- AMIE imports accept numeric identifiers for the head variable in either position and independently recount support for every rule. The importer preserves legacy spellings. [Worked learner example](how-to/compare-ilp-learners.md).
+- Session contracts can opt into portable evidence digests so a copied archive can be verified at its destination. Existing contracts keep their original verification behavior. [Evidence portability](https://github.com/vasiloglou/gnd-public/pull/352).
+- Growth across documents supports source-verified sample appends and compact inventories for growth prompts. Model and population authors can use compact constraint defaults and typed population builders. [Cross-document growth](https://github.com/vasiloglou/gnd-public/pull/343) · [Authoring](https://github.com/vasiloglou/gnd-public/pull/346).
+- Python callers can inspect snapshot evaluation results. DuckDB rule checks expose bounded evidence for supported checks. Graph paths can be enumerated under explicit bounds, and numeric aggregates support exact counts and decimal sums. [Snapshot evaluation](https://github.com/vasiloglou/gnd-public/pull/344) · [DuckDB](https://github.com/vasiloglou/gnd-public/pull/345) · [Graph paths](https://github.com/vasiloglou/gnd-public/pull/347) · [Aggregates](https://github.com/vasiloglou/gnd-public/pull/348).
+
+### Rule induction and fixes
 
 - A new packaged skill, `gnd-induce`, runs GND's induction loop from Claude
   Code: score a model's rules against host labels, discover rules, round-trip a

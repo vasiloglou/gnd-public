@@ -660,6 +660,7 @@ def test_the_finding_kinds_are_a_closed_published_set() -> None:
 
     assert set(get_args(CloseFindingKind)) == {
         "forgotten-question",
+        "missing-disposition",
         "orphan-resolution",
         "unresolvable-evidence",
         "unresolved-reference",
@@ -795,3 +796,52 @@ def test_the_gate_never_reads_an_outcome_value_to_decide_the_verdict(
             f"outcome {outcome!r} changed the verdict; the gate enforces "
             f"completeness and honesty, never a positive result (G-12)"
         )
+
+
+@pytest.mark.parametrize("disposition", ["kept", "dropped"])
+def test_registry_uses_close_verdict_and_keeps_legacy_trials(tmp_path, capsys, disposition):
+    import json
+
+    from gnd.exp.frontmatter import read_frontmatter
+
+    group = tmp_path / "phase"
+    legacy = _experiment(tmp_path, experiment_id="EXP-001-legacy")
+    name = "EXP-002-trial"
+    root = group / name
+    assert main(["exp", "init", name, "--out", str(group), "--kind", "analysis",
+                 "--location", "feature/élan", "--cost", "paid", "--spend-decision", "review/17"]) == 0
+    assert main(["exp", "validate", str(root)]) == 0
+    conclusions = {"id": name, "resolves": [{"id": "Q1", "outcome": "answered", "evidence": "run.txt"}]}
+    (root / "run.txt").write_text("evidence")
+    path = root / "CONCLUSIONS.md"
+    path.write_text(render_frontmatter(conclusions, ""))
+    assert main(["exp", "close", str(root)]) == EXIT_EXPERIMENT_OPEN
+    assert "missing-disposition" in capsys.readouterr().out
+
+    def listing():
+        capsys.readouterr()
+        assert main(["exp", "list", str(tmp_path), "--format", "json"]) == 0
+        return json.loads(capsys.readouterr().out)
+
+    assert listing()[1]["status"] == "open"
+    (tmp_path / "linked").symlink_to(group, target_is_directory=True)
+    conclusions["disposition"] = disposition
+    path.write_text(render_frontmatter(conclusions, ""))
+    before = {f: f.read_bytes() for f in root.iterdir()}
+    assert main(["exp", "close", str(root)]) == 0
+    first, trial = listing()
+    assert first["id"] == legacy.name and first["status"] == "closed" and first["disposition"] is None
+    assert trial == {
+        "id": name, "kind": "analysis", "title": name, "path": f"phase/{name}", "status": "closed",
+        "close_exit": 0, "location": "feature/élan", "cost": "paid", "spend_decision": "review/17",
+        "disposition": disposition,
+    }
+    assert before == {f: f.read_bytes() for f in root.iterdir()}
+    mapping, body = read_frontmatter(root / "SPEC.md")
+    del mapping["spend_decision"]
+    (root / "SPEC.md").write_text(render_frontmatter(mapping, body))
+    assert main(["exp", "validate", str(root)]) == 3
+    assert main(["exp", "close", str(root)]) == 3
+    assert listing()[1]["close_exit"] == 3
+    assert main(["exp", "init", "EXP-003-invalid", "--out", str(group), "--cost", "paid"]) == 3
+    assert not (group / "EXP-003-invalid").exists()

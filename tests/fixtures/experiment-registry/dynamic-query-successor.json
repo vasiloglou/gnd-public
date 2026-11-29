@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "reason": "Trial registry adds closed field types and close status lookup. Each difference is an annotation or a metadata lookup.",
+  "predecessor": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/dynamic-query-successor.json",
+  "predecessor_sha256": "1c83cb5953a5b49d56d74c53d7809925fcad6cc65970b29ecaff5bd3993326a7",
+  "removed": [
+    [
+      "src/gnd/exp/close.py",
+      "<module>",
+      "Literal['forgotten-question', 'orphan-resolution', 'unresolvable-evidence', 'unresolved-reference', 'unmet-conformance', 'unrecorded-launch', 'unaccepted-session']",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/exp/cli_service.py",
+      "_Inspection",
+      "list[ValidationIssue]",
+      1
+    ],
+    [
+      "src/gnd/exp/cli_service.py",
+      "_cmd_exp_list",
+      "statuses.get(inspection.code, 'invalid')",
+      1
+    ],
+    [
+      "src/gnd/exp/close.py",
+      "<module>",
+      "Literal['forgotten-question', 'orphan-resolution', 'missing-disposition', 'unresolvable-evidence', 'unresolved-reference', 'unmet-conformance', 'unrecorded-launch', 'unaccepted-session']",
+      1
+    ],
+    [
+      "src/gnd/exp/conclusions.py",
+      "ExperimentConclusions",
+      "Literal['kept', 'dropped']",
+      1
+    ],
+    [
+      "src/gnd/exp/spec.py",
+      "ExperimentSpec",
+      "Literal['paid', 'unpaid']",
+      1
+    ],
+    [
+      "src/gnd/exp/spec.py",
+      "ExperimentSpec",
+      "Literal[1, 2]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8563,
+  "result_occurrences": 10626
+}

@@ -469,6 +469,13 @@ def _register_exp(subparsers):
         help="contract inspected only to establish the work tests-only covers exemption",
     )
 
+    exp_init_parser.add_argument("--location", help="branch or other opaque work location")
+    exp_init_parser.add_argument("--cost", choices=("paid", "unpaid"), help="declared spending category")
+    exp_init_parser.add_argument("--spend-decision", help="decision authorizing a paid trial")
+    list_parser = exp_subparsers.add_parser("list", help="list experiments and evaluate their close status")
+    list_parser.add_argument("directory", metavar="DIR")
+    list_parser.add_argument("--format", choices=("text", "json"), default="text")
+
     exp_validate_parser = exp_subparsers.add_parser(
         "validate",
         help="check that an experiment directory is structurally well-formed",
@@ -650,7 +657,12 @@ def handle(args, parsers) -> int:
                 or [("Q1", "What did this experiment establish, and by what evidence?")],
                 args.covers or [],
                 args.session_contract,
+                args.location,
+                args.cost,
+                args.spend_decision,
             )
+        if args.exp_command == "list":
+            return _handler_exp_cli_service._cmd_exp_list(args.directory, args.format)
         if args.exp_command == "validate":
             return _handler_exp_cli_service._cmd_exp_validate(args.directory)
         if args.exp_command == "author-expectation":

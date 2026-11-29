@@ -203,6 +203,19 @@ class ExperimentSpec(BaseModel):
     id: NonEmptyString
     kind: ExperimentKind
     title: NonEmptyString
+    schema_version: Literal[1, 2] = 1
+    location: NonEmptyString | None = None
+    cost: Literal["paid", "unpaid"] | None = None
+    spend_decision: NonEmptyString | None = None
+
+    @model_validator(mode="after")
+    def _check_spend_decision(self) -> ExperimentSpec:
+        if self.cost == "paid" and not self.spend_decision:
+            raise ValueError("a paid experiment requires a spend_decision")
+        if self.cost != "paid" and self.spend_decision is not None:
+            raise ValueError("spend_decision requires cost: paid")
+        return self
+
     #: At least one: see the module docstring — zero questions closes vacuously.
     questions: list[Question] = Field(min_length=1)
     #: G-14's one reference field, flat like a PLAN's ``depends_on:``. Richer

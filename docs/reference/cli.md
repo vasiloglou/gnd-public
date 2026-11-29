@@ -166,3 +166,22 @@ verified historical bytes when the old edition is unavailable.
 The candidate report distinguishes group membership from evidence. A stable group ID covers the signal, element kind and sorted member IDs. Its evidence digest covers the public names, roles and located observations shown in the report. Reordering declarations preserves both identities. Sample values participate in the singleton count internally. The report carries row positions and source locations so a reviewer with the model can inspect them.
 
 A near-name comparison uses shared character trigrams. Each distinct comparison consumes one pair; revisiting a posting consumes item work. An incomplete report names the exhausted budget. Unit and counted-noun signals are suggestions for review. Explicit unit-based references identify their measure directly. Lexical detection requires a recognized multi-letter unit.
+
+
+### Listing experiment trials
+
+Run `gnd exp list DIR --format json` to recursively list experiment directories
+in stable path order. Each row reports the relative path, declared ID, kind,
+title, status, close exit code, disposition, work location, cost category and
+spend decision. An open experiment can appear in a successful listing. An
+invalid record has status `invalid` and its close exit code. The command reads
+the same records and evaluates the same obligations as `gnd exp close`.
+Directory symlinks below DIR are skipped. The command writes no experiment files.
+
+`gnd exp init` creates a version 2 spec. Use `--location BRANCH` for a branch
+name or other work location. Use `--cost paid --spend-decision ID` to record
+spending authorization. Both values are declarations. GND treats the location
+and decision as opaque text. Unpaid trials can omit cost or use `--cost unpaid`.
+In CONCLUSIONS.md set the top-level `disposition` to `kept` or `dropped`.
+A missing disposition keeps a version 2 trial open (exit 14). Earlier unversioned
+specs retain their existing closure rules and list an unrecorded disposition as null.

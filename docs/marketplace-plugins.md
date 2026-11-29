@@ -1,5 +1,7 @@
 # Install GND as an agent plugin
 
+Version 0.6.0 is prepared and not published. Use the checkout instructions below to try the candidate.
+
 The GND plugin exposes the same 16 workflow skills as the Python package to
 Claude Code and Codex. Install the Python runtime first, then choose your agent's
 marketplace commands below. Python 3.11 or newer is required.

@@ -1758,6 +1758,7 @@ def test_session_outcome_never_controls_experiment_closure(
     (root / "CONCLUSIONS.md").write_text(
         "---\n"
         + "id: EXP-401-session\n"
+        + "disposition: kept\n"
         + "resolves:\n"
         + "- id: Q1\n"
         + f"  outcome: {'answered' if accepted else 'unanswered'}\n"

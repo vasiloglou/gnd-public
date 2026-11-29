@@ -38,10 +38,10 @@ The close gate — a two-set difference plus pointer resolvability (plan 03-02).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `CloseFinding` | class | 260 | One undischarged obligation. |
-| `CloseResult` | class | 277 | The gate's evaluation. ``findings`` empty means the experiment closes. |
-| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1259 | Evaluate every close obligation and return them ALL. |
-| `close_outcome(result) -> int` | function | 1368 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
+| `CloseFinding` | class | 261 | One undischarged obligation. |
+| `CloseResult` | class | 278 | The gate's evaluation. ``findings`` empty means the experiment closes. |
+| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1260 | Evaluate every close obligation and return them ALL. |
+| `close_outcome(result) -> int` | function | 1373 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
 
 ## gnd.exp.conclusions — `src/gnd/exp/conclusions.py`
 Components: exp.conclusions
@@ -52,7 +52,7 @@ The closed ``CONCLUSIONS.md`` record — what an experiment RESOLVED (plan 03-02
 | `ConclusionsError` | class(Exception) | 115 | A ``CONCLUSIONS.md`` failed to read, parse, or validate. |
 | `Resolution` | class(BaseModel) | 133 | One declared question, resolved. |
 | `ExperimentConclusions` | class(BaseModel) | 171 | What an experiment resolved. The ``resolved`` side of the gate's subtraction. |
-| `read_conclusions(path) -> ExperimentConclusions` | function | 216 | Load an :class:`ExperimentConclusions` strictly, or raise :class:`ConclusionsError`. |
+| `read_conclusions(path) -> ExperimentConclusions` | function | 217 | Load an :class:`ExperimentConclusions` strictly, or raise :class:`ConclusionsError`. |
 
 ## gnd.exp.declared_invocation — `src/gnd/exp/declared_invocation.py`
 Components: exp.declared_invocation
@@ -357,7 +357,7 @@ The closed ``SPEC.md`` record — what an experiment DECLARES (plan 03-01).
 | `Question` | class(BaseModel) | 158 | One declared question. Closed, because the nested record is where an |
 | `CoversEntry` | class(BaseModel) | 169 | One explicit model-element address covered by a work experiment. |
 | `ExperimentSpec` | class(BaseModel) | 198 | What an experiment declares before it runs. |
-| `read_spec(path) -> ExperimentSpec` | function | 259 | Load an :class:`ExperimentSpec` strictly, or raise :class:`SpecError`. |
+| `read_spec(path) -> ExperimentSpec` | function | 272 | Load an :class:`ExperimentSpec` strictly, or raise :class:`SpecError`. |
 
 ## gnd.exp.tests_runner — `src/gnd/exp/tests_runner.py`
 Components: exp.tests_runner

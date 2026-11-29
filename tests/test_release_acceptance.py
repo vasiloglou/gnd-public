@@ -246,7 +246,10 @@ def test_target_only_contributor_lifecycle(installed):
 
 # Only the latest published wheel provides release availability controls.
 # The older release probes stay as positive regressions.
-PUBLISHED_WHEEL_SHA256 = {'0.4.0': '36288e7a918b17d14ea307b6492acfbad741755e1e83818641836452cee9ea5c'}
+PUBLISHED_WHEEL_SHA256 = {
+    '0.4.0': '36288e7a918b17d14ea307b6492acfbad741755e1e83818641836452cee9ea5c',
+    '0.5.0': 'c843909e6f5f676b19f06522b0e9dffe89b84421e1f7bd5610ee0494b32b0d49',
+}
 MODEL, HEAD, BASE, FIXED = (f'catalog/{n}' for n in [
     'model.orm.yaml', 'head.population.yaml', 'base.population.yaml', 'fixed.population.yaml'])
 REMEDIES = {

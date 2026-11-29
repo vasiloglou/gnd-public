@@ -7,6 +7,7 @@ import json  # noqa: F401 -- historical compatibility binding
 import stat
 import tempfile
 import time
+from functools import partial
 from pathlib import Path
 
 from gnd.agents import InvocationStatus
@@ -92,7 +93,11 @@ async def run(
         raise ValueError("declared adapter policy does not match the session contract")
     candidate = Path(candidate_root).absolute()
     experiment = candidate.parent
-    store = SessionStore(run_root, run_id=Path(run_root).name, contract_id=contract.experiment_id)
+    collect = partial(_collect_candidate, portable_media=contract.portable_media)
+    store = SessionStore(
+        run_root, run_id=Path(run_root).name, contract_id=contract.experiment_id,
+        portable_media=contract.portable_media,
+    )
     if contract.profile.judgments:
         from gnd.exp.session_judgments import prepare
 
@@ -109,13 +114,13 @@ async def run(
         raise ValueError("retained run has exhausted its controller budget")
     if (
         state.next_attempt_index > 1
-        and _collect_candidate(candidate)[0]
-        != _collect_candidate(store.attempt_path(state.next_attempt_index - 1) / "candidate")[0]
+        and collect(candidate)[0]
+        != collect(store.attempt_path(state.next_attempt_index - 1) / "candidate")[0]
     ):
         raise ValueError("resume inbox differs from the preceding immutable candidate")
     for index in range(state.next_attempt_index, contract.max_attempts + 1):
         started = time.monotonic()
-        inventory, original = _collect_candidate(candidate)
+        inventory, original = collect(candidate)
         before = {f.entry.path: f.data for f in original}
         feedback_sha = None if feedback_raw is None else _sha(feedback_raw)
         effective = declared_effective_prompt(
@@ -188,12 +193,12 @@ async def run(
                     proposal_raw = _read(candidate, patch_path)
                     after = {
                         f.entry.path: f.data
-                        for f in _collect_candidate(candidate)[1]
+                        for f in collect(candidate)[1]
                         if f.entry.path != patch_path
                     }
                     protected_modes = {
                         f.entry.path: f.entry.executable
-                        for f in _collect_candidate(candidate)[1]
+                        for f in collect(candidate)[1]
                         if f.entry.path != patch_path
                     }
                     if after != before or protected_modes != {
@@ -264,6 +269,7 @@ async def run(
                                 staged.inventory.tree_sha256,
                                 contract_sha256,
                                 store.root,
+                                portable_media=contract.portable_media,
                             )
                         )
                     except (ValueError, OSError, TypeError, KeyError, RuntimeError) as error:
@@ -316,7 +322,7 @@ async def run(
             )
             files = {
                 "candidate/" + f.entry.path: f.data
-                for f in _collect_candidate(staged.snapshot_path)[1]
+                for f in collect(staged.snapshot_path)[1]
             }
             if index == 1 and contract.candidate_edits is not None:
                 files.update({"base/" + name: raw for name, raw in before.items()})
@@ -418,7 +424,7 @@ async def run(
                 fd = _open_root(candidate)
                 try:
                     _clear_directory_fd(fd)
-                    for leaf in _collect_candidate(staged.snapshot_path)[1]:
+                    for leaf in collect(staged.snapshot_path)[1]:
                         _write_new_file_at(
                             fd,
                             tuple(leaf.entry.path.split("/")),

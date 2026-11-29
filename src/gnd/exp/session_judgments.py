@@ -29,7 +29,7 @@ def authority(contract, experiment):
             modes[bound.path] = (experiment / bound.path).lstat().st_mode
         read_judgment_policy(files[gate.policy.path])
         trusted = experiment / gate.trusted_root
-        _, leaves = _collect_candidate(trusted)
+        _, leaves = _collect_candidate(trusted, portable_media=contract.portable_media)
         for leaf in leaves:
             name = gate.trusted_root + "/" + leaf.entry.path
             files[name] = leaf.data

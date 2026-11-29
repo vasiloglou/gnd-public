@@ -294,19 +294,19 @@ Render a model's rules as a readable PyRel program, as requirements.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Atom` | class | 108 | (no docstring) |
-| `Count` | class | 114 | ``aggregates.count(*of)``, grouped ``.per(*per)`` when ``per`` is given. |
-| `Compare` | class | 121 | (no docstring) |
-| `Check` | class | 128 | (no docstring) |
-| `Requirement` | class | 137 | (no docstring) |
-| `spanning_uniqueness(doc) -> list[str]` | function | 896 | Uniqueness constraints over every role: only duplicate rows can break them (see the programs' header). |
-| `constraint_context(doc) -> _Model` | function | 1040 | Index the admitted source for lowerers that assign their own constraint IDs. |
-| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1045 | Lower one admitted constraint through the shared requirement IR. |
-| `requirements(doc, model) -> list[Requirement]` | function | 1097 | Lower every supported constraint to requirements, in model order. One walk for all families. |
-| `require_text(req, names, model) -> str` | function | 1302 | (no docstring) |
-| `denial_text(req, names, model) -> str` | function | 1314 | (no docstring) |
-| `render_report(model_path, target) -> tuple` | function | 2763 | The program, and the ids of the rules it lists as not checked. |
-| `render(model_path, target, *, not_checked_ids) -> str` | function | 2769 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
+| `Atom` | class | 109 | (no docstring) |
+| `Count` | class | 115 | ``aggregates.count(*of)``, grouped ``.per(*per)`` when ``per`` is given. |
+| `Compare` | class | 122 | (no docstring) |
+| `Check` | class | 129 | (no docstring) |
+| `Requirement` | class | 138 | (no docstring) |
+| `spanning_uniqueness(doc) -> list[str]` | function | 897 | Uniqueness constraints over every role: only duplicate rows can break them (see the programs' header). |
+| `constraint_context(doc) -> _Model` | function | 1041 | Index the admitted source for lowerers that assign their own constraint IDs. |
+| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1046 | Lower one admitted constraint through the shared requirement IR. |
+| `requirements(doc, model) -> list[Requirement]` | function | 1098 | Lower every supported constraint to requirements, in model order. One walk for all families. |
+| `require_text(req, names, model) -> str` | function | 1303 | (no docstring) |
+| `denial_text(req, names, model) -> str` | function | 1315 | (no docstring) |
+| `render_report(model_path, target) -> tuple` | function | 2764 | The program, and the ids of the rules it lists as not checked. |
+| `render(model_path, target, *, not_checked_ids) -> str` | function | 2770 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
 
 ## gnd.export.pyrel_runtime — `src/gnd/export/pyrel_runtime.py`
 Components: export.pyrel_runtime

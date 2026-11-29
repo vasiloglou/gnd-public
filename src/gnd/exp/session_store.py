@@ -335,11 +335,13 @@ class SessionStore:
         *,
         run_id: str,
         contract_id: str | None = None,
+        portable_media: bool = False,
     ):
         if not run_id.strip():
             raise ValueError("run_id cannot be empty")
         if contract_id is not None and not contract_id.strip():
             raise ValueError("contract_id cannot be empty")
+        self._portable_media = portable_media
         self.root = Path(root)
         self.run_id = run_id.strip()
         self.contract_id = contract_id.strip() if contract_id is not None else self.run_id
@@ -458,7 +460,7 @@ class SessionStore:
         return self._launches_root / f"{attempt_index:04d}.json"
 
     def inventory_candidate(self, candidate_root: str | Path) -> CandidateInventory:
-        inventory, _ = _collect_candidate(Path(candidate_root))
+        inventory, _ = _collect_candidate(Path(candidate_root), portable_media=self._portable_media)
         return inventory
 
     def publish_launch_intent(
@@ -602,7 +604,7 @@ class SessionStore:
         name = "patch-input-" + secrets.token_hex(8)
         executable = set()
         if base_root is not None:
-            inventory, _ = _collect_candidate(Path(base_root))
+            inventory, _ = _collect_candidate(Path(base_root), portable_media=contract.portable_media)
             executable = {f.path for f in inventory.files if f.executable}
         published_identity = []
         publish_directory_once(
@@ -650,7 +652,9 @@ class SessionStore:
             self._validate_staged_candidate(cached)
             return cached
 
-        inventory, files = _collect_candidate(source, expected_identity=_patch_source_identity)
+        inventory, files = _collect_candidate(
+            source, expected_identity=_patch_source_identity, portable_media=self._portable_media,
+        )
         staging = self._staging_root / f"{attempt_index:04d}-{secrets.token_hex(8)}"
         staging_root_fd = self._open_owned_directory(self._staging_root)
         staging_fd = -1
@@ -971,6 +975,7 @@ class SessionStore:
                 )
             observed_inventory, candidate_files = _collect_candidate(
                 staged.snapshot_path,
+                portable_media=self._portable_media,
                 expected_identity=staged._snapshot_identity,
             )
             if observed_inventory != staged.inventory:
@@ -1466,6 +1471,7 @@ class SessionStore:
             )
             observed_inventory, _ = _collect_candidate(
                 self.root / record.candidate_snapshot,
+                portable_media=contract.portable_media if contract is not None else self._portable_media,
                 bound_fd=candidate_fd,
             )
         except (OSError, ValueError) as error:

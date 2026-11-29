@@ -620,6 +620,28 @@ def open_regular(path: str | Path) -> int:
     return fd
 
 
+def read_bytes_bounded(path: str | Path, *, max_bytes: int) -> bytes:
+    """Read at most max_bytes + 1 physical bytes, following regular-file links."""
+    if max_bytes < 0:
+        raise ValueError("max_bytes must be nonnegative")
+    raw = bytearray()
+    fd = open_regular(path)
+    try:
+        while chunk := os.read(fd, min(65536, max_bytes + 1 - len(raw))):
+            raw.extend(chunk)
+            if len(raw) > max_bytes:
+                raise ValueError(f"{path} exceeds the {max_bytes}-byte cap")
+    finally:
+        os.close(fd)
+    return bytes(raw)
+
+
+def read_utf8_bounded(path: str | Path, *, max_bytes: int, preserve_newlines: bool = False) -> str:
+    """Decode a bounded regular file, retaining the caller's newline convention."""
+    text = read_bytes_bounded(path, max_bytes=max_bytes).decode("utf-8")
+    return text if preserve_newlines else text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def file_sha256(path: str | Path) -> str:
     """Stream a stable regular leaf; never block waiting for a FIFO writer."""
     fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))

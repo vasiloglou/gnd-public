@@ -33,8 +33,9 @@ from typing import Any
 
 from gnd.errors import ModelLoadError, ModelValidationError
 from gnd.graphs import strongly_connected_components
-from gnd.model import iter_derivation_clauses, load_model_bytes
+from gnd.model import MAX_MODEL_BYTES, iter_derivation_clauses, load_model_bytes
 from gnd.model_index import ModelIndex
+from gnd.safefs import read_bytes_bounded
 from gnd.terms import (
     MEMBERSHIP_OPERATORS,
     compile_membership,
@@ -2770,7 +2771,10 @@ def render(model_path: Path, target: str, *, not_checked_ids: list | None = None
     """The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked."""
     if target not in TARGETS:
         raise ExportInputError(f"target must be one of {TARGETS}")
-    raw = Path(model_path).read_bytes()
+    try:
+        raw = read_bytes_bounded(model_path, max_bytes=MAX_MODEL_BYTES)
+    except ValueError as error:
+        raise ExportInputError(f"invalid model: {error}") from error
     from .include_roots import flatten_for_export, flattening_constants, model_validation_message
     flat = flatten_for_export(Path(model_path), raw)  # an include root exports its flat model
     if flat is not None:

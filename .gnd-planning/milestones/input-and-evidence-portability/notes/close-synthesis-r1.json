@@ -1,0 +1,515 @@
+{
+  "schema_version": 1,
+  "run_sha256": "92d1da6dd8c3270d7a1ab139c0aa27c164dde38377fb6cb0cdc9e86498922a07",
+  "summary": "All six reviewers returned. Four agreed that the final guard outcome needed to be recorded. The retained-evidence matrix needed explicit historical controls, and the legacy archive requirement needed to be stated in the issue disposition. The integration review covers the committed report bytes before these close repairs.",
+  "agreed_concerns": [
+    {
+      "title": "Exercise changed retained bytes and contract relabels for all nine version/profile pairs, verify refusal and repeat the clean control.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep3-historical-tamper-relabel-unexercised"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep3-tampering-refusal"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-tamper-refusal-and-relabel-legs-unobserved"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Exercise changed retained bytes and contract relabels for all nine version/profile pairs, verify refusal and repeat the clean control."
+    },
+    {
+      "title": "Record the single-command final project guard outcome and distinguish the initial inventory failures and subsequent corrections.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep3-final-guard-result-missing"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-iep-close-002"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-close-r1-ep3-final-guard-run-unrecorded"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-state-default-lane-result-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Record the single-command final project guard outcome and distinguish the initial inventory failures and subsequent corrections."
+    },
+    {
+      "title": "Record the delegated format decision, the legacy archive requirement and the coverage boundary of the original phase reviews.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-close-contract-requirement-undisclosed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-iep-close-001"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-owner-gate-and-disposition-unrecorded"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-reviews-predate-repaired-revisions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Record the delegated format decision, the legacy archive requirement and the coverage boundary of the original phase reviews."
+    },
+    {
+      "title": "Identify the export owner and next runtime revision for the deferred generated-code read, and scope static census coverage.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "302-residual-disposition-open"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-census-exclusions-lack-owner-and-trigger"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-4",
+      "severity": "low",
+      "summary": "Identify the export owner and next runtime revision for the deferred generated-code read, and scope static census coverage."
+    },
+    {
+      "title": "Correct the stale draft header with provenance and identify the original reviewed plan revision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-review-status-stale"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-close-r1-stale-plan-status-header"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-header-contradicts-amendment-on-plan-review"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-5",
+      "severity": "low",
+      "summary": "Correct the stale draft header with provenance and identify the original reviewed plan revision."
+    },
+    {
+      "title": "Cite the actual EP1 population, all six factor controls, missing-field control and separate EP3 host trial.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-field-failure"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-single-factor-and-changed-byte-controls-incomplete"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-mime-trial-population-contradicts-ep1"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-6",
+      "severity": "high",
+      "summary": "Cite the actual EP1 population, all six factor controls, missing-field control and separate EP3 host trial."
+    },
+    {
+      "title": "Identify per-reader depth, alias, competing-failure and public diagnostic controls and distinguish retained session evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep2-depth-alias-limits"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep2-error-text-distinction"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-competing-refusal-and-reader-class-controls-unreported"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-7",
+      "severity": "medium",
+      "summary": "Identify per-reader depth, alias, competing-failure and public diagnostic controls and distinguish retained session evidence."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "section5-documentation-deliverables-unreported"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Exercise changed retained bytes and contract relabels for all nine version/profile pairs, verify refusal and repeat the clean control.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep3-historical-tamper-relabel-unexercised"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep3-tampering-refusal"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-tamper-refusal-and-relabel-legs-unobserved"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Exercise changed retained bytes and contract relabels for all nine version/profile pairs, verify refusal and repeat the clean control.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep3-historical-tamper-relabel-unexercised",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep3-tampering-refusal",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-tamper-refusal-and-relabel-legs-unobserved",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Record the single-command final project guard outcome and distinguish the initial inventory failures and subsequent corrections.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep3-final-guard-result-missing"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-iep-close-002"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-close-r1-ep3-final-guard-run-unrecorded"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-state-default-lane-result-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Record the single-command final project guard outcome and distinguish the initial inventory failures and subsequent corrections.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep3-final-guard-result-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-iep-close-002",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-close-r1-ep3-final-guard-run-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-state-default-lane-result-absent",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Record the delegated format decision, the legacy archive requirement and the coverage boundary of the original phase reviews.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-close-contract-requirement-undisclosed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-iep-close-001"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-owner-gate-and-disposition-unrecorded"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-reviews-predate-repaired-revisions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Record the delegated format decision, the legacy archive requirement and the coverage boundary of the original phase reviews.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-close-contract-requirement-undisclosed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-iep-close-001",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-owner-gate-and-disposition-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-reviews-predate-repaired-revisions",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify the export owner and next runtime revision for the deferred generated-code read, and scope static census coverage.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "302-residual-disposition-open"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-census-exclusions-lack-owner-and-trigger"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Identify the export owner and next runtime revision for the deferred generated-code read, and scope static census coverage.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "302-residual-disposition-open",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-census-exclusions-lack-owner-and-trigger",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Correct the stale draft header with provenance and identify the original reviewed plan revision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-review-status-stale"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-close-r1-stale-plan-status-header"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-header-contradicts-amendment-on-plan-review"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Correct the stale draft header with provenance and identify the original reviewed plan revision.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-review-status-stale",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-close-r1-stale-plan-status-header",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-header-contradicts-amendment-on-plan-review",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Cite the actual EP1 population, all six factor controls, missing-field control and separate EP3 host trial.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-field-failure"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-single-factor-and-changed-byte-controls-incomplete"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-mime-trial-population-contradicts-ep1"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Cite the actual EP1 population, all six factor controls, missing-field control and separate EP3 host trial.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-field-failure",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-single-factor-and-changed-byte-controls-incomplete",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-mime-trial-population-contradicts-ep1",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify per-reader depth, alias, competing-failure and public diagnostic controls and distinguish retained session evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep2-depth-alias-limits"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep2-error-text-distinction"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-competing-refusal-and-reader-class-controls-unreported"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Identify per-reader depth, alias, competing-failure and public diagnostic controls and distinguish retained session evidence.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep2-depth-alias-limits",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep2-error-text-distinction",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-competing-refusal-and-reader-class-controls-unreported",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Link the public profile and compatibility instructions from the closure disposition.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "section5-documentation-deliverables-unreported"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 8,
+      "fix_id": "fix-8",
+      "action": "Link the public profile and compatibility instructions from the closure disposition.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "section5-documentation-deliverables-unreported",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

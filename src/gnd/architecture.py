@@ -37,6 +37,7 @@ from gnd.artifacts import (
     read_regular_bounded,
     read_regular_bounded_at,
 )
+from gnd.input_policy import checked_yaml_depth
 
 __all__ = [
     "ARCHITECTURE_CONTRACT_FILENAME",
@@ -186,6 +187,7 @@ def _raise_one(source: str, message: str, rule_id: str) -> None:
 
 def _preflight_yaml(text: str, *, source: str) -> None:
     document_count = 0
+    depth = 0
     try:
         for count, event in enumerate(YAML(typ="safe").parse(text), start=1):
             if count > MAX_ARCHITECTURE_YAML_EVENTS:
@@ -201,6 +203,7 @@ def _preflight_yaml(text: str, *, source: str) -> None:
                     f"architecture contract uses forbidden YAML alias '*{event.anchor}'",
                     _RULE_YAML_ALIAS,
                 )
+            depth = checked_yaml_depth(depth, event)
             if isinstance(event, DocumentStartEvent):
                 document_count += 1
     except ArchitectureContractError:

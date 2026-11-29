@@ -1,0 +1,3 @@
+# EP3 specification gate
+
+Delegated approval (auto=true), 2026-11-28. The owner selected automatic milestone execution and Claude Code phase reviews. The [specification](notes/phase-EP3-spec.md), SHA-256 ed503864ffd2c290e123a2a93903ebe522d047e3d98b0ed2dcc607eb29257e23, selects decisions 1–4. EP1 supplies the raw evidence coordinates and [EP2](005-phase-EP2.md) records the relevant intake and replay contracts. Implementation, ordinary project checks and one independent Claude Code diff review are authorized for EP3. Run fixtures locally using their declared adapter. The light GND panel remains the selected milestone-close instrument.

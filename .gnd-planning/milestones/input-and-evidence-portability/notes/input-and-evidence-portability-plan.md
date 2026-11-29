@@ -1,6 +1,6 @@
 # Input boundaries and portable session evidence
 
-Draft for owner review, 2026-11-28. The plan review has not run because no panel was selected for these new milestones.
+The owner selected the light GND panel on November 28. Its plan review and the delegated execution decision are recorded in the [plan gate](../002-plan-gate.md).
 
 Complete the outstanding reader policies in #302 and demonstrate which session evidence a caller can reproduce from the same experiment under two roots in #304. Closure requires per-reader decisions and reproducible evidence with a changed-input control.
 
@@ -53,3 +53,17 @@ EP1 retains the comparison matrix and legacy controls. EP2 records each reader�
 ## 10. Decisions for the owner
 
 Approve EP1’s comparison population first. EP2 needs owner decisions on budgets and per-validator compatibility. EP3 needs a version selector, deterministic MIME mapping and explicit treatment of runtime-only fields before changing wire bytes.
+
+## Delegated plan amendment · 2026-11-28
+
+The [light-panel report](plan-review-r1.md) covers the first revision. The following criteria govern execution.
+
+- EP1 changes one factor at a time, including root, host MIME table, filename extension, contract bytes, candidate bytes and clock observations. The same external policy, executable and inputs serve both roots. Enumerate persisted file and field coordinates from raw records against an independently defined expected population. Preserve null and absent distinctly. A missing field must fail even when removed on both sides. Identify unexercised record branches.
+- EP2 measures bytes acquired before decode, uses a bounded read or equivalent descriptor policy, and tests the exact cap, one over, and first competing refusal. Distinguish local public error messages from text retained in session evidence. Any exception needs a consumer, trigger and open disposition.
+- EP3 distinguishes fresh input changes from altered retained evidence. The former changes identity, the latter requires refusal. Recheck historical absolute, historical portable-v1 and the new explicit profile at the same root, after relocation, after relabelling, and after tampering. Use the recorded contract and version to select semantics. Keep runtime observations authenticated at their actual measured values. Session wire bytes and generated PyRel files have separate producers.
+- The catalog IDs in §3 refer to gnd.input_policy, gnd.artifacts, gnd.exp.session_records, gnd.exp.session_store and gnd.exp.session_replay. No module move is required.
+
+
+## Close amendment · 2026-11-28
+
+The [close panel](close-review-r1.md) identified a stale status header. The initial plan at f5777c384576feca4866363a14a3bd8f979e8c803b139e089755f6657e749bf8 said: “Draft for owner review, 2026-11-28. The plan review has not run because no panel was selected for these new milestones.” The [plan review](plan-review-r1.md) and [gate](../002-plan-gate.md) superseded that status. The reviewed close input was the subsequent amended plan at 5a1fe01d1db3e329c226c52bb9f972d3c56d65c262c29576588f226a41f7563d. The close record identifies the final wording and dispositions.

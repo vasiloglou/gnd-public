@@ -130,22 +130,38 @@ def yaml_stream_guard_error(path: str | Path) -> str | None:
       and the JSON rendering (D-11 parity) has no alias construct either;
     - documents exceeding the ``MAX_YAML_EVENTS`` parse-event budget.
     """
+    from io import StringIO
+
     from ruamel.yaml.events import AliasEvent
 
+    from gnd.safefs import read_utf8_bounded
+
+    try:
+        text = read_utf8_bounded(path, max_bytes=MAX_MODEL_BYTES)
+    except UnicodeDecodeError:
+        raise
+    except ValueError as error:
+        return str(error)
     yaml = YAML(typ="safe")
-    with open(path, encoding="utf-8") as handle:
-        for count, event in enumerate(yaml.parse(handle), start=1):
-            if count > MAX_YAML_EVENTS:
-                return (
-                    f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} "
-                    f"parse-event budget for untrusted input"
-                )
-            if isinstance(event, AliasEvent):
-                return (
-                    f"YAML document '{path}' uses an anchor/alias "
-                    f"('*{event.anchor}') — aliases are rejected for untrusted "
-                    f"input (alias-amplification defense, T-01-02)"
-                )
+    depth = 0
+    stream = StringIO(text)
+    stream.name = str(path)
+    for count, event in enumerate(yaml.parse(stream), start=1):
+        if count > MAX_YAML_EVENTS:
+            return (
+                f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} "
+                f"parse-event budget for untrusted input"
+            )
+        if isinstance(event, AliasEvent):
+            return (
+                f"YAML document '{path}' uses an anchor/alias "
+                f"('*{event.anchor}') — aliases are rejected for untrusted "
+                f"input (alias-amplification defense, T-01-02)"
+            )
+        try:
+            depth = _rf7_input.checked_yaml_depth(depth, event)
+        except ValueError as error:
+            return str(error)
     return None
 
 

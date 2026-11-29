@@ -412,7 +412,6 @@ def _conformance_findings(spec: ExperimentSpec, spec_path: Path) -> list[CloseFi
     # Imported at call time: `gnd.exp` must stay importable without pulling the
     # generation lane in behind it, and the conformance package reaches
     # `gnd.codegen.emit` through assertion #3.
-    import json  # noqa: F811 -- historical compatibility binding
 
     from jsonschema import Draft202012Validator, ValidationError
 
@@ -445,8 +444,8 @@ def _conformance_findings(spec: ExperimentSpec, spec_path: Path) -> list[CloseFi
         ]
 
     try:
-        payload = _rf7_input.loads(payload_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        payload = _rf7_input.loads(_read_capped(payload_path, MAX_CONFORMANCE_BYTES).decode("utf-8"))
+    except (OSError, ValueError, RecursionError) as error:
         return [
             _conformance_finding(
                 f"{CONFORMANCE_EVIDENCE} could not be read as JSON, so the "
@@ -848,6 +847,30 @@ SESSION_CONTRACT_FILENAME = "session.contract.json"
 MAX_SESSION_CONTRACT_READ_BYTES = 1 * 1024 * 1024
 
 
+def _close_contract(root: Path, experiment_id: str | None):
+    from gnd.exp.session_contract import read_session_contract_with_digest
+
+    path = root / SESSION_CONTRACT_FILENAME
+    if experiment_id is None:
+        experiment_id = _rf7_input.loads(_read_capped(path, MAX_SESSION_CONTRACT_READ_BYTES))["experiment_id"]
+    return read_session_contract_with_digest(path, experiment_root=root, experiment_id=experiment_id)
+
+
+def _declared_launch_digest(run: _SessionRun) -> str | None:
+    """Locate the contract binding when an older terminal has no digest field."""
+    from gnd.artifacts import read_regular_bounded
+    from gnd.exp.session_records import MAX_CANDIDATE_FILE_BYTES, DeclaredLaunchIntent
+
+    data, _ = read_regular_bounded(run.root, "launches/0001.json", max_bytes=MAX_CANDIDATE_FILE_BYTES)
+    document = _rf7_input.loads(data)
+    if isinstance(document, dict) and document.get("schema_version") == 1:
+        return None
+    launch = DeclaredLaunchIntent.model_validate(document)
+    if launch.run_id != run.root.name or launch.attempt_index != 1:
+        raise ValueError("first launch belongs to a different run or attempt")
+    return launch.contract_sha256
+
+
 def _declared_case_findings(
     run: _SessionRun,
     experiment_root: Path,
@@ -874,11 +897,11 @@ def _declared_case_findings(
     """
     from pydantic import ValidationError
 
+    from gnd.artifacts import ArtifactError
     from gnd.exp.session import case_payload_versions
     from gnd.exp.session_contract import (
         SessionContractError,
         TransitionAcceptance,
-        read_session_contract,
     )
     from gnd.exp.session_eval import case_decision
     from gnd.exp.session_store import SessionResult, SessionStore
@@ -889,19 +912,17 @@ def _declared_case_findings(
     except (ValidationError, ValueError, RecursionError):
         session_result = None
     if session_result is not None:
-        if session_result.schema_version not in {5, 6, 7}:
-            return []
-        contract_path = experiment_root / SESSION_CONTRACT_FILENAME
+        result_digest = session_result.contract_sha256
         try:
-            raw = _read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES)
-            document = _rf7_input.loads(raw)
-            selected_id = experiment_id or document["experiment_id"]
-            contract = read_session_contract(
-                contract_path,
-                experiment_root=experiment_root,
-                experiment_id=selected_id,
-            )
+            if result_digest is None:
+                result_digest = _declared_launch_digest(run)
+                if result_digest is None:
+                    return []
+            contract, contract_digest = _close_contract(experiment_root, experiment_id)
+            if session_result.contract_sha256 is None and (contract.portable_media or contract.profile.patch):
+                raise ValueError(f"{contract.prompt_format} requires a contract-bound terminal result for this session")
         except (
+            ArtifactError,
             OSError,
             ValueError,
             TypeError,
@@ -912,7 +933,7 @@ def _declared_case_findings(
             return [
                 _session_finding(
                     run.root.name,
-                    f"{run.root.name}/{SESSION_RESULT_FILENAME} reports walk-floor "
+                    f"{run.root.name}/{SESSION_RESULT_FILENAME} reports contract-bound "
                     f"accounting, but {SESSION_CONTRACT_FILENAME} could not be read "
                     f"and rebound: {error}",
                 )
@@ -933,12 +954,13 @@ def _declared_case_findings(
             row.case_id: (row.role, row.required_ops, row.forbidden_ops)
             for row in session_result.walk_floors
         }
-        case_names = ", ".join(sorted(expected)) or "<none>"
-        if session_result.contract_sha256 != hashlib.sha256(raw).hexdigest():
+        case_names = ", ".join(sorted(expected))
+        subject = f"walk-floor result for declared case(s) {case_names}" if expected else "contract-bound session result"
+        if result_digest != contract_digest:
             return [
                 _session_finding(
                     run.root.name,
-                    f"walk-floor result for declared case(s) {case_names} is bound "
+                    f"{subject} is bound "
                     "to a different session contract digest",
                 )
             ]
@@ -957,6 +979,7 @@ def _declared_case_findings(
                 run.root,
                 run_id=run.root.name,
                 contract_id=contract.experiment_id,
+                portable_media=contract.portable_media,
             )
             if session_result.schema_version in {6, 7}:
                 from gnd.exp.session_replay import reconstruct
@@ -977,7 +1000,8 @@ def _declared_case_findings(
                     expected_payload_versions=case_payload_versions(contract, experiment_root),
                 )
             if (
-                hashlib.sha256(attempt_bytes).hexdigest()
+                record.evaluation.contract_sha256 != contract_digest
+                or hashlib.sha256(attempt_bytes).hexdigest()
                 != session_result.best_attempt_manifest_sha256
                 or record.candidate_inventory.tree_sha256 != session_result.best_candidate_sha256
             ):
@@ -986,7 +1010,7 @@ def _declared_case_findings(
             return [
                 _session_finding(
                     run.root.name,
-                    f"walk-floor result for declared case(s) {case_names} is not "
+                    f"{subject} is not "
                     f"bound to its named immutable attempt: {error}",
                 )
             ]

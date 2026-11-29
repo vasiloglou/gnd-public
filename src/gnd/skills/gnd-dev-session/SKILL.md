@@ -283,6 +283,19 @@ profiles and contracts that omit this selector retain their original absolute
 locator. The selector applies to prompt identity. Adapter policy, candidate
 content and elapsed times have their own evidence fields.
 
+For portable candidate inventories, select `"prompt_format": "portable-v2"` in a v6–v8
+contract before the first run. It uses the same relative prompt locator and classifies
+candidate files by their final suffix, ignoring case. JSON uses `application/json`,
+YAML and YML use `application/yaml`, TXT uses `text/plain`, MD uses `text/markdown`,
+CSV uses `text/csv`, TSV uses `text/tab-separated-values`, and PY uses `text/x-python`.
+Every other suffix or suffixless filename uses `application/octet-stream`. Valid UTF-8
+bytes carry the UTF-8 encoding label. Candidate and inventory digests use these values
+during publication and replay. Copy the entire experiment with its original contract,
+bound inputs, protected files and run records when relocating retained evidence.
+A v6 portable-v2 run uses the contract-bound result schema 5, including when no walk
+floor was declared. Recorded clock measurements and the declared adapter policy remain
+part of run identity.
+
 Preserve the entire run directory, including its terminal `result.json`.
 Versions 2, 3, 7 and 8 refuse attempts to resume a finished run after this
 file is removed. Use `gnd exp run` again to allocate a fresh run directory.

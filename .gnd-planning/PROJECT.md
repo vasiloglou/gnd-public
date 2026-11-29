@@ -505,7 +505,7 @@ Cross-document growth can proceed independently of the evaluator work. Agree the
 
 ## Roadmap for the November 28 refactoring carryovers
 
-The six November 27 milestone PRs have merged. The [refactoring close](milestones/refactoring-followups/012-milestone-close.md) left four issues partially addressed. The three successor plans below cover their remaining criteria in execution order. The owner selected light-panel plan and close reviews and Claude Code phase reviews for this sequence. The [portability close record](milestones/input-and-evidence-portability/008-milestone-close.md) and [PR #352](https://github.com/vasiloglou/gnd-public/pull/352) track the first milestone.
+The six November 27 milestone PRs have merged. The [refactoring close](milestones/refactoring-followups/012-milestone-close.md) left four issues partially addressed. The three successor plans below cover their remaining criteria in execution order. The owner selected light-panel plan and close reviews and Claude Code phase reviews for this sequence. The [portability close record](milestones/input-and-evidence-portability/008-milestone-close.md) and [PR #352](https://github.com/vasiloglou/gnd-public/pull/352) track the first milestone. The [query migration close record](milestones/model-query-migration/005-milestone-close.md) and [PR #353](https://github.com/vasiloglou/gnd-public/pull/353) track the second.
 
 | Order | Milestone plan | Issues | First phase | Reason for placement |
 |---|---|---|---|---|

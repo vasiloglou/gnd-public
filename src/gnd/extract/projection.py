@@ -32,6 +32,7 @@ from __future__ import annotations
 from typing import Any
 
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 
 __all__ = ["ProjectionGateError", "audit_allowlist", "project"]
 
@@ -267,11 +268,11 @@ def _build_projection(model: Any) -> dict[str, Any]:
         for object_type in model.object_types
     }
     fact_properties: dict[str, Any] = {}
-    owned = {ft for declaration in model.reference_populations for ft in declaration["fact_types"]}
+    owned = {ft for declaration in model.reference_populations for ft in reference_fact_ids(declaration)}
     for fact_type in ModelIndex.for_model(model).iter_fact_types_shared():
         if fact_type["id"] in owned:
             continue
-        roles = [str(role["role_name"]) for role in (fact_type.get("roles") or [])]
+        roles = [str(role["role_name"]) for role in (ordered_declared_roles(fact_type))]
         fact_properties[str(fact_type["id"])] = {
             "type": "array",
             "items": {

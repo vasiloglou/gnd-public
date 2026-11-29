@@ -27,6 +27,7 @@ from gnd.conformance.report import canonical as canonical_conformance
 from gnd.conformance.service import run_conformance
 from gnd.model import ModelLoadError, ModelValidationError
 from gnd.model._parsing import parse_scoped
+from gnd.model_queries import ordered_declared_roles
 from gnd.model_verbalization import render_model_verbalization
 from gnd.safefs import (
     InstallError,
@@ -672,7 +673,7 @@ def _surface_index(
                 "reading",
                 reading,
             )
-        for role in fact_type.get("roles") or []:
+        for role in ordered_declared_roles(fact_type):
             role_name = str(role["role_name"])
             add(f"{reference}.roles[{role_name}]", "role", role)
         add_constraints(reference, list(fact_type.get("constraints") or []))

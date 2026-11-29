@@ -14,6 +14,7 @@ from gnd import popvalidate
 from gnd.address import positional_constraint_ref
 from gnd.model import Model
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population
 from gnd.synth.comparison import (
     normalize_operands as _normalize_comparison_operands,
@@ -618,7 +619,7 @@ def _witness(
 
     if ctype == "ring":
         assert fact_type is not None
-        roles = [str(role.get("role_name")) for role in fact_type.get("roles") or []]
+        roles = [str(role.get("role_name")) for role in ordered_declared_roles(fact_type)]
         if len(roles) != 2:
             return None
         # KEYED, not raw (IN-01): `_tuple_key` keeps `True` and `1` apart, the
@@ -841,7 +842,7 @@ class _Builder:
         specs: dict[tuple[str, str], list[dict[str, Any]]] = {}
         for fact_type in self.model.fact_types or []:
             ftid = str(fact_type.get("id"))
-            for role in fact_type.get("roles") or []:
+            for role in ordered_declared_roles(fact_type):
                 role_name = str(role.get("role_name"))
                 oid = str(role.get("object_type"))
                 constraints = governing_value_constraints(
@@ -921,7 +922,7 @@ class _Builder:
         claimed: set[str] = set()
         for ft in self.model.fact_types or []:
             ftid = str(ft.get("id"))
-            roles = ft.get("roles") or []
+            roles = ordered_declared_roles(ft)
             if any(_is_external_entity(self.model, r.get("object_type")) for r in roles):
                 claimed.add(ftid)
             if self._ring_variants(ft):
@@ -966,12 +967,12 @@ class _Builder:
 
     def _entity_roles(self, ft: dict[str, Any]) -> list[dict[str, Any]]:
         return [
-            r for r in ft.get("roles") or [] if _kind(self.model, r.get("object_type")) == "entity"
+            r for r in ordered_declared_roles(ft) if _kind(self.model, r.get("object_type")) == "entity"
         ]
 
     def _value_roles(self, ft: dict[str, Any]) -> list[dict[str, Any]]:
         return [
-            r for r in ft.get("roles") or [] if _kind(self.model, r.get("object_type")) == "value"
+            r for r in ordered_declared_roles(ft) if _kind(self.model, r.get("object_type")) == "value"
         ]
 
     def _generate_plain(self, ft: dict[str, Any]) -> None:
@@ -1023,7 +1024,7 @@ class _Builder:
 
     def _generate_ring(self, ft: dict[str, Any]) -> None:
         ftid = str(ft.get("id"))
-        roles = ft.get("roles") or []
+        roles = ordered_declared_roles(ft)
         if len(roles) != 2:
             raise GeneratorError(f"ring host {ftid!r} is not binary (not-derivable).")
         from_role, to_role = str(roles[0].get("role_name")), str(roles[1].get("role_name"))
@@ -1063,13 +1064,13 @@ class _Builder:
             hosts = [
                 ft
                 for ft in self.model.fact_types or []
-                if any(str(r.get("object_type")) == etid for r in ft.get("roles") or [])
+                if any(str(r.get("object_type")) == etid for r in ordered_declared_roles(ft))
             ]
             for i, inst in enumerate(instances):
                 for ft in hosts:
                     ftid = str(ft.get("id"))
                     row: dict[str, Any] = {}
-                    for r in ft.get("roles") or []:
+                    for r in ordered_declared_roles(ft):
                         rn = str(r.get("role_name"))
                         roid = str(r.get("object_type"))
                         if roid == etid:
@@ -1401,7 +1402,7 @@ class _Builder:
             if ft is None:
                 continue
             row: dict[str, Any] = {}
-            for r in ft.get("roles") or []:
+            for r in ordered_declared_roles(ft):
                 rn = str(r.get("role_name"))
                 roid = str(r.get("object_type"))
                 if _kind(self.model, roid) == "entity":
@@ -1455,7 +1456,7 @@ class _Builder:
         if not restricted:
             return self._complete_fact(ft, fixed)
 
-        roles = [role for role in ft.get("roles") or [] if str(role.get("role_name")) in restricted]
+        roles = [role for role in ordered_declared_roles(ft) if str(role.get("role_name")) in restricted]
         domains: list[list[Any]] = []
         for role in roles:
             role_name = str(role.get("role_name"))
@@ -1501,7 +1502,7 @@ class _Builder:
     def _complete_fact(self, ft: dict[str, Any], fixed: dict[str, Any]) -> dict[str, Any]:
         ftid = str(ft.get("id"))
         row = dict(fixed)
-        for r in ft.get("roles") or []:
+        for r in ordered_declared_roles(ft):
             rn = str(r.get("role_name"))
             if rn in row:
                 continue

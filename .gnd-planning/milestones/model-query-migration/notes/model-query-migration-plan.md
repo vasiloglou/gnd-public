@@ -1,6 +1,6 @@
 # Model query migration
 
-Draft for owner review, 2026-11-28. The plan review has not run because no panel was selected for these new milestones.
+The November 28 [light-panel review](plan-review-r1.md) covered the original plan. The dated amendment below governs execution.
 
 Route eligible remaining domain, raw and intermediate-representation reads through their query owners. Account for every live exemption and retain a behavioral pin for each migrated caller.
 
@@ -18,7 +18,7 @@ Use ModelIndex for detached snapshot operations and model_queries for compatible
 
 ## 3. Dependencies and homes
 
-MQ1 freezes the effective inventory and pins consumers. MQ2 migrates only qualified groups using those pins. The evidence milestone has scheduling priority and supplies no required API.
+MQ1 freezes the effective inventory and pins consumers. MQ2 migrates only qualified groups using those pins. Input and evidence portability completed first at b11cbda4 and supplies no required query API.
 
 ## 4. Phase obligations and exit criteria
 
@@ -52,3 +52,9 @@ MQ1 records the effective policy versus AST scan and the raw-rendering controls.
 ## 10. Decisions for the owner
 
 Approve the inventory and representative pins for MQ1. Approve any retained direct access individually with its reason and follow-up trigger. Never infer equivalence from a lower count.
+
+## Delegated amendment after the plan review
+
+MQ1 compares the historical post-F3 policy on 28ff001d with the effective policy and exact AST scan on the execution branch. Identify every row by repository path, owner, normalized expression, count and every observed source coordinate. Bind each to its actual representation, access contract and migration or retention decision. Keep dynamic candidates separate and run both exact inventories and their damage controls. A changed count requires a source or policy delta before it can be accepted.
+
+MQ2 selects equivalent consumers using the MQ1 pins and records a separate spec ruling before implementation. Compare results, errors, ordering, duplicate selection, caller-visible identity, optional versus strict reads and the actual resolver when used. Include a deliberately wrong alternative which the same observation distinguishes. Preserve source-controlled proof algorithms and independent exported runtimes. Rerun the live inventories, cold-import each changed runtime home and historical public binding in a fresh process, and require zero architecture allowances. The closure table names each retained site's own semantic boundary and reevaluation trigger.

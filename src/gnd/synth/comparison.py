@@ -14,6 +14,7 @@ from typing import Any
 
 from gnd import popvalidate
 from gnd.model import Model
+from gnd.model_queries import ordered_declared_roles
 
 _CLOCK_OPERAND = re.compile(
     r"^(now|today|current_date|current_time|current_timestamp)(\(\))?$",
@@ -117,7 +118,7 @@ def normalize_operands(
 
     roles = {
         str(role.get("role_name")): str(role.get("object_type"))
-        for role in fact_type.get("roles") or []
+        for role in ordered_declared_roles(fact_type)
     }
     classified: list[ComparisonOperand] = []
     tagged_literal: list[bool] = []

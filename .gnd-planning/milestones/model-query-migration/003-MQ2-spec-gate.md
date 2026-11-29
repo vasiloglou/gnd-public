@@ -1,0 +1,3 @@
+# MQ2 spec ruling
+
+Delegated approval (auto=true), 2026-11-28, for the [MQ2 spec](notes/phase-MQ2-spec.md) at SHA-256 54f822fbc0f05bca99d3bade36a231e228279daf3688b3251ce1323438f05228. The owner selected the entire named milestone and the light plan/close panel with Claude Code phase reviews. MQ1 provides 67 individually located, pre-change consumer observations. Use the four selected query contracts, exact policy deltas and row-specific retention decisions. The approved budget includes one Claude phase review, the affected default-lane suites and ordinary guards. A changed resolver, stale snapshot, lost identity or new architectural allowance fails acceptance.

@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from gnd.branches import REGISTRY, Branch, constraint_variant
+from gnd.model_queries import ordered_declared_roles
 
 if TYPE_CHECKING:
     from gnd.documents import Model
@@ -63,7 +64,7 @@ def applicable_scope_ids(model: Model, population: Population) -> tuple[str, ...
         for ft in model.fact_types
         if any(
             resolve_primitive(str(role.get("object_type")), model) == "Duration"
-            for role in ft.get("roles") or []
+            for role in ordered_declared_roles(ft)
         )
     }
     exact_terms = carries_exact_term(model.model_dump(exclude={"warnings"}))

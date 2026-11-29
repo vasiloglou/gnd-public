@@ -238,13 +238,15 @@ def test_fact_maps_preserve_missing_duplicate_and_live_rows():
 def test_two_parent_closure_with_committed_annotations():
     from gnd.documents import DeonticNote
     m = built()
-    m.object_types.extend([{"id": "Other", "kind": "entity"},
+    m.object_types.extend([{"id": "Other", "kind": "entity", "subtype_of": ["Base"]},
                            {"id": "Leaf", "kind": "entity", "subtype_of": ["Child", "Other"]}])
     old = index(m)
     m.deontic_notes.append(DeonticNote(text="Review the declared roles."))
+    with_note = index(m)
     m.rejected_proposals.append({"id": "retired"})
     updated = index(m)
-    assert updated.digest and updated.digest != old.digest
+    assert None not in (old.digest, with_note.digest, updated.digest)
+    assert len({old.digest, with_note.digest, updated.digest}) == 3
     assert updated.supertype_closure("Leaf") == frozenset({"Base", "Child", "Other"})
 
 
@@ -254,8 +256,11 @@ def test_fact_map_routing_by_consumer():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     sites = root / ".gnd-planning/milestones/refactoring-followups/evidence/F3/fact-map-sites.json"
+    import hashlib
     from collections import Counter
-    expected = Counter(tuple(site) for site in json.loads(sites.read_bytes()))
+    successor = json.loads((root / ".gnd-planning/milestones/model-query-migration/evidence/MQ1/fact-map-sites-successor.json").read_bytes())
+    assert hashlib.sha256(sites.read_bytes()).hexdigest() == successor["predecessor_sha256"]
+    expected = Counter(tuple(site) for site in json.loads(sites.read_bytes()) + successor["added"])
     actual = Counter()
     for path in sorted({path for path, _, _ in expected}):
         tree = ast.parse((root / path).read_text())

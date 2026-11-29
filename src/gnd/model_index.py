@@ -194,6 +194,11 @@ class ModelIndex:
             return built
 
     @staticmethod
+    def ordered_fact_declarations(model: Model) -> list[dict[str, Any]]:
+        """Return live rows in stable display order, preserving equal-ID declarations."""
+        return sorted(model.fact_types, key=lambda row: str(row.get("id")))
+
+    @staticmethod
     def fact_map(model: Any, *, require_id: bool) -> dict[str, dict[str, Any]]:
         """Live fact rows by string id, with the last duplicate taking precedence."""
         if require_id:

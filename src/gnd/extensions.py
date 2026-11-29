@@ -34,6 +34,7 @@ from gnd.model import (
 )
 from gnd.model import _validation as model_validation
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population
 from gnd.terms import (
     DEFAULT_LIMITS,
@@ -867,7 +868,7 @@ def _relation_facts(
 
 def _relation_roles(model: Model, fact_type: dict[str, Any]) -> tuple[tuple[str, str | None], ...]:
     roles: list[tuple[str, str | None]] = []
-    for role in fact_type.get("roles") or []:
+    for role in ordered_declared_roles(fact_type):
         object_type = str(role.get("object_type"))
         roles.append((str(role.get("role_name")), resolve_primitive(object_type, model)))
     return tuple(roles)
@@ -1018,7 +1019,7 @@ def _project_extension(
 ) -> tuple[tuple[Scalar, ...], ...]:
     rule = fact_type["derivation_rule"]
     head = rule["head"]
-    role_names = [str(role.get("role_name")) for role in fact_type.get("roles") or []]
+    role_names = [str(role.get("role_name")) for role in ordered_declared_roles(fact_type)]
     unique: dict[tuple[bytes, ...], tuple[Scalar, ...]] = {}
     for binding in bindings:
         row: list[Scalar] = []
@@ -1074,7 +1075,7 @@ def _project_lineage(
 ) -> tuple[RowLineage, ...]:
     """Mirror extension de-duplication while retaining its selected proof rows."""
     head = fact_type["derivation_rule"]["head"]
-    role_names = [str(role.get("role_name")) for role in fact_type.get("roles") or []]
+    role_names = [str(role.get("role_name")) for role in ordered_declared_roles(fact_type)]
     unique: dict[tuple[bytes, ...], RowLineage] = {}
     for binding, lineage in zip(bindings, binding_lineages, strict=True):
         row = []
@@ -1888,7 +1889,7 @@ def _evaluate_stratified_extensions(
                         tuple(() for _ in filtered) if aggregate
                         else _binding_lineages(clause, filtered, fact_view, lineage_view)
                     )
-                    role_names = [str(role.get("role_name")) for role in fact_type.get("roles") or []]
+                    role_names = [str(role.get("role_name")) for role in ordered_declared_roles(fact_type)]
                     for binding, proof in zip(filtered, proofs, strict=True):
                         row = []
                         for role_name in role_names:
@@ -2112,7 +2113,7 @@ def _exact_extension_calculator(
             else _binding_lineages(rule, filtered, fact_view, fact_lineages)
         )
         head = rule["head"]
-        role_names = [str(role.get("role_name")) for role in fact_type.get("roles") or []]
+        role_names = [str(role.get("role_name")) for role in ordered_declared_roles(fact_type)]
         unique_rows: dict[tuple[bytes, ...], tuple[tuple[Scalar, ...], RowLineage]] = {}
         for binding, lineage in zip(filtered, binding_lineages, strict=True):
             row: list[Scalar] = []

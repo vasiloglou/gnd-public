@@ -1,0 +1,16 @@
+824ea87ef4e5586422485834b4ea88c2572a6ccef17bb19784502fe08a45a3da  .gnd-planning/milestones/model-query-migration/notes/model-query-migration-plan.md
+4fdaa9b01eb805942f2e43fae238801756c5e1c8
+rows 285 occurrences 354
+keys ['baseline', 'ceiling', 'original_attribute_get_metric', 'literal_subscription_metric', 'rows', 'literal_getattr_metric', 'baseline_source']
+ceiling 365 baseline 375
+result_distinct_rows 287
+result_occurrences 351
+reason GP2 native graph snapshot input binding and coverage.
+added 1 removed 0
+
+base verbalization rows: 5
+  src/gnd/model_verbalization.py _constraint_cnl "item.get('roles')" 2
+  src/gnd/model_verbalization.py _fact_type_cnl "item.get('roles')" 1
+  src/gnd/model_verbalization.py render_model_verbalization "declaration['fact_types']" 1
+  src/gnd/model_verbalization.py render_model_verbalization "item.get('roles')" 1
+  src/gnd/model_verbalization.py render_model_verbalization 'loaded.fact_types' 1

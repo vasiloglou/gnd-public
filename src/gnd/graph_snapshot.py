@@ -14,6 +14,7 @@ from gnd.graphs import (
     path_limits,
 )
 from gnd.model_index import ModelIndex
+from gnd.model_queries import reference_fact_ids
 from gnd.popvalidate import _PRIMITIVE_PREDICATES
 from gnd.redaction import RedactionPolicy
 
@@ -57,7 +58,7 @@ def graph_paths(model, population, source, target, *, edges, terminal=None, max_
         graph_scalar(source)
         graph_scalar(target)
         index = ModelIndex.for_model(checked_model)
-        owned = {name for declaration in checked_model.reference_populations for name in declaration["fact_types"]}
+        owned = {name for declaration in checked_model.reference_populations for name in reference_fact_ids(declaration)}
         main = _binding(index, edges, owned)
         end = None if terminal is None else _binding(index, terminal, owned)
         if end is not None and end[2] != main[2]:

@@ -10,6 +10,7 @@ from gnd import verbalize
 from gnd.exits import EXIT_NO_INPUT
 from gnd.extract.service import _artifact_index_issue, _extract_stem
 from gnd.model import ModelValidationError, load_model
+from gnd.model_queries import ordered_declared_roles
 from gnd.output import _print_issues
 from gnd.population import PopulationValidationError, load_population
 from gnd.safefs import read_bytes_bounded
@@ -189,7 +190,7 @@ def _cmd_doccheck(model_path: str, manifest_path: str, artifacts_dir: str) -> in
             if str(fact_type.get("id")) == fact_type_id:
                 return {
                     str(role.get("role_name")): str(role.get("object_type"))
-                    for role in fact_type.get("roles") or []
+                    for role in ordered_declared_roles(fact_type)
                 }
         return {}
 

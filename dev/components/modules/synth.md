@@ -15,7 +15,7 @@ Constraint-directed conforming assembly, verified against the real checker.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `assemble_conforming(model, seed, *, pool, pool_size, rows_per_fact_type, max_rounds, model_ref, fau…` | function | 438 | Assemble a checker-verified conforming population for ``model``. |
+| `assemble_conforming(model, seed, *, pool, pool_size, rows_per_fact_type, max_rounds, model_ref, fau…` | function | 439 | Assemble a checker-verified conforming population for ``model``. |
 
 ## gnd.synth.boundary — `src/gnd/synth/boundary.py`
 Components: synth.boundary
@@ -23,19 +23,19 @@ The D-06 boundary class: cases derived from the constraint's own parameters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `NoOrdering` | class(Exception) | 261 | The primitive has no ordering, so its frontier is MEMBERSHIP, not a step. |
-| `NotDerivableError` | class(GeneratorError) | 270 | Internal control-flow marker used by a deriver to stand a side down. |
-| `boundary_neighbour(value, primitive, direction) -> tuple[Any, str]` | function | 293 | The value one MINIMAL REPRESENTABLE step from ``value`` (C11). |
-| `NotDerivable` | class | 391 | A bound with no reachable case, recorded with the mechanism that makes it |
-| `NotDerivable.as_record(self) -> dict[str, Any]` | method | 406 | The ``index.json`` shape — same keys the mutation layer emits, so one |
-| `BoundaryCase` | class | 420 | One derived case: the document, which side of the bound it sits on, and |
-| `AdmittedBoundaryCase` | class | 443 | A boundary case the real checker agreed with. |
-| `BoundaryPredictionMismatch` | class(Exception) | 453 | The checker's observed verdict disagrees with the derived prediction. |
-| `predict_boundary(model, doc) -> dict[str, ExpectedState]` | function | 487 | The FULL typed expectation map over one document (C3). |
-| `compare_boundary_observed(predicted, report) -> list[dict[str, Any]]` | function | 510 | Every typed prediction/observation discrepancy (empty == admissible). |
-| `emit_boundary(model, case, path) -> AdmittedBoundaryCase` | function | 538 | Write one boundary case and admit it ONLY after the checker confirms it. |
-| `derive_boundary_cases(model, constraint_ref, baseline_doc, rng) -> tuple[list[BoundaryCase], list[N…` | function | 2284 | The boundary set for ONE constraint, plus its not-derivable records. |
-| `enumerate_boundary(model, baseline_doc, rng) -> tuple[list[BoundaryCase], list[NotDerivable]]` | function | 2348 | Every constraint's boundary set for one model. |
+| `NoOrdering` | class(Exception) | 262 | The primitive has no ordering, so its frontier is MEMBERSHIP, not a step. |
+| `NotDerivableError` | class(GeneratorError) | 271 | Internal control-flow marker used by a deriver to stand a side down. |
+| `boundary_neighbour(value, primitive, direction) -> tuple[Any, str]` | function | 294 | The value one MINIMAL REPRESENTABLE step from ``value`` (C11). |
+| `NotDerivable` | class | 392 | A bound with no reachable case, recorded with the mechanism that makes it |
+| `NotDerivable.as_record(self) -> dict[str, Any]` | method | 407 | The ``index.json`` shape — same keys the mutation layer emits, so one |
+| `BoundaryCase` | class | 421 | One derived case: the document, which side of the bound it sits on, and |
+| `AdmittedBoundaryCase` | class | 444 | A boundary case the real checker agreed with. |
+| `BoundaryPredictionMismatch` | class(Exception) | 454 | The checker's observed verdict disagrees with the derived prediction. |
+| `predict_boundary(model, doc) -> dict[str, ExpectedState]` | function | 488 | The FULL typed expectation map over one document (C3). |
+| `compare_boundary_observed(predicted, report) -> list[dict[str, Any]]` | function | 511 | Every typed prediction/observation discrepancy (empty == admissible). |
+| `emit_boundary(model, case, path) -> AdmittedBoundaryCase` | function | 539 | Write one boundary case and admit it ONLY after the checker confirms it. |
+| `derive_boundary_cases(model, constraint_ref, baseline_doc, rng) -> tuple[list[BoundaryCase], list[N…` | function | 2285 | The boundary set for ONE constraint, plus its not-derivable records. |
+| `enumerate_boundary(model, baseline_doc, rng) -> tuple[list[BoundaryCase], list[NotDerivable]]` | function | 2349 | Every constraint's boundary set for one model. |
 
 ## gnd.synth.comparison — `src/gnd/synth/comparison.py`
 Components: synth.comparison
@@ -43,11 +43,11 @@ Canonical value-comparison operands for synthesis and measurement.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ComparisonOperand` | class | 35 | One explicit role, literal, cross-role, clock, or invalid operand. |
-| `literal_operand(operand, primitive, *, legacy) -> Any` | function | 47 | Interpret a non-role operand in the compared role's primitive domain. |
-| `normalize_operands(model, constraint, fact_type) -> tuple[ComparisonOperand, ComparisonOperand]` | function | 78 | Normalize both comparison operands without consulting checker behavior. |
-| `role_literal_operands(model, constraint, fact_type) -> tuple[ComparisonOperand, ComparisonOperand, …` | function | 179 | Return ``(role, literal, role-oriented operator)`` for either side order. |
-| `reverse_operator(operator) -> str` | function | 194 | (no docstring) |
+| `ComparisonOperand` | class | 36 | One explicit role, literal, cross-role, clock, or invalid operand. |
+| `literal_operand(operand, primitive, *, legacy) -> Any` | function | 48 | Interpret a non-role operand in the compared role's primitive domain. |
+| `normalize_operands(model, constraint, fact_type) -> tuple[ComparisonOperand, ComparisonOperand]` | function | 79 | Normalize both comparison operands without consulting checker behavior. |
+| `role_literal_operands(model, constraint, fact_type) -> tuple[ComparisonOperand, ComparisonOperand, …` | function | 180 | Return ``(role, literal, role-oriented operator)`` for either side order. |
+| `reverse_operator(operator) -> str` | function | 195 | (no docstring) |
 
 ## gnd.synth.corpus_service — `src/gnd/synth/corpus_service.py`
 Components: synth.corpus
@@ -138,12 +138,12 @@ Constructive witnesses and search primitives, unchanged from assemble.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `GeneratorError` | class(Exception) | 36 | A generator invariant failed and could not be repaired within budget. |
-| `CheckerWitnessDiscrepancy` | class(Exception) | 49 | The checker and the independent constructive witness disagree (C1). |
-| `Assembly` | class | 79 | A converged conforming population and its provenance for the sidecar. |
-| `ExpectedStateData` | class | 94 | Plain per-constraint expectation the CLI lifts into a typed ExpectedState. |
-| `assert_non_degenerate(model, population) -> None` | function | 1570 | Assert every join-scoped subject sequence yields >=1 row on ``population``. |
-| `measure_distinct_ratios(model, doc) -> dict[str, tuple[int, int]]` | function | 1589 | Per entity object type: ``(distinct identifiers, total draws)`` across all |
+| `GeneratorError` | class(Exception) | 37 | A generator invariant failed and could not be repaired within budget. |
+| `CheckerWitnessDiscrepancy` | class(Exception) | 50 | The checker and the independent constructive witness disagree (C1). |
+| `Assembly` | class | 80 | A converged conforming population and its provenance for the sidecar. |
+| `ExpectedStateData` | class | 95 | Plain per-constraint expectation the CLI lifts into a typed ExpectedState. |
+| `assert_non_degenerate(model, population) -> None` | function | 1571 | Assert every join-scoped subject sequence yields >=1 row on ``population``. |
+| `measure_distinct_ratios(model, doc) -> dict[str, tuple[int, int]]` | function | 1590 | Per entity object type: ``(distinct identifiers, total draws)`` across all |
 
 ## gnd.synth.oracle.mutations — `src/gnd/synth/oracle/mutations.py`
 Components: synth.mutations
@@ -151,15 +151,15 @@ Model-directed mutation primitives.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Mutation` | class | 124 | One applicable (operator, constraint) binding. |
-| `first_implemented_inline_ref(model, ftid) -> str \| None` | function | 1146 | The ref `empty-fact-type` binds to: one case per fact type, not one per |
-| `operators_for(model, constraint_ref, baseline_doc) -> tuple[list[Mutation], list[dict[str, Any]]]` | function | 1329 | The applicable operators for ONE constraint, plus its not-derivable records. |
-| `enumerate_violating(model, baseline_doc) -> tuple[list[tuple[str, Mutation]], list[dict[str, Any]]]` | function | 1436 | The full (constraint x applicable operator) cross product for one model, |
-| `family_coverage(model, baseline_doc) -> dict[str, dict[str, Any]]` | function | 1450 | Per implemented family the model declares: the applicable operator names |
-| `compare_observed(predicted, baseline_report, report, *, target) -> tuple[dict[str, str], list[dict[…` | function | 1468 | The observed verdict delta and every typed prediction/observation |
-| `PredictionMismatch` | class(Exception) | 1537 | The observed violation set disagrees with the model-derived prediction. |
-| `ViolatingCase` | class | 1570 | One admitted violating population: the mutated document, its typed |
-| `emit_violating(model, baseline_doc, baseline_report, mutation, constraint_ref, path, rng) -> Violat…` | function | 1581 | Apply one mutation, write the population, and admit it ONLY after the |
+| `Mutation` | class | 125 | One applicable (operator, constraint) binding. |
+| `first_implemented_inline_ref(model, ftid) -> str \| None` | function | 1147 | The ref `empty-fact-type` binds to: one case per fact type, not one per |
+| `operators_for(model, constraint_ref, baseline_doc) -> tuple[list[Mutation], list[dict[str, Any]]]` | function | 1330 | The applicable operators for ONE constraint, plus its not-derivable records. |
+| `enumerate_violating(model, baseline_doc) -> tuple[list[tuple[str, Mutation]], list[dict[str, Any]]]` | function | 1437 | The full (constraint x applicable operator) cross product for one model, |
+| `family_coverage(model, baseline_doc) -> dict[str, dict[str, Any]]` | function | 1451 | Per implemented family the model declares: the applicable operator names |
+| `compare_observed(predicted, baseline_report, report, *, target) -> tuple[dict[str, str], list[dict[…` | function | 1469 | The observed verdict delta and every typed prediction/observation |
+| `PredictionMismatch` | class(Exception) | 1538 | The observed violation set disagrees with the model-derived prediction. |
+| `ViolatingCase` | class | 1571 | One admitted violating population: the mutated document, its typed |
+| `emit_violating(model, baseline_doc, baseline_report, mutation, constraint_ref, path, rng) -> Violat…` | function | 1582 | Apply one mutation, write the population, and admit it ONLY after the |
 
 ## gnd.synth.oracle.state — `src/gnd/synth/oracle/state.py`
 Components: synth.prediction
@@ -167,8 +167,8 @@ Independent expected-state and prediction algorithms.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `expected_state(constraint, ft, doc, model, children) -> ExpectedStateData \| None` | function | 447 | The independent (ground_truth, expected_verdict, reason) for one |
-| `predict_violations(model, baseline_doc, mutated_doc) -> dict[str, ExpectedState]` | function | 584 | The typed verdict-delta prediction for one mutation (D-05', C3). |
+| `expected_state(constraint, ft, doc, model, children) -> ExpectedStateData \| None` | function | 448 | The independent (ground_truth, expected_verdict, reason) for one |
+| `predict_violations(model, baseline_doc, mutated_doc) -> dict[str, ExpectedState]` | function | 585 | The typed verdict-delta prediction for one mutation (D-05', C3). |
 
 ## gnd.synth.paths — `src/gnd/synth/paths.py`
 Components: synth.paths

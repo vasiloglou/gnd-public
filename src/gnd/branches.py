@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 
+from gnd.model_queries import ordered_declared_roles
 from gnd.semantic_ir import ADAPTER_REFUSALS
 
 SURFACES = (
@@ -1407,7 +1408,7 @@ def time_relative_operand(constraint: dict, fact_type: dict | None) -> str | Non
     """The first inline clock operand, preserving the evaluator's role precedence."""
     if fact_type is None:
         return None
-    names = {str(role.get("role_name")) for role in fact_type.get("roles") or []}
+    names = {str(role.get("role_name")) for role in ordered_declared_roles(fact_type)}
     for operand in (constraint.get("role_a"), constraint.get("role_b")):
         if isinstance(operand, str) and operand not in names and _TIME_RELATIVE.match(operand):
             return operand
@@ -1483,7 +1484,7 @@ def constraint_variant(constraint: dict, fact_type: dict | None = None) -> str:
             return (
                 "cross-same" if left.get("fact_type") == right.get("fact_type") else "cross-joined"
             )
-        names = {str(role.get("role_name")) for role in fact_type.get("roles") or []}
+        names = {str(role.get("role_name")) for role in ordered_declared_roles(fact_type)}
 
         def is_role(operand):
             return (isinstance(operand, dict) and "role" in operand) or (

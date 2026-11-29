@@ -77,6 +77,7 @@ from gnd import popvalidate
 from gnd.address import positional_constraint_ref
 from gnd.checker import check, structured_extension_view
 from gnd.model import Model
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population, PopulationValidationError, load_population
 from gnd.synth.comparison import (
     normalize_operands as _normalize_comparison_operands,  # noqa: F401 -- historical compatibility binding
@@ -724,7 +725,7 @@ def _seed_guarded_exists(
                 fact_type = type_by_id[fact_type_id]
                 role_types = {
                     str(role.get("role_name")): str(role.get("object_type"))
-                    for role in fact_type.get("roles") or []
+                    for role in ordered_declared_roles(fact_type)
                 }
                 row: dict[str, Any] = {}
                 for role, raw_variable in atom["bind"].items():

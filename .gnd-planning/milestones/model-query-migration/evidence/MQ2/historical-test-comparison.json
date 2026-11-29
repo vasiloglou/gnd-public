@@ -1,0 +1,28 @@
+{
+  "predecessor": "b437e30d",
+  "selection": [
+    "tests/test_rf6_packages.py",
+    "tests/test_rf6_moves.py"
+  ],
+  "predecessor_passed": 233,
+  "successor_passed": 233,
+  "identical_failed_nodes": [
+    "tests/test_rf6_moves.py::test_primitive_move_aliases_and_bodies",
+    "tests/test_rf6_packages.py::test_all_predecessor_import_bindings_and_metadata",
+    "tests/test_rf6_packages.py::test_deleted_binding_is_observed",
+    "tests/test_rf6_packages.py::test_new_package_scope_is_complete",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.checker.check_legacy]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.AggregateAnalysis]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._derivation_atoms]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._derivation_head_term_issues]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._derivation_variable_primitives]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._load_meta_schema]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._rule_value_range_order]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._rule_value_range_type]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.analyze_aggregate]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.analyze_declared_aggregate]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.derivation_dependency_edges]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.yaml_stream_guard_error]",
+    "tests/test_rf6_packages.py::test_package_size_targets_and_over_ceiling_negative"
+  ]
+}

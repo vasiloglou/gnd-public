@@ -1,6 +1,6 @@
 # MQ1 · Reconcile the query inventory and pin raw lookups
 
-Awaiting owner review.
+The delegated November 28 gate covers this spec with the model-query plan amendment.
 
 ## Provenance
 
@@ -51,3 +51,7 @@ Routing implementation and exemption removal belong to MQ2.
 ## Approval instrument
 
 The owner gates this prose and its listed controls before execution. Record the decision against the spec digest.
+
+## Measured gates
+
+Replay the literal policy and the distinct dynamic inventory with their damage tests. Retain all source positions, including repeated expressions in the same owner. Observe role order, duplicate reference IDs and strict missing fields through the public verbalization entry. Compare omitted, null and empty roles at the actual helper boundary. Pin that the two-parent closure includes both declared parents and their shared ancestry while committed annotations participate in the new snapshot digest.

@@ -248,6 +248,7 @@ CONFORMANCE_GATED_KIND = next(
 CloseFindingKind = Literal[
     "forgotten-question",
     "orphan-resolution",
+    "missing-disposition",
     "unresolvable-evidence",
     "unresolved-reference",
     "unmet-conformance",
@@ -1290,6 +1291,10 @@ def evaluate_close(
     # Resolution's own validator at load, before this function was called.
     declared_set = set(declared)
     resolved_set = set(resolved)
+    if spec.schema_version == 2 and conclusions.disposition is None:
+        findings.append(CloseFinding(
+            kind="missing-disposition", id=spec.id, message="record disposition: kept or dropped"
+        ))
     obligations = KIND_POLICY[spec.kind].close_obligations
 
     if CLOSE_OBLIGATIONS.complete_conclusions in obligations:

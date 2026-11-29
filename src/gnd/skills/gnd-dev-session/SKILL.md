@@ -369,6 +369,10 @@ its own evidence**, never a mutation of this one.
 
 ### 5. Close the experiment
 
+For a spec created by the current CLI (schema version 2), set the top-level
+`disposition` to `kept` or `dropped` in the conclusions. This records whether
+the trial’s work was retained.
+
 Write `CONCLUSIONS.md` resolving every declared question id with an outcome
 and an evidence pointer that names a file inside the experiment directory,
 then:

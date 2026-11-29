@@ -20,7 +20,7 @@ from gnd.evolve import models as evolve_models
 from gnd.evolve import service as evolve_service
 from gnd.exp import session_eval
 
-EXPECTED_PARSERS = 67  # OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`.
+EXPECTED_PARSERS = 68  # OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
 COUNT_CLI_PATHS = {"gnd consolidate", "gnd consolidate candidates", "gnd", "gnd witness-count", "gnd replay-count"}
 COMPILED_SUCCESSOR = json.loads(
     (Path(__file__).parent / 'fixtures/compiled-snapshot-cli/expected.json').read_text()
@@ -650,9 +650,38 @@ def _count_cli_successor(base):
     return parsers
 
 
+def _experiment_registry_successor():
+    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["exp"]
+    group = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    children = group.add_subparsers(dest="exp_command", required=True)
+    for name in base["actions"][-1]["choices"]:
+        old = base["subcommands"][name]
+        child = children.add_parser(name, help=old["listed_help"], description=old["description"])
+        if name != "init":
+            continue
+        _restore_frozen(child, old, types={"gnd.cli._parse_question": cli._parse_question,
+                                         "gnd.cli._parse_covers": cli._parse_covers})
+        child.add_argument("--location", help="branch or other opaque work location")
+        child.add_argument("--cost", choices=("paid", "unpaid"), help="declared spending category")
+        child.add_argument("--spend-decision", help="decision authorizing a paid trial")
+        listing = children.add_parser("list", help="list experiments and evaluate their close status")
+        listing.add_argument("directory", metavar="DIR")
+        listing.add_argument("--format", choices=("text", "json"), default="text")
+    parsers = {}
+    revised = _walk(group, ("gnd", "exp"), parsers)
+    base["actions"] = revised["actions"]
+    for name in ("init", "list"):
+        base["subcommands"][name] = revised["subcommands"][name]
+    return base, parsers
+
+
+EXPERIMENT_REGISTRY_PATHS = {"gnd exp", "gnd exp init", "gnd exp list"}
+
+
 def test_cli_tree(tree):
     # Preserve RF1's historical bytes; approve only this additive successor.
     expected = json.loads(golden_path("cli", "tree").read_text())
+    expected["subcommands"]["exp"] = _experiment_registry_successor()[0]
     expected["subcommands"]["check"] = _guarded_workflows_check_successor()[0]
     expected["subcommands"]["codegen"] = _typed_rows_successor()[0]
     expected["subcommands"]["synth"] = _guarded_cases_synth_successor()[0]
@@ -681,6 +710,11 @@ def test_cli_tree(tree):
 
 @pytest.mark.parametrize("path", PATHS)
 def test_cli_help(tree, path):
+    if path in EXPERIMENT_REGISTRY_PATHS:
+        parser = _experiment_registry_successor()[1][path]
+        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                          {"path": path, "help": parser.format_help()})
+        return
     if path == "gnd why-not":
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
                           {"path": path, "help": _ordered_why_not_successor()[1].format_help()})
@@ -745,6 +779,13 @@ def test_cli_exit_probe(path, monkeypatch):
     argv = path.split()[1:]
     shown = run_main([*argv, "--help"])
     refused = run_main([*argv, "--rf1-unknown-flag"])
+    if path in EXPERIMENT_REGISTRY_PATHS:
+        observed = {
+            "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
+            "unknown_flag": {"exit": refused.returncode, "stdout": refused.stdout.decode(), "stderr": refused.stderr.decode()},
+        }
+        _assert_successor("cli-exit", path, observed, _guarded_successor_probe(_experiment_registry_successor()[1][path]))
+        return
     if path == "gnd why-not":
         observed = {"help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
                     "unknown_flag": {"exit": refused.returncode, "stdout": refused.stdout.decode(), "stderr": refused.stderr.decode()}}

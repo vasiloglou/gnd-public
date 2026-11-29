@@ -15,6 +15,8 @@ The first release carrying this notice keeps the live refactoring aliases. The m
 
 ### Changes for CLI and Python callers
 
+- `gnd exp list DIR --format json` reports experiment status, work location, spending authorization and disposition. Newly initialized experiments require `kept` or `dropped` in their conclusions. Older experiments retain their closure rules. [Experiment listing](reference/cli.md#listing-experiment-trials).
+
 - A consolidation search that exhausts its work budget writes a partial JSON report and exits with status 19. Exit 0 means the search completed, including a completed search with no groups. Callers can raise the budget and resume the decision command. [Consolidation work limits](https://github.com/vasiloglou/gnd-public/pull/355).
 - AMIE imports accept numeric identifiers for the head variable in either position and independently recount support for every rule. The importer preserves legacy spellings. [Worked learner example](how-to/compare-ilp-learners.md).
 - Session contracts can opt into portable evidence digests so a copied archive can be verified at its destination. Existing contracts keep their original verification behavior. [Evidence portability](https://github.com/vasiloglou/gnd-public/pull/352).

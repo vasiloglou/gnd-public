@@ -17,6 +17,12 @@ the canonical compact inventory as a string. Its UTF-8 encoding is byte-identica
 to `gnd verbalize model MODEL --for-growth`. Omitting the keyword gives the
 ordinary full model review.
 The growth option revalidates a loaded model because its nested rows can change.
+
+For partial row rejection in unattended growth, `gnd.growth_rows.GrowthRowRepair`
+keeps the gated reply. Its `repair_with` method sends the grower the rejected
+slots and reasons, rechecks sparse corrections through the host gate, and
+returns the cumulative state. Use `accepted_reply()` for final application.
+
 A changed composed vocabulary must be reloaded from its root before rendering.
 For a round that may apply edits, capture its original root bytes and verify its include pins.
 

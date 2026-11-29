@@ -1906,6 +1906,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: This module implements gnd verify rather than a foreign export; the export-area id follows its current folder ownership. The CLI compatibility function qualification is gnd.cli; extraction faithfulness is not inferred from a checker pass.
 
 
+### model.growth_row_repair
+- does: Retains gated rows across sparse unattended growth retries.
+- verbs: retry rejected rows, retain accepted growth rows
+- status: canonical
+- modules: src/gnd/growth_rows.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_growth_rows.py
+
 ### model.loading
 - does: Load bounded models, compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
 - verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes

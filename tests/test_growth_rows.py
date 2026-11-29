@@ -188,3 +188,19 @@ def test_non_mapping_patch_explains_the_required_shape():
     state = GrowthRowRepair({}, lambda _: {})
     with pytest.raises(TypeError, match="patch must be a mapping"):
         state.retry([])
+
+
+def test_returned_nested_rows_can_be_edited_independently():
+    def gate(candidate):
+        return {f"fact_types[0].rows[{i}]": "missing binding" for i, row in enumerate(candidate["fact_types"][0]["rows"])
+                if not row}
+
+    row = {"values": {"n": 7}}
+    base = GrowthRowRepair({"fact_types": [{"id": "f", "rows": [{}, {}]}]}, gate)
+    repaired = base.retry(dict.fromkeys(base.repair_request(), row))
+    initial = GrowthRowRepair({"fact_types": [{"id": "f", "rows": [row, row]}]}, gate)
+    for state in (initial, repaired):
+        first, second = state.accepted_reply()["fact_types"][0]["rows"]
+        first["values"]["n"] = 0
+        assert second["values"]["n"] == 7
+        assert state.accepted_reply()["fact_types"][0]["rows"] == [row, row]

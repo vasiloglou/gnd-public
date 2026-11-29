@@ -153,12 +153,14 @@ An out-of-scope patch or a recheck that would reject an already accepted row
 stops the loop. Before advancing to a partially repaired state, the host gate
 also checks that its accepted rows can stand without the unresolved rows.
 During `repair_with`, a `GrowthRowRepairFailed` exception carries
-the last successful state in `.state` and the original error in `.__cause__`.
+the last full candidate and its row decisions in `.state` and the original
+error in `.__cause__`.
 Direct calls to `retry` and `accepted_reply` propagate gate exceptions.
 
 On budget exhaustion, log the remaining `repair_request()` entries as unresolved.
 If removing those rows invalidates the remaining candidate, `accepted_reply()`
-raises. The host can then use the prior state to reconsider the unresolved rows.
+raises. The host retains the unresolved rows for further repair. This can
+happen on the initial candidate before any repair has succeeded.
 Apply the accumulated accepted reply through the ordinary gates with the
 source/model digest checks and the host's treatment of reused population rows.
 

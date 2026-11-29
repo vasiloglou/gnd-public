@@ -26,7 +26,7 @@ def _row_groups(reply: Reply):
 
 
 class GrowthRowRepairFailed(RuntimeError):
-    """A bounded loop stopped after obtaining a usable gated state."""
+    """The loop stopped; .state retains its last full candidate and row decisions."""
 
     def __init__(self, state: "GrowthRowRepair"):
         super().__init__("growth repair failed; the last gated state is available on .state")
@@ -67,7 +67,8 @@ class GrowthRowRepair:
             for i, row in enumerate(fact["rows"]):
                 slot = f"{collection}[{index}].rows[{i}]"
                 if slot not in omit:
-                    rows.append(patch.get(slot, row) if patch is not None else row)
+                    replacement = patch.get(slot, row) if patch is not None else row
+                    rows.append(deepcopy(replacement))
             result[collection][index] = {**fact, "rows": rows}
         return result
 
@@ -92,7 +93,8 @@ class GrowthRowRepair:
         result = GrowthRowRepair(self._project(patch=patch), self._gate)
         if result._rejected.keys() - self._rejected.keys():
             raise ValueError("repair would invalidate a previously accepted row")
-        result._accepted_candidate()
+        if result._rejected:
+            result._accepted_candidate()
         return result
 
     def repair_with(
@@ -119,10 +121,8 @@ class GrowthRowRepair:
         return state
 
     def _accepted_candidate(self) -> Reply:
-        if not self._rejected:
-            return self._reply
         reply = self._project(omit=self._rejected)
-        if self._check(reply):
+        if self._rejected and self._check(reply):
             raise ValueError("gate rejected remaining rows after unresolved rows were removed")
         return reply
 

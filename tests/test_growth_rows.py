@@ -163,3 +163,28 @@ def test_joint_gate_can_clear_an_unchanged_rejected_row():
     state = GrowthRowRepair(reply, gate).retry({first: {"quote": "b"}})
     assert state.repair_request() == {}
     assert state.accepted_reply()["fact_types"][0]["rows"] == [{"quote": "b"}, {"quote": "a"}]
+
+
+def test_repair_keeps_the_last_applicable_projection_when_rows_depend_on_a_rejected_peer():
+    reply = {"fact_types": [{"id": "f", "rows": [{"q": "X?"}, {"q": "Y?"}]}]}
+    def gate(candidate):
+        rows = candidate["fact_types"][0]["rows"]
+        has_x = any(row["q"].startswith("X") for row in rows)
+        return {f"fact_types[0].rows[{i}]": "unresolved" for i, row in enumerate(rows)
+                if row["q"].endswith("?") or (row["q"] == "Y" and not has_x)}
+
+    state = GrowthRowRepair(reply, gate)
+    original = state.accepted_reply()
+    with pytest.raises(GrowthRowRepairFailed) as caught:
+        state.repair_with(lambda _: {"fact_types[0].rows[1]": {"q": "Y"}})
+    assert caught.value.state is state
+    assert caught.value.state.accepted_reply() == original
+    assert len(caught.value.state.repair_request()) == 2
+    fixed = state.retry({"fact_types[0].rows[0]": {"q": "X"}, "fact_types[0].rows[1]": {"q": "Y"}})
+    assert fixed.accepted_reply()["fact_types"][0]["rows"] == [{"q": "X"}, {"q": "Y"}]
+
+
+def test_non_mapping_patch_explains_the_required_shape():
+    state = GrowthRowRepair({}, lambda _: {})
+    with pytest.raises(TypeError, match="patch must be a mapping"):
+        state.retry([])

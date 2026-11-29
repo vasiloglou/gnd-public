@@ -150,7 +150,9 @@ keeps its row contents. The gate reassesses every row in the candidate,
 including unchanged rows affected by a correction elsewhere.
 
 An out-of-scope patch or a recheck that would reject an already accepted row
-stops the loop. During `repair_with`, a `GrowthRowRepairFailed` exception carries
+stops the loop. Before advancing to a partially repaired state, the host gate
+also checks that its accepted rows can stand without the unresolved rows.
+During `repair_with`, a `GrowthRowRepairFailed` exception carries
 the last successful state in `.state` and the original error in `.__cause__`.
 Direct calls to `retry` and `accepted_reply` propagate gate exceptions.
 

@@ -81,7 +81,9 @@ class GrowthRowRepair:
 
     def retry(self, patch: Mapping[str, dict[str, Any]]) -> "GrowthRowRepair":
         """Re-gate a sparse patch. Omitted rows and the prior state stay intact."""
-        if not isinstance(patch, Mapping) or patch.keys() - self._rejected.keys():
+        if not isinstance(patch, Mapping):
+            raise TypeError("a row repair patch must be a mapping")
+        if patch.keys() - self._rejected.keys():
             raise ValueError("repair may address only rejected row locations")
         if not patch:
             return self
@@ -90,6 +92,7 @@ class GrowthRowRepair:
         result = GrowthRowRepair(self._project(patch=patch), self._gate)
         if result._rejected.keys() - self._rejected.keys():
             raise ValueError("repair would invalidate a previously accepted row")
+        result._accepted_candidate()
         return result
 
     def repair_with(
@@ -115,11 +118,14 @@ class GrowthRowRepair:
             state = updated
         return state
 
-    def accepted_reply(self) -> Reply:
-        """Return the cumulative reply with rejected rows removed for final application."""
+    def _accepted_candidate(self) -> Reply:
         if not self._rejected:
-            return deepcopy(self._reply)
+            return self._reply
         reply = self._project(omit=self._rejected)
         if self._check(reply):
             raise ValueError("gate rejected remaining rows after unresolved rows were removed")
-        return deepcopy(reply)
+        return reply
+
+    def accepted_reply(self) -> Reply:
+        """Return the cumulative reply with rejected rows removed for final application."""
+        return deepcopy(self._accepted_candidate())

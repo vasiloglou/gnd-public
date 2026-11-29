@@ -72,6 +72,10 @@ def _display(value: object) -> str:
     return _quote(value)
 
 
+class UnsupportedRecordVerbalization(PopulationVerbalizationError):
+    """A bound population contains a named record outside the verbalizer fragment."""
+
+
 def _complete_binding(
     fact_type: Mapping[str, Any], binding: Mapping[str, object], *, allow_marker: bool = False,
 ) -> tuple[str, ...]:
@@ -85,6 +89,8 @@ def _complete_binding(
             _reject_surrogates(value["$opaque"])
         if _opaque(value) or (allow_marker and isinstance(value, dict) and value.get("redacted") is True):
             continue
+        if isinstance(value, dict):
+            raise UnsupportedRecordVerbalization("population verbalization does not support named record values")
         if type(value) not in (str, bool, int, float) or (isinstance(value, float) and not math.isfinite(value)):
             raise PopulationVerbalizationError("unsupported role value")
     return names

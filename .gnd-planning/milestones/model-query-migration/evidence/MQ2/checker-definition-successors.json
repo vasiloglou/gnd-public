@@ -1,0 +1,23 @@
+[
+  {
+    "module": "gnd.checker",
+    "name": "_value_comparison_message_inputs",
+    "path": "src/gnd/checker/_core.py",
+    "before": "9aecb06b21f9be070b4bc11e24498d8f7d3d82eb7fd13b9b05b5ca4d078d5052",
+    "after": "f2aa848ef644ae482f8a58ef7a7b22f3d636c700fa2c2db99af800bd40afcd4a"
+  },
+  {
+    "module": "gnd.checker",
+    "name": "_partial_constraint_report",
+    "path": "src/gnd/checker/_core.py",
+    "before": "9e71e3c073804a0ef888b3e62e94c367168089b2a7cc576edf2c57bdab59ce2d",
+    "after": "81402ab0ab7f2175c17334045e665aa3987f5444821b9a33d9c63d4babda5017"
+  },
+  {
+    "module": "gnd.checker",
+    "name": "_anchored_verdicts",
+    "path": "src/gnd/checker/_core.py",
+    "before": "69e808c6f3ebbdd23845872b2880b50cff6c6b7cd4bcf258dae5db2d4decdfd4",
+    "after": "e4970c7fc188da92081e7d5cf1e60aa7bf360980c5eae1c7dacfccfc95af50ec"
+  }
+]

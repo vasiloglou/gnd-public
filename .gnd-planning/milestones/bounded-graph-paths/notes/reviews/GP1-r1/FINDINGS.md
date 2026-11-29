@@ -1,0 +1,2 @@
+F1 reproduced red and fixed. Validate both collection types immediately, then all bounded row shapes and scalars, before reporting a remembered duplicate ID. Row admission counts every row, including duplicates. The regression checks later malformed data and terminal collections.
+F2. Accept native builtin scalar types consistently for strings, booleans, integers and floats. This avoids relying on subclass comparison behavior for a ranking.

@@ -124,7 +124,7 @@ def _declared_rule(model, request):
     clause = rules[0]
     agg = clause.get("aggregate")
     if (
-        not isinstance(agg, dict) or agg["fn"] != "count" or len(clause["body"]) != 1
+        not isinstance(agg, dict) or "domain" in agg or agg["fn"] != "count" or len(clause["body"]) != 1
         or clause.get("where") or clause.get("negate")
     ):
         raise CountRefusal(2, "fragment-unsupported")

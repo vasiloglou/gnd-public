@@ -1,0 +1,98 @@
+{
+  "base": "54596e25",
+  "claims": [
+    "With fixed clock and inputs, v6-v8 portable-v2 raw trees match across root and host. Relabeling or changing a retained best candidate is detected on close."
+  ],
+  "created": "2026-11-28T20:48:58.292602+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/reviews/phase-EP3-r1/diff.patch",
+      "sha256": "e75cffaefcecbdeda20876d54b3ff43cbeca6f8505490ded6255a6bd0b546031"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/cli-successors.json",
+      "sha256": "b9f53075748d70d2c547d7c56a44dd8cd2abf7fd7716418475e6ac4403040174"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/session-body-successors.json",
+      "sha256": "34c0a6bbe47ebe77286f9738b2fc8a0ccd7dad4fd51893023df3f35e9bf7cef4"
+    },
+    {
+      "path": "dev/components/modules/exp.md",
+      "sha256": "960e986f0c62e677f312cda2c37dd0f741af15d98861b68a84fe2eed66a48568"
+    },
+    {
+      "path": "src/gnd/commands/exp.py",
+      "sha256": "05b1d5e5353ec3e7cce502a03f451a66e5f97c8f407c5d68ed2bddea593642df"
+    },
+    {
+      "path": "src/gnd/exp/close.py",
+      "sha256": "47157c21cebd295317f684760e518d19e09ffb2360503d0da82174d5b7505846"
+    },
+    {
+      "path": "src/gnd/exp/session.py",
+      "sha256": "4769ebca1dc5997a28abb9bf072ea84b0d4401c1fc6b5d86e074bdf9f3c342e2"
+    },
+    {
+      "path": "src/gnd/exp/session_contract.py",
+      "sha256": "8d5c293ebf35ef64446369585283b1e669cd57171df93d2543fcad2d5cb0e76a"
+    },
+    {
+      "path": "src/gnd/exp/session_judgments.py",
+      "sha256": "292f9a5e51e9fd0a239cd615ecab8cd8c4a4de202c1cbd607746a237c3e23222"
+    },
+    {
+      "path": "src/gnd/exp/session_patch.py",
+      "sha256": "231489a833d5ae5fa8924c11cc510d13f38393effa6623b261fa1b50219db9a2"
+    },
+    {
+      "path": "src/gnd/exp/session_records.py",
+      "sha256": "c9240f0ac5159619b37f7eeed22a32ee79c934164ed142109f0a04a2d1fc24fe"
+    },
+    {
+      "path": "src/gnd/exp/session_replay.py",
+      "sha256": "4a5a941a92e358fdfa903d26861c607c10bc3fd1d4ace5bd8a9f891743753ea2"
+    },
+    {
+      "path": "src/gnd/exp/session_runtime.py",
+      "sha256": "92d36f93767d473526621c5cdbe331aef963bcab8b68410cc159f9c82d0db9ce"
+    },
+    {
+      "path": "src/gnd/exp/session_store.py",
+      "sha256": "16e4debb6428405fbb49ed336e0beb907bbdbf1d2e390de36784556d6ce77a59"
+    },
+    {
+      "path": "src/gnd/skills/gnd-dev-session/SKILL.md",
+      "sha256": "1422c49df9664d83ffdf797169fe0b02b2da50e2521eda2a81dc1982ae17f0df"
+    },
+    {
+      "path": "tests/support/rf8_sources.py",
+      "sha256": "272059f6d225a54f582fbab819693bb0c64f4dcd0f78f4e98825fe31f7b2ebda"
+    },
+    {
+      "path": "tests/test_refactoring_session_contracts.py",
+      "sha256": "565cef22ac2ee6a427765044648398b3919a006d03a7de9b8d6c976acbbe46e8"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "459835da31530417fce553c0a92186d6901d0bffe4caf178c27a760bb32a89d6"
+    },
+    {
+      "path": "tests/test_rf8_structure.py",
+      "sha256": "0cab813c3ba0f957aa532477072fad0ef168a33746b828c8bee68388a086cfa2"
+    },
+    {
+      "path": "tests/test_session_evidence_portability.py",
+      "sha256": "015844168c7b82dec53907374a9f889166601ed6cad96ef1738e9e2a95a834e5"
+    }
+  ],
+  "head": "54596e250ae4d2a5c43c011edc12858a26a6c294",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do portable-v2 publication and replay select the same format and preserve both historical formats? Inspect the staged diff and use at most three small discriminating ordinary controls, including a legal suffix or path the fixtures omit. Do not run test suites or launch subagents. Identify actionable defects and cite file and function.",
+  "subject": "phase",
+  "version": 1
+}

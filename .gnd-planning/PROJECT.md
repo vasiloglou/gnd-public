@@ -487,3 +487,39 @@ and `gnd export pyrel`), 279 (`refscheme.reference_identity`'s selection) and
 and a tag-only 0.5.2. The owner chose the light panel for the plan and close and
 delegated approval of the plan and specs. Planning only; no phase has started.
 
+
+## Roadmap for the November 27 open issues
+
+All 19 phases across these six milestones completed sequentially on their topic branches. The 13 issues are assigned to their GitHub milestones and remain open pending merge. The four refactoring carryovers retain their existing plan.
+
+| Milestone and plan | Issues | First phase | Phases | Implementation |
+|---|---|---|---:|---|
+| [Cross-document model growth](milestones/cross-document-growth/notes/cross-document-growth-plan.md) | [#338](https://github.com/vasiloglou/gnd-public/issues/338), [#339](https://github.com/vasiloglou/gnd-public/issues/339) | [CG1 · Located additions](milestones/cross-document-growth/notes/phase-CG1-spec.md) | 3 | [Close record](milestones/cross-document-growth/008-milestone-close.md) · [#343](https://github.com/vasiloglou/gnd-public/pull/343) |
+| [Python snapshot evaluation](milestones/python-snapshot-evaluation/notes/python-snapshot-evaluation-plan.md) | [#326](https://github.com/vasiloglou/gnd-public/issues/326), [#328](https://github.com/vasiloglou/gnd-public/issues/328), [#329](https://github.com/vasiloglou/gnd-public/issues/329), [#331](https://github.com/vasiloglou/gnd-public/issues/331), [#333](https://github.com/vasiloglou/gnd-public/issues/333) | [PS1 · Interpret snapshot reports](milestones/python-snapshot-evaluation/notes/phase-PS1-spec.md) | 4 | [Close record](milestones/python-snapshot-evaluation/009-milestone-close.md) · [#344](https://github.com/vasiloglou/gnd-public/pull/344) |
+| [DuckDB rule checking](milestones/duckdb-rule-checking/notes/duckdb-rule-checking-plan.md) | [#327](https://github.com/vasiloglou/gnd-public/issues/327), [#330](https://github.com/vasiloglou/gnd-public/issues/330) | [DB1 · Correlated guarded existence](milestones/duckdb-rule-checking/notes/phase-DB1-spec.md) | 3 | [Close record](milestones/duckdb-rule-checking/007-milestone-close.md) · [#345](https://github.com/vasiloglou/gnd-public/pull/345) |
+| [Model and population authoring](milestones/model-and-population-authoring/notes/model-and-population-authoring-plan.md) | [#332](https://github.com/vasiloglou/gnd-public/issues/332), [#334](https://github.com/vasiloglou/gnd-public/issues/334) | [MA1 · Constraint defaults](milestones/model-and-population-authoring/notes/phase-MA1-spec.md) | 4 | [Close record](milestones/model-and-population-authoring/009-milestone-close.md) · [#346](https://github.com/vasiloglou/gnd-public/pull/346) |
+| [Bounded graph paths](milestones/bounded-graph-paths/notes/bounded-graph-paths-plan.md) | [#335](https://github.com/vasiloglou/gnd-public/issues/335) | [GP1 · Finite path enumeration](milestones/bounded-graph-paths/notes/phase-GP1-spec.md) | 2 | [Close record](milestones/bounded-graph-paths/005-milestone-close.md) · [#347](https://github.com/vasiloglou/gnd-public/pull/347) |
+| [Exact numeric aggregates](milestones/exact-numeric-aggregates/notes/exact-numeric-aggregates-plan.md) | [#336](https://github.com/vasiloglou/gnd-public/issues/336) | [NA1 · Explicit count domains](milestones/exact-numeric-aggregates/notes/phase-NA1-spec.md) | 3 | [Close record](milestones/exact-numeric-aggregates/007-milestone-close.md) · [#348](https://github.com/vasiloglou/gnd-public/pull/348) |
+
+Cross-document growth can proceed independently of the evaluator work. Agree the Python result statuses before exposing database or graph results through that accessor. Coordinate changes to shared value and schema readers between model authoring and exact numerics. The individual plans specify their internal dependencies. No release date is assigned.
+
+## Roadmap for the November 28 refactoring carryovers
+
+The six November 27 milestone PRs have merged. The [refactoring close](milestones/refactoring-followups/012-milestone-close.md) left four issues partially addressed. The three successor plans below cover their remaining criteria in execution order. The owner selected light-panel plan and close reviews and Claude Code phase reviews for this sequence. The [portability close record](milestones/input-and-evidence-portability/008-milestone-close.md) and [PR #352](https://github.com/vasiloglou/gnd-public/pull/352) track the first milestone. The [query migration close record](milestones/model-query-migration/005-milestone-close.md) and [PR #353](https://github.com/vasiloglou/gnd-public/pull/353) track the second. The [RI1 audit](milestones/public-import-retirement/002-phase-RI1.md) and [PR #354](https://github.com/vasiloglou/gnd-public/pull/354) record the pending release gate for RI2.
+
+| Order | Milestone plan | Issues | First phase | Reason for placement |
+|---|---|---|---|---|
+| 1 | [Input boundaries and portable session evidence](milestones/input-and-evidence-portability/notes/input-and-evidence-portability-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/8) | [#302](https://github.com/vasiloglou/gnd-public/issues/302), [#304](https://github.com/vasiloglou/gnd-public/issues/304) | [EP1](milestones/input-and-evidence-portability/notes/phase-EP1-spec.md) | Candidate media types enter evidence digests. Establish the portability baseline before changing readers or replay. |
+| 2 | [Model query migration](milestones/model-query-migration/notes/model-query-migration-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/9) | [#305](https://github.com/vasiloglou/gnd-public/issues/305) | [MQ1](milestones/model-query-migration/notes/phase-MQ1-spec.md) | Pin callers and migrate eligible traversals while the compatibility aliases are available. |
+| 3 | [Public import retirement](milestones/public-import-retirement/notes/public-import-retirement-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/10) | [#297](https://github.com/vasiloglou/gnd-public/issues/297) | [RI1](milestones/public-import-retirement/notes/phase-RI1-spec.md) | Refresh consumer and patch sites after migration. Removal waits for the notice-bearing release and the release owner’s later selection. |
+
+### Follow-ups reported November 28
+
+The [consolidation close record](milestones/consolidation-work-limits/003-milestone-close.md) and [PR #355](https://github.com/vasiloglou/gnd-public/pull/355) record the fourth milestone. The fifth milestone is complete on its branch. Its [AMIE close record](milestones/amie-functional-variables/003-milestone-close.md) records independent rule counts, refusal checks and the light-panel dispositions for [PR #356](https://github.com/vasiloglou/gnd-public/pull/356).
+
+After the three refactoring milestones, process these two in order. Each is a separate one-phase milestone. The first concerns discovery budgets. The second concerns the external learner’s interchange format.
+
+| Order | Milestone | Issue | First phase |
+|---|---|---|---|
+| 4 | [Consolidation work limits](milestones/consolidation-work-limits/notes/consolidation-work-limits-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/11) | [#349](https://github.com/vasiloglou/gnd-public/issues/349) | [CW1](milestones/consolidation-work-limits/notes/phase-CW1-spec.md) |
+| 5 | [AMIE functional variables](milestones/amie-functional-variables/notes/amie-functional-variables-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/12) | [#351](https://github.com/vasiloglou/gnd-public/issues/351) | [AF1](milestones/amie-functional-variables/notes/phase-AF1-spec.md) |

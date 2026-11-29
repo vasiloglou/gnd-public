@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "run_sha256": "05c32a70f4b8d0c304dc3a7c2a95e8c16a1184ae2836d2b745b472d0760d5725",
+  "summary": "Six seats returned opinions. The closure needs direct subprocess and ranking evidence, a clear preparation boundary on the item ceiling, precise documentation evidence and distinct attribution of the reviewed and repaired revisions.",
+  "agreed_concerns": [
+    {
+      "title": "Bind original, exact-cap, partial, outranking and decision-driver outcomes to recorded command results.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unbound-public-claims"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unverified-decision-exit"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cw1-ranking-scores-unbound-to-evidence"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-ranked-prefix-evidence"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-decision-cli-exit-19-unbound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-exact-cap-completion-unbound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-partial-warning-ranking-caveat-unbound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Bind original, exact-cap, partial, outranking and decision-driver outcomes to recorded command results."
+    },
+    {
+      "title": "Record missing or invalid model and negative-cap refusals including exits and streams.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "missing-invalid-input-controls"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-negative-limits-test"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-invalid-input-band-unbound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-3",
+      "severity": "medium",
+      "summary": "Record missing or invalid model and negative-cap refusals including exits and streams."
+    },
+    {
+      "title": "Assign the independent review to its actual revision and separately verify the repair.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-predates-cumulative-repair"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "review-gap-cumulative-details"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-review-scope-gap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-phase-review-scope-predates-final-delta"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi"
+      ],
+      "group_id": "group-4",
+      "severity": "medium",
+      "summary": "Assign the independent review to its actual revision and separately verify the repair."
+    },
+    {
+      "title": "Bind actual help, defaults, README and the public example to the closure.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "readme-help-defaults-unverified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-readme-examples-unverified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-help-readme-defaults-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-5",
+      "severity": "medium",
+      "summary": "Bind actual help, defaults, README and the public example to the closure."
+    },
+    {
+      "title": "Record delegated acceptance, the exit transition, exact ordinary guards and residual test disposition.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-disposition-unbound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cw1-close-owner-disposition-not-bound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-guard-scope-revision-and-failure-identity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-owner-disposition-not-bound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-6",
+      "severity": "low",
+      "summary": "Record delegated acceptance, the exit transition, exact ordinary guards and residual test disposition."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "CW1-UNCHARGED-INDEX"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Reject certainly insufficient declaration budgets before building a full index and identify work charged outside the traversal.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "CW1-UNCHARGED-INDEX"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Reject certainly insufficient declaration budgets before building a full index and identify work charged outside the traversal.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "CW1-UNCHARGED-INDEX",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind original, exact-cap, partial, outranking and decision-driver outcomes to recorded command results.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unbound-public-claims"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unverified-decision-exit"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cw1-ranking-scores-unbound-to-evidence"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-ranked-prefix-evidence"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-decision-cli-exit-19-unbound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-exact-cap-completion-unbound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-partial-warning-ranking-caveat-unbound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Bind original, exact-cap, partial, outranking and decision-driver outcomes to recorded command results.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unbound-public-claims",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unverified-decision-exit",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cw1-ranking-scores-unbound-to-evidence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-ranked-prefix-evidence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-decision-cli-exit-19-unbound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-exact-cap-completion-unbound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-partial-warning-ranking-caveat-unbound",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Record missing or invalid model and negative-cap refusals including exits and streams.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "missing-invalid-input-controls"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-negative-limits-test"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-invalid-input-band-unbound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Record missing or invalid model and negative-cap refusals including exits and streams.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "missing-invalid-input-controls",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-negative-limits-test",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-invalid-input-band-unbound",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Assign the independent review to its actual revision and separately verify the repair.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-predates-cumulative-repair"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "review-gap-cumulative-details"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-review-scope-gap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-phase-review-scope-predates-final-delta"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Assign the independent review to its actual revision and separately verify the repair.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-predates-cumulative-repair",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "review-gap-cumulative-details",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-review-scope-gap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-phase-review-scope-predates-final-delta",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind actual help, defaults, README and the public example to the closure.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "readme-help-defaults-unverified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-readme-examples-unverified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-help-readme-defaults-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Bind actual help, defaults, README and the public example to the closure.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "readme-help-defaults-unverified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-readme-examples-unverified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-help-readme-defaults-unverified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Record delegated acceptance, the exit transition, exact ordinary guards and residual test disposition.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-disposition-unbound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cw1-close-owner-disposition-not-bound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-guard-scope-revision-and-failure-identity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-owner-disposition-not-bound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Record delegated acceptance, the exit transition, exact ordinary guards and residual test disposition.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-disposition-unbound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cw1-close-owner-disposition-not-bound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-guard-scope-revision-and-failure-identity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-owner-disposition-not-bound",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

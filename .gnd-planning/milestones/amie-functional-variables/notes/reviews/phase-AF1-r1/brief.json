@@ -1,0 +1,50 @@
+{
+  "base": "ebf3562d",
+  "claims": [
+    "The tagged AMIE head-variable ID class imports atomically and leaves prior figures and typed recount unchanged."
+  ],
+  "created": "2026-11-28T22:11:08.626782+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/reviews/phase-AF1-r1/diff.patch",
+      "sha256": "f03fbff0482122b8346c62073d7e76f0c5ee02c5d330dd6cac899c949280408a"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-parsed.json",
+      "sha256": "ae0072dcdcf58f8c961c7755db3d3a1562954cabb03de6ed26a779fdfc6205dd"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-rules.tsv",
+      "sha256": "8e48395fe969d6f16f608f605843b5e3d0d71087494eafaa553d9264a56dccaa"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "fc61fe9cfac4d04453bcfee1c256d318f1245fa73503606d5893ab1bff7fbf53"
+    },
+    {
+      "path": "docs/how-to/compare-ilp-learners.md",
+      "sha256": "cfb3217687f618bb4c6dea6ddc6c6e305e2c92c6e80963454b5b60ebc678ddb3"
+    },
+    {
+      "path": "docs/reference/ilp-bridge.md",
+      "sha256": "b1d3ed78ff410e22f6d8518cf694b2e74ed6620656576c538882e42b4207ebd9"
+    },
+    {
+      "path": "src/gnd/export/ilp_amie.py",
+      "sha256": "2182d5177de5e9416254ff93439949127d78ecc1dc0882e2f2cc5e9451f6c0f6"
+    },
+    {
+      "path": "tests/test_ilp_amie.py",
+      "sha256": "de869197ddbc1a30657a8fae8b250fd403b6f55aa818a99a6c17db0d7e6f20c9"
+    }
+  ],
+  "head": "ebf3562d0eadaefaa143f32c5a16fcf95aeacef7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check both head positions, exact spelling, historical -1 and named forms, malformed and body-only inputs, receipt support, and small-population docs. Challenge each new matcher or branch with a legal uncovered term. At most two short probes, no full suite or delegates.",
+  "subject": "phase",
+  "version": 1
+}

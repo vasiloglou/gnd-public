@@ -68,6 +68,8 @@ AGGREGATE_CAP_BYTES = 32 * 1024 * 1024
 #: Cap on the number of distinct documents a run may open. Without it, the
 #: migration record controls how many files get read (panel finding P-12).
 MAX_ARTIFACTS = 64
+MAX_YAML_DEPTH = 64
+MAX_YAML_EVENTS = 1_000_000
 
 EXIT_OK = 0
 EXIT_ASSERTION_FAILED = 1
@@ -201,9 +203,21 @@ def _load_model_surface(model_bytes: bytes, path: Path) -> dict[str, Any]:
     """The element surface A5 resolves against. Total over hostile bytes."""
     from ruamel.yaml import YAML
     from ruamel.yaml.error import YAMLError
+    from ruamel.yaml.events import CollectionEndEvent, CollectionStartEvent
 
     try:
-        loaded = YAML(typ="safe").load(model_bytes.decode("utf-8", errors="replace"))
+        text = model_bytes.decode("utf-8", errors="replace")
+        depth = 0
+        for count, event in enumerate(YAML(typ="safe").parse(text), start=1):
+            if count > MAX_YAML_EVENTS:
+                raise ValueError("YAML event cap exceeded")
+            if isinstance(event, CollectionStartEvent):
+                depth += 1
+                if depth > MAX_YAML_DEPTH:
+                    raise ValueError("YAML nesting cap exceeded")
+            elif isinstance(event, CollectionEndEvent):
+                depth -= 1
+        loaded = YAML(typ="safe").load(text)
     except (YAMLError, ValueError, RecursionError) as error:
         raise Refusal(f"A0: refused, {path} is not parseable YAML: {error}") from error
     if not isinstance(loaded, dict):

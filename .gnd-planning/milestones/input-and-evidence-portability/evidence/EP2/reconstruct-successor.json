@@ -1,0 +1,7 @@
+{
+  "path": "src/gnd/exp/session_replay.py",
+  "function": "reconstruct",
+  "predecessor_sha256": "27d0be89ded4046fd3059f64ef93d2af16b32b8e24d9ebf9bc3bd136badb306a",
+  "ast_sha256": "0c29d7626896339fcf19c9cc98c244b6b36af26ab466ddcc6aaa93c4743acde4",
+  "reason": "EP2 validates and hashes one bounded contract snapshot during replay."
+}

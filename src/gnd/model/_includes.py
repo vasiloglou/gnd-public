@@ -101,7 +101,8 @@ def parse_included(raw: bytes, *, include_id: str, path: str) -> dict:
 
 def _structural(document):
     try:
-        return _layer1_structural(document)
+        from gnd.model._authoring import explain_defaults
+        return explain_defaults(_layer1_structural(document), document)
     except (TypeError, ValueError, RecursionError):
         _refuse('declaration')
 
@@ -235,6 +236,9 @@ def compose(document: object, *, descriptor: int, source: str | Path, historical
             included_issues = [i for i in semantic_validate(doc) if i.severity == 'error']
         if doc.get('version') not in (1, 2, 3, 4) or included_issues:
             detail = f'{included_issues[0].rule_id} at {included_issues[0].path}' if included_issues else 'version'
+            if included_issues:
+                from gnd.model._authoring import default_hint
+                detail += default_hint(included_issues[0].path, doc)
             _refuse('invalid-included-model', f'includes[{entry["id"]}]', detail)
     result, origins = _merge(document, included, declarations, issues=issues)
     metadata = tuple(IncludedFile(entry['id'], entry['path'], entry['sha256'],
@@ -344,7 +348,7 @@ def bytes_declare_includes(raw, *, source) -> bool:
         return False
     try:
         doc = parse_model_document(raw, source=source)
-    except (ModelLoadError, UnicodeError, ValueError, TypeError, RecursionError, YAMLError):
+    except (ModelLoadError, ModelValidationError, UnicodeError, ValueError, TypeError, RecursionError, YAMLError):
         return False
     return declares_includes(doc)
 

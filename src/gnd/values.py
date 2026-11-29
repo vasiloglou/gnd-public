@@ -1,12 +1,14 @@
 """RF3 shared dependency home; algorithms retain predecessor semantics."""
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
 from datetime import date
 from typing import Any, Literal
 
+from gnd import exact_numbers
 from gnd import input_policy as _rf7_input
 from gnd.semantic_ir import Opaque, Scalar
 
@@ -19,6 +21,8 @@ def _identity_key(value: Any) -> tuple[Any, ...]:
     numeric domain because Float/Number roles deliberately accept either JSON
     rendering (``1`` and ``1.0``).
     """
+    if isinstance(value, exact_numbers.ExactScalar):
+        return (value.primitive, str(value))
     if isinstance(value, bool):
         return ("boolean", value)
     if isinstance(value, (int, float)):
@@ -27,6 +31,8 @@ def _identity_key(value: Any) -> tuple[Any, ...]:
         return ("string", value)
     if value is None:
         return ("null",)
+    if isinstance(value, dict) and set(value) != {"$opaque"}:
+        return ("record", tuple((key, _identity_key(value[key])) for key in sorted(value)))
     if isinstance(value, tuple):
         return ("tuple", *(_identity_key(item) for item in value))
     return (f"python:{type(value).__qualname__}", repr(value))
@@ -53,6 +59,8 @@ _INVALID_LITERAL = object()
 
 def _literal(operand: Any, primitive: str | None, *, legacy: bool) -> Any:
     """Interpret a literal in the compared role's declared primitive domain."""
+    if primitive in exact_numbers.KINDS:
+        return exact_numbers.parse(primitive, operand) if exact_numbers.valid(primitive, operand) else _INVALID_LITERAL
     if primitive in ("String", "Binary", "Date", "DateTime"):
         return operand if isinstance(operand, str) else _INVALID_LITERAL
     if primitive == "Boolean":
@@ -190,6 +198,11 @@ def _model_digest(model: Model) -> str:
     """
     if model.reference_populations:
         return reference_model_digest(model).removeprefix("sha256:")
+    return vocabulary_digest(model)
+
+
+def vocabulary_digest(model: Model) -> str:
+    """Bind positional model rows, including loader-accepted non-JSON metadata."""
     payload = model.model_dump(
         exclude=set(MODEL_DIGEST_EXCLUDED_FIELDS) | {"reference_populations"}
     )
@@ -378,6 +391,19 @@ _model_digest.__module__ = 'gnd.population'
 reference_model_digest.__module__ = 'gnd.references'
 
 
+def record_token(value):
+    """Order-independent named coordinates with native Boolean and exact numeric identities."""
+    fields = []
+    for key, item in sorted(value.items()):
+        if not isinstance(item, (str, int, float)):
+            raise TypeError("a record component requires a scalar")
+        cell = canonical_scalar(item, None)
+        if not isinstance(cell, Scalar):
+            raise TypeError("invalid record component")
+        fields.append([key, cell.kind, cell.token])
+    return json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+
+
 def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque | None:
     """Exact identity plus optional ordering coordinates; never stringify a type mismatch."""
     if isinstance(value, dict) and set(value) == {"$opaque"}:
@@ -385,6 +411,15 @@ def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque | 
         if isinstance(label, str) and label:
             return Opaque(label)
         return None
+    if primitive in exact_numbers.KINDS or isinstance(value, exact_numbers.ExactScalar):
+        kind = primitive if primitive in exact_numbers.KINDS else value.primitive
+        if not exact_numbers.valid(kind, value):
+            return None
+        parsed = exact_numbers.parse(kind, value)
+        number = parsed.ratio()
+        return Scalar(kind, str(parsed), number.numerator, number.denominator, True, kind)
+    if isinstance(value, dict) and primitive and primitive.startswith("Composite:"):
+        return Scalar("record", record_token(value), 0, 1, False, "record")
     if type(value) is bool:
         if primitive in ("Integer", "Float", "Number"):
             return None

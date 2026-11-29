@@ -1,0 +1,5 @@
+# Plan and EP1 spec gate
+
+Delegated approval (auto=true), 2026-11-28. The owner selected process-milestone auto for this milestone and the light plan/close panel with Claude Code phase reviews. Plan revision one at f5777c384576feca4866363a14a3bd8f979e8c803b139e089755f6657e749bf8 received the [six-seat advisory review](001-panel.md). The amended plan at 5a1fe01d1db3e329c226c52bb9f972d3c56d65c262c29576588f226a41f7563d and EP1 spec at adf4564d0dd7e8f2227663eff29b55a1b51a257921286b7375fea76b6cb37f75 are approved by delegated decision. There is no independent opinion on the amendment. One bounded light plan round and one close round, one Claude Code diff review per phase, local fixtures and the repository's ordinary affected gates form the budget. No live session adapter is required.
+
+EP1 can start. EP2 follows EP1's measurement and its own spec gate. EP3 requires the comparison population and relevant reader dispositions. No phase has completed at this gate. The selector and precise reader contracts are due at their respective spec gates.

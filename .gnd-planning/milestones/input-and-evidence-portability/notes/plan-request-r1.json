@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/input-and-evidence-portability-plan.md",
+    "sha256": "f5777c384576feca4866363a14a3bd8f979e8c803b139e089755f6657e749bf8",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "input-and-evidence-portability",
+    "criteria": [
+      "Assess EP1 controls for distinguishing changes caused by root, host MIME table, clock, or candidate bytes. Check that raw retained records, absent fields and altered-input controls can refute a portability claim.",
+      "Check EP2 covers physical reads before parse, per-reader YAML/JSON limits, first failure, standalone consumers and public errors. Check EP3 names the compatibility boundary between historical evidence and new portable evidence, including relocation and tampering.",
+      "Cite the affected plan clause and a discriminating case. Consult only directly relevant files. Do not run tests, build, or delegate.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

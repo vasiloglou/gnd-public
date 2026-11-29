@@ -1,0 +1,4 @@
+claims [] exit 0 verdict pass
+claims [{'id': 'member', 'n': 0}] exit 1 verdict fail
+Float sum 3 ['semantic:aggregate-input-type']
+legacy Number distinct-token claim exit 1

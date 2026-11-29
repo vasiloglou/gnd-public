@@ -18,6 +18,7 @@ from gnd.extract.service import (
 from gnd.model import MAX_MODEL_BYTES, ModelValidationError, load_model
 from gnd.output import _print_issues
 from gnd.population import PopulationValidationError, load_population
+from gnd.safefs import read_bytes_bounded
 
 _CASE_SOURCE = "source.population.json"
 
@@ -141,7 +142,7 @@ def _cmd_fidelity(
 
     try:
         if bundle is None:
-            applicable_bytes = applicable_path.read_bytes()
+            applicable_bytes = read_bytes_bounded(applicable_path, max_bytes=_rf7_input.MAX_BYTES)
         else:
             applicable_bytes = read_regular_file_bytes(
                 artifacts_root, applicable_path.name, label="applicable set", max_bytes=MAX_MODEL_BYTES,

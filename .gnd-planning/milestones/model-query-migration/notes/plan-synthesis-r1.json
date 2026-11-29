@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "run_sha256": "61c6026ceef27e346b416968e4509d4bb75b0d59c473338a9f97055aafef6c08",
+  "summary": "Six reviewers returned. The plan needs discriminating consumer pins, an independently reconstructed policy baseline, directions for dynamic observations and explicit treatment of live row identity.",
+  "agreed_concerns": [
+    {
+      "title": "Pin caller behavior with ordered duplicates, missing/empty roles, strict errors, shared versus detached row identity, and a differing resolver or IR shape where relevant. Require one damaging alternative per selected rule.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-PIN-DISCRIMINATION"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-STRICT-OPTIONAL-SCOPE"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mq-discriminating-parity"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq-identity-not-observed-by-parity-control"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-invariants-not-bound-to-gates"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-routing-contract-undecidable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-damage-controls-dangling"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Pin caller behavior with ordered duplicates, missing/empty roles, strict errors, shared versus detached row identity, and a differing resolver or IR shape where relevant. Require one damaging alternative per selected rule."
+    },
+    {
+      "title": "Identify each counted occurrence by path, owning function, expression and source coordinates. Bind each decision to the actual representation and caller.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-ROW-DISPOSITION"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-per-row-multiplicity-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Identify each counted occurrence by path, owning function, expression and source coordinates. Bind each decision to the actual representation and caller."
+    },
+    {
+      "title": "Compare historical and current counters before MQ1 and again at MQ2 close. Explain changes by exact rows and multiplicities with before/after source revisions.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-BASELINE-DRIFT"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq-drift-reconciliation-unassigned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-baseline-instrument-unselected"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-baseline-population-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-drift-reconciliation-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Compare historical and current counters before MQ1 and again at MQ2 close. Explain changes by exact rows and multiplicities with before/after source revisions."
+    },
+    {
+      "title": "Use the separate exact dynamic-candidate scanner and its negative controls. Dynamic syntax by itself establishes no model query.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-DYNAMIC-SCAN"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-dynamic-lookup-rows-no-category"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-4",
+      "severity": "medium",
+      "summary": "Use the separate exact dynamic-candidate scanner and its negative controls. Dynamic syntax by itself establishes no model query."
+    },
+    {
+      "title": "Run zero-allowance graph checks and cold-import the changed modules and their historical public bindings in fresh processes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-DUP-LAYER"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-layer-direction-unstated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-cold-import-coverage-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-5",
+      "severity": "medium",
+      "summary": "Run zero-allowance graph checks and cold-import the changed modules and their historical public bindings in fresh processes."
+    },
+    {
+      "title": "Name the completed portability predecessor and fix the superseded draft status.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-STALE-STATUS"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mq-plan-unnamed-evidence-milestone"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "group_id": "group-6",
+      "severity": "low",
+      "summary": "Name the completed portability predecessor and fix the superseded draft status."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mq-two-parent-regression-ambiguous"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mq2-spec-not-drafted"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Pin caller behavior with ordered duplicates, missing/empty roles, strict errors, shared versus detached row identity, and a differing resolver or IR shape where relevant. Require one damaging alternative per selected rule.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-PIN-DISCRIMINATION"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-STRICT-OPTIONAL-SCOPE"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mq-discriminating-parity"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq-identity-not-observed-by-parity-control"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-invariants-not-bound-to-gates"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-routing-contract-undecidable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-damage-controls-dangling"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Pin caller behavior with ordered duplicates, missing/empty roles, strict errors, shared versus detached row identity, and a differing resolver or IR shape where relevant. Require one damaging alternative per selected rule.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-PIN-DISCRIMINATION",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-STRICT-OPTIONAL-SCOPE",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "mq-discriminating-parity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq-identity-not-observed-by-parity-control",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-invariants-not-bound-to-gates",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-routing-contract-undecidable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-damage-controls-dangling",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify each counted occurrence by path, owning function, expression and source coordinates. Bind each decision to the actual representation and caller.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-ROW-DISPOSITION"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-per-row-multiplicity-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Identify each counted occurrence by path, owning function, expression and source coordinates. Bind each decision to the actual representation and caller.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-ROW-DISPOSITION",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-per-row-multiplicity-disposition",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Compare historical and current counters before MQ1 and again at MQ2 close. Explain changes by exact rows and multiplicities with before/after source revisions.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-BASELINE-DRIFT"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq-drift-reconciliation-unassigned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-baseline-instrument-unselected"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-baseline-population-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-drift-reconciliation-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Compare historical and current counters before MQ1 and again at MQ2 close. Explain changes by exact rows and multiplicities with before/after source revisions.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-BASELINE-DRIFT",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq-drift-reconciliation-unassigned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-baseline-instrument-unselected",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-baseline-population-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-drift-reconciliation-missing",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Use the separate exact dynamic-candidate scanner and its negative controls. Dynamic syntax by itself establishes no model query.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-DYNAMIC-SCAN"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-dynamic-lookup-rows-no-category"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Use the separate exact dynamic-candidate scanner and its negative controls. Dynamic syntax by itself establishes no model query.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-DYNAMIC-SCAN",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-dynamic-lookup-rows-no-category",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Run zero-allowance graph checks and cold-import the changed modules and their historical public bindings in fresh processes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-DUP-LAYER"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-layer-direction-unstated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-cold-import-coverage-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Run zero-allowance graph checks and cold-import the changed modules and their historical public bindings in fresh processes.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-DUP-LAYER",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-layer-direction-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-cold-import-coverage-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Name the completed portability predecessor and fix the superseded draft status.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-STALE-STATUS"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mq-plan-unnamed-evidence-milestone"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Name the completed portability predecessor and fix the superseded draft status.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "MQ-STALE-STATUS",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mq-plan-unnamed-evidence-milestone",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Check both parents and their ancestor and require changed model digests with committed annotations.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-two-parent-regression-ambiguous"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Check both parents and their ancestor and require changed model digests with committed annotations.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-two-parent-regression-ambiguous",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Gate the MQ2 spec after the inventory and before implementation.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq2-spec-not-drafted"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 8,
+      "fix_id": "fix-8",
+      "action": "Gate the MQ2 spec after the inventory and before implementation.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq2-spec-not-drafted",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

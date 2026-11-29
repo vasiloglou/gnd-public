@@ -1,0 +1,42 @@
+version: 1
+model_id: numeric-catalog
+object_types:
+  - {id: key, name: Key, kind: value, primitive: Rational}
+  - {id: reading, name: Reading, kind: value, primitive: Decimal}
+  - {id: count, name: Count, kind: value, primitive: Integer}
+fact_types:
+  - id: catalogue
+    reading: '{Key} is catalogued'
+    roles: [{object_type: key, role_name: id}]
+  - id: sample
+    reading: '{Key} has reading {Reading}'
+    roles: [{object_type: key, role_name: id}, {object_type: reading, role_name: value}]
+  - id: reading_count
+    reading: '{Key} has {Count} distinct readings'
+    roles: [{object_type: key, role_name: id}, {object_type: count, role_name: n}]
+    derivation: derived
+    derivation_rule:
+      body: [{fact_type: sample, bind: {id: '$k', value: '$v'}}]
+      aggregate: {fn: count, of: '$v', over: ['$v'], as: '$n', domain: {fact_type: catalogue, bind: {id: '$k'}}}
+      head: {id: '$k', n: '$n'}
+  - id: reading_sum
+    reading: '{Key} has total {Reading}'
+    roles: [{object_type: key, role_name: id}, {object_type: reading, role_name: total}]
+    derivation: derived
+    derivation_rule:
+      body: [{fact_type: sample, bind: {id: '$k', value: '$v'}}]
+      aggregate: {fn: sum, of: '$v', over: ['$v'], as: '$total'}
+      head: {id: '$k', total: '$total'}
+constraints:
+  - id: exact_tenths
+    type: guarded
+    antecedent: [{fact_type: catalogue, bind: {id: '$k'}}]
+    consequent:
+      comparison:
+        left: {fn: add, args: [{rational: '1/10'}, {rational: '2/10'}]}
+        operator: '='
+        right: {rational: '3/10'}
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: 'A tenth plus two tenths is three tenths.'}

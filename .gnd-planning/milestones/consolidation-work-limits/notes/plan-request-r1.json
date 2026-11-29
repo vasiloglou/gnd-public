@@ -1,0 +1,18 @@
+{
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/consolidation-work-limits/notes/consolidation-work-limits-plan.md",
+    "sha256": "7358e63a03184444807cf549173f542bc765de7ff209572d3d463a13f4ecc5aa",
+    "media_type": "text/markdown"
+  },
+  "schema_version": 2,
+  "rubric": {
+    "name": "consolidation-work-limits milestone plan",
+    "criteria": [
+      "Does the public CLI distinguish truncated and complete-empty discovery under each independent limit? Check the behavior of the consolidation loop and existing consumers.",
+      "Check finish-at-budget semantics, finite calibration, ranking and measurements against the reporter fixture and the independent controls.",
+      "Read the three supplied artifacts or the plan, and only directly relevant local files. Do not execute tests, build or delegate.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

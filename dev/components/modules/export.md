@@ -68,15 +68,15 @@ AMIE-style mined rules: the typed triple export and the Horn-rule reader (ilp-le
 | `canonical_bytes(document) -> bytes` | function | 224 | (no docstring) |
 | `render(model, population, population_sha256) -> dict[str, bytes]` | function | 228 | ``amie/facts.tsv`` and ``amie/relations.json`` for one population. |
 | `render_tables(relations, skipped, facts, population_sha256) -> dict[str, bytes]` | function | 242 | :func:`render` over a relation table and pairs already built, so the mined |
-| `parse_rules(text) -> list[dict[str, Any]]` | function | 281 | AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6). |
-| `extract_rules(stdout) -> str` | function | 333 | Keep variable- and constant-first rule rows in AMIE's printed order. |
-| `canonical(body, head) -> tuple[tuple[str, str, str], ...]` | function | 348 | A rule up to variable renaming and body order: the least renaming over every |
-| `MinedRule` | class | 367 | One rule after the mapping: its constraint core and its typed atoms. |
-| `mapped(rule, index, relations, uncovered, shape, closures) -> MinedRule` | function | 418 | The mapping table of spec §6, in :data:`MAPPING_REFUSALS` order. |
-| `provenance(head_pairs, satisfied, fact_id, fact_type) -> list[str]` | function | 509 | Each satisfied head pair's first fact, named by FACT_ID, in satisfied order. |
-| `Counts` | class | 524 | Distinct head pairs: those the body reaches (denominator) and those that hold. |
-| `recount_work(rule, facts, index, *, limit) -> int` | function | 533 | Bound join prefixes, distinct projection and two scans of the head relation. |
-| `count(rule, facts, index, *, limit) -> Counts` | function | 548 | Recount distinct exported head pairs reached by literal-aware body joins. |
+| `parse_rules(text) -> list[dict[str, Any]]` | function | 292 | AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6). |
+| `extract_rules(stdout) -> str` | function | 349 | Keep variable- and constant-first rule rows in AMIE's printed order. |
+| `canonical(body, head) -> tuple[tuple[str, str, str], ...]` | function | 364 | A rule up to variable renaming and body order: the least renaming over every |
+| `MinedRule` | class | 383 | One rule after the mapping: its constraint core and its typed atoms. |
+| `mapped(rule, index, relations, uncovered, shape, closures) -> MinedRule` | function | 434 | The mapping table of spec §6, in :data:`MAPPING_REFUSALS` order. |
+| `provenance(head_pairs, satisfied, fact_id, fact_type) -> list[str]` | function | 525 | Each satisfied head pair's first fact, named by FACT_ID, in satisfied order. |
+| `Counts` | class | 540 | Distinct head pairs: those the body reaches (denominator) and those that hold. |
+| `recount_work(rule, facts, index, *, limit) -> int` | function | 549 | Bound join prefixes, distinct projection and two scans of the head relation. |
+| `count(rule, facts, index, *, limit) -> Counts` | function | 564 | Recount distinct exported head pairs reached by literal-aware body joins. |
 
 ## gnd.export.ilp_asp — `src/gnd/export/ilp_asp.py`
 Components: export.ilasp
@@ -246,7 +246,7 @@ Render a GND model as a pinned Ossie ontology and bound interchange metadata.
 | --- | --- | --- | --- |
 | `OssieInputError` | class(ValueError) | 58 | The source cannot be exported with the selected policy. |
 | `OssieArtifacts` | class | 67 | (no docstring) |
-| `render_ossie(model_path, *, output_format, strict, max_output_bytes, relational, document_name, phy…` | function | 539 | Render the deterministic artifacts of one bounded, admitted model read. |
+| `render_ossie(model_path, *, output_format, strict, max_output_bytes, relational, document_name, phy…` | function | 542 | Render the deterministic artifacts of one bounded, admitted model read. |
 
 ## gnd.export.ossie_formulas — `src/gnd/export/ossie_formulas.py`
 Components: export.ossie
@@ -266,13 +266,13 @@ Build the Ossie semantic model and mapping that accompany an exported ontology.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `OntologyView` | class | 67 | What the mapping reads from the ontology the same export run built. |
-| `extension_data(payload) -> str` | function | 84 | An extension's ``data``: canonical JSON without its trailing newline. |
-| `is_regular_identifier(name) -> bool` | function | 95 | Whether Ossie reads NAME as a regular identifier, one that can be written unquoted. |
-| `normalized_identifier(name) -> str` | function | 112 | Ossie's normalized form of a declared NAME: a regular identifier uppercased, any |
-| `build_semantic_model(schema, name, *, physical) -> dict[str, Any]` | function | 129 | One dataset per table, one field per column, one relationship per foreign key. |
-| `build_mapping(schema, dispositions, view, *, name, ontology_iri, semantic_model_name, semantic_mode…` | function | 275 | Map the ontology's concepts and relationships onto the semantic model. |
-| `validate_relational(semantic_model, mapping) -> None` | function | 364 | Check both documents against the pinned schemas; a failure is a renderer defect. |
+| `OntologyView` | class | 69 | What the mapping reads from the ontology the same export run built. |
+| `extension_data(payload) -> str` | function | 86 | An extension's ``data``: canonical JSON without its trailing newline. |
+| `is_regular_identifier(name) -> bool` | function | 97 | Whether Ossie reads NAME as a regular identifier, one that can be written unquoted. |
+| `normalized_identifier(name) -> str` | function | 114 | Ossie's normalized form of a declared NAME: a regular identifier uppercased, any |
+| `build_semantic_model(schema, name, *, physical) -> dict[str, Any]` | function | 131 | One dataset per table, one field per column, one relationship per foreign key. |
+| `build_mapping(schema, dispositions, view, *, name, ontology_iri, semantic_model_name, semantic_mode…` | function | 277 | Map the ontology's concepts and relationships onto the semantic model. |
+| `validate_relational(semantic_model, mapping) -> None` | function | 366 | Check both documents against the pinned schemas; a failure is a renderer defect. |
 
 ## gnd.export.physical_binding — `src/gnd/export/physical_binding.py`
 Components: export.physical_binding
@@ -294,19 +294,19 @@ Render a model's rules as a readable PyRel program, as requirements.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Atom` | class | 108 | (no docstring) |
-| `Count` | class | 114 | ``aggregates.count(*of)``, grouped ``.per(*per)`` when ``per`` is given. |
-| `Compare` | class | 121 | (no docstring) |
-| `Check` | class | 128 | (no docstring) |
-| `Requirement` | class | 136 | (no docstring) |
-| `spanning_uniqueness(doc) -> list[str]` | function | 874 | Uniqueness constraints over every role: only duplicate rows can break them (see the programs' header). |
-| `constraint_context(doc) -> _Model` | function | 1016 | Index the admitted source for lowerers that assign their own constraint IDs. |
-| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1021 | Lower one admitted constraint through the shared requirement IR. |
-| `requirements(doc, model) -> list[Requirement]` | function | 1073 | Lower every supported constraint to requirements, in model order. One walk for all families. |
-| `require_text(req, names, model) -> str` | function | 1275 | (no docstring) |
-| `denial_text(req, names, model) -> str` | function | 1287 | (no docstring) |
-| `render_report(model_path, target) -> tuple` | function | 2683 | The program, and the ids of the rules it lists as not checked. |
-| `render(model_path, target, *, not_checked_ids) -> str` | function | 2689 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
+| `Atom` | class | 109 | (no docstring) |
+| `Count` | class | 115 | ``aggregates.count(*of)``, grouped ``.per(*per)`` when ``per`` is given. |
+| `Compare` | class | 122 | (no docstring) |
+| `Check` | class | 129 | (no docstring) |
+| `Requirement` | class | 138 | (no docstring) |
+| `spanning_uniqueness(doc) -> list[str]` | function | 897 | Uniqueness constraints over every role: only duplicate rows can break them (see the programs' header). |
+| `constraint_context(doc) -> _Model` | function | 1041 | Index the admitted source for lowerers that assign their own constraint IDs. |
+| `constraint_requirements(model, c, fact_id) -> list[Requirement]` | function | 1046 | Lower one admitted constraint through the shared requirement IR. |
+| `requirements(doc, model) -> list[Requirement]` | function | 1098 | Lower every supported constraint to requirements, in model order. One walk for all families. |
+| `require_text(req, names, model) -> str` | function | 1303 | (no docstring) |
+| `denial_text(req, names, model) -> str` | function | 1315 | (no docstring) |
+| `render_report(model_path, target) -> tuple` | function | 2764 | The program, and the ids of the rules it lists as not checked. |
+| `render(model_path, target, *, not_checked_ids) -> str` | function | 2770 | The rules program; `not_checked_ids`, when given, receives the ids of the rules it lists as not checked. |
 
 ## gnd.export.pyrel_runtime — `src/gnd/export/pyrel_runtime.py`
 Components: export.pyrel_runtime
@@ -327,32 +327,33 @@ Independent constraint translation runtime shared by oracle and exporter.
 | `PyrelOracle.pattern(self, ft_id, bind) -> Any` | method | 273 | A relation atom with ``bind`` at named roles, fresh refs elsewhere. |
 | `PyrelOracle.evaluate(self, constraint, ft_id) -> tuple[str, Any]` | method | 316 | Return (status, witnesses-or-reason) for one constraint. |
 | `ExportInputError` | class(ValueError) | 898 | Malformed input to the independent export reader/compiler. |
-| `load_document(path, *, max_bytes) -> dict[str, Any]` | function | 955 | Bounded YAML 1.2 admission, independent of production GND loaders. |
-| `admit_model(document) -> ModelIndex` | function | 1073 | (no docstring) |
-| `admit_population(document, model) -> None` | function | 1082 | (no docstring) |
-| `local_config(path) -> dict[str, Any]` | function | 1135 | (no docstring) |
-| `evaluate_document(model, population, *, mode, config) -> list[dict[str, Any]]` | function | 1141 | (no docstring) |
-| `report_document(model, population, *, mode, config, model_name, population_name) -> dict[str, Any]` | function | 1169 | (no docstring) |
-| `run(model_path, population_path, mode) -> dict[str, Any]` | function | 1182 | (no docstring) |
-| `write_new(path, text) -> None` | function | 1188 | Create one artifact exclusively; remove only our own partial inode on error. |
-| `ProfileRefusal` | class(Exception) | 1213 | An honest unsupported/coverage/work boundary, never a policy violation. |
-| `ApplicationOracle` | class(PyrelOracle) | 1477 | Native policy execution for the bounded, explicitly selected profile. |
-| `ApplicationOracle.guarded(self, constraint) -> tuple[str, Any]` | method | 1550 | (no docstring) |
-| `ApplicationOracle.profile_evaluate(self, constraint, ft_id) -> tuple[str, Any]` | method | 1617 | (no docstring) |
-| `NativeApp` | class | 1638 | Public seam for a developer-owned native query (applications-v1 profile). |
-| `NativeApp.has(self, fact_type) -> bool` | method | 1656 | (no docstring) |
-| `NativeApp.ref(self, fact_type, role) -> Any` | method | 1659 | (no docstring) |
-| `NativeApp.match(self, fact_type, **roles) -> Any` | method | 1662 | (no docstring) |
-| `NativeApp.relationship(self, name, **fields) -> Any` | method | 1665 | (no docstring) |
-| `NativeApp.rows(self, query) -> list[list[Any]]` | method | 1671 | (no docstring) |
-| `NativeApp.check_work(self, estimate, what) -> None` | method | 1674 | (no docstring) |
-| `NativeApp.candidate(self) -> dict[str, Any]` | method | 1678 | (no docstring) |
-| `NativeApp.propose(self, candidate, calculation) -> None` | method | 1686 | (no docstring) |
-| `NativeApp.refuse(self, kind, reason) -> None` | method | 1691 | (no docstring) |
-| `open_app(population_path, output_path) -> NativeApp` | function | 1696 | Admit the input population and open a local PyRel model over it. |
-| `run_app(handler, argv) -> int` | function | 1732 | Run ``handler(app, *args)`` with the applications exit protocol (0/2/3/70). |
-| `acceptance_document(model, population, *, model_sha256, population_sha256, execution_refusal) -> di…` | function | 1746 | Explicit acceptance; supplied hashes bind caller-owned exact input reads. |
-| `program_main(argv) -> int` | function | 1841 | (no docstring) |
+| `UnsupportedExportType` | class(ExportInputError) | 902 | Valid model type outside the exporter fragment. |
+| `load_document(path, *, max_bytes) -> dict[str, Any]` | function | 959 | Bounded YAML 1.2 admission, independent of production GND loaders. |
+| `admit_model(document) -> ModelIndex` | function | 1079 | (no docstring) |
+| `admit_population(document, model) -> None` | function | 1088 | (no docstring) |
+| `local_config(path) -> dict[str, Any]` | function | 1141 | (no docstring) |
+| `evaluate_document(model, population, *, mode, config) -> list[dict[str, Any]]` | function | 1147 | (no docstring) |
+| `report_document(model, population, *, mode, config, model_name, population_name) -> dict[str, Any]` | function | 1175 | (no docstring) |
+| `run(model_path, population_path, mode) -> dict[str, Any]` | function | 1188 | (no docstring) |
+| `write_new(path, text) -> None` | function | 1194 | Create one artifact exclusively; remove only our own partial inode on error. |
+| `ProfileRefusal` | class(Exception) | 1219 | An honest unsupported/coverage/work boundary, never a policy violation. |
+| `ApplicationOracle` | class(PyrelOracle) | 1483 | Native policy execution for the bounded, explicitly selected profile. |
+| `ApplicationOracle.guarded(self, constraint) -> tuple[str, Any]` | method | 1556 | (no docstring) |
+| `ApplicationOracle.profile_evaluate(self, constraint, ft_id) -> tuple[str, Any]` | method | 1623 | (no docstring) |
+| `NativeApp` | class | 1644 | Public seam for a developer-owned native query (applications-v1 profile). |
+| `NativeApp.has(self, fact_type) -> bool` | method | 1662 | (no docstring) |
+| `NativeApp.ref(self, fact_type, role) -> Any` | method | 1665 | (no docstring) |
+| `NativeApp.match(self, fact_type, **roles) -> Any` | method | 1668 | (no docstring) |
+| `NativeApp.relationship(self, name, **fields) -> Any` | method | 1671 | (no docstring) |
+| `NativeApp.rows(self, query) -> list[list[Any]]` | method | 1677 | (no docstring) |
+| `NativeApp.check_work(self, estimate, what) -> None` | method | 1680 | (no docstring) |
+| `NativeApp.candidate(self) -> dict[str, Any]` | method | 1684 | (no docstring) |
+| `NativeApp.propose(self, candidate, calculation) -> None` | method | 1692 | (no docstring) |
+| `NativeApp.refuse(self, kind, reason) -> None` | method | 1697 | (no docstring) |
+| `open_app(population_path, output_path) -> NativeApp` | function | 1702 | Admit the input population and open a local PyRel model over it. |
+| `run_app(handler, argv) -> int` | function | 1738 | Run ``handler(app, *args)`` with the applications exit protocol (0/2/3/70). |
+| `acceptance_document(model, population, *, model_sha256, population_sha256, execution_refusal) -> di…` | function | 1752 | Explicit acceptance; supplied hashes bind caller-owned exact input reads. |
+| `program_main(argv) -> int` | function | 1847 | (no docstring) |
 
 ## gnd.export.service — `src/gnd/export/service.py`
 Components: export.service
@@ -380,7 +381,7 @@ Deterministic offline lowering to Souffle's bounded relational fragment.
 | `parse(raw, fmt, limits)` | function | 53 | (no docstring) |
 | `token(value, primitive)` | function | 73 | (no docstring) |
 | `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 91 | (no docstring) |
-| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 225 | (no docstring) |
+| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 226 | (no docstring) |
 
 ## gnd.export.souffle_cli — `src/gnd/export/souffle_cli.py`
 Components: export.command

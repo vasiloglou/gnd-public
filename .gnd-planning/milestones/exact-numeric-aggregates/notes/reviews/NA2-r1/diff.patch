@@ -1,0 +1,961 @@
+diff --git a/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json
+new file mode 100644
+index 00000000..baeeb614
+--- /dev/null
++++ b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json
+@@ -0,0 +1,59 @@
++{
++  "schema_version": 1,
++  "reason": "Exact scalar normalization and typed decimal/rational literal handling",
++  "predecessor": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/cache-query-successor.json",
++  "predecessor_sha256": "2720554d72b379246e97982e6f81ab35640a33f9b9342160b595c3105484be8c",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/codegen/typed_rows.py",
++      "_decode",
++      "getattr(population, key)",
++      1
++    ],
++    [
++      "src/gnd/exact_numbers.py",
++      "encode",
++      "digits[-scale:]",
++      1
++    ],
++    [
++      "src/gnd/exact_numbers.py",
++      "encode",
++      "digits[:-scale]",
++      1
++    ],
++    [
++      "src/gnd/exact_numbers.py",
++      "literal",
++      "{'decimal': 'Decimal', 'rational': 'Rational'}.get(next(iter(term)))",
++      1
++    ],
++    [
++      "src/gnd/extensions.py",
++      "_rows_from_facts",
++      "fact[name]",
++      3
++    ],
++    [
++      "src/gnd/population.py",
++      "_normalize_exact_population",
++      "roles.get(name, {})",
++      1
++    ],
++    [
++      "src/gnd/population.py",
++      "_normalize_exact_population",
++      "roles.get(name, {}).get(key)",
++      1
++    ],
++    [
++      "src/gnd/terms.py",
++      "walk",
++      "value[kind.lower()]",
++      2
++    ]
++  ],
++  "result_distinct_rows": 8551,
++  "result_occurrences": 10614
++}
+diff --git a/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/focused.log b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/focused.log
+new file mode 100644
+index 00000000..32878b30
+--- /dev/null
++++ b/.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/focused.log
+@@ -0,0 +1,2 @@
++.............................                                            [100%]
++29 passed in 1.43s
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index d72d7b6d..010e9e4d 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -14,7 +14,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
+ - status: canonical
+ - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports
+-- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +82 more (graph.md)
++- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +83 more (graph.md)
+ - flow: cli.dispatch -> cli.checking_command -> cli.api -> check.service -> model.loading -> model.population_loading -> checker.evaluate -> check.admission -> checker.reports
+ - notes: Extension calculation, semantic snapshot adapters and redaction branch inside check.service and checker.evaluate. Anchored and composed checks add anchor binding before evaluation. Under `--rule-ids` (report version 15) the service adds declared rule identity, remedies and acyclic extents; `--baseline` checks the base population too and compares the two in check.baseline, and the exit band then comes from `band(report, comparison, allow_vacuous=)`.
+ 
+@@ -2419,7 +2419,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: Computed relation views, unavailability and possible-row envelopes, derivation verdicts and calculation work records
+ - status: canonical
+ - modules: src/gnd/extensions.py
+-- uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation
++- uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.exact_numbers, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation
+ - used_by: check.applicability, check.compiled_obligations, check.evaluation_feedback, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, semantics.transitions
+ - tests: tests/test_incremental_extensions.py, tests/test_incremental_extensions_review.py, tests/test_m3_extension_preparation.py, tests/test_rf3_core.py, tests/test_public_adapter_derivation.py, tests/test_public_derivation_evaluation_complete.py
+ - checked: partial
+@@ -2592,7 +2592,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: load population, parse populations, JSON input, YAML input, load_population_bytes, validation marker, content digest, validated model, population warnings, regular file, size cap, duplicate keys, read_population_bytes, read population file once, tool-output source, producer, population source enum, producer invariant on model_copy
+ - status: canonical
+ - modules: src/gnd/population.py
+-- uses: check.population_structure, infra.errors, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
++- uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
+ - used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, … +35 more (graph.md)
+ - part_of: subsystem.check
+ - tests: tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
+@@ -2687,7 +2687,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: population conformance, validate facts, missing role, extra role, unknown fact type, unknown object type, covers declarations, primitive mismatch, roster types, model id, structured derived facts, population_validate
+ - status: canonical
+ - modules: src/gnd/popvalidate.py
+-- uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
++- uses: check.universe, infra.errors, infra.exact_numbers, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, … +5 more (graph.md)
+ - tests: tests/test_popvalidate.py
+ - in: Parsed population document and Model.
+@@ -2898,7 +2898,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: TermAnalysis or ExactTermResult with values, primitives, variables, counters and named failures; wire scalars from materialize_scalar.
+ - status: canonical
+ - modules: src/gnd/terms.py
+-- uses: infra.errors, model.reference_resolution, semantics.snapshot_ir
++- uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
+ - used_by: check.applicability, check.baseline, check.population_structure, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, exp.service, exp.session_replay, … +23 more (graph.md)
+ - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
+ - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
+@@ -2925,7 +2925,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: Typed identity keys and sets, interpreted literals or rejection sentinel, canonical JSON-compatible values and SHA256 identity strings.
+ - status: canonical
+ - modules: src/gnd/values.py
+-- uses: infra.artifacts, infra.errors, infra.input_policy, model.document, semantics.snapshot_ir
++- uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
+ - used_by: check.admission, check.compiled_obligations, check.element_coverage, check.universe, checker.evaluate, cli.api, evolve.candidates, evolve.consolidation, evolve.population_check, export.ossie, infra.text_output, measure.report, … +12 more (graph.md)
+ - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
+ - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
+@@ -3012,6 +3012,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - notes: Withholds constraint prose, modalities, provenance and operation obligations; composite identification still reads external reference identity. The pure re-export shim src/gnd/extract/vocabulary.py should be merged into this entry by the writer handling that module.
+ 
+ 
++### infra.exact_numbers
++
++- does: Validate and canonicalize bounded native Decimal and Rational values.
++- verbs: validate, check
++- status: canonical
++- modules: src/gnd/exact_numbers.py
++- uses: (none)
++- used_by: check.population_structure, model.population_loading, model.scalar_identity, model.scalar_terms, semantics.extensions
++- tests: tests/test_exact_numeric_aggregates_phase2.py
++
+ ### infra.graphs
+ - does: Compute every strongly connected component of a directed graph in one iterative Tarjan walk, dependencies first.
+ - verbs: strongly connected components, SCC, Tarjan, cycles, mutually reachable groups, recursive groups, strata, dependency order, condensation, acyclic extent
+@@ -3632,7 +3642,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - canonical json: cli.judgments_command, infra.artifacts
+ - canonical payload: infra.output, infra.text_output
+ - case directories: cli.fidelity_command, fidelity.service
+-- check: cli.api, examples.book_rules
++- check: cli.api, examples.book_rules, infra.exact_numbers
+ - check population: check.service, checker.evaluate, cli.checking_command, cli.evolve_command, evolve.population_check, subsystem.check, subsystem.evolve
+ - check proposal: examples.book_recommendations, export.applications
+ - check_thresholds: export.ilasp, export.popper
+@@ -3873,6 +3883,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - typed scalar: semantics.snapshot_adapter, witness.schema
+ - uninstall skills: cli.lifecycle_command, install.skill_lifecycle
+ - vacuous rule: examples.book_rules, examples.expense_rules
++- validate: cli.api, infra.exact_numbers
+ - validate model: agent.solve, cli.checking_command, model.validation
+ - validate_claim_graph: assurance.claim_graph, assurance.claims
+ - validation marker: infra.errors, model.population_loading, model.population_sentences, model.scalar_identity, semantics.snapshot_adapter
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index b3fb9613..49b1d771 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -434,7 +434,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/incremental_state.py -> src/gnd/model_index.py`
+ 
+ ### check.population_structure
+-- uses: check.universe, infra.errors, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
++- uses: check.universe, infra.errors, infra.exact_numbers, infra.input_policy, infra.verdict_prose, model.document, model.extraction_scope, model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: api.graph_paths, check.admission, codegen.emit, discover.joined, export.mined_rules, measure.coverage, model.population_loading, model.population_sentences, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, synth.pool, synth.prediction, synth.values, witness.schema
+ 
+ #### check.population_structure -> check.universe
+@@ -443,6 +443,9 @@ Generated by `scripts/components_index.py`.
+ #### check.population_structure -> infra.errors
+ - `src/gnd/popvalidate.py -> src/gnd/errors.py`
+ 
++#### check.population_structure -> infra.exact_numbers
++- `src/gnd/popvalidate.py -> src/gnd/exact_numbers.py`
++
+ #### check.population_structure -> infra.input_policy
+ - `src/gnd/popvalidate.py -> src/gnd/input_policy.py`
+ 
+@@ -3762,6 +3765,10 @@ Generated by `scripts/components_index.py`.
+ - uses: (none)
+ - used_by: api.graph_paths, check.applicability, check.duckdb, check.evaluation_feedback, check.population_structure, check.service, checker.evaluate, cli.api, cli.export_command, cli.snapshot_worker, discover.service, evolve.consolidation, evolve.population_check, evolve.schema, evolve.service, examples.literature_interop, examples.literature_revision, examples.literature_verdict, export.applications, export.ilp_service, export.include_roots, export.lean_bundle, export.lean_lowering, export.pyrel_emit, export.pyrel_rules, export.souffle_bundle, extract.flatten_service, extract.manifest, extract.service, infra.report_payloads, infra.safe_filesystem, model.document, model.loading, model.ossie_import, model.population_loading, model.population_sentences, model.scalar_identity, model.scalar_terms, model.validation, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, synth.service, witness.count_membership, witness.service
+ 
++### infra.exact_numbers
++- uses: (none)
++- used_by: check.population_structure, model.population_loading, model.scalar_identity, model.scalar_terms, semantics.extensions
++
+ ### infra.exit_codes
+ - uses: (none)
+ - used_by: agent.solve, check.service, cli.api, cli.arguments, cli.checking_command, cli.dispatch, cli.exp_command, cli.export_command, cli.lifecycle_command, cli.solve_command, codegen.service, conformance.service, discover.service, evolve.command, evolve.population_check, exp.close, exp.command, export.ilasp, export.ilp_neutral, export.ilp_prompt, export.ilp_rewrite, export.ilp_service, export.mined_rules, export.popper, export.ruleset, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, measure.labels, measure.service, recovery.command, review.command, synth.service
+@@ -4373,7 +4380,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/ossie_import.py -> src/gnd/values.py`
+ 
+ ### model.population_loading
+-- uses: check.population_structure, infra.errors, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
++- uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
+ - used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, evolve.population_check, examples.literature_interop, examples.plan_apps, exp.session_judgments, exp.session_replay, exp.session_runtime, export.ilp_service, export.souffle_lowering, export.verification, fidelity.doccheck, fidelity.service, measure.labels, measure.service, model.composition, model.diff, model.loading, model.population_sentences, model.validation, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.assemble, synth.boundary, synth.constructive, synth.frontier, synth.mutations, synth.provenance, synth.service, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service
+ 
+ #### model.population_loading -> check.population_structure
+@@ -4382,6 +4389,9 @@ Generated by `scripts/components_index.py`.
+ #### model.population_loading -> infra.errors
+ - `src/gnd/population.py -> src/gnd/errors.py`
+ 
++#### model.population_loading -> infra.exact_numbers
++- `src/gnd/population.py -> src/gnd/exact_numbers.py`
++
+ #### model.population_loading -> infra.input_policy
+ - `src/gnd/population.py -> src/gnd/input_policy.py`
+ 
+@@ -4527,7 +4537,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/rmap.py -> src/gnd/model_queries.py`
+ 
+ ### model.scalar_identity
+-- uses: infra.artifacts, infra.errors, infra.input_policy, model.document, semantics.snapshot_ir
++- uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
+ - used_by: check.admission, check.compiled_obligations, check.element_coverage, check.universe, checker.evaluate, cli.api, evolve.candidates, evolve.consolidation, evolve.population_check, export.ossie, infra.text_output, measure.report, measure.service, model.composition, model.loading, model.ossie_import, model.population_loading, model.population_sentences, model.reference_binding, model.validation, semantics.extensions, semantics.snapshot_adapter, semantics.transitions, witness.replay
+ 
+ #### model.scalar_identity -> infra.artifacts
+@@ -4536,6 +4546,9 @@ Generated by `scripts/components_index.py`.
+ #### model.scalar_identity -> infra.errors
+ - `src/gnd/values.py -> src/gnd/errors.py`
+ 
++#### model.scalar_identity -> infra.exact_numbers
++- `src/gnd/values.py -> src/gnd/exact_numbers.py`
++
+ #### model.scalar_identity -> infra.input_policy
+ - `src/gnd/values.py -> src/gnd/input_policy.py`
+ 
+@@ -4546,12 +4559,15 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/values.py -> src/gnd/semantic_ir.py`
+ 
+ ### model.scalar_terms
+-- uses: infra.errors, model.reference_resolution, semantics.snapshot_ir
++- uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
+ - used_by: check.applicability, check.baseline, check.population_structure, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, exp.service, exp.session_replay, export.lean_lowering, export.mined_rules, export.ossie, export.pyrel_emit, export.pyrel_rules, export.souffle_lowering, extract.projection, extract.service, fidelity.doccheck, infra.report_payloads, infra.report_redaction, measure.service, model.diff, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, semantics.temporal_guards, synth.assemble, synth.guarded, synth.service, synth.values
+ 
+ #### model.scalar_terms -> infra.errors
+ - `src/gnd/terms.py -> src/gnd/errors.py`
+ 
++#### model.scalar_terms -> infra.exact_numbers
++- `src/gnd/terms.py -> src/gnd/exact_numbers.py`
++
+ #### model.scalar_terms -> model.reference_resolution
+ - `src/gnd/terms.py -> src/gnd/model_queries.py`
+ 
+@@ -4810,7 +4826,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/review/runner.py -> src/gnd/review/request.py`
+ 
+ ### semantics.extensions
+-- uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation
++- uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.exact_numbers, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation
+ - used_by: check.applicability, check.compiled_obligations, check.evaluation_feedback, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, semantics.transitions
+ 
+ #### semantics.extensions -> check.branches
+@@ -4828,6 +4844,9 @@ Generated by `scripts/components_index.py`.
+ #### semantics.extensions -> infra.errors
+ - `src/gnd/extensions.py -> src/gnd/errors.py`
+ 
++#### semantics.extensions -> infra.exact_numbers
++- `src/gnd/extensions.py -> src/gnd/exact_numbers.py`
++
+ #### semantics.extensions -> infra.verdict_prose
+ - `src/gnd/extensions.py -> src/gnd/verbalize.py`
+ 
+@@ -5087,7 +5106,7 @@ Generated by `scripts/components_index.py`.
+ - used_by: (none)
+ 
+ ### subsystem.check
+-- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
++- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
+ 
+ ### subsystem.codegen
+ - members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, synth.paths
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index f308fa5b..8acf71a6 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -519,6 +519,22 @@ Closed in-process count feedback and validated host relation replacement.
+ | `build_feedback(model, population, payload, *, attempt)` | function | 95 | Project bounded counts using the ordinary structured calculation only. |
+ | `compose_observation(model, population, replacements)` | function | 150 | Compose an untrusted whole-relation replacement through the normal loader. |
+ 
++## gnd.exact_numbers — `src/gnd/exact_numbers.py`
++Components: infra.exact_numbers
++Bounded, canonical text for model-declared decimal and rational scalars.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `ExactScalar` | class(str) | 14 | Canonical JSON text carrying its declared type during native evaluation. |
++| `ExactScalar.ratio(self) -> Fraction` | method | 20 | (no docstring) |
++| `DecimalScalar` | class(ExactScalar) | 24 | (no docstring) |
++| `RationalScalar` | class(ExactScalar) | 29 | (no docstring) |
++| `bounded(value) -> bool` | function | 34 | (no docstring) |
++| `encode(kind, value) -> ExactScalar` | function | 38 | (no docstring) |
++| `parse(kind, text) -> ExactScalar` | function | 68 | (no docstring) |
++| `valid(kind, text) -> bool` | function | 80 | (no docstring) |
++| `literal(term) -> str \| None` | function | 88 | (no docstring) |
++
+ ## gnd.exits — `src/gnd/exits.py`
+ Components: infra.exit_codes
+ The exit bands shared by more than one module — one home, by construction.
+@@ -548,14 +564,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ | `DerivationVerdict` | class(BaseModel) | 104 | One alethic comparison obligation for one derived fact type. |
+ | `JoinDisconnectedError` | class(Exception) | 160 | The referenced fact types cannot be chained through shared anchor object |
+ | `RelationUnavailable` | class | 277 | (no docstring) |
+-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2126 | Canonical parity envelope for exact relations and unavailability. |
+-| `DynamicRefreshWork` | class | 2162 | (no docstring) |
+-| `StructuredExtensionView` | class | 2192 | (no docstring) |
+-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2250 | Compute all structured rows or selectively refresh named strata. |
+-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2508 | Compare one population's claims with another population's extension. |
+-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2679 | (no docstring) |
+-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2706 | (no docstring) |
+-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3106 | Validated effective facts for applicability, using the checker policies. |
++| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2132 | Canonical parity envelope for exact relations and unavailability. |
++| `DynamicRefreshWork` | class | 2168 | (no docstring) |
++| `StructuredExtensionView` | class | 2198 | (no docstring) |
++| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2256 | Compute all structured rows or selectively refresh named strata. |
++| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2514 | Compare one population's claims with another population's extension. |
++| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2685 | (no docstring) |
++| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2712 | (no docstring) |
++| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3112 | Validated effective facts for applicability, using the checker policies. |
+ 
+ ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
+ Components: model.extraction_scope
+@@ -846,9 +862,9 @@ Population loading — the ONE shared code path (D-11).
+ | `Population.model_copy(self, *, update, deep) -> Population` | method | 170 | Copy, keeping the producer invariant that ``update`` would otherwise skip (issue 115). |
+ | `Population.validated_against(self) -> Model \| None` | method | 183 | The :class:`~gnd.model.Model` OBJECT this population passed layer-2 |
+ | `Population.matches_validation_marker(self, model) -> bool` | method | 198 | Whether THIS content passed layer 2 against THIS model object (D-02). |
+-| `load_population_bytes(data, *, source, model) -> Population` | function | 542 | Load already-opened population bytes through the normal validation path. |
+-| `load_population(path, *, model) -> Population` | function | 559 | Load a population file (YAML or JSON) through the single shared code path. |
+-| `read_population_bytes(path) -> bytes` | function | 589 | The bytes of one regular population file, refused past the size cap. |
++| `load_population_bytes(data, *, source, model) -> Population` | function | 567 | Load already-opened population bytes through the normal validation path. |
++| `load_population(path, *, model) -> Population` | function | 584 | Load a population file (YAML or JSON) through the single shared code path. |
++| `read_population_bytes(path) -> bytes` | function | 614 | The bytes of one regular population file, refused past the size cap. |
+ 
+ ## gnd.population_shape — `src/gnd/population_shape.py`
+ Components: model.population_shape
+@@ -864,8 +880,8 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `population_validate(doc, model) -> list[ValidationIssue]` | function | 623 | Run every layer-2 rule over a parsed population document, given a model. |
+-| `composite_population_shape(doc, model)` | function | 631 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
++| `population_validate(doc, model) -> list[ValidationIssue]` | function | 627 | Run every layer-2 rule over a parsed population document, given a model. |
++| `composite_population_shape(doc, model)` | function | 635 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
+ 
+ ## gnd.process — `src/gnd/process.py`
+ Components: infra.bounded_process
+@@ -1283,32 +1299,32 @@ Closed exact scalar-term language shared by derivations and guarded rules.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `valid_duration(value) -> bool` | function | 56 | (no docstring) |
+-| `valid_date(value) -> bool` | function | 62 | (no docstring) |
+-| `temporal_nodes(value)` | function | 81 | Iterate authored syntax without descending into provenance, archived proposals or data. |
+-| `is_temporal_node(node) -> bool` | function | 109 | (no docstring) |
+-| `uses_temporal(model) -> bool` | function | 115 | (no docstring) |
+-| `require_non_temporal(model, consumer) -> None` | function | 132 | Refuse unsupported consumers before they publish artifacts or claims. |
+-| `ExactTermLimits` | class | 156 | (no docstring) |
+-| `TermAnalysis` | class | 166 | (no docstring) |
+-| `ExactTermResult` | class | 175 | (no docstring) |
+-| `ExactTermResult.available(self) -> bool` | method | 184 | (no docstring) |
+-| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 188 | Build the unpinned exact-term extension of the guarded operand seam. |
+-| `is_component_term(term)` | function | 274 | (no docstring) |
+-| `variable_name(term) -> str \| None` | function | 278 | (no docstring) |
+-| `is_function_term(term) -> bool` | function | 284 | (no docstring) |
+-| `term_variables(term) -> tuple[str, ...]` | function | 288 | Return variables without an unbounded recursive walk. |
+-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 327 | Infer one term's primitive and structural budget without evaluating it. |
+-| `membership_domain(primitive) -> str \| None` | function | 433 | (no docstring) |
+-| `compile_membership(terms) -> MembershipSet \| None` | function | 464 | Compile an authored literal list once for a guarded or derivation filter. |
+-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 482 | Return the membership verdict or unavailable for an incompatible value. |
+-| `where_uses_membership(where) -> bool` | function | 496 | (no docstring) |
+-| `guard_uses_membership(consequent) -> bool` | function | 503 | (no docstring) |
+-| `guarded_clause_refusal(constraint) -> str \| None` | function | 513 | Name the new clause shapes for profiles that cannot represent them. |
+-| `prepare_comparisons(comparisons)` | function | 527 | Keep the existing filter rows while compiling any membership lists. |
+-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 540 | Evaluate exactly, returning a named unavailable result instead of raising. |
+-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 793 | (no docstring) |
+-| `materialize_scalar(value) -> Any` | function | 900 | Return the existing wire scalar for a head value; fractions never escape. |
++| `valid_duration(value) -> bool` | function | 57 | (no docstring) |
++| `valid_date(value) -> bool` | function | 63 | (no docstring) |
++| `temporal_nodes(value)` | function | 82 | Iterate authored syntax without descending into provenance, archived proposals or data. |
++| `is_temporal_node(node) -> bool` | function | 110 | (no docstring) |
++| `uses_temporal(model) -> bool` | function | 116 | (no docstring) |
++| `require_non_temporal(model, consumer) -> None` | function | 133 | Refuse unsupported consumers before they publish artifacts or claims. |
++| `ExactTermLimits` | class | 157 | (no docstring) |
++| `TermAnalysis` | class | 167 | (no docstring) |
++| `ExactTermResult` | class | 176 | (no docstring) |
++| `ExactTermResult.available(self) -> bool` | method | 185 | (no docstring) |
++| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 189 | Build the unpinned exact-term extension of the guarded operand seam. |
++| `is_component_term(term)` | function | 275 | (no docstring) |
++| `variable_name(term) -> str \| None` | function | 279 | (no docstring) |
++| `is_function_term(term) -> bool` | function | 285 | (no docstring) |
++| `term_variables(term) -> tuple[str, ...]` | function | 289 | Return variables without an unbounded recursive walk. |
++| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 328 | Infer one term's primitive and structural budget without evaluating it. |
++| `membership_domain(primitive) -> str \| None` | function | 437 | (no docstring) |
++| `compile_membership(terms) -> MembershipSet \| None` | function | 468 | Compile an authored literal list once for a guarded or derivation filter. |
++| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 486 | Return the membership verdict or unavailable for an incompatible value. |
++| `where_uses_membership(where) -> bool` | function | 500 | (no docstring) |
++| `guard_uses_membership(consequent) -> bool` | function | 507 | (no docstring) |
++| `guarded_clause_refusal(constraint) -> str \| None` | function | 517 | Name the new clause shapes for profiles that cannot represent them. |
++| `prepare_comparisons(comparisons)` | function | 531 | Keep the existing filter rows while compiling any membership lists. |
++| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 544 | Evaluate exactly, returning a named unavailable result instead of raising. |
++| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 803 | (no docstring) |
++| `materialize_scalar(value) -> Any` | function | 914 | Return the existing wire scalar for a head value; fractions never escape. |
+ 
+ ## gnd.transition — `src/gnd/transition.py`
+ Components: semantics.transitions
+@@ -1385,16 +1401,16 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `vocabulary_digest(model) -> str` | function | 199 | Bind positional model rows, including loader-accepted non-JSON metadata. |
+-| `reference_model_digest(model) -> str` | function | 230 | (no docstring) |
+-| `ModelIdentityError` | class(ValueError) | 240 | A loaded model that has no canonical identity, or a version it does not define. |
+-| `model_identity_document(model) -> dict[str, Any]` | function | 284 | The canonical identity document of a loaded model. |
+-| `model_identity_bytes(model) -> bytes` | function | 297 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
+-| `model_identity(model, version) -> str` | function | 302 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
+-| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 317 | Which identity of ``model`` the ``supplied`` value names, or None. |
+-| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 347 | The identities :func:`model_identity_matches` accepts, legacy first. |
+-| `record_token(value)` | function | 389 | Order-independent named coordinates with native Boolean and exact numeric identities. |
+-| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 402 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
++| `vocabulary_digest(model) -> str` | function | 204 | Bind positional model rows, including loader-accepted non-JSON metadata. |
++| `reference_model_digest(model) -> str` | function | 235 | (no docstring) |
++| `ModelIdentityError` | class(ValueError) | 245 | A loaded model that has no canonical identity, or a version it does not define. |
++| `model_identity_document(model) -> dict[str, Any]` | function | 289 | The canonical identity document of a loaded model. |
++| `model_identity_bytes(model) -> bytes` | function | 302 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
++| `model_identity(model, version) -> str` | function | 307 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
++| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 322 | Which identity of ``model`` the ``supplied`` value names, or None. |
++| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 352 | The identities :func:`model_identity_matches` accepts, legacy first. |
++| `record_token(value)` | function | 394 | Order-independent named coordinates with native Boolean and exact numeric identities. |
++| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 407 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
+ 
+ ## gnd.verbalize — `src/gnd/verbalize.py`
+ Components: infra.verdict_prose
+diff --git a/dev/components/modules/codegen.md b/dev/components/modules/codegen.md
+index 4b8c9abb..368cca1b 100644
+--- a/dev/components/modules/codegen.md
++++ b/dev/components/modules/codegen.md
+@@ -110,6 +110,6 @@ Runtime and source generation for opt-in, model-bound Python population rows.
+ | `TypedRow` | class | 38 | (no docstring) |
+ | `TypedPopulation` | class(Generic[R]) | 67 | (no docstring) |
+ | `TypedPopulation.to_document(self) -> dict[str, Any]` | method | 72 | (no docstring) |
+-| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 100 | (no docstring) |
+-| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 110 | (no docstring) |
+-| `render_typed_rows(model, model_path)` | function | 142 | (no docstring) |
++| `read_typed(path, model_path, digest, classes) -> TypedPopulation[R]` | function | 104 | (no docstring) |
++| `build_typed(rows, covers, model_path, digest, classes, source, instances, model_id, label, producer…` | function | 114 | (no docstring) |
++| `render_typed_rows(model, model_path)` | function | 146 | (no docstring) |
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index 6391b91f..ab58daed 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -116,3 +116,15 @@ matching contributions. A covered-empty catalog yields no rows. Missing
+ coverage or an opaque cell in the asserted dependencies withholds the count.
+ The domain path admits up to 10,000 catalog rows and 10,000 candidate body
+ bindings. With no domain declaration, only contributing groups are materialized.
++
++### Exact numeric values
++
++Use the opt-in `Decimal` or `Rational` primitive with quoted text.
++Decimal accepts an ASCII sign, digits and an optional fractional part, such
++as `"-001.2500"`. Its canonical value is `"-1.25"`. Rational accepts a
++signed numerator and strictly positive denominator, such as `"-04/06"`,
++which becomes `"-2/3"`. Zero becomes `"0"` or `"0/1"`. There is a
++1,024-character wire limit and a 4,096-bit limit for each reduced component.
++Use `{decimal: "0.1"}` and `{rational: "1/10"}` in typed terms. Each
++primitive has its own identity. Native checking and generated typed rows
++preserve those values. Existing Number roles continue to accept JSON numbers.
+diff --git a/src/gnd/codegen/typed_rows.py b/src/gnd/codegen/typed_rows.py
+index deeaaf60..2d2c65cd 100644
+--- a/src/gnd/codegen/typed_rows.py
++++ b/src/gnd/codegen/typed_rows.py
+@@ -23,7 +23,7 @@ from gnd.popvalidate import _PRIMITIVE_PREDICATES
+ 
+ _TYPES = {"String": "str", "Binary": "str", "Date": "str", "DateTime": "str",
+           "Integer": "int", "Duration": "int", "Float": "int | float", "Number": "int | float",
+-          "Boolean": "bool"}
++          "Boolean": "bool", "Decimal": "str", "Rational": "str"}
+ 
+ 
+ @dataclass(frozen=True)
+@@ -94,7 +94,11 @@ def _decode(document: dict[str, Any], model_path: str | Path, digest: str,
+                     value = component(**{component._roles[k][0]: v for k, v in value.items()})
+                 fields[cls._roles[key][0]] = value
+             rows.append(cls(**fields))
+-    return TypedPopulation(tuple(rows), deepcopy(document), tuple(population.warnings))
++    canonical = deepcopy(document)
++    for key in ("facts", "instances"):
++        if key in canonical:
++            canonical[key] = deepcopy(getattr(population, key))
++    return TypedPopulation(tuple(rows), canonical, tuple(population.warnings))
+ 
+ 
+ def read_typed(path: str | Path, model_path: str | Path, digest: str,
+diff --git a/src/gnd/exact_numbers.py b/src/gnd/exact_numbers.py
+new file mode 100644
+index 00000000..e146eae9
+--- /dev/null
++++ b/src/gnd/exact_numbers.py
+@@ -0,0 +1,91 @@
++"""Bounded, canonical text for model-declared decimal and rational scalars."""
++from __future__ import annotations
++
++import re
++from fractions import Fraction
++
++KINDS = frozenset({"Decimal", "Rational"})
++MAX_CHARS = 1024
++MAX_BITS = 4096
++_DECIMAL = re.compile(r"[+-]?[0-9]+(?:\.[0-9]+)?")
++_RATIONAL = re.compile(r"([+-]?[0-9]+)/([0-9]+)")
++
++
++class ExactScalar(str):
++    """Canonical JSON text carrying its declared type during native evaluation."""
++
++    __slots__ = ()
++    primitive: str
++
++    def ratio(self) -> Fraction:
++        return Fraction(str(self))
++
++
++class DecimalScalar(ExactScalar):
++    __slots__ = ()
++    primitive = "Decimal"
++
++
++class RationalScalar(ExactScalar):
++    __slots__ = ()
++    primitive = "Rational"
++
++
++def bounded(value: Fraction) -> bool:
++    return max(value.numerator.bit_length(), value.denominator.bit_length()) <= MAX_BITS
++
++
++def encode(kind: str, value: Fraction) -> ExactScalar:
++    if not bounded(value):
++        raise ValueError("exact scalar exceeds the bit limit")
++    if kind == "Rational":
++        text = f"{value.numerator}/{value.denominator}"
++        cls = RationalScalar
++    elif kind == "Decimal":
++        denominator = value.denominator
++        twos = (denominator & -denominator).bit_length() - 1
++        denominator >>= twos
++        fives = 0
++        while denominator % 5 == 0:
++            denominator //= 5
++            fives += 1
++        if denominator != 1:
++            raise ValueError("fraction has no finite decimal expansion")
++        scale = max(twos, fives)
++        if scale > MAX_CHARS:
++            raise ValueError("decimal exceeds the wire limit")
++        coefficient = abs(value.numerator) * 2 ** (scale - twos) * 5 ** (scale - fives)
++        digits = str(coefficient).zfill(scale + 1)
++        text = ("-" if value < 0 else "") + (digits[:-scale] + "." + digits[-scale:] if scale else digits)
++        cls = DecimalScalar
++    else:
++        raise ValueError("unknown exact primitive")
++    if len(text) > MAX_CHARS:
++        raise ValueError("exact scalar exceeds the wire limit")
++    return cls(text)
++
++
++def parse(kind: str, text: object) -> ExactScalar:
++    if not isinstance(text, str) or not 1 <= len(text) <= MAX_CHARS:
++        raise ValueError("expected bounded exact numeric text")
++    if kind == "Decimal" and _DECIMAL.fullmatch(text):
++        return encode(kind, Fraction(text))
++    if kind == "Rational" and (parts := _RATIONAL.fullmatch(text)):
++        numerator, denominator = map(int, parts.groups())
++        if denominator:
++            return encode(kind, Fraction(numerator, denominator))
++    raise ValueError("invalid exact numeric text")
++
++
++def valid(kind: str, text: object) -> bool:
++    try:
++        parse(kind, text)
++    except ValueError:
++        return False
++    return True
++
++
++def literal(term: object) -> str | None:
++    if isinstance(term, dict) and len(term) == 1:
++        return {"decimal": "Decimal", "rational": "Rational"}.get(next(iter(term)))
++    return None
+diff --git a/src/gnd/extensions.py b/src/gnd/extensions.py
+index 2f0fba1b..f33b2388 100644
+--- a/src/gnd/extensions.py
++++ b/src/gnd/extensions.py
+@@ -13,7 +13,7 @@ from typing import Any, Literal, get_origin
+ 
+ from pydantic import BaseModel, Field, model_validator
+ 
+-from gnd import atoms, model_queries, terms, universe, values, verbalize
++from gnd import atoms, exact_numbers, model_queries, terms, universe, values, verbalize
+ from gnd import extension_preparation as _extension_preparation
+ from gnd.address import derivation_address
+ from gnd.atoms import atom_bind
+@@ -672,6 +672,8 @@ def _identity_token(value: Scalar) -> bytes:
+         from gnd.values import record_token
+ 
+         payload = ["record", record_token(value)]
++    elif isinstance(value, exact_numbers.ExactScalar):
++        payload = [value.primitive, str(value)]
+     elif isinstance(value, str):
+         payload = ["string", value]
+     else:
+@@ -874,6 +876,10 @@ def _rows_from_facts(
+     roles: tuple[tuple[str, str | None], ...],
+     facts: Sequence[Mapping[str, Scalar]],
+ ) -> tuple[tuple[Scalar, ...], ...]:
++    if any(primitive in exact_numbers.KINDS for _, primitive in roles):
++        return tuple(tuple(exact_numbers.parse(primitive, fact[name])
++                           if primitive in exact_numbers.KINDS and isinstance(fact[name], str) else fact[name]
++                           for name, primitive in roles) for fact in facts)
+     return tuple(tuple(fact[role_name] for role_name, _primitive in roles) for fact in facts)
+ 
+ 
+diff --git a/src/gnd/graph_snapshot.py b/src/gnd/graph_snapshot.py
+index 39da7ec8..fbc4de3c 100644
+--- a/src/gnd/graph_snapshot.py
++++ b/src/gnd/graph_snapshot.py
+@@ -39,7 +39,7 @@ def _binding(index, binding, owned):
+     if None in types or types[1] != types[2]:
+         raise GraphInputError("incompatible-role-binding")
+     primitives = tuple(index.primitive(obj, variant="strict") for obj in types)
+-    if any(primitive not in _PRIMITIVE_PREDICATES for primitive in primitives):
++    if any(primitive not in _PRIMITIVE_PREDICATES or primitive in {"Decimal", "Rational"} for primitive in primitives):
+         raise GraphInputError("unsupported-endpoint-or-id-type")
+     return name, roles, types, primitives[1]
+ 
+diff --git a/src/gnd/population.py b/src/gnd/population.py
+index c8409602..2aad12bd 100644
+--- a/src/gnd/population.py
++++ b/src/gnd/population.py
+@@ -456,6 +456,30 @@ def _parse_document_bytes(data: bytes, *, suffix: str, source: str) -> Any:
+     return yaml.load(text)
+ 
+ 
++def _normalize_exact_population(doc, model):
++    from gnd.exact_numbers import KINDS, parse
++    from gnd.model_index import ModelIndex
++
++    if not any(obj.get("primitive") in KINDS for obj in model.object_types):
++        return doc
++    index = ModelIndex.for_model(model)
++    roles = index.role_object_types()
++
++    def cell(value, object_id):
++        primitive = index.primitive(object_id, variant="strict")
++        if primitive in KINDS and isinstance(value, str):
++            try:
++                return str(parse(primitive, value))
++            except ValueError:
++                pass  # The ordinary role validator reports the exact source location.
++        return value
++
++    facts = {name: [{key: cell(value, roles.get(name, {}).get(key)) for key, value in row.items()} for row in rows]
++             for name, rows in doc.get("facts", {}).items()}
++    instances = {name: [cell(value, name) for value in rows] for name, rows in doc.get("instances", {}).items()}
++    return {**doc, "facts": facts, "instances": instances}
++
++
+ def _build_population(
+     doc: Any, *, model: Model | None, deduplicate_shape_rows: bool = False
+ ) -> Population:
+@@ -482,6 +506,7 @@ def _build_population(
+ 
+     warnings: list[ValidationIssue] = []
+     if model is not None:
++        doc = _normalize_exact_population(doc, model)
+         issues = population_validate(doc, model)
+         warnings = [issue for issue in issues if issue.severity == "warning"]
+         errors = [issue for issue in issues if issue.severity == "error"]
+diff --git a/src/gnd/popvalidate.py b/src/gnd/popvalidate.py
+index ee4d4629..b581927a 100644
+--- a/src/gnd/popvalidate.py
++++ b/src/gnd/popvalidate.py
+@@ -64,12 +64,14 @@ import math
+ import re
+ from collections.abc import Callable
+ from datetime import date, datetime  # noqa: F401 -- historical compatibility binding
++from functools import partial
+ from typing import Any
+ 
+ from gnd import input_policy as _rf7_input
+ from gnd import verbalize
+ from gnd.documents import Model
+ from gnd.errors import ValidationIssue
++from gnd.exact_numbers import valid as valid_exact
+ from gnd.extraction_scope import fact_type_scope
+ from gnd.model_index import ModelIndex
+ from gnd.terms import valid_duration
+@@ -210,6 +212,8 @@ def _is_binary(value: Any) -> bool:
+ _PRIMITIVE_PREDICATES: dict[str, Callable[[Any], bool]] = {
+     "String": _is_string,
+     "Integer": _is_integer,
++    "Decimal": partial(valid_exact, "Decimal"),
++    "Rational": partial(valid_exact, "Rational"),
+     "Float": _is_number,
+     "Number": _is_number,
+     "Date": _is_date,
+diff --git a/src/gnd/schema/orm-meta.schema.json b/src/gnd/schema/orm-meta.schema.json
+index 32ebcf5c..98b835e3 100644
+--- a/src/gnd/schema/orm-meta.schema.json
++++ b/src/gnd/schema/orm-meta.schema.json
+@@ -276,6 +276,8 @@
+             "Integer",
+             "Float",
+             "Number",
++            "Decimal",
++            "Rational",
+             "Date",
+             "DateTime",
+             "Boolean",
+@@ -2040,6 +2042,8 @@
+     "term": {
+       "description": "One scalar term: a literal, a `$name` variable resolved by layer 2, or one closed exact function application. The same recursive language is used by derivation head/where and guarded comparison operands.",
+       "oneOf": [
++        {"type": "object", "required": ["decimal"], "additionalProperties": false, "properties": {"decimal": {"type": "string", "minLength": 1, "maxLength": 1024}}},
++        {"type": "object", "required": ["rational"], "additionalProperties": false, "properties": {"rational": {"type": "string", "minLength": 1, "maxLength": 1024}}},
+         {
+           "$ref": "#/$defs/scalar"
+         },
+diff --git a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+index 32ebcf5c..98b835e3 100644
+--- a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
++++ b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+@@ -276,6 +276,8 @@
+             "Integer",
+             "Float",
+             "Number",
++            "Decimal",
++            "Rational",
+             "Date",
+             "DateTime",
+             "Boolean",
+@@ -2040,6 +2042,8 @@
+     "term": {
+       "description": "One scalar term: a literal, a `$name` variable resolved by layer 2, or one closed exact function application. The same recursive language is used by derivation head/where and guarded comparison operands.",
+       "oneOf": [
++        {"type": "object", "required": ["decimal"], "additionalProperties": false, "properties": {"decimal": {"type": "string", "minLength": 1, "maxLength": 1024}}},
++        {"type": "object", "required": ["rational"], "additionalProperties": false, "properties": {"rational": {"type": "string", "minLength": 1, "maxLength": 1024}}},
+         {
+           "$ref": "#/$defs/scalar"
+         },
+diff --git a/src/gnd/terms.py b/src/gnd/terms.py
+index eeeb6b47..56c0a8f9 100644
+--- a/src/gnd/terms.py
++++ b/src/gnd/terms.py
+@@ -10,6 +10,7 @@ from datetime import date
+ from fractions import Fraction
+ from typing import Any
+ 
++from gnd import exact_numbers
+ from gnd.semantic_ir import MembershipSet
+ 
+ EXACT_FUNCTION_ARITY = {
+@@ -353,6 +354,9 @@ def analyze_term(
+                 return None, 1, depth, "semantic:term-non-finite-number"
+             primitive = _literal_primitive(value)
+             return primitive, 1, depth, None if primitive is not None else "semantic:term-shape"
++        if kind := exact_numbers.literal(value):
++            ok = exact_numbers.valid(kind, value[kind.lower()])
++            return kind, 1, depth, None if ok else "semantic:term-shape"
+         if is_component_term(value):
+             from gnd.model_queries import CompositePrimitive
+ 
+@@ -684,6 +688,12 @@ def evaluate_term(
+                 nodes=nodes,
+                 max_value_bits=maximum_value_bits,
+             )
++        if kind := exact_numbers.literal(value):
++            try:
++                scalar = exact_numbers.parse(kind, value[kind.lower()])
++            except ValueError:
++                return unavailable("term:shape")
++            return ExactTermResult(scalar, nodes=nodes)
+         if is_component_term(value):
+             owner = walk(value["of"], depth + 1)
+             if not owner.available or not isinstance(owner.value, dict) or value["component"] not in owner.value:
+@@ -834,6 +844,10 @@ def compare_terms(
+             max(left_result.max_value_bits, right_result.max_value_bits),
+         )
+     pair = (left_result.value, right_result.value)
++    if any(isinstance(value, exact_numbers.ExactScalar) for value in pair):
++        if type(pair[0]) is not type(pair[1]):
++            return ExactTermResult(None, "term:values-not-comparable", dict(binding))
++        pair = tuple(value.ratio() for value in pair)
+     exact_pair = tuple(_exact_number(value) for value in pair)
+     comparison_bits = 0
+     exact_comparison = all(value is not None for value in exact_pair)
+diff --git a/src/gnd/values.py b/src/gnd/values.py
+index c444b215..5b87a079 100644
+--- a/src/gnd/values.py
++++ b/src/gnd/values.py
+@@ -8,6 +8,7 @@ from collections.abc import Set as AbstractSet
+ from datetime import date
+ from typing import Any, Literal
+ 
++from gnd import exact_numbers
+ from gnd import input_policy as _rf7_input
+ from gnd.semantic_ir import Opaque, Scalar
+ 
+@@ -20,6 +21,8 @@ def _identity_key(value: Any) -> tuple[Any, ...]:
+     numeric domain because Float/Number roles deliberately accept either JSON
+     rendering (``1`` and ``1.0``).
+     """
++    if isinstance(value, exact_numbers.ExactScalar):
++        return (value.primitive, str(value))
+     if isinstance(value, bool):
+         return ("boolean", value)
+     if isinstance(value, (int, float)):
+@@ -56,6 +59,8 @@ _INVALID_LITERAL = object()
+ 
+ def _literal(operand: Any, primitive: str | None, *, legacy: bool) -> Any:
+     """Interpret a literal in the compared role's declared primitive domain."""
++    if primitive in exact_numbers.KINDS:
++        return exact_numbers.parse(primitive, operand) if exact_numbers.valid(primitive, operand) else _INVALID_LITERAL
+     if primitive in ("String", "Binary", "Date", "DateTime"):
+         return operand if isinstance(operand, str) else _INVALID_LITERAL
+     if primitive == "Boolean":
+@@ -406,6 +411,13 @@ def canonical_scalar(value: object, primitive: str | None) -> Scalar | Opaque |
+         if isinstance(label, str) and label:
+             return Opaque(label)
+         return None
++    if primitive in exact_numbers.KINDS or isinstance(value, exact_numbers.ExactScalar):
++        kind = primitive if primitive in exact_numbers.KINDS else value.primitive
++        if not exact_numbers.valid(kind, value):
++            return None
++        parsed = exact_numbers.parse(kind, value)
++        number = parsed.ratio()
++        return Scalar(kind, str(parsed), number.numerator, number.denominator, True, kind)
+     if isinstance(value, dict) and primitive and primitive.startswith("Composite:"):
+         return Scalar("record", record_token(value), 0, 1, False, "record")
+     if type(value) is bool:
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 51f5dbbd..1b137d29 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -183,6 +183,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json',
+     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/cache-query-successor.json',
++    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_exact_numeric_aggregates_phase2.py b/tests/test_exact_numeric_aggregates_phase2.py
+new file mode 100644
+index 00000000..dc273da9
+--- /dev/null
++++ b/tests/test_exact_numeric_aggregates_phase2.py
+@@ -0,0 +1,79 @@
++import json
++from fractions import Fraction
++
++import pytest
++from ruamel.yaml import YAML
++
++from gnd import api, exact_numbers
++from gnd.model import load_model
++from gnd.population import load_population
++from gnd.terms import compare_terms
++from tests.test_exact_numeric_aggregates_phase1 import FIXTURES, count_model, evaluate
++
++
++def measured(tmp_path, kind, amounts):
++    model = YAML(typ="safe").load((FIXTURES / "legacy-decimal.orm.yaml").read_text())
++    model["object_types"][1]["primitive"] = kind
++    m, p = tmp_path / "m.orm.json", tmp_path / "p.json"
++    m.write_text(json.dumps(model))
++    p.write_text(json.dumps({"population": {"source": "fixture", "model": m.name, "covers": ["measured"]},
++                             "facts": {"measured": [{"id": str(i), "amount": v} for i, v in enumerate(amounts)]}}))
++    return m, p
++
++
++def test_large_decimals_and_legacy(tmp_path):
++    amounts = ["9007199254740992.01", "9007199254740992.02"]
++    assert api.check(*measured(tmp_path, "Decimal", amounts))["exit_code"] == 0
++    assert api.check(*measured(tmp_path, "Number", list(map(float, amounts))))["exit_code"] == 1
++    m, p = measured(tmp_path, "Rational", ["-8/4", "-2/1"])
++    assert api.check(m, p)["exit_code"] == 1
++    pop = load_population(p, model=load_model(m))
++    assert [r["amount"] for r in pop.facts["measured"]] == ["-2/1", "-2/1"]
++
++
++@pytest.mark.parametrize(("kind", "text", "canonical"), [
++    ("Decimal", "-000.000", "0"), ("Decimal", "+0001.2500", "1.25"),
++    ("Rational", "-00/001", "0/1"), ("Rational", "30/040", "3/4"),
++    ("Decimal", "2" * 1024, "2" * 1024)])
++def test_exact_round_trip(kind, text, canonical):
++    value = exact_numbers.parse(kind, text)
++    assert str(value) == canonical
++    assert Fraction(value) == Fraction(text)
++    assert exact_numbers.parse(kind, json.loads(json.dumps(value))) == value
++
++
++@pytest.mark.parametrize(("kind", "value"), [("Decimal", 0.1), ("Rational", True),
++    ("Decimal", "١"), ("Decimal", "1e3"), ("Decimal", "NaN"), ("Decimal", "0" * 1025),
++    ("Rational", "1/0"), ("Rational", "1/-2"), ("Rational", "1.0")])
++def test_native_rejects_invalid_exact(tmp_path, kind, value):
++    assert api.check(*measured(tmp_path, kind, [value]))["exit_code"] == 3
++
++
++def test_exact_catalog_group_identity(tmp_path):
++    doc = count_model()
++    doc["object_types"][0]["primitive"] = "Rational"
++    facts = {"catalogue": [{"id": "1/2"}, {"id": "2/4"}, {"id": "-8/4"}],
++             "reading": [{"id": "3/6", "amount": 1}],
++             "reading_count": [{"id": "-2/1", "n": 0}, {"id": "1/2", "n": 1}]}
++    result = evaluate(tmp_path, doc, facts)
++    assert result["report"]["exit_code"] == 0, result
++    assert result["extensions"][0]["rows"] == facts["reading_count"]
++    assert compare_terms("<", {"decimal": "2"}, {"decimal": "11"}, {}).value is True
++    assert not compare_terms("=", {"rational": "1/2"}, {"decimal": "0.5"}, {}).available
++
++
++def test_typed_writer_round_trip(tmp_path):
++    import runpy
++
++    from gnd.codegen.service import _cmd_codegen
++
++    m, _ = measured(tmp_path, "Decimal", ["000.50"])
++    project = tmp_path / "generated"
++    assert _cmd_codegen(str(m), str(project), typed_rows=True) == 0
++    typed = runpy.run_path(str(next(project.glob("*/typed_rows.py"))))
++    row = typed["Row_measured"](id="a", amount="000.500")
++    document = typed["make_population"]([row], covers=["measured"]).to_document()
++    assert document["facts"]["measured"][0]["amount"] == "0.5"
++    path = tmp_path / "round-trip.json"
++    path.write_text(json.dumps(document))
++    assert typed["read_population"](path).to_document() == document
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index da2e4985..66497bd1 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -1007,6 +1007,9 @@
+     "gnd.temporal_guarded": {
+       "layer": "checking"
+     },
++    "gnd.exact_numbers": {
++      "layer": "infrastructure"
++    },
+     "gnd.terms": {
+       "layer": "model"
+     },

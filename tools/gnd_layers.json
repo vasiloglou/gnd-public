@@ -92,6 +92,15 @@
     "gnd.anchors": {
       "layer": "infrastructure"
     },
+    "gnd.graph_snapshot": {
+      "layer": "entry"
+    },
+    "gnd.duckdb_check": {
+      "layer": "entry"
+    },
+    "gnd.snapshot_worker": {
+      "layer": "entry"
+    },
     "gnd.api": {
       "layer": "entry"
     },
@@ -179,6 +188,10 @@
       "layer": "lanes"
     },
     "gnd.codegen.emit": {
+      "lane": "codegen",
+      "layer": "lanes"
+    },
+    "gnd.codegen.typed_rows": {
       "lane": "codegen",
       "layer": "lanes"
     },
@@ -402,6 +415,14 @@
       "layer": "lanes"
     },
     "gnd.evolve.service": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.consolidation": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.candidates": {
       "lane": "evolve",
       "layer": "lanes"
     },
@@ -748,6 +769,9 @@
     "gnd.model._guarded": {
       "layer": "model"
     },
+    "gnd.model._authoring": {
+      "layer": "model"
+    },
     "gnd.model._parsing": {
       "layer": "model"
     },
@@ -982,6 +1006,9 @@
     },
     "gnd.temporal_guarded": {
       "layer": "checking"
+    },
+    "gnd.exact_numbers": {
+      "layer": "infrastructure"
     },
     "gnd.terms": {
       "layer": "model"

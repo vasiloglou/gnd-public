@@ -1,0 +1,28 @@
+{
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/model-query-migration/notes/model-query-migration-plan.md",
+    "sha256": "cab0ca6d81dca98d07a8cc34a1aa86e213265242159f4681112251af35dcd767",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/model-query-migration/notes/close-results.md",
+    "sha256": "aca8ed5a75dc9a4f13e80fda83a98a6c5ca1a08d7d688de96c6d04cd9710b08e",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/model-query-migration/notes/close-delta.md",
+    "sha256": "867048bbbc79d9e052641552a4b6c24674493140a6d2ad1cc0156cd8af59cd14",
+    "media_type": "text/markdown"
+  },
+  "schema_version": 2,
+  "rubric": {
+    "name": "model-query-migration milestone close",
+    "criteria": [
+      "Check each scoped issue and exit predicate against the actual measured observations, including controlled negative examples and stated exclusions. Identify unsupported closure claims.",
+      "Check whether the public behavior, compatibility, issue disposition and scope of the independent reviews match the evidence. Cite the exact subject and proposed discriminating control.",
+      "Read the three supplied artifacts or the plan, and only directly relevant local files. Do not execute tests, build or delegate.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

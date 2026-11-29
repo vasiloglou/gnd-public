@@ -46,11 +46,38 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
     from support.rf8_sources import portable_dump
     from support.rf9_ci_sources import body_successor
     successor = body_successor('RF5', name, 'gnd.cli')
-    if name == '_cmd_check_batch':
-        mc1 = json.loads((ROOT / '.gnd-planning/milestones/model-composition/evidence/MC1/batch-controller-successor.json').read_text())
-        assert mc1['name'] == name and mc1['home'] == HOMES[name] and mc1['reason']
-        assert mc1['before'] == successor['after']['algorithm_sha256']
-        successor = {**successor, 'after': {'algorithm_sha256': mc1['after']}}
+    controller_changes = {
+        '_cmd_check_batch': 'model-composition/evidence/MC1/batch-controller-successor.json',
+        '_cmd_export_pyrel': 'model-and-population-authoring/evidence/MA4/pyrel-controller-successor.json',
+        '_cmd_codegen': 'model-and-population-authoring/evidence/MA3/codegen-controller-successor.json',
+    }
+    if name in controller_changes:
+        controller = ROOT / '.gnd-planning/milestones' / controller_changes[name]
+        change = json.loads(controller.read_text())
+        assert change['name'] == name and change['home'] == HOMES[name] and change['reason']
+        if successor is None:
+            successor = {'home': HOMES[name], 'reason': change['reason'],
+                         'before': {'algorithm_sha256': change['before']},
+                         'after': {'algorithm_sha256': change['before']}}
+        assert change['before'] == successor['after']['algorithm_sha256']
+        successor = {**successor, 'after': {'algorithm_sha256': change['after']}}
+    milestones = ROOT / '.gnd-planning/milestones'
+    for directory, reason in (
+        ('input-and-evidence-portability/evidence/EP2', 'bounded input acquisition'),
+        ('input-and-evidence-portability/evidence/EP3', 'portable prompt locator'),
+        ('model-query-migration/evidence/MQ2', 'ordered fact-role declarations'),
+    ):
+        intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+        if not intake:
+            continue
+        predecessor = (successor['after']['algorithm_sha256'] if successor else
+                       hashlib.sha256(portable_dump(DEFINITIONS[name]).encode()).hexdigest())
+        assert intake['home'] == HOMES[name] and intake['before'] == predecessor
+        successor = {
+            'home': intake['home'], 'reason': reason,
+            'before': successor['before'] if successor else {'algorithm_sha256': predecessor},
+            'after': {'algorithm_sha256': intake['after']},
+        }
     if successor:
         assert successor['home'] == HOMES[name] and successor['reason']
         assert hashlib.sha256(portable_dump(DEFINITIONS[name]).encode()).hexdigest() == successor['before']['algorithm_sha256']
@@ -120,7 +147,7 @@ def test_all_parser_paths_receive_command_handlers(monkeypatch):
     from test_rf1_cli_pins import _root, _walk
     parsers = {}
     _walk(_root(monkeypatch), ('gnd',), parsers)
-    assert len(parsers) == 65  # MC2 adds `gnd verbalize model`; RN0 records `gnd export ossie` and `gnd import ossie`; include-root-routes IR2 adds `gnd flatten`; AC1 adds the COUNT membership producer and replay; GO5 adds `gnd evolve summary`.
+    assert len(parsers) == 67  # MC2 adds `gnd verbalize model`; RN0 records `gnd export ossie` and `gnd import ossie`; include-root-routes IR2 adds `gnd flatten`; AC1 adds the COUNT membership producer and replay; GO5 adds `gnd evolve summary`.
     for path in parsers:
         if path != 'gnd':
             assert callable(parsers[' '.join(path.split()[:2])].get_default('handler')), path

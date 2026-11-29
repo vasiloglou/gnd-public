@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "rubric": {
+    "name": "Model and population authoring milestone close",
+    "criteria": [
+      "Assess each promised phase and issue against the measured results and stated boundaries. Identify unsupported claims and any observable defect.",
+      "Evaluate exact input and runtime identity, meaningful native comparison, failure and coverage handling, and whether the integrated evidence supports closing the scoped milestone on its topic branch."
+    ]
+  },
+  "spec": {
+    "path": ".gnd-planning/milestones/model-and-population-authoring/notes/model-and-population-authoring-plan.md",
+    "sha256": "ca0b5765ca4062f860c310fdcba7c0cb9ea3b6aca75e25909464093d64e21b00",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/model-and-population-authoring/notes/close-results.md",
+    "sha256": "25561f30ec2effe68242c6916eb0682f81d66174d6d510edf18de51c1a8f4192",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/model-and-population-authoring/notes/close-delta.md",
+    "sha256": "0f5ae1eb90b56feab4b88847e27d801667f031eabb9df88204e1d28bd75722d5",
+    "media_type": "text/markdown"
+  }
+}

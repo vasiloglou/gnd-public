@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.refscheme import reference_identity
 from gnd.universe import resolve_primitive
 from gnd.verbalize import _neutralize, description_lines, line_text
@@ -123,7 +124,7 @@ def render_verbalization(model: Any) -> str:
     lines.append("=== Fact Types ===")
     for fact_type in ModelIndex.for_model(model).iter_fact_types_shared():
         lines.append(reading_text(fact_type.get("reading")))
-        for role in fact_type.get("roles") or []:
+        for role in ordered_declared_roles(fact_type):
             oid = str(role.get("object_type"))
             primitive = resolve_primitive(oid, model)
             suffix = f" ({_neutralize(primitive)})" if primitive is not None else ""

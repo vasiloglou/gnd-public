@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "run_sha256": "a65192835d4f07a33a3c9961489617833e9c22949f312cde2f4d13a5b7cdd5da",
+  "summary": "All six seats returned review opinions. The requested improvements center on reproducibility, coverage semantics, resource evidence, sampling limits, runtime labeling and the final decision record.",
+  "agreed_concerns": [
+    {
+      "title": "Record GND source, exact inputs, expected outputs, versions and execution commands under a replay verification mode",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "replay-not-self-verifying"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "db3-guarded-evidence-identity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "native-code-identity-absent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "replay-database-identity-unstable"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "native-leg-runtime-identity-unrecorded"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-exit-codes-retention"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Record GND source, exact inputs, expected outputs, versions and execution commands under a replay verification mode"
+    },
+    {
+      "title": "Prove database limits, unusual valid identifiers and closed admission boundaries",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-unusual-identifiers-test"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-memory-exhaustion-test"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "memory-budget-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db2-identifier-validation-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db2-memory-exhaustion-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db1-out-of-fragment-refusals-unrecorded"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "db2-promised-obligations-unreported"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Prove database limits, unusual valid identifiers and closed admission boundaries"
+    },
+    {
+      "title": "Compare witness caps and truncation above and at the boundary",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-db3-truncation-parity"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "existential-witness-cap-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sample-limit-contract-partially-measured"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "db3-truncation-comparison-thin"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "medium",
+      "summary": "Compare witness caps and truncation above and at the boundary"
+    },
+    {
+      "title": "Explain coverage, empty mandatory and distinct exit bands",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "omitted-binding-mandatory-downgrade"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-fact-mandatory-vacuous"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "db3-uncovered-roles-criterion-unmet"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "vacuous-verdict-uses-nonzero-exit"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Explain coverage, empty mandatory and distinct exit bands"
+    },
+    {
+      "title": "Separate backend fragments and compare the guarded fixture on a shared DuckDB version",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "runtime-identity-split"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "generated-program-single-family"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db3-parity-runtime-split"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "parity-across-different-engine-versions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-5",
+      "severity": "high",
+      "summary": "Separate backend fragments and compare the guarded fixture on a shared DuckDB version"
+    },
+    {
+      "title": "Update the effective plan, phase verification, documentation and required close decision",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "stale-plan-status-and-inventory"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "closure-evidence-missing-test-summary"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-superseded-set-semantics-inline"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "docs-deliverables-undispositioned"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "close-four-reviewer-bar-unrecorded"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "stale-set-semantics-sentence-retained"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-7",
+      "severity": "medium",
+      "summary": "Update the effective plan, phase verification, documentation and required close decision"
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "work-ceiling-counters-unrecorded"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Record GND source, exact inputs, expected outputs, versions and execution commands under a replay verification mode",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "replay-not-self-verifying"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "db3-guarded-evidence-identity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "native-code-identity-absent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "replay-database-identity-unstable"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "native-leg-runtime-identity-unrecorded"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-exit-codes-retention"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Record GND source, exact inputs, expected outputs, versions and execution commands under a replay verification mode",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "replay-not-self-verifying",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "db3-guarded-evidence-identity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "native-code-identity-absent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "replay-database-identity-unstable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "native-leg-runtime-identity-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-exit-codes-retention",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Prove database limits, unusual valid identifiers and closed admission boundaries",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-unusual-identifiers-test"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-memory-exhaustion-test"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "memory-budget-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db2-identifier-validation-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db2-memory-exhaustion-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db1-out-of-fragment-refusals-unrecorded"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "db2-promised-obligations-unreported"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Prove database limits, unusual valid identifiers and closed admission boundaries",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-unusual-identifiers-test",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-memory-exhaustion-test",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "memory-budget-unevidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db2-identifier-validation-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db2-memory-exhaustion-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db1-out-of-fragment-refusals-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "db2-promised-obligations-unreported",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Compare witness caps and truncation above and at the boundary",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-db3-truncation-parity"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "existential-witness-cap-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sample-limit-contract-partially-measured"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "db3-truncation-comparison-thin"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Compare witness caps and truncation above and at the boundary",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-db3-truncation-parity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "existential-witness-cap-unevidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sample-limit-contract-partially-measured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "db3-truncation-comparison-thin",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Explain coverage, empty mandatory and distinct exit bands",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "omitted-binding-mandatory-downgrade"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-fact-mandatory-vacuous"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "db3-uncovered-roles-criterion-unmet"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "vacuous-verdict-uses-nonzero-exit"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Explain coverage, empty mandatory and distinct exit bands",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "omitted-binding-mandatory-downgrade",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-fact-mandatory-vacuous",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "db3-uncovered-roles-criterion-unmet",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "vacuous-verdict-uses-nonzero-exit",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Separate backend fragments and compare the guarded fixture on a shared DuckDB version",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "runtime-identity-split"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "generated-program-single-family"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db3-parity-runtime-split"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "parity-across-different-engine-versions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Separate backend fragments and compare the guarded fixture on a shared DuckDB version",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "runtime-identity-split",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "generated-program-single-family",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "db3-parity-runtime-split",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "parity-across-different-engine-versions",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Expose the measured joint-prefix budget against the native ceiling",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "work-ceiling-counters-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Expose the measured joint-prefix budget against the native ceiling",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "work-ceiling-counters-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Update the effective plan, phase verification, documentation and required close decision",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "stale-plan-status-and-inventory"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "closure-evidence-missing-test-summary"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-superseded-set-semantics-inline"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "docs-deliverables-undispositioned"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "close-four-reviewer-bar-unrecorded"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "stale-set-semantics-sentence-retained"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Update the effective plan, phase verification, documentation and required close decision",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "stale-plan-status-and-inventory",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "closure-evidence-missing-test-summary",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-superseded-set-semantics-inline",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "docs-deliverables-undispositioned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "close-four-reviewer-bar-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "stale-set-semantics-sentence-retained",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

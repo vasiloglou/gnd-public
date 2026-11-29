@@ -1,0 +1,18 @@
+{
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/amie-functional-variables/notes/amie-functional-variables-plan.md",
+    "sha256": "812b57650f5ba7e336f0381b2164694043f3428cbc1239bd12430d748a22ea27",
+    "media_type": "text/markdown"
+  },
+  "schema_version": 2,
+  "rubric": {
+    "name": "amie-functional-variables milestone plan",
+    "criteria": [
+      "Assess the plan to bind the functional-variable column to the tagged AMIE writer, including variable numbering, named variables, malformed rows and the existing compatibility contract.",
+      "Check multi-row receipt import, all-or-nothing publication, numeric support and the small-population command. Identify controls that would distinguish overbroad acceptance.",
+      "Read the three supplied artifacts or the plan, and only directly relevant local files. Do not execute tests, build or delegate.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

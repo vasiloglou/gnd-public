@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "reason": "The database projection roles are supplied by the caller; ORM roles come from ModelIndex.",
+  "predecessor": ".gnd-planning/milestones/refactoring-followups/evidence/F3/query-successor.json",
+  "predecessor_sha256": "e705f15e7d98c9902abe865861f8da95864e2b2487c393d3271f10b0ac674533",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/duckdb_check.py",
+      "_relations",
+      "spec['roles']",
+      1
+    ]
+  ],
+  "result_distinct_rows": 286,
+  "result_occurrences": 350,
+  "original_metric_current": 292
+}

@@ -1,0 +1,17 @@
+version: 1
+model_id: numeric-facts
+object_types:
+- {id: item, name: Item, kind: value, primitive: String}
+- {id: count, name: Count, kind: value, primitive: Integer}
+- {id: amount, name: Amount, kind: value, primitive: Float}
+fact_types:
+- {id: catalogue, reading: '{Item} is catalogued', roles: [{object_type: item, role_name: id}]}
+- {id: reading, reading: '{Item} has reading {Amount}', roles: [{object_type: item, role_name: id}, {object_type: amount, role_name: amount}]}
+- id: reading_count
+  reading: '{Item} has {Count} readings'
+  roles: [{object_type: item, role_name: id}, {object_type: count, role_name: n}]
+  derivation: derived
+  derivation_rule:
+    body: [{fact_type: catalogue, bind: {id: $i}}, {fact_type: reading, bind: {id: $i, amount: $a}}]
+    aggregate: {fn: count, of: $a, over: [$a], as: $n}
+    head: {id: $i, n: $n}

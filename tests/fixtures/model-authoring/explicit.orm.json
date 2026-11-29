@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "model_id": "item-policy",
+  "object_types": [
+    {
+      "id": "item",
+      "name": "Item",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "request",
+      "reading": "{Item} was requested",
+      "roles": [
+        {
+          "object_type": "item",
+          "role_name": "id"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "mandatory",
+          "role": "id",
+          "source": "explicit",
+          "status": "confirmed",
+          "modality": "alethic",
+          "provenance": {
+            "user_quote": "The roles are required."
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "reading": "{Item} was paid",
+      "roles": [
+        {
+          "object_type": "item",
+          "role_name": "id"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "mandatory",
+          "role": "id",
+          "source": "explicit",
+          "status": "confirmed",
+          "modality": "alethic",
+          "provenance": {
+            "user_quote": "The roles are required."
+          }
+        }
+      ]
+    },
+    {
+      "id": "billable",
+      "reading": "{Item} is billable",
+      "roles": [
+        {
+          "object_type": "item",
+          "role_name": "id"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "request",
+            "bind": {
+              "id": "$x"
+            }
+          }
+        ],
+        "head": {
+          "id": "$x"
+        }
+      }
+    }
+  ]
+}

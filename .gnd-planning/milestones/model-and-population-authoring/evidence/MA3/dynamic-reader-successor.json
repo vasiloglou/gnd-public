@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "reason": "MA3 bound typing, row and header assembly, opaque-marker round trip.",
+  "predecessor": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/disclosure-registry-successor.json",
+  "predecessor_sha256": "9ffe3840b3a6ddb61f61b89e8ee4cce052744e4116ebe78beae03109e2fb77f5",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedPopulation",
+      "Generic[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedPopulation",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedPopulation",
+      "tuple[Any, ...]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedPopulation",
+      "tuple[R, ...]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "ClassVar[dict[str, tuple[str, str | None]]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "ClassVar[str]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "dict[str, tuple[str, str | None]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "TypedRow",
+      "tuple[str, str | None]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "__post_init__",
+      "_PRIMITIVE_PREDICATES.get(primitive or '')",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "__post_init__",
+      "getattr(self, field)",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "Mapping[str, type[R]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "TypedPopulation[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "classes[fact]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "cls._roles[key]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "type[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "Iterable[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "Iterable[str]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "Mapping[str, type[R]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "TypedPopulation[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "classes.get(row._fact)",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "dict[str, list[dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "getattr(row, field)",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "build_typed",
+      "type[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "read_typed",
+      "Mapping[str, type[R]]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "read_typed",
+      "TypedPopulation[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "read_typed",
+      "type[R]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "_TYPES.get(primitive, 'str | int | float | bool')",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "fields[key]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "render_typed_rows",
+      "symbols[fact]",
+      1
+    ],
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "to_document",
+      "dict[str, Any]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8508,
+  "result_occurrences": 10561
+}

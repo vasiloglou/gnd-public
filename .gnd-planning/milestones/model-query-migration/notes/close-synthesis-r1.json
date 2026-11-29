@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "run_sha256": "9adc5747074f34104a38266d21849be5006cea215d217545c7bea3e938fd96a1",
+  "summary": "Five seats returned valid opinions and Gemini returned malformed output. The panel requested explicit discriminating controls, attribution of retained and added reads, scope for inherited failures, and precise attribution of the independent phase review.",
+  "agreed_concerns": [
+    {
+      "title": "Exercise each caller against deliberately wrong query behavior and report the policy damage and layer checks.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mq2-missing-discriminating-controls"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq2-wrong-alternative-control-unreported"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-negative-control-coverage"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-guard-selection-traceability"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Exercise each caller against deliberately wrong query behavior and report the policy damage and layer checks."
+    },
+    {
+      "title": "Distinguish import identity from metadata and definition-body guards, identify historical failures and their component owners.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "historical-binding-failure-vs-identity-claim"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-inherited-17-failures-untracked"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Distinguish import identity from metadata and definition-body guards, identify historical failures and their component owners."
+    },
+    {
+      "title": "Identify the post-phase-review successor commit and report its separate verification.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-scope-predates-close-subject"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mq2-close-post-review-corrections-unattested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-post-review-hash-successors"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Identify the post-phase-review successor commit and report its separate verification."
+    },
+    {
+      "title": "Bind individual retained and shared-owner reads to their exact dispositions under the delegated gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-disposition-of-retained-sites"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "intervening-and-added-rows-unreconciled"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-added-reads-undispositioned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Bind individual retained and shared-owner reads to their exact dispositions under the delegated gate."
+    }
+  ],
+  "divergent_concerns": [],
+  "prioritized_fixes": [
+    {
+      "title": "Exercise each caller against deliberately wrong query behavior and report the policy damage and layer checks.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mq2-missing-discriminating-controls"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq2-wrong-alternative-control-unreported"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-negative-control-coverage"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-guard-selection-traceability"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Exercise each caller against deliberately wrong query behavior and report the policy damage and layer checks.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mq2-missing-discriminating-controls",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "mq2-wrong-alternative-control-unreported",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-negative-control-coverage",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-guard-selection-traceability",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Distinguish import identity from metadata and definition-body guards, identify historical failures and their component owners.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "historical-binding-failure-vs-identity-claim"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-inherited-17-failures-untracked"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Distinguish import identity from metadata and definition-body guards, identify historical failures and their component owners.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "historical-binding-failure-vs-identity-claim",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-inherited-17-failures-untracked",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify the post-phase-review successor commit and report its separate verification.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-scope-predates-close-subject"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mq2-close-post-review-corrections-unattested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-post-review-hash-successors"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Identify the post-phase-review successor commit and report its separate verification.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-scope-predates-close-subject",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mq2-close-post-review-corrections-unattested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-post-review-hash-successors",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind individual retained and shared-owner reads to their exact dispositions under the delegated gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-disposition-of-retained-sites"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "intervening-and-added-rows-unreconciled"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-added-reads-undispositioned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Bind individual retained and shared-owner reads to their exact dispositions under the delegated gate.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-disposition-of-retained-sites",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "intervening-and-added-rows-unreconciled",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mq-close-added-reads-undispositioned",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

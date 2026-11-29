@@ -1,0 +1,71 @@
+{
+  "10000": {
+    "status": "complete",
+    "work": {
+      "fixpoint_iterations": 0,
+      "canonical_insertions": 0,
+      "selected_heads": 2,
+      "strata_evaluated": 2,
+      "body_atoms_evaluated": 2,
+      "projected_rows": 3,
+      "atom_role_terms_read": 10020,
+      "positive_candidate_rows_emitted": 10010,
+      "join_candidates_indexed": 0,
+      "join_left_bindings_probed": 0,
+      "join_matches_merged": 0,
+      "component_product_rows_emitted": 10,
+      "negation_rows_indexed": 0,
+      "negation_bindings_probed": 0,
+      "head_cells_projected": 6,
+      "term_nodes_visited": 14,
+      "term_operations": 0,
+      "max_exact_value_bits": 61,
+      "aggregate_candidate_bindings": 10,
+      "aggregate_contribution_terms": 8,
+      "aggregate_identity_tokens": 10026,
+      "aggregate_distinct_contributions": 6,
+      "aggregate_group_lookups": 10010,
+      "aggregate_groups": 3,
+      "aggregate_exact_operations": 5,
+      "aggregate_maximum_value_bits": 61
+    }
+  },
+  "10001": {
+    "status": "unavailable",
+    "work": {
+      "fixpoint_iterations": 0,
+      "canonical_insertions": 0,
+      "selected_heads": 2,
+      "strata_evaluated": 2,
+      "body_atoms_evaluated": 2,
+      "projected_rows": 2,
+      "atom_role_terms_read": 20,
+      "positive_candidate_rows_emitted": 10,
+      "join_candidates_indexed": 0,
+      "join_left_bindings_probed": 0,
+      "join_matches_merged": 0,
+      "component_product_rows_emitted": 10,
+      "negation_rows_indexed": 0,
+      "negation_bindings_probed": 0,
+      "head_cells_projected": 4,
+      "term_nodes_visited": 9,
+      "term_operations": 0,
+      "max_exact_value_bits": 61,
+      "aggregate_candidate_bindings": 5,
+      "aggregate_contribution_terms": 5,
+      "aggregate_identity_tokens": 15,
+      "aggregate_distinct_contributions": 4,
+      "aggregate_group_lookups": 5,
+      "aggregate_groups": 2,
+      "aggregate_exact_operations": 4,
+      "aggregate_maximum_value_bits": 61
+    }
+  },
+  "domain_on_sum": [
+    "semantic:aggregate-shape",
+    "semantic:derivation-head-term-type"
+  ],
+  "decimal_chars_1024": true,
+  "decimal_chars_1025": false,
+  "binary64_third": "0x1.5555555555555p-2"
+}

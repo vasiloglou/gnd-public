@@ -121,10 +121,11 @@ def loads(raw, *, max_bytes=None, **kwargs):
     return JSONDecoder(max_bytes=max_bytes, **kwargs).decode(_text(raw, max_bytes))
 
 
-def load(handle, **kwargs):
+def load(handle, *, max_bytes=None, **kwargs):
     """Apply the byte cap to the read, before decoding or constructing nodes."""
-    raw = handle.read(MAX_BYTES + 1)
-    return loads(raw, **kwargs)
+    limit = MAX_BYTES if max_bytes is None else require_byte_bound("max_bytes", max_bytes)
+    raw = handle.read(limit + 1)
+    return loads(raw, max_bytes=limit, **kwargs)
 
 
 def checked_yaml_depth(depth, event, *, max_depth=MAX_DEPTH, error_type=ValueError):

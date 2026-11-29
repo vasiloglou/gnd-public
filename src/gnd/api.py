@@ -124,7 +124,7 @@ from gnd.witness.service import (
     witness_inputs as _witness_inputs,  # noqa: F401 -- compatibility surface
 )
 
-__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model")  # noqa: RUF022 - approved stable order
+__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths")  # noqa: RUF022 - approved stable order
 
 
 
@@ -693,6 +693,7 @@ def check(
     references: BoundReferenceContext | None = None,
     composition: str | os.PathLike[str] | dict[str, Any] | None = None,
     sources: str | os.PathLike[str] | None = None,
+    allow_vacuous: bool = False,
 ) -> dict[str, Any]:
     """Check one population and return the same payload emitted by the CLI.
 
@@ -705,17 +706,22 @@ def check(
         model, population, compiled_operations=compiled_operations,
         unredacted=_values_allowed(unredacted, "unredacted=True"), anchors=anchors,
         document=document, population_bytes=population_bytes, admission=admission,
-        references=references, composition=composition, sources=sources,
+        references=references, composition=composition, sources=sources, allow_vacuous=allow_vacuous,
     )
 
 
 def _check_unresolved(
     model, population, *, compiled_operations=False, unredacted=False, anchors=None,
     document=None, population_bytes=None, admission=False, references=None,
-    composition=None, sources=None,
+    composition=None, sources=None, allow_vacuous=False,
 ) -> dict[str, Any]:
     """``check`` with ``unredacted`` taken as given; for internal callers whose
     output the disclosure mode does not govern."""
+    if not isinstance(allow_vacuous, bool):
+        raise TypeError("allow_vacuous must be a boolean")
+    if allow_vacuous and (admission or compiled_operations or composition is not None
+                          or anchors is not None or document is not None):
+        raise ValueError("allow_vacuous applies to the plain snapshot check only")
     if not isinstance(compiled_operations, bool):
         raise TypeError('compiled_operations must be a boolean')
     if compiled_operations and admission:
@@ -742,8 +748,145 @@ def _check_unresolved(
         population_bytes=population_bytes,
         admission=admission,
         references=references,
+        **({"allow_vacuous": True} if allow_vacuous else {}),
         **({"composition": composition, "sources": sources} if composition is not None else {}),
     ).payload
+
+
+def graph_paths(model, population, source, target, *, edges, terminal=None, max_hops=16, max_work=100_000):
+    """Count bounded directed paths in explicitly covered asserted graph relations."""
+    from gnd.graph_snapshot import graph_paths as run
+
+    return run(model, population, source, target, edges=edges, terminal=terminal,
+               max_hops=max_hops, max_work=max_work)
+
+
+def check_duckdb(model: str | Path, database: str | Path, *, bindings: dict,
+                 max_examples: int = 20, timeout_seconds: int = 30) -> dict:
+    """Check supported constraints against an existing read-only local DuckDB snapshot."""
+    from gnd.duckdb_check import run
+
+    return run(model, database, bindings, max_examples, timeout_seconds)
+
+
+def check_with_extensions(
+    model: str | os.PathLike[str] | Model,
+    population: str | os.PathLike[str] | Population,
+    *,
+    fact_types: list[str] | tuple[str, ...],
+    max_rows: int = 1000,
+    unredacted: bool = False,
+) -> dict[str, Any]:
+    """Check a snapshot and select bounded derived rows from that execution."""
+    from gnd.extension_preparation import CHECKED_EXTENSIONS
+    from gnd.model import _derivation_dependency_closures
+    from gnd.model_index import ModelIndex
+    from gnd.redaction import RedactionPolicy
+
+    if not isinstance(fact_types, (tuple, list)) or not 1 <= len(fact_types) <= 64:
+        raise ValueError("fact_types must contain between one and 64 identifiers")
+    requested = tuple(fact_types)
+    if (not all(isinstance(identifier, str) and identifier for identifier in requested)
+            or len(set(requested)) != len(requested)):
+        raise ValueError("fact_types must contain distinct nonempty identifiers")
+    if type(max_rows) is not int or not 0 <= max_rows <= 10_000:
+        raise ValueError("max_rows must be an integer between zero and 10000")
+    raw = _values_allowed(unredacted, "unredacted=True")
+    _check_model_input(model)
+    _check_population_input(population, name="population")
+    selected = {key: {"fact_type": key, "status": "unavailable"} for key in requested}
+
+    def observe(checked_model, checked_population, extensions):
+        index = ModelIndex.for_model(checked_model)
+        policy = RedactionPolicy.from_model(checked_model)
+        closures = _derivation_dependency_closures(checked_model.model_dump())
+        covered = set(checked_population.covers)
+        unavailable = getattr(extensions, "unavailable", {})
+        possible = getattr(extensions, "possible", {})
+        remaining = max_rows
+        for key in requested:
+            fact = index.fact_type(key)
+            if fact is None or not isinstance(fact.get("derivation_rule"), dict):
+                continue
+            item = selected[key]
+            if not raw and (policy.fact_roles(key) or policy.derivation_roles(key)):
+                item["status"] = "protected"
+                continue
+            inputs, complete, _reason = closures.get(key, ((), False, None))
+            relation = extensions.get(key)
+            if (not complete or not covered.issuperset(inputs) or relation is None
+                    or key in unavailable or possible.get(key)):
+                continue
+            if len(relation.rows) > remaining:
+                item["status"] = "output-limit"
+                continue
+            roles = tuple(role for role, _primitive in relation.roles)
+            item.update(status="complete", rows=[dict(zip(roles, row, strict=True)) for row in relation.rows])
+            remaining -= len(relation.rows)
+
+    token = CHECKED_EXTENSIONS.set(observe)
+    try:
+        result = _run_check(model, population, unredacted=raw)
+    finally:
+        CHECKED_EXTENSIONS.reset(token)
+    if result.exit_code in (3, 70):
+        selected = {key: {"fact_type": key, "status": "unavailable"} for key in requested}
+    return {"report": result.payload, "extensions": list(selected.values())}
+
+
+def snapshot_verdict(report: dict[str, Any]) -> dict[str, Any]:
+    """Interpret an existing versioned check report without evaluating a population."""
+    from copy import deepcopy
+
+    from jsonschema import Draft202012Validator
+
+    from gnd.disclosure import resolve
+    from gnd.payloads import _OUTCOMES
+    from gnd.report_schema import load_report_schema
+
+    result = {"status": "invalid-report", "exit_code": None, "constraints": [],
+              "derivations": [], "warnings": [], "diagnostics": []}
+    if not isinstance(report, dict) or report.get("command") != "check":
+        return result
+    version = report.get("schema_version")
+    if not isinstance(version, int) or isinstance(version, bool):
+        return result
+    version = int(version)
+    if version not in (7, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+        result["status"] = "unsupported-schema"
+        return result
+    if not Draft202012Validator(load_report_schema()).is_valid(report):
+        return result
+    wrapped = version in (12, 14)
+    body = report["report"] if wrapped else report
+    code = report["exit_code"]
+    if (isinstance(code, bool) or report["outcome"] != _OUTCOMES.get(code)
+            or body.get("command") != "check"):
+        return result
+    if wrapped and ((version == 14 and int(body["schema_version"]) != 13)
+                    or (version == 12 and int(body["schema_version"]) not in (7, 9, 10, 11))):
+        result["status"] = "unsupported-schema"
+        return result
+    if code not in (3, 70) and (body["exit_code"] != code or body["outcome"] != report["outcome"]):
+        return result
+    result.update(exit_code=code, status={0: "accepted", 1: "violated", 2: "inadequate",
+                  3: "invalid-input", 4: "unchecked", 70: "internal-error"}[code])
+    # An outer failure cannot turn a nested successful check into acceptance.
+    if wrapped and code in (3, 70) and body["exit_code"] != code:
+        return result
+    if code == 2 and body["counts"]["vacuous"]:
+        result["status"] = "vacuous"
+    if resolve() == "customer":
+        # A supplied report may have been issued under a different disclosure mode.
+        # Project only closed schema verdict tags, never incoming messages or witnesses.
+        for field, source in (("constraints", "verdicts"), ("derivations", "derivations")):
+            result[field] = [{"verdict": item["verdict"]} for item in (body.get(source, []) or [])]
+        return result
+    result.update(constraints=deepcopy(body["verdicts"]), derivations=deepcopy(body.get("derivations") or []),
+                  warnings=deepcopy(body["warnings"]), diagnostics=deepcopy(body["issues"]))
+    if body["error"] is not None:
+        result["diagnostics"].append(deepcopy(body["error"]))
+    return result
 
 
 def diff(
@@ -868,6 +1011,7 @@ def _run_verbalize(
     from gnd.redaction import RedactionProjectionError
     from gnd.verbalize_population import (
         PopulationVerbalizationError,
+        UnsupportedRecordVerbalization,
         validate_model_object,
         verbalize_population,
     )
@@ -918,6 +1062,8 @@ def _run_verbalize(
             emitter_id=emitter_id,
         )
         return {"rows": list(rows), "exit_code": 0, "error": None}
+    except UnsupportedRecordVerbalization:
+        return failure(3, "unsupported", "population verbalization does not support named record values")
     except RedactionProjectionError:
         return failure(70, "projection", "projection failed")
     except (
@@ -1019,13 +1165,26 @@ def _compose_with_inputs(model, directory):
     }, inputs
 
 
-def verbalize_model(model: str | os.PathLike[str] | Model) -> str:
-    """Render the caller's complete model for review, including authored samples."""
-    from gnd.model_verbalization import render_model_verbalization
+def verbalize_model(model: str | os.PathLike[str] | Model, *, for_growth: bool = False) -> str:
+    """Render the complete model for review, or its canonical growth-prompt inventory."""
+    from gnd.model_verbalization import render_growth_view, render_model_verbalization
+
+    if not isinstance(for_growth, bool):
+        raise TypeError("for_growth must be a bool")
 
     _check_model_input(model)
     selected, _ = _resolve_model(model)
-    return render_model_verbalization(selected)
+    if for_growth and isinstance(model, Model):
+        # Model is frozen at the top level, but its nested rows are mutable.
+        if model.includes or model._included or model._composed_vocabulary_digest is not None:
+            from gnd.model._includes import refuse_unresolved
+            from gnd.values import vocabulary_digest
+
+            if model._composed_vocabulary_digest != vocabulary_digest(model):
+                refuse_unresolved()
+        document = model.model_dump(exclude={"warnings"}, exclude_defaults=True)
+        selected = model_module._finish_model(document, model._provenance, model._included)
+    return render_growth_view(selected) if for_growth else render_model_verbalization(selected)
 
 
 def verbalize_rules(

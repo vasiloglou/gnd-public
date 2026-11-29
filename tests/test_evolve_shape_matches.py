@@ -430,7 +430,7 @@ def test_t4b_the_report_runs_after_the_policy(tmp_path: Path, monkeypatch: pytes
         calls.append("shapes")
         return real_shapes(*args, **kwargs)
 
-    monkeypatch.setattr(service_module.EvolutionService, "_policy_values", staticmethod(policy_spy))
+    monkeypatch.setattr(service_module.EvolutionService, "_policy_values", policy_spy)
     monkeypatch.setattr(service_module, "shape_matches", shapes_spy)
     _preview(tmp_path, (_op("add", "fact_types", VISIT["id"], after=VISIT),), policy="additive", shape_report=True)
     assert calls == ["policy", "shapes"]

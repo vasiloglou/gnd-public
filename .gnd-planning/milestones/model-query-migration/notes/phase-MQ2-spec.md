@@ -1,0 +1,12 @@
+# MQ2 · Route qualified model, declaration and IR queries
+
+[MQ1](../002-phase-MQ1.md) identifies each access at the pre-migration revision. [The accepted plan](model-query-migration-plan.md) requires an exact before/after policy, per-consumer behavior and a decision for every retained row. Limited scope includes the four qualified lookup families. Preserve first-party public imports, program output, errors and caller-visible identity. Reuse the model query, snapshot and semantic IR homes. Keep the formal proof body and standalone export paths under their existing owners.
+
+1. Move ordered fact-role reads to one pure selector. Preserve the exact `get("roles") or []` behavior for each selected receiver. Preserve missing, explicit null, arbitrary truthy values and the identity of the selected role sequence. Adjacent constraint-role fallback expressions stay local.
+2. Share the required reference-fact accessor across the verbalization, projection and graph consumers. It preserves required-key failures and the original collection without cast, copy or deduplication.
+3. Preserve stable sorting of live model fact declarations by the string representation of their optional ID. A model may be mutated by its caller between renders. Avoid routing this operation through an already-cached detached snapshot.
+4. Share the last-by-ID typed IR dictionary in the two non-proof callers that build it. Preserve first insertion order and the last typed row's identity. Keep proof clauses and positional tuple lookups at their respective owners.
+5. Compare each routed use with its MQ1 observation. Verify exact caller counts and structural predecessor/successor identity independently of the new helper name. Run the whole applicable set of public consumer tests, module graph, query scanners and cold imports. Mutating duplicate selection, missing-key handling or live identity must be observable.
+6. Retain every other occurrence individually with its actual access operation, consumer contract and owner/trigger. Reconcile direct and dynamic policy deltas exactly. Establish the four invariants used by the caller tests before recording exit results.
+
+The work budget includes one bounded Claude Code phase review, the ordinary project guards and the affected tests. The light close panel covers the integrated milestone. Broad historical certification, release changes and compatibility-alias retirement have separate owners.

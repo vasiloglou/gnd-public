@@ -456,6 +456,30 @@ def _parse_document_bytes(data: bytes, *, suffix: str, source: str) -> Any:
     return yaml.load(text)
 
 
+def _normalize_exact_population(doc, model):
+    from gnd.exact_numbers import KINDS, parse
+    from gnd.model_index import ModelIndex
+
+    if not any(obj.get("primitive") in KINDS for obj in model.object_types):
+        return doc
+    index = ModelIndex.for_model(model)
+    roles = index.role_object_types()
+
+    def cell(value, object_id):
+        primitive = index.primitive(object_id, variant="strict")
+        if primitive in KINDS and isinstance(value, str):
+            try:
+                return str(parse(primitive, value))
+            except ValueError:
+                pass  # The ordinary role validator reports the exact source location.
+        return value
+
+    facts = {name: [{key: cell(value, roles.get(name, {}).get(key)) for key, value in row.items()} for row in rows]
+             for name, rows in doc.get("facts", {}).items()}
+    instances = {name: [cell(value, name) for value in rows] for name, rows in doc.get("instances", {}).items()}
+    return {**doc, "facts": facts, "instances": instances}
+
+
 def _build_population(
     doc: Any, *, model: Model | None, deduplicate_shape_rows: bool = False
 ) -> Population:
@@ -471,12 +495,18 @@ def _build_population(
                 unique.setdefault(repr(row), row)
             facts[fact_type] = list(unique.values())
         shape = {**doc, "facts": facts}
-    issues = _schema_issues(shape)
+    component_issues = []
+    if model is not None:
+        from gnd.popvalidate import composite_population_shape
+
+        shape, component_issues = composite_population_shape(shape, model)
+    issues = component_issues + _schema_issues(shape)
     if issues:
         raise PopulationValidationError(issues)
 
     warnings: list[ValidationIssue] = []
     if model is not None:
+        doc = _normalize_exact_population(doc, model)
         issues = population_validate(doc, model)
         warnings = [issue for issue in issues if issue.severity == "warning"]
         errors = [issue for issue in issues if issue.severity == "error"]

@@ -1,0 +1,68 @@
+{
+  "base": "cde24b4a",
+  "claims": [],
+  "created": "2026-11-28T18:28:36.139842+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r1/diff.patch",
+      "sha256": "4bcac6c4a6d6473c294410afb5198307d51226a1f8d291c313520b1eeb7ef7f2"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/focused.log",
+      "sha256": "e7350ac223c194c9ec02021be1a8acb3e3348d5ebe4768700030a9c66df21d21"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "9c89261d6c14bad9f0810cc29ba486a75938aba348ad4403aaec5b98c624588e"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "ee343791bafb55de3e9f6725525663d038330aadd20b81dd22379d678d9f3466"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "aa85584787dd8e543ce1c6638300418949387972e7b38e7fe680be9be7c22b8a"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "1110ec4139de50b0fdf63cf600dc2071c3f3b096b78e17a3855256fa8e380aa6"
+    },
+    {
+      "path": "src/gnd/model/_validation.py",
+      "sha256": "e7f0b60bebb22d3013e4a8f5ba3d1abe6daf9bb6fa5251e50354013e13d2d082"
+    },
+    {
+      "path": "src/gnd/schema/orm-meta.schema.json",
+      "sha256": "01368ad66cf879402c51d1fc85d41ac37cea03ca3e04aa479c81a9ee7fa7d95a"
+    },
+    {
+      "path": "src/gnd/semantic_adapter.py",
+      "sha256": "171e03293a73bc8382265c3d2476cc095c7cd23ae5bf00d868a756163e06cde9"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+      "sha256": "01368ad66cf879402c51d1fc85d41ac37cea03ca3e04aa479c81a9ee7fa7d95a"
+    },
+    {
+      "path": "src/gnd/terms.py",
+      "sha256": "df6a33a2a747600d4061381527a31411f291c998b00573d9098b05b34e43f095"
+    },
+    {
+      "path": "tests/test_exact_numeric_aggregates_phase3.py",
+      "sha256": "1607a1b8d3b2c5db59a88c83eb59460e95940dffa5a14e1bced80fd08625338f"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/phase-NA3-spec.md",
+      "sha256": "c893abd9b098e5ba53de6570d7e2dc3086f70329d8d865e231774517479be5db"
+    }
+  ],
+  "head": "01a447b96e2e2ffd28b5953d2f47f9b08f121c10",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review public exact/binary arithmetic, validation, bounds, output and legacy behavior. Use ordinary legal numerical examples and compare with Fraction. Identify substantive corrections.",
+  "subject": "phase",
+  "version": 1
+}

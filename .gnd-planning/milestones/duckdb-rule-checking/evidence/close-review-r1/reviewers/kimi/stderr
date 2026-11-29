@@ -1,0 +1,104 @@
+93ccaec3b612d01ad6705d59f38223efd876996d3e892b8f5970d7aae8ba7897  .gnd-planning/milestones/duckdb-rule-checking/notes/duckdb-rule-checking-plan.md
+bfac804c84d3f3240ee6c8103958672abaf7ed626749e8ca1a37fec58d264a69  .gnd-planning/milestones/duckdb-rule-checking/notes/close-results.md
+ef931d8f707642add7fc031e8510f5f8e5c6663c60420abcaa80700a2d7f1b94  .gnd-planning/milestones/duckdb-rule-checking/notes/close-delta.md
+.gnd-planning/milestones/duckdb-rule-checking/:
+total 48
+drwxr-xr-x@ 10 ***  wheel   320 Nov 28 11:19 .
+drwxr-xr-x@ 53 ***  wheel  1696 Nov 28 08:45 ..
+-rw-r--r--@  1 ***  wheel   544 Nov 28 10:44 001-plan-and-DB1-gate.md
+-rw-r--r--@  1 ***  wheel  1031 Nov 28 11:07 002-phase-DB1.md
+-rw-r--r--@  1 ***  wheel   359 Nov 28 11:07 003-DB2-spec-gate.md
+-rw-r--r--@  1 ***  wheel   943 Nov 28 11:15 004-phase-DB2.md
+-rw-r--r--@  1 ***  wheel   318 Nov 28 11:15 005-DB3-spec-gate.md
+-rw-r--r--@  1 ***  wheel   974 Nov 28 11:19 006-phase-DB3.md
+drwxr-xr-x@  6 ***  wheel   192 Nov 28 11:15 evidence
+drwxr-xr-x@ 13 ***  wheel   416 Nov 28 11:19 notes
+
+.gnd-planning/milestones/duckdb-rule-checking/notes/:
+total 200
+drwxr-xr-x@ 13 ***  wheel    416 Nov 28 11:19 .
+drwxr-xr-x@ 10 ***  wheel    320 Nov 28 11:19 ..
+-rw-r--r--@  1 ***  wheel   1459 Nov 28 11:16 close-delta.md
+-rw-r--r--@  1 ***  wheel   1178 Nov 28 11:19 close-request-r1.json
+-rw-r--r--@  1 ***  wheel   3635 Nov 28 11:19 close-results.md
+-rw-r--r--@  1 ***  wheel   9158 Nov 28 11:07 duckdb-rule-checking-plan.md
+-rw-r--r--@  1 ***  wheel   5133 Nov 28 10:44 phase-DB1-spec.md
+-rw-r--r--@  1 ***  wheel   2914 Nov 28 11:07 phase-DB2-spec.md
+-rw-r--r--@  1 ***  wheel   1366 Nov 28 11:15 phase-DB3-spec.md
+-rw-r--r--@  1 ***  wheel  34872 Nov 28 10:44 plan-panel-r1.md
+-rw-r--r--@  1 ***  wheel    505 Nov 28 10:39 plan-request-r1.json
+-rw-r--r--@  1 ***  wheel  17549 Nov 28 10:44 plan-synthesis-r1.json
+drwxr-xr-x@  5 ***  wheel    160 Nov 28 11:16 reviews
+DB1
+DB2
+DB3
+plan-review-r1
+total 0
+drwxr-xr-x@  5 ***  wheel  160 Nov 28 11:16 .
+drwxr-xr-x@ 13 ***  wheel  416 Nov 28 11:19 ..
+drwxr-xr-x@  7 ***  wheel  224 Nov 28 10:46 DB1-r1
+drwxr-xr-x@  7 ***  wheel  224 Nov 28 11:09 DB2-r1
+drwxr-xr-x@  7 ***  wheel  224 Nov 28 11:16 DB3-r1
+== .gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB1-r1
+head: Error reading .gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB1-r1
+== .gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB2-r1
+head: Error reading .gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB2-r1
+== .gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB3-r1
+head: Error reading .gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB3-r1
+.gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB1-r1:
+BRIEF.md
+FINDINGS.md
+brief.json
+diff.patch
+independent-review.md
+
+.gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB2-r1:
+BRIEF.md
+FINDINGS.md
+brief.json
+diff.patch
+independent-review.md
+
+.gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB3-r1:
+BRIEF.md
+FINDINGS.md
+brief.json
+diff.patch
+independent-review.md
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "rubric": {
+    "name": "Duckdb rule checking milestone close",
+    "criteria": [
+      "Assess each promised phase and issue against the measured results and stated boundaries. Identify unsupported claims and any observable defect.",
+      "Evaluate exact input and runtime identity, meaningful native comparison, failure and coverage handling, and whether the integrated evidence supports closing the scoped milestone on its topic branch."
+    ]
+  },
+  "spec": {
+    "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/duckdb-rule-checking-plan.md",
+    "sha256": "93ccaec3b612d01ad6705d59f38223efd876996d3e892b8f5970d7aae8ba7897",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/close-results.md",
+    "sha256": "bfac804c84d3f3240ee6c8103958672abaf7ed626749e8ca1a37fec58d264a69",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/close-delta.md",
+    "sha256": "ef931d8f707642add7fc031e8510f5f8e5c6663c60420abcaa80700a2d7f1b94",
+    "media_type": "text/markdown"
+  }
+}
+====
+# DB3 completion
+
+Under the delegated auto ruling, accept the local database parity evidence for the fragments specified in 005. See the executable and machine-readable transcript in evidence/DB3. The native checker and direct backend agree on all three supported families with fully bound sources, and five guarded cases agree with the genuinely executed PyRel program. Compound-key membership fails on two disconnected component matches. Coverage omission is documented separately, including its native disagreement. The independent review reproduced the original bound-case evidence and requested two substantive evidence repairs plus one normalization improvement. All three are recorded in notes/reviews/DB3-r1/FINDINGS.md. The original broad run passed 904 with 41 deselected and two source-scan failures from the new disclosure convention; its exact successor retains the original inventory. No second independent review of the repaired evidence.
+18 passed in 12.11s
+====
+# DB3 evidence corrections
+
+F1 accepted. The replay previously checked only the last omitted-binding row and reported fixed refusal labels. It now runs the equivalent native population, records all rows on both backends, checks both unchecked obligations and reads each input error from its API call. Fully bound parity and unknown source coverage are distinct.
+F2 accepted. Both axes of the database/projection identity comparison are asserted in both directions and the omitted-binding identities are in the transcript.
+F3 addressed. Normalization of dict witnesses now obtains role order from the validated model index by constraint owner. The comparison retains multiplicity with Counter. Deterministic sample order is separately verified for bounded witnesses.

@@ -1,0 +1,86 @@
+{
+  "base": "ebf3562d",
+  "claims": [
+    "Current AF1 code accepts tagged head variable IDs, refuses malformed multirow inputs atomically and preserves earlier input behavior."
+  ],
+  "created": "2026-11-28T22:13:23.247086+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/reviews/phase-AF1-r2/diff.patch",
+      "sha256": "e5a6ac7b22981bfe811ad45e9e8a9393512972b03c475d94e411e7ddecd04f46"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/dynamic-query-successor.json",
+      "sha256": "1c83cb5953a5b49d56d74c53d7809925fcad6cc65970b29ecaff5bd3993326a7"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/public-replay.json",
+      "sha256": "d8acbecc613f516490105c1bf4f6a9aeb80b19a906d7aa9a98878db99b954b66"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/replay_reported.py",
+      "sha256": "81307e2c0117a79f55aaaa8d0e0adf9313b070d88134887144c4ac28c81a696f"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-parsed.json",
+      "sha256": "ae0072dcdcf58f8c961c7755db3d3a1562954cabb03de6ed26a779fdfc6205dd"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-rules.tsv",
+      "sha256": "8e48395fe969d6f16f608f605843b5e3d0d71087494eafaa553d9264a56dccaa"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/AF1-Claude-review.md",
+      "sha256": "f49200ea82696b3253b93083760f02bd885372cdaafd31bd944d52dd1763d85b"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/reviews/phase-AF1-r1/BRIEF.md",
+      "sha256": "2df1efb218ed665a8d8ec0aba8f4160b9d7e80f625b1793cf96d3fbf40aa5ce3"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/reviews/phase-AF1-r1/FINDINGS.md",
+      "sha256": "961b864bacba00e6e189bfa8beb9fd08cc9a5294380f7bac820a73f44de246ad"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/reviews/phase-AF1-r1/brief.json",
+      "sha256": "fc16a20dcce032e01130823893b9a19521e6bcdd9b7ecce4551929446fb33a98"
+    },
+    {
+      "path": ".gnd-planning/milestones/amie-functional-variables/notes/reviews/phase-AF1-r1/diff.patch",
+      "sha256": "f03fbff0482122b8346c62073d7e76f0c5ee02c5d330dd6cac899c949280408a"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "da247b22aff6cdeef75f13d1c9a6549b415dc3b79880c4461bb70c554e79f210"
+    },
+    {
+      "path": "docs/how-to/compare-ilp-learners.md",
+      "sha256": "cfb3217687f618bb4c6dea6ddc6c6e305e2c92c6e80963454b5b60ebc678ddb3"
+    },
+    {
+      "path": "docs/reference/ilp-bridge.md",
+      "sha256": "b1d3ed78ff410e22f6d8518cf694b2e74ed6620656576c538882e42b4207ebd9"
+    },
+    {
+      "path": "src/gnd/export/ilp_amie.py",
+      "sha256": "db1f8f8885af5dfd4e274765584cb58bb6e4ed0104945642c6b14bca0b3c539d"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "b6618fe42e7ee1265b64292e7181a12b6f7644aa8dba38b5b6f26d99f6fd5d60"
+    },
+    {
+      "path": "tests/test_ilp_amie.py",
+      "sha256": "de869197ddbc1a30657a8fae8b250fd403b6f55aa818a99a6c17db0d7e6f20c9"
+    }
+  ],
+  "head": "bebcf8b7d3bb369762fdfd2a103e8477faad7c54",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Replacement for the earlier interrupted hash binding. Inspect the final parser, receipt tests, exact policy delta and public replay. Check the sha256 of source and tests at both ends. Up to two small probes, no broader test suite or agents.",
+  "subject": "phase",
+  "version": 1
+}

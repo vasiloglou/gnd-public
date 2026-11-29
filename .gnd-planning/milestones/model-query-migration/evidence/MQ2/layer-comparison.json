@@ -1,0 +1,96 @@
+{
+  "predecessor": {
+    "allow_list": [],
+    "wrong_way": [],
+    "group": [
+      [
+        "gnd.assurance",
+        "gnd.assurance.core"
+      ],
+      [
+        "gnd.checker",
+        "gnd.checker._composed",
+        "gnd.checker._core",
+        "gnd.compiled_obligations"
+      ],
+      [
+        "gnd.evolve",
+        "gnd.evolve._includes",
+        "gnd.evolve.outcomes",
+        "gnd.evolve.policy",
+        "gnd.evolve.population_check",
+        "gnd.evolve.service",
+        "gnd.evolve.shapes"
+      ],
+      [
+        "gnd.model",
+        "gnd.model._includes",
+        "gnd.model._operations",
+        "gnd.model._parsing",
+        "gnd.model._validation"
+      ],
+      [
+        "gnd.recovery",
+        "gnd.recovery.inventory",
+        "gnd.recovery.verify"
+      ],
+      [
+        "gnd.review",
+        "gnd.review.report",
+        "gnd.review.runner"
+      ],
+      [
+        "gnd.synth.oracle",
+        "gnd.synth.oracle.mutations",
+        "gnd.synth.oracle.state"
+      ]
+    ]
+  },
+  "current": {
+    "allow_list": [],
+    "wrong_way": [],
+    "group": [
+      [
+        "gnd.assurance",
+        "gnd.assurance.core"
+      ],
+      [
+        "gnd.checker",
+        "gnd.checker._composed",
+        "gnd.checker._core",
+        "gnd.compiled_obligations"
+      ],
+      [
+        "gnd.evolve",
+        "gnd.evolve._includes",
+        "gnd.evolve.outcomes",
+        "gnd.evolve.policy",
+        "gnd.evolve.population_check",
+        "gnd.evolve.service",
+        "gnd.evolve.shapes"
+      ],
+      [
+        "gnd.model",
+        "gnd.model._includes",
+        "gnd.model._operations",
+        "gnd.model._parsing",
+        "gnd.model._validation"
+      ],
+      [
+        "gnd.recovery",
+        "gnd.recovery.inventory",
+        "gnd.recovery.verify"
+      ],
+      [
+        "gnd.review",
+        "gnd.review.report",
+        "gnd.review.runner"
+      ],
+      [
+        "gnd.synth.oracle",
+        "gnd.synth.oracle.mutations",
+        "gnd.synth.oracle.state"
+      ]
+    ]
+  }
+}

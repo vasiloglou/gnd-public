@@ -1037,8 +1037,24 @@ class _CollectedFile:
     data: bytes = field(repr=False)
 
 
-def _classify(path: str, data: bytes) -> tuple[str, str | None]:
-    media_type = mimetypes.guess_type(path, strict=False)[0] or "application/octet-stream"
+# These exact values participate in the portable-v2 evidence digest.
+_PORTABLE_MEDIA = {
+    ".csv": "text/csv",
+    ".json": "application/json",
+    ".md": "text/markdown",
+    ".py": "text/x-python",
+    ".tsv": "text/tab-separated-values",
+    ".txt": "text/plain",
+    ".yaml": "application/yaml",
+    ".yml": "application/yaml",
+}
+
+
+def _classify(path: str, data: bytes, *, portable_media: bool = False) -> tuple[str, str | None]:
+    if portable_media:
+        media_type = _PORTABLE_MEDIA.get(PurePosixPath(path).suffix.lower(), "application/octet-stream")
+    else:
+        media_type = mimetypes.guess_type(path, strict=False)[0] or "application/octet-stream"
     try:
         data.decode("utf-8")
     except UnicodeDecodeError:
@@ -1051,6 +1067,7 @@ def _classify(path: str, data: bytes) -> tuple[str, str | None]:
 def _collect_candidate(
     root: Path,
     *,
+    portable_media: bool = False,
     expected_identity: tuple[int, int] | None = None,
     bound_fd: int | None = None,
 ) -> tuple[CandidateInventory, tuple[_CollectedFile, ...]]:
@@ -1186,7 +1203,7 @@ def _collect_candidate(
             ):
                 raise ValueError(f"candidate file {relative} changed while being read")
             total_bytes += len(data)
-            media_type, encoding = _classify(relative, data)
+            media_type, encoding = _classify(relative, data, portable_media=portable_media)
             entry = CandidateFile(
                 path=relative,
                 media_type=media_type,

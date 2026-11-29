@@ -381,6 +381,16 @@ def make_value(
         # primitive draw is needed or wanted.
         return rng.choice(list(allowed))
 
+    if primitive in {"Decimal", "Rational"}:
+        from fractions import Fraction
+
+        from gnd.exact_numbers import encode
+
+        if value_range:
+            raise ValueError("exact numeric range synthesis requires an explicit allowed set")
+        denominator = 100 if primitive == "Decimal" else rng.randint(1, 100)
+        return str(encode(primitive, Fraction(rng.randint(-100_000, 100_000), denominator)))
+
     if primitive == "Duration":
         from gnd.terms import MAX_DURATION_DAYS
 

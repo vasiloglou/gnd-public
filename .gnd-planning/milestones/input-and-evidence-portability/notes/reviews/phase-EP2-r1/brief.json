@@ -1,0 +1,202 @@
+{
+  "base": "3c4799ff",
+  "claims": [
+    "Physical cap, first crossing, stable errors, generated portability and explicit residuals."
+  ],
+  "created": "2026-11-28T20:21:09.145810+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/reviews/phase-EP2-r1/diff.patch",
+      "sha256": "1b745cf340ea4e0080ff6907e9d099e8f509df34ee0f41badd4462e8417e29f5"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP2/cli-successors.json",
+      "sha256": "053b0c0073d5293d66bdedf9704eede9f164e251986139a99d9c8b81361487b5"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP2/intake_census.py",
+      "sha256": "bbd7e0b6c070649fa8bef8119c0a8efab3c1390a8126b03d783fc1b4072d31a7"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP2/parse-sites.tsv",
+      "sha256": "e6116539ca80fb0eee329c6129f6930486d37b4a3255bb17beb41434971d5470"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/evidence/EP2/reconstruct-successor.json",
+      "sha256": "2d35b95db48dc00246ae04503faf95860c35ac8811648e56a24b414db83e434e"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/EP2-reader-inventory.md",
+      "sha256": "b3846a05c10fb8de0d86976248d0525a3198f8327b6fc13941109a92a2655769"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "b7c2d0cacf90ebe371c7e7e72e03b668f9e9caa99d5855075b9493eb8ca98694"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "5bd3b01d71263bbe489e4ff29ee42fb988130908375e5c6069a96f4a1ec9eb6f"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "2fd54a5e50873b39eaa5c00612dabea2e3381d65872d8f3d9a35d24de7356a22"
+    },
+    {
+      "path": "dev/components/modules/codegen.md",
+      "sha256": "73df45b4ef0715b43ee7f6c68680b8e9bc6dd4ad031b292cf3d44634cb403caf"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "e3fd1e6c2bfc79e70caf8e977eb96dca375356430745c8f97b549907971eafef"
+    },
+    {
+      "path": "dev/components/modules/exp.md",
+      "sha256": "c4810ca80b83260125fc6f3ea9e7bd6313e6ff2f517b9e5c1b7fa40cf6781678"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "4da78a045754d7b9b86f1360f5fa1357b30ba3abdfb178d2d1203acf4d79ef8c"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "7eeb4d6435de8000df637672d141f66ea7af8e8f25cf0aab32910ac46be7b506"
+    },
+    {
+      "path": "dev/components/modules/recovery.md",
+      "sha256": "90b21a3fea8e1a52a111cde60233f85de983ee9316355311feced0ed12b8ce30"
+    },
+    {
+      "path": "dev/components/modules/skills.md",
+      "sha256": "95900d1c60478287d0220f47e1f31485fd507feebcb80b494a6ab495592758f0"
+    },
+    {
+      "path": "dev/components/modules/synth.md",
+      "sha256": "65395f1b9e4b487df772fcbed3f88d816b330abc36d6488f7879bea5d906b12b"
+    },
+    {
+      "path": "src/gnd/architecture.py",
+      "sha256": "0717e87c40e130943455d10074baee117fa1cf1fe82efb4cd321727ceedd4843"
+    },
+    {
+      "path": "src/gnd/codegen/manifest.py",
+      "sha256": "484323dd1af6d849fba4bae55b84f540f09d7de9b43b4244c74b0b63f256327c"
+    },
+    {
+      "path": "src/gnd/commands/exp.py",
+      "sha256": "da46121381524accd0ff5f15d071ed7a0b0adb0cfb92708bc7fcf8434ab1fe83"
+    },
+    {
+      "path": "src/gnd/coverage.py",
+      "sha256": "89b9dfa1a1a149ed601282bde6d4e21b141c28e0c26862f178480d908840b568"
+    },
+    {
+      "path": "src/gnd/exp/close.py",
+      "sha256": "b55f96e060b3eaec7107f8a1c9257a67e6e2f2ae0f7312f91e65ddb1258e82f9"
+    },
+    {
+      "path": "src/gnd/exp/frontmatter.py",
+      "sha256": "01b1245b9888dfaa1d63239cfc196340088b3e0137d0d66edb2e390f49abbf7a"
+    },
+    {
+      "path": "src/gnd/exp/session_replay.py",
+      "sha256": "e1f30db615e1351c0b15721f78105c2a6bbcea059b474b7cc31c8caa4631ab3b"
+    },
+    {
+      "path": "src/gnd/export/pyrel_rules.py",
+      "sha256": "761ffde8f87d8ed628f15f9bf5607c910cb7f4f642ed975a22eb1f155fc54e6e"
+    },
+    {
+      "path": "src/gnd/extract/manifest.py",
+      "sha256": "bca0bae6880351200836b77abd14d52e6894730f9482de0f84081dfee9cc0a44"
+    },
+    {
+      "path": "src/gnd/fidelity/doccheck_service.py",
+      "sha256": "390514159dac2825a8b628788d34845732d9dcd27032afadd8a0bce3cc4fa590"
+    },
+    {
+      "path": "src/gnd/fidelity/service.py",
+      "sha256": "c5760e320839fd936c267720bf431dccb75f6469816415059d1b74a4f94580c4"
+    },
+    {
+      "path": "src/gnd/input_policy.py",
+      "sha256": "7ad055793171f00d8e9c27a1ec42456b2e1269cae778eaed454afa9660b7aaff"
+    },
+    {
+      "path": "src/gnd/install.py",
+      "sha256": "1286b6b3b3deceb51f8ef2dd4cd8b3b162e91056b28db91c58a5a63a1c6e3e0a"
+    },
+    {
+      "path": "src/gnd/measure/service.py",
+      "sha256": "37e646e05757f6c415b9af9f3609114e0695b3075e6acd6252ccb9ed3c3f19db"
+    },
+    {
+      "path": "src/gnd/model/_validation.py",
+      "sha256": "ed4cc624b3dccf1e227cee407ee6fa05023689791b54542a05130249c05ffced"
+    },
+    {
+      "path": "src/gnd/rai_import.py",
+      "sha256": "b1d92069fd960303ca133eff7b9e2d45dad8a59132617284f0f09c881f030ca1"
+    },
+    {
+      "path": "src/gnd/recovery/inventory.py",
+      "sha256": "1e8cadfd4e2752a6944e5a9c44621b0f0917f5ea3c8845c7d45395572aa182c7"
+    },
+    {
+      "path": "src/gnd/review/service.py",
+      "sha256": "4f3cf9be4c11db24126ad0c7486456b11954d78ee9fcad9380eea93cd999e5f1"
+    },
+    {
+      "path": "src/gnd/safefs.py",
+      "sha256": "b6212e74b4a0813b8b4802dfd37f8b04e4352a7a05d9706a57199523c342ac5b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-adopt/scripts/verify_migration.py",
+      "sha256": "f6b99ebaef6088542d699421bc41c6508e9a6a67990629a502ff246136dc6578"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/scripts/validate_model.py",
+      "sha256": "3fd97ae186c042e4703c38569e4c97b60d8d508c9bec47be2dced294c3e38357"
+    },
+    {
+      "path": "src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py",
+      "sha256": "a65392cfea0b1df8bbab890c29ed6ef594d205fd4701c37c737cacbd2aa6291d"
+    },
+    {
+      "path": "src/gnd/synth/corpus_service.py",
+      "sha256": "6eb1e2f8fdbe4b9b0af289b74c1370ca3163a0a5670fb72dd5cb6d5d16bf870f"
+    },
+    {
+      "path": "src/gnd/synth/service.py",
+      "sha256": "d75e6f5cc5698e796136b2344e2cd420b7c76331829f527da7656a713ab9f6e0"
+    },
+    {
+      "path": "tests/support/rf8_sources.py",
+      "sha256": "8485349cf3f1dac8069cf50323b3dd9b440318c626b87649914cf848b8de192e"
+    },
+    {
+      "path": "tests/test_portable_input_acquisition.py",
+      "sha256": "fc36b298702e82f94f1f6f64358604a25d0ec9b17255a41876c220b0b5267b3d"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "913d367578adfa316f07f87f9854b59422fc879600da4436c286dbf7d924d0ff"
+    },
+    {
+      "path": "tests/test_rf8_structure.py",
+      "sha256": "568704bd0c8676e57b34d7e7cc6215f14a0ad644874c41c4b10d0f042b21612b"
+    },
+    {
+      "path": ".gnd-planning/milestones/input-and-evidence-portability/notes/phase-EP2-spec.md",
+      "sha256": "74ed8c1a7e9a87b428bc211af95b410b6406428a1d0863a01dcca1f9c7793b3d"
+    }
+  ],
+  "head": "3c4799ff727cd8c8942d19e96a40bfc76cf0e4af",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the EP2 implementation meet the approved input-boundary spec and preserve valid inputs and public refusals? Review the staged diff, inventory and controls. Use ordinary valid inputs to check boundary and parser coverage.",
+  "subject": "phase",
+  "version": 1
+}

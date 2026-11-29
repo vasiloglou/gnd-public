@@ -1,0 +1,16 @@
+version: 1
+model_id: decimal-values
+object_types:
+- {id: item, name: Item, kind: value, primitive: String}
+- {id: amount, name: Amount, kind: value, primitive: Number, precision: 20, scale: 2}
+fact_types:
+- id: measured
+  reading: '{Item} has amount {Amount}'
+  roles: [{object_type: item, role_name: id}, {object_type: amount, role_name: amount}]
+  constraints:
+  - type: uniqueness
+    roles: [amount]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "Amounts must be distinct."}

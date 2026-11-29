@@ -1,0 +1,344 @@
+{
+  "base": "01a447b9",
+  "claims": [],
+  "created": "2026-11-28T18:44:06.175491+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r2/diff.patch",
+      "sha256": "6555734c9769567122ab1395348e7ce31b8a4dd14bc28f82d6d4c697258ccbf1"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/006-phase-NA3.md",
+      "sha256": "a8c3b1f7deb866fc4bafef94d49716eed700dc62938ad8f6343e6399400dc2c1"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/bounds.log",
+      "sha256": "57769ddb968e18abee44d1a19da3f38dcda7ae508d6cb075effe63187baca3f2"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/final.log",
+      "sha256": "4673553d3838303c942c5ab1ed0c20224b2a82a7cae2510452748b4f6c9f9aae"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/legacy-float.log",
+      "sha256": "1535d7921b28c1752ebb69da290972ce838194c4689ec8c478dff91f9e1b7fc8"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/post-review.log",
+      "sha256": "4c0a630d8fd5751971a4e42cfdae365806a67bebc539d6666ebad169f21e7c5a"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/repair-policies.log",
+      "sha256": "6566a5cd6d7a9cdcf2b3094cf89f9e7607f0df3af0500ed96951dbb30ba27212"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/shared.log",
+      "sha256": "0323161f8473dc6ea4c499d2dc37ef574a249d73eba7e62f8e34da92d054cd15"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/integrated/legacy-comparison.txt",
+      "sha256": "260038be70df44ef90ef9ea083a70a7549ee53f127d19e7671e1eb4f5152e566"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/integrated/replay.py",
+      "sha256": "88bd497213c010c4e726d40c9fdebb92ed389d0be89471c9a3c070c3ab03e395"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/integrated/report.json",
+      "sha256": "07ef575a249eeb5204edb4c9c9ae40da704f03ec3fdf78b036933605056d8eca"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/integrated/wheel-replay.json",
+      "sha256": "07ef575a249eeb5204edb4c9c9ae40da704f03ec3fdf78b036933605056d8eca"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/integrated/wheel.sha256",
+      "sha256": "d71b13e4547c9c6fee054a65c91636443902a5b93ad54f17b09c9fd9739c9384"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/close-delta.md",
+      "sha256": "7e4aae80772f639270f41e7e5fd3ee8e46ee4cd5b70f506be0a4c1a397fa0ac1"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/close-request-r1.json",
+      "sha256": "0ee3cfc045d8d168aae33970dad6acb1d59b2bef0db9e67815c7e3b5e76efba7"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/close-results.md",
+      "sha256": "62b11158562b28984560f8586f9ae6a0d83a3da1befa0217c3e04409bb25ffae"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r1/BRIEF.md",
+      "sha256": "f5e879a55df11591d6e986396611d6af8618e4ca3b621dcf2701c7da019e61ff"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r1/FINDINGS.md",
+      "sha256": "a3a510216243e61f81cc358539540536f5fb5cc494c9c4dd4d373abf452c71ec"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r1/brief.json",
+      "sha256": "6a83d92d63dbbdbfa1e47c261ce3018260f9c810712fbdb02b946c42eaa4c537"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r1/diff.patch",
+      "sha256": "4bcac6c4a6d6473c294410afb5198307d51226a1f8d291c313520b1eeb7ef7f2"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/reviews/NA3-r1/independent-review.md",
+      "sha256": "9bb4a32d61b057ee456d99d788d860ea9d6be1595f968be903da4401c77924e0"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "d50fe9ed1b287b530ff179de778e8580a78b759287e400b875b5c620ecd300c7"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "3fd8b98fa732e71871735a2ce124cadfafdf54f219b98057293fb1527d49be81"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "2fe2e91923acec14fb0b76a32aa6078c9d533a9ba3b6e85524a36fbfda7a8a90"
+    },
+    {
+      "path": "src/gnd/exact_numbers.py",
+      "sha256": "3fd724bcf909528ce81296ed052ca2841e4818e42923dd6a9b96d3ec0d192c3a"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "2bffe09f1bc019c08b86aad77cbc526b6fe3b35165a7574b5e07d72fa70d668d"
+    },
+    {
+      "path": "src/gnd/model/_validation.py",
+      "sha256": "b0ffd3d6723a28119f627c0e27e4836b17c4ea256bc06fd7e12216ae68928440"
+    },
+    {
+      "path": "tests/fixtures/exact-numeric/integrated.json",
+      "sha256": "f48bbf44c977c2d0d6fecfa6ed9cd71d06614d43f516c74c40e3c854d149b414"
+    },
+    {
+      "path": "tests/fixtures/exact-numeric/integrated.orm.yaml",
+      "sha256": "aea15147f3b862728d88a40dc10946e0d2a35e419939dba291417856ef8ffa62"
+    },
+    {
+      "path": "tests/fixtures/exact-numeric/legacy-tokens.json",
+      "sha256": "fba5063dc2b95f7f45f5a322f8c28cfb1bc80c03cf18f8fc0527711970e3bad0"
+    },
+    {
+      "path": "tests/test_exact_numeric_aggregates_phase2.py",
+      "sha256": "ae9ba0a3d780880fe470f0128f64b05f9079e229c66aac558335a5345ace4bf6"
+    },
+    {
+      "path": "tests/test_exact_numeric_aggregates_phase3.py",
+      "sha256": "38bcfcf73daa7abd28fdf0327d90939ae50d88605b9b7d7ceb40d71d9366b8cd"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/close-shared.log",
+      "sha256": "dea9d79c9ab1a51f5058b4765fff25da5f6da485848225fd027e39f4ed4151f0"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/request.json",
+      "sha256": "93e98ab009b2efa8d5c506a5094bcf79aa0a59b9b36db5614f23a0d5edd26769"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/capability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/capability.stdout",
+      "sha256": "5ca3a9dac2026e56c221fdd34380c7d7d45ebbb51c1d01b7c17c75cb076a0be8"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/envelope.json",
+      "sha256": "7a7be8453e9ec59af3b39c49a618236ac64e7b755dcf2164b8c36d6cd8d62f76"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/response.json",
+      "sha256": "ae9c8ebc788ba548ffa5487744f639afcfcfb6fd808cb998a1233b383ceac8a1"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/stdout",
+      "sha256": "a7e8779ea8e0b8b8b096ec409be727c0f95cc068806a683c1d638440b5cbb42b"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/capability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/capability.stdout",
+      "sha256": "34ddfe0641ace4caaad89106468d9121bfa81978990eba230dc810985d00310d"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/envelope.json",
+      "sha256": "1c4c498bff91da3a02d465193c51c7707e8f5b67c235071b958a30f2982f063b"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/response.json",
+      "sha256": "c891e27abd308e839b85096671a26dd132f005a50e4a883a56f66f8d8f4dad42"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/stderr",
+      "sha256": "ed4e9670c5746a2d5852d4fa48ccd043ec44cdea3767506facdcc6457bef21f4"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/stdout",
+      "sha256": "af9b14762a15e1e37a20903c8b9ee35a81f4e6bca283fddb683942b9e4ecc3b9"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/capability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/capability.stdout",
+      "sha256": "b5c6e1af180f48adb3700982e7b06e905f29d2965f047eaeebd0b5c4f676b632"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/envelope.json",
+      "sha256": "a0165a087deb6e20d1cdc743aea1332d03daee6e50fd45494673052d5d56f14d"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/response.json",
+      "sha256": "9aabc8cc83c8a85b18fb8a8f3bf0c070108d49344324d17d5602aa1059d82e65"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/stderr",
+      "sha256": "b57cebcb570e49004344455caeba4a6bc1b028464558a9de3525623a70b550c3"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/stdout",
+      "sha256": "baba5b40f8cb97da87a2520d7c22286abb2e965e8765891b70d1ed16f067c33c"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/capability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/capability.stdout",
+      "sha256": "5ca3a9dac2026e56c221fdd34380c7d7d45ebbb51c1d01b7c17c75cb076a0be8"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/envelope.json",
+      "sha256": "2430a7c0637b939811f9e859fe3aa9c41ad568494f9d0ece15084ebfd8f91cd6"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/response.json",
+      "sha256": "c97afda83b2b1d89e87d3519aff05afc35a12820183dfd89ae471839961dbfed"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/stderr",
+      "sha256": "84a7a92addfe6124967bec188da43c69300fa0c093fdc46484e5700bb5091db1"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/stdout",
+      "sha256": "b55f88842716432692dbb8d81a16708ed7d768ff52543aa15eb17d8fcc0a6f0d"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/capability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/capability.stdout",
+      "sha256": "38366cf8f3a746da0527b722bb8f017d5cdcecd16e6885148a05b19794ef0ca0"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/envelope.json",
+      "sha256": "eec8f3a0b1a27819d28e5a6d5efe69bd7a420803675ffd590b993b1cb1a2964c"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/response.json",
+      "sha256": "dcca1e5ce45f2ae7829b9be18f55cf5993bf1ae28d5203e6a9fc44ffd949f288"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/stderr",
+      "sha256": "b352e25b879ae8cb726c9429ab08896025221e61d509ee7f2db2c1656f133985"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/stdout",
+      "sha256": "21530c4fdd5756b4b3651e5a6ac9f8b35f6c36defceb79f2fc67e26bc8a77d2d"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/capability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/capability.stdout",
+      "sha256": "a8b68ecacf715b6c89ced11b02c8f25c46d35117f2eee5782882f2232a2d4c66"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/envelope.json",
+      "sha256": "7c6fe2b12cdadacc79a36062b83b6c101a784c3b17d57eb4a91bce2075150eac"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/response.json",
+      "sha256": "a91d2fe26668ccc1472bce7f49560c9a7f3a8795a8c541f65098b40e8a42595a"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/stderr",
+      "sha256": "7f47e77adae01cdd6d9190bb3a010651b48c47bea02e862f28e3d21f16ac70ab"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/stdout",
+      "sha256": "a2d79f2cde39f15cacc72843786f6671349f883be154badc94931d92335de53d"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/run.json",
+      "sha256": "addd2c60e66d6131d5cede9ce2a7d0b88945f0488e0c997f31b914125838b07e"
+    },
+    {
+      "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/phase-NA3-spec.md",
+      "sha256": "c893abd9b098e5ba53de6570d7e2dc3086f70329d8d865e231774517479be5db"
+    }
+  ],
+  "head": "beb44e0b1cdda7109e0351093ce81af342f6b349",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/NA3/close-shared.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/request.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/capability.stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/capability.stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/envelope.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/response.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/claude/stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/capability.stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/capability.stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/envelope.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/response.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/codex/stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/capability.stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/capability.stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/envelope.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/response.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/gemini/stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/capability.stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/capability.stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/envelope.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/response.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/glm/stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/capability.stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/capability.stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/envelope.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/response.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/kimi/stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/capability.stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/capability.stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/envelope.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/response.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/stderr (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/reviewers/qwen/stdout (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/exact-numeric-aggregates/evidence/close-review-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "The close panel requested independent verification of the post-review fixes. Audit committed runtime 2ddb6257 versus 01a447b9. These are the final product bytes. Check whole-aggregate partial limits, joins, result type, projected heads, negative tie and signed zero and tests. Use a git archive for any isolated checks. Report any remaining substantive defect.",
+  "subject": "phase",
+  "version": 1
+}

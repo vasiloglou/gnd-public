@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "reason": "The database check disclosure convention explicitly omits protected counts and witnesses.",
+  "predecessor": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/query-successor.json",
+  "predecessor_sha256": "6eb8a5e3a59bf50e535a917967e1a8fefccc081a62add03268562bb7eef450e4",
+  "removed": [
+    [
+      "src/gnd/disclosure.py",
+      "Surface",
+      "Literal['declared', 'view', 'option']",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/disclosure.py",
+      "Surface",
+      "Literal['declared', 'view', 'option', 'bounded-examples']",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8475,
+  "result_occurrences": 10528
+}

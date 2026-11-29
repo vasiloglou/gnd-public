@@ -128,6 +128,19 @@ def _register_discover(subparsers):
     return {"discover_parser": discover_parser}
 
 
+def add_consolidate_parser(subparsers):
+    limits = _handler_discover_service.consolidation
+
+    root = subparsers.add_parser("consolidate", help="review consolidation candidates in one model")
+    root.set_defaults(handler=_handler_discover_service.run_candidates)
+    actions = root.add_subparsers(dest="consolidate_action", required=True)
+    candidates = actions.add_parser("candidates", help="find candidate groups with source locations",
+                                    description="Complete search exits 0. Partial search exits 19 and writes a warning to stderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66 (missing file) or 74 (I/O).")
+    candidates.add_argument("model")
+    candidates.add_argument("--max-items", type=_at_least(0), default=limits.DEFAULT_MAX_ITEMS, help=limits.ITEMS_HELP)
+    candidates.add_argument("--max-pairs", type=_at_least(0), default=limits.DEFAULT_MAX_PAIRS, help=limits.PAIRS_HELP)
+
+
 def add_parsers(subparsers, *, command: str | None = None):
     parsers = {}
     if command is None or command == "discover":

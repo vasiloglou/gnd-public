@@ -271,6 +271,7 @@ from gnd.model import (
 )
 from gnd.model_index import ModelIndex
 from gnd.model_index import scoped as _index_scoped
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population
 from gnd.proof_bridge import adapt_phase1_slice, phase1_refusal_reason
 from gnd.proof_kernel import MAX_SLICE_CONSTRAINTS, SliceInput, SliceVerdict, phase1_decide
@@ -346,6 +347,11 @@ def check_legacy(model: Model, population: Population) -> CheckReport:
         raise UnvalidatedPopulationError(population, model)
 
     extensions, derivations = extension_core.evaluate_derivations(model, population)
+    from gnd.extension_preparation import CHECKED_EXTENSIONS
+
+    observer = CHECKED_EXTENSIONS.get()
+    if observer is not None:
+        observer(model, population, extensions)
     constraint_population: Population | extension_core.RuledFactView = population
     if extensions or getattr(extensions, "unavailable", None):
         constraint_population = extension_core.constraint_view(model, population, extensions)
@@ -752,7 +758,7 @@ def _value_comparison_message_inputs(
             pairs = _join_rows(model, population, refs)
         return labels[0], labels[1], [(row[0], row[1]) for row in pairs]
 
-    role_names = {str(role.get("role_name")) for role in fact_type.get("roles") or []}
+    role_names = {str(role.get("role_name")) for role in ordered_declared_roles(fact_type)}
     operands = [left, right]
     labels: list[str] = []
     pairs: list[tuple[Any, Any]] = []
@@ -1671,7 +1677,7 @@ def _partial_constraint_report(
                 continue
         if verdict.verdict == "pass" and fact_type is not None and verdict.constraint_type == "uniqueness":
             head = str(fact_type.get("id"))
-            roles = [str(role.get("role_name")) for role in fact_type.get("roles") or []]
+            roles = [str(role.get("role_name")) for role in ordered_declared_roles(fact_type)]
             keys = [tuple(row[roles.index(role)] for role in constraint.get("roles") or [])
                     for row in possible[head]]
             if (all(not isinstance(value, extension_core.Wildcard) for key in keys for value in key)
@@ -1884,7 +1890,7 @@ def _anchored_verdicts(
         opaque_refs = {
             row_index
             for row_index, row in enumerate(rows)
-            for role in fact_type.get("roles") or []
+            for role in ordered_declared_roles(fact_type)
             if constraint.get("role") is None or constraint["role"] == role["role_name"]
             if isinstance(row.get(str(role["role_name"])), dict)
             and set(row[str(role["role_name"])]) == {"$opaque"}
@@ -1898,7 +1904,7 @@ def _anchored_verdicts(
             verdict, event, reason = "vacuous", "vacuous", None
         else:
             for row_index, row in enumerate(rows):
-                for role in fact_type.get("roles") or []:
+                for role in ordered_declared_roles(fact_type):
                     role_name = str(role["role_name"])
                     if constraint.get("role") is not None and constraint["role"] != role_name:
                         continue

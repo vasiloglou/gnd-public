@@ -11,13 +11,16 @@ def _cmd_export_pyrel(
     model_path: str, out_path: str, *, duckdb_path: str = ":memory:", connection: str | None = None
 ) -> int:
     from gnd.export.emit import render_pyrel
-    from gnd.export.pyrel_runtime import ExportInputError, write_new
+    from gnd.export.pyrel_runtime import ExportInputError, UnsupportedExportType, write_new
 
     try:
         source = render_pyrel(Path(model_path), duckdb_path=duckdb_path, connection=connection)
     except FileNotFoundError as error:
         print(f"missing input: {error}", file=sys.stderr)
         return EXIT_NO_INPUT
+    except UnsupportedExportType as error:
+        print(str(error), file=sys.stderr)
+        return EXIT_ILL_FORMED
     except ExportInputError as error:
         print(f"invalid model: {error}", file=sys.stderr)
         return 3

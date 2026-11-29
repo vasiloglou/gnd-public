@@ -29,8 +29,8 @@ Components: cli.checking_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 1089 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 1124 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 1094 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 1129 | (no docstring) |
 
 ## gnd.commands.codegen — `src/gnd/commands/codegen.py`
 Components: cli.codegen_command
@@ -38,8 +38,8 @@ Components: cli.codegen_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 56 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 67 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 58 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 69 | (no docstring) |
 
 ## gnd.commands.conformance — `src/gnd/commands/conformance.py`
 Components: cli.conformance_command
@@ -56,8 +56,9 @@ Components: cli.discover_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 131 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 144 | (no docstring) |
+| `add_consolidate_parser(subparsers)` | function | 131 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 144 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 157 | (no docstring) |
 
 ## gnd.commands.doccheck — `src/gnd/commands/doccheck.py`
 Components: cli.doccheck_command
@@ -74,8 +75,8 @@ Components: cli.evolve_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 195 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 207 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 198 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 210 | (no docstring) |
 
 ## gnd.commands.exp — `src/gnd/commands/exp.py`
 Components: cli.exp_command
@@ -92,8 +93,8 @@ Components: cli.export_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 225 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 254 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 228 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 257 | (no docstring) |
 
 ## gnd.commands.extract — `src/gnd/commands/extract.py`
 Components: cli.extract_command

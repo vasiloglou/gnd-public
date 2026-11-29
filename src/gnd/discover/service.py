@@ -35,6 +35,7 @@ from gnd.discover.candidates import (
 )
 from gnd.discover.support import PopulationView, Work, work_ceiling
 from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
+from gnd.evolve import candidates as consolidation
 from gnd.evolve._includes import IncludeInputError, exclude_input_outputs, included_hosts
 from gnd.evolve.service import (
     MAX_EVOLUTION_PROPOSAL_BYTES,
@@ -43,6 +44,7 @@ from gnd.evolve.service import (
 )
 from gnd.exits import (
     EXIT_COLLISION,
+    EXIT_CONSOLIDATION_PARTIAL,
     EXIT_ILL_FORMED,
     EXIT_INTERNAL,
     EXIT_IO,
@@ -658,4 +660,34 @@ def _cmd_discover(
         sys.stdout.write(json.dumps(fields, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     else:
         sys.stdout.write(output.render_text(fields))
+    return EXIT_OK
+
+
+def run_candidates(args):
+    """Read a model and emit its consolidation report."""
+
+    from ruamel.yaml.error import YAMLError
+
+    from gnd.model import load_model
+
+    try:
+        model = load_model(args.model)
+    except FileNotFoundError as error:
+        _stderr(str(error))
+        return EXIT_NO_INPUT
+    except (OSError, ArtifactError) as error:
+        _stderr(str(error))
+        return EXIT_IO
+    except ModelValidationError as error:
+        _stderr("invalid model: " + ", ".join(sorted({issue.rule_id for issue in error.issues})))
+        return EXIT_ILL_FORMED
+    except (ModelLoadError, ReferenceInputError, YAMLError, ValueError):
+        _stderr("could not load the model or its references")
+        return EXIT_ILL_FORMED
+    report = consolidation.discover_candidates(model, max_items=args.max_items, max_pairs=args.max_pairs)
+    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+    sys.stdout.write("\n")
+    if not report["complete"]:
+        print(consolidation.partial_warning(report["reason"], report["work"]), file=sys.stderr)
+        return EXIT_CONSOLIDATION_PARTIAL
     return EXIT_OK

@@ -1,0 +1,170 @@
+diff --git a/dev/components/modules/model.md b/dev/components/modules/model.md
+index 09cf5978..ae5fa62c 100644
+--- a/dev/components/modules/model.md
++++ b/dev/components/modules/model.md
+@@ -36,7 +36,7 @@ Expand opt-in authoring forms before validating a single source document.
+ | `default_hint(path, document)` | function | 69 | (no docstring) |
+ | `explain_defaults(issues, document)` | function | 73 | (no docstring) |
+ | `load_meta_schema()` | function | 83 | (no docstring) |
+-| `expand(document, source, byte_limit)` | function | 88 | (no docstring) |
++| `expand(document, source, byte_limit)` | function | 118 | (no docstring) |
+ 
+ ## gnd.model._documents — `src/gnd/model/_documents.py`
+ Components: model.json_document
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index 5b27e46f..96904c0b 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -90,3 +90,7 @@ access patterns rather than reaching into private evaluator internals.
+ A parsed JSON or YAML model may declare `defaults.constraints` with any of `source`, `status`, `modality` and `provenance`. Absent rule fields inherit their complete values. A supplied field, including null or an invalid value, wins and is validated as supplied. Provenance mappings replace each other as a whole. Each active inline, top-level or attached rule still has to meet its own evidence policy. Rejected proposals remain explicit. Defaults apply in the declaring file before include composition. The loader retains each affected rule's original source, address and inherited field names in `model.constraint_default_origins`; errors on an affected rule also identify its inherited fields. Raw source files and include digests retain their original bytes.
+ 
+ The loader bounds raw input and inherited-field expansion independently. Each source may contribute up to 10 MiB of raw input and up to 10 MiB of estimated added fields. Each copied field charges its ASCII JSON value size, its key length and four bytes of mapping overhead.
++
++### Compact clauses and generated readings
++
++A list at `derivation_rule` expands to a `clauses` mapping containing that list. Each member supplies its own body and head. Ordinary clause validation and evaluation apply in order. On a fact type, `generate_reading: true` supplies the fact identifier followed by one `{object_type:role_name}` placeholder per role in declaration order. Supply either an explicit reading or the generation directive. These forms work in both JSON and YAML source files, including pinned includes.
+diff --git a/src/gnd/model/_authoring.py b/src/gnd/model/_authoring.py
+index 019883b7..225b5ce5 100644
+--- a/src/gnd/model/_authoring.py
++++ b/src/gnd/model/_authoring.py
+@@ -85,10 +85,51 @@ def load_meta_schema():
+     return input_policy.loads(schema)
+ 
+ 
++def _compact_fact(fact):
++    return isinstance(fact, dict) and (
++        "generate_reading" in fact or isinstance(fact.get("derivation_rule"), list)
++    )
++
++
++def _expand_fact(fact, position, source):
++    clauses = fact.get("derivation_rule")
++    if isinstance(clauses, list):
++        fact["derivation_rule"] = {"clauses": clauses}
++    if "generate_reading" not in fact:
++        return
++    directive = fact.pop("generate_reading")
++    path = f"$.fact_types[{position}].generate_reading"
++    roles = fact.get("roles")
++    if directive is not True or "reading" in fact:
++        reason = "requires true and an omitted reading"
++    elif not isinstance(fact.get("id"), str) or not isinstance(roles, list) or not all(
++        isinstance(role, dict) and isinstance(role.get("object_type"), str)
++        and isinstance(role.get("role_name"), str) for role in roles
++    ):
++        reason = "requires a fact id and named roles with object types"
++    else:
++        labels = ["{" + role["object_type"] + ":" + role["role_name"] + "}" for role in roles]
++        fact["reading"] = " ".join([fact["id"], *labels])
++        return
++    raise ModelValidationError([ValidationIssue(path=path, message=f"{source}: {reason}",
++                                               rule_id="authoring:reading")])
++
++
+ def expand(document, source, byte_limit):
+-    if not isinstance(document, dict) or "defaults" not in document:
++    if not isinstance(document, dict):
++        return document
++    facts = document.get("fact_types")
++    compact = isinstance(facts, list) and any(_compact_fact(fact) for fact in facts)
++    if "defaults" not in document and not compact:
+         return document
+-    defaults = document["defaults"]
++    result = deepcopy(document)
++    if compact:
++        for position, fact in enumerate(result["fact_types"]):
++            if _compact_fact(fact):
++                _expand_fact(fact, position, source)
++    if "defaults" not in result:
++        return result
++    defaults = result.pop("defaults")
+     if not isinstance(defaults, dict) or set(defaults) != {"constraints"} or not isinstance(defaults["constraints"], dict):
+         _refuse(source, "$.defaults", "expected a constraints mapping")
+     values = defaults["constraints"]
+@@ -101,8 +142,6 @@ def expand(document, source, byte_limit):
+                 _refuse(source, "$.defaults.constraints.provenance", "provenance must be a mapping")
+         elif field not in permitted or value not in permitted[field]:
+             _refuse(source, f"$.defaults.constraints.{field}", "unknown field or invalid constraint default")
+-    result = deepcopy(document)
+-    del result["defaults"]
+     costs = {k: len(json.dumps(v, ensure_ascii=True, default=str).encode()) + len(k) + 4 for k, v in values.items()}
+     added = 0
+     for path, _, rules in _lists(result):
+diff --git a/tests/test_compact_model_authoring.py b/tests/test_compact_model_authoring.py
+new file mode 100644
+index 00000000..f01f8ae3
+--- /dev/null
++++ b/tests/test_compact_model_authoring.py
+@@ -0,0 +1,72 @@
++import json
++from copy import deepcopy
++from io import StringIO
++
++import pytest
++from ruamel.yaml import YAML
++
++from gnd import api
++from gnd.model import ModelValidationError, load_model, load_model_bytes
++from tests.test_model_and_population_authoring_phase1 import compact
++
++
++@pytest.mark.parametrize("suffix", ["json", "yaml"])
++def test_compact_clauses_and_readings_match_explicit_models(tmp_path, suffix):
++    doc = compact()
++    fact = doc["fact_types"][-1]
++    clause = fact["derivation_rule"]
++    second = deepcopy(clause)
++    second["body"][0]["fact_type"] = "payment"
++    fact["derivation_rule"] = [clause, second]
++    del fact["reading"]
++    fact["generate_reading"] = True
++    explicit = deepcopy(doc)
++    ef = explicit["fact_types"][-1]
++    del ef["generate_reading"]
++    ef["reading"] = "billable {item:id}"
++    ef["derivation_rule"] = {"clauses": ef["derivation_rule"]}
++
++    buf = StringIO()
++    YAML().dump(doc, buf)
++    raw = json.dumps(doc) if suffix == "json" else buf.getvalue()
++    candidate = tmp_path / f"model.{suffix}"
++    candidate.write_text(raw)
++    reference = tmp_path / "reference.json"
++    reference.write_text(json.dumps(explicit))
++    assert load_model(candidate).model_dump() == load_model(reference).model_dump()
++    pop = tmp_path / "input.json"
++    pop.write_text(json.dumps({"population": {"source": "fixture", "model": candidate.name,
++                                               "covers": ["request", "payment"]},
++                               "facts": {"request": [{"id": "alpha"}], "payment": [{"id": "beta"}]}}))
++    assert api.check(candidate, pop)["verdicts"] == api.check(reference, pop)["verdicts"]
++    assert candidate.read_text() == raw
++
++
++def test_repeated_types_and_order():
++    doc = compact()
++    fact = doc["fact_types"][0]
++    del fact["reading"]
++    fact.update(generate_reading=True, roles=[{"role_name": name, "object_type": "item"}
++                                               for name in ("peer", "id")])
++    doc["fact_types"] = [fact]
++    model = load_model_bytes(json.dumps(doc).encode(), source="roles.json")
++    assert model.fact_types[0]["reading"] == "request {item:peer} {item:id}"
++
++
++@pytest.mark.parametrize("clauses", [[], [None], [{"clauses": []}], [{"head": {"id": "$x"}}]])
++def test_invalid_clause_list(clauses):
++    doc = compact()
++    doc["fact_types"][-1]["derivation_rule"] = clauses
++    with pytest.raises(ModelValidationError):
++        load_model_bytes(json.dumps(doc).encode(), source="bad.json")
++
++
++@pytest.mark.parametrize("directive,explicit", [(False, False), (True, True), (1, False)])
++def test_invalid_reading_request(directive, explicit):
++    doc = compact()
++    fact = doc["fact_types"][0]
++    if not explicit:
++        del fact["reading"]
++    fact["generate_reading"] = directive
++    with pytest.raises(ModelValidationError, match="generate_reading"):
++        load_model_bytes(json.dumps(doc).encode(), source="bad.json")

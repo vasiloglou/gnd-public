@@ -1,0 +1,16 @@
+version: 2
+model_id: structured-events
+object_types:
+  - {id: key, name: Key, kind: value, components: {region: String, id: Integer}}
+  - {id: region, name: Region, kind: value, primitive: String}
+fact_types:
+  - id: event
+    reading: '{Key} occurs'
+    roles: [{object_type: key, role_name: key}]
+  - id: observed_region
+    reading: '{Region} occurs'
+    roles: [{object_type: region, role_name: region}]
+    derivation: derived
+    derivation_rule:
+      body: [{fact_type: event, bind: {key: '$k'}}]
+      head: {region: {of: '$k', component: region}}

@@ -139,6 +139,7 @@ assert bad["exit_code"] == 1 and good["exit_code"] == 0
   frame check catches side effects no operation declared.
 - **Runs agents in a bounded loop.** Session contracts, closed answer-free feedback and
   explicit terminal outcomes (accepted, stagnation, oscillation, budget exhausted).
+- **Finds consolidation candidates in a grown model.** Run `gnd consolidate candidates MODEL`. Exit 0 means the search finished. Exit 19 returns partial groups and identifies which limit to increase. The defaults are 20,000,000 work items and 1,000,000 distinct name pairs. [CLI reference](docs/reference/cli.md).
 - **Derives facts.** Derived fact types with stratified negation, recursion, aggregates,
   calendar dates and fixed reference data.
 - **Tests the tester.** `gnd synth` generates conforming, boundary and violating

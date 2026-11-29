@@ -10,6 +10,7 @@ from gnd.checker import (
     IMPLEMENTED_FAMILIES,
 )
 from gnd.model import Model, structured_derivation_ids
+from gnd.model_queries import ordered_declared_roles
 from gnd.synth.comparison import _UNTYPEABLE
 from gnd.synth.comparison import normalize_operands as _normalize_comparison_operands
 from gnd.synth.comparison import role_literal_operands as _role_literal_operands
@@ -267,7 +268,7 @@ def _complete_row(
     the existing universe (or minted fresh), value roles drawn in-spec."""
     ftid = str(ft.get("id"))
     row = dict(fixed)
-    for role in ft.get("roles") or []:
+    for role in ordered_declared_roles(ft):
         rn = str(role.get("role_name"))
         if rn in row:
             continue

@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from gnd.extract.identity import identity_key, lexical_normalize
+from gnd.model_queries import ordered_declared_roles
 
 __all__ = [
     "FactEvidence",
@@ -200,7 +201,7 @@ class _Resolver:
         for fact_type in model.fact_types:
             self.roles[str(fact_type.get("id"))] = [
                 (str(role.get("role_name")), str(role.get("object_type")))
-                for role in fact_type.get("roles") or []
+                for role in ordered_declared_roles(fact_type)
             ]
         self.kinds: dict[str, str] = {
             str(object_type.get("id")): str(object_type.get("kind"))

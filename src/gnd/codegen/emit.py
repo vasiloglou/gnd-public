@@ -103,6 +103,7 @@ from gnd.extract.refscheme import applicable_set
 from gnd.extract.vocabulary import reading_text, render_verbalization
 from gnd.model import structured_derivation_ids
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.synth import paths as _paths
 from gnd.verbalize import _neutralize, line_text
 
@@ -475,7 +476,7 @@ def render_tools_module(model: Any, *, model_path: str, package: str) -> str:
 
     for fact_type in kept_fact_types:
         fact_id = str(fact_type.get("id"))
-        roles = [str(role.get("role_name")) for role in (fact_type.get("roles") or [])]
+        roles = [str(role.get("role_name")) for role in (ordered_declared_roles(fact_type))]
         parameters = symbol_table(roles, kind=f"role of fact type '{fact_id}'")
         signature = ", ".join(parameters.values())
         payload = ", ".join(f"{role!r}: {parameters[role]}" for role in roles)
@@ -722,7 +723,7 @@ def render_skill_document(
     )
     for fact_type in kept_fact_types:
         fact_id = str(fact_type.get("id"))
-        roles = ", ".join(_cell(role.get("role_name")) for role in (fact_type.get("roles") or []))
+        roles = ", ".join(_cell(role.get("role_name")) for role in (ordered_declared_roles(fact_type)))
         body_lines.append(
             f"| `{_cell(tools[fact_id])}` | `{_cell(fact_id)}` | "
             f"{_cell(reading_text(fact_type.get('reading')))} | {roles} |"
@@ -921,7 +922,7 @@ def smoke_module_pattern() -> str:
 # --------------------------------------------------------------------------
 
 
-def emit_project(model: Any, model_path: str, *, skill_name: str | None = None) -> GeneratedProject:
+def emit_project(model: Any, model_path: str, *, skill_name: str | None = None, typed_rows: bool = False) -> GeneratedProject:
     """Describe the whole tree for ``model`` — WITHOUT writing anything.
 
     The split from :func:`write_project` is load-bearing rather than tidy:
@@ -1024,6 +1025,11 @@ def emit_project(model: Any, model_path: str, *, skill_name: str | None = None) 
             ownership=EXTENSION,
         ),
     ]
+
+    if typed_rows:
+        from gnd.codegen.typed_rows import render_typed_rows
+
+        files.append(GeneratedFile(relpath=f"{package}/typed_rows.py", text=render_typed_rows(model, model_path), ownership=DERIVED))
 
     assert_emitted_python_parses(files)
 

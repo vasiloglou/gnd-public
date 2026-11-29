@@ -40,6 +40,13 @@ EXITS_SOURCE = (Path(cli.__file__).parent / "exits.py").read_text(encoding="utf-
 
 
 
+def test_partial_discovery_has_a_distinct_exit():
+    assert cli.EXIT_CONSOLIDATION_PARTIAL == 19
+    assert {name for name, value in vars(cli).items() if name.startswith("EXIT_") and value == 19} == {
+        "EXIT_CONSOLIDATION_PARTIAL"
+    }
+
+
 PRE_EXISTING_ALLOCATION = {0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 64, 66, 70, 74}
 
 
@@ -287,6 +294,7 @@ def test_every_named_exit_constant_carries_exactly_one_meaning() -> None:
         "EXIT_EVOLUTION_OPERATIONS_GATED": (
             "a well-formed v2 operation delta gnd evolve does not own"
         ),
+        "EXIT_CONSOLIDATION_PARTIAL": "candidate discovery stopped at its work ceiling",
         "EXIT_USAGE": "usage error",
         "EXIT_NO_INPUT": "a required input artifact is missing",
         "EXIT_INTERNAL": "internal error",

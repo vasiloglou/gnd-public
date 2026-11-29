@@ -1,0 +1,36 @@
+{
+  "base": "f5b4cf8e",
+  "claims": [],
+  "created": "2026-11-28T16:16:37.276679+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/reviews/DB3-r1/diff.patch",
+      "sha256": "d5e848e9c70f98dd4de4aad21c7dd16391b394d4db0b7d5c551078856b6808dd"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/replay.py",
+      "sha256": "23eb82e7bd7c6e69200c6b3fc6adf0464f8f260cc776f270f713172e91ecdddb"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/results.json",
+      "sha256": "761f6459c006e83e6b9c30bdd7a4f120a996af89ceae4b7b224cd8dad2ff01cc"
+    },
+    {
+      "path": "tests/test_duckdb_backend_parity.py",
+      "sha256": "8827661db281b299c85cbe8e734dcdd7daf5d30c140ae956113df62a652e8a4c"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-rule-checking/notes/phase-DB3-spec.md",
+      "sha256": "25bb7db9e5f15b4634fa79b2249dce7b99952f1690ce2c411783e3c93da09c3b"
+    }
+  ],
+  "head": "7c21c872e32e111359a9098e0f63b0e1933dd91f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check whether the recorded native comparisons and truncation/coverage controls prove the bounded claims. A complete replay takes about six seconds with .venv/bin/python and /private/tmp/gnd-six-native-duckdb/bin/python; use those local interpreters. Restrict feedback to evidence or data semantics. Use a 45-second ceiling per command.",
+  "subject": "phase",
+  "version": 1
+}

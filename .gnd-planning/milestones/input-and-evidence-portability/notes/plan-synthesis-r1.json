@@ -1,0 +1,493 @@
+{
+  "schema_version": 1,
+  "run_sha256": "033966e7c7d0da8fbde47af0d87ef5a83f0319f30950f66c79c01642b009d696",
+  "summary": "The six reviewers found missing causal controls and format boundaries. The measured phase gates below specify the additional evidence.",
+  "agreed_concerns": [
+    {
+      "title": "Isolate the clock, candidate bytes and host in separate paired runs",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep1-clock-not-controlled"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "ep1-clock-candidate-controls"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-clock"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ep1-no-clock-varying-control"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep1-no-clock-control"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-no-clock-control"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Isolate the clock, candidate bytes and host in separate paired runs"
+    },
+    {
+      "title": "Require presence checks and a schema-derived field population",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "absent-field-parity"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-absent-fields"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep1-no-absent-field-control"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-absent-field-not-a-failure"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-population-has-no-completeness-rule"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Require presence checks and a schema-derived field population"
+    },
+    {
+      "title": "Distinguish legacy, relocated and relabelled evidence by explicit version",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-relocation-and-version-relabel"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ep3-portable-version-boundary-unnamed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-interpretation-selector-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Distinguish legacy, relocated and relabelled evidence by explicit version"
+    },
+    {
+      "title": "Measure bytes acquired before parsing",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "physical-read-bound-method"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-read-bound-enforcement-not-evidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Measure bytes acquired before parsing"
+    },
+    {
+      "title": "Map catalog IDs to defining runtime modules",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "module-homes-mismatch"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep3-homes-not-in-layer-map"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ],
+      "group_id": "group-5",
+      "severity": "high",
+      "summary": "Map catalog IDs to defining runtime modules"
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "host-mime-control-method"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "tamper-oracle-disjunction"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "public-error-text-root-independence"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "pyrel-bytes-versus-wire-bytes-scope"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Isolate the clock, candidate bytes and host in separate paired runs",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep1-clock-not-controlled"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "ep1-clock-candidate-controls"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-clock"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ep1-no-clock-varying-control"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep1-no-clock-control"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-no-clock-control"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Isolate the clock, candidate bytes and host in separate paired runs",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ep1-clock-not-controlled",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "ep1-clock-candidate-controls",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-clock",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ep1-no-clock-varying-control",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep1-no-clock-control",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-no-clock-control",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Require presence checks and a schema-derived field population",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "absent-field-parity"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-absent-fields"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep1-no-absent-field-control"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-absent-field-not-a-failure"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-population-has-no-completeness-rule"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Require presence checks and a schema-derived field population",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "absent-field-parity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ep1-missing-absent-fields",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep1-no-absent-field-control",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-absent-field-not-a-failure",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep1-population-has-no-completeness-rule",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Distinguish legacy, relocated and relabelled evidence by explicit version",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-relocation-and-version-relabel"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ep3-portable-version-boundary-unnamed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-interpretation-selector-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Distinguish legacy, relocated and relabelled evidence by explicit version",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-relocation-and-version-relabel",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ep3-portable-version-boundary-unnamed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep3-interpretation-selector-unstated",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Measure bytes acquired before parsing",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "physical-read-bound-method"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-read-bound-enforcement-not-evidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Measure bytes acquired before parsing",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "physical-read-bound-method",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ep2-read-bound-enforcement-not-evidenced",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Map catalog IDs to defining runtime modules",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "module-homes-mismatch"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep3-homes-not-in-layer-map"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Map catalog IDs to defining runtime modules",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "module-homes-mismatch",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "iep-r1-ep3-homes-not-in-layer-map",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Control MIME tables and filename changes separately",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "host-mime-control-method"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Control MIME tables and filename changes separately",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "host-mime-control-method",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Separate changed fresh inputs from tampered retained data",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "tamper-oracle-disjunction"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Separate changed fresh inputs from tampered retained data",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "tamper-oracle-disjunction",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify whether public error text enters retained evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "public-error-text-root-independence"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 8,
+      "fix_id": "fix-8",
+      "action": "Identify whether public error text enters retained evidence",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "public-error-text-root-independence",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Distinguish generated PyRel files from session evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-bytes-versus-wire-bytes-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 9,
+      "fix_id": "fix-9",
+      "action": "Distinguish generated PyRel files from session evidence",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "pyrel-bytes-versus-wire-bytes-scope",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

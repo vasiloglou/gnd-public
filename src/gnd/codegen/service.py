@@ -35,7 +35,7 @@ def _stale_smoke_modules(root_fd: int | None, project: object) -> frozenset[str]
         name for name in present if fnmatch(name, smoke_module_pattern()) and name not in emitted
     )
 
-def _cmd_codegen(model_path: str, out_dir: str, *, force: bool = False) -> int:
+def _cmd_codegen(model_path: str, out_dir: str, *, force: bool = False, typed_rows: bool = False) -> int:
     """``gnd codegen MODEL --out DIR [--force]`` — the model becomes a project.
 
     GEN-01's emitter. The generated project has the GND shape (G-01): tools
@@ -137,6 +137,7 @@ def _cmd_codegen(model_path: str, out_dir: str, *, force: bool = False) -> int:
             model,
             model_path,
             skill_name=Path(out_dir).resolve(strict=False).name,
+            **({"typed_rows": True} if typed_rows else {}),
         )
     except SkillNameError as error:
         print(f"ERROR: invalid generated skill directory: {error}")

@@ -26,7 +26,6 @@ All failures raise :class:`ManifestError` carrying issue-style
 
 from __future__ import annotations
 
-import json
 import os
 import stat
 from collections.abc import Iterator
@@ -49,6 +48,7 @@ from gnd import input_policy as _rf7_input
 from gnd.errors import ValidationIssue
 from gnd.errors import issues_from_validation_error as _validation_issues
 from gnd.manifest_paths import manifest_path_issue
+from gnd.safefs import read_utf8_bounded
 
 __all__ = [
     "MAX_MANIFEST_BYTES",
@@ -342,8 +342,8 @@ def _read_document(path: Path, rule_id: str) -> Any:
             [ValidationIssue(path=str(path), message=message, rule_id=rule_id)],
         )
     try:
-        return _rf7_input.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        return _rf7_input.loads(read_utf8_bounded(path, max_bytes=MAX_MANIFEST_BYTES))
+    except (OSError, ValueError, RecursionError) as error:
         raise ManifestError(
             f"{path} is not parseable JSON: {error}",
             [ValidationIssue(path=str(path), message=str(error), rule_id=rule_id)],

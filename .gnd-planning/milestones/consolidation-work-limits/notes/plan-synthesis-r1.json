@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "run_sha256": "3a1a02871d6950b682954d5041a318e036f08db69ce56c5abe26b25a98a2d19a",
+  "summary": "All six seats returned. Adopt explicit machine and shell outcomes, one allocation and one default source. Document cumulative decision budgets and measure emitting and non-emitting workloads separately. The reporter's missing pair count precludes a completion guarantee.",
+  "agreed_concerns": [
+    {
+      "title": "Test cumulative decision charges, no selected group on either partial reason, and existing replay and decision-count exits.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "loop-cumulative-budget-vs-per-traversal-calibration"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "CW-LIMITS-LOOP-BUDGET"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-limiting-counter-cumulative"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-driver-refusal-has-no-acceptance-row"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Test cumulative decision charges, no selected group on either partial reason, and existing replay and decision-count exits."
+    },
+    {
+      "title": "Measure emitting and nonemitting shapes, retain finite independent pair and item caps and qualify the private-corpus comparison.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "calibration-zero-groups-omits-emission-cost"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pair-default-binds-dense-case-unstated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "default-pairs-budget-risk"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unavailable-reporter-fixture"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-pair-unit-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-defaults-calibrated-at-truncation-point"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Measure emitting and nonemitting shapes, retain finite independent pair and item caps and qualify the private-corpus comparison."
+    },
+    {
+      "title": "Commit the transition to a distinct, centrally registered exit 19 and verify old complete and new partial contracts.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exit-transition-decision-inconsistent"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-consumer-compat"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-exit-allocation-home"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-truncation-signal-not-in-structured-report"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-zero-item-predecessor-fixture-unreconciled"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-exit-19-allocation-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "critical",
+      "summary": "Commit the transition to a distinct, centrally registered exit 19 and verify old complete and new partial contracts."
+    },
+    {
+      "title": "Pin exact zero, negative, override and one-short cases using the public fixture and true empty case.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-zero-items-ambiguity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-zero-budget-empty-model-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-override-and-negative-semantics-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-4",
+      "severity": "medium",
+      "summary": "Pin exact zero, negative, override and one-short cases using the public fixture and true empty case."
+    },
+    {
+      "title": "Use one default source and explicitly document ranking, help, skill and the CLI reference.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-default-value-homes"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-skill-home"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-docs-cli-reference"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-partial-ranking-rule-unstated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-skill-documentation-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-5",
+      "severity": "medium",
+      "summary": "Use one default source and explicitly document ranking, help, skill and the CLI reference."
+    }
+  ],
+  "divergent_concerns": [],
+  "prioritized_fixes": [
+    {
+      "title": "Test cumulative decision charges, no selected group on either partial reason, and existing replay and decision-count exits.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "loop-cumulative-budget-vs-per-traversal-calibration"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "CW-LIMITS-LOOP-BUDGET"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-limiting-counter-cumulative"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-driver-refusal-has-no-acceptance-row"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Test cumulative decision charges, no selected group on either partial reason, and existing replay and decision-count exits.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "loop-cumulative-budget-vs-per-traversal-calibration",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "CW-LIMITS-LOOP-BUDGET",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-limiting-counter-cumulative",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-driver-refusal-has-no-acceptance-row",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Measure emitting and nonemitting shapes, retain finite independent pair and item caps and qualify the private-corpus comparison.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "calibration-zero-groups-omits-emission-cost"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pair-default-binds-dense-case-unstated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "default-pairs-budget-risk"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unavailable-reporter-fixture"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-pair-unit-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-defaults-calibrated-at-truncation-point"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Measure emitting and nonemitting shapes, retain finite independent pair and item caps and qualify the private-corpus comparison.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "calibration-zero-groups-omits-emission-cost",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pair-default-binds-dense-case-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "default-pairs-budget-risk",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unavailable-reporter-fixture",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-pair-unit-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-defaults-calibrated-at-truncation-point",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Commit the transition to a distinct, centrally registered exit 19 and verify old complete and new partial contracts.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exit-transition-decision-inconsistent"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-consumer-compat"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-exit-allocation-home"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-truncation-signal-not-in-structured-report"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-zero-item-predecessor-fixture-unreconciled"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-exit-19-allocation-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Commit the transition to a distinct, centrally registered exit 19 and verify old complete and new partial contracts.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "exit-transition-decision-inconsistent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-consumer-compat",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-exit-allocation-home",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-truncation-signal-not-in-structured-report",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-zero-item-predecessor-fixture-unreconciled",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-exit-19-allocation-unverified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Pin exact zero, negative, override and one-short cases using the public fixture and true empty case.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-zero-items-ambiguity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-zero-budget-empty-model-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-override-and-negative-semantics-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Pin exact zero, negative, override and one-short cases using the public fixture and true empty case.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-zero-items-ambiguity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-zero-budget-empty-model-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-override-and-negative-semantics-unstated",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Use one default source and explicitly document ranking, help, skill and the CLI reference.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-default-value-homes"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-skill-home"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-docs-cli-reference"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-partial-ranking-rule-unstated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-skill-documentation-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Use one default source and explicitly document ranking, help, skill and the CLI reference.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-default-value-homes",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-cwl-skill-home",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "cw1-docs-cli-reference",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-partial-ranking-rule-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cw1-plan-skill-documentation-unverified",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "label": "exact",
+    "items": 559,
+    "pairs": 12,
+    "exit": 0,
+    "complete": true,
+    "reason": "complete",
+    "work": {
+      "items": 559,
+      "pairs": 12
+    },
+    "group_count": 6,
+    "ranked_prefix": true,
+    "stderr": ""
+  },
+  {
+    "label": "one-item-short",
+    "items": 558,
+    "pairs": 12,
+    "exit": 19,
+    "complete": false,
+    "reason": "items-limit",
+    "work": {
+      "items": 558,
+      "pairs": 12
+    },
+    "group_count": 6,
+    "ranked_prefix": true,
+    "stderr": "Partial consolidation search (items-limit). This scan used 558 items and 12 pairs. Unseen groups may rank higher. Increase the limiting budget to retry."
+  },
+  {
+    "label": "one-pair-short",
+    "items": 559,
+    "pairs": 11,
+    "exit": 19,
+    "complete": false,
+    "reason": "pairs-limit",
+    "work": {
+      "items": 530,
+      "pairs": 11
+    },
+    "group_count": 6,
+    "ranked_prefix": true,
+    "stderr": "Partial consolidation search (pairs-limit). This scan used 530 items and 11 pairs. Unseen groups may rank higher. Increase the limiting budget to retry."
+  },
+  {
+    "label": "zero-items",
+    "items": 0,
+    "pairs": 0,
+    "exit": 19,
+    "complete": false,
+    "reason": "items-limit",
+    "work": {
+      "items": 0,
+      "pairs": 0
+    },
+    "group_count": 0,
+    "ranked_prefix": true,
+    "stderr": "Partial consolidation search (items-limit). This scan used 0 items and 0 pairs. Unseen groups may rank higher. Increase the limiting budget to retry."
+  },
+  {
+    "label": "zero-pairs",
+    "items": 559,
+    "pairs": 0,
+    "exit": 19,
+    "complete": false,
+    "reason": "pairs-limit",
+    "work": {
+      "items": 386,
+      "pairs": 0
+    },
+    "group_count": 5,
+    "ranked_prefix": true,
+    "stderr": "Partial consolidation search (pairs-limit). This scan used 386 items and 0 pairs. Unseen groups may rank higher. Increase the limiting budget to retry."
+  }
+]

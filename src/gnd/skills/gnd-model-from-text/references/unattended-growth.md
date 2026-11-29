@@ -151,7 +151,11 @@ for a measurement. Its four arguments are the exact source value (a
 `fractions.Fraction`), source unit, stored unit, and exact multiplicative scale.
 For example, 0.5 metres in a centimetre role uses
 `SourceQuantity(Fraction(1, 2), "m", "cm", Fraction(100))`. Derive scale and
-identity conventions from the source format and schema. Return `None` if a
+identity conventions from the source format and schema. For Number and Float,
+integral converted quantities retain exact integer identity. Fractional results
+round once to the nearest binary64 value. Integer, Decimal and Rational use
+exact conversion. When their wire type cannot represent a result, defer the
+row or revise the source contract using the source’s stated precision. Return `None` if a
 registered binding lacks evidence. The grower receives all failed role checks
 for its slot. Without source bindings, numeric representation checks still run.
 Hosts that already perform these checks inside their own gate may continue
@@ -166,7 +170,7 @@ must raise. An empty mapping means the gate accepted every row.
 
 Ask the grower for a JSON object mapping rejected locations to corrected row
 objects. A tagged replacement carries `fact_type` and `row` and may echo the request’s
-`reason` field. The tag must match the rejected slot. Each slot retains its original fact and role contract. An omitted slot
+`reason` field. The fields `fact_type` and `row` are reserved for tagged replacements and must appear together. The tag must match the rejected slot. Each slot retains its original fact and role contract. An omitted slot
 keeps its row contents. The gate reassesses every row in the candidate,
 including unchanged rows affected by a correction elsewhere.
 

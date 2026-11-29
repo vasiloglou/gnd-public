@@ -337,3 +337,31 @@ def test_numeric_identifiers_use_the_declared_numeric_identity(primitive, stored
     result = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(primitive),
                                        bindings={"length": lambda *_: key})
     assert result.repair_request() == {}
+
+
+@pytest.mark.parametrize(("primitive","value","issue"), [
+    ("Number", 100/3600, None), ("Float", 100/3600, None),
+    ("Float", 0.0278, "convert"), ("Decimal", "0.027777777777777778", "exactly"),
+    ("Integer", 0, "fractional"), ("Rational", "1/36", None),
+])
+def test_unit_conversion_uses_target_precision(primitive, value, issue):
+    from fractions import Fraction
+    from gnd.growth_rows import SourceQuantity
+
+    reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["channel", value]}]}]}
+    s = GrowthRowRepair.for_model(reply, lambda _: {}, _measurement_model(primitive),
+                                  bindings={"length": lambda *_: SourceQuantity(Fraction(100),"s","h",Fraction(1,3600))})
+    if issue is None:
+        assert not s.repair_request()
+    else:
+        assert issue in s.repair_request()["fact_types[0].rows[0]"]["reason"]
+
+
+@pytest.mark.parametrize("partial", [{"fact_type":"another","values":[1]}, {"row":{"values":[1]},"reason":"x"}])
+def test_partial_tag_cannot_fall_through_to_plain_gate(partial):
+    slot = "fact_types[0].rows[0]"
+    r = {"fact_types": [{"id": "reading", "rows": [{"missing": True}]}]}
+    def gate(candidate):
+        return {slot:"repair"} if candidate["fact_types"][0]["rows"][0].get("missing") else {}
+    with pytest.raises(ValueError, match="both fact_type and row"):
+        GrowthRowRepair(r, gate).retry({slot: partial})

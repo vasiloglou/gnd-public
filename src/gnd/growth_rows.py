@@ -6,7 +6,7 @@ from fractions import Fraction
 from typing import Any
 
 from gnd.documents import Model
-from gnd.exact_numbers import BINARY_KINDS, KINDS
+from gnd.exact_numbers import BINARY_KINDS, KINDS, encode
 from gnd.model_index import ModelIndex
 from gnd.popvalidate import accepts_population_scalar
 
@@ -54,12 +54,6 @@ BindingResolver = Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], Sou
 _NUMERIC = BINARY_KINDS | KINDS | {"Integer"}
 
 
-def _wire_quantity(value):
-    # Preserve the shortest round-tripping decimal of a JSON float. Integers
-    # and exact numeric strings already have a lossless Fraction constructor.
-    return Fraction(str(value) if isinstance(value, float) else value)
-
-
 def _conversion_hint(role, expected):
     prefix = f"{role} uses {expected.target_unit}; convert the source value"
     try:
@@ -67,6 +61,28 @@ def _conversion_hint(role, expected):
     except ValueError:
         # Python can refuse decimal display of large integers or fractions.
         return f"{prefix} from {expected.source_unit} using the declared scale"
+
+
+def _quantity_issue(role, primitive, value, typed, expected):
+    target = expected.value * expected.scale
+    if primitive in BINARY_KINDS:
+        # Integral results have an exact JSON integer representation, even past
+        # binary64 precision. Round fractional results only once at the boundary.
+        try:
+            target = target.numerator if target.denominator == 1 else float(target)
+        except OverflowError:
+            return f"{role} exceeds the finite {primitive} range in {expected.target_unit}"
+        matches = typed and value == target
+    else:
+        if primitive in KINDS:
+            try:
+                encode(primitive, target)
+            except ValueError:
+                return f"{role} cannot represent the source conversion exactly as {primitive} in {expected.target_unit}"
+        elif target.denominator != 1:
+            return f"{role} cannot represent a fractional source conversion as Integer in {expected.target_unit}"
+        matches = typed and Fraction(value) == target
+    return None if matches else _conversion_hint(role, expected)
 
 
 def _binding_issues(index, layouts, contracts, reply, host_drops):
@@ -102,7 +118,7 @@ def _binding_issues(index, layouts, contracts, reply, host_drops):
                     if numeric or primitive == "Boolean":
                         if not accepts_population_scalar(primitive, expected):
                             raise TypeError(f"source identifier for {player} must use the {primitive} wire type")
-                        matches = typed and (_wire_quantity(value) == _wire_quantity(expected) if numeric
+                        matches = typed and (Fraction(value) == Fraction(expected) if numeric
                                              else isinstance(value, bool) and value == expected)
                     elif isinstance(expected, str):
                         matches = value == expected
@@ -115,8 +131,9 @@ def _binding_issues(index, layouts, contracts, reply, host_drops):
                             explanation = f"in the declared {primitive} wire type"
                         issues.append(f"{role} requires the source identifier {explanation}")
                 elif isinstance(expected, SourceQuantity) and numeric:
-                    if not typed or _wire_quantity(value) != expected.value * expected.scale:
-                        issues.append(_conversion_hint(role, expected))
+                    issue = _quantity_issue(role, primitive, value, typed, expected)
+                    if issue:
+                        issues.append(issue)
                 else:
                     raise TypeError(f"invalid binding contract for {player}")
             if issues:
@@ -209,7 +226,9 @@ class GrowthRowRepair:
             raise TypeError("a row repair must be a replacement row object")
         replacements = dict(patch)
         for slot, replacement in patch.items():
-            if "fact_type" in replacement and "row" in replacement:
+            if "fact_type" in replacement or "row" in replacement:
+                if not {"fact_type", "row"} <= replacement.keys():
+                    raise ValueError("tagged repair requires both fact_type and row")
                 if replacement.keys() - {"fact_type", "row", "reason"}:
                     raise ValueError("unexpected fields in tagged repair")
                 fact, _ = self._slots[slot]

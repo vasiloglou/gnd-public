@@ -5,9 +5,11 @@ Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased: targeted growth repairs
+## Unreleased: targeted growth repairs and checker imports
 
 Targeted repairs preserve previously accepted growth rows. [PR #361](https://github.com/vasiloglou/gnd-public/pull/361).
+
+For 0.7.0, 17 checker re-exports now require their standard-library import paths. For example, import `Protocol` from `typing` and `UTC` from `datetime`. [Complete list of replacements](refactoring-import-migration.md#checker-imports-in-070).
 
 ## 0.6.0 (2026-11-29)
 

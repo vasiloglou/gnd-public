@@ -1,0 +1,2 @@
+?a  f_assertion_cites_passage  ?f  ?b  f_version_has_passage  ?f   => ?a  f_assertion_in_version  ?b	1.000000	1.000000	1.000000	30	30	30	-1
+?e  f_assertion_cites_passage  ?b  ?e  f_assertion_in_version  ?a   => ?a  f_version_has_passage  ?b	1.000000	1.000000	1.000000	30	30	30	-2

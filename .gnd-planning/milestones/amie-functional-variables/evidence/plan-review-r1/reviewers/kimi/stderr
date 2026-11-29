@@ -1,0 +1,97 @@
+812b57650f5ba7e336f0381b2164694043f3428cbc1239bd12430d748a22ea27  .gnd-planning/milestones/amie-functional-variables/notes/amie-functional-variables-plan.md
+amie-functional-variables-plan.md
+phase-AF1-spec.md
+plan-request-r1.json
+evidence
+notes
+GndAmieFunctionalProbe.java
+native-variable-positions.tsv
+upstream-release.json
+tests/test_ilp_amie.py
+tests/test_ilp_amie_constants.py
+docs/how-to/compare-ilp-learners.md
+docs/reference/ilp-bridge.md
+expected
+model.orm.yaml
+population.yaml
+rules.json
+tests/test_ilp_amie.py:480:LIVE_ROOT = EVIDENCE / "live"
+tests/fixtures/ilp_learners/close/cases.json
+tests/fixtures/ilp_learners/il4/expected/staffing/relations.json
+tests/fixtures/ilp_learners/il4/expected/staffing/facts.tsv
+tests/fixtures/ilp_learners/il4/rules.json
+33:EVIDENCE = REPO_ROOT / ".gnd-planning" / "milestones" / "ilp-learners" / "evidence" / "IL4"
+close
+il1
+il2
+il3
+il4
+il5
+il6
+invocation-1
+invocation-2
+.gnd-planning/milestones/ilp-learners/evidence/IL4/final-gate.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-1/raw-stderr.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-1/rules.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-1/import-stderr.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-1/raw-stdout.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-2/raw-stderr.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-2/rules.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-2/raw-stdout.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/gate-files.txt
+.gnd-planning/milestones/ilp-learners/evidence/IL4/probe/raw-stderr.txt
+cat: illegal option -- A
+usage: cat [-belnstuv] [file ...]
+---
+cat: illegal option -- A
+usage: cat [-belnstuv] [file ...]
+?a  f_based_at  ?b   => ?a  f_parks_at  ?b^I0.950000^I-19.000000^I0.950000^I19^I-1^I20^I-1
+?a  f_parks_at  ?b   => ?a  f_based_at  ?b^I0.950000^I-19.000000^I0.950000^I19^I-1^I20^I-1
+?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_based_at  ?b^I1.000000^I-20.000000^I1.000000^I20^I-1^I20^I-1
+?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b^I1.000000^I-5.000000^I1.000000^I5^I-1^I5^I-1
+?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_parks_at  ?b^I0.950000^I-19.000000^I0.950000^I19^I-1^I20^I-1
+?a  f_based_at  ?f  ?b  f_team_site  ?f   => ?a  f_works_in  ?b^I1.000000^I-20.000000^I0.555556^I20^I-1^I36^I-1
+?e  f_parks_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b^I1.000000^I-5.000000^I0.833333^I5^I-1^I6^I-1
+?a  f_parks_at  ?f  ?b  f_team_site  ?f   => ?a  f_works_in  ?b^I0.950000^I-19.000000^I0.542857^I19^I-1^I35^I-1
+---
+?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b^I1.000000^I1.000000^I1.000000^I5^I5^I5^I-1
+?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_based_at  ?b^I1.000000^I1.000000^I1.000000^I20^I20^I20^I-1
+'u10' | ?A  r  ?b   => ?A  s  ?b | functional: -1 | expect: ['refusal']
+['story', 'parse', 'import']
+p1 | fv: -1 | head: ?a  s  ?b | accepted: True
+p3 | fv: -1 | head: ?a  s  site:north | accepted: True
+p4 | fv: -1 | head: ?a  s  ?b | accepted: True
+p4 | fv: -1 | head: ?a  r  ?b | accepted: True
+u2 | fv: Functional Variable | head: Rule | accepted: False
+u4 | fv: -1 | head: ?a  s  ?b | accepted: False
+u5 | fv: -1 | head: ?a  s  ?e | accepted: False
+u6 | fv: -1 | head: ?a  s  ?b | accepted: False
+u7 | fv: -1 | head: ?a  r  ?b  ?a  s  ?b | accepted: False
+u8 | fv: -1 | head: ?a  t  ?b | accepted: False
+u9 | fv: -1 | head: ?a  s  ?b | accepted: False
+u10 | fv: -1 | head: ?A  s  ?b | accepted: False
+u11 | fv: -1 | head: ?a  s  ?b | accepted: False
+u12 | fv: -1 | head: ?a  s  ?b | accepted: False
+u13 | fv: -1 | head: ?a  s  ?b | accepted: False
+u13 | fv: -1 | head: ?a  r  ?b | accepted: False
+u14 | fv: -1 | head: ?a  s  ?b | accepted: False
+u14 | fv: -1 | head: ?a  s  ?b | accepted: False
+u15 | fv: -1 | head: ?a  s  ?b | accepted: False
+u16 | fv: -1 | head: ?a  s  ?b | accepted: False
+./src/gnd/examples/staffing/learners/amie/rules.txt
+./src/gnd/examples/staffing/learners/amie-2/rules.txt
+./.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-1/rules.txt
+./.gnd-planning/milestones/ilp-learners/evidence/IL4/live/invocation-2/rules.txt
+./tests/fixtures/ilp_learners/il4/expected/staffing
+./src/gnd/examples/staffing
+?a  f_based_at  ?b   => ?a  f_parks_at  ?b^I0.950000^I-19.000000^I0.950000^I19^I-1^I20^I-1
+?a  f_parks_at  ?b   => ?a  f_based_at  ?b^I0.950000^I-19.000000^I0.950000^I19^I-1^I20^I-1
+?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_based_at  ?b^I1.000000^I-20.000000^I1.000000^I20^I-1^I20^I-1
+?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b^I1.000000^I-5.000000^I1.000000^I5^I-1^I5^I-1
+?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_parks_at  ?b^I0.950000^I-19.000000^I0.950000^I19^I-1^I20^I-1
+?a  f_based_at  ?f  ?b  f_team_site  ?f   => ?a  f_works_in  ?b^I1.000000^I-20.000000^I0.555556^I20^I-1^I36^I-1
+?e  f_parks_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b^I1.000000^I-5.000000^I0.833333^I5^I-1^I6^I-1
+?a  f_parks_at  ?f  ?b  f_team_site  ?f   => ?a  f_works_in  ?b^I0.950000^I-19.000000^I0.542857^I19^I-1^I35^I-1
+---
+?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b^I1.000000^I1.000000^I1.000000^I5^I5^I5^I-1
+?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_based_at  ?b^I1.000000^I1.000000^I1.000000^I20^I20^I20^I-1

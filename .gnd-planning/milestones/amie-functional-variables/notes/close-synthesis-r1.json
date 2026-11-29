@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "run_sha256": "c4018e28721a5d5a5a3d100ef0e930227001269228f5fcedf50fe2fd97c202e8",
+  "summary": "Five valid opinions established quorum. Claude and Qwen requested explicit negative control outcomes and revision binding. Qwen also requested a link from the close record to both documentation changes. Codex, Gemini and Kimi raised no concerns. The GLM response was malformed.",
+  "agreed_concerns": [
+    {
+      "title": "Measure receipt-bound second-row refusal for a body-only variable, record other negative outcomes and restore the original bytes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "negative-controls-outcome-unstated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-bodyonly-id-refusal-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Measure receipt-bound second-row refusal for a body-only variable, record other negative outcomes and restore the original bytes."
+    },
+    {
+      "title": "Relate the tested parser and verified phase inputs to the exact close revision using Git object identity.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "test-revision-binding"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-close-revision-unbound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-2",
+      "severity": "medium",
+      "summary": "Relate the tested parser and verified phase inputs to the exact close revision using Git object identity."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "af1-bridge-reference-update-unrecorded"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Measure receipt-bound second-row refusal for a body-only variable, record other negative outcomes and restore the original bytes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "negative-controls-outcome-unstated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-bodyonly-id-refusal-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Measure receipt-bound second-row refusal for a body-only variable, record other negative outcomes and restore the original bytes.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "negative-controls-outcome-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-bodyonly-id-refusal-unmeasured",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Relate the tested parser and verified phase inputs to the exact close revision using Git object identity.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "test-revision-binding"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-close-revision-unbound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Relate the tested parser and verified phase inputs to the exact close revision using Git object identity.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "test-revision-binding",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-close-revision-unbound",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify the bridge reference and worked-example changes that implement the documentation deliverable.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-bridge-reference-update-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Identify the bridge reference and worked-example changes that implement the documentation deliverable.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-bridge-reference-update-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

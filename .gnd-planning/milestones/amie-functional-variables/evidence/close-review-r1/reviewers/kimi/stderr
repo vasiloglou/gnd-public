@@ -1,0 +1,50 @@
+75153dc8a85beedd6b00c3784a9bbbe06777b6ed17d4914e14c9a935c91972fd  .gnd-planning/milestones/amie-functional-variables/notes/amie-functional-variables-plan.md
+961ac68f31542ae3afcf6474aefa0ce98de9cc1b80754719f53e82ade604c3f4  .gnd-planning/milestones/amie-functional-variables/notes/close-results.md
+8c355881518e926851a60ff172abbaafdfe3f0b7ed8a66949035385e468c2585  .gnd-planning/milestones/amie-functional-variables/notes/close-delta.md
+.gnd-planning/milestones/amie-functional-variables/evidence/AF1/:
+total 96
+drwxr-xr-x@ 13 ***  wheel   416 Nov 28 17:14 .
+drwxr-xr-x@  4 ***  wheel   128 Nov 28 17:09 ..
+-rw-r--r--@  1 ***  wheel   991 Nov 28 17:03 GndAmieFunctionalProbe.java
+-rw-r--r--@  1 ***  wheel   598 Nov 28 17:12 dynamic-query-successor.json
+-rw-r--r--@  1 ***  wheel  3934 Nov 28 17:14 lexical-observations.json
+-rw-r--r--@  1 ***  wheel   181 Nov 28 17:03 native-variable-positions.tsv
+-rw-r--r--@  1 ***  wheel  1064 Nov 28 17:12 public-replay.json
+-rw-r--r--@  1 ***  wheel  5201 Nov 28 17:12 replay_reported.py
+-rw-r--r--@  1 ***  wheel   995 Nov 28 17:10 reported-parsed.json
+-rw-r--r--@  1 ***  wheel   280 Nov 28 17:10 reported-rules.tsv
+-rw-r--r--@  1 ***  wheel  1700 Nov 28 17:10 threshold-runs.json
+-rw-r--r--@  1 ***  wheel   310 Nov 28 17:03 upstream-release.json
+-rw-r--r--@  1 ***  wheel   628 Nov 28 17:10 upstream-threshold-help.txt
+
+.gnd-planning/milestones/amie-functional-variables/notes/:
+total 176
+drwxr-xr-x@ 13 ***  wheel    416 Nov 28 17:17 .
+drwxr-xr-x@  6 ***  wheel    192 Nov 28 17:14 ..
+-rw-r--r--@  1 ***  wheel   3703 Nov 28 17:14 AF1-Claude-review-r2.md
+-rw-r--r--@  1 ***  wheel   4541 Nov 28 17:13 AF1-Claude-review.md
+-rw-r--r--@  1 ***  wheel   6741 Nov 28 17:10 amie-functional-variables-plan.md
+-rw-r--r--@  1 ***  wheel   1541 Nov 28 17:14 close-delta.md
+-rw-r--r--@  1 ***  wheel   1717 Nov 28 17:17 close-request-r1.json
+-rw-r--r--@  1 ***  wheel   3746 Nov 28 17:17 close-results.md
+-rw-r--r--@  1 ***  wheel   4551 Nov 28 17:10 phase-AF1-spec.md
+-rw-r--r--@  1 ***  wheel   1245 Nov 28 17:03 plan-request-r1.json
+-rw-r--r--@  1 ***  wheel  29997 Nov 28 17:09 plan-review-r1.md
+-rw-r--r--@  1 ***  wheel  11520 Nov 28 17:09 plan-synthesis-r1.json
+drwxr-xr-x@  4 ***  wheel    128 Nov 28 17:13 reviews
+{
+ "story": "IL4's corpus (IL4-D12 (o)), written before the code. 'parse' cases feed parse_rules one RULES text; 'import' cases run gnd import mined-rules over the staffing fixture (model.orm.yaml, population.yaml) with a matching run record. 'drop' empties those fact types' facts in a copy of the population, keeping covers.",
+ "parse": [
+  {
+   "id": "p1",
+   "story": "AMIE 4.0.0's own line, as the probe printed it: kept atoms, Support, body size absent (-1).",
+   "text": "?a  r  ?b   => ?a  s  ?b\t1.000000\t-2.000000\t1.000000\t2\t-1\t20\t-1\n",
+   "expect": {
+    "rules": [
+     {
+      "bo
+
+---
+?a  f_assertion_cites_passage  ?f  ?b  f_version_has_passage  ?f   => ?a  f_assertion_in_version  ?b	1.000000	1.000000	1.000000	30	30	30	-1
+?e  f_assertion_cites_passage  ?b  ?e  f_assertion_in_version  ?a   => ?a  f_version_has_passage  ?b	1.000000	1.000000	1.000000	30	30	30	-2
+{"id": "a2", "story": "Two holding rules; the second has 20 bindings but 5 distinct head pairs, so 5 of 5.", "rules": ["?a  f_works_in  ?b  ?b  f_team_site  ?c   => ?a  f_based_at  ?c\t1.000000\t-2.000000\t1.000000\t20\t-1\t20\t-1", "?a  f_works_in  ?b  ?a  f_based_at  ?c   => ?b  f_team_site  ?c\t1.000000\t-2.000000\t1.000000\t5\t-1\t20\t-1"], "expect": {"exit": 0, "constraints": [{"type": "guarded", "antecedent": [{"fact_type": "works_in", "bind": {"staff": "$a", "team": "$b"}}, {"fact_type": "team_site", "bind": {"team": "$b", "site": "$c"}}], "consequent": {"atom": {"fact_type": "based_at", "bind": {"staff": "$a", "site": "$c"}}}}, {"type": "guarded", "antecedent": [{"fact_type": "works_in", "bind": {"staff": "$a", "team": "$b"}}, {"fact_type": "based_at", "bind": {"staff": "$a", "site

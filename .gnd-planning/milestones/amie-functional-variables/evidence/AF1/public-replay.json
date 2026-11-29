@@ -1,0 +1,47 @@
+[
+  {
+    "case": "invalid-second",
+    "exit": 3,
+    "proposal_exists": false,
+    "stderr": "unparsable: line 2: functional variable '-26' is not in AMIE's spelling"
+  },
+  {
+    "case": "clean",
+    "exit": 0,
+    "proposal_exists": true,
+    "stderr": "",
+    "rules": [
+      {
+        "support": {
+          "denominator": 30,
+          "numerator": 30
+        },
+        "reported": {
+          "body_size": 30,
+          "functional_variable": "-1",
+          "head_coverage": "1.000000",
+          "pca_body_size": "30",
+          "pca_confidence": "1.000000",
+          "std_confidence": "1.000000",
+          "support": 30
+        }
+      },
+      {
+        "support": {
+          "denominator": 30,
+          "numerator": 30
+        },
+        "reported": {
+          "body_size": 30,
+          "functional_variable": "-2",
+          "head_coverage": "1.000000",
+          "pca_body_size": "30",
+          "pca_confidence": "1.000000",
+          "std_confidence": "1.000000",
+          "support": 30
+        }
+      }
+    ],
+    "operations": 2
+  }
+]

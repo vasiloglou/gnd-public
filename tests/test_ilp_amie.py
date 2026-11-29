@@ -663,3 +663,74 @@ def test_r7_a_body_size_that_agrees_is_recorded_true(tmp_path):
     result, _ = _import(tmp_path, [f"{GOOD}\t1.000000\t1.000000\t1.000000\t20\t20\t20\t-1"])
     assert result.returncode == 0, result.stderr
     assert [row["body_size_agrees"] for row in json.loads(result.stdout)["rules"]] == [True]
+
+
+def test_numeric_functional_ids_follow_head_letters_in_either_position():
+    from string import ascii_lowercase
+
+    from gnd.export.ilp_amie import parse_rules
+
+    for number, letter in enumerate(ascii_lowercase, 1):
+        variable = "?" + letter
+        for subject, obj in ((variable, "site:north"), ("site:north", variable)):
+            row = _line(f"{subject} r {obj} => {subject} s {obj}").split("\t")
+            row[-1] = f"-{number}"
+            assert parse_rules("\t".join(row))[0]["figures"]["functional_variable"] == row[-1]
+
+
+@pytest.mark.parametrize("raw", ["-2", "-4", "-27", "-02", "2", "0", "-0", "-٢", "−3", "?aa", ""])
+def test_bad_functional_figure_refuses_the_rule(raw):
+    from gnd.export.ilp import IlpError
+    from gnd.export.ilp_amie import parse_rules
+
+    row = _line("?b r ?c => ?c s site:north").split("\t")
+    row[-1] = raw
+    with pytest.raises(IlpError, match="line 1: functional variable"):
+        parse_rules("\t".join(row))
+
+
+@pytest.mark.parametrize("figure", ["-1", "?z"])
+def test_legacy_functional_figures_need_no_matching_head_variable(figure):
+    from gnd.export.ilp_amie import parse_rules
+
+    row = _line("?b r ?c => ?b s ?c").split("\t")
+    row[-1] = figure
+    assert parse_rules("\t".join(row))[0]["figures"]["functional_variable"] == figure
+
+
+@pytest.mark.parametrize("damage", [None, "bad-id", "wrong-support", "empty"])
+def test_mixed_functional_ids_at_receipt_bound_import(tmp_path, damage):
+    case = next(case for case in CORPUS["import"] if case["id"] == "a2")
+    lines = [line.split("\t") for line in case["rules"]]
+    lines[1][-1] = "-2"
+    if damage == "bad-id":
+        lines[1][-1] = "-26"
+    elif damage == "wrong-support":
+        lines[1][4] = "9"
+    elif damage == "empty":
+        lines = []
+    result, out = _import(tmp_path, ["\t".join(fields) for fields in lines])
+    if damage is not None:
+        expected = {"bad-id": "line 2: functional variable", "wrong-support": "support-mismatch",
+                    "empty": "unparsable: no rule"}
+        assert result.returncode == 3 and expected[damage].encode() in result.stderr
+        assert not out.exists() and not result.stdout
+        return
+    assert result.returncode == 0, result.stderr
+    rows = json.loads(result.stdout)["rules"]
+    assert [row["reported"]["functional_variable"] for row in rows] == ["-1", "-2"]
+    assert [row["reported"]["support"] for row in rows] == [20, 5]
+    assert [row["reported"]["body_size"] for row in rows] == [None, None]
+    assert [row["reported"]["std_confidence"] for row in rows] == ["-2.000000"] * 2
+    assert [row["support"] for row in rows] == [
+        {"numerator": n, "denominator": n} for n in (20, 5)
+    ]
+    assert len(_constraints(out)) == 2
+    original = out.read_bytes()
+    work = out.parent
+    (work / "rules.txt").write_text("malformed\n")
+    repeated = run_main(["import", "mined-rules", str(work / "model.orm.yaml"), str(work / "rules.txt"),
+                         "--population", str(work / "population.yaml"), "--reported", str(work / "reported.json"),
+                         "--target", "amie", "--out", str(out), "--actor", "il4-test",
+                         "--requested-at", REQUESTED_AT])
+    assert repeated.returncode == 11 and out.read_bytes() == original

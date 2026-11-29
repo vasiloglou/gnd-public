@@ -523,3 +523,7 @@ After the three refactoring milestones, process these two in order. Each is a se
 |---|---|---|---|
 | 4 | [Consolidation work limits](milestones/consolidation-work-limits/notes/consolidation-work-limits-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/11) | [#349](https://github.com/vasiloglou/gnd-public/issues/349) | [CW1](milestones/consolidation-work-limits/notes/phase-CW1-spec.md) |
 | 5 | [AMIE functional variables](milestones/amie-functional-variables/notes/amie-functional-variables-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/12) | [#351](https://github.com/vasiloglou/gnd-public/issues/351) | [AF1](milestones/amie-functional-variables/notes/phase-AF1-spec.md) |
+
+## Analytics M3 repairs — closed November 29
+
+The owner accepted the delivered repairs with 96 of 96 measured candidates in agreement and 776 candidates unverified. The exhaustive audit remains deferred. [Milestone close](milestones/analytics-m3-repairs/014-milestone-close.md).

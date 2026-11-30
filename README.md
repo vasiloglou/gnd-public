@@ -109,6 +109,9 @@ eight with recorded sessions.
 
 - **[Run a check in 60 seconds](docs/quickstart.md):** find a shipping deadline
   violation, inspect the changed facts and verify the repair. No API key needed.
+- **[Discover rules with SAT and SMT](https://vasiloglou.github.io/gnd-public/tutorials/solver-discovery/)**.
+  Infer a shipping fee from invoices and trace a credit-policy conflict. The
+  `gnd-induce` skill runs `gnd discover` with `--solver sat` (MiniSat22) or `--solver z3` (Z3).
 - **[Build a course planner](docs/tutorials/course-planner.md):** Claude Code models a
   registrar's rules, a small model plans a semester, and GND refuses the plan that
   skips a prerequisite. Every session shown is a real recording.

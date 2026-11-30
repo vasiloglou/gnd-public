@@ -1,0 +1,13 @@
+format_version: 2
+population:
+  model: model.yaml
+  model_id: urn:st1:c
+  source: fixture
+  covers: [above, exact, report]
+instances: {}
+facts:
+  exact:
+    - {cohort: North, count: 15, unit: visits}
+    - {cohort: South, count: 15, unit: visits}
+  report:
+    - {finding: smoother scheduling, cohort: North}

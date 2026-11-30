@@ -1,0 +1,62 @@
+version: 2
+model_id: urn:st1:b
+source:
+  kind: prose
+  mode: unattended
+  reviewer: none
+  documents:
+  - {sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, label: source.txt}
+object_types:
+- id: member
+  name: Member
+  kind: value
+  primitive: String
+  provenance:
+    spans:
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
+- id: shift
+  name: Shift
+  kind: value
+  primitive: String
+  provenance:
+    spans:
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
+fact_types:
+- id: assigned
+  reading: '{Member} is assigned to {Shift}'
+  roles:
+  - {object_type: member, role_name: item}
+  - {object_type: shift, role_name: shift}
+  provenance:
+    spans:
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
+- id: lamp
+  reading: '{Member} carries a lamp'
+  roles:
+  - {object_type: member, role_name: item}
+  provenance:
+    spans:
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
+constraints:
+- type: guarded
+  id: night_lamp
+  modality: deontic
+  status: proposed
+  source: llm-inferred
+  rationale: The passage states a crew lighting policy.
+  antecedent:
+  - fact_type: assigned
+    bind: {item: $s, shift: night}
+  consequent:
+    atom:
+      fact_type: lamp
+      bind: {item: $s}
+  provenance:
+    spans:
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
+    rationale_world_fact: The policy names the night shift.

@@ -1,0 +1,6 @@
+{
+  "a": {"listed": ["Elm", "Iris", "Yew"], "near_misses": ["Ash", "Rue"], "venue_rows": [["Elm","Hall"],["Iris","Hall"],["Yew","Loft"]], "lifted_counterexample": "Elm", "rule_crosswalk": {"listed":"listed","poster_invitation":"poster_invitation"}, "row_crosswalk": {"note_venue":"submission_venue","poster_venue":"submission_venue"}},
+  "b": {"satisfied":"Moss","outsider":"Fern","converse":"contradicted","strengthening":"unsupported","reason":"Fern carries a lamp without a night assignment. The text gives no rule about day assignments."},
+  "c": {"above":["North",15,"visits"],"exact":["South",15,"visits"],"report":["North","smoother scheduling"],"deferral":{"passage":"A margin note says “18 visits” without identifying the cohort.","reason":"Cohort unidentified"},"unknown":"The exact North count and a causal proof are unavailable."},
+  "d": {"root_errors":1,"affected_rows":["withdrawn","inspection"],"omission":"The ivory vase was catalogued on 3 April 2025.","reason":"Withdrawal contradicts an explicit negative. The consequent lacks an evidenced premise. The rule itself is supported.","redaction":"unassessable","failure":"incomplete"}
+}

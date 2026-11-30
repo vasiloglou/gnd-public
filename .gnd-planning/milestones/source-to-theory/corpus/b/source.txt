@@ -1,0 +1,3 @@
+A crew member assigned to the night shift should carry a lamp.
+Moss works the night shift and carries a lamp. Fern is assigned to the day shift and also carries a lamp. Fern has no night assignment.
+Roster entries give shift assignments. The policy says nothing about what day-shift members should carry.

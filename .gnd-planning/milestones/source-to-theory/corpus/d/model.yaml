@@ -1,0 +1,32 @@
+version: 2
+model_id: urn:st1:d
+source: {kind: text-conversation, mode: one-shot, confidence: standard}
+object_types:
+- {id: object, name: Object, kind: value, primitive: String}
+- {id: date, name: Date, kind: value, primitive: String}
+fact_types:
+- id: withdrawn
+  reading: '{Object} was withdrawn'
+  roles:
+  - {object_type: object, role_name: item}
+- id: retained
+  reading: '{Object} was never withdrawn'
+  roles:
+  - {object_type: object, role_name: item}
+- id: inspection
+  reading: '{Object} is marked for inspection'
+  roles:
+  - {object_type: object, role_name: item}
+  derivation: derived
+  storage: computed
+  derivation_rule:
+    head: {item: $s}
+    clauses:
+    - body:
+      - fact_type: withdrawn
+        bind: {item: $s}
+- id: catalogued
+  reading: '{Object} was catalogued on {Date}'
+  roles:
+  - {object_type: object, role_name: item}
+  - {object_type: date, role_name: date}

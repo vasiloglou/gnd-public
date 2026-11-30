@@ -1,0 +1,38 @@
+format_version: 2
+population:
+  model: model.yaml
+  model_id: urn:st1:a
+  source: fixture
+  covers: [accepted, registered, invited, listed, poster_identity, rostered, submission_venue]
+instances:
+  note: [Elm, Ash, Rue]
+  poster: [Iris, Yew]
+facts:
+  accepted:
+  - {item: Elm}
+  - {item: Ash}
+  - {item: Yew}
+  registered:
+  - {item: Elm}
+  - {item: Rue}
+  - {item: Yew}
+  invited:
+  - {item: Iris}
+  - {item: Yew}
+  listed:
+  - {item: Elm}
+  - {item: Iris}
+  - {item: Yew}
+  poster_identity:
+  - {item: Iris}
+  - {item: Yew}
+  rostered:
+  - {item: Elm}
+  - {item: Iris}
+  - {item: Ash}
+  - {item: Rue}
+  - {item: Yew}
+  submission_venue:
+  - {item: Iris, venue: Hall}
+  - {item: Yew, venue: Loft}
+  - {item: Elm, venue: Hall}

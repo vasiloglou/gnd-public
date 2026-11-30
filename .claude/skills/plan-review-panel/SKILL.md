@@ -21,3 +21,13 @@ from the parent environment or optional owner-only `~/.codex/.env` parsed as dat
 No panel or credential check is required for ordinary scaffold development.
 Missing names refuse before panel spending. One reviewer is not a panel;
 retain every failure/dissent and never turn advisory review into an owner gate.
+
+## Running the panel from Codex
+
+After the owner authorizes the artifacts and recipients, request one-time
+approval on the **first** `gnd review panel` invocation. Run that command alone
+from the checkout root with `sandbox_permissions="require_escalated"`; explain
+that nested reviewer CLIs need their own sandboxes and local account stores.
+Scope the request to this invocation, with its actual arguments. If approval
+is declined or unavailable, stop before launching reviewers. Use ordinary
+workspace permissions for preparation, synthesis and `gnd review finalize`.

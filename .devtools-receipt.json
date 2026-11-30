@@ -3,12 +3,27 @@
     ".claude/skills/components/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/components/SKILL.md",
-      "sha256": "42a9dfa332466aa49a1342792457aed7380b0b6c41f87b342f475464a94bdb18"
+      "sha256": "e3e1c879b04f618951922b30930882b6778be0dcd92f4ff717555fed456a0346"
     },
     ".claude/skills/components/references/build.md": {
       "mode": "0o644",
       "origin": "skills/components/references/build.md",
-      "sha256": "7709021f8ce3c350a9451885656055b2ac457117b902625fcaebb4d0f8682c61"
+      "sha256": "633901fb2ec35dc9dc26c4d7df19cc82ceb8a2b9d6e65044015740520b1a8216"
+    },
+    ".claude/skills/components/references/handoff-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/handoff-rules.json",
+      "sha256": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36"
+    },
+    ".claude/skills/components/references/phase-branch-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/phase-branch-rules.json",
+      "sha256": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9"
+    },
+    ".claude/skills/components/references/phase-trial-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/phase-trial-rules.json",
+      "sha256": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50"
     },
     ".claude/skills/components/references/reader-brief.md": {
       "mode": "0o644",
@@ -18,22 +33,27 @@
     ".claude/skills/components/references/review.md": {
       "mode": "0o644",
       "origin": "skills/components/references/review.md",
-      "sha256": "7fdc105d616b8c4c51cfd0ac38615efaf61eb7155eeca3db3ca1cf525226e12d"
+      "sha256": "fd8056656cc0a6f04ebc385ea41c3b4e2732c3a9a3eea8569d461110719d7741"
     },
     ".claude/skills/components/references/rules.md": {
       "mode": "0o644",
       "origin": "skills/components/references/rules.md",
-      "sha256": "ef9f5fbc1a5334f27ac06c9c65cb151b70e2cf9c2b9c9e404c691777deaade3d"
+      "sha256": "47180cf25ea4e22b984e2f622b94263908730d375faecd1923b406fb758fe6eb"
+    },
+    ".claude/skills/components/references/search-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/search-rules.json",
+      "sha256": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2"
     },
     ".claude/skills/components/scripts/rules_check.py": {
       "mode": "0o755",
       "origin": "skills/components/scripts/rules_check.py",
-      "sha256": "406421faffc39d0bc2461011c19e21e8d9fd366002aa679490bd60203d2f1203"
+      "sha256": "816c7a2401765a847e7958de548d5f576c10dd9fce027681f565137fd187b2b6"
     },
     ".claude/skills/dev-handoff/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/dev-handoff/SKILL.md",
-      "sha256": "2011e125fdcea295b0ec8ef2ef251f35a6fe00f6a7cf65af4425b0c116289f7b"
+      "sha256": "72d4e80a10453c75f5cede80d3a9ad60c7b76ef20a2e7e2582d81d2892988dce"
     },
     ".claude/skills/dev-handoff/agents/openai.yaml": {
       "mode": "0o644",
@@ -43,12 +63,17 @@
     ".claude/skills/dev-handoff/references/handoff.md": {
       "mode": "0o644",
       "origin": "skills/dev-handoff/references/handoff.md",
-      "sha256": "4ab09c9621c60c1f7afdef00aa1eba4d4626d6490cf39fa8bc3222ec55a85629"
+      "sha256": "6e61fc34c4b67366a4a331e488e114466e6df99e2801a6e81ddd84ba908d4871"
+    },
+    ".claude/skills/dev-handoff/references/handoff.orm.json": {
+      "mode": "0o644",
+      "origin": "skills/dev-handoff/references/handoff.orm.json",
+      "sha256": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99"
     },
     ".claude/skills/dev-handoff/scripts/handoff.py": {
       "mode": "0o755",
       "origin": "skills/dev-handoff/scripts/handoff.py",
-      "sha256": "49836ced0ebfb9526c4c1f457f8e8c150f711ba0e738a64ed113883ce9703fd9"
+      "sha256": "bd815148df47eed83d100592514f0c610aa6ef0ef02ad116fc35b33c7ed2a3e0"
     },
     ".claude/skills/dev-handoff/scripts/handoff.settings.json": {
       "mode": "0o644",
@@ -58,7 +83,7 @@
     ".claude/skills/dev-takeover/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/dev-takeover/SKILL.md",
-      "sha256": "bb195ce4f9c1a845217932d8cf267fba8623b2b8ecb179f1b53efe7efbacb9d9"
+      "sha256": "fb6391887a6c3eeb0f68bd51fad312e128ca0ba591de61c98a154b5350220ef5"
     },
     ".claude/skills/dev-takeover/agents/openai.yaml": {
       "mode": "0o644",
@@ -78,7 +103,7 @@
     ".claude/skills/process-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-milestone/SKILL.md",
-      "sha256": "aa7301569bbb22294f5cb14ad154834c05fa246526b54049a14a185f6ed81cb3"
+      "sha256": "a16eb41a5c407302bb4311d82bb7540d1c62db994235588a35d8ad4ffef6cefa"
     },
     ".claude/skills/process-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -88,12 +113,12 @@
     ".claude/skills/process-phase/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/SKILL.md",
-      "sha256": "7c4802d3ca13a92941eb4b1d7a517451f1879360111453e624ecb64016167089"
+      "sha256": "ecb17f24c05515ee23ddfe94142f70991ed9aec12e72203ff10d7a3530718974"
     },
     ".claude/skills/process-phase/references/agent-delegation.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/agent-delegation.md",
-      "sha256": "999c72a5c68689eff0ad2ef371c3e1b337a08f06c3b752ebb30b4b577e5fbf0d"
+      "sha256": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164"
     },
     ".claude/skills/process-phase/references/architect-overrides.md": {
       "mode": "0o644",
@@ -108,7 +133,7 @@
     ".claude/skills/process-phase/references/review-and-record.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/review-and-record.md",
-      "sha256": "e88babdc4ec74686c43204f5af27075ae277a62c7b97bb60c116635003c4c795"
+      "sha256": "b927b292fed0b1e010ef4cbabaa5192189a2fe876965c93761476d7af447b632"
     },
     ".claude/skills/process-phase/references/review-convergence.md": {
       "mode": "0o644",
@@ -123,7 +148,7 @@
     ".claude/skills/process-phase/references/spec-note-contract.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/spec-note-contract.md",
-      "sha256": "6ad61bfc1120656bd980769580f3615519488244d6af15b45fa39bdef02bb989"
+      "sha256": "04cc2505ec39fcfbe6ec8a089d6269aa413b75225dc03ec4979b9454a8cfa76c"
     },
     ".claude/skills/process-phase/references/standing-rules.md": {
       "mode": "0o644",
@@ -138,7 +163,7 @@
     ".claude/skills/process-phase/scripts/review_tool.py": {
       "mode": "0o755",
       "origin": "skills/milestone/process-phase/scripts/review_tool.py",
-      "sha256": "c95e475d6f4cdaccb10a1a6c7c0681f2079c09c8ed66f90eb23c1486d8ed8422"
+      "sha256": "3255c7be40312a1f536c17dec93fcf58ea54cdebac5f4f0caa1066aa6104dda6"
     },
     ".claude/skills/review-pr/SKILL.md": {
       "mode": "0o644",
@@ -153,7 +178,7 @@
     ".claude/skills/start-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/start-milestone/SKILL.md",
-      "sha256": "30e776c708bfb013a7576252542a7e4410b21e417820be6102cb7ff2a987a2fb"
+      "sha256": "aa0cc441f4f3fce0163f2b860dd22e415f9266b78d5a1f67ace60cf070fccda9"
     },
     ".claude/skills/start-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -163,12 +188,27 @@
     ".codex/skills/components/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/components/SKILL.md",
-      "sha256": "42a9dfa332466aa49a1342792457aed7380b0b6c41f87b342f475464a94bdb18"
+      "sha256": "e3e1c879b04f618951922b30930882b6778be0dcd92f4ff717555fed456a0346"
     },
     ".codex/skills/components/references/build.md": {
       "mode": "0o644",
       "origin": "skills/components/references/build.md",
-      "sha256": "7709021f8ce3c350a9451885656055b2ac457117b902625fcaebb4d0f8682c61"
+      "sha256": "633901fb2ec35dc9dc26c4d7df19cc82ceb8a2b9d6e65044015740520b1a8216"
+    },
+    ".codex/skills/components/references/handoff-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/handoff-rules.json",
+      "sha256": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36"
+    },
+    ".codex/skills/components/references/phase-branch-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/phase-branch-rules.json",
+      "sha256": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9"
+    },
+    ".codex/skills/components/references/phase-trial-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/phase-trial-rules.json",
+      "sha256": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50"
     },
     ".codex/skills/components/references/reader-brief.md": {
       "mode": "0o644",
@@ -178,22 +218,27 @@
     ".codex/skills/components/references/review.md": {
       "mode": "0o644",
       "origin": "skills/components/references/review.md",
-      "sha256": "7fdc105d616b8c4c51cfd0ac38615efaf61eb7155eeca3db3ca1cf525226e12d"
+      "sha256": "fd8056656cc0a6f04ebc385ea41c3b4e2732c3a9a3eea8569d461110719d7741"
     },
     ".codex/skills/components/references/rules.md": {
       "mode": "0o644",
       "origin": "skills/components/references/rules.md",
-      "sha256": "ef9f5fbc1a5334f27ac06c9c65cb151b70e2cf9c2b9c9e404c691777deaade3d"
+      "sha256": "47180cf25ea4e22b984e2f622b94263908730d375faecd1923b406fb758fe6eb"
+    },
+    ".codex/skills/components/references/search-rules.json": {
+      "mode": "0o644",
+      "origin": "skills/components/references/search-rules.json",
+      "sha256": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2"
     },
     ".codex/skills/components/scripts/rules_check.py": {
       "mode": "0o755",
       "origin": "skills/components/scripts/rules_check.py",
-      "sha256": "406421faffc39d0bc2461011c19e21e8d9fd366002aa679490bd60203d2f1203"
+      "sha256": "816c7a2401765a847e7958de548d5f576c10dd9fce027681f565137fd187b2b6"
     },
     ".codex/skills/dev-handoff/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/dev-handoff/SKILL.md",
-      "sha256": "2011e125fdcea295b0ec8ef2ef251f35a6fe00f6a7cf65af4425b0c116289f7b"
+      "sha256": "72d4e80a10453c75f5cede80d3a9ad60c7b76ef20a2e7e2582d81d2892988dce"
     },
     ".codex/skills/dev-handoff/agents/openai.yaml": {
       "mode": "0o644",
@@ -203,12 +248,17 @@
     ".codex/skills/dev-handoff/references/handoff.md": {
       "mode": "0o644",
       "origin": "skills/dev-handoff/references/handoff.md",
-      "sha256": "4ab09c9621c60c1f7afdef00aa1eba4d4626d6490cf39fa8bc3222ec55a85629"
+      "sha256": "6e61fc34c4b67366a4a331e488e114466e6df99e2801a6e81ddd84ba908d4871"
+    },
+    ".codex/skills/dev-handoff/references/handoff.orm.json": {
+      "mode": "0o644",
+      "origin": "skills/dev-handoff/references/handoff.orm.json",
+      "sha256": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99"
     },
     ".codex/skills/dev-handoff/scripts/handoff.py": {
       "mode": "0o755",
       "origin": "skills/dev-handoff/scripts/handoff.py",
-      "sha256": "49836ced0ebfb9526c4c1f457f8e8c150f711ba0e738a64ed113883ce9703fd9"
+      "sha256": "bd815148df47eed83d100592514f0c610aa6ef0ef02ad116fc35b33c7ed2a3e0"
     },
     ".codex/skills/dev-handoff/scripts/handoff.settings.json": {
       "mode": "0o644",
@@ -218,7 +268,7 @@
     ".codex/skills/dev-takeover/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/dev-takeover/SKILL.md",
-      "sha256": "bb195ce4f9c1a845217932d8cf267fba8623b2b8ecb179f1b53efe7efbacb9d9"
+      "sha256": "fb6391887a6c3eeb0f68bd51fad312e128ca0ba591de61c98a154b5350220ef5"
     },
     ".codex/skills/dev-takeover/agents/openai.yaml": {
       "mode": "0o644",
@@ -238,7 +288,7 @@
     ".codex/skills/process-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-milestone/SKILL.md",
-      "sha256": "aa7301569bbb22294f5cb14ad154834c05fa246526b54049a14a185f6ed81cb3"
+      "sha256": "a16eb41a5c407302bb4311d82bb7540d1c62db994235588a35d8ad4ffef6cefa"
     },
     ".codex/skills/process-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -248,12 +298,12 @@
     ".codex/skills/process-phase/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/SKILL.md",
-      "sha256": "7c4802d3ca13a92941eb4b1d7a517451f1879360111453e624ecb64016167089"
+      "sha256": "ecb17f24c05515ee23ddfe94142f70991ed9aec12e72203ff10d7a3530718974"
     },
     ".codex/skills/process-phase/references/agent-delegation.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/agent-delegation.md",
-      "sha256": "999c72a5c68689eff0ad2ef371c3e1b337a08f06c3b752ebb30b4b577e5fbf0d"
+      "sha256": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164"
     },
     ".codex/skills/process-phase/references/architect-overrides.md": {
       "mode": "0o644",
@@ -268,7 +318,7 @@
     ".codex/skills/process-phase/references/review-and-record.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/review-and-record.md",
-      "sha256": "e88babdc4ec74686c43204f5af27075ae277a62c7b97bb60c116635003c4c795"
+      "sha256": "b927b292fed0b1e010ef4cbabaa5192189a2fe876965c93761476d7af447b632"
     },
     ".codex/skills/process-phase/references/review-convergence.md": {
       "mode": "0o644",
@@ -283,7 +333,7 @@
     ".codex/skills/process-phase/references/spec-note-contract.md": {
       "mode": "0o644",
       "origin": "skills/milestone/process-phase/references/spec-note-contract.md",
-      "sha256": "6ad61bfc1120656bd980769580f3615519488244d6af15b45fa39bdef02bb989"
+      "sha256": "04cc2505ec39fcfbe6ec8a089d6269aa413b75225dc03ec4979b9454a8cfa76c"
     },
     ".codex/skills/process-phase/references/standing-rules.md": {
       "mode": "0o644",
@@ -298,7 +348,7 @@
     ".codex/skills/process-phase/scripts/review_tool.py": {
       "mode": "0o755",
       "origin": "skills/milestone/process-phase/scripts/review_tool.py",
-      "sha256": "c95e475d6f4cdaccb10a1a6c7c0681f2079c09c8ed66f90eb23c1486d8ed8422"
+      "sha256": "3255c7be40312a1f536c17dec93fcf58ea54cdebac5f4f0caa1066aa6104dda6"
     },
     ".codex/skills/review-pr/SKILL.md": {
       "mode": "0o644",
@@ -313,7 +363,7 @@
     ".codex/skills/start-milestone/SKILL.md": {
       "mode": "0o644",
       "origin": "skills/milestone/start-milestone/SKILL.md",
-      "sha256": "30e776c708bfb013a7576252542a7e4410b21e417820be6102cb7ff2a987a2fb"
+      "sha256": "aa0cc441f4f3fce0163f2b860dd22e415f9266b78d5a1f67ace60cf070fccda9"
     },
     ".codex/skills/start-milestone/agents/openai.yaml": {
       "mode": "0o644",
@@ -323,7 +373,7 @@
     "scripts/components_index.py": {
       "mode": "0o644",
       "origin": "skills/components/scripts/components_index.py",
-      "sha256": "d002d06876650a2e3a20ae3946361f4f96a91a7e34e9d11dd4a3638082656efb"
+      "sha256": "548b8ecd7c3352b7d317b236558bb29338f314f0beb536317c8a6a94ddafa64d"
     },
     "scripts/components_index.settings.json": {
       "mode": "0o644",
@@ -333,6 +383,8 @@
   },
   "shipped": [
     "agents",
+    "skills/coders",
+    "skills/commit-checks",
     "skills/components",
     "skills/dev-handoff",
     "skills/dev-takeover",
@@ -346,7 +398,7 @@
     "skills/phase/pytest/phase_selection.py"
   ],
   "source": {
-    "commit": "d8786310f73504f2a6c1b8635cb27ed98efbad6a",
+    "commit": "657f9abeccd53779995926ac9ee6bcb3fbc91d56",
     "dirty": false
   }
 }

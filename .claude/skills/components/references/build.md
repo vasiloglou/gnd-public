@@ -134,15 +134,61 @@ with (usually one to eight). It says what happens, from input to output, when th
 program does that job. `components:` lists the members; `flow:` gives them in call
 order, joined by ` -> `. Write the flow from the code: start at the entry point and
 follow the calls. The generated `uses:` lines and `graph.md` show which component
-imports which, and are a check on your reading, not a substitute for it. When several
+imports which, and `runs:` which one loads or starts another by its path; they are a
+check on your reading, not a substitute for it. When several
 flows start at one shared entry point (a command-line dispatcher that imports every
 command), the generated `members_uses:` of each subsystem lists the other flows'
 components too; `flow:` is the line that says what this path reaches.
 
 Then run `python3 scripts/components_index.py review` once. Two of its groups check the
 build itself: a pair of components that import each other usually means a module was
-put under the wrong entry, and a flow step that no earlier step imports means the order
-is wrong or the step is reached through a component the flow leaves out.
+put under the wrong entry, and a flow step that no earlier step imports or runs means the
+order is wrong or the step is reached through a component the flow leaves out.
+
+### What the script reads between components
+
+This is the one place that says it; the skill, the review reference and the rules
+reference point here.
+
+- **Imports.** The `import` and `from … import` statements of a module, outside
+  `TYPE_CHECKING`. They give `uses` and `used_by`, the loops, and the `component_uses`
+  facts.
+- **Run-time loads.** A call to `importlib.util.spec_from_file_location`, to
+  `runpy.run_path`, or to `subprocess.run`, `Popen`, `call`, `check_call` or
+  `check_output` whose command is written out as a list or tuple in the call and runs a
+  script: the script is the program itself, or the program is `sys.executable` or a
+  literal `python`, `python3` or `python3.N` and the script follows its options (`-u`,
+  `-B`, `-E`, `-I`, `-O`, `-OO`, `-s`, `-S`, `-q`, `-X x` or `-Xx`, `-W x` or `-Wx`,
+  `--`). With `-c`, `-m`, `-`, `-h`, `-V` or `--version` Python runs no file and nothing
+  is read; after any other option the script is not read (the next point). A call given
+  `executable=` or `shell=` (other than `shell=False`) runs something the list does not
+  say, and is not read either. A call made through a function of the same file that
+  hands a parameter of its own straight to `subprocess` is read as that call, one level
+  deep, when the function neither assigns to that parameter nor changes it in place
+  (`command[0] = …`, `command.append(…)`). They give `runs` and `run_by`, the `component_runs`
+  facts, and are counted by the `review` groups whose titles say "imports or runs".
+  The source is read; nothing is run.
+- **The path has to be spelled in the source.** It is read when it is built from
+  `__file__` and string literals: `Path(…)`, `str(…)`, `.resolve()`, `.parent`,
+  `.parents[n]`, `.with_name("x")`, `/ "a"`, `.joinpath(…)`, `os.path.dirname`,
+  `os.path.join`, `os.path.abspath`, and a name assigned once, in the function or else
+  in the module, to such a path. A name is read the way Python finds it: an import or
+  an assignment inside a function is that function's. It becomes an edge when it leads
+  to a module the index holds.
+- **What is not read.** A path that comes from a setting, an argument, a name assigned
+  twice or given a value any other way (a loop, a `case`, `global` or `nonlocal` in any
+  function), a name of a function around the one that makes the call, a parent taken
+  after `..` was joined, a string put together at run time, or a literal with no
+  `__file__` behind it
+  (`"scripts/build.py"` is relative to a folder the source does not name). `review`
+  lists each as "Run-time loads the script cannot read", with its file and line, and it
+  is never an edge. Where you know what such a load reaches, say so in the entry with
+  `also_runs: <component id>`; the script accepts that only for an entry that has such a
+  load. Also not read: a load by module name (`importlib.import_module`, `python -m`),
+  a path handed to another program (`["cat", path]`), a module starting itself, loads
+  made from test files no entry holds, and any language but Python. The reading is of
+  the source as written: a command changed by a function it is handed to, or options
+  passed with `**`, are beyond it.
 
 ## 7. Test the index by using it
 

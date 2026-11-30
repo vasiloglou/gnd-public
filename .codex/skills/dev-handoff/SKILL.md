@@ -63,6 +63,8 @@ Do the whole procedure; do not stop at the note.
    paused the way its workflow says first (the phase workflow's
    `.continue-here.md` and `wip(NN): pause at <task>`). Ask before committing
    files that are not yours.
+   Where the project takes coders, stamp each known writer on a counted WIP commit and immediately check `--base HEAD~1` (use `--all` for a root). Ask the owner about changes whose writer is unknown.
+
 2. **Write the note.**
 
    ```bash
@@ -87,7 +89,10 @@ Do the whole procedure; do not stop at the note.
 
    Write `none` where nothing applies. Name the file that holds a key; never its
    value.
-3. **Check the note, then commit it.**
+3. **Check the note, then commit it.** Include the inventory companion and the
+   directory's LF attributes. For a level 3 note, use GND's `gnd-extract` skill
+   on the finished “Outside git” prose and verify the two extraction companions.
+   The hand-off reference gives the filenames, model directory and commands.
 
    ```bash
    python3 <tool> check
@@ -144,7 +149,7 @@ Do the whole procedure; do not stop at the note.
 
 - One note per branch, updated in place. It describes work in progress: it is not
   a plan, a decision record or evidence, and a phase's decisions still go in the
-  phase's own files. Delete it in the last commit before the pull request.
+  phase's own files. Delete it and its branch-specific JSON companions in the last commit before the pull request.
 - The note informs; it approves nothing. Spend, deployments, merges and releases
   it mentions need the user's yes again on the other side.
 - Ignored files are copied checkout to checkout, never added to git. Key files go

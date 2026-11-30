@@ -1,0 +1,5 @@
+[plugins."dvt-milestone@dvt"]
+enabled = true
+
+[plugins."dvt-phase@dvt"]
+enabled = false

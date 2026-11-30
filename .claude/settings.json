@@ -1,0 +1,24 @@
+{
+  "extraKnownMarketplaces": {
+    "dvt": {
+      "source": {
+        "source": "github",
+        "repo": "vasiloglou/dev-tools",
+        "ref": "plugins-v0.1.22"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "dvt-milestone@dvt": true
+  },
+  "skillOverrides": {
+    "components": "off",
+    "dev-handoff": "off",
+    "dev-takeover": "off",
+    "handle-issue": "off",
+    "process-milestone": "off",
+    "process-phase": "off",
+    "review-pr": "off",
+    "start-milestone": "off"
+  }
+}

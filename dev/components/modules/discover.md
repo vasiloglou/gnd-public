@@ -106,7 +106,7 @@ Explain unary projection rules in the bounded Boolean theory of set membership.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `audit(name, engine, view, generated, redacted)` | function | 145 | (no docstring) |
+| `audit(name, engine, view, generated, redacted)` | function | 147 | (no docstring) |
 
 ## gnd.discover.solver_completion — `src/gnd/discover/solver_completion.py`
 Components: discover.solver
@@ -114,11 +114,12 @@ Complete GND-generated fee hypotheses and lower each branch to an ordinary rule.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `SolverUnavailable` | class(ValueError) | 11 | An explicitly requested optional backend cannot run. |
-| `engine(name)` | function | 15 | (no docstring) |
-| `complete(name, backend, selection, result, templates)` | function | 95 | (no docstring) |
-| `branch_rules(view, s, fit)` | function | 125 | (no docstring) |
-| `candidates(view, selection, result, fit)` | function | 167 | (no docstring) |
+| `SolverUnavailable` | class(ValueError) | 12 | An explicitly requested optional backend cannot run. |
+| `backend_api(name, backend)` | function | 17 | Translate binding failures within a solver operation; preserve resource stops. |
+| `engine(name)` | function | 33 | (no docstring) |
+| `complete(name, backend, selection, result, templates)` | function | 119 | (no docstring) |
+| `branch_rules(view, s, fit)` | function | 150 | (no docstring) |
+| `candidates(view, selection, result, fit)` | function | 192 | (no docstring) |
 
 ## gnd.discover.solver_questions — `src/gnd/discover/solver_questions.py`
 Components: discover.solver
@@ -126,7 +127,7 @@ Find bounded hypothetical facts that separate two completed conditional rules.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `question(name, backend, view, document, s, joined, hypotheses, pair, redacted, digest, ref)` | function | 161 | Expose a hypothetical only after schema validation and two ordinary checker replays. |
+| `question(name, backend, view, document, s, joined, hypotheses, pair, redacted, digest, ref)` | function | 167 | Expose a hypothetical only after schema validation and two ordinary checker replays. |
 
 ## gnd.discover.support — `src/gnd/discover/support.py`
 Components: discover.population_view

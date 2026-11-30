@@ -1,9 +1,12 @@
 """Opt-in solver discovery through the public command on independently varied facts."""
 
 import json
+import sys
+from types import ModuleType
 
 import pytest
-from test_discover_numeric_join import discover_fee
+from support.cli_runner import run_main
+from test_discover_numeric_join import discover_fee, fee_inputs
 
 
 @pytest.mark.parametrize("name,module", [("sat", "pysat.solvers"), ("z3", "z3")])
@@ -151,13 +154,62 @@ def test_credit_policy_audit_on_generated_set_proposals(tmp_path, name, module, 
 
 
 def test_missing_backend_is_actionable(monkeypatch):
-    import sys
-
     from gnd.discover.solver_completion import SolverUnavailable, engine
 
     monkeypatch.setitem(sys.modules, "z3", None)
     with pytest.raises(SolverUnavailable, match=r"get-nick-done\[solvers\]"):
         engine("z3")
+
+
+@pytest.mark.parametrize("backend,fault", [
+    ("sat", "constructor"), ("z3", "constructor"), ("z3", "malformed_exception"),
+    ("z3", "native"), ("z3", "model"), ("z3", "question")
+])
+def test_incompatible_backend_is_actionable_and_writes_no_artifacts(tmp_path, monkeypatch, backend, fault):
+    if backend == "sat":
+        # Import succeeds, but the constructor cannot accept bootstrap_with.
+        solvers = ModuleType("pysat.solvers")
+        solvers.Minisat22 = type("Minisat22", (), {})
+        monkeypatch.setitem(sys.modules, "pysat.solvers", solvers)
+    elif fault in ("constructor", "malformed_exception"):
+        module = ModuleType("z3")
+        if fault == "malformed_exception":
+            module.Z3Exception = None
+        monkeypatch.setitem(sys.modules, "z3", module)
+    else:
+        z3 = pytest.importorskip("z3")
+
+        def incompatible(*args, **kwargs):
+            if fault == "native":
+                raise z3.Z3Exception("unsupported timeout parameter")
+            raise ValueError("incompatible model representation")
+        if fault == "question":
+            monkeypatch.delattr(z3, "Sum")
+        elif fault == "native":
+            monkeypatch.setattr(z3.Solver, "set", incompatible)
+        else:
+            monkeypatch.setattr(z3.IntNumRef, "as_long", incompatible)
+
+
+    model, population = fee_inputs(tmp_path)
+    if fault == "question":
+        data = json.loads(population.read_bytes())
+        for row in data["facts"]["shipment"]:
+            row["international"] = row["express"]
+        population.write_text(json.dumps(data))
+    proposal, report = tmp_path / "proposal.json", tmp_path / "report.json"
+    result = run_main([
+        "discover", str(model), str(population), "--families", "numeric-join",
+        "--numeric-left", "invoice", "order_id", "total",
+        "--numeric-right", "shipment", "order_id", "subtotal",
+        "--numeric-guard", "express", "--numeric-guard", "international", "--solver", backend,
+        "--actor", "development", "--requested-at", "2026-11-29T12:00:00Z",
+        "--out", str(proposal), "--report", str(report),
+    ])
+    assert result.returncode == 3
+    assert backend.encode() in result.stderr and b"get-nick-done[solvers]" in result.stderr
+    assert b"incompatible" in result.stderr.lower() and b"Traceback" not in result.stderr
+    assert not proposal.exists() and not report.exists()
 
 
 @pytest.mark.parametrize("name,module", [("sat", "pysat.solvers"), ("z3", "z3")])
@@ -186,22 +238,23 @@ def test_categorical_branches_and_independent_replay(tmp_path, name, module, mon
 
 
 @pytest.mark.parametrize("name,module", [("sat", "pysat.solvers"), ("z3", "z3")])
-def test_equivalent_distinct_express_explanations_under_confirmed_schema(tmp_path, name, module):
+@pytest.mark.parametrize("status,expected", [("confirmed", "equivalent-within-domain"), ("proposed", "distinguished")])
+def test_question_respects_only_accepted_inline_rules(tmp_path, name, module, status, expected):
     pytest.importorskip(module)
 
     def adjust(model, pop):
         doc = json.loads(model.read_bytes())
-        # This is an accepted restriction on the hypothetical inputs.
         doc["fact_types"][1]["constraints"] = [
             {
                 "type": "value-comparison",
                 "operator": "=",
                 "role_a": {"role": "express"},
                 "role_b": {"role": "international"},
-                "source": "explicit",
-                "status": "confirmed",
+                "source": "llm-inferred",
+                "status": status,
                 "modality": "alethic",
-                "provenance": {"user_quote": "Flags must agree."},
+                "rationale": "Both flags describe this service.",
+                "provenance": {"rationale_world_fact": "Express and international were observed together."},
             }
         ]
         model.write_text(json.dumps(doc))
@@ -211,7 +264,7 @@ def test_equivalent_distinct_express_explanations_under_confirmed_schema(tmp_pat
         pop.write_text(json.dumps(rows))
 
     report = discover_fee(tmp_path, extra=("--solver", name), adjust=adjust)
-    assert report["solver"]["question"]["status"] == "equivalent-within-domain"
+    assert report["solver"]["question"]["status"] == expected
 
 
 @pytest.mark.parametrize("name,module", [("sat", "pysat.solvers"), ("z3", "z3")])

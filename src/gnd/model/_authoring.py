@@ -26,7 +26,7 @@ def _refuse(source, address, message):
     raise ModelValidationError([ValidationIssue(path=address, message=f"{source}: {message}", rule_id="authoring:defaults")])
 
 
-def _lists(document):
+def iter_constraint_lists(document):
     """Yield ordinary rule lists with both schema-index and semantic-selector locations."""
     yield "$.constraints", "$.constraints", document.get("constraints")
     for section in ("fact_types", "fact_type_constraints"):
@@ -43,7 +43,7 @@ def _lists(document):
 def _origins(document):
     if not isinstance(document, dict):
         return
-    for path, alternate, rules in _lists(document):
+    for path, alternate, rules in iter_constraint_lists(document):
         if isinstance(rules, list):
             for i, rule in enumerate(rules):
                 if isinstance(rule, _Inherited):
@@ -144,7 +144,7 @@ def expand(document, source, byte_limit):
             _refuse(source, f"$.defaults.constraints.{field}", "unknown field or invalid constraint default")
     costs = {k: len(json.dumps(v, ensure_ascii=True, default=str).encode()) + len(k) + 4 for k, v in values.items()}
     added = 0
-    for path, _, rules in _lists(result):
+    for path, _, rules in iter_constraint_lists(result):
         if not isinstance(rules, list):
             continue
         for i, constraint in enumerate(rules):

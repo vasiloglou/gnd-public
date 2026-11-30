@@ -325,7 +325,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_discover_numeric_join.py, tests/test_numeric_join_baseline.py
 
 ### discover.solver
-- does: Complete fee hypotheses, generate checked hypothetical facts and explain unary set rules with SAT or Z3.
+- does: Report incompatible SAT or Z3 bindings, complete fee hypotheses, generate hypothetical facts checked against confirmed rules and explain unary set rules.
 - verbs: SAT, SMT, conditional fee, distinguishing questions, rule interaction, contradiction, implication, vacuity
 - status: canonical
 - modules: src/gnd/discover/solver_completion.py, src/gnd/discover/solver_questions.py, src/gnd/discover/solver_audit.py
@@ -1936,7 +1936,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.loading
 - does: Load bounded models, compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
-- verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes
+- verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes, iter_constraint_lists
 - in: Model path or immutable bytes; optional composition/reference root, declared content hashes and validated candidate population.
 - out: Validated Model with warnings, include provenance/private authored-byte binding and compiled side table; bound reference context or combined population.
 - status: canonical

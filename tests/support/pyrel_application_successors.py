@@ -190,6 +190,8 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/amie-functional-variables/evidence/AF1/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/experiment-registry/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/growth-rows/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/numeric-join/dynamic-query-successor.json',
 ]
 
 

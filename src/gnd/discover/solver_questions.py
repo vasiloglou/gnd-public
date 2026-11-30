@@ -6,8 +6,9 @@ from itertools import combinations, product
 from gnd import resolve_version
 from gnd.checker import check
 from gnd.discover.output import induced
-from gnd.discover.solver_completion import candidates
+from gnd.discover.solver_completion import SolverUnavailable, backend_api, candidates
 from gnd.model import ModelLoadError, ModelValidationError, _load_model_document
+from gnd.model._authoring import iter_constraint_lists
 from gnd.model_index import ModelIndex
 from gnd.population import PopulationLoadError, _build_population
 
@@ -72,6 +73,11 @@ def _domain(left, right, hypotheses, samples):
 
 def _amount(fit, values):
     return values[fit["base"]] + (fit["fee"] if values[fit["role"]] == fit["equals"] else 0)
+
+
+def _compatible_points(name, backend, domain, left, right):
+    with backend_api(name, backend):
+        yield from _points(name, backend, domain, left, right)
 
 
 def _points(name, backend, domain, left, right):
@@ -192,11 +198,9 @@ def question(name, backend, view, document, s, joined, hypotheses, pair, redacte
 
     try:
         accepted = deepcopy(document)
-        for host in (accepted, *accepted.get("fact_types", [])):
-            if "constraints" in host:
-                host["constraints"] = [
-                    rule for rule in host["constraints"] if rule.get("status") == "confirmed"
-                ]
+        for _, _, rules in iter_constraint_lists(accepted):
+            if rules is not None:
+                rules[:] = [rule for rule in rules if rule.get("status") == "confirmed"]
         base_model = _load_model_document(accepted)
         models = _models(view, accepted, s, joined, pair, digest, ref)
 
@@ -208,7 +212,7 @@ def question(name, backend, view, document, s, joined, hypotheses, pair, redacte
                 raise ValueError("inconclusive base")
             return True
 
-        for n, point in enumerate(_points(name, backend, domain, *pair)):
+        for n, point in enumerate(_compatible_points(name, backend, domain, *pair)):
             if n >= 64:
                 return dict(result, reason="question-check-limit")
             for i, fit in enumerate(pair):
@@ -235,5 +239,7 @@ def question(name, backend, view, document, s, joined, hypotheses, pair, redacte
             if feasible(hypothetical(point, pair[0])):
                 return dict(result, status="equivalent-within-domain")
         return dict(result, reason="no-verified-domain-member")
+    except SolverUnavailable:
+        raise
     except (ModelLoadError, ModelValidationError, PopulationLoadError, TimeoutError, ValueError):
         return dict(result, reason="checker-or-domain-inconclusive")

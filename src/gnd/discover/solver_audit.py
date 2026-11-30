@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+from gnd.discover.solver_completion import backend_api
 from gnd.model_index import ModelIndex
 
 KINDS = {"subset", "equality", "exclusion"}
@@ -75,7 +76,8 @@ def _analyze(name, engine, view, roles, declarations, candidates, charge):
 
     def witness(claims, assumptions=()):
         charge()
-        return _witness(name, engine, bits, claims, assumptions)
+        with backend_api(name, engine):
+            return _witness(name, engine, bits, claims, assumptions)
 
     claims = {ref: _clauses(rule, bits) for ref, rule in declarations}
     if len(claims) > 32 or len(bits) > 12 or len(candidates) > 64:

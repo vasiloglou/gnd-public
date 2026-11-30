@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "reason": "Accepted growth rows use typed row annotations, reply coordinates, source bindings and unit conversion data. The scalar validator selects the declared primitive predicate. Both changes predate solver discovery.",
+  "predecessor": "tests/fixtures/experiment-registry/dynamic-query-successor.json",
+  "predecessor_sha256": "a9184199ac106611ad4d4fbc53f26c2caf656d7b5ae732b78ac8b43d74ce3712",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/growth_rows.py",
+      "<module>",
+      "Callable[[Reply], Mapping[str, str]]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "<module>",
+      "Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | int | float | bool | None]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "<module>",
+      "Mapping[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "<module>",
+      "Mapping[str, str]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "<module>",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_binding_issues",
+      "contracts[player]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_binding_issues",
+      "layouts.get(fact.get('id'))",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_binding_issues",
+      "values[role]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_check",
+      "dict[str, str]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_project",
+      "patch.get(slot, row)",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_project",
+      "result[collection]",
+      3
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_project",
+      "self._reply[collection]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "_row_groups",
+      "reply.get(collection, [])",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "for_model",
+      "Mapping[str, BindingResolver]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_request",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_request",
+      "dict[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_request",
+      "fact['rows'][row_index]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_request",
+      "self._slots[slot]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_with",
+      "Callable[[dict[str, dict[str, Any]]], Mapping[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_with",
+      "Mapping[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_with",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "repair_with",
+      "dict[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "retry",
+      "Mapping[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "retry",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/growth_rows.py",
+      "retry",
+      "self._slots[slot]",
+      1
+    ],
+    [
+      "src/gnd/popvalidate.py",
+      "accepts_population_scalar",
+      "_PRIMITIVE_PREDICATES[primitive]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8589,
+  "result_occurrences": 10656
+}

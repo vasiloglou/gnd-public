@@ -567,11 +567,11 @@ def _guarded_cases_synth_successor():
     return base, parser
 
 
-def _guarded_join_discover_successor():
+def _numeric_join_discover_successor():
     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["discover"]
     actions = base["actions"]
     next(action for action in actions if action["dest"] == "families")["help"] = (
-        "comma-separated subset of the seven default families; add fact-type or guarded-join to opt in"
+        "comma-separated subset of the seven default families; add fact-type, guarded-join or numeric-join to opt in"
     )
     for flag, metavar, help_, type_ in (
         ("joined-relation", "FACT:SOURCE:TARGET",
@@ -589,12 +589,32 @@ def _guarded_join_discover_successor():
             "default": None, "const": None, "choices": None, "metavar": metavar, "nargs": None,
             "required": False, "type": type_, "help": help_,
         })
+    for dest, options in (
+        ("solver", {"choices": ["sat", "z3"],
+                    "help": "optional solver for numeric completion or set-rule audit"}),
+        ("numeric_left", {"nargs": 3, "metavar": ("FACT", "KEY", "TARGET"),
+                          "help": "numeric-join target fact and roles"}),
+        ("numeric_right", {"nargs": "+", "metavar": "ROLE_OR_FACT",
+                           "help": "numeric-join predictor fact, key and ordered predictor roles"}),
+        ("numeric_guard", {"class": "_AppendAction", "default": [], "metavar": "ROLE",
+                           "help": "eligible Boolean or categorical predictor-side guard role"}),
+    ):
+        actions.insert(-1, {
+            "class": "_StoreAction", "dest": dest, "option_strings": ["--" + dest.replace("_", "-")],
+            "default": None, "const": None, "choices": None, "metavar": None, "nargs": None,
+            "required": False, "type": None, **options,
+        })
     parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
     # The probe parses only help and an unknown option. Conversion semantics
     # are exercised by the direct discover command fixtures.
     _restore_frozen(parser, base, types={
         action["type"]: str for action in actions if action["type"] is not None
     })
+    # The RF1 tree serializes container defaults and tuple metavars by repr.
+    # The reference parser above needs their original Python values to render help.
+    for action in actions:
+        for field in ("default", "metavar"):
+            action[field] = _name(action[field])
     return base, parser
 
 
@@ -685,7 +705,7 @@ def test_cli_tree(tree):
     expected["subcommands"]["check"] = _guarded_workflows_check_successor()[0]
     expected["subcommands"]["codegen"] = _typed_rows_successor()[0]
     expected["subcommands"]["synth"] = _guarded_cases_synth_successor()[0]
-    expected["subcommands"]["discover"] = _guarded_join_discover_successor()[0]
+    expected["subcommands"]["discover"] = _numeric_join_discover_successor()[0]
     expected["subcommands"]["validate"]["actions"].insert(
         IDENTITY_SUCCESSOR["action_index"], copy.deepcopy(IDENTITY_SUCCESSOR["action"])
     )
@@ -751,8 +771,11 @@ def test_cli_help(tree, path):
                           {'path': path, 'help': _model_review_successor()['help'][path]})
         return
     if path == "gnd discover":
+        expected, parser = _numeric_join_discover_successor()
+        if not os.environ.get(CAPTURE_ENV):
+            assert canonical(tree[0]["subcommands"]["discover"]) == canonical(expected)
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
-                          {"path": path, "help": _guarded_join_discover_successor()[1].format_help()})
+                          {"path": path, "help": parser.format_help()})
         return
     if path == "gnd codegen":
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
@@ -857,7 +880,7 @@ def test_cli_exit_probe(path, monkeypatch):
         }
         successors = {"gnd codegen": _typed_rows_successor, "gnd check": _guarded_workflows_check_successor,
                       "gnd synth": _guarded_cases_synth_successor,
-                      "gnd discover": _guarded_join_discover_successor}
+                      "gnd discover": _numeric_join_discover_successor}
         expected = (VALIDATE_DOCUMENTS_SUCCESSOR["exit_probe"] if path == "gnd validate"
                     else _guarded_successor_probe(successors[path]()[1]))
         _assert_successor("cli-exit", path, observed, expected)

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from contextlib import contextmanager
 from itertools import combinations
 
 from gnd.discover.candidates import Candidate
@@ -12,19 +13,42 @@ class SolverUnavailable(ValueError):
     """An explicitly requested optional backend cannot run."""
 
 
+@contextmanager
+def backend_api(name, backend):
+    """Translate binding failures within a solver operation; preserve resource stops."""
+    errors = (AttributeError, TypeError, ValueError, ImportError, OSError)
+    native_error = getattr(backend, "Z3Exception", None)
+    if name == "z3" and isinstance(native_error, type) and issubclass(native_error, Exception):
+        errors += (native_error,)
+    try:
+        yield
+    except (MemoryError, TimeoutError):
+        raise
+    except errors as error:
+        raise SolverUnavailable(
+            f"The {name} backend API is incompatible. Install get-nick-done[solvers]."
+        ) from error
+
+
 def engine(name):
     try:
         if name == "z3":
-            import z3
-
-            return z3
-        if name == "sat":
-            from pysat.solvers import Minisat22
-
-            return Minisat22
+            import z3 as backend
+        elif name == "sat":
+            from pysat.solvers import Minisat22 as backend
+        else:
+            raise SolverUnavailable("Select sat or z3.")
     except (ImportError, OSError) as error:
         raise SolverUnavailable(f"Cannot load {name}. Install get-nick-done[solvers].") from error
-    raise SolverUnavailable("Select sat or z3.")
+
+    # An explicit selection must also be usable when no templates are generated.
+    with backend_api(name, backend):
+        if name == "z3":
+            backend.Solver()
+        else:
+            with backend(bootstrap_with=[]):
+                pass
+    return backend
 
 
 def _sat(engine, rows, choices, bounds):
@@ -103,7 +127,8 @@ def complete(name, backend, selection, result, templates):
         predicates = template["predicates"]
         choices = [(selection.guards.index(p["role"]), p["equals"]) for p in predicates]
         solve = _smt if name == "z3" else _sat
-        fits = solve(backend, rows, choices, template["fee_domain"])
+        with backend_api(name, backend):
+            fits = solve(backend, rows, choices, template["fee_domain"])
         if fits is None:
             return {"status": "incomplete", "alternatives": []}
         for i, fee in sorted(fits):

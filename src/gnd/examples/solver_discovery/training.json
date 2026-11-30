@@ -1,0 +1,56 @@
+{
+  "population": {
+    "model": "numeric.orm.yaml",
+    "source": "synthetic",
+    "covers": [
+      "invoice",
+      "shipment"
+    ]
+  },
+  "facts": {
+    "invoice": [
+      {
+        "order_id": 4,
+        "total": 1610
+      },
+      {
+        "order_id": 1,
+        "total": 900
+      },
+      {
+        "order_id": 2,
+        "total": 1900
+      },
+      {
+        "order_id": 3,
+        "total": 2200
+      }
+    ],
+    "shipment": [
+      {
+        "order_id": 1,
+        "subtotal": 900,
+        "express": false,
+        "international": false
+      },
+      {
+        "order_id": 2,
+        "subtotal": 1400,
+        "express": true,
+        "international": false
+      },
+      {
+        "order_id": 3,
+        "subtotal": 2200,
+        "express": false,
+        "international": true
+      },
+      {
+        "order_id": 4,
+        "subtotal": 1110,
+        "express": true,
+        "international": true
+      }
+    ]
+  }
+}

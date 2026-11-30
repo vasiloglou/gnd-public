@@ -1,0 +1,53 @@
+version: 1
+source:
+  kind: text-conversation
+  confidence: standard
+  mode: one-shot
+object_types:
+- id: account
+  name: Account
+  kind: value
+  primitive: String
+fact_types:
+- id: strategic
+  reading: strategic {Account}
+  roles:
+  - role_name: a
+    object_type: account
+- id: net60
+  reading: net60 {Account}
+  roles:
+  - role_name: a
+    object_type: account
+- id: credit_ok
+  reading: credit_ok {Account}
+  roles:
+  - role_name: a
+    object_type: account
+constraints:
+- id: strategic_gets_terms
+  type: subset
+  source: explicit
+  status: confirmed
+  modality: alethic
+  provenance:
+    user_quote: strategic_gets_terms
+  subset_role_seq:
+  - role: a
+    fact_type: strategic
+  superset_role_seq:
+  - role: a
+    fact_type: net60
+- id: terms_require_credit
+  type: subset
+  source: explicit
+  status: confirmed
+  modality: alethic
+  provenance:
+    user_quote: terms_require_credit
+  subset_role_seq:
+  - role: a
+    fact_type: net60
+  superset_role_seq:
+  - role: a
+    fact_type: credit_ok

@@ -53,13 +53,90 @@ def translate_rule(rule, source, names, *, references_used=None):
     return result
 
 
+def _population_players(rule, host, index):
+    family = rule["type"]
+    players = set()
+    if family == "mandatory":
+        players.add(index.role_object_type(host, rule["role"]))
+    elif family == "mandatory-disjunctive" or (
+        family == "exclusive-or" and all(len(seq) == 1 for seq in rule["role_seqs"])
+    ):
+        players.update(
+            index.role_object_type(ref["fact_type"], ref["role"])
+            for ref in constraint_role_refs(rule)
+        )
+    elif family == "subtype-partition":
+        players.update(rule["subtypes"])
+        if rule.get("exhaustive"):
+            players.add(rule["supertype"])
+    elif (family == "value" and not rule.get("role_ref")) or (
+        family == "cardinality" and rule.get("scope") == "object"
+    ):
+        players.add(rule["object_type"])
+    return players
+
+
+def _seed_scope_trials(builder, model, projections):
+    """Compare each source's original type domain with its destination image.
+
+    Each root already imports the seed. A foreign source alone is therefore
+    no evidence of a scope change: some source type outside the original
+    universe must now be able to supply a value inside the published one.
+    """
+    if not model._included:
+        return {}
+    index = ModelIndex.for_model(model)
+    rules = []
+    origin_by_address = {o.composed_address: o.origin for o in model._provenance}
+    pins = {f"includes[{p.id}]": p.sha256 for p in model._included}
+    for position, rule in enumerate(model.constraints):
+        owner = origin_by_address.get(f"$.constraints[{position}]")
+        if owner in pins:
+            rules.append((pins[owner], positional_constraint_ref(None, position), rule, None))
+    for pin in model._included:
+        seed = builder.bundle.seed_sources[pin.sha256]
+        for ref, rule, host in seed.index.iter_constraints_shared():
+            if host is not None:
+                rules.append((pin.sha256, ref, rule, host["id"]))
+
+    # Several rules may quantify over the same player.
+    changed = {}
+    trials = {}
+    for pin, ref, rule, host in rules:
+        players = _population_players(rule, host, index)
+        for player in players:
+            if player in changed:
+                continue
+            destination = universe_types(player, model)
+            contributors = set()
+            for source in builder.bundle.sources:
+                original = universe_types(player, source.model)
+                if any(
+                    local not in original and target in destination
+                    for local, target in projections[source.sha256]
+                ):
+                    contributors.add(source.sha256)
+            changed[player] = contributors
+        shared = sorted(p for p in players if changed[p])
+        if shared:
+            trials[ref] = {
+                "source_seed": pin,
+                "shared_players": shared,
+                "contributing_roots": sorted(set().union(*(changed[p] for p in shared))),
+            }
+    return trials
+
+
 def widened_population_scopes(builder, model):
     """Identify carried rules whose domain admits individuals from another source."""
     index = ModelIndex.for_model(model)
     owners = {}
+    projections = {origin: set() for origin in builder.sources}
     for alias, coord in builder.coords.items():
         if coord["kind"] == "object" and coord["origin"] in builder.sources:
-            owners.setdefault(builder.names[alias], set()).add(coord["origin"])
+            target = builder.names[alias]
+            owners.setdefault(target, set()).add(coord["origin"])
+            projections[coord["origin"]].add((coord["local_id"], target))
     # Importing a shared vocabulary alone contributes no individuals. Count
     # the source facts and explicit rosters that can populate its players.
     for source in builder.bundle.sources:
@@ -86,28 +163,12 @@ def widened_population_scopes(builder, model):
                 if role["disposition"] != "drop":
                     player = entry["target_players"][role["target"]]
                     owners.setdefault(player, set()).add(binding["origin"])
+                    local = builder.coords[role["player"]]["local_id"]
+                    projections[binding["origin"]].add((local, player))
 
-    widened = {}
+    widened = _seed_scope_trials(builder, model, projections)
     for origin, rule, host, ref in builder.carried_rules:
-        family = rule["type"]
-        players = set()
-        if family == "mandatory":
-            players.add(index.role_object_type(host, rule["role"]))
-        elif family == "mandatory-disjunctive" or (
-            family == "exclusive-or" and all(len(seq) == 1 for seq in rule["role_seqs"])
-        ):
-            players.update(
-                index.role_object_type(ref["fact_type"], ref["role"])
-                for ref in constraint_role_refs(rule)
-            )
-        elif family == "subtype-partition":
-            players.update(rule["subtypes"])
-            if rule.get("exhaustive"):
-                players.add(rule["supertype"])
-        elif (family == "value" and not rule.get("role_ref")) or (
-            family == "cardinality" and rule.get("scope") == "object"
-        ):
-            players.add(rule["object_type"])
+        players = _population_players(rule, host, index)
         shared = sorted(
             player
             for player in players
@@ -187,6 +248,9 @@ def scoped_mandatory_rules(builder, domains):
             subject = {"fact_type": host, "role": role}
             rule = {k: deepcopy(v) for k, v in original.items() if k not in ("id", "type", "role")}
             rule.update(type="subset", subset_role_seq=[subject], superset_role_seq=[target])
+            if coord["local_id"] not in source.population.covers:
+                ref = positional_constraint_ref(None, len(builder.constraints))
+                builder.uncovered_rule_sources[ref] = [alias]
             builder.constraints.append(rule)
             builder.rule_origins.append(
                 {
@@ -293,7 +357,9 @@ def lifted_rules(builder, group, general, player_types, result_role):
             if builder.coords[entry["fact"]]["local_id"]
             not in builder.sources[entry["origin"]].population.covers
         ]
-        if not uncovered:
+        if uncovered:
+            builder.uncovered_rule_sources[positional_constraint_ref(lifted, 0)] = uncovered
+        else:
             builder.rows.setdefault(lifted, {})
         for index, row, row_spans in builder.rows.get(general, {}).values():
             builder._add(

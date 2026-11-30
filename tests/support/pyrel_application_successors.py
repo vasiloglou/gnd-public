@@ -202,6 +202,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/consolidation/widening-query-successor.json',
     ROOT / 'tests/fixtures/consolidation/reviewed-widening-query-successor.json',
     ROOT / 'tests/fixtures/consolidation/widening-coverage-query-successor.json',
+    ROOT / 'tests/fixtures/consolidation/seed-scope-query-successor.json',
 ]
 
 

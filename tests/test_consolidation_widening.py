@@ -8,7 +8,15 @@ from test_consolidation_publication import FIXTURE, approve_and_publish, driver,
 
 
 def ranking(
-    tmp_path, capsys, configure, *, pinned=False, scalar=True, lift=False, third_player=None
+    tmp_path,
+    capsys,
+    configure,
+    *,
+    pinned=False,
+    scalar=True,
+    lift=False,
+    third_player=None,
+    seed_document=None,
 ):
     base = FIXTURE.parents[1] / "CC3/scoped-constraints"
     paths = []
@@ -23,7 +31,10 @@ def ranking(
         if pinned:
             seed = tmp_path / "seed.json"
             seed.write_text(
-                json.dumps({"version": 1, "object_types": doc["object_types"], "fact_types": []})
+                json.dumps(
+                    seed_document
+                    or {"version": 1, "object_types": doc["object_types"], "fact_types": []}
+                )
             )
             doc.update(
                 version=5,
@@ -318,3 +329,223 @@ def test_one_sided_lift_distinguishes_empty_from_unreported(tmp_path, capsys, de
     else:
         (trial,) = refusal(capsys, args, dest)["widenings"]
         assert trial["verdict"] == "unchecked" and len(trial["uncovered_sources"]) == 1
+
+
+@pytest.mark.parametrize("inline", [True, False], ids=["inline", "top-level"])
+@pytest.mark.parametrize("modality,expected", [("alethic", "pass"), ("deontic", "warning")])
+@pytest.mark.parametrize("introduce_type", [True, False], ids=["widened", "original-domain"])
+def test_seed_rule_has_one_trial_only_when_mapping_changes_domain(
+    tmp_path, capsys, inline, modality, expected, introduce_type
+):
+    code = {"id": "code", "name": "Code", "kind": "value", "primitive": "String"}
+    catalog = {
+        "id": "catalog",
+        "reading": "{Code:code} is catalogued",
+        "roles": [{"role_name": "code", "object_type": "code"}],
+        "sample_population": [{"code": "R"}],
+    }
+    seed = {"version": 1, "object_types": [code], "fact_types": [catalog]}
+    if modality == "alethic":
+        catalog["sample_population"].append({"code": "S"})
+    if inline:
+        catalog["constraints"] = [
+            {**source_rule(type="mandatory", role="code"), "modality": modality}
+        ]
+    else:
+        seed["fact_types"].append(
+            {
+                "id": "tagged",
+                "reading": "{Code:code} is tagged",
+                "roles": catalog["roles"],
+                "sample_population": [],
+            }
+        )
+        seed["constraints"] = [
+            {
+                **source_rule(
+                    type="mandatory-disjunctive",
+                    role_refs=[{"fact_type": f, "role": "code"} for f in ("catalog", "tagged")],
+                ),
+                "modality": modality,
+            }
+        ]
+
+    def configure(label, doc, fact):
+        del fact["constraints"]
+        if label == "S" and introduce_type:
+            doc["object_types"] = [{**code, "name": "Local", "id": "local"}]
+            fact["reading"] = "{Local:winner} precedes {Local:opponent}"
+            for role in fact["roles"]:
+                role["object_type"] = "local"
+
+    args = ranking(tmp_path, capsys, configure, pinned=True, seed_document=seed)
+    dest = tmp_path / "out"
+    if introduce_type:
+        (trial,) = refusal(capsys, args, dest)["widenings"]
+        assert (
+            trial["source_seed"]
+            == hashlib.sha256((tmp_path / "seed.json").read_bytes()).hexdigest()
+        )
+        assert trial["contributing_roots"] == [
+            hashlib.sha256((tmp_path / "S.json").read_bytes()).hexdigest()
+        ]
+        assert trial["shared_players"] == ["code"] and trial["verdict"] == expected
+    else:
+        preview = approve_and_publish(capsys, args, dest, tmp_path)
+        (result,) = preview["effects"]["constraints"]
+        assert result["verdict"] == expected
+        assert not json_file(dest / "model.orm.json").get("constraints")
+        if not inline:
+            origins = json_file(dest / "constraint-origins.json")
+            assert len(origins) == 2 and all("retained_include" in row for row in origins)
+
+
+@pytest.mark.parametrize("declares_empty", [False, True])
+@pytest.mark.parametrize("shares_qualifier", [True, False])
+def test_partial_mapping_retains_observations_and_truthful_coverage(
+    tmp_path, capsys, declares_empty, shares_qualifier
+):
+    def configure(label, doc, fact):
+        del fact["constraints"]
+        qualifier = "metric" if label == "S" or shares_qualifier else "benchmark"
+        fact["reading"] = "{Method:left} precedes {Method:right} by {Code:" + qualifier + "}"
+        for role, key in zip(fact["roles"], ("left", "right"), strict=True):
+            role["role_name"] = key
+        fact["roles"].append({"role_name": qualifier, "object_type": "code"})
+        if label == "S":
+            fact["sample_population"] = [{"left": "A", "right": "B", "metric": "score"}]
+        elif declares_empty:
+            fact["sample_population"] = []
+        else:
+            del fact["sample_population"]
+
+    args = ranking(tmp_path, capsys, configure, scalar=False)
+    dest = tmp_path / "out"
+    out = approve_and_publish(capsys, args, dest, tmp_path)
+    (mapping,) = json_file(dest / "mappings.json")
+    population = json_file(dest / "population.json")
+    metric = mapping["qualifier_facts"]["metric"]
+    for relation in (mapping["target"], metric):
+        assert len(population["facts"][relation]) == 1
+        assert (relation in population["population"]["covers"]) == (
+            declares_empty or (relation == metric and not shares_qualifier)
+        )
+    assert json.loads(out["contents"]["population.json"]["utf8"]) == population
+
+
+def test_unreported_required_fact_cannot_supply_a_failure_witness(tmp_path, capsys):
+    def configure(label, doc, fact):
+        fact["reading"] = "{Code:left} precedes {Code:right}"
+        for role, key in zip(fact["roles"], ("left", "right"), strict=True):
+            role["role_name"] = key
+        fact["constraints"] = [source_rule(type="mandatory", role="left")]
+        if label == "R":
+            fact["sample_population"] = [{"left": "R", "right": "R"}]
+        else:
+            del fact["sample_population"]
+            doc["fact_types"].append(
+                {
+                    "id": "extra",
+                    "reading": "{Code:x} qualifies",
+                    "roles": [{"role_name": "x", "object_type": "code"}],
+                    "sample_population": [{"x": "S2"}],
+                }
+            )
+
+    args = ranking(tmp_path, capsys, configure, pinned=True, lift=True)
+    detail = refusal(capsys, args, tmp_path / "out")
+    (trial,) = detail["widenings"]
+    assert trial["verdict"] == "unchecked" and len(trial["uncovered_sources"]) == 1
+    assert all(v["verdict"] == "unchecked" and not v["offending_facts"] for v in detail["failures"])
+
+
+def test_seed_scope_trials_follow_induced_entity_subtypes(tmp_path, capsys):
+    base = json_file(FIXTURE.parents[1] / "CC3/scoped-constraints/R.json")
+    seed = {
+        "version": 1,
+        "object_types": base["object_types"],
+        "fact_types": [
+            {
+                "id": "catalog",
+                "reading": "{Method:item} is catalogued",
+                "roles": [{"role_name": "item", "object_type": "method"}],
+                "sample_population": [],
+                "constraints": [source_rule(type="mandatory", role="item")],
+            }
+        ],
+    }
+
+    def configure(label, doc, fact):
+        del fact["constraints"]
+        if label == "S":
+            doc["object_types"] = [
+                {
+                    "id": "entrant",
+                    "name": "Entrant",
+                    "kind": "entity",
+                    "reference": {"mode": "popular", "value_type": "code"},
+                }
+            ]
+            fact["reading"] = "{Entrant:winner} precedes {Entrant:opponent}"
+            for role in fact["roles"]:
+                role["object_type"] = "entrant"
+
+    args = ranking(tmp_path, capsys, configure, pinned=True, scalar=False, seed_document=seed)
+    (trial,) = refusal(capsys, args, tmp_path / "out")["widenings"]
+    assert trial["shared_players"] == ["method"]
+    assert trial["contributing_roots"] == [
+        hashlib.sha256((tmp_path / "S.json").read_bytes()).hexdigest()
+    ]
+    assert trial["verdict"] == "fail"
+
+
+def test_seed_rule_checks_a_separately_owned_reference_population(tmp_path, capsys):
+    seed = {
+        "version": 1,
+        "object_types": [{"id": "code", "name": "Code", "kind": "value", "primitive": "String"}],
+        "fact_types": [
+            {
+                "id": "catalog",
+                "reading": "{Code:item} is catalogued",
+                "roles": [{"role_name": "item", "object_type": "code"}],
+            }
+        ],
+        "constraints": [
+            source_rule(
+                type="value",
+                object_type="code",
+                role_ref={"fact_type": "catalog", "role": "item"},
+                allowed=["valid"],
+            )
+        ],
+    }
+
+    def configure(label, doc, fact):
+        del fact["constraints"]
+        if label == "S":
+            path = tmp_path / "catalog.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "population": {
+                            "model": "S.json",
+                            "model_id": doc["model_id"],
+                            "source": "fixture",
+                            "covers": ["catalog"],
+                        },
+                        "facts": {"catalog": [{"item": "invalid"}]},
+                    }
+                )
+            )
+            doc["reference_populations"] = [
+                {
+                    "id": "fixed",
+                    "path": path.name,
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "fact_types": ["catalog"],
+                }
+            ]
+
+    args = ranking(tmp_path, capsys, configure, pinned=True, seed_document=seed)
+    error = driver(capsys, *args, "--destination", tmp_path / "out", "--preview", expected=3)
+    assert "invalid" in error and '"verdict":"fail"' in error

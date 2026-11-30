@@ -28,14 +28,49 @@ from gnd.values import identity_key
 from gnd.verbalize_population import render_witness, verbalize_population
 
 
-def _population(model, facts, instances=None):
-    header = {"model": "model.orm.json", "source": "tool-output", "covers": sorted(facts)}
+def _population(model, facts, instances=None, *, covers=None):
+    header = {
+        "model": "model.orm.json",
+        "source": "tool-output",
+        "covers": sorted(facts if covers is None else covers),
+    }
     if model.model_id is not None:
         header["model_id"] = model.model_id
     raw = canonical_json_bytes(
         {"population": header, "facts": facts, "instances": instances or {}}, exact_numbers=True
     )
     return load_population_bytes(raw, source="population.json", model=model), raw
+
+
+def _destination_coverage(builder, facts):
+    """A projection is complete only if every contributing source relation is covered."""
+    covered = set(facts)
+    incomplete = set()
+    for mapping in builder.audit:
+        if "lifted_fact" in mapping:
+            target = mapping["lifted_fact"]
+            covered.add(target)
+            if mapping.get("uncovered_sources"):
+                incomplete.add(target)
+        for binding in mapping.get("source_bindings", []):
+            origin = binding["origin"]
+            targets = {mapping["target"]}
+            for role in binding["role_mappings"]:
+                if role["disposition"] == "drop":
+                    continue
+                name = role["target"]
+                if role["disposition"] == "qualifier":
+                    targets.add(mapping["qualifier_facts"][name])
+                player = builder.names[role["player"]]
+                if player != mapping["target_players"][name]:
+                    membership = builder.membership_facts.get((origin, player))
+                    if membership:
+                        targets.add(membership)
+            covered.update(targets)
+            local = builder.coords[binding["fact"]]["local_id"]
+            if local not in builder.sources[origin].population.covers:
+                incomplete.update(targets)
+    return covered - incomplete
 
 
 def _measure(model, population, builder):
@@ -82,6 +117,15 @@ def _measure(model, population, builder):
                 "Known individuals lack a mandatory role in the complete projected population."
             )
     for verdict in verdicts:
+        if missing_sources := builder.uncovered_rule_sources.get(verdict["constraint_ref"]):
+            verdict.update(
+                ordinary_verdict=verdict["verdict"],
+                verdict="unchecked",
+                message="A source required by this rule did not declare its population.",
+                uncovered_sources=missing_sources,
+                offending_facts=[],
+            )
+            verdict.pop("witness", None)
         if verdict["verdict"] in ("warning", "fail", "unchecked"):
             rule, host = by_ref[verdict["constraint_ref"]]
             scoped = set(_scope_fact_types(rule, rule["type"], model, host))
@@ -101,11 +145,6 @@ def _measure(model, population, builder):
     # The checker evaluates the entire candidate first. Keep all scope trials,
     # even when an earlier rule already has a counterexample.
     widened = widened_population_scopes(builder, model)
-    failures = [
-        v
-        for v in verdicts
-        if v["modality"] == "alethic" and v["verdict"] not in ("pass", "vacuous")
-    ]
     scopes = dict(widened)
     for entry in builder.audit:
         if "lifted_fact" in entry:
@@ -124,16 +163,14 @@ def _measure(model, population, builder):
                 "verdict": "unchecked",
                 "message": "No checker verdict.",
             }
-        if "uncovered_sources" in scope and result["verdict"] in ("pass", "warning", "vacuous"):
-            result = {
-                **result,
-                "ordinary_verdict": result["verdict"],
-                "verdict": "unchecked",
-                "message": "A source of the reviewed lift did not declare its population.",
-            }
         trials.append({**scope, **result})
         # Successful previews and receipts identify the same reviewed trial.
         result.update(scope)
+    failures = [
+        v
+        for v in verdicts
+        if v["modality"] == "alethic" and v["verdict"] not in ("pass", "vacuous")
+    ]
     if widened or failures or any(v["verdict"] not in ("pass", "warning") for v in trials):
         if not scopes:
             first = failures[0]
@@ -361,7 +398,7 @@ def validate_destination(builder, files, document_paths, directory):
         for f in index.iter_fact_types_shared()
         if "sample_population" in f
     }
-    population, raw_pop = _population(model, facts)
+    population, raw_pop = _population(model, facts, covers=_destination_coverage(builder, facts))
     results = _measure(model, population, builder)
     files["population.json"] = raw_pop
     files["constraints.json"] = canonical_json_bytes(results, exact_numbers=True)

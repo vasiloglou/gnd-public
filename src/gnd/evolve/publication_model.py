@@ -48,6 +48,7 @@ class Destination:
         self.rule_origins = []
         self.carried_rules = []
         self.mandatory_domains = {}
+        self.uncovered_rule_sources = {}
         self.membership_facts = {}
         self.protected = defaultdict(set)
         for source in bundle.sources:
@@ -797,10 +798,16 @@ class Destination:
                     if origin == s.sha256
                 },
             }
+            # A root can separately own a fixed population for an included
+            # relation. Its rows live on the rebound fact, unlike an ordinary
+            # source view which simply repeats the immutable seed's rows.
+            reference_names = dict(self.names)
+            for local in s.reference_owners:
+                alias = s.aliases[local]
+                reference_names[alias] = scoped_names[alias]
             for i, rule in enumerate(s.model.constraints):
                 owner = original.get(f"$.constraints[{i}]", "model")
-                translated = translate_rule(rule, s, scoped_names)
-                if owner == "model" or translated != rule:
+                if owner == "model":
                     self.constraints.append(
                         self._rule(rule, s, scoped_names, None, len(self.constraints))
                     )
@@ -813,6 +820,10 @@ class Destination:
                             "scope": "model",
                         }
                     )
+                    if s.reference_owners and translate_rule(rule, s, reference_names) != rule:
+                        self.constraints.append(
+                            self._rule(rule, s, reference_names, None, len(self.constraints))
+                        )
         pins = []
         pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
         for i, pin in enumerate(self.bundle.sources[0].model._included):

@@ -44,6 +44,7 @@ from .models import (
     RoleLocator,
     canonical_sha256,
 )
+from .nominations import read_nominations
 from .population_check import sample_population_report
 from .service import EvolutionError, EvolutionService, _missing_artifact
 
@@ -64,6 +65,15 @@ class Decision(BaseModel):
     evidence_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     preview: EvolutionPreview | None = None
     moves: tuple[Move, ...] = ()
+    supersedes: tuple[str, ...] = ()
+    supersession_reason: str | None = None
+
+
+def _payload(decision, *, exclude=()):
+    omitted = set(exclude)
+    if not decision.supersedes and decision.supersession_reason is None:
+        omitted.update(("supersedes", "supersession_reason"))
+    return decision.model_dump(mode="json", exclude=omitted)
 
 
 def _located_rows(fact, mapping):
@@ -94,6 +104,69 @@ def _redirects_entity_reference(operation, removed, survivors):
         return False
     expected = {**operation.before, "reference": {**old_ref, "value_type": new_id}}
     return canonical_sha256(expected) == operation.after_sha256
+
+
+def _contrary_evidence(group, groups, leaves, successors):
+    if group["kind"] != "object":
+        return []
+    selected = set(group["members"])
+    current = {g["evidence_sha256"]: g["assessment"] for g in groups if "assessment" in g}
+    records = []
+    recorded = set()
+    for leave in leaves:
+        claim = leave.get("assessment")
+        if not claim:
+            continue
+        endpoints = successors.get(leave["id"], [[m] for m in claim["members"]])
+        if sum(bool(selected.intersection(options)) for options in endpoints) >= 2:
+            digest = leave["evidence_sha256"]
+            recorded.add(digest)
+            records.append({"id": leave["id"], "assessment": claim, "reviewed_leave": True,
+                            "evidence_sha256": digest, "verified": digest in current,
+                            **({"current_endpoints": endpoints} if leave["id"] in successors else {})})
+    for digest, claim in sorted(current.items()):
+        if (digest not in recorded and digest != group["evidence_sha256"]
+                and len(selected.intersection(claim["members"])) >= 2):
+            records.append({"id": digest, "assessment": claim, "reviewed_leave": False,
+                            "evidence_sha256": digest, "verified": True})
+    return records
+
+
+def _check_assessed_mutation(decision, group, contrary, before, after):
+    claim = group.get("assessment")
+    if claim:
+        if decision.action not in group["allowed_actions"]:
+            raise ValueError("action conflicts with entity assessment or pinned ownership")
+        if decision.action == "link-subtype":
+            narrow, broad = claim["members"]
+            old = ModelIndex.for_model(before).object_type(narrow)
+            new = ModelIndex.for_model(after).object_type(narrow)
+            if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
+                raise ValueError("subtype direction differs from assessment")
+        if decision.action == "merge":
+            pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
+            surviving = set(claim["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()
+            if pinned and surviving != pinned:
+                raise ValueError("the pinned member must be the unique survivor")
+    if before._included != after._included:
+        raise ValueError("mutation changed pinned includes")
+
+    def conflicts(record):
+        if record["reviewed_leave"]:
+            return True
+        other = record["assessment"]
+        if decision.action == "merge":
+            return other["relation"] != "equivalent"
+        if decision.action == "link-subtype" and other["relation"] == "subtype":
+            narrow, broad = other["members"]
+            new = ModelIndex.for_model(after).object_type(narrow)
+            return not new or broad not in (new.get("subtype_of") or ())
+        return True
+
+    required = {record["id"] for record in contrary if conflicts(record)}
+    if (set(decision.supersedes) != required or len(decision.supersedes) != len(required)
+            or bool((decision.supersession_reason or "").strip()) != bool(required)):
+        raise ValueError("contrary evidence requires explicit supersession IDs and reason")
 
 
 def _check_mutation(decision, group, before, after):
@@ -274,6 +347,8 @@ def step(
     model_path,
     *,
     decision=None,
+    nominations_path=None,
+    document_paths=(),
     minimum_score=0,
     max_decisions=100,
     max_items=DEFAULT_MAX_ITEMS,
@@ -290,13 +365,13 @@ def step(
     try:
         flock(descriptor, LOCK_EX)
         return _step_locked(
-            path, root, decision, minimum_score, max_decisions, max_items, max_pairs
+            path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths
         )
     finally:
         os.close(descriptor)
 
 
-def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs):
+def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths):
     if min(max_decisions, max_items, max_pairs, minimum_score) < 0 or minimum_score > 100:
         raise ValueError("invalid consolidation limits")
     folder = ".gnd-consolidation/" + sha256_hex(path.name.encode())
@@ -325,7 +400,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     pending = state["pending"]
     supplied = Decision.model_validate(decision) if decision is not None else None
     decision_id = (
-        sha256_hex(canonical_json_bytes(supplied.model_dump(mode="json"))) if supplied else None
+        sha256_hex(canonical_json_bytes(_payload(supplied))) if supplied else None
     )
     if pending and supplied and pending["id"] != decision_id:
         raise ValueError("recover the pending decision before submitting another")
@@ -345,18 +420,22 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             "items": max(0, max_items - spent["items"]),
             "pairs": max(0, max_pairs - spent["pairs"]),
         }
-        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"])
+        options = {}
+        if document_paths and nominations_path is None:
+            raise ValueError("--document requires a submitted nominations file")
+        if nominations_path is not None:
+            options["nominations"] = read_nominations(nominations_path, observed.sha256)
+            options["document_paths"] = document_paths
+        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
         if not report["complete"]:
             return {
                 "reason": report["reason"],
                 "work": report["work"],
                 "budget": {"limit": limits, "completed": spent, "available_at_start": available},
             }
-        declined = {
-            (d["group_id"], d["evidence_sha256"])
-            for d in state["completed"]
-            if d["action"] == "leave"
-        }
+        superseded = {ref for d in state["completed"] for ref in d.get("supersedes", ())}
+        leaves = [d for d in state["completed"] if d["action"] == "leave" and d["id"] not in superseded]
+        declined = {(d["group_id"], d["evidence_sha256"]) for d in leaves}
         group = next(
             (
                 g
@@ -368,8 +447,11 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         )
         if group is None:
             return {"reason": "no-eligible-group", "work": report["work"]}
+        successors = state.get("leave_successors", {})
+        contrary = _contrary_evidence(group, report["groups"], leaves, successors)
         if not supplied:
             return {
+                **({"contrary_evidence": contrary} if contrary else {}),
                 "reason": "needs-decision",
                 "model_sha256": observed.sha256,
                 "group": group,
@@ -381,9 +463,10 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             group["evidence_sha256"],
         ):
             raise ValueError("decision differs from the current model or selected group")
+        redirected = {}
         preview = supplied.preview
         if supplied.action == "leave":
-            if preview or supplied.moves:
+            if preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
                 raise ValueError("a leave cannot carry a mutation")
         else:
             if not preview or preview.before_model.sha256 != observed.sha256:
@@ -398,16 +481,35 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             candidate = load_model_bytes_composed(
                 preview.candidate_model.text.encode(), source=path, root=root
             )
+            _check_assessed_mutation(supplied, group, contrary, model, candidate)
             _check_mutation(supplied, group, model, candidate)
+            if supplied.action == "merge" and group["kind"] == "object" and leaves:
+                chosen = set(group["members"])
+                survivors = chosen & ModelIndex.for_model(candidate).object_types_by_id().keys()
+                removed = chosen - survivors
+                for leave in leaves:
+                    claim = leave.get("assessment")
+                    if not claim or leave["id"] in supplied.supersedes:
+                        continue
+                    endpoints = successors.get(leave["id"], [[m] for m in claim["members"]])
+                    if any(removed.intersection(options) for options in endpoints):
+                        redirected[leave["id"]] = [
+                            sorted((set(options) - removed) | survivors) if removed.intersection(options)
+                            else options for options in endpoints
+                        ]
         pending = {
             "id": decision_id,
-            "decision": supplied.model_dump(mode="json"),
+            "decision": _payload(supplied),
+            **({"superseded_evidence": [r for r in contrary if r["id"] in supplied.supersedes]}
+               if supplied.supersedes else {}),
+            **({"redirected": redirected} if redirected else {}),
+            **({"assessment": group["assessment"]} if "assessment" in group else {}),
             "work": report["work"],
         }
         state["pending"] = pending
         save()
     accepted = Decision.model_validate(pending["decision"])
-    if pending["id"] != sha256_hex(canonical_json_bytes(accepted.model_dump(mode="json"))):
+    if pending["id"] != sha256_hex(canonical_json_bytes(_payload(accepted))):
         raise ValueError("pending decision identity differs from its contents")
     if accepted.preview:
         _, live = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
@@ -436,11 +538,15 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     else:
         result = {"after": accepted.model_sha256}
     completed = {
-        **accepted.model_dump(exclude={"preview", "moves"}),
+        **_payload(accepted, exclude={"preview", "moves"}),
+        **({"assessment": pending["assessment"]} if "assessment" in pending else {}),
+        **({"superseded_evidence": pending["superseded_evidence"]} if "superseded_evidence" in pending else {}),
         **result,
         "id": pending["id"],
         "work": pending["work"],
     }
+    if pending.get("redirected"):
+        state.setdefault("leave_successors", {}).update(pending["redirected"])
     state["completed"].append(completed)
     state["pending"] = None
     save()
@@ -450,6 +556,8 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog="Work limits are cumulative across completed decisions. Partial discovery exits 19.")
     parser.add_argument("model", type=Path)
+    parser.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
+    parser.add_argument("--nominations", type=Path, help="model-bound entity assessments")
     parser.add_argument("--decision", type=Path, help="one reviewed JSON decision")
     parser.add_argument("--minimum-score", type=int, default=0)
     parser.add_argument("--max-decisions", type=int, default=100)
@@ -467,6 +575,8 @@ def main(argv=None):
         result = step(
             args.model,
             decision=decision,
+            nominations_path=args.nominations,
+            document_paths=args.document,
             minimum_score=args.minimum_score,
             max_decisions=args.max_decisions,
             max_items=args.max_items,

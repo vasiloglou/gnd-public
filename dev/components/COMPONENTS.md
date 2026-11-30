@@ -74,7 +74,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### subsystem.recovery
 - does: Recover a reviewable model from a codebase through a bounded static inventory and verify the recovered bundle.
-- verbs: gnd recovery, recover model from code, inventory repository, brownfield model, verify recovery
+- verbs: gnd recovery, recover model from code, inventory repository, brownfield model, verify recovery, verbalize recovered declarations in shared vocabulary order
 - status: canonical
 - components: cli.recovery_command, recovery.command, recovery.inventory, recovery.schema, recovery.verify, model.loading, model.verbalization
 - members_uses: check.universe, cli.arguments, evolve.command, infra.artifacts, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.atom_bindings, model.document, … +11 more (graph.md)
@@ -401,7 +401,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### discover.service
-- does: Check population-induced constraints and emit reviewed-evolution inputs, reports, optional type evidence and solver completions or set-rule audits [discover].
+- does: Check population-induced constraints and emit model-bound consolidation assessments, reviewed-evolution inputs, reports, optional type evidence and solver completions or set-rule audits [discover].
 - verbs: discover, _cmd_discover, induce constraints, checker admission, near misses, support counting, work budget, type evidence, judgement replay, proposal trimming, output collisions, reference populations, redacted discovery, guarded support confirmation
 - in: Model/population paths, family limits, output paths and optional judgement inputs
 - out: Discovery report/build inputs or command outputs and exit code
@@ -619,7 +619,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### cli.discover_command
-- does: Validate discovery options and disclosure before dispatching constraint, fact type and optional solver-backed proposals [handle].
+- does: Validate discovery and entity nomination options before dispatching constraint, fact type and optional solver-backed proposals [handle].
 - verbs: discover constraints, induce rules, fact type proposals, duplicate judgements, shape judgements, type evidence, minimum support, disclosure mode, request actor, request time, family selection, parse flags, joined role selectors
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
@@ -1048,8 +1048,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - reread: 2026-11-26, beside the diff of its modules since 2dea8a8 (code at a223ac7); still accurate.
 
 ### evolve.consolidation
-- does: Restrict decisions to selected declarations, dependent entity reference redirects and related facts, check located transfers, resume interrupted consolidation transactions and select the next review group [step].
-- verbs: consolidate model, review consolidation group, transfer sample rows, resume consolidation
+- does: Check entity assessments and located transfers before applying a reviewed decision and preserve its evidence on restart [step].
+- verbs: consolidate model, review consolidation group, transfer sample rows, resume consolidation, review conflicting evidence, supersede an earlier leave
 - in: A model, optional reviewed decision and discovery limits.
 - out: Next group, bounded stop reason or one completed decision with publication evidence.
 - status: canonical
@@ -1058,13 +1058,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: (none)
 
 ### evolve.candidates
-- does: Discover consolidation candidates in one model and report member IDs and located evidence under work budgets [discover_candidates].
-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities
+- does: Discover consolidation candidates, resolve reviewed entity nominations and expose a bounded declaration inventory [discover_candidates].
+- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, eligible root and seed entities, verify cited documents
 - in: A validated model and limits for indexed items and candidate pairs.
 - out: Stable scored groups, evidence digests, consumed work and termination reason.
 - status: canonical
-- modules: src/gnd/evolve/candidates.py
-- uses: infra.artifacts, model.query_index, model.reference_schemes, model.scalar_identity, model.validation
+- modules: src/gnd/evolve/candidates.py, src/gnd/evolve/nominations.py
+- uses: check.universe, infra.artifacts, infra.input_policy, model.anchors, model.query_index, model.reference_schemes, model.scalar_identity, model.validation
 - used_by: discover.service, evolve.consolidation
 
 ### evolve.population_check
@@ -1951,7 +1951,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.validation
 - does: Parse bounded model bytes, remembering each parse for one public call inside a parse scope, validate schema and semantic rules; analyze aggregate scope and derivation dependencies [semantic_validate, parse_scope]. The unattended rules exempt included elements from U2-U6 and keep U7 and U8 as the include rule says.
-- verbs: validate model, structural validation, semantic validation, guarded literal domain, guarded antecedent filter validation, validate membership lists, declared value domains, JSON schema, cross references, role references, provenance, induced knowledge, support counts, confirmation review, modality policy, analyze_aggregate, aggregate scope, derivation dependencies, derivation classification, dependency closure, derivation strata, body components, YAML guard, YAML depth cap, nesting depth limit, unattended spans, span coverage, unchecked spans, SpanCoverage, unattended_span_coverage, parse once, parse scope, parse cache, parse_scoped, remembered document, write check, flat_without_root_issue, flattened model without root hint, first document pending, include-only root, block scalar trailing whitespace
+- verbs: validate model, structural validation, semantic validation, guarded literal domain, guarded antecedent filter validation, validate membership lists, declared value domains, JSON schema, cross references, role references, provenance, induced knowledge, support counts, confirmation review, modality policy, analyze_aggregate, aggregate scope, derivation dependencies, derivation classification, dependency closure, derivation strata, body components, YAML guard, YAML depth cap, nesting depth limit, unattended spans, span coverage, unchecked spans, SpanCoverage, unattended_span_coverage, parse once, parse scope, parse cache, parse_scoped, remembered document, write check, flat_without_root_issue, flattened model without root hint, first document pending, include-only root, block scalar trailing whitespace, verify unattended excerpts against canonical document text
 - in: Parsed model document; aggregate rules and variable primitives for analysis helpers.
 - out: Ordered ValidationIssue errors or warnings; aggregate analyses, labelled dependency edges, classifications and strata.
 - status: canonical
@@ -2164,13 +2164,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.anchors
 - does: Bind digest-checked document anchors to population roles and find lexical, numeric, or exact time-quantity source spans.
-- verbs: parse_anchor_sidecar, bind_anchors, write_anchor_sidecar, vocabulary_digest, lexical_ranges, recognition_index, recognised_ranges, document anchors, source spans, excerpt digest, numeric recognition, date recognition, time-fs, time quantity, sidecar validation, multiple occurrences, strict JSON
+- verbs: parse_anchor_sidecar, bind_anchors, write_anchor_sidecar, vocabulary_digest, lexical_ranges, recognition_index, recognised_ranges, document anchors, source spans, excerpt digest, numeric recognition, date recognition, time-fs, time quantity, sidecar validation, multiple occurrences, strict JSON, excerpt_matches, verified NFC offsets
 - in: sidecar JSON or AnchorSidecar; model and raw population/document bytes
 - out: validated sidecar; bound document text; occurrence span indexes
 - status: canonical
 - modules: src/gnd/anchors.py
 - uses: infra.artifacts, infra.input_policy, model.anchor_identity
-- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, extract.source_anchors, … +5 more (graph.md)
+- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +6 more (graph.md)
 - tests: tests/test_anchor_sidecar_v2.py, tests/test_composition.py
 - notes: This root module owns the anchor implementation; extraction compatibility spellings should join this entry if their reader confirms pure re-exports.
 - reread: 2026-11-26, beside the diff of its modules since 07a2bb0 (code at a223ac7); still accurate.
@@ -2427,7 +2427,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, … +63 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, … +64 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -2681,7 +2681,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.query_index
 - does: Query detached model snapshots through a bounded cache keyed on content and key order [ModelIndex], and keep per-model universe tables, built from the canonical document (reference value types, denoting types, subtype children, kinds), that the checker's universe walks read.
-- verbs: model lookup, query model, cached models, detached snapshot, fact types, object types, role players, supertype closure, positional constraints, index_scope, independent_index_scope, cache invalidation, key order cache key, fact_map, fact rows by id, last duplicate wins, canonical document tables, reference value type table, denoted by, subtype children, object type kind
+- verbs: model lookup, query model, cached models, detached snapshot, fact types, object types, role players, supertype closure, positional constraints, index_scope, independent_index_scope, cache invalidation, key order cache key, fact_map, fact rows by id, last duplicate wins, canonical document tables, reference value type table, denoted by, subtype children, object type kind, sorted_vocabulary, ordered declarations for growth and consolidation
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
@@ -2714,7 +2714,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.verbalization
 - does: Render stakeholder reviews, selected derivation rules and deterministic growth-prompt inventories of composed models.
-- verbs: verbalize model, stakeholder review, natural language, ORM declarations, render_model_verbalization, render_rule_verbalizations, rule verbalization, structured derivation, prose rule refusal, stable ordering, constraint provenance, operation description, include header, pinned vocabulary review, unresolved include model, guarded disjunction wording, membership wording, antecedent filter wording, unless exceptions
+- verbs: verbalize model, stakeholder review, natural language, ORM declarations, render_model_verbalization, render_rule_verbalizations, rule verbalization, structured derivation, prose rule refusal, stable ordering, constraint provenance, operation description, include header, pinned vocabulary review, unresolved include model, guarded disjunction wording, membership wording, antecedent filter wording, unless exceptions, ordered growth vocabulary
 - status: canonical
 - modules: src/gnd/model_verbalization.py
 - uses: check.universe, infra.exact_numbers, infra.verdict_prose, model.atom_bindings, model.document, model.extraction_vocabulary, model.loading, model.population_sentences, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_terms
@@ -2998,7 +2998,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/universe.py
 - uses: check.constraint_families, model.atom_bindings, model.document, model.query_index, model.reference_resolution, model.scalar_identity
-- used_by: check.admission, check.applicability, check.population_structure, checker.evaluate, discover.candidates, discover.population_view, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, model.population_sentences, model.reference_schemes, model.validation, … +5 more (graph.md)
+- used_by: check.admission, check.applicability, check.population_structure, checker.evaluate, discover.candidates, discover.population_view, evolve.candidates, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, model.population_sentences, model.reference_schemes, … +6 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf6_index.py, tests/test_checker_families.py, tests/test_popvalidate.py, tests/test_vg1_object_type_scaling.py
 - notes: Also owns constraint shape/scope hooks dispatched through FAMILIES; layer-map placement is model despite the check area chosen by capability. Historical model, checker and popvalidate names remain compatibility aliases. The descendant, denoting and kind walks read model.query_index's per-model tables (VG1); resolve_reference_value_type stays the uncached definition those tables cache.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.

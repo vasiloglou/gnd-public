@@ -292,6 +292,21 @@ class ModelIndex:
     def object_type(self, identifier: str) -> dict[str, Any] | None:
         return deepcopy(self._objects.get(identifier))
 
+    def sorted_vocabulary(self):
+        """Return detached object rows and shared fact rows in canonical ID order."""
+        return sorted(self.object_types_by_id().items()), sorted(self._facts.items())
+
+    @staticmethod
+    def vocabulary_fields(kind, declaration):
+        """Core schema fields presented to both growth and consolidation hosts."""
+        if kind == "object":
+            fields = ("id", "kind", "name", "primitive", "precision", "scale", "reference",
+                      "inherits_reference", "derivation", "storage", "independent")
+        else:
+            fields = ("id", "reading", "inverse_reading", "objectified_as",
+                      "objectification_independent", "storage")
+        return {key: declaration[key] for key in fields if key in declaration}
+
     def object_types_by_id(self) -> dict[str, dict[str, Any]]:
         return deepcopy(self._objects)
 

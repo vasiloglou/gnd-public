@@ -36,8 +36,8 @@ Read-only consolidation signals for one validated conceptual model.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `partial_warning(reason, work)` | function | 21 | (no docstring) |
-| `discover_candidates(model, *, max_items, max_pairs)` | function | 155 | Return deterministic groups, provenance and explicit charged work. |
+| `partial_warning(reason, work)` | function | 22 | (no docstring) |
+| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths)` | function | 112 | Return deterministic groups, provenance and explicit charged work. |
 
 ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
 Components: evolve.command
@@ -52,10 +52,10 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 51 | (no docstring) |
-| `Decision` | class(BaseModel) | 58 | (no docstring) |
-| `step(model_path, *, decision, minimum_score, max_decisions, max_items, max_pairs)` | function | 273 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `main(argv)` | function | 450 | (no docstring) |
+| `Move` | class(BaseModel) | 52 | (no docstring) |
+| `Decision` | class(BaseModel) | 59 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 346 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `main(argv)` | function | 556 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema
@@ -130,6 +130,21 @@ Closed evidence models for staged ORM evolution.
 | `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1669 | Read one pending-finalization claim through its closed envelope. |
 | `read_evolution_record_document(document) -> EvolutionRecord` | function | 1685 | Read one record after selecting its nested conformance graph by version. |
 | `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1691 | Read a standalone leaf using only its caller-supplied envelope version. |
+
+## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
+Components: evolve.candidates
+Model-bound entity assessments shared by the candidate finder and decision driver.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Span` | class(_Record) | 31 | (no docstring) |
+| `Citation` | class(_Record) | 37 | (no docstring) |
+| `Assessment` | class(_Record) | 44 | (no docstring) |
+| `read_input(path, max_bytes)` | function | 55 | (no docstring) |
+| `read_nominations(path, model_sha256)` | function | 67 | (no docstring) |
+| `located_spans(provenance, charge)` | function | 81 | Read model locators without assuming arbitrary authored metadata is well formed. |
+| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 195 | Check every submitted group and locator before reading the documents or comparing pairs. |
+| `nomination_schema(inventory)` | function | 289 | Build a host-side output schema from the public finder inventory and v1 input types. |
 
 ## gnd.evolve.outcomes — `src/gnd/evolve/outcomes.py`
 Components: evolve.operation_outcomes

@@ -442,6 +442,10 @@
       "lane": "evolve",
       "layer": "lanes"
     },
+    "gnd.evolve.nominations": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
     "gnd.evolve.candidates": {
       "lane": "evolve",
       "layer": "lanes"

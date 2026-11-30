@@ -356,6 +356,14 @@ periodically. Every ten documents is a reasonable default, and sooner when the s
 flags several fact types over the same role players or an entity type count outgrows the
 fact type count. The cadence is the host's.
 
+When the owner selects consolidation, use the [consolidation skill](../../gnd-consolidate/SKILL.md).
+Both workflows use the declaration inventory and [nominations format](../../gnd-consolidate/references/nominations.md).
+Run `gnd consolidate candidates MODEL --inventory` and prepare the cited assessments.
+Submit them with `gnd consolidate candidates MODEL --nominations FILE --document FILE`
+and `python -m gnd.evolve.consolidation MODEL --nominations FILE --document FILE`.
+Repeat the document option for each cited source.
+Keep pinned seed entities read-only. Retain the source-text check for each growth proposal.
+
 A consolidation round is Step 3's combining of entity types and Step 6's subtypes, run over
 every object type and fact type, using the checks below. It produces a **proposal for review,
 not an auto-applied change**:

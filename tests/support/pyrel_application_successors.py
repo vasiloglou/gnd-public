@@ -193,6 +193,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/growth-rows/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/numeric-join/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/consolidation/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/cross-model-consolidation/evidence/CC1/dynamic-query-successor.json',
 ]
 
 

@@ -6,6 +6,7 @@ from collections import defaultdict
 from itertools import combinations
 
 from gnd.artifacts import canonical_json_bytes, sha256_hex
+from gnd.evolve.nominations import located_spans, resolve_assessments
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_index import ModelIndex
 from gnd.refscheme import role_player_signature
@@ -96,50 +97,6 @@ class _Limit(Exception):
     """A discovery ceiling has been reached."""
 
 
-def _locations(provenance, charge):
-    """Collect only locations from arbitrary authored provenance metadata."""
-    if not isinstance(provenance, dict):
-        return [], {}
-
-    def located(span):
-        if not isinstance(span, dict):
-            return None
-        keys = ("document_sha256", "start", "end", "excerpt_sha256")
-        if not (
-            all(
-                isinstance(span.get(key), str) and re.fullmatch(r"[a-f0-9]{64}", span[key])
-                for key in (keys[0], keys[3])
-            )
-            and type(span.get("start")) is int
-            and type(span.get("end")) is int
-            and 0 <= span["start"] < span["end"]
-        ):
-            return None
-        return {key: span[key] for key in keys}
-
-    spans = provenance.get("spans")
-    rows = provenance.get("sample_spans")
-    charge(
-        "items",
-        (len(spans) if isinstance(spans, list) else 0)
-        + (len(rows) if isinstance(rows, list) else 0),
-    )
-    return (
-        sorted((s for v in spans if (s := located(v))), key=canonical_json_bytes)
-        if isinstance(spans, list)
-        else [],
-        {
-            entry["row"]: s
-            for entry in rows
-            if isinstance(entry, dict)
-            and type(entry.get("row")) is int
-            and (s := located(entry.get("span")))
-        }
-        if isinstance(rows, list)
-        else {},
-    )
-
-
 def _reading_shape(reading, players, spans_by_object):
     slots = iter(players)
 
@@ -152,7 +109,8 @@ def _reading_shape(reading, players, spans_by_object):
     )
 
 
-def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS):
+def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS,
+                        nominations=(), inventory=False, document_paths=()):
     """Return deterministic groups, provenance and explicit charged work."""
     if min(max_items, max_pairs) < 0:
         raise ValueError("discovery budgets must be nonnegative")
@@ -165,6 +123,12 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
             raise _Limit(kind)
         work[kind] += amount
 
+    assessments, admission_work = resolve_assessments(model, nominations, document_paths, DEFAULT_MAX_ITEMS)
+    nominated_ids = {m for claim, _ in assessments for m in claim['members']}
+    declarations = []
+    eligible = {"root": [], "read_only": []}
+    global_constraints = []
+    restrictions = {}
     evidence = {}
     spans_by_object = {}
     object_locations = {}
@@ -174,7 +138,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
     name_index = defaultdict(list)
     labels = {}
 
-    def emit(signal, kind, ids, score):
+    def emit(signal, kind, ids, score, assessment=None):
         members = sorted(ids)
         items = []
         for identifier in members:
@@ -198,6 +162,22 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
             }
         )
 
+        if assessment is not None:
+            claim, rationale = assessment
+            pinned = {e["id"] for e in items if e.get("root_owned") is False}
+            actions = ["leave"]
+            if claim["relation"] == "equivalent" and len(pinned) <= 1:
+                actions.append("merge")
+            if claim["relation"] == "subtype" and claim["members"][0] not in pinned:
+                actions.append("link-subtype")
+            if len(actions) == 1:
+                groups[-1]["leave_reason"] = ("pinned ownership prevents this mutation"
+                                               if claim["relation"] in ("equivalent", "subtype")
+                                               else "relation permits only a leave")
+            groups[-1]["allowed_actions"] = actions
+            groups[-1]["assessment"] = {**claim, "rationale": rationale}
+            groups[-1]["evidence_sha256"] = _digest(claim)
+
     def name_entry(kind, identifier, tokens):
         label = "".join(tokens)
         if not label:
@@ -210,22 +190,26 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
             name_index[kind, gram].append(identifier)
 
     try:
-        charge("items")
+        charge("items", 1 + admission_work)
         # Each validated declaration costs at least one visit before any group can be emitted.
         if ModelIndex.declaration_count(model) > max_items - work["items"]:
             raise _Limit("items")
         index = ModelIndex.for_model(model)
-        objects = index.object_types_by_id()
+        object_rows, fact_rows = index.sorted_vocabulary()
+        objects = dict(object_rows)
         role_maps = index.role_object_types()
-        facts = {fact["id"]: fact for fact in index.iter_fact_types_shared()}
         foreign = {
             row.element_id for row in model._provenance if row.origin != "model" and row.element_id
         }
-        for kind, elements in (("object", objects), ("fact", facts)):
-            for identifier, element in sorted(elements.items()):
+        if inventory:
+            pins = {f"includes[{pin.id}]": pin.sha256 for pin in model._included}
+            owners = {row.element_id: pins[row.origin] for row in model._provenance if row.origin in pins}
+        for kind, elements in (("object", object_rows), ("fact", fact_rows)):
+            for identifier, element in elements:
                 charge("items")
                 provenance = element.get("provenance") or {}
-                spans, sample_spans = _locations(provenance, charge)
+                spans, located_rows = located_spans(provenance, charge)
+                sample_spans = {row: span for row, span in located_rows}
                 if kind == "object":
                     object_locations[identifier] = spans
                     spans_by_object[identifier] = {
@@ -244,7 +228,25 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                                 observations[player].append(
                                     {"fact": identifier, "role": key, **row_evidence}
                                 )
+                if inventory:
+                    charge("items", 1 + len(spans) + len(located_rows))
+                    if kind == "object" and element.get("kind") == "entity":
+                        eligible["read_only" if identifier in foreign else "root"].append(identifier)
+                    fields = ("name", "description", "definition", "subtype_of", "roles",
+                              "constraints", "sample_population", "objectification")
+                    declarations.append({
+                        "kind": element.get("kind", kind), "root_owned": identifier not in foreign,
+                        **index.vocabulary_fields(kind, element),
+                        **({"pin_sha256": owners[identifier]} if identifier in owners else {}),
+                        **{key: element[key] for key in fields if key in element},
+                        "spans": spans, "sample_spans": sample_spans,
+                        **({"sample_locators": [{"row": row, "span": span} for row, span in located_rows]}
+                           if len(located_rows) > len(sample_spans) else {}),
+                    })
                 if identifier in foreign:
+                    if kind == "object" and identifier in nominated_ids:
+                        evidence[kind, identifier] = {"id": identifier, "name": element.get("name") or identifier,
+                                                      "spans": spans, "root_owned": False}
                     continue
                 name = element.get("name") or identifier
                 tokens = _tokens(name)
@@ -292,8 +294,13 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 shape = _reading_shape(element["reading"], players, spans_by_object)
                 buckets["reading-shape", kind, shape].append(identifier)
                 item["samples"] = sorted(sample_evidence, key=canonical_json_bytes)
+        if inventory:
+            for ref, constraint, host in index.iter_constraints_shared():
+                charge("items")
+                if host is None:
+                    global_constraints.append({"ref": ref, "constraint": constraint})
         for identifier, values in sorted(observed.items()):
-            if len(values) == 1 and ("object", identifier) in evidence:
+            if len(values) == 1 and identifier not in foreign and ("object", identifier) in evidence:
                 evidence["object", identifier]["observations"] = sorted(
                     observations[identifier], key=canonical_json_bytes
                 )
@@ -319,11 +326,27 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 ratio = 2 * len(left & right) / (len(left) + len(right))
                 if ratio >= 0.85:
                     emit("near-name", kind, [a, b], round(100 * ratio))
+        for claim, rationale in assessments:
+            ordered = claim["members"]
+            charge("items", 1 + len(ordered) + len(claim["evidence"]))
+            for left, right in combinations(ordered, 2):
+                charge("items")
+                a, b = sorted((left, right))
+                key = "object", a, b
+                if key not in compared:
+                    charge("pairs")
+                    compared.add(key)
+                interpretation = (claim["relation"], left if claim["relation"] == "subtype" else None)
+                if restrictions.setdefault((a, b), interpretation) != interpretation:
+                    raise ValueError("conflicting assessments of the same entity pair")
+            emit("nominated", "object", ordered, 90, (claim, rationale))
     except _Limit as error:
         reason = str(error) + "-limit"
     else:
         reason = "complete"
     return {
+        **({"inventory": declarations, "global_constraints": global_constraints,
+            "eligible_nomination_members": eligible} if inventory else {}),
         "schema_version": 1,
         "complete": reason == "complete",
         "reason": reason,

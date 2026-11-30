@@ -741,10 +741,32 @@ def run_candidates(args):
 
     from ruamel.yaml.error import YAMLError
 
-    from gnd.model import load_model
+    from gnd.evolve.nominations import read_input, read_nominations
+    from gnd.model import load_model, load_model_bytes_composed
 
     try:
-        model = load_model(args.model)
+        options = {}
+        has_nominations = getattr(args, "nominations", None) is not None
+        inventory = getattr(args, "inventory", False)
+        if getattr(args, "document", ()) and not has_nominations:
+            _stderr("--document requires a submitted nominations file")
+            return EXIT_USAGE
+        if has_nominations or inventory:
+            path = Path(args.model).absolute()
+            raw, stamp = read_input(path, _rf7_input.MAX_BYTES)
+            model = load_model_bytes_composed(raw, source=path, root=path.parent)
+            if has_nominations:
+                options["nominations"] = read_nominations(args.nominations, stamp.sha256)
+                options["document_paths"] = getattr(args, "document", ())
+        else:
+            model = load_model(args.model)
+        if inventory:
+            options["inventory"] = True
+        report = consolidation.discover_candidates(
+            model, max_items=args.max_items, max_pairs=args.max_pairs, **options
+        )
+        if inventory:
+            report["model_sha256"] = stamp.sha256
     except FileNotFoundError as error:
         _stderr(str(error))
         return EXIT_NO_INPUT
@@ -754,10 +776,12 @@ def run_candidates(args):
     except ModelValidationError as error:
         _stderr("invalid model: " + ", ".join(sorted({issue.rule_id for issue in error.issues})))
         return EXIT_ILL_FORMED
-    except (ModelLoadError, ReferenceInputError, YAMLError, ValueError):
-        _stderr("could not load the model or its references")
+    except (ModelLoadError, ReferenceInputError, YAMLError, ValueError) as error:
+        if getattr(args, "nominations", None):
+            _stderr(f"consolidation refused: {error}")
+        else:
+            _stderr("could not load the model or its references")
         return EXIT_ILL_FORMED
-    report = consolidation.discover_candidates(model, max_items=args.max_items, max_pairs=args.max_pairs)
     json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
     sys.stdout.write("\n")
     if not report["complete"]:

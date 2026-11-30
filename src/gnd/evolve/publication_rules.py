@@ -51,8 +51,8 @@ def translate_rule(rule, source, names, *, references_used=None):
     return result
 
 
-def check_population_scopes(builder, model):
-    """A carried source rule may quantify only over its original player domain."""
+def widened_population_scopes(builder, model):
+    """Identify carried rules whose domain admits individuals from another source."""
     index = ModelIndex.for_model(model)
     owners = {}
     for alias, coord in builder.coords.items():
@@ -61,7 +61,8 @@ def check_population_scopes(builder, model):
                 builder.sources if coord["origin"] in builder.bundle.pins else [coord["origin"]]
             )
             owners.setdefault(builder.names[alias], set()).update(origins)
-    for origin, rule, host in builder.carried_rules:
+    widened = {}
+    for origin, rule, host, ref in builder.carried_rules:
         family = rule["type"]
         players = set()
         if family == "mandatory":
@@ -79,11 +80,14 @@ def check_population_scopes(builder, model):
                 players.add(rule["supertype"])
         elif family == "value" or (family == "cardinality" and rule.get("scope") == "object"):
             players.add(rule["object_type"])
-        for player in sorted(players):
-            if any(owners.get(p, set()) - {origin} for p in universe_types(player, model)):
-                raise ValueError(
-                    f"cannot preserve source scope for {family} on shared player {player}"
-                )
+        shared = sorted(
+            player
+            for player in players
+            if any(owners.get(p, set()) - {origin} for p in universe_types(player, model))
+        )
+        if shared:
+            widened[ref] = {"source_root": origin, "shared_players": shared}
+    return widened
 
 
 def lifted_rules(builder, group, general, player_types, result_role):

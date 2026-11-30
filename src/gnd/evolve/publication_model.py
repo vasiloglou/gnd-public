@@ -3,6 +3,7 @@
 from collections import defaultdict
 from copy import deepcopy
 
+from gnd.address import positional_constraint_ref
 from gnd.artifacts import canonical_json_bytes, sha256_hex
 from gnd.evolve.consolidation_inputs import digest
 from gnd.evolve.nominations import located_spans
@@ -104,20 +105,22 @@ class Destination:
     def generated(self, kind, *parts):
         return self.allocate("gnd_" + digest([kind, *parts]))
 
-    def _rule(self, rule, source, names, scope):
+    def _rule(self, rule, source, names, host, position):
         result = translate_rule(rule, source, names)
         if rule.get("id"):
             coord = source.sha256, rule["id"]
             if coord not in self.rule_names:
                 self.rule_names[coord] = self.generated("constraint", *coord)
             result["id"] = self.rule_names[coord]
-        self.carried_rules.append((source.sha256, result, scope))
+        self.carried_rules.append(
+            (source.sha256, result, host, positional_constraint_ref(host, position))
+        )
         self.rule_origins.append(
             {
                 "origin": source.sha256,
                 "source_rule_sha256": digest(rule),
                 "published_rule_sha256": digest(result),
-                "scope": scope,
+                "scope": host or "model",
             }
         )
         return result
@@ -398,7 +401,8 @@ class Destination:
             fact[field] = _PLACEHOLDER.sub(translate, fact[field])
         if fact.get("constraints"):
             fact["constraints"] = [
-                self._rule(rule, source, self.names, target) for rule in fact["constraints"]
+                self._rule(rule, source, self.names, target, i)
+                for i, rule in enumerate(fact["constraints"])
             ]
         fact.pop("sample_population", None)
         if "provenance" in fact:
@@ -769,7 +773,9 @@ class Destination:
                 owner = original.get(f"$.constraints[{i}]", "model")
                 translated = translate_rule(rule, s, scoped_names)
                 if owner == "model" or translated != rule:
-                    self.constraints.append(self._rule(rule, s, scoped_names, "model"))
+                    self.constraints.append(
+                        self._rule(rule, s, scoped_names, None, len(self.constraints))
+                    )
                 else:
                     self.rule_origins.append(
                         {

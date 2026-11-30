@@ -6,11 +6,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from gnd import input_policy
+from gnd.address import positional_constraint_ref
 from gnd.artifacts import canonical_json_bytes
 from gnd.checker import check
 from gnd.evolve.consolidation_inputs import digest
 from gnd.evolve.nominations import read_input
-from gnd.evolve.publication_rules import check_population_scopes
+from gnd.evolve.publication_rules import widened_population_scopes
 from gnd.model import (
     _composed_view,
     bind_population,
@@ -78,17 +79,55 @@ def _measure(model, population, builder):
             verdict["source_witnesses"] = [
                 o for coord in sorted(coords) for o in builder.locations[coord]
             ]
-        if verdict["modality"] == "alethic" and verdict["verdict"] not in ("pass", "vacuous"):
+
+    # The checker evaluates the entire candidate first. Keep all scope trials,
+    # even when an earlier rule already has a counterexample.
+    widened = widened_population_scopes(builder, model)
+    failures = [
+        v
+        for v in verdicts
+        if v["modality"] == "alethic" and v["verdict"] not in ("pass", "vacuous")
+    ]
+    if widened or failures:
+        scopes = dict(widened)
+        for entry in builder.audit:
+            if "lifted_fact" in entry:
+                ref = positional_constraint_ref(entry["lifted_fact"], 0)
+                scopes[ref] = {"reviewed_lift": entry["source_constraints"]}
+        if not scopes:
+            first = failures[0]
             detail = {
-                "constraint": verdict["constraint_ref"],
-                "verdict": verdict["verdict"],
-                "witness": verdict.get("offending_facts") or verdict.get("witness"),
-                "source_witnesses": verdict["source_witnesses"],
+                "constraint": first["constraint_ref"],
+                "verdict": first["verdict"],
+                "witness": first.get("offending_facts") or first.get("witness"),
+                "source_witnesses": first["source_witnesses"],
             }
             raise ValueError(
                 "destination constraint refuses publication: "
                 + canonical_json_bytes(detail, exact_numbers=True).decode().strip()
             )
+        measured = {v["constraint_ref"]: v for v in verdicts}
+        trials = []
+        for ref, scope in scopes.items():
+            result = measured.get(ref)
+            if result is None:
+                result = {
+                    "constraint_ref": ref,
+                    "verdict": "unchecked",
+                    "message": "No checker verdict.",
+                }
+            trials.append({**scope, **result})
+        detail = {"widenings": trials, "failures": failures}
+        reason = (
+            "cannot preserve source scope"
+            if widened
+            else "destination constraint refuses publication"
+        )
+        raise ValueError(
+            reason
+            + "; merged-population trials: "
+            + canonical_json_bytes(detail, exact_numbers=True).decode().strip()
+        )
     return verdicts
 
 
@@ -293,7 +332,6 @@ def validate_destination(builder, files, document_paths, directory):
         if "sample_population" in f
     }
     population, raw_pop = _population(model, facts)
-    check_population_scopes(builder, model)
     results = _measure(model, population, builder)
     files["population.json"] = raw_pop
     files["constraints.json"] = canonical_json_bytes(results, exact_numbers=True)

@@ -297,7 +297,10 @@ def test_unconditional_asymmetric_lift_refuses_opposite_sources(tmp_path, capsys
     error = driver(
         capsys, *args, "--publication-choices", file, "--destination", dest, "--preview", expected=3
     )
-    assert "source_witnesses" in error and '"verdict":"fail"' in error
+    detail = json.loads(error.partition("merged-population trials: ")[2])
+    (trial,) = detail["widenings"]
+    assert trial["verdict"] == "fail" and trial["offending_facts"]
+    assert trial["reviewed_lift"] == choices["lift_constraints"][0]["sources"]
     assert not dest.exists()
 
 
@@ -1198,7 +1201,10 @@ def test_entity_equivalence_refuses_a_key_or_constraint_scope_change(tmp_path, c
 
 
 @pytest.mark.parametrize("modality", ["alethic", "deontic"])
-def test_root_mandatory_over_shared_player_requires_source_scope(tmp_path, capsys, modality):
+@pytest.mark.parametrize("covered", [False, True])
+def test_root_mandatory_over_shared_player_requires_source_scope(
+    tmp_path, capsys, modality, covered
+):
     base = FIXTURE.parents[1] / "CC3/scoped-constraints"
     seed = {"version": 1, "object_types": json_file(base / "R.json")["object_types"]}
     seed_path = tmp_path / "seed.json"
@@ -1218,21 +1224,37 @@ def test_root_mandatory_over_shared_player_requires_source_scope(tmp_path, capsy
             fact["constraints"] = [
                 {
                     "type": "mandatory",
-                    "role": "winner",
+                    "role": role,
                     "source": "explicit",
                     "status": "confirmed",
                     "modality": modality,
-                    "provenance": {"user_quote": "Every method in this source records a win."},
+                    "provenance": {"user_quote": "Every method participates on both sides."},
                 }
+                for role in ("winner", "opponent")
             ]
             fact["sample_population"] = [{"winner": "Alpha", "opponent": "Alpha"}]
+            if covered:
+                fact["sample_population"].append({"winner": "Beta", "opponent": "Beta"})
         else:
             fact["sample_population"] = [{"winner": "Beta", "opponent": "Beta"}]
         path = tmp_path / (label + ".json")
         path.write_text(json.dumps(source))
         inputs.append(path)
-    args, choices, _ = scenario(tmp_path, capsys, "scoped-constraints", use_inputs=inputs)
+    args, choices, members = scenario(tmp_path, capsys, "scoped-constraints", use_inputs=inputs)
     choices["identity_pairs"] = []
+    if covered:
+        left, right = [
+            {
+                "origin": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "fact": member["fact"],
+                "row": row,
+                "role": "winner",
+            }
+            for path, member, row in zip(inputs, members, (1, 0), strict=True)
+        ]
+        choices["identity_pairs"].append(
+            {"left": left, "right": right, "rationale": "The two Beta records denote one method."}
+        )
     choices_path = tmp_path / "choices.json"
     choices_path.write_text(json.dumps(choices))
     dest = tmp_path / "out"
@@ -1246,7 +1268,17 @@ def test_root_mandatory_over_shared_player_requires_source_scope(tmp_path, capsy
         "--preview",
         expected=3,
     )
-    assert "source scope" in error and "mandatory" in error
+    _, marker, payload = error.partition("merged-population trials: ")
+    assert marker
+    trials = json.loads(payload)["widenings"]
+    assert len(trials) == len({trial["constraint_ref"] for trial in trials}) == 2
+    expected = "pass" if covered else {"alethic": "fail", "deontic": "warning"}[modality]
+    for trial in trials:
+        assert trial["constraint_type"] == "mandatory" and trial["modality"] == modality
+        assert trial["source_root"] == hashlib.sha256(inputs[0].read_bytes()).hexdigest()
+        assert trial["verdict"] == expected
+        if not covered:
+            assert trial["offending_facts"] == ["Beta"]
     assert not dest.exists()
 
 

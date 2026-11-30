@@ -226,6 +226,7 @@ def _measurement_model(amount_type="Number"):
 
 def test_model_repair_checks_units_and_canonical_id_on_every_attempt():
     from fractions import Fraction
+
     from gnd.growth_rows import SourceQuantity
 
     bindings = {
@@ -270,7 +271,6 @@ def test_model_repair_missing_evidence_and_host_drop_take_precedence():
     reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["a", 1]}, {"values": ["b", 2]}]}]}
     def evidence(_, role, values, row):
         assert values[role] == "b"
-        return None
     first, second = "fact_types[0].rows[0]", "fact_types[0].rows[1]"
     state = GrowthRowRepair.for_model(reply, lambda _: {first: "quote missing"}, _measurement_model(),
                                       bindings={"device": evidence})
@@ -280,6 +280,7 @@ def test_model_repair_missing_evidence_and_host_drop_take_precedence():
 
 def test_model_repair_large_quantity_comparison_and_reason():
     from fractions import Fraction
+
     from gnd.growth_rows import SourceQuantity
 
     value = 10**4500
@@ -296,6 +297,7 @@ def test_model_repair_large_quantity_comparison_and_reason():
 @pytest.mark.parametrize("unit", ["   ", 7])
 def test_source_quantity_requires_named_unit_strings(unit):
     from fractions import Fraction
+
     from gnd.growth_rows import SourceQuantity
 
     with pytest.raises(ValueError, match="named units"):
@@ -346,6 +348,7 @@ def test_numeric_identifiers_use_the_declared_numeric_identity(primitive, stored
 ])
 def test_unit_conversion_uses_target_precision(primitive, value, issue):
     from fractions import Fraction
+
     from gnd.growth_rows import SourceQuantity
 
     reply = {"fact_types": [{"id": "reading", "rows": [{"values": ["channel", value]}]}]}

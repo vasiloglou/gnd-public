@@ -286,7 +286,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/discover/support.py
 - uses: check.universe, model.document, model.population_loading, model.query_index, semantics.snapshot_adapter, semantics.snapshot_ir
-- used_by: discover.candidates, discover.fact_types, discover.joined, discover.service, discover.type_evidence, export.ilp_service
+- used_by: discover.candidates, discover.fact_types, discover.joined, discover.numeric_join, discover.service, discover.solver, discover.type_evidence, export.ilp_service
 - tests: tests/test_discover.py, tests/test_discover_fact_type_family.py, tests/test_discover_type_evidence.py
 - notes: The same typed identity and view are reused by ILP import orchestration.
 
@@ -299,7 +299,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/discover/candidates.py
 - uses: check.universe, discover.population_view, model.query_index
-- used_by: discover.joined, discover.output, discover.service
+- used_by: discover.joined, discover.numeric_join, discover.output, discover.service, discover.solver
 - tests: tests/test_discover.py
 
 
@@ -315,15 +315,33 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_discover_guarded_join.py
 
 
+### discover.numeric_join
+- does: Discover checked integer comparisons and sparse equalities across a keyed join and generate typed conditional fee templates for either Boolean polarity or categorical membership.
+- verbs: numeric join, sparse equality, row reduction, conditional fee, numeric rule discovery
+- status: canonical
+- modules: src/gnd/discover/numeric_join.py, src/gnd/discover/numeric_search.py
+- uses: discover.candidates, discover.population_view, model.scalar_terms
+- used_by: discover.service
+- tests: tests/test_discover_numeric_join.py, tests/test_numeric_join_baseline.py
+
+### discover.solver
+- does: Report incompatible SAT or Z3 bindings, complete fee hypotheses, generate hypothetical facts checked against confirmed rules and explain unary set rules.
+- verbs: SAT, SMT, conditional fee, distinguishing questions, rule interaction, contradiction, implication, vacuity
+- status: canonical
+- modules: src/gnd/discover/solver_completion.py, src/gnd/discover/solver_questions.py, src/gnd/discover/solver_audit.py
+- uses: checker.evaluate, discover.candidates, discover.output, discover.population_view, infra.version, model.loading, model.population_loading, model.query_index
+- used_by: discover.service
+- tests: tests/test_solver_discovery.py
+
 ### discover.output
-- does: Build induced constraint envelopes and replayable evolution proposals with deterministic reports [proposal, add_operations].
+- does: Build induced constraint envelopes and replayable evolution proposals with reports for candidates, solver alternatives and checked hypothetical cases [proposal, add_operations].
 - verbs: induced provenance, deontic proposal, add_operations, evolution proposal, candidate_document, candidate_text, canonical_bytes, YAML serialization, JSON report, render_text, evidence digest, proposal audit, joined refusal text
 - in: Candidate constraints or ADD operations, source model bytes and audit metadata
 - out: EvolutionProposal, replayed model document, serialized bytes and report text
 - status: canonical
 - modules: src/gnd/discover/output.py
 - uses: discover.candidates, evolve.schema, evolve.service
-- used_by: discover.narrow, discover.service, export.ilp_service
+- used_by: discover.narrow, discover.service, discover.solver, export.ilp_service
 - tests: tests/test_discover.py, tests/test_discover_type_judgements.py, tests/test_evolve_additive_policy.py
 - notes: The shared builder selects included_fact_type for owned additions on verified included hosts and retains the authored includes declaration; ILP uses the same replay. add_operations and proposal construction are also reused by the ILP import lane.
 
@@ -383,13 +401,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### discover.service
-- does: Check population-induced constraints and emit reviewed-evolution inputs, reports and optional type evidence [discover].
+- does: Check population-induced constraints and emit reviewed-evolution inputs, reports, optional type evidence and solver completions or set-rule audits [discover].
 - verbs: discover, _cmd_discover, induce constraints, checker admission, near misses, support counting, work budget, type evidence, judgement replay, proposal trimming, output collisions, reference populations, redacted discovery, guarded support confirmation
 - in: Model/population paths, family limits, output paths and optional judgement inputs
 - out: Discovery report/build inputs or command outputs and exit code
 - status: canonical
 - modules: src/gnd/discover/__init__.py, src/gnd/discover/service.py
-- uses: checker.evaluate, discover.candidates, discover.fact_types, discover.joined, discover.output, discover.population_view, discover.type_evidence, discover.type_judgements, evolve.candidates, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.version, model.loading, model.population_loading, model.query_index, model.reference_binding
+- uses: checker.evaluate, discover.candidates, discover.fact_types, discover.joined, discover.numeric_join, discover.output, discover.population_view, discover.solver, discover.type_evidence, discover.type_judgements, evolve.candidates, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.version, model.loading, model.population_loading, model.query_index, model.reference_binding
 - used_by: cli.discover_command
 - tests: tests/test_discover.py, tests/test_discover_fact_type_family.py, tests/test_discover_type_evidence.py, tests/test_discover_type_judgements.py
 - notes: Rooted composition supplies semantic checks while candidate/proposal output retains the captured authored includer. Include-free byte loading keeps its resolver variant. Discovery proposes additions; it does not publish changes to the source model.
@@ -601,7 +619,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### cli.discover_command
-- does: Validate discovery options and disclosure before dispatching constraint and fact type proposals [handle].
+- does: Validate discovery options and disclosure before dispatching constraint, fact type and optional solver-backed proposals [handle].
 - verbs: discover constraints, induce rules, fact type proposals, duplicate judgements, shape judgements, type evidence, minimum support, disclosure mode, request actor, request time, family selection, parse flags, joined role selectors
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
@@ -1918,13 +1936,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.loading
 - does: Load bounded models, compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
-- verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes
+- verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes, iter_constraint_lists
 - in: Model path or immutable bytes; optional composition/reference root, declared content hashes and validated candidate population.
 - out: Validated Model with warnings, include provenance/private authored-byte binding and compiled side table; bound reference context or combined population.
 - status: canonical
 - modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
 - uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
-- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +84 more (graph.md)
+- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +85 more (graph.md)
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns one pinned-model resolver and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
@@ -1980,7 +1998,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/checker/__init__.py, src/gnd/checker/_core.py, src/gnd/checker/_composed.py
 - uses: check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.snapshot_decision, check.universe, checker.reports, infra.errors, infra.input_policy, infra.verdict_prose, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.extensions, semantics.phase1_slice
-- used_by: assurance.policy, check.admission, check.batch, check.service, cli.api, cli.checking_command, cli.dispatch, discover.service, evolve.population_check, exp.acceptance, export.ilp_service, export.verification, … +19 more (graph.md)
+- used_by: assurance.policy, check.admission, check.batch, check.service, cli.api, cli.checking_command, cli.dispatch, discover.service, discover.solver, evolve.population_check, exp.acceptance, export.ilp_service, … +20 more (graph.md)
 - part_of: subsystem.check
 - tests: tests/test_checker_families.py, tests/test_public_branch_runtime.py, tests/test_v62_phase5_checker.py, tests/test_anchor_sidecar_v2.py, tests/test_reference_population_corpus.py, tests/test_compiled_snapshot_obligations.py
 - checked: partial
@@ -2103,7 +2121,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/__init__.py
 - uses: (none)
-- used_by: cli.checking_command, cli.dispatch, codegen.emit, codegen.manifest, conformance.service, discover.service, extract.service, fidelity.service, install.skill_lifecycle, measure.service, review.command, synth.service
+- used_by: cli.checking_command, cli.dispatch, codegen.emit, codegen.manifest, conformance.service, discover.service, discover.solver, extract.service, fidelity.service, install.skill_lifecycle, measure.service, review.command, … +1 more (graph.md)
 - tests: tests/test_packaged_skills.py
 
 
@@ -2652,7 +2670,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/population.py
 - uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
-- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, … +35 more (graph.md)
+- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, … +36 more (graph.md)
 - part_of: subsystem.check
 - tests: tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
 - in: Population path or bytes; optional loaded Model.
@@ -2667,7 +2685,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +50 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +51 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
@@ -2966,7 +2984,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/terms.py
 - uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
-- used_by: check.applicability, check.baseline, check.population_structure, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, exp.service, exp.session_replay, … +23 more (graph.md)
+- used_by: check.applicability, check.baseline, check.population_structure, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, discover.numeric_join, exp.service, … +24 more (graph.md)
 - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
 - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
 - reread: 2026-11-26, beside the diff of src/gnd/terms.py since a8059ad (description and sample_population are no longer walked as syntax; role-keyed bind and head maps still are); still accurate.
@@ -3745,6 +3763,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - composition lineage: witness.replay, witness.service
 - computed post: infra.report_payloads, semantics.transitions
 - computed_available: check.snapshot_decision, semantics.snapshot_adapter, semantics.snapshot_ir
+- conditional fee: discover.numeric_join, discover.solver
 - conflicting options: cli.measure_command, cli.verify_command
 - conformance command: cli.conformance_command, conformance.command
 - constraint blind: extract.guidelines, model.extraction_vocabulary
@@ -3977,6 +3996,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - typed identity: discover.population_view, model.anchor_identity
 - typed scalar: semantics.snapshot_adapter, witness.schema
 - uninstall skills: cli.lifecycle_command, install.skill_lifecycle
+- vacuity: discover.solver, synth.prediction
 - vacuous rule: examples.book_rules, examples.expense_rules
 - validate: cli.api, infra.exact_numbers
 - validate model: agent.solve, cli.checking_command, model.validation

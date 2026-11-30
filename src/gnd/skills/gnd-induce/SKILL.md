@@ -189,3 +189,9 @@ This skill never touches git. When the user records the work, the
 [milestone record contract](../gnd-orm-core/references/milestone-record-format.md)
 governs the record and its commit; the evidence of an applied rule enters the
 evolve record on apply.
+
+### Discover solver-assisted rules
+
+For a keyed business relationship such as invoice total and shipment subtotal, ask for the two fact types, their shared key, commensurate integer roles, and the Boolean or categorical roles that could explain a fee. Run `gnd discover` with `--families numeric-join`, `--numeric-left FACT KEY TARGET`, `--numeric-right FACT KEY PREDICTOR ...` and one `--numeric-guard ROLE` per possible guard. Use the standard output, actor and timestamp options. Add `--solver sat` or `--solver z3` when the optional `get-nick-done[solvers]` extra is installed.
+
+Read the checked proposals and their support from the report. Present a unique completion for review, or present the hypothetical distinguishing question when multiple rules fit. Identify its generated facts and the checker verdict for each rival. On subset or exclusion discovery the same solver option can explain a conflict, reachable implication or unreachable guard within the reported unary projection domain. Carry reviewed proposals forward to model evolution.

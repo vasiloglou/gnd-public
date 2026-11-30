@@ -48,6 +48,31 @@ GO3 (#227): the part of a proposal no gate refused, as a new proposal.
 | --- | --- | --- | --- |
 | `narrow_proposal(proposal, outcomes) -> tuple[EvolutionProposal \| None, tuple[str, ...]]` | function | 28 | Keep the operations GO2 did not refuse; return the narrowed proposal, or |
 
+## gnd.discover.numeric_join — `src/gnd/discover/numeric_join.py`
+Components: discover.numeric_join
+Discover checked numeric comparisons on one declared, integer-valued equijoin.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `NumericRefusal` | class(ValueError) | 16 | The selected population cannot support this family. |
+| `Selection` | class | 21 | (no docstring) |
+| `Result` | class | 32 | (no docstring) |
+| `discover_numeric(view, s, *, eligible, redacted, method, max_rows, max_candidates)` | function | 85 | Discover on the same covered, disclosure-filtered inputs as the other families. |
+| `comparison_rules(s, result)` | function | 169 | Structured guarded comparisons. Share the simple direct/sparse equality. |
+| `templates(selection, result, *, show_values)` | function | 204 | Keep open choices separate from the production fit and from any expected answer. |
+| `rule_key(rule)` | function | 261 | Identify linear guarded comparisons modulo variable, atom and term order. |
+| `candidates_for(view, selection, result)` | function | 302 | (no docstring) |
+| `generate(view, selection, *, eligible, redacted, show_values)` | function | 316 | (no docstring) |
+
+## gnd.discover.numeric_search — `src/gnd/discover/numeric_search.py`
+Components: discover.numeric_join
+Exact bounded sparse equalities on aligned, varying integer predictors.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Search` | class | 11 | (no docstring) |
+| `search(rows, *, method, max_candidates)` | function | 156 | Rows are predictor integers followed by target, as produced by numeric_join. |
+
 ## gnd.discover.output — `src/gnd/discover/output.py`
 Components: discover.output
 The two outputs of ``gnd discover``: the evolve proposal and the report (IK4 §6).
@@ -70,10 +95,39 @@ Components: discover.service
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DiscoveryDefect` | class(Exception) | 68 | An internal invariant failed (exit 70). |
-| `near_miss(violations, subjects) -> bool` | function | 72 | IK4-D3: ``1 <= v <= min(32, floor(0.05 d))``. |
-| `discover(model_path, population_path, *, families, max_values, max_pairs, min_support, show_values,…` | function | 200 | Run discovery; return the report fields plus private build inputs. |
-| `run_candidates(args)` | function | 666 | Read a model and emit its consolidation report. |
+| `DiscoveryDefect` | class(Exception) | 76 | An internal invariant failed (exit 70). |
+| `near_miss(violations, subjects) -> bool` | function | 80 | IK4-D3: ``1 <= v <= min(32, floor(0.05 d))``. |
+| `discover(model_path, population_path, *, families, max_values, max_pairs, min_support, show_values,…` | function | 208 | Run discovery; return the report fields plus private build inputs. |
+| `run_candidates(args)` | function | 739 | Read a model and emit its consolidation report. |
+
+## gnd.discover.solver_audit — `src/gnd/discover/solver_audit.py`
+Components: discover.solver
+Explain unary projection rules in the bounded Boolean theory of set membership.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `audit(name, engine, view, generated, redacted)` | function | 147 | (no docstring) |
+
+## gnd.discover.solver_completion — `src/gnd/discover/solver_completion.py`
+Components: discover.solver
+Complete GND-generated fee hypotheses and lower each branch to an ordinary rule.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `SolverUnavailable` | class(ValueError) | 12 | An explicitly requested optional backend cannot run. |
+| `backend_api(name, backend)` | function | 17 | Translate binding failures within a solver operation; preserve resource stops. |
+| `engine(name)` | function | 33 | (no docstring) |
+| `complete(name, backend, selection, result, templates)` | function | 119 | (no docstring) |
+| `branch_rules(view, s, fit)` | function | 150 | (no docstring) |
+| `candidates(view, selection, result, fit)` | function | 192 | (no docstring) |
+
+## gnd.discover.solver_questions — `src/gnd/discover/solver_questions.py`
+Components: discover.solver
+Find bounded hypothetical facts that separate two completed conditional rules.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `question(name, backend, view, document, s, joined, hypotheses, pair, redacted, digest, ref)` | function | 167 | Expose a hypothetical only after schema validation and two ordinary checker replays. |
 
 ## gnd.discover.support — `src/gnd/discover/support.py`
 Components: discover.population_view

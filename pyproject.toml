@@ -38,6 +38,7 @@ dependencies = [
 # joins) and Hypothesis is deferred. Adding either here, or promoting faker into
 # [project.dependencies], fails tests/test_packaged_skills.py.
 [project.optional-dependencies]
+solvers = ["python-sat==1.9.dev25", "z3-solver==5.4.1.0"]
 synth = ["faker==40.36.0"]
 
 [project.urls]

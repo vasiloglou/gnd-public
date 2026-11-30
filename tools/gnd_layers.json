@@ -364,6 +364,26 @@
       "lane": "discover",
       "layer": "lanes"
     },
+    "gnd.discover.numeric_join": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
+    "gnd.discover.numeric_search": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
+    "gnd.discover.solver_audit": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
+    "gnd.discover.solver_completion": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
+    "gnd.discover.solver_questions": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
     "gnd.discover.support": {
       "lane": "discover",
       "layer": "lanes"

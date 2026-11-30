@@ -32,6 +32,7 @@ Expand opt-in authoring forms before validating a single source document.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `DefaultOrigin` | class | 14 | (no docstring) |
+| `iter_constraint_lists(document)` | function | 29 | Yield ordinary rule lists with both schema-index and semantic-selector locations. |
 | `default_origins(document)` | function | 53 | (no docstring) |
 | `default_hint(path, document)` | function | 69 | (no docstring) |
 | `explain_defaults(issues, document)` | function | 73 | (no docstring) |

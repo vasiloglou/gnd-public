@@ -1,0 +1,44 @@
+[
+  {
+    "attempt": "1",
+    "prompt_sha256": "a15e622be548a112ca31ff3b7d5888545fec5e35ede97418edf16635215338be",
+    "nominations": {
+      "version": 2,
+      "subject": {
+        "origin_sha256": "d8cc00c5479f971524c94f8daaf02e7cde35f7f90d37762ad6de2e6517d022d7",
+        "pins": [],
+        "roots": [
+          "03c3d8bf291eae43069b629f09f961e4f2def0739446f7fbdf55e2d04d47a4c3",
+          "f368844707f3280611b5001c9d7ef0817de29396a277f067d9eedac8fec05dd3"
+        ]
+      },
+      "groups": [
+        {
+          "members": [
+            "gnd_014cb20561530722bbac342c6868ba2f7f424bd17d11400f4148f1972a3f99bd",
+            "gnd_3e2d71063b13a47042538edded522ee3f7d598ab2ff639813af2b6ee1d422a77"
+          ],
+          "relation": "uncertain",
+          "rationale": "IntakeItem and RegistryUnit share an identical fact shape \u2014 both play the subject role in a '{X} has an assigned author' fact, and both use a String-primitive popular reference key. However, neither description supplies an identity criterion in either direction. IntakeItem is described as 'an item with no membership definition'; RegistryUnit is described as 'a unit with unspecified correspondence to any other registry'. The differing terms ('item' vs 'unit') and the explicit absence of membership or correspondence information mean the shared author-assignment attribute is the only evidence of a connection, which is insufficient to establish equivalence or a subtype direction.",
+          "evidence": [
+            {
+              "member": "gnd_014cb20561530722bbac342c6868ba2f7f424bd17d11400f4148f1972a3f99bd",
+              "declaration": "gnd_7e1af3131da46f8a412000c0b95c34a8570fb8caad971c754b494205f84dd26f",
+              "bearing": "supports",
+              "span": null
+            },
+            {
+              "member": "gnd_3e2d71063b13a47042538edded522ee3f7d598ab2ff639813af2b6ee1d422a77",
+              "declaration": "gnd_ada2e3cbe92982d4a8b2aa9e0f0a4038217ac307b65a037195fc925ddce55e70",
+              "bearing": "supports",
+              "span": null
+            }
+          ]
+        }
+      ]
+    },
+    "cost_usd": 0.129543,
+    "finder_exit": 0,
+    "feedback": ""
+  }
+]

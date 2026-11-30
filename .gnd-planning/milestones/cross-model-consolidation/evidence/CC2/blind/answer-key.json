@@ -1,0 +1,65 @@
+{
+  "documents": {
+    "equivalent": [
+      "work",
+      "publication",
+      "paper"
+    ],
+    "excluded": [
+      "edition"
+    ]
+  },
+  "homonym": {
+    "relation": "distinct",
+    "members": [
+      "pressbusiness",
+      "pressmachine"
+    ]
+  },
+  "broader": {
+    "subtype": [
+      "researchpaper",
+      "cataloguedwork"
+    ]
+  },
+  "overlap": {
+    "relation": "overlap",
+    "members": [
+      "certifiedwelder",
+      "overnightinspector"
+    ]
+  },
+  "chain": {
+    "overlaps": [
+      [
+        "lowerplot",
+        "middleplot"
+      ],
+      [
+        "middleplot",
+        "upperplot"
+      ]
+    ],
+    "no_equivalences": true,
+    "disjoint": [
+      "lowerplot",
+      "upperplot"
+    ]
+  },
+  "uncertain": {
+    "uncertain": [
+      "intakeitem",
+      "registryunit"
+    ]
+  },
+  "museum": {
+    "equivalent": [
+      "admission",
+      "turnstiletransit",
+      "entryoccurrence"
+    ],
+    "excluded": [
+      "membershipcard"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "localmark1",
+      "kind": "value",
+      "name": "LocalMark1",
+      "primitive": "String"
+    },
+    {
+      "id": "certifiedwelder",
+      "name": "CertifiedWelder",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark1"
+      },
+      "description": {
+        "summary": "A staff member certified for welding. Some perform night inspections, while others work exclusively on the day shift."
+      }
+    }
+  ],
+  "fact_types": []
+}

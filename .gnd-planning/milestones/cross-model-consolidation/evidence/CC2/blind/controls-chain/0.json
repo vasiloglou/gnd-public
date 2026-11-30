@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "localmark0",
+      "kind": "value",
+      "name": "LocalMark0",
+      "primitive": "String"
+    },
+    {
+      "id": "lowerplot",
+      "name": "LowerPlot",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark0"
+      },
+      "description": {
+        "summary": "A surveyed plot with elevation from 0 through 900 metres inclusive; the district has surveyed plots throughout this elevation interval."
+      }
+    },
+    {
+      "id": "localmark2",
+      "kind": "value",
+      "name": "LocalMark2",
+      "primitive": "String"
+    },
+    {
+      "id": "upperplot",
+      "name": "UpperPlot",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark2"
+      },
+      "description": {
+        "summary": "A surveyed plot with elevation from 1200 through 1800 metres inclusive; surveyed plots occur throughout this interval."
+      }
+    }
+  ],
+  "fact_types": []
+}

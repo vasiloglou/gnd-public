@@ -1,0 +1,44 @@
+[
+  {
+    "attempt": "1",
+    "prompt_sha256": "f5bd1fa88c6cb494df6d5b2d7e08698efa20432f5f687a265995ba61152a1016",
+    "nominations": {
+      "version": 2,
+      "subject": {
+        "origin_sha256": "2ed83261671feaef3aa59df5d4c52e9cf3a16700050fcf4f71e3e523d457cb3e",
+        "pins": [],
+        "roots": [
+          "be71149e51808d3732c1f15722b7841dfbd8f964b48d88d3163ab761c998e5ee",
+          "c81a567a5a1675cf57240aa2c82e716a89c6791684d54d5db6fe3ffea54dbf39"
+        ]
+      },
+      "groups": [
+        {
+          "members": [
+            "gnd_6f9948dd05dbcfb5fe3372b100a8a0757d20faf5a8261222f4d69da87fd2d070",
+            "gnd_edaf0f2734675485889c89bb1656f9d41dd1533642a158e3879ba00487e4e4f3"
+          ],
+          "relation": "overlap",
+          "rationale": "OvernightInspector's declaration states that some are certified welders, and CertifiedWelder's declaration states that some perform night inspections. These matching qualifications establish a non-empty intersection between the two populations. However, the intersection is proper in both directions: some OvernightInspectors are certified only for optical inspection and therefore are not CertifiedWelders, and some CertifiedWelders work exclusively on the day shift and therefore are not OvernightInspectors. Neither population is a subset of the other, ruling out equivalence or subtype.",
+          "evidence": [
+            {
+              "member": "gnd_6f9948dd05dbcfb5fe3372b100a8a0757d20faf5a8261222f4d69da87fd2d070",
+              "declaration": "gnd_6f9948dd05dbcfb5fe3372b100a8a0757d20faf5a8261222f4d69da87fd2d070",
+              "bearing": "supports",
+              "span": null
+            },
+            {
+              "member": "gnd_edaf0f2734675485889c89bb1656f9d41dd1533642a158e3879ba00487e4e4f3",
+              "declaration": "gnd_edaf0f2734675485889c89bb1656f9d41dd1533642a158e3879ba00487e4e4f3",
+              "bearing": "supports",
+              "span": null
+            }
+          ]
+        }
+      ]
+    },
+    "cost_usd": 0.108768,
+    "finder_exit": 0,
+    "feedback": ""
+  }
+]

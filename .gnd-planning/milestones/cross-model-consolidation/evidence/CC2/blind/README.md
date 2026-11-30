@@ -1,0 +1,7 @@
+# Blind discovery trials
+
+Each fresh Claude Code session received the installed consolidation instructions, the finder inventory, its generated JSON schema and any supplied source text. It had no filesystem or network tools. The answer key stayed outside the request. A submission went through the official nominations reader. On a refusal the same session could correct its file twice using only the parser feedback.
+
+The [results](results.json) retain each trial and every additional proposed relation. The [key](answer-key.json) combines the previously frozen issue-vocabulary and CC1 controls. The four-form experiment runs separate roots twice in the same order, then reversed roots, an inline union and a reference union. Two provider calls reached their first 500-second timeout before returning a submission. The retry directory for each form identifies the identical input and schema. The model-only museum runs place one independent vocabulary across two pin-free roots. Five more two-root controls test subtype direction, overlap, homonymy, uncertainty and a non-transitive chain.
+
+The official finder and decision driver re-admit each submitted file on the implemented command. Located synonym evidence requires a verified passage for all three members on the original document fixture. Artifact hashes identify the exact inventory and instruction text presented to each session. The independent discovery scores and deterministic replay tests are separate observations.

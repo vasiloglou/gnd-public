@@ -1,0 +1,93 @@
+---
+milestone: source-to-theory
+station: phase-ST1
+scope: phase-ST1
+skill: n/a -- repository development
+date: 2026-11-29
+gates:
+  - command: uv run --no-sync pytest -q tests/test_source_to_theory_examples.py
+    exit: 0
+  - command: uv run --no-sync pytest -q tests/test_source_to_theory_examples.py tests/test_rule_verbalization.py --tb=short
+    exit: 1
+  - command: uv run --no-sync pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short
+    exit: 1
+  - command: uv run --no-sync ruff check
+    exit: 1
+slow_cadence:
+  command: uv run pytest -q -m "evidence or census"
+  trigger: separate owner request
+  reason: synthetic data and tests only
+evidence:
+  - path: .gnd-planning/milestones/source-to-theory/001-plan-gate.md
+    sha256: b25764562ac34ed8da98135f555aea0cd9930e470469a5568f4429cfa5b59283
+  - path: .gnd-planning/milestones/source-to-theory/notes/phase-ST1-spec.md
+    sha256: 70e6b0570219f89b368b9f586914f32e2a73cef0c08f20aaeb1b23ea8ab5e808
+  - path: .gnd-planning/milestones/source-to-theory/grading/manifest.json
+    sha256: 89f6c14f41dc2fd0b3ab6c2fb2bd9bc035e060d6f8b99a67afbdacd3d121d019
+  - path: .gnd-planning/milestones/source-to-theory/grading/tokens.json
+    sha256: b0854d170efe3c3bb9a6ce987efab36226e0683145926eda0a5b6574e954fffa
+  - path: tests/test_source_to_theory_examples.py
+    sha256: ccfb85acacc6a9353dfcba4a6431f5ba7c36e528583fb9bbeae28466a84bc0e8
+  - path: .gnd-planning/milestones/source-to-theory/notes/reviews/phase-ST1-r2/review.md
+    sha256: c61abf75209d866d4cf3e8c3bb64d5450b3c9494bed784d1a127db0e145614e4
+  - path: .gnd-planning/milestones/source-to-theory/notes/reviews/phase-ST1-r2/FINDINGS.md
+    sha256: f3ad8d588c970aaadf434ec4e518325cafc083ca6f890ac79ed68c4138973f64
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/base-guard-selection.txt
+    sha256: 094282ddf4b1cc860f042af61b66f9913c71e173b83aeb97ef875337dbc76469
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/base-lint.txt
+    sha256: e4914c5b7b8b4500d59f70060323070ab2ab2ec4eca5593a2ba426e4187885ba
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/base-rule-selection.txt
+    sha256: 3b211bf6acc61537e254aac6cca82a9ffe35255872432d809258051cb2efd035
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/checkout-guards.txt
+    sha256: 7975904beb379c66ad6de0142999de889ed68bc275be37ecc08e6c832db93675
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/direct.txt
+    sha256: df50fd5a7c3453c6673f5a7e1288e7912a613a53e0542a011b99e7b21c6946aa
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/focused.txt
+    sha256: ed66fd26fc1c4b90140c9634f2da4b22b9bb23483a835c505e40d9369c1530db
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/guards.txt
+    sha256: b43d130a3151b41a51544bb0693fa41d04ac3accfe7698470b1064b86f817fc0
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/lint.txt
+    sha256: e4914c5b7b8b4500d59f70060323070ab2ab2ec4eca5593a2ba426e4187885ba
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/reproduction.txt
+    sha256: 47b67f4d7baf93b21a2df0b5266b19bd9494dd68a00db04d3f13a63423f4748b
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/review-status.txt
+    sha256: fccfcf3d255083d109a2c20c79c969624aeef87ab7d7f7c560986cf6b8b3ca7e
+  - path: .gnd-planning/milestones/source-to-theory/notes/st1-evidence/renderings.json
+    sha256: abc00fd14b5f2b82707355a9569739e569fd22591008ac817d5c74258cf4c983
+---
+
+# ST1 single-document examples
+
+The 35 direct tests passed for all four development cases. The selected consumer, inventory and lint commands exited 1 on the accepted inherited failures. The approved plan and ST1 spec are bound in [the gate record](001-plan-gate.md).
+
+## Deliverables
+
+The [reader guide](corpus/README.md) reproduces author and reviewer staging. The [key](grading/key.json) keeps evidence and known perturbations outside the staged model inputs. The fixture manifest covers the sources, models, populations, comparison receipt and exact language references. Fourteen model/population render pairs are fingerprinted in notes/st1-evidence/renderings.json. Source documents were written for this phase. The program and data are synthetic, developable examples. The final fixture YAML occupies 963 lines and the focused test module 296 lines. The estimate of 180–350 fixture lines and 60–110 test lines was low because the corpus includes loadable alternate schemas and negative review regressions.
+
+| Case | Measured result |
+|---|---|
+| A | Disjunctive and factored scheduling yield three distinct subjects, including the overlap once. A rostered poster without an invitation fails. The tested supertype venue rewrite saves 97 schema tokens (1,359 to 1,262) with 504 row tokens in both arms. Lifting the invitation duty to all rostered submissions is smaller still and fails on three bindings. |
+| B | The night-shift breach triggers a proposed deontic warning naming Moss at exit 0. The lamp row is absent after checking. The outsider refutes the converse. The broader duty is unsupported. |
+| C | The row oracle binds North, the strict threshold 15 and visits, separately from the exact South result. The third line has no cohort. Pooling measurements into one exact count contradicts North while remaining check-valid. Keep the separated representation. |
+| D | The inconsistent population passes checking. Its unsupported withdrawal premise affects two rendered rows and loses one dated event. True redactions are unassessable. Both renderer failures yield incomplete packets. |
+
+## Gate output (verbatim)
+
+Full diagnostics are in [the evidence directory](notes/st1-evidence/). Tests ran in the project development environment with GND 0.6.0. UV_PROJECT_ENVIRONMENT pointed at the existing phase environment. The final combined and guard commands ran on the isolated ST1 files, with that checkout on PYTHONPATH. The local working copy also has an unrelated untracked conference paper whose markdown trips the scaffold link scanner. The isolated check passes that node.
+
+    35 passed in 24.29s
+    2 failed, 91 passed in 114.04s (0:01:54)
+    2 failed, 872 passed, 2 deselected in 202.60s (0:03:22)
+    Found 6 errors.
+
+The two observed_region verbalization failures, two growth_rows dynamic-inventory failures and six growth_rows test lint diagnostics reproduced on the approved base 5bc9e014. The owner ruled “Accept inherited failures for ST1,” conditional on passing direct controls and addressing the diff review. No product files changed.
+
+## Independent review and refactoring
+
+One Claude Code (Opus) review, isolated from conference data. The first helper invocation failed before reading a prompt. A stdin transport retried the same authorized review. The successful review requested changes. All eight findings reproduced on the original implementation and have [recorded dispositions](notes/reviews/phase-ST1-r2/FINDINGS.md). Repairs are in dde8437e; 7f273f89 exercises real renderer failures. The reviewer saw the pre-repair diff. The repaired bytes were verified by regression tests and received no second independent opinion.
+
+Refactoring replaced string-based redaction guesses with GND’s effective-role policy and replaced lossy sentence indexing with exact population comparisons and official row locators. Runtime validation, checking and rendering use the public GND commands.
+
+## Boundary and open questions
+
+The fixed comparison receipt and keys are development controls. They establish pipeline behavior on these fixtures. They do not measure a fresh author or reviewer. The supertype rewrite is verified on the documented populations and perturbations; arbitrary future populations are outside this claim. ST2 owns independently sealed reviewer trials, packaged-skill graduation and its own owner gate. The pre-existing gate failures retain their existing product ownership. ST1 added no cross-document growth path.

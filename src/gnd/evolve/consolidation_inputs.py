@@ -57,10 +57,19 @@ def _require_files(entries):
             raise ArtifactError("consolidation input must be a regular file")
 
 
+class TransportSizeError(ValueError):
+    """A single input exceeds even the union transport ceiling."""
+
+
 def envelope_at(path):
     """Called after the ordinary ORM reader refuses a single input."""
     path = Path(path).absolute()
-    raw = _read(path.parent, path.name, input_policy.MAX_BYTES_CEILING, label="envelope transport")
+    try:
+        raw = _read(path.parent, path.name, input_policy.MAX_BYTES_CEILING, label="envelope transport")
+    except ValueError as error:
+        if not isinstance(error.__cause__, ArtifactSizeError):
+            raise
+        raise TransportSizeError(str(error)) from error
     try:
         value = input_policy.loads(raw, max_bytes=input_policy.MAX_BYTES_CEILING)
     except (UnicodeError, ValueError):
@@ -246,7 +255,7 @@ def load_bundle(paths, envelope=None):
             common = pin_set
         if common != pin_set or supplied is not None and set(supplied) != pin_set:
             raise ValueError("source roots have incompatible pinned includes")
-        history = None if supplied is None else {e["id"]: supplied[e["sha256"]] for e in includes}
+        history = None if supplied is None or not includes else {e["id"]: supplied[e["sha256"]] for e in includes}
         model = _composed_view(raw, source=path, root=path.parent, historical=history)
         for pin in model._included:
             if pin.sha256 not in pins:

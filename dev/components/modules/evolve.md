@@ -63,16 +63,17 @@ Authenticate separate ORM roots and their lossless union transport before discov
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `envelope_at(path)` | function | 60 | Called after the ordinary ORM reader refuses a single input. |
-| `UnionTransport` | class | 74 | (no docstring) |
-| `Source` | class | 92 | (no docstring) |
-| `Source.index(self)` | method | 99 | (no docstring) |
-| `Source.reference_owners(self)` | method | 103 | (no docstring) |
-| `Source.population(self)` | method | 107 | (no docstring) |
-| `Source.samples(self, fact)` | method | 124 | (no docstring) |
-| `Bundle` | class | 131 | (no docstring) |
-| `Bundle.identity(self)` | method | 140 | (no docstring) |
-| `load_bundle(paths, envelope)` | function | 199 | (no docstring) |
+| `TransportSizeError` | class(ValueError) | 60 | A single input exceeds even the union transport ceiling. |
+| `envelope_at(path)` | function | 64 | Called after the ordinary ORM reader refuses a single input. |
+| `UnionTransport` | class | 83 | (no docstring) |
+| `Source` | class | 101 | (no docstring) |
+| `Source.index(self)` | method | 108 | (no docstring) |
+| `Source.reference_owners(self)` | method | 112 | (no docstring) |
+| `Source.population(self)` | method | 116 | (no docstring) |
+| `Source.samples(self, fact)` | method | 133 | (no docstring) |
+| `Bundle` | class | 140 | (no docstring) |
+| `Bundle.identity(self)` | method | 149 | (no docstring) |
+| `load_bundle(paths, envelope)` | function | 208 | (no docstring) |
 
 ## gnd.evolve.cross_candidates — `src/gnd/evolve/cross_candidates.py`
 Components: evolve.candidates
@@ -102,7 +103,7 @@ Durable, source-set-scoped review of immutable consolidation inputs.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `step_bundle(paths, envelope, review_dir, *, nominations_path, mappings_path, decision, group_id, do…` | function | 203 | (no docstring) |
+| `step_bundle(paths, envelope, review_dir, *, nominations_path, mappings_path, decision, group_id, do…` | function | 204 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema

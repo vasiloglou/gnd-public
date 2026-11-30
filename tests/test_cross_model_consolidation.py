@@ -294,6 +294,8 @@ def test_root_to_seed_leave_and_reviewed_successor(tmp_path, capsys):
                       successor=binding["added"][0], rationale="Reviewed change to opaque model ID.")
     driver(capsys, source, b, *args, "--decision", decision)
     assert driver(capsys, source, b, *args)["group"]["signal"] != "nominated"
+    assert driver(capsys, source, b, *args, "--group-id", new_group["group_id"])["previous_decisions"] == [
+        json.loads((tmp_path / "review/consolidation-review.json").read_text())["decisions"][0]["id"]]
 
 
 def test_exact_logical_and_metadata_bounds_before_discovery(monkeypatch, tmp_path):
@@ -502,3 +504,36 @@ def test_frozen_blind_nominations_replay_all_relations_across_forms():
     aliases = {c["alias"]: c["local_id"] for c in reports[0]["origin_table"]["declarations"]}
     assert {aliases[m] for m in synonyms["members"]} == {"work", "paper", "publication"}
     assert all(e["member"] in synonyms["members"] for e in synonyms["assessment"]["evidence"])
+
+
+def test_pin_free_union_uses_the_ordinary_verified_root_loader(tmp_path):
+    import base64
+
+    paths = simple_sources(tmp_path)
+    direct = json.loads(finder(*paths).stdout)
+    envelope = {"version": 2, "format": "gnd-consolidation-union", "pins": [], "origin_table": direct["origin_table"],
+                "roots": [{"sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                           "base64": base64.b64encode(p.read_bytes()).decode()} for p in paths]}
+    path = tmp_path / "union.json"
+    path.write_text(json.dumps(envelope))
+    run = finder(path)
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout)["groups"] == direct["groups"]
+
+
+def test_proposed_drop_requires_a_reason_and_keeps_the_affected_role_visible(tmp_path):
+    inputs = simple_sources(tmp_path)
+    path = make_mapping(tmp_path / "choice.json", inputs)
+    wire = json.loads(path.read_text())
+    first = wire["mappings"][0]["sources"][0]
+    first["roles"]["work"] = {"disposition": "drop"}
+    path.write_text(json.dumps(wire))
+    assert finder(*inputs, "--mappings", path).returncode == 3
+    first["roles"]["work"]["rationale"] = "Review losing the authored work projection."
+    path.write_text(json.dumps(wire))
+    run = finder(*inputs, "--mappings", path)
+    assert run.returncode == 0
+    mapping, = [g for g in json.loads(run.stdout)["groups"] if g["signal"] == "proposed-mapping"]
+    src, = [s for s in mapping["evidence"]["sources"] if s["fact"] == first["fact"]]
+    assert src["selected_rows"] == [0, 1]
+    assert next(r for r in src["role_mappings"] if r["source_role"] == "work")["disposition"] == "drop"

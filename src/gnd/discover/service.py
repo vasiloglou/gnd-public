@@ -771,7 +771,7 @@ def run_candidates(args):
 
     from ruamel.yaml.error import YAMLError
 
-    from gnd.evolve.consolidation_inputs import envelope_at, load_bundle
+    from gnd.evolve.consolidation_inputs import TransportSizeError, envelope_at, load_bundle
     from gnd.evolve.cross_candidates import discover_bundle, load_nominations
 
     paths = [args.model, *getattr(args, "other_models", ())]
@@ -818,7 +818,7 @@ def run_candidates(args):
         _stderr("invalid model: " + ", ".join(sorted({issue.rule_id for issue in error.issues})))
         return EXIT_ILL_FORMED
     except (ModelLoadError, PopulationLoadError, ReferenceInputError, YAMLError, ValueError) as error:
-        if multiple or getattr(args, "nominations", None):
+        if multiple or isinstance(error, TransportSizeError) or getattr(args, "nominations", None):
             _stderr(f"consolidation refused: {error}")
         else:
             _stderr("could not load the model or its references")

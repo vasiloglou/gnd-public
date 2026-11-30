@@ -159,7 +159,8 @@ def _review(bundle, state, decision, *, nominations, mappings, document_paths, m
                and any(len(pair.intersection(g["members"])) >= 2 for pair in comparisons)
                and g["assessment"]["relation"] != "equivalent" and g["group_id"] != group["group_id"]]
     review = {**context, "reason": "needs-decision", "group": group, "work": report["work"],
-              "contrary_decisions": conflicts, "contrary_assessments": related}
+              "contrary_decisions": conflicts, "contrary_assessments": related,
+              "previous_decisions": [row["id"] for row in active if row["claim"] == claim]}
     if decision is None:
         return review
     fields = {"actor", "ledger", "subject", "head", "group_id", "evidence_sha256", "action"}

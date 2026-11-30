@@ -9,7 +9,7 @@ from gnd.values import identity_key
 
 
 class SourceIdentities:
-    def __init__(self, bundle, pairs, groups):
+    def __init__(self, bundle, pairs, groups, equivalents=()):
         self.witnesses = {}
         self.schemes = {}
         self.ancestors = {}
@@ -20,14 +20,19 @@ class SourceIdentities:
         spaces = defaultdict(set)
         compatible = {}
         target_domains = defaultdict(set)
+        canonical = {}
+        for group in equivalents:
+            domain = min(group["members"])
+            for alias in group["members"]:
+                canonical[alias] = domain
+                target_domains[alias].add(domain)
         for group in groups:
             proposal = group["evidence"]
             for entry in proposal["sources"]:
                 for binding in entry["role_mappings"]:
                     if binding["disposition"] != "drop":
-                        target_domains[binding["player"]].add(
-                            proposal["players"][binding["target"]]
-                        )
+                        target = proposal["players"][binding["target"]]
+                        target_domains[binding["player"]].add(canonical.get(target, target))
         typed = defaultdict(set)
         for source in bundle.sources:
             objects, _ = source.index.sorted_vocabulary()

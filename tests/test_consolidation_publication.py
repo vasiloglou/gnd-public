@@ -936,12 +936,25 @@ def test_output_never_replaces_an_existing_destination_or_source(tmp_path, capsy
 
 @pytest.mark.parametrize("folder", ["inverse", "settings", "equal-percentage"])
 def test_control_outputs_agree_on_both_orders_and_union_encodings(tmp_path, capsys, folder):
-    import base64
-    import shutil
-
     args, choices, _ = scenario(tmp_path, capsys, folder)
     start = args.index("--review-dir")
     inputs, opts = args[:start], args[start:]
+    decisions = tmp_path / "keys.json"
+    decisions.write_text(json.dumps(choices))
+    inventories = []
+    for i, route in enumerate(publication_routes(tmp_path, inputs)):
+        dest = tmp_path / f"destination-{i}"
+        preview = approve_and_publish(
+            capsys, [*route, *opts, "--publication-choices", decisions], dest, tmp_path
+        )
+        inventories.append(preview["files"])
+    assert all(inventory == inventories[0] for inventory in inventories)
+
+
+def publication_routes(tmp_path, inputs):
+    import base64
+    import shutil
+
     discovered = json.loads(finder(*inputs, "--inventory").stdout)
     envelope = {
         "format": "gnd-consolidation-union",
@@ -963,16 +976,7 @@ def test_control_outputs_agree_on_both_orders_and_union_encodings(tmp_path, caps
         row["base64"] = base64.b64encode((tmp_path / row.pop("path")).read_bytes()).decode()
     inline = tmp_path / "inline.json"
     inline.write_text(json.dumps(envelope))
-    decisions = tmp_path / "keys.json"
-    decisions.write_text(json.dumps(choices))
-    inventories = []
-    for i, route in enumerate((inputs, list(reversed(inputs)), [reference], [inline])):
-        dest = tmp_path / f"destination-{i}"
-        preview = approve_and_publish(
-            capsys, [*route, *opts, "--publication-choices", decisions], dest, tmp_path
-        )
-        inventories.append(preview["files"])
-    assert all(inventory == inventories[0] for inventory in inventories)
+    return inputs, list(reversed(inputs)), [reference], [inline]
 
 
 def test_corrected_prose_fixture_keeps_original_observations_and_type_witnesses(tmp_path, capsys):
@@ -1004,3 +1008,170 @@ def test_mixed_source_provenance_refuses_a_uniform_destination(tmp_path):
     second.write_text(json.dumps(other))
     with pytest.raises(ValueError, match="mixed source modes"):
         Destination(load_bundle([a, second]), {})
+
+
+def test_reviewed_type_case_merges_only_contribution_types_and_preserves_comparison_roles(
+    tmp_path, capsys
+):
+    from gnd.model import load_model
+    from gnd.model_index import ModelIndex
+    from gnd.model_queries import ordered_declared_roles
+
+    src = FIXTURE.parents[1] / "CC3/corrected-prose"
+    case = src.with_name("reviewed-types")
+    inputs = [src / "A.json", src / "B.json"]
+    choices = json_file(case / "choices.json")
+    expected = json_file(case / "expectations.json")
+    opts = [
+        "--mappings",
+        src / "role-proposals.json",
+        "--nominations",
+        case / "nominations.json",
+        "--document",
+        src / "A.txt",
+        "--document",
+        src / "B.txt",
+    ]
+    args = [*inputs, *opts, "--review-dir", tmp_path / "decisions"]
+    output = tmp_path / "out"
+    pub = [*args, "--publication-choices", case / "choices.json"]
+    proofs = []
+    groups = json.loads(finder(*inputs, *opts).stdout)["groups"]
+    chosen = sorted(
+        (g for g in groups if g["signal"] in {"nominated", "proposed-mapping"}),
+        key=lambda g: (g["signal"] == "nominated", g["group_id"] in choices["retain_source_roles"]),
+    )
+    for group in chosen:
+        retained = group["group_id"] in choices["retain_source_roles"]
+        if retained:
+            # Submit the other fact decision first so this is the outstanding leave.
+            before = driver(capsys, *pub, "--destination", output, "--preview", expected=3)
+            assert "requires a current leave" in before
+        if group["signal"] == "nominated":
+            assert "approval" in driver(
+                capsys, *pub, "--destination", output, "--preview", expected=3
+            )
+        offer = driver(capsys, *args, "--group-id", group["group_id"])
+        fields = {"rationale": "Reviewed the cited type definition and source role signatures."}
+        if group["signal"] == "proposed-mapping" and not retained:
+            fields["approved_players"] = group["evidence"]["players"]
+        decision = submit(
+            tmp_path / "decision.json",
+            offer,
+            "leave" if retained else "accept-correspondence",
+            **fields,
+        )
+        proofs.append(driver(capsys, *args, "--decision", decision)["decision"]["id"])
+
+    preview = approve_and_publish(capsys, pub, output, tmp_path)
+    assert set(preview["approval_subject"]["decisions"]) == set(proofs)
+    for i, route in enumerate(publication_routes(tmp_path, inputs)[1:]):
+        other = approve_and_publish(
+            capsys, [*route, *pub[len(inputs) :]], tmp_path / f"route-{i}", tmp_path
+        )
+        assert other["files"] == preview["files"]
+    # A smaller subset of a reviewed group has no independent acceptance.
+    partial = {**choices, "equivalent_types": [choices["equivalent_types"][0][:2]]}
+    bad = tmp_path / "partial.json"
+    bad.write_text(json.dumps(partial))
+    assert "exact evidence-bearing nomination" in driver(
+        capsys,
+        *args,
+        "--publication-choices",
+        bad,
+        "--destination",
+        tmp_path / "partial",
+        "--preview",
+        expected=3,
+    )
+    model = ModelIndex.for_model(load_model(output / "model.orm.json"))
+    table = json_file(output / "origin-table.json")
+    sources = {hashlib.sha256(p.read_bytes()).hexdigest(): p.stem for p in inputs}
+    aliases = {
+        f"{sources[r['origin']]}/{r['local_id']}": r["alias"]
+        for r in table["sources"]["declarations"]
+        if r["origin"] in sources
+    }
+    targets = {table["aliases"][aliases[name]] for name in expected["equivalence"][0]}
+    assert len(targets) == 1
+    obj = model.object_type(targets.pop())
+    assert {r["name"] for r in obj["description"]["source_definitions"]} == {
+        "Work",
+        "Publication",
+        "Paper",
+    }
+    assert not any(
+        r["scheme"] in choices["equivalent_types"][0]
+        for r in json_file(output / "identities.json").values()
+    )
+
+    signatures = {}
+    for fact in model.iter_fact_types():
+        slots = {
+            r["role_name"]: model.object_type(r["object_type"])["name"]
+            for r in ordered_declared_roles(fact)
+        }
+        if {"winner", "opponent"} <= slots.keys():
+            assert fact["id"] in table["aliases"].values()
+            (origin,) = [
+                name for name, alias in aliases.items() if table["aliases"][alias] == fact["id"]
+            ]
+            source, _ = origin.split("/", 1)
+            signatures[source] = slots
+    assert signatures == {
+        r["source"]: {
+            "winner": r["winner"],
+            "opponent": r["opponent"],
+            r["qualifier"].lower(): r["qualifier"],
+        }
+        for r in expected["allowed_comparisons"]
+    }
+    assert project_issue_answers(output, inputs) == json_file(src / "expected-source-answers.json")
+
+
+@pytest.mark.parametrize(
+    ("change", "refusal"), [("key", "matching reference"), ("mandatory", "constrained source fact")]
+)
+def test_entity_equivalence_refuses_a_key_or_constraint_scope_change(tmp_path, change, refusal):
+    from gnd.evolve.consolidation_inputs import load_bundle
+    from gnd.evolve.publication_model import Destination
+
+    src = FIXTURE.parents[1] / "CC3/corrected-prose"
+    (tmp_path / "seed.json").write_bytes((src / "seed.json").read_bytes())
+    doc = json_file(src / "B.json")
+    del doc["source"]
+    paper = next(o for o in doc["object_types"] if o["id"] == "paper")
+    if change == "key":
+        paper["reference"]["value_type"] = next(
+            o["id"] for o in doc["object_types"] if o.get("name") == "Metric"
+        )
+    else:
+        doc["fact_types"].append(
+            {
+                "id": "catalogued",
+                "reading": "{Paper} is catalogued",
+                "roles": [{"role_name": "paper", "object_type": "paper"}],
+                "constraints": [
+                    {
+                        "type": "mandatory",
+                        "role": "paper",
+                        "modality": "alethic",
+                        "status": "confirmed",
+                        "source": "explicit",
+                        "provenance": {"user_quote": "Every Paper is catalogued."},
+                    }
+                ],
+            }
+        )
+    (tmp_path / "B.json").write_text(json.dumps(doc))
+    first = json_file(src / "A.json")
+    del first["source"]
+    (tmp_path / "A.json").write_text(json.dumps(first))
+    bundle = load_bundle([tmp_path / "A.json", tmp_path / "B.json"])
+    members = [
+        r["alias"]
+        for r in bundle.table["declarations"]
+        if r["local_id"] in {"work", "paper", "publication"}
+    ]
+    with pytest.raises(ValueError, match=refusal):
+        Destination(bundle, {}, [{"members": members}])

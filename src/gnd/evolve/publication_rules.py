@@ -6,7 +6,7 @@ from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 
 
-def translate_rule(rule, source, names):
+def translate_rule(rule, source, names, *, references_used=None):
     """Translate model coordinates only, preserving literals and provenance."""
     references = {"fact_type", "object_type", "supertype", "subtype"}
     lists = {"subtypes", "fact_types"}
@@ -23,6 +23,12 @@ def translate_rule(rule, source, names):
         "allowed",
     }
 
+    def mapped(local):
+        alias = source.aliases[local]
+        if references_used is not None:
+            references_used.add(alias)
+        return names[alias]
+
     def translate(value):
         if isinstance(value, list):
             return [translate(item) for item in value]
@@ -31,9 +37,9 @@ def translate_rule(rule, source, names):
         projected = {}
         for field, item in value.items():
             if field in references and isinstance(item, str):
-                projected[field] = names[source.aliases[item]]
+                projected[field] = mapped(item)
             elif field in lists and isinstance(item, list):
-                projected[field] = [names[source.aliases[name]] for name in item]
+                projected[field] = [mapped(name) for name in item]
             elif field in opaque:
                 projected[field] = deepcopy(item)
             else:

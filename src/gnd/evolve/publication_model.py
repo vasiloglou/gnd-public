@@ -21,7 +21,7 @@ def _ordered_spans(spans):
 
 
 class Destination:
-    def __init__(self, bundle, choices):
+    def __init__(self, bundle, choices, equivalents=()):
         self.bundle = bundle
         self.choices = choices
         self.sources = {s.sha256: s for s in bundle.sources}
@@ -78,7 +78,20 @@ class Destination:
                 self.names[alias] = coord["local_id"]
             else:
                 self.names[alias] = self.allocate(alias)
+        self.equivalents = equivalents
+        for group in equivalents:
+            members = sorted(group["members"])
+            if any(
+                self.coords[a]["origin"] in bundle.pins
+                or bundle.declarations[a]["kind"] != "entity"
+                for a in members
+            ):
+                raise ValueError("type equivalence requires source-owned entity declarations")
+            for alias in members:
+                self.names[alias] = self.names[members[0]]
         self._copy_objects()
+        for group in equivalents:
+            self._merge_equivalent(group)
 
     def allocate(self, proposed):
         key, suffix = proposed, 0
@@ -125,6 +138,74 @@ class Destination:
             obj.setdefault("name", coord["local_id"])
             obj["id"] = self.names[alias]
             self.objects[obj["id"]] = obj
+
+    def _merge_equivalent(self, group):
+        members = sorted(group["members"])
+        target = self.names[members[0]]
+        definitions = []
+        structures = set()
+        summaries = []
+        for alias in members:
+            source = self.sources[self.coords[alias]["origin"]]
+            obj = self.bundle.declarations[alias]
+            reference = obj.get("reference", {})
+            if not reference.get("value_type") or obj.get("subtype_of"):
+                raise ValueError("equivalent entities require an explicit common reference scheme")
+            structure = {
+                k: v
+                for k, v in obj.items()
+                if k not in {"id", "name", "description", "provenance", "reference"}
+            }
+            structure["reference"] = {
+                **reference,
+                "value_type": self.names[source.aliases[reference["value_type"]]],
+            }
+            structure["provenance_metadata"] = {
+                k: v for k, v in obj.get("provenance", {}).items() if k != "spans"
+            }
+            structures.add(digest(structure))
+            definitions.append(
+                {
+                    "alias": alias,
+                    "name": obj.get("name", self.coords[alias]["local_id"]),
+                    "description": obj.get("description", {}),
+                }
+            )
+            if summary := obj.get("description", {}).get("summary"):
+                summaries.append(summary)
+            if any(
+                source.aliases[r["object_type"]] == alias
+                for fact_id in self.protected[source.sha256]
+                for r in ordered_declared_roles(source.index.fact_type(fact_id))
+            ):
+                raise ValueError("equivalence would change the player of a constrained source fact")
+            # A rule directly over one source type must not acquire the others' population.
+            for _, rule, _ in source.index.iter_constraints_shared():
+                references_used = set()
+                translate_rule(rule, source, self.names, references_used=references_used)
+                if alias in references_used:
+                    raise ValueError("equivalence would change the scope of a source constraint")
+        if len(structures) != 1:
+            raise ValueError(
+                "equivalent entities require matching reference and declaration semantics"
+            )
+        labels = [d["name"] for d in definitions]
+        obj = self.objects[target]
+        obj["name"] = labels[0]
+        obj["description"] = {
+            "summary": " ".join(dict.fromkeys(summaries)) or group["assessment"]["rationale"],
+            "notes": "Reviewed equivalent source names: " + ", ".join(labels) + ".",
+            "source_definitions": definitions,
+        }
+        obj.update(self._provenance([s for a in members for s in self._source_spans(a)]))
+        self.audit.append(
+            {
+                "target": target,
+                "equivalent_source_types": definitions,
+                "assessment": group["assessment"],
+                "group_id": group["group_id"],
+            }
+        )
 
     def _provenance(self, spans):
         spans = _ordered_spans(spans)
@@ -545,7 +626,12 @@ class Destination:
                             raise ValueError(
                                 "a fixed entity roster needs a reviewed source key witness"
                             )
-                    instances[self.names[source.aliases[local]]] = keys
+                    target_type = self.names[source.aliases[local]]
+                    if target_type in instances:
+                        raise ValueError(
+                            "equivalence would combine separate fixed instance rosters"
+                        )
+                    instances[target_type] = keys
                 ref_id = self.generated("reference", source.sha256, entry["id"])
                 path = "references/" + ref_id + ".json"
                 payload = {
@@ -579,7 +665,9 @@ class Destination:
                 )
 
     def build(self, groups):
-        self.identities = SourceIdentities(self.bundle, self.choices["identity_pairs"], groups)
+        self.identities = SourceIdentities(
+            self.bundle, self.choices["identity_pairs"], groups, self.equivalents
+        )
         self.result_ids = {}
         selected = {a for g in groups for a in g["members"]}
         if sum(len(g["members"]) for g in groups) != len(selected):

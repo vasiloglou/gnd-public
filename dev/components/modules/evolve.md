@@ -243,7 +243,7 @@ Prepare, approve and atomically publish one exact reviewed consolidation destina
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `publication_step(paths, envelope, args)` | function | 260 | (no docstring) |
+| `publication_step(paths, envelope, args)` | function | 314 | (no docstring) |
 
 ## gnd.evolve.publication_checks — `src/gnd/evolve/publication_checks.py`
 Components: evolve.consolidation
@@ -260,8 +260,8 @@ Source-local entity identity and explicitly reviewed cross-source witnesses.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `SourceIdentities` | class | 11 | (no docstring) |
-| `SourceIdentities.witness(self, endpoint)` | method | 126 | (no docstring) |
-| `SourceIdentities.translate(self, source, fact_alias, row, role, value)` | method | 141 | (no docstring) |
+| `SourceIdentities.witness(self, endpoint)` | method | 131 | (no docstring) |
+| `SourceIdentities.translate(self, source, fact_alias, row, role, value)` | method | 146 | (no docstring) |
 
 ## gnd.evolve.publication_model — `src/gnd/evolve/publication_model.py`
 Components: evolve.consolidation
@@ -270,11 +270,11 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Destination` | class | 23 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 83 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 91 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 274 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 336 | (no docstring) |
-| `Destination.build(self, groups)` | method | 581 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 96 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 104 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 355 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 417 | (no docstring) |
+| `Destination.build(self, groups)` | method | 667 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation
@@ -282,8 +282,8 @@ Scope checked type and role correspondences for constraint publication.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `translate_rule(rule, source, names)` | function | 9 | Translate model coordinates only, preserving literals and provenance. |
-| `lifted_rules(builder, group, general, player_types, result_role)` | function | 47 | (no docstring) |
+| `translate_rule(rule, source, names, *, references_used)` | function | 9 | Translate model coordinates only, preserving literals and provenance. |
+| `lifted_rules(builder, group, general, player_types, result_role)` | function | 53 | (no docstring) |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

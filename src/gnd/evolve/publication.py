@@ -81,24 +81,47 @@ def _approval_choices(path, subject):
         return {"identity_pairs": [], "same_results": [], "lift_constraints": []}
     raw, _ = read_input(path, input_policy.MAX_BYTES)
     data = input_policy.loads(raw)
+    fields = ("identity_pairs", "same_results", "lift_constraints")
+    if isinstance(data, dict) and data.get("version") == 2:
+        fields += ("equivalent_types", "retain_source_roles")
     if (
         not isinstance(data, dict)
-        or set(data) != {"version", "subject", "identity_pairs", "same_results", "lift_constraints"}
+        or set(data) != {"version", "subject", *fields}
         or type(data["version"]) is not int
-        or data["version"] != 1
+        or data["version"] not in (1, 2)
         or data["subject"] != subject
-        or not all(
-            isinstance(data[k], list)
-            for k in ("identity_pairs", "same_results", "lift_constraints")
-        )
+        or not all(isinstance(data[k], list) for k in fields)
     ):
-        raise ValueError(
-            "publication choices require an exact source set and explicit identity, result and rule choices"
-        )
-    return {k: data[k] for k in ("identity_pairs", "same_results", "lift_constraints")}
+        raise ValueError("publication choices require the current source set and decision lists")
+    return {k: data[k] for k in fields}
 
 
-def _accepted(report, journal, bundle):
+def _type_equivalences(report, choices):
+    equivalences = []
+    used_members = set()
+    for members in choices.get("equivalent_types", []):
+        if (
+            not isinstance(members, list)
+            or len(members) < 2
+            or not all(isinstance(m, str) for m in members)
+            or len(set(members)) != len(members)
+            or used_members.intersection(members)
+        ):
+            raise ValueError("equivalence requires disjoint, explicitly reviewed groups")
+        matches = [
+            g
+            for g in report["groups"]
+            if g.get("assessment", {}).get("relation") == "equivalent"
+            and set(g["members"]) == set(members)
+        ]
+        if len(matches) != 1:
+            raise ValueError("equivalence requires an exact evidence-bearing nomination")
+        equivalences.extend(matches)
+        used_members.update(members)
+    return equivalences
+
+
+def _accepted(report, journal, bundle, choices):
     history = journal["decisions"]
     verified_history(journal)
     if journal["subject"] != report["subject"]:
@@ -106,26 +129,47 @@ def _accepted(report, journal, bundle):
     superseded = {ref for row in history for ref in row["submission"].get("supersedes", [])}
     active = [row for row in history if row["id"] not in superseded and "group" in row]
     groups = [g for g in report["groups"] if g["signal"] == "proposed-mapping"]
-    if not groups:
-        raise ValueError("publication needs reviewed source role correspondences")
+    if not groups and not choices.get("equivalent_types"):
+        raise ValueError(
+            "publication needs reviewed source role correspondences or type equivalences"
+        )
     aliases = {
         r["alias"]: [journal["lineage"].get(r["origin"], r["origin"]), r["kind"], r["local_id"]]
         for r in bundle.table["declarations"]
     }
+    retained = choices.get("retain_source_roles", [])
+    if (
+        not all(isinstance(k, str) for k in retained)
+        or len(set(retained)) != len(retained)
+        or not set(retained) <= {g["group_id"] for g in groups}
+    ):
+        raise ValueError("retaining source roles requires distinct current fact mappings")
+    equivalences = _type_equivalences(report, choices)
     relevant = []
-    for g in groups:
+    retained_decisions = []
+    for g in [*groups, *equivalences]:
         _, claim = _claims(aliases, g)
-        accepted = [
-            row
-            for row in active
-            if row["submission"]["action"] == "accept-correspondence" and row["claim"] == claim
-        ]
+        decisions = [r for r in active if r["claim"] == claim]
+        if g["group_id"] in retained:
+            if len(decisions) != 1 or decisions[0]["submission"]["action"] != "leave":
+                raise ValueError("retaining source roles requires a current leave on the mapping")
+            relevant.append(decisions[0]["id"])
+            retained_decisions.append(
+                {
+                    "members": g["members"],
+                    "group_id": g["group_id"],
+                    "decision": decisions[0]["id"],
+                    "rationale": decisions[0]["submission"].get("rationale"),
+                }
+            )
+            continue
+        accepted = [r for r in decisions if r["submission"]["action"] == "accept-correspondence"]
         if len(accepted) != 1:
             raise ValueError("a selected source mapping requires current correspondence approval")
         relevant.append(accepted[0]["id"])
         comparisons = [
             set(g["members"]),
-            *(set(v) for v in g["evidence"]["source_players"].values()),
+            *(set(v) for v in g["evidence"].get("source_players", {}).values()),
         ]
         comparable = [{tuple(aliases[m]) for m in members} for members in comparisons]
         known = {digest(a) for a in accepted[0].get("contrary_assessments", [])}
@@ -140,11 +184,20 @@ def _accepted(report, journal, bundle):
                 "new contrary entity evidence requires a fresh correspondence decision"
             )
         for row in active:
-            if row["submission"]["action"] == "leave" and any(
-                len(s.intersection(map(tuple, row["members"]))) >= 2 for s in comparable
-            ):
-                raise ValueError("a current leave conflicts with the selected publication")
-    return groups, sorted(relevant)
+            contrary_type = row["group"].get("assessment", {}).get("relation")
+            if (
+                row["submission"]["action"] == "leave"
+                or (g in equivalences and contrary_type and contrary_type != "equivalent")
+            ) and any(len(s.intersection(map(tuple, row["members"]))) >= 2 for s in comparable):
+                raise ValueError(
+                    "a current leave or contrary type decision conflicts with the selected publication"
+                )
+    selected = [g for g in groups if g["group_id"] not in retained]
+    if any(
+        set(r["members"]).intersection(g["members"]) for r in retained_decisions for g in selected
+    ):
+        raise ValueError("retained source roles conflict with a selected fact mapping")
+    return selected, equivalences, retained_decisions, sorted(relevant)
 
 
 def _prepare(paths, envelope, args, journal, destination, directory):
@@ -179,13 +232,14 @@ def _prepare(paths, envelope, args, journal, destination, directory):
         {(s["document_sha256"], s["start"], s["end"], s["excerpt_sha256"]) for s in required},
         args.document,
     )
-    groups, approvals = _accepted(report, journal, bundle)
     choices = _approval_choices(args.publication_choices, bundle.identity)
-    builder = Destination(bundle, choices)
+    groups, equivalents, retained, approvals = _accepted(report, journal, bundle, choices)
+    builder = Destination(bundle, choices, equivalents)
     files = builder.build(groups)
     verdicts = validate_destination(builder, files, args.document, directory)
     effects = {
         "mappings": builder.audit,
+        **({"retained_source_roles": retained} if retained else {}),
         "source_modes": {s.sha256: (s.model.source or {}).get("mode") for s in bundle.sources},
         "source_documents": {
             s.sha256: (s.model.source or {}).get("documents", []) for s in bundle.sources

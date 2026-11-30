@@ -19,20 +19,21 @@ def json_file(path):
     return json.loads(path.read_bytes())
 
 
-def issue_review(tmp_path, capsys):
+def issue_review(tmp_path, capsys, fixture=FIXTURE):
+    inputs = [fixture / "A.json", fixture / "B.json"]
     review = tmp_path / "decisions"
     args = [
-        *roots(),
+        *inputs,
         "--review-dir",
         review,
         "--mappings",
-        FIXTURE / "role-proposals.json",
+        fixture / "role-proposals.json",
         "--document",
-        FIXTURE / "A.txt",
+        fixture / "A.txt",
         "--document",
-        FIXTURE / "B.txt",
+        fixture / "B.txt",
     ]
-    report = json.loads(finder(*roots(), *args[4:]).stdout)
+    report = json.loads(finder(*inputs, *args[4:]).stdout)
     for group in report["groups"]:
         if group["signal"] != "proposed-mapping":
             continue
@@ -43,41 +44,12 @@ def issue_review(tmp_path, capsys):
         }
         decision = submit(tmp_path / "decision.json", offer, "accept-correspondence", **choices)
         driver(capsys, *args, "--decision", decision)
-    sources = {p.stem: hashlib.sha256(p.read_bytes()).hexdigest() for p in roots()}
-    aliases = {
-        (d["origin"], d["local_id"]): d["alias"] for d in report["origin_table"]["declarations"]
-    }
-
-    def witness(label, fact, row, role):
-        return {
-            "origin": sources[label],
-            "fact": aliases[sources[label], fact],
-            "row": row,
-            "role": role,
-        }
-
-    # Approve Alpha and Theta across the two original reports individually.
-    pairs = [
-        (witness("A", "beats", 0, "winner"), witness("B", "metric", 0, "method")),
-        (witness("A", "beats", 0, "opponent"), witness("B", "beats", 1, "winner")),
-    ]
-    choices = {
-        "version": 1,
-        "subject": report["subject"],
-        "identity_pairs": [
-            {
-                "left": left,
-                "right": right,
-                "rationale": "Reviewed matching Method keys across the fixture reports.",
-            }
-            for left, right in pairs
-        ],
-        "same_results": [],
-        "lift_constraints": [],
-    }
-    file = tmp_path / "issue-keys.json"
-    file.write_text(json.dumps(choices))
-    return [*args, "--publication-choices", file]
+    keyfile = (
+        fixture / "key-choices.json"
+        if fixture != FIXTURE
+        else FIXTURE.parents[1] / "CC3/issue-key-choices.json"
+    )
+    return [*args, "--publication-choices", keyfile]
 
 
 def test_published_issue_rows_reconstruct_every_named_role(tmp_path, capsys):
@@ -99,18 +71,40 @@ def test_published_issue_rows_reconstruct_every_named_role(tmp_path, capsys):
     assert not dest.exists()
     driver(capsys, *args, "--destination", dest, "--publish")
     assert project_issue_answers(dest) == json_file(FIXTURE / "expected-source-answers.json")
+    assert dest.stat().st_mode & 0o077 == 0
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "gnd",
+            "validate",
+            str(dest / "model.orm.json"),
+            "--document",
+            str(FIXTURE / "A.txt"),
+            "--document",
+            str(FIXTURE / "B.txt"),
+            "--require-documents",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     receipt = (dest / "receipt.json").read_bytes()
     driver(capsys, *args, "--destination", dest, "--recover")
     assert (dest / "receipt.json").read_bytes() == receipt
 
 
-def project_issue_answers(dest):
+def project_issue_answers(dest, inputs=None):
     """Follow target fact/row/role bindings. Source copies cannot answer this oracle."""
     model = json_file(dest / "model.orm.json")
     facts = {f["id"]: f for f in model["fact_types"]}
-    sources = {hashlib.sha256(p.read_bytes()).hexdigest(): p.stem for p in roots()}
+    sources = {hashlib.sha256(p.read_bytes()).hexdigest(): p.stem for p in (inputs or roots())}
     translations = json_file(dest / "identities.json")
     observed = {}
+    expected_role = {"score": "percentage"}
     for occurrence in json_file(dest / "occurrences.json"):
         origin = occurrence["origin"]
         values = {}
@@ -118,13 +112,23 @@ def project_issue_answers(dest):
             row = facts[binding["target_fact"]]["sample_population"][binding["target_row"]]
             if binding.get("result_role"):
                 assert row[binding["result_role"]] == occurrence["result"]
+            assert binding["target_role"] == expected_role.get(
+                binding["source_role"], binding["source_role"]
+            )
+            physical = facts[binding["target_fact"]]["provenance"]["sample_spans"]
+            assert any(
+                s["row"] == binding["target_row"] and s["span"] == occurrence["span"]
+                for s in physical
+            )
             value = row[binding["target_role"]]
             if binding.get("identity"):
                 entry = translations[binding["identity"]]
                 assert entry["origin"] == origin and entry["target_value"] == value
                 value = entry["source_value"]
             values[binding["source_role"]] = value
-        observed[f"{sources[origin]}/{occurrence['fact']}/{occurrence['row']}"] = {
+        key = f"{sources[origin]}/{occurrence['fact']}/{occurrence['row']}"
+        assert key not in observed and occurrence["span_index"] == 0
+        observed[key] = {
             "roles": values,
             "span": occurrence["span"],
         }
@@ -318,7 +322,9 @@ def test_every_route_needs_a_destination_approval(tmp_path, capsys):
     )
 
 
-@pytest.mark.parametrize("interruption", ["before-rename", "after-rename", "completion-write"])
+@pytest.mark.parametrize(
+    "interruption", ["partial-stage", "before-rename", "after-rename", "completion-write"]
+)
 def test_recover_only_exact_atomic_publication(tmp_path, capsys, monkeypatch, interruption):
     from gnd.evolve import publication
 
@@ -350,10 +356,19 @@ def test_recover_only_exact_atomic_publication(tmp_path, capsys, monkeypatch, in
                 fail()
             return save(directory, name, payload, **kwargs)
 
+        if interruption == "partial-stage":
+
+            def interrupt_stage(parent, name, files, **kwargs):
+                stage = parent / name
+                stage.mkdir(mode=0o700)
+                (stage / "model.orm.json").write_bytes(files["model.orm.json"])
+                fail()
+
+            m.setattr(publication, "publish_directory_once", interrupt_stage)
         m.setattr(publication, "_rename_noreplace", interrupted_rename)
         m.setattr(publication, "publish_leaf_atomic", interrupted_save)
         assert "interruption" in driver(capsys, *options, "--publish", expected=3)
-    assert dest.exists() == (interruption != "before-rename")
+    assert dest.exists() == (interruption in ("after-rename", "completion-write"))
     if dest.exists():
         assert project_issue_answers(dest) == json_file(FIXTURE / "expected-source-answers.json")
     driver(capsys, *options, "--recover")
@@ -782,3 +797,210 @@ def test_modified_source_constraint_invalidates_approval(tmp_path, capsys):
     error = driver(capsys, changed, b, *args[2:], "--destination", dest, "--publish", expected=3)
     assert error and not dest.exists()
     assert not json_file(tmp_path / "decisions/consolidation-publications.json")["completed"]
+
+
+def test_document_changed_while_staging_blocks_rename_and_recovers(tmp_path, capsys, monkeypatch):
+    from gnd.evolve import publication
+
+    args = issue_review(tmp_path, capsys)
+    source = FIXTURE / "A.txt"
+    copy = tmp_path / "A.txt"
+    copy.write_bytes(source.read_bytes())
+    args[args.index(source)] = copy
+    dest = tmp_path / "out"
+    options = [*args, "--destination", dest]
+    preview = driver(capsys, *options, "--preview")
+    signed = tmp_path / "signed.json"
+    signed.write_text(
+        json.dumps({**preview["approval_subject"], "actor": "fixture", "scope": "document check"})
+    )
+    driver(capsys, *options, "--approve", signed)
+    with monkeypatch.context() as m:
+        write = publication.publish_directory_once
+
+        def change_document(*args, **kwargs):
+            inventory = write(*args, **kwargs)
+            copy.write_bytes(b"The document changed after approval.")
+            return inventory
+
+        m.setattr(publication, "publish_directory_once", change_document)
+        driver(capsys, *options, "--publish", expected=3)
+    assert not dest.exists()
+    driver(capsys, *options, "--recover", expected=3)
+    copy.write_bytes(source.read_bytes())
+    driver(capsys, *options, "--recover")
+    assert project_issue_answers(dest) == json_file(FIXTURE / "expected-source-answers.json")
+
+
+def test_preview_is_inspectable_without_creating_the_destination_lock(tmp_path, capsys):
+    args = issue_review(tmp_path, capsys)
+    preview = driver(capsys, *args, "--destination", tmp_path / "preview-only", "--preview")
+    assert set(preview["contents"]) == set(preview["files"])
+    for name, payload in preview["contents"].items():
+        assert hashlib.sha256(payload["utf8"].encode()).hexdigest() == preview["files"][name]
+    assert not list(tmp_path.glob(".gnd-consolidation-lock-*"))
+    assert "source_membership" in preview["contents"]["occurrences.json"]["utf8"]
+    assert len([name for name in preview["files"] if name.endswith("/published-model.txt")]) == 2
+
+
+def test_fresh_approval_replaces_unpublished_stale_intent(tmp_path, capsys, monkeypatch):
+    from gnd.evolve import publication
+
+    a, b, *opts = issue_review(tmp_path, capsys)
+    dest = tmp_path / "result"
+
+    def approve(route):
+        args = [*route, *opts, "--destination", dest]
+        subject = driver(capsys, *args, "--preview")["approval_subject"]
+        file = tmp_path / "approval.json"
+        file.write_text(json.dumps({**subject, "actor": "R", "scope": "destination restart"}))
+        driver(capsys, *args, "--approve", file)
+        return args
+
+    first = approve([a, b])
+
+    def stop(*_):
+        raise OSError("stop before rename")
+
+    with monkeypatch.context() as m:
+        m.setattr(publication, "_rename_noreplace", stop)
+        assert "before rename" in driver(capsys, *first, "--publish", expected=3)
+    second = approve([b, a])
+    driver(capsys, *second, "--publish")
+    receipt = json_file(dest / "receipt.json")
+    assert receipt["approval"]["route"]["root_order"] == [
+        hashlib.sha256(p.read_bytes()).hexdigest() for p in [b, a]
+    ]
+    journal = json_file(tmp_path / "decisions/consolidation-publications.json")
+    assert not journal["intents"] and list(journal["completed"]) == [str(dest)]
+
+
+def test_refuse_drop_when_rule_requires_the_carried_fact(tmp_path, capsys):
+    base = FIXTURE.parents[1] / "CC3/scoped-constraints"
+    inputs = [base / "R.json", base / "S.json"]
+    _, choices, _ = scenario(tmp_path, capsys, "scoped-constraints")
+    path = tmp_path / "mapping.json"
+    data = json_file(path)
+    for m in data["mappings"][0]["sources"]:
+        m["roles"]["opponent"] = {"disposition": "drop", "rationale": "Remove the opponent role."}
+    del data["mappings"][0]["players"]["opponent"]
+    path.write_text(json.dumps(data))
+    opts = ["--mappings", path, "--review-dir", tmp_path / "fresh-review"]
+    decide_mapping(capsys, inputs, opts, tmp_path)
+    keyfile = tmp_path / "keys.json"
+    keyfile.write_text(json.dumps(choices))
+    assert "protected source constraint" in driver(
+        capsys,
+        *inputs,
+        *opts,
+        "--publication-choices",
+        keyfile,
+        "--destination",
+        tmp_path / "blocked",
+        "--preview",
+        expected=3,
+    )
+
+
+def test_partial_identity_chain_never_unites_three_sources(tmp_path, capsys):
+    args, choices, _ = scenario(tmp_path, capsys, "settings")
+    assert len(choices["identity_pairs"]) == 3
+    choices["identity_pairs"].pop()
+    keyfile = tmp_path / "unproven.json"
+    keyfile.write_text(json.dumps(choices))
+    assert "transitive" in driver(
+        capsys,
+        *args,
+        "--publication-choices",
+        keyfile,
+        "--destination",
+        tmp_path / "refused",
+        "--preview",
+        expected=3,
+    )
+
+
+def test_output_never_replaces_an_existing_destination_or_source(tmp_path, capsys):
+    args = issue_review(tmp_path, capsys)
+    existing = tmp_path / "existing"
+    existing.mkdir()
+    (existing / "user-file").write_text("kept")
+    assert "fresh destination" in driver(
+        capsys, *args, "--destination", existing, "--publish", expected=3
+    )
+    assert (existing / "user-file").read_text() == "kept"
+    assert "aliases a source" in driver(
+        capsys, *args, "--destination", roots()[0], "--preview", expected=3
+    )
+
+
+@pytest.mark.parametrize("folder", ["inverse", "settings", "equal-percentage"])
+def test_control_outputs_agree_on_both_orders_and_union_encodings(tmp_path, capsys, folder):
+    import base64
+    import shutil
+
+    args, choices, _ = scenario(tmp_path, capsys, folder)
+    start = args.index("--review-dir")
+    inputs, opts = args[:start], args[start:]
+    discovered = json.loads(finder(*inputs, "--inventory").stdout)
+    envelope = {
+        "format": "gnd-consolidation-union",
+        "version": 2,
+        "roots": [],
+        "pins": [],
+        "origin_table": discovered["origin_table"],
+    }
+    pins = {p.parent / e["path"] for p in inputs for e in json_file(p).get("includes", [])}
+    for name, paths in [("roots", inputs), ("pins", sorted(pins))]:
+        for p in paths:
+            shutil.copyfile(p, tmp_path / p.name)
+            envelope[name].append(
+                {"sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "path": p.name}
+            )
+    reference = tmp_path / "ref.json"
+    reference.write_text(json.dumps(envelope))
+    for row in envelope["roots"] + envelope["pins"]:
+        row["base64"] = base64.b64encode((tmp_path / row.pop("path")).read_bytes()).decode()
+    inline = tmp_path / "inline.json"
+    inline.write_text(json.dumps(envelope))
+    decisions = tmp_path / "keys.json"
+    decisions.write_text(json.dumps(choices))
+    inventories = []
+    for i, route in enumerate((inputs, list(reversed(inputs)), [reference], [inline])):
+        dest = tmp_path / f"destination-{i}"
+        preview = approve_and_publish(
+            capsys, [*route, *opts, "--publication-choices", decisions], dest, tmp_path
+        )
+        inventories.append(preview["files"])
+    assert all(inventory == inventories[0] for inventory in inventories)
+
+
+def test_corrected_prose_fixture_keeps_original_observations_and_type_witnesses(tmp_path, capsys):
+    fixture = FIXTURE.parents[1] / "CC3/corrected-prose"
+    args = issue_review(tmp_path, capsys, fixture)
+    dest = tmp_path / "out"
+    approve_and_publish(capsys, args, dest, tmp_path)
+    observed = project_issue_answers(dest, args[:2])
+    assert observed == json_file(fixture / "expected-source-answers.json")
+    assert {k: v["roles"] for k, v in observed.items()} == {
+        k: v["roles"] for k, v in json_file(FIXTURE / "expected-source-answers.json").items()
+    }
+    for p in args[:2]:
+        root = hashlib.sha256(p.read_bytes()).hexdigest()
+        target_view = (dest / "views" / root / "published-model.txt").read_text()
+        assert ("EnsembleStrategy" if p.stem == "B" else "EvictionMethod") in target_view
+        assert ("zero-shot" in target_view) == (p.stem == "A")
+
+
+def test_mixed_source_provenance_refuses_a_uniform_destination(tmp_path):
+    from gnd.evolve.consolidation_inputs import load_bundle
+    from gnd.evolve.publication_model import Destination
+
+    a, b = roots()
+    other = json_file(b)
+    del other["source"]
+    (tmp_path / "seed.json").write_bytes((b.parent / "seed.json").read_bytes())
+    second = tmp_path / "other.json"
+    second.write_text(json.dumps(other))
+    with pytest.raises(ValueError, match="mixed source modes"):
+        Destination(load_bundle([a, second]), {})

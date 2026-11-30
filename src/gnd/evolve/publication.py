@@ -1,5 +1,6 @@
 """Prepare, approve and atomically publish one exact reviewed consolidation destination."""
 
+import base64
 import os
 import stat
 import uuid
@@ -24,6 +25,7 @@ from gnd.evolve.nominations import _verify_documents, located_spans, read_input
 from gnd.evolve.publication_checks import validate_destination
 from gnd.evolve.publication_model import Destination
 from gnd.evolve.service import _missing_artifact
+from gnd.model import load_model
 from gnd.model._paths import retained_root
 from gnd.safefs import _rename_noreplace
 
@@ -126,6 +128,17 @@ def _accepted(report, journal, bundle):
             *(set(v) for v in g["evidence"]["source_players"].values()),
         ]
         comparable = [{tuple(aliases[m]) for m in members} for members in comparisons]
+        known = {digest(a) for a in accepted[0].get("contrary_assessments", [])}
+        if any(
+            group.get("assessment")
+            and group["assessment"]["relation"] != "equivalent"
+            and any(len(m.intersection(group["members"])) >= 2 for m in comparisons)
+            and digest(group["assessment"]) not in known
+            for group in report["groups"]
+        ):
+            raise ValueError(
+                "new contrary entity evidence requires a fresh correspondence decision"
+            )
         for row in active:
             if row["submission"]["action"] == "leave" and any(
                 len(s.intersection(map(tuple, row["members"]))) >= 2 for s in comparable
@@ -191,6 +204,15 @@ def _prepare(paths, envelope, args, journal, destination, directory):
         "constraints": verdicts,
         "carried_or_projected_facts": sorted(builder.facts),
     }
+    files["reviewed-proposal.json"] = canonical_json_bytes(
+        {
+            "subject": bundle.identity,
+            "decisions": approvals,
+            "choices": choices,
+            "effects": effects,
+        },
+        exact_numbers=True,
+    )
     inventory = {name: sha256_hex(data) for name, data in files.items()}
     if envelope is not None:
         route = {"union_sha256": envelope.sha256}
@@ -250,6 +272,8 @@ def publication_step(paths, envelope, args):
         raise ValueError("destination aliases a source or the review directory")
     with retained_root(directory) as fd, retained_root(destination.parent) as parent_fd:
         flock(fd, LOCK_EX)
+        if args.preview or args.approve:
+            return _locked(paths, envelope, args, fd, parent_fd, directory, destination)
         lock = ".gnd-consolidation-lock-" + sha256_hex(os.fsencode(destination.name))
         lockfd = os.open(lock, os.O_RDONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=parent_fd)
         try:
@@ -307,7 +331,13 @@ def _locked(paths, envelope, args, fd, parent_fd, directory, destination):
     expected = preview["approval_subject"]
     key = expected["preview_sha256"]
     if args.preview:
-        return preview
+        contents = {}
+        for name, raw in files.items():
+            try:
+                contents[name] = {"utf8": raw.decode("utf-8")}
+            except UnicodeDecodeError:
+                contents[name] = {"base64": base64.b64encode(raw).decode("ascii")}
+        return {**preview, "contents": contents}
     if args.approve:
         raw, _ = read_input(args.approve, input_policy.MAX_BYTES)
         approval = input_policy.loads(raw)
@@ -332,7 +362,11 @@ def _locked(paths, envelope, args, fd, parent_fd, directory, destination):
     files["receipt.json"] = canonical_json_bytes(receipt, exact_numbers=True)
     receipt_sha = sha256_hex(files["receipt.json"])
     if intent and intent["receipt_sha256"] != receipt_sha:
-        raise ValueError("publication intent differs from the current approval")
+        if args.recover:
+            raise ValueError("withdrawn intent requires publishing the newly approved preview")
+        # Only the explicit publish of a newly approved, fresh destination can
+        # replace an unpublished intent. Its previous stage stays isolated.
+        intent = None
     if not intent:
         intent = {
             "receipt_sha256": receipt_sha,
@@ -357,8 +391,11 @@ def _locked(paths, envelope, args, fd, parent_fd, directory, destination):
             stage.name,
             files,
             manifest_name="receipt.json",
+            private=True,
             expected_root=(parent.st_dev, parent.st_ino),
         )
+    _inspect(stage, intent)
+    load_model(stage / "model.orm.json")
     # A root, transport, pin, review sidecar or document can change while the
     # tree is staged. Recompute its approval immediately before visibility.
     current_envelope = envelope_at(paths[0]) if envelope is not None else None

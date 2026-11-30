@@ -1050,8 +1050,9 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### evolve.consolidation
 - does: Review entity and role correspondences, project source observations into a validated destination, and recover an approved publication after interruption [publication_step].
 - verbs: consolidate model, publication_step, source-scoped identity, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, transfer sample rows, resume consolidation, review conflicting evidence, supersede an earlier leave
-- in: A model, optional reviewed decision and discovery limits.
-- out: Next group, bounded stop reason or one completed decision with publication evidence.
+- in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
+- out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt and source projections.
+- tests: tests/test_consolidation_publication.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
 - uses: check.universe, checker.evaluate, evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.scalar_identity, model.validation, model.verbalization
@@ -2100,7 +2101,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### infra.artifacts
-- does: Read bounded filesystem artifacts and publish files or manifest-last directories with identity checks.
+- does: Read bounded filesystem artifacts and publish files or manifest-last directories with identity checks and optional owner-only access.
 - verbs: read_regular_bounded, publish_leaf_atomic, publish_directory_once, canonical JSON, JSON pointer, RFC 6901 pointer, json_pointer, serialize bytes, hash content, digest tree, inventory files, no follow, reject symlinks, compare and swap, atomic publication, snapshot roster, bounded read
 - in: trusted root and relative paths; bytes or file inventories
 - out: bytes and LeafSnapshot; published TreeInventory

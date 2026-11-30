@@ -1245,11 +1245,11 @@ def _create_parent(
         os.close(root_fd)
 
 
-def _mkdir_directory_once(parent_fd: int, name: str) -> None:
+def _mkdir_directory_once(parent_fd: int, name: str, mode: int = DIRECTORY_MODE) -> None:
     """Claim one append-only directory name without a precheck race."""
 
     try:
-        os.mkdir(name, DIRECTORY_MODE, dir_fd=parent_fd)
+        os.mkdir(name, mode, dir_fd=parent_fd)
     except FileExistsError as error:
         raise ArtifactError(
             f"artifact publication collision: {name} already exists"
@@ -1538,6 +1538,7 @@ def publish_directory_once(
     expected_root: tuple[int, int] | None = None,
     executable_paths: set[str] | frozenset[str] | None = None,
     empty_directories: tuple[str, ...] = (),
+    private: bool = False,
     _published_identity: list[tuple[int, int]] | None = None,
 ) -> TreeInventory:
     """Publish one descriptor-bound directory, writing its manifest leaf last.
@@ -1545,6 +1546,9 @@ def publish_directory_once(
     ``empty_directories`` names direct children that must exist even though
     they hold no file, such as the snapshot of an attempt whose agent left no
     candidate bytes. They are created before any member is written.
+
+    A private publication creates its outer directory with mode 0700 before
+    writing any leaf.
 
     The destination name itself is the atomic no-replace claim.  Every member
     is then written through the claimed directory descriptor, so no pathname
@@ -1643,7 +1647,10 @@ def publish_directory_once(
     destination_identity: tuple[int, int] | None = None
     manifest_written = False
     try:
-        _mkdir_directory_once(parent_fd, destination_name)
+        if private:
+            _mkdir_directory_once(parent_fd, destination_name, mode=0o700)
+        else:
+            _mkdir_directory_once(parent_fd, destination_name)
         destination_info = os.stat(
             destination_name,
             dir_fd=parent_fd,

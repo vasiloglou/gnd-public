@@ -1,0 +1,9 @@
+An EnsembleStrategy, LearningMethod and Model are Methods. Metrics name measures, benchmarks denote evaluation suites and scores are percentages.
+Delta outperforms Beta on Accuracy.
+Theta outperforms Kappa on Recall.
+Alpha achieves 90 percent Recall on Bench2.
+A Publication or Paper denotes one research contribution indexed by the three catalogues.
+Delta and Theta are EnsembleStrategies. Beta and Kappa are LearningMethods. Alpha is a Model.
+A Metric is the name of a measure. A Benchmark is the name of an evaluation suite. A Percentage is a whole-number percentage.
+The catalogue identifies each Method by its string MethodCode. Alpha and Theta use the same respective catalogue keys in reports A and B.
+Publication and Paper are source vocabulary names for research contributions. Each uses a string catalogue key.

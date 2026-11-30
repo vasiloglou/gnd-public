@@ -74,8 +74,20 @@
     [
       "src/gnd/evolve/publication_checks.py",
       "_measure",
-      "by_ref[verdict['constraint_ref']]",
+      "builder.locations[coord]",
       1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "builder.row_origins[fact, number]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "by_ref[verdict['constraint_ref']]",
+      2
     ],
     [
       "src/gnd/evolve/publication_checks.py",
@@ -87,6 +99,42 @@
       "src/gnd/evolve/publication_checks.py",
       "_measure",
       "row[role]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "attributions[fact['id'], i]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "builder.names[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "builder.scoped_facts.get((source.sha256, alias), builder.names[alias])",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "files[p['path']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "mapping['qualifier_facts'][b['target']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "originals[pending.pop()]",
       1
     ],
     [
@@ -117,6 +165,18 @@
       "src/gnd/evolve/publication_checks.py",
       "_views",
       "facts[b['target_fact']][b['target_row']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_views",
+      "facts[membership['fact']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_views",
+      "facts[membership['fact']][membership['row']]",
       1
     ],
     [
@@ -194,7 +254,19 @@
     [
       "src/gnd/evolve/publication_checks.py",
       "validate_destination",
-      "attributions[fact, row]",
+      "attributions[fact, i]",
+      4
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "validate_destination",
+      "builder.locations[coord]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "validate_destination",
+      "builder.row_origins.get((fact, i))",
       1
     ],
     [
@@ -213,6 +285,12 @@
       "src/gnd/evolve/publication_checks.py",
       "validate_destination",
       "occurrence[k]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "validate_destination",
+      "pin.samples(original)[i]",
       1
     ],
     [
@@ -409,8 +487,20 @@
     ],
     [
       "src/gnd/evolve/publication_model.py",
+      "__init__",
+      "self.protected[source.sha256]",
+      2
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
       "_add",
       "index[key]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_add",
+      "self.row_origins[fact, number]",
       1
     ],
     [
@@ -637,6 +727,12 @@
     ],
     [
       "src/gnd/evolve/publication_model.py",
+      "_rule",
+      "self.rule_names[coord]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
       "_source_spans",
       "self.bundle.declarations[alias]",
       1
@@ -740,7 +836,19 @@
     [
       "src/gnd/evolve/publication_model.py",
       "carried",
+      "self.names[source.aliases[name]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "carried",
       "self.names[source.aliases[r['object_type']]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "carried",
+      "source.aliases[name]",
       1
     ],
     [
@@ -759,7 +867,7 @@
       "src/gnd/evolve/publication_model.py",
       "mapped",
       "players[name]",
-      1
+      2
     ],
     [
       "src/gnd/evolve/publication_model.py",
@@ -788,7 +896,19 @@
     [
       "src/gnd/evolve/publication_model.py",
       "mapped",
+      "self.facts[membership]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
       "self.locations[source.sha256, original['id'], i]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.membership_facts.get(coord)",
       1
     ],
     [
@@ -796,6 +916,24 @@
       "mapped",
       "self.names[alias]",
       2
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.names[choice['player']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.objects[local_player]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.protected[source.sha256]",
+      1
     ],
     [
       "src/gnd/evolve/publication_model.py",
@@ -843,7 +981,7 @@
       "src/gnd/evolve/publication_model.py",
       "mapped",
       "values[name]",
-      1
+      2
     ],
     [
       "src/gnd/evolve/publication_model.py",
@@ -885,6 +1023,12 @@
       "src/gnd/evolve/publication_rules.py",
       "lifted_rules",
       "builder.facts[lifted]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "lifted_rules",
+      "builder.row_origins[general, index]",
       1
     ],
     [
@@ -960,6 +1104,6 @@
       1
     ]
   ],
-  "result_distinct_rows": 9010,
-  "result_occurrences": 11134
+  "result_distinct_rows": 9034,
+  "result_occurrences": 11165
 }

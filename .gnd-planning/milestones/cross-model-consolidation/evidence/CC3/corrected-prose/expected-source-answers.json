@@ -1,0 +1,94 @@
+{
+  "A/beats/0": {
+    "roles": {
+      "winner": "Alpha",
+      "opponent": "Theta",
+      "benchmark": "Bench1"
+    },
+    "span": {
+      "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+      "start": 136,
+      "end": 170,
+      "excerpt_sha256": "8784f4f96b25eeb13944fa09a69e9881dbfc06b25c7694e6c8025fe47d26b300"
+    }
+  },
+  "A/beats/1": {
+    "roles": {
+      "winner": "Gamma",
+      "opponent": "Eta",
+      "benchmark": "Bench2"
+    },
+    "span": {
+      "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+      "start": 171,
+      "end": 203,
+      "excerpt_sha256": "e609adc6dde51b008f8aa6748eb84ba5f558689029dea4019000bb90855a8ca8"
+    }
+  },
+  "A/metric/0": {
+    "roles": {
+      "method": "Alpha",
+      "score": 90,
+      "benchmark": "Bench1",
+      "setting": "zero-shot"
+    },
+    "span": {
+      "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+      "start": 204,
+      "end": 256,
+      "excerpt_sha256": "43ffe43756c339c52b4e3b993adb0ed016a1fd55977df7c2e7a46a8acd62b3a9"
+    }
+  },
+  "A/logged/0": {
+    "roles": {
+      "method": "Alpha",
+      "text": "calibration"
+    },
+    "span": {
+      "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+      "start": 331,
+      "end": 373,
+      "excerpt_sha256": "879873679aac78b682b9fead99c8eeabb6da76c83dbf39117c760352134793a0"
+    }
+  },
+  "B/beats/0": {
+    "roles": {
+      "winner": "Delta",
+      "opponent": "Beta",
+      "metric": "Accuracy"
+    },
+    "span": {
+      "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+      "start": 146,
+      "end": 181,
+      "excerpt_sha256": "10c3d14bf82b8d1dbd562df23ed56b7f344da79f1fd968abb61bd03736707d98"
+    }
+  },
+  "B/beats/1": {
+    "roles": {
+      "winner": "Theta",
+      "opponent": "Kappa",
+      "metric": "Recall"
+    },
+    "span": {
+      "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+      "start": 182,
+      "end": 216,
+      "excerpt_sha256": "6766004c3150e1f19be2851b4537e47d58122b87152441c7cdaaeb9a49ceaacc"
+    }
+  },
+  "B/metric/0": {
+    "roles": {
+      "method": "Alpha",
+      "score": 90,
+      "metric": "Recall",
+      "benchmark": "Bench2"
+    },
+    "span": {
+      "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+      "start": 217,
+      "end": 260,
+      "excerpt_sha256": "938b167f77dd3d7cdc1658bc499d7789f251805317aa86f47027de5070be8263"
+    }
+  }
+}

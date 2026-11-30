@@ -10,6 +10,7 @@ from gnd.evolve.publication_keys import SourceIdentities
 from gnd.evolve.publication_rules import lifted_rules, translate_rule
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
+from gnd.universe import _constraint_role_refs, _scope_fact_types
 
 
 def _ordered_spans(spans):
@@ -30,12 +31,25 @@ class Destination:
         self.objects = {}
         self.facts = {}
         self.rows = {}
+        self.row_origins = defaultdict(set)
         self.occurrences = []
         self.audit = []
         self.files = {}
         self.constraints = []
         self.common_players = {}
         self.scoped_facts = {}
+        self.rule_names = {}
+        self.rule_origins = []
+        self.membership_facts = {}
+        self.protected = defaultdict(set)
+        for source in bundle.sources:
+            for _, rule, host in source.index.iter_constraints_shared():
+                self.protected[source.sha256].update(
+                    _scope_fact_types(rule, rule["type"], source.model, host)
+                )
+                self.protected[source.sha256].update(
+                    r["fact_type"] for r in _constraint_role_refs(rule) if "fact_type" in r
+                )
 
         self.locations = defaultdict(list)
         for entry in bundle.table["occurrences"]:
@@ -46,8 +60,11 @@ class Destination:
         if not self.unattended and any(
             (s.model.source or {}).get("mode") == "unattended" for s in bundle.sources
         ):
+            modes = {
+                s.sha256: (s.model.source or {}).get("mode", "unspecified") for s in bundle.sources
+            }
             raise ValueError(
-                "mixed source modes require a representable reviewed provenance policy"
+                f"mixed source modes require a representable reviewed provenance policy for {modes}"
             )
         # All retained seed IDs, including constraints, precede generated names.
         for source in bundle.seed_sources.values():
@@ -73,6 +90,23 @@ class Destination:
 
     def generated(self, kind, *parts):
         return self.allocate("gnd_" + digest([kind, *parts]))
+
+    def _rule(self, rule, source, names, scope):
+        result = translate_rule(rule, source, names)
+        if rule.get("id"):
+            coord = source.sha256, rule["id"]
+            if coord not in self.rule_names:
+                self.rule_names[coord] = self.generated("constraint", *coord)
+            result["id"] = self.rule_names[coord]
+        self.rule_origins.append(
+            {
+                "origin": source.sha256,
+                "source_rule_sha256": digest(rule),
+                "published_rule_sha256": digest(result),
+                "scope": scope,
+            }
+        )
+        return result
 
     def _copy_objects(self):
         for alias, coord in self.coords.items():
@@ -139,7 +173,7 @@ class Destination:
             }
             if obj["kind"] == "value":
                 properties = [
-                    {k: o[k] for k in ("primitive", "precision", "scale") if k in o}
+                    {k: o[k] for k in ("primitive", "precision", "scale", "components") if k in o}
                     for o in underlying
                 ]
                 if not all(p == properties[0] for p in properties):
@@ -153,7 +187,7 @@ class Destination:
                 existing = self.objects[target]
                 if any(
                     existing.get(k) != obj.get(k)
-                    for k in ("kind", "primitive", "precision", "scale", "reference")
+                    for k in ("kind", "primitive", "precision", "scale", "components", "reference")
                 ):
                     raise ValueError("a reviewed general player has inconsistent identification")
                 obj.update(
@@ -165,7 +199,10 @@ class Destination:
             coord = self.coords[alias]
             obj = self.objects[self.names[alias]]
             if obj["kind"] == "value":
-                if any(obj.get(k) != dest.get(k) for k in ("primitive", "precision", "scale")):
+                if any(
+                    obj.get(k) != dest.get(k)
+                    for k in ("primitive", "precision", "scale", "components")
+                ):
                     raise ValueError("reviewed player changes value representation")
                 continue
             source = self.sources.get(coord["origin"]) or self.bundle.seed_sources[coord["origin"]]
@@ -182,9 +219,14 @@ class Destination:
 
     def _new_fact(self, identifier, role_specs, spans):
         roles = [{"role_name": name, "object_type": player} for name, player in role_specs]
-        slots = [
-            "{" + self.objects[player]["name"] + ":" + name + "}" for name, player in role_specs
-        ]
+        slots = []
+        for name, player in role_specs:
+            if not name or any(c in name for c in "{}:"):
+                raise ValueError("target role cannot be represented in a named reading")
+            label = self.objects[player]["name"]
+            if any(c in label for c in "{}:"):
+                label = player
+            slots.append("{" + label + ":" + name + "}")
         tail = " and ".join(
             name + " " + slot for (name, _), slot in zip(role_specs[1:], slots[1:], strict=True)
         )
@@ -196,12 +238,13 @@ class Destination:
             **self._provenance(spans),
         }
 
-    def _add(self, fact, row, spans):
+    def _add(self, fact, row, spans, origins):
         index = self.rows.setdefault(fact, {})
         key = digest(row)
         if key not in index:
             index[key] = (len(index), row, [])
         number, _, observed = index[key]
+        self.row_origins[fact, number].update(origins)
         observed.extend(s for s in spans if s)
         return number
 
@@ -236,6 +279,8 @@ class Destination:
         target = target or self.names[alias]
         fact = deepcopy(original)
         fact["id"] = target
+        if fact.get("depends_on"):
+            fact["depends_on"] = [self.names[source.aliases[name]] for name in fact["depends_on"]]
         fact["roles"] = [
             {**r, "object_type": self.names[source.aliases[r["object_type"]]]} for r in declared
         ]
@@ -263,7 +308,7 @@ class Destination:
             fact[field] = _PLACEHOLDER.sub(translate, fact[field])
         if fact.get("constraints"):
             fact["constraints"] = [
-                translate_rule(rule, source, self.names) for rule in fact["constraints"]
+                self._rule(rule, source, self.names, target) for rule in fact["constraints"]
             ]
         fact.pop("sample_population", None)
         if "provenance" in fact:
@@ -275,7 +320,12 @@ class Destination:
                 source, alias, i, samples[i], [r["role_name"] for r in declared]
             )
             spans = [e["span"] for e in self.locations[source.sha256, original["id"], i]]
-            number = self._add(target, {k: v for k, (v, _) in translated.items()}, spans)
+            number = self._add(
+                target,
+                {k: v for k, (v, _) in translated.items()},
+                spans,
+                [(source.sha256, original["id"], i)],
+            )
             if witness:
                 bindings = [
                     self._binding(role, target, number, role, ident)
@@ -342,10 +392,29 @@ class Destination:
             original = self.bundle.declarations[alias]
             if entry["scope_status"] != "checked":
                 raise ValueError("publication needs a checked mapping condition")
-            if original.get("constraints") or source.model.constraints or entry["residual_rows"]:
+            if (
+                original.get("redact")
+                or any(r.get("redact") for r in ordered_declared_roles(original))
+                or original.get("derivation_rule")
+                or original.get("objectified_as")
+                or original.get("depends_on")
+            ):
+                raise ValueError(
+                    "mapped fact requires a reviewed projection of its dependency, derivation or disclosure policy"
+                )
+            protected = original["id"] in self.protected[source.sha256]
+            if (
+                protected
+                and entry["selected_rows"]
+                and any(r["disposition"] == "drop" for r in entry["role_mappings"])
+            ):
+                raise ValueError(
+                    "a protected source constraint needs a lossless projection before dropping that role"
+                )
+            if protected or entry["residual_rows"]:
                 keep = (
                     list(range(len(source.samples(original))))
-                    if original.get("constraints") or source.model.constraints
+                    if protected
                     else entry["residual_rows"]
                 )
                 self.carried(source, alias, keep, witness=False)
@@ -384,7 +453,8 @@ class Destination:
                 result_rows[rid] = values
                 locations = [e["span"] for e in self.locations[source.sha256, original["id"], i]]
                 base_row = {result_role: rid, **{r: values[r] for r in general_roles}}
-                base_idx = self._add(general, base_row, locations)
+                coords = [(source.sha256, original["id"], i)]
+                base_idx = self._add(general, base_row, locations, coords)
                 bindings, dropped = [], []
                 for choice in entry["role_mappings"]:
                     role = choice["source_role"]
@@ -402,11 +472,32 @@ class Destination:
                     if name in qualifier_facts:
                         target = qualifier_facts[name]
                         number = self._add(
-                            target, {result_role: rid, name: values[name]}, locations
+                            target, {result_role: rid, name: values[name]}, locations, coords
                         )
-                    bindings.append(
-                        self._binding(role, target, number, name, translated[role][1], result_role)
+                    binding = self._binding(
+                        role, target, number, name, translated[role][1], result_role
                     )
+                    local_player = self.names[choice["player"]]
+                    obj = self.objects[local_player]
+                    if obj["kind"] == "entity" and players[name] != local_player:
+                        coord = (source.sha256, local_player)
+                        membership = self.membership_facts.get(coord)
+                        if membership is None:
+                            membership = self.generated("source-membership", *coord)
+                            self.membership_facts[coord] = membership
+                            self._new_fact(
+                                membership, [("member", local_player)], self._source_spans(alias)
+                            )
+                            self.facts[membership]["reading"] = (
+                                "{" + obj["name"] + ":member} is a " + obj["name"]
+                            )
+                        mrow = self._add(membership, {"member": values[name]}, locations, coords)
+                        binding["source_membership"] = {
+                            "fact": membership,
+                            "row": mrow,
+                            "player": local_player,
+                        }
+                    bindings.append(binding)
                 self._witness(source, alias, i, rid, bindings, dropped)
         lifted_rules(self, group, general, players, result_role)
         self.audit.append(
@@ -416,6 +507,9 @@ class Destination:
                 "source_members": group["members"],
                 "source_bindings": selected,
                 "target_players": players,
+                "result_type": result,
+                "result_key_type": code,
+                "mapping_rationale": group["rationale"],
                 "source_label": target_name,
                 "qualifier_facts": qualifier_facts,
                 "result_role": result_role,
@@ -572,8 +666,19 @@ class Destination:
                 },
             }
             for i, rule in enumerate(s.model.constraints):
-                if original.get(f"$.constraints[{i}]", "model") == "model":
-                    self.constraints.append(translate_rule(rule, s, scoped_names))
+                owner = original.get(f"$.constraints[{i}]", "model")
+                translated = translate_rule(rule, s, scoped_names)
+                if owner == "model" or translated != rule:
+                    self.constraints.append(self._rule(rule, s, scoped_names, "model"))
+                else:
+                    self.rule_origins.append(
+                        {
+                            "origin": s.sha256,
+                            "source_rule_sha256": digest(rule),
+                            "retained_include": owner,
+                            "scope": "model",
+                        }
+                    )
         pins = []
         pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
         for i, pin in enumerate(self.bundle.sources[0].model._included):
@@ -615,6 +720,7 @@ class Destination:
                     },
                     "occurrences.json": self.occurrences,
                     "identities.json": self.identities.records,
+                    "constraint-origins.json": self.rule_origins,
                     "mappings.json": self.audit,
                 }.items()
             }

@@ -37,7 +37,7 @@ class SourceIdentities:
             key_type = bundle.declarations[value]
             self.key_shapes[alias] = (
                 {k: v for k, v in reference.items() if k != "value_type"},
-                {k: key_type.get(k) for k in ("primitive", "scale", "precision")},
+                {k: key_type.get(k) for k in ("primitive", "scale", "precision", "components")},
             )
         for source in bundle.sources:
             for fact in source.index.iter_fact_types_shared():
@@ -121,6 +121,7 @@ class SourceIdentities:
                             f"equal typed keys in target scheme {domain} require explicit identity approval from {origins}"
                         )
                 record["target_value"] = record["source_value"]
+                record["identity_group"] = representative
 
     def witness(self, endpoint):
         if (

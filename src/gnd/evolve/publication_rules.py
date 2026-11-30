@@ -2,7 +2,6 @@
 
 from copy import deepcopy
 
-from gnd.evolve.consolidation_inputs import digest
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 
@@ -42,8 +41,6 @@ def translate_rule(rule, source, names):
         return projected
 
     result = translate(rule)
-    if "id" in result:
-        result["id"] = "gnd_" + digest([source.sha256, "constraint", result["id"]])
     return result
 
 
@@ -116,6 +113,10 @@ def lifted_rules(builder, group, general, player_types, result_role):
             signatures.append({k: v for k, v in rule.items() if k not in ("id", "provenance")})
             rule.pop("id", None)
             rules.append(rule)
+        if rules[0]["type"] == "ring":
+            # Every supported binary ring property is invariant when the
+            # relation is replaced everywhere by its converse.
+            projections = [sorted(names) for names in projections]
         if any(s != signatures[0] for s in signatures) or any(
             p != projections[0] for p in projections
         ):
@@ -124,14 +125,18 @@ def lifted_rules(builder, group, general, player_types, result_role):
         lifted = builder.generated("scope-lift", general, signatures[0], names)
         spans = [span for entry in entries for span in builder._source_spans(entry["fact"])]
         builder._new_fact(lifted, [(n, player_types[n]) for n in names], spans)
+        if builder.unattended and rules[0].get("status") != "proposed":
+            raise ValueError("an unattended wider rule needs an explicitly proposed status")
         if builder.unattended:
             rule_spans = [s for rule in rules for s in rule.get("provenance", {}).get("spans", [])]
             rules[0].setdefault("provenance", {}).update(
                 builder._provenance(rule_spans)["provenance"]
             )
         builder.facts[lifted]["constraints"] = [rules[0]]
-        for _, row, row_spans in builder.rows.get(general, {}).values():
-            builder._add(lifted, {n: row[n] for n in names}, row_spans)
+        for index, row, row_spans in builder.rows.get(general, {}).values():
+            builder._add(
+                lifted, {n: row[n] for n in names}, row_spans, builder.row_origins[general, index]
+            )
         builder.audit.append(
             {
                 "lifted_fact": lifted,

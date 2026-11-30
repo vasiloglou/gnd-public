@@ -274,3 +274,23 @@ def test_fixture_and_prompt_manifest():
     manifest = json.loads((HOME / "grading/manifest.json").read_text())
     for name, expected in manifest.items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected, name
+
+
+@pytest.mark.parametrize("view", ["model", "population"])
+def test_d_render_failure_leaves_no_reviewable_packet(tmp_path, monkeypatch, view):
+    import subprocess
+
+    real_run = subprocess.run
+
+    def unavailable(args, **kwargs):
+        if args[1:3] == ["verbalize", view]:
+            # The same public renderer returns a nonzero exit when its input is unavailable.
+            args = [*args]
+            args[3] = str(tmp_path / "unavailable.yaml")
+        return real_run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", unavailable)
+    dest = tmp_path / "packet"
+    assert STAGE["stage"](CORPUS / "d", dest, "reviewer", cli=CLI) == "incomplete"
+    assert not (dest / "rows.jsonl").exists()
+    assert not (dest / "schema.txt").exists()

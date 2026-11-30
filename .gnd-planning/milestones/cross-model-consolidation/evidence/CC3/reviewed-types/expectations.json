@@ -1,0 +1,32 @@
+{
+  "source_fixture": "../corrected-prose",
+  "equivalence": [
+    [
+      "A/work",
+      "B/publication",
+      "B/paper"
+    ]
+  ],
+  "individual_contribution_identifications": 0,
+  "allowed_comparisons": [
+    {
+      "source": "A",
+      "winner": "EvictionMethod",
+      "opponent": "EvictionMethod",
+      "qualifier": "Benchmark"
+    },
+    {
+      "source": "B",
+      "winner": "EnsembleStrategy",
+      "opponent": "LearningMethod",
+      "qualifier": "Metric"
+    }
+  ],
+  "excluded_comparisons": [
+    "A or B: Method-only winner or opponent",
+    "A: EnsembleStrategy-only winner paired with an EvictionMethod-only opponent",
+    "B: LearningMethod-only winner paired with an EnsembleStrategy-only opponent"
+  ],
+  "expected_observations": 7,
+  "role_meaning": "A and B supply two source-qualified alternatives. Membership in multiple subtypes is allowed."
+}

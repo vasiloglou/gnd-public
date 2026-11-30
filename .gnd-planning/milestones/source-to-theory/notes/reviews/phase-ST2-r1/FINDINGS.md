@@ -12,3 +12,5 @@ The independent Claude Code review requested changes. The owner selected an open
 | F6 | Yes | Completeness | Open | Trial receipts omit the CLI version. The CLI reported 0.172.0 at review disposition. Capture it per run in future receipts. |
 
 No structural product refactor was introduced. The guide reuses existing CLI checks and verbalizers. F1 identifies a missing connection between the tested host controls and the live reader entry point.
+
+The subsequent [repair record](../../../005-phase-ST2-repair.md) tracks F1–F6 at their repaired bytes and reports the independent structural replay.

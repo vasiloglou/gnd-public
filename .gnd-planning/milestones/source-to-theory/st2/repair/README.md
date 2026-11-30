@@ -28,3 +28,30 @@ Use repair/regenerate.py from the milestone st2 directory to regenerate the stew
 ## Regression gates
 
 The focused source, packaging and reader suites passed 102 tests. The combined phase regression run passed 1,255 tests with two deselected and reproduced the five inherited failures accepted for ST2. The full lint output was byte-identical to the inherited six findings. A preliminary test command used a relative PYTHONPATH that subprocesses lost on changing working directory. The reported regression result uses the absolute candidate source path and project environment.
+
+## Structural replay
+
+Two venue relations became one relation on Submission. The original note and poster type assertions remain individually visible. Elm and Iris are shown at Hall, and Yew is shown at Loft. All 24 rendered sentences match as a multiset after mapping the venue relation identifiers. The change widens the schema's permitted venue role to Submission; the source supplies no example from another subtype.
+
+| Measurement | Corrected baseline | Compact |
+|---|---:|---:|
+| Full schema tokens | 2,931 | 2,834 |
+| Full row tokens | 581 | 581 |
+| Total rendered tokens | 3,512 | 3,415 |
+| Fact types | 13 | 12 |
+
+The 97-token saving is 2.8% of the full rendered input, measured with o200k_base. Across both versions the 18 source, perturbation, partial-coverage and roster probes have identical checker exits, counts, offending bindings and derivation verdicts. A deliberately overbroad invitation rule raises an erroneous warning for the hypothetical rostered note Elm even at exit zero.
+
+The fresh baseline reader supported all 24 rows and both sets of computed outcomes. It flagged the identifier and storage choices as modeling conventions. It also found that the rendered rule explains how a submission qualifies for scheduling, but leaves the reverse direction of “exactly when” implicit. The host separately enumerated all eight possible premise combinations for a new note and claimed each conclusion both ways. In both versions exactly the source-licensed claim passed in all eight cases. This tests executable equivalence; the reader's concern about the visible wording remains on record.
+
+Reproduce each results file with `python3 probes.py baseline --gnd /path/to/gnd` and `python3 truth_table.py baseline --gnd /path/to/gnd`, then substitute compact for baseline. All counterfactuals are temporary population copies. The two live readers saw only the original source and official renderings. The host kept probe results and earlier readers' findings outside their packets.
+
+The independent compact reader supported every row and reported no contradiction. It also identified a material common defect. A newly declared Poster could lack the redundant poster_identity row and then escape the roster obligation. A counterexample with the hypothetical poster Linden reproduced this in both arms. The reviewed intermediate candidate was rejected.
+
+The corrected pair requires every Poster to participate in poster_identity. The same counterexample now fails its mandatory check, and supplying that identity triggers the expected missing-invitation warning for Linden. Both models also state the reverse scheduling implication explicitly so the full “exactly when” can be read directly from the official rendering. The unchanged forward derivation still computes the schedule. These repairs apply equally to the two sides. The full schemas are now 3,341 and 3,244 tokens. The 581 row tokens on either side give totals of 3,922 and 3,825, a 97-token saving (2.5%). The 24 sentences, 18 paired probes, and 16 truth-table verdicts per model still agree. Run poster_probe.py against either corrected directory to reproduce the additional new-poster checks.
+
+## Final independent comparison
+
+Separate tool-disabled readers of baseline-corrected and compact-corrected each supported all 24 rows, both directions of scheduling and the roster-scoped poster obligation. Neither found a substantive omission or contradiction. Both identified the same provenance defect: mandatory participation in poster_identity is a representation invariant; its source annotation incorrectly cites the invitation sentence as establishing that invariant. Both also distinguished the schema's chosen Code and String representations from claims made by the document. These qualifications affect both versions. The paired result establishes preservation of the tested domain claims and derivations. Unqualified source fidelity remains open.
+
+The raw final reports, exact reader inputs and CLI receipts are in the review subdirectory of each corrected model. Seven fresh sessions were used across this repair run: one author, one grader, three baseline readers and two compact readers.

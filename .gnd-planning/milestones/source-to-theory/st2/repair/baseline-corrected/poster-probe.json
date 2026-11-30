@@ -1,0 +1,50 @@
+{
+  "missing-identity": {
+    "exit": 1,
+    "offenders": [
+      {
+        "constraint_ref": "fact_types[poster_identity].constraints[0]",
+        "address": "fact_types[poster_identity].constraints[0]",
+        "addressing": "positional",
+        "remedy": null,
+        "constraint_type": "mandatory",
+        "modality": "alethic",
+        "source": "explicit",
+        "status": "confirmed",
+        "verdict": "fail",
+        "message": "Each poster must play the 'item' role in 'poster_identity' \u2014 violated: 'Linden' plays no such fact.",
+        "offending_facts": [
+          "Linden"
+        ],
+        "reason_code": null,
+        "novelty": null,
+        "row_novelty": null
+      }
+    ]
+  },
+  "with-identity": {
+    "exit": 0,
+    "offenders": [
+      {
+        "constraint_ref": "constraints[0]",
+        "address": "constraint:poster_invitation",
+        "addressing": "declared-id",
+        "remedy": null,
+        "constraint_type": "guarded",
+        "modality": "deontic",
+        "source": "explicit",
+        "status": "confirmed",
+        "verdict": "warning",
+        "message": "Guarded atom consequent evaluated over bindings=1 \u2014 violated by bindings: {'$s': 'Linden'}.",
+        "offending_facts": [
+          {
+            "$s": "Linden"
+          }
+        ],
+        "reason_code": null,
+        "novelty": null,
+        "row_novelty": null
+      }
+    ]
+  }
+}

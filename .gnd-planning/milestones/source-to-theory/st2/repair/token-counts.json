@@ -1,0 +1,10 @@
+{
+  "final-baseline-packet": {
+    "schema.txt": 2931,
+    "rows.jsonl": 581
+  },
+  "final-compact-packet": {
+    "schema.txt": 2834,
+    "rows.jsonl": 581
+  }
+}

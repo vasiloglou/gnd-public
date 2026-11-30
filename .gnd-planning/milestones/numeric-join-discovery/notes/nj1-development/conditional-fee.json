@@ -1,0 +1,32 @@
+{
+  "purpose": "Development acceptance case for generating and completing a typed partial rule",
+  "amount_unit": "cents",
+  "role_selection": {
+    "left": "Invoice",
+    "left_key": "order_id",
+    "target": "total",
+    "right": "Shipment",
+    "right_key": "order_id",
+    "predictors": ["subtotal"],
+    "guard_roles": ["express", "international"]
+  },
+  "training": {
+    "Invoice": [[4, 1610], [1, 900], [2, 1900], [3, 2200]],
+    "Shipment": [[1, 900, false, false], [2, 1400, true, false], [3, 2200, false, true], [4, 1110, true, true]]
+  },
+  "replay": {
+    "Invoice": [[21, 1700], [22, 2500], [23, 900], [24, 2600]],
+    "Shipment": [[24, 2100, true, false], [23, 900, false, true], [22, 2000, true, true], [21, 1700, false, false]]
+  },
+  "expected": {
+    "antecedent_keys": ["Invoice.order_id", "Shipment.order_id"],
+    "target": "Invoice.total",
+    "base": "Shipment.subtotal",
+    "choice_domain": ["Shipment.express", "Shipment.international"],
+    "training_support": 4,
+    "completed_predicate": "Shipment.express",
+    "completed_fee_cents": 500,
+    "replay_branch_counts": [2, 2],
+    "perturbation": {"invoice_order_id": 22, "add_cents": 1, "offending_keys": [22]}
+  }
+}

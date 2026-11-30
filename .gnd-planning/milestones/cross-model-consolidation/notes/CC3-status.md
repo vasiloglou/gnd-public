@@ -13,3 +13,5 @@ The additional case resolves both named questions for the corrected fixture. Wor
 ## Separate reviewed measurement and provenance case
 
 A fresh reader received the full measurement signature submission, destination approval and receipt. It supported the source-specific measurement roles, shared Benchmark and Percentage types, all seven original observations, all nine direct membership rows and the proposed note rule. It found zero contradictions and zero unsupported additions. The Benchmark definition has no independent roster constraint, and subtype disjointness for Alpha and Theta remains unspecified. This is a result for the separately frozen case. The earlier fixtures and verdicts retain their own scope. [Measurement case and review](../evidence/CC3/reviewed-measurements/README.md).
+
+The owner retained the measurement verdict and classified the missing benchmark roster and unspecified subtype disjointness as limits of the supplied texts. [Source-text limits](source-text-limits.md).

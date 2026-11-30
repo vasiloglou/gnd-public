@@ -556,6 +556,10 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog="Work limits are cumulative across completed decisions. Partial discovery exits 19.")
     parser.add_argument("model", type=Path)
+    parser.add_argument("other_models", type=Path, nargs="*")
+    parser.add_argument("--review-dir", type=Path, help="shared decision directory for multiple sources")
+    parser.add_argument("--mappings", type=Path, help="source-bound proposed fact and role mappings")
+    parser.add_argument("--group-id", help="inspect an explicitly selected qualified group")
     parser.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
     parser.add_argument("--nominations", type=Path, help="model-bound entity assessments")
     parser.add_argument("--decision", type=Path, help="one reviewed JSON decision")
@@ -572,16 +576,21 @@ def main(argv=None):
                 decision_path.parent, decision_path.name, max_bytes=input_policy.MAX_BYTES
             )
             decision = input_policy.loads(data)
-        result = step(
-            args.model,
-            decision=decision,
-            nominations_path=args.nominations,
-            document_paths=args.document,
-            minimum_score=args.minimum_score,
-            max_decisions=args.max_decisions,
-            max_items=args.max_items,
-            max_pairs=args.max_pairs,
-        )
+        options = {"decision": decision, "nominations_path": args.nominations, "document_paths": args.document,
+                       "minimum_score": args.minimum_score, "max_decisions": args.max_decisions,
+                       "max_items": args.max_items, "max_pairs": args.max_pairs}
+        multiple = bool(args.other_models or args.review_dir)
+        if multiple:
+            from gnd.evolve.consolidation_inputs import envelope_at
+            from gnd.evolve.cross_review import step_bundle
+
+            envelope = None if args.other_models else envelope_at(args.model)
+            result = step_bundle([args.model, *args.other_models], envelope, args.review_dir,
+                                 group_id=args.group_id, mappings_path=args.mappings, **options)
+        else:
+            if args.group_id or args.mappings:
+                raise ValueError("--group-id requires a multiple-source review directory")
+            result = step(args.model, **options)
     except (
         OSError,
         ValueError,
@@ -594,7 +603,7 @@ def main(argv=None):
     ) as error:
         print(f"consolidation refused: {error}", file=sys.stderr)
         return 3
-    print(canonical_json_bytes(result).decode())
+    print(canonical_json_bytes(result, exact_numbers=multiple).decode())
     if result["reason"] in LIMIT_REASONS:
         spent = result["budget"]["completed"]
         print(partial_warning(result["reason"], result["work"]),

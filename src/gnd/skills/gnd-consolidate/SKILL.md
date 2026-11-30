@@ -1,9 +1,11 @@
 ---
 name: gnd-consolidate
-description: Review one grown ORM model for consolidation candidates, prepare a located group decision, and resume the reviewed evolution until the selected budget or threshold is reached.
+description: Review one or more ORM models for consolidation candidates, prepare a located group decision, and resume the reviewed evolution until the selected budget or threshold is reached.
 ---
 
-# Consolidate a grown model
+# Consolidate ORM models
+
+For multiple roots, run `gnd consolidate candidates A B [C ...] --inventory`. An authenticated union envelope can occupy the single file argument. Compare entities both within each root and across roots. In the inventory, each declaration retains its source-local ID and has a unique union alias. Use the aliases for members and citations. A local ID alone can denote different declarations in different sources. Follow the [multiple-source format](references/cross-model-inputs.md) for source binding and role proposals.
 
 ## Discover correspondences
 

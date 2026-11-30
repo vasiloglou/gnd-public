@@ -649,7 +649,9 @@ def _count_cli_successor(base):
             leaf = actions.add_parser("candidates", help="find candidate groups with source locations",
                                       description="Complete search exits 0. Partial search exits 19 and writes a warning to stderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66 (missing file) or 74 (I/O).")
             leaf.add_argument("model")
+            leaf.add_argument("other_models", nargs="*", metavar="MODEL", help="additional roots sharing the same pinned vocabulary")
             leaf.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
+            leaf.add_argument("--mappings", help="source-bound proposed fact and role mappings")
             leaf.add_argument("--nominations", help="review a model-bound entity assessment file")
             leaf.add_argument("--inventory", action="store_true", help="include the declaration inventory")
             leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")

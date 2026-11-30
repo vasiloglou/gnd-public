@@ -1,0 +1,50 @@
+{
+  "two_6_MiB_roots": {
+    "direct": {
+      "exit": 0,
+      "preparation": {
+        "logical_bytes": 12583269,
+        "metadata_bytes": 8620,
+        "transport_bytes": 12583269
+      },
+      "error": ""
+    },
+    "path": {
+      "exit": 0,
+      "preparation": {
+        "logical_bytes": 12583269,
+        "metadata_bytes": 8620,
+        "transport_bytes": 9106
+      },
+      "error": ""
+    },
+    "base64": {
+      "exit": 0,
+      "preparation": {
+        "logical_bytes": 12583269,
+        "metadata_bytes": 8620,
+        "transport_bytes": 16786783
+      },
+      "error": ""
+    }
+  },
+  "100_MiB": {
+    "exit": 0,
+    "preparation": {
+      "logical_bytes": 104857600,
+      "metadata_bytes": 2791,
+      "transport_bytes": 104857600
+    },
+    "error": ""
+  },
+  "100_MiB_plus_one": {
+    "exit": 3,
+    "preparation": null,
+    "error": "ERROR: consolidation refused: consolidation source or logical bundle exceeds byte limit\n"
+  },
+  "10_MiB_plus_one": {
+    "exit": 3,
+    "preparation": null,
+    "error": "ERROR: consolidation refused: consolidation source or logical bundle exceeds byte limit\n"
+  }
+}

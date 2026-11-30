@@ -401,7 +401,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### discover.service
-- does: Check population-induced constraints and emit model-bound consolidation assessments, reviewed-evolution inputs, reports, optional type evidence and solver completions or set-rule audits [discover].
+- does: Check population-induced constraints and emit consolidation assessments over authenticated source sets, reviewed-evolution inputs, reports, optional type evidence and solver completions or set-rule audits [discover].
 - verbs: discover, _cmd_discover, induce constraints, checker admission, near misses, support counting, work budget, type evidence, judgement replay, proposal trimming, output collisions, reference populations, redacted discovery, guarded support confirmation
 - in: Model/population paths, family limits, output paths and optional judgement inputs
 - out: Discovery report/build inputs or command outputs and exit code
@@ -620,7 +620,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### cli.discover_command
 - does: Validate discovery and entity nomination options before dispatching constraint, fact type and optional solver-backed proposals [handle].
-- verbs: discover constraints, induce rules, fact type proposals, duplicate judgements, shape judgements, type evidence, minimum support, disclosure mode, request actor, request time, family selection, parse flags, joined role selectors
+- verbs: discover constraints, induce rules, fact type proposals, duplicate judgements, shape judgements, type evidence, minimum support, disclosure mode, request actor, request time, family selection, parse flags, joined role selectors, multi-root consolidation candidates and fact mappings
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
 - status: canonical
@@ -1049,22 +1049,22 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.consolidation
 - does: Check entity assessments and located transfers before applying a reviewed decision and preserve its evidence on restart [step].
-- verbs: consolidate model, review consolidation group, transfer sample rows, resume consolidation, review conflicting evidence, supersede an earlier leave
+- verbs: consolidate model, step_bundle, bind reviewed successor roots, review consolidation group, transfer sample rows, resume consolidation, review conflicting evidence, supersede an earlier leave
 - in: A model, optional reviewed decision and discovery limits.
 - out: Next group, bounded stop reason or one completed decision with publication evidence.
 - status: canonical
-- modules: src/gnd/evolve/consolidation.py
+- modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/cross_review.py
 - uses: evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, model.loading, model.query_index, model.scalar_identity
 - used_by: (none)
 
 ### evolve.candidates
-- does: Discover consolidation candidates, resolve reviewed entity nominations and expose a bounded declaration inventory [discover_candidates].
+- does: Discover consolidation candidates, resolve source-qualified entity nominations, preview named role mappings and expose a bounded declaration inventory [discover_candidates].
 - verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, eligible root and seed entities, verify cited documents
 - in: A validated model and limits for indexed items and candidate pairs.
 - out: Stable scored groups, evidence digests, consumed work and termination reason.
 - status: canonical
-- modules: src/gnd/evolve/candidates.py, src/gnd/evolve/nominations.py
-- uses: check.universe, infra.artifacts, infra.input_policy, model.anchors, model.query_index, model.reference_schemes, model.scalar_identity, model.validation
+- modules: src/gnd/evolve/candidates.py, src/gnd/evolve/nominations.py, src/gnd/evolve/consolidation_inputs.py, src/gnd/evolve/cross_candidates.py, src/gnd/evolve/cross_mappings.py
+- uses: check.universe, evolve.population_check, infra.artifacts, infra.input_policy, model.anchors, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation
 - used_by: discover.service, evolve.consolidation
 
 ### evolve.population_check
@@ -1075,7 +1075,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/evolve/population_check.py
 - uses: checker.evaluate, evolve.policy, evolve.schema, infra.artifacts, infra.errors, infra.exit_codes, model.address, model.document, model.loading, model.population_loading, model.query_index, model.scalar_identity
-- used_by: evolve.command, evolve.consolidation, evolve.service
+- used_by: evolve.candidates, evolve.command, evolve.consolidation, evolve.service
 - part_of: subsystem.evolve
 - tests: tests/test_evolve_population_check.py
 - notes: Reuses the workspace-anchored artifact read with the population cap and load_population_bytes on the same bytes; decides no policy cell; emits no population value, count or checker message (UG2, UG-R6).
@@ -1942,7 +1942,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
 - uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
-- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +85 more (graph.md)
+- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +86 more (graph.md)
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns one pinned-model resolver and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
@@ -2440,7 +2440,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/documents.py
 - uses: infra.errors
-- used_by: check.admission, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, extract.guidelines, … +18 more (graph.md)
+- used_by: check.admission, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, checker.evaluate, discover.population_view, evolve.candidates, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, … +19 more (graph.md)
 - tests: tests/test_rf3_core.py, tests/test_rf3_review_regressions.py, tests/test_v51_phase2_extraction_scope.py
 - notes: IncludedFile privately retains exact raw bytes for authenticated evolution snapshots, with a default preserving six-positional construction and unchanged public serialization. Defining home for types and the structured-rule predicate exposed historically through gnd.model; attribute freezing does not freeze nested collections.
 - reread: 2026-11-26, beside the diff of its modules since c7fc66d (code at a223ac7); still accurate.
@@ -2670,7 +2670,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/population.py
 - uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
-- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, … +36 more (graph.md)
+- used_by: check.admission, check.batch, check.evaluation_feedback, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, cli.snapshot_worker, codegen.emit, discover.population_view, discover.service, … +37 more (graph.md)
 - part_of: subsystem.check
 - tests: tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
 - in: Population path or bytes; optional loaded Model.
@@ -2697,7 +2697,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_queries.py
 - uses: (none)
-- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.population_structure, check.universe, checker.evaluate, codegen.emit, conformance.structural, evolve.service, extract.projection, fidelity.doccheck, … +19 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.population_structure, check.universe, checker.evaluate, codegen.emit, conformance.structural, evolve.candidates, evolve.service, extract.projection, … +20 more (graph.md)
 - tests: tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py
 - notes: Both accepted variant names currently use strict inheritance semantics; callers still select their variant explicitly.
 

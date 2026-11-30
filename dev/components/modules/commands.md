@@ -57,8 +57,8 @@ Components: cli.discover_command
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `add_consolidate_parser(subparsers)` | function | 138 | (no docstring) |
-| `add_parsers(subparsers, *, command)` | function | 154 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 167 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 156 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 169 | (no docstring) |
 
 ## gnd.commands.doccheck — `src/gnd/commands/doccheck.py`
 Components: cli.doccheck_command

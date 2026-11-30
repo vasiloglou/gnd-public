@@ -98,7 +98,7 @@ Components: discover.service
 | `DiscoveryDefect` | class(Exception) | 76 | An internal invariant failed (exit 70). |
 | `near_miss(violations, subjects) -> bool` | function | 80 | IK4-D3: ``1 <= v <= min(32, floor(0.05 d))``. |
 | `discover(model_path, population_path, *, families, max_values, max_pairs, min_support, show_values,…` | function | 208 | Run discovery; return the report fields plus private build inputs. |
-| `run_candidates(args)` | function | 739 | Read a model and emit its consolidation report. |
+| `run_candidates(args)` | function | 769 | Read a model and emit its consolidation report. |
 
 ## gnd.discover.solver_audit — `src/gnd/discover/solver_audit.py`
 Components: discover.solver

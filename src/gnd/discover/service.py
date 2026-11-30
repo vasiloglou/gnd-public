@@ -736,37 +736,78 @@ def _cmd_discover(
     return EXIT_OK
 
 
+def _single_candidate_report(args):
+    from gnd.evolve.nominations import read_input, read_nominations
+    from gnd.model import load_model, load_model_bytes_composed
+
+    if getattr(args, "mappings", None):
+        raise ValueError("--mappings requires multiple sources")
+    options = {}
+    has_nominations = getattr(args, "nominations", None) is not None
+    inventory = getattr(args, "inventory", False)
+    if getattr(args, "document", ()) and not has_nominations:
+        raise ValueError("--document requires a submitted nominations file")
+    if has_nominations or inventory:
+        path = Path(args.model).absolute()
+        raw, stamp = read_input(path, _rf7_input.MAX_BYTES)
+        model = load_model_bytes_composed(raw, source=path, root=path.parent)
+        if has_nominations:
+            options["nominations"] = read_nominations(args.nominations, stamp.sha256)
+            options["document_paths"] = getattr(args, "document", ())
+    else:
+        model = load_model(args.model)
+    if inventory:
+        options["inventory"] = True
+    report = consolidation.discover_candidates(
+        model, max_items=args.max_items, max_pairs=args.max_pairs, **options
+    )
+    if inventory:
+        report["model_sha256"] = stamp.sha256
+    return report
+
+
 def run_candidates(args):
     """Read a model and emit its consolidation report."""
 
     from ruamel.yaml.error import YAMLError
 
-    from gnd.evolve.nominations import read_input, read_nominations
-    from gnd.model import load_model, load_model_bytes_composed
+    from gnd.evolve.consolidation_inputs import envelope_at, load_bundle
+    from gnd.evolve.cross_candidates import discover_bundle, load_nominations
 
+    paths = [args.model, *getattr(args, "other_models", ())]
+    multiple = len(paths) > 1
+    envelope = None
     try:
-        options = {}
-        has_nominations = getattr(args, "nominations", None) is not None
-        inventory = getattr(args, "inventory", False)
-        if getattr(args, "document", ()) and not has_nominations:
-            _stderr("--document requires a submitted nominations file")
-            return EXIT_USAGE
-        if has_nominations or inventory:
-            path = Path(args.model).absolute()
-            raw, stamp = read_input(path, _rf7_input.MAX_BYTES)
-            model = load_model_bytes_composed(raw, source=path, root=path.parent)
-            if has_nominations:
-                options["nominations"] = read_nominations(args.nominations, stamp.sha256)
-                options["document_paths"] = getattr(args, "document", ())
-        else:
-            model = load_model(args.model)
-        if inventory:
-            options["inventory"] = True
-        report = consolidation.discover_candidates(
-            model, max_items=args.max_items, max_pairs=args.max_pairs, **options
-        )
-        if inventory:
-            report["model_sha256"] = stamp.sha256
+        extra_only = getattr(args, "mappings", None) or (getattr(args, "document", ()) and not getattr(args, "nominations", None))
+        if not multiple and extra_only:
+            try:
+                envelope = envelope_at(args.model)
+            except (FileNotFoundError, OSError, ArtifactError):
+                envelope = None
+            if envelope is None:
+                _stderr("--mappings requires multiple sources" if getattr(args, "mappings", None)
+                        else "--document requires a submitted nominations file")
+                return EXIT_USAGE
+            multiple = True
+        if not multiple:
+            try:
+                report = _single_candidate_report(args)
+            except (ModelValidationError, ModelLoadError, ReferenceInputError, YAMLError, ValueError):
+                envelope = envelope_at(args.model)
+                if envelope is None:
+                    if getattr(args, "document", ()) and not getattr(args, "nominations", None):
+                        _stderr("--document requires a submitted nominations file")
+                        return EXIT_USAGE
+                    raise
+                multiple = True
+        if multiple:
+            bundle = load_bundle(paths, envelope)
+            from gnd.evolve.cross_mappings import read_mappings
+
+            mappings = read_mappings(args.mappings, bundle) if getattr(args, "mappings", None) else []
+            claims = load_nominations(args.nominations, bundle) if args.nominations else []
+            report = discover_bundle(bundle, max_items=args.max_items, max_pairs=args.max_pairs,
+                                     inventory=args.inventory, nominations=claims, mappings=mappings, document_paths=args.document)
     except FileNotFoundError as error:
         _stderr(str(error))
         return EXIT_NO_INPUT
@@ -776,14 +817,18 @@ def run_candidates(args):
     except ModelValidationError as error:
         _stderr("invalid model: " + ", ".join(sorted({issue.rule_id for issue in error.issues})))
         return EXIT_ILL_FORMED
-    except (ModelLoadError, ReferenceInputError, YAMLError, ValueError) as error:
-        if getattr(args, "nominations", None):
+    except (ModelLoadError, PopulationLoadError, ReferenceInputError, YAMLError, ValueError) as error:
+        if multiple or getattr(args, "nominations", None):
             _stderr(f"consolidation refused: {error}")
         else:
             _stderr("could not load the model or its references")
         return EXIT_ILL_FORMED
-    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
-    sys.stdout.write("\n")
+    if multiple:
+        from gnd.artifacts import canonical_json_bytes
+        sys.stdout.write(canonical_json_bytes(report, exact_numbers=True).decode())
+    else:
+        json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+        sys.stdout.write("\n")
     if not report["complete"]:
         print(consolidation.partial_warning(report["reason"], report["work"]), file=sys.stderr)
         return EXIT_CONSOLIDATION_PARTIAL

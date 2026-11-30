@@ -144,7 +144,9 @@ def add_consolidate_parser(subparsers):
     candidates = actions.add_parser("candidates", help="find candidate groups with source locations",
                                     description="Complete search exits 0. Partial search exits 19 and writes a warning to stderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66 (missing file) or 74 (I/O).")
     candidates.add_argument("model")
+    candidates.add_argument("other_models", nargs="*", metavar="MODEL", help="additional roots sharing the same pinned vocabulary")
     candidates.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
+    candidates.add_argument("--mappings", help="source-bound proposed fact and role mappings")
     candidates.add_argument("--nominations", help="review a model-bound entity assessment file")
     candidates.add_argument("--inventory", action="store_true", help="include the declaration inventory")
     candidates.add_argument("--max-items", type=_at_least(0), default=limits.DEFAULT_MAX_ITEMS, help=limits.ITEMS_HELP)

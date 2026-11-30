@@ -110,7 +110,7 @@ def _reading_shape(reading, players, spans_by_object):
 
 
 def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS,
-                        nominations=(), inventory=False, document_paths=()):
+                        nominations=(), inventory=False, document_paths=(), _compared=None):
     """Return deterministic groups, provenance and explicit charged work."""
     if min(max_items, max_pairs) < 0:
         raise ValueError("discovery budgets must be nonnegative")
@@ -313,13 +313,16 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 continue
             emit(signal, kind, ids, 90)
         compared = set()
+        counted = compared if _compared is None else _compared
         for (kind, _), ids in sorted(name_index.items()):
             for a, b in combinations(ids, 2):
                 charge("items")
                 pair = kind, a, b
                 if pair in compared:
                     continue
-                charge("pairs")
+                if pair not in counted:
+                    charge("pairs")
+                    counted.add(pair)
                 compared.add(pair)
                 left, right = labels[kind, a], labels[kind, b]
                 charge("items", min(len(left), len(right)))
@@ -333,9 +336,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 charge("items")
                 a, b = sorted((left, right))
                 key = "object", a, b
-                if key not in compared:
+                if key not in counted:
                     charge("pairs")
-                    compared.add(key)
+                    counted.add(key)
                 interpretation = (claim["relation"], left if claim["relation"] == "subtype" else None)
                 if restrictions.setdefault((a, b), interpretation) != interpretation:
                     raise ValueError("conflicting assessments of the same entity pair")

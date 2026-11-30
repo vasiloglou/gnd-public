@@ -37,7 +37,7 @@ Read-only consolidation signals for one validated conceptual model.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `partial_warning(reason, work)` | function | 22 | (no docstring) |
-| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths)` | function | 112 | Return deterministic groups, provenance and explicit charged work. |
+| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 112 | Return deterministic groups, provenance and explicit charged work. |
 
 ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
 Components: evolve.command
@@ -56,6 +56,53 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 | `Decision` | class(BaseModel) | 59 | (no docstring) |
 | `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 346 | Recover a pending decision, apply one supplied decision, or return the next group. |
 | `main(argv)` | function | 556 | (no docstring) |
+
+## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
+Components: evolve.candidates
+Authenticate separate ORM roots and their lossless union transport before discovery.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `envelope_at(path)` | function | 60 | Called after the ordinary ORM reader refuses a single input. |
+| `UnionTransport` | class | 74 | (no docstring) |
+| `Source` | class | 92 | (no docstring) |
+| `Source.index(self)` | method | 99 | (no docstring) |
+| `Source.reference_owners(self)` | method | 103 | (no docstring) |
+| `Source.population(self)` | method | 107 | (no docstring) |
+| `Source.samples(self, fact)` | method | 124 | (no docstring) |
+| `Bundle` | class | 131 | (no docstring) |
+| `Bundle.identity(self)` | method | 140 | (no docstring) |
+| `load_bundle(paths, envelope)` | function | 199 | (no docstring) |
+
+## gnd.evolve.cross_candidates — `src/gnd/evolve/cross_candidates.py`
+Components: evolve.candidates
+Read-only correspondences over authenticated, origin-qualified source declarations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `load_nominations(path, bundle)` | function | 25 | (no docstring) |
+| `discover_bundle(bundle, *, max_items, max_pairs, inventory, nominations, mappings, document_paths)` | function | 194 | (no docstring) |
+
+## gnd.evolve.cross_mappings — `src/gnd/evolve/cross_mappings.py`
+Components: evolve.candidates
+Review the source-side effects of a proposed mapping of named fact roles.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `RoleChoice` | class(_Record) | 23 | (no docstring) |
+| `Restriction` | class(_Record) | 29 | (no docstring) |
+| `FactChoice` | class(_Record) | 34 | (no docstring) |
+| `FactMapping` | class(_Record) | 40 | (no docstring) |
+| `read_mappings(path, bundle)` | function | 47 | (no docstring) |
+| `preview_mapping(bundle, mapping, charge)` | function | 73 | (no docstring) |
+
+## gnd.evolve.cross_review — `src/gnd/evolve/cross_review.py`
+Components: evolve.consolidation
+Durable, source-set-scoped review of immutable consolidation inputs.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `step_bundle(paths, envelope, review_dir, *, nominations_path, mappings_path, decision, group_id, do…` | function | 203 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema
@@ -143,8 +190,10 @@ Model-bound entity assessments shared by the candidate finder and decision drive
 | `read_input(path, max_bytes)` | function | 55 | (no docstring) |
 | `read_nominations(path, model_sha256)` | function | 67 | (no docstring) |
 | `located_spans(provenance, charge)` | function | 81 | Read model locators without assuming arbitrary authored metadata is well formed. |
-| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 195 | Check every submitted group and locator before reading the documents or comparing pairs. |
-| `nomination_schema(inventory)` | function | 289 | Build a host-side output schema from the public finder inventory and v1 input types. |
+| `citation_resolver(model, required, allowance)` | function | 195 | Bind individual citations to this verified source and share its declaration indexes. |
+| `resolve_groups(groups, objects, foreign, resolve)` | function | 255 | (no docstring) |
+| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 291 | Check all member and locator structure before reading the cited documents. |
+| `nomination_schema(inventory)` | function | 305 | Build a host-side output schema from the public finder inventory and v1 input types. |
 
 ## gnd.evolve.outcomes — `src/gnd/evolve/outcomes.py`
 Components: evolve.operation_outcomes

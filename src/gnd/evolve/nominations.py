@@ -192,20 +192,16 @@ def _verify_documents(required, document_paths):
         raise ValueError(f"cited document digest unavailable: {digest}")
 
 
-def resolve_assessments(model, groups, document_paths, admission_limit):
-    """Check every submitted group and locator before reading the documents or comparing pairs."""
-    if not groups:
-        return [], 0
+def citation_resolver(model, required, allowance):
+    """Bind individual citations to this verified source and share its declaration indexes."""
     index = ModelIndex.for_model(model)
     objects = index.object_types_by_id()
     declarations = {**objects, **{f["id"]: f for f in index.iter_fact_types_shared()}}
     roles = index.role_object_types()
-    foreign = {row.element_id for row in model._provenance if row.origin != "model"}
     schemas, spans, paths = {}, {}, {}
     inherited = index.subtype_children()
     # Mandatory structural verification precedes user-selected discovery limits.
     # Reuse the ordinary scan ceiling and charge the visited edges to the report.
-    allowance = [admission_limit]
     global_rules = defaultdict(set)
     for _, rule, host in index.iter_constraints_shared():
         if host is None:
@@ -232,7 +228,31 @@ def resolve_assessments(model, groups, document_paths, admission_limit):
             schemas[key] = _digest(context)
         return schemas[key]
 
-    required = set()
+    def resolve(citation):
+        key = citation.declaration
+        if key not in declarations:
+            raise ValueError("unknown cited declaration")
+        entry = citation.model_dump(exclude_none=True)
+        entry["declaration_sha256"] = semantic_schema(key)
+        entry["member_schema_sha256"] = semantic_schema(citation.member)
+        entry["connection"] = _connection(citation.member, key, objects, roles, inherited, paths, allowance)
+        if citation.span:
+            if key not in spans:
+                spans[key] = _locators(declarations[key])
+            loc = citation.span
+            location = (loc.document_sha256, loc.start, loc.end)
+            hits = spans[key].get(location, {})
+            if len(hits) != 1 or loc.end <= loc.start:
+                raise ValueError("unresolved or ambiguous cited span")
+            excerpt, bindings = next(iter(hits.items()))
+            entry.update(excerpt_sha256=excerpt, binding_digests=sorted(bindings))
+            required.add((*location, excerpt))
+        return entry
+
+    return resolve
+
+
+def resolve_groups(groups, objects, foreign, resolve):
     assessed = set()
     result = []
     for data in groups:
@@ -256,24 +276,7 @@ def resolve_assessments(model, groups, document_paths, admission_limit):
         assessed.add(members)
         resolved = {}
         for citation in group.evidence:
-            key = citation.declaration
-            if key not in declarations:
-                raise ValueError("unknown cited declaration")
-            entry = citation.model_dump(exclude_none=True)
-            entry["declaration_sha256"] = semantic_schema(key)
-            entry["member_schema_sha256"] = semantic_schema(citation.member)
-            entry["connection"] = _connection(citation.member, key, objects, roles, inherited, paths, allowance)
-            if citation.span:
-                if key not in spans:
-                    spans[key] = _locators(declarations[key])
-                loc = citation.span
-                location = (loc.document_sha256, loc.start, loc.end)
-                hits = spans[key].get(location, {})
-                if len(hits) != 1 or loc.end <= loc.start:
-                    raise ValueError("unresolved or ambiguous cited span")
-                excerpt, bindings = next(iter(hits.items()))
-                entry.update(excerpt_sha256=excerpt, binding_digests=sorted(bindings))
-                required.add((*location, excerpt))
+            entry = resolve(citation)
             encoded = canonical_json_bytes(entry)
             if encoded in resolved:
                 raise ValueError("duplicate nomination citation")
@@ -282,8 +285,21 @@ def resolve_assessments(model, groups, document_paths, admission_limit):
         claim = {"relation": group.relation, "members": ordered,
                  "evidence": [resolved[k] for k in sorted(resolved)]}
         result.append((claim, group.rationale))
+    return sorted(result, key=lambda entry: sorted(entry[0]["members"]))
+
+
+def resolve_assessments(model, groups, document_paths, admission_limit):
+    """Check all member and locator structure before reading the cited documents."""
+    if not groups:
+        return [], 0
+    required = set()
+    allowance = [admission_limit]
+    resolver = citation_resolver(model, required, allowance)
+    objects = ModelIndex.for_model(model).object_types_by_id()
+    foreign = {r.element_id for r in model._provenance if r.origin != "model"}
+    claims = resolve_groups(groups, objects, foreign, resolver)
     _verify_documents(sorted(required), tuple(document_paths))
-    return sorted(result, key=lambda entry: sorted(entry[0]["members"])), admission_limit - allowance[0]
+    return claims, admission_limit - allowance[0]
 
 
 def nomination_schema(inventory):
@@ -300,24 +316,32 @@ def nomination_schema(inventory):
     location_options = [{"properties": {"span": {"type": "null"}}}]
     for row in inventory["inventory"]:
         selectors = {}
-        samples = ((entry["span"] for entry in row["sample_locators"])
+        if inventory.get("schema_version") == 2:
+            key = row["alias"]
+            spans, occurrences = located_spans(row["declaration"].get("provenance"))
+            samples = [span for _, span in occurrences]
+        else:
+            key, spans = row["id"], row["spans"]
+            samples = ((entry["span"] for entry in row["sample_locators"])
                    if "sample_locators" in row else row["sample_spans"].values())
-        for span in (*row["spans"], *samples):
+        for span in (*spans, *samples):
             selector = {field: span[field] for field in ("document_sha256", "start", "end")}
             selectors[canonical_json_bytes(selector)] = selector
         if selectors:
             location_options.append({"required": ["span"], "properties": {
-                "declaration": {"const": row["id"]},
+                "declaration": {"const": key},
                 "span": {"enum": [selectors[k] for k in sorted(selectors)]}}})
     definitions["Citation"]["anyOf"] = location_options
     groups = {"type": "array", "items": group}
     if not eligible["root"] or len(allowed) < 2:
         groups["maxItems"] = 0
+    multi = inventory.get("schema_version") == 2
+    binding = "subject" if multi else "model_sha256"
     return {
         "$defs": definitions,
         "type": "object",
         "additionalProperties": False,
-        "required": ["version", "model_sha256", "groups"],
-        "properties": {"version": {"const": 1}, "model_sha256": {"const": inventory["model_sha256"]},
+        "required": ["version", binding, "groups"],
+        "properties": {"version": {"const": 2 if multi else 1}, binding: {"const": inventory[binding]},
                        "groups": groups},
     }

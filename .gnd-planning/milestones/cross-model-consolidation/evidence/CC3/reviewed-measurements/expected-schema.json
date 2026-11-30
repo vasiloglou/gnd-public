@@ -1,0 +1,34 @@
+{
+  "measurements": {
+    "A": {
+      "method": "EvictionMethod",
+      "score": "Percentage",
+      "benchmark": "Benchmark",
+      "setting": "Setting"
+    },
+    "B": {
+      "method": "Model",
+      "score": "Percentage",
+      "metric": "Metric",
+      "benchmark": "Benchmark"
+    }
+  },
+  "shared_values": {
+    "benchmark": {
+      "name": "Benchmark",
+      "primitive": "String"
+    },
+    "percentage": {
+      "name": "Percentage",
+      "primitive": "Integer"
+    }
+  },
+  "core_observations": 7,
+  "direct_memberships": 9,
+  "registered_note_rule": {
+    "status": "proposed",
+    "modality": "deontic",
+    "anchor": "The proposed note rule is that each Method and Note pair should be registered at most once."
+  },
+  "same_measurement": false
+}

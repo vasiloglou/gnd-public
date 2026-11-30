@@ -170,7 +170,7 @@ def _check_mutation(decision, group, before, after):
     if destinations.keys() - fact_ids:
         raise ValueError("a row source is outside the reviewed group")
     fact_ids = fact_ids.union(destinations.values())
-    redirected_value_types = set()
+    reference_redirected = False
     for operation in decision.preview.proposal.operations:
         locator = operation.locator
         if isinstance(locator, ElementLocator):
@@ -178,7 +178,7 @@ def _check_mutation(decision, group, before, after):
                 if locator.element_id in object_ids:
                     continue
                 if survivor_ids and _redirects_entity_reference(operation, removed, survivor_ids):
-                    redirected_value_types.add(operation.before["reference"]["value_type"])
+                    reference_redirected = True
                     continue
             if locator.collection == "fact_types" and locator.element_id in fact_ids:
                 continue
@@ -187,9 +187,13 @@ def _check_mutation(decision, group, before, after):
         ):
             continue
         raise ValueError("proposal operation outside the reviewed group")
-    if redirected_value_types:
-        # An unchanged role can acquire a different primitive through its entity or a parent.
-        dependent_players = old.denoted_by(redirected_value_types)
+    if reference_redirected:
+        # Multiple inheritance can acquire a resolved reference only after the merge.
+        old_references = old.reference_value_types()
+        dependent_players = {
+            player for player, reference in new.reference_value_types().items()
+            if old_references.get(player) != reference
+        }
         affected.update(
             key for key, roles in new_roles.items() if dependent_players.intersection(roles.values())
         )

@@ -489,3 +489,47 @@ def test_merge_reference_value_types(tmp_path, change):
     assert [obj["reference"]["value_type"] for obj in final if "reference" in obj] == [survivor["id"]] * 2
     assert json.loads(path.read_text())["fact_types"] == facts
     assert step(path, decision=choice)["reason"] == "already-completed"
+
+
+def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path):
+    path = tmp_path / "model.json"
+    left, right = [
+        {"id": name.lower(), "name": name, "kind": "value", "primitive": "String"}
+        for name in ("MethodNameB", "MethodNameC")
+    ]
+    parents = [
+        {"id": name.lower(), "name": name, "kind": "entity",
+         "reference": {"mode": "popular", "value_type": value["id"]}}
+        for name, value in (("Method", left), ("Procedure", right))
+    ]
+    child = {"id": "hybrid", "name": "Hybrid", "kind": "entity", "inherits_reference": True,
+             "subtype_of": [p["id"] for p in parents]}
+    facts = [
+        {"id": obj["id"] + "_seen", "reading": "{" + obj["name"] + "} is seen",
+         "roles": [{"role_name": "subject", "object_type": obj["id"]}],
+         "sample_population": [{"subject": value} for value in samples]}
+        for obj, samples in ((child, ("a", "b")), (parents[1], ("a", "c")))
+    ]
+    rule = {"type": "value", "object_type": right["id"], "allowed": ["a", "c"],
+            "source": "user-supplied", "status": "confirmed", "modality": "alethic",
+            "provenance": {"user_quote": "Only a or c is allowed."}}
+    original = json.dumps({"version": 1, "object_types": [left, right, *parents, child],
+                           "fact_types": facts, "constraints": [rule]})
+    path.write_text(original)
+    (tmp_path / "model.verbalization.txt").write_text("original")
+    info = step(path)
+    assert set(info["group"]["members"]) == {left["id"], right["id"]}
+    after = deepcopy(parents[0])
+    after["reference"]["value_type"] = right["id"]
+    operations = (
+        policy._op("modify", policy._element("object_types", "method"), before=parents[0], after=after),
+        policy._op("delete", policy._element("object_types", left["id"]), before=left, operation_id="drop"),
+    )
+    service = EvolutionService(model_path=path, evidence_root=tmp_path)
+    proposal = policy._proposal(original, operations)
+    preview = service.preview(proposal)
+    reviewed = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
+    choice = decision(info, "merge", preview=reviewed.model_dump(mode="json"))
+    with pytest.raises(ValueError, match="candidate samples do not establish an affected constraint"):
+        step(path, decision=choice)
+    assert path.read_text() == original

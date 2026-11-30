@@ -54,8 +54,8 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 | --- | --- | --- | --- |
 | `Move` | class(BaseModel) | 51 | (no docstring) |
 | `Decision` | class(BaseModel) | 58 | (no docstring) |
-| `step(model_path, *, decision, minimum_score, max_decisions, max_items, max_pairs)` | function | 267 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `main(argv)` | function | 444 | (no docstring) |
+| `step(model_path, *, decision, minimum_score, max_decisions, max_items, max_pairs)` | function | 271 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `main(argv)` | function | 448 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema

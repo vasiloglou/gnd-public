@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "run_sha256": "1e21d7bdb8568775d670cddcf0be595fd1066b1b7b82bec01e03b4088ed534f4",
+  "summary": "Four complete responses met the repository plan-review threshold. Codex, Gemini and GLM approved without concerns. Claude recommended revision with one blocking finding and six hardening findings. All seven concerns have matching quotations. Qwen and Kimi exited nonzero.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-identified-tuple-multi-span-vs-u6"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "restricted-mapping-residual-disposition"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "output-mode-vs-carried-reviewed-content"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "carried-alias-basis-and-namespace"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "mapped-fact-constraint-projection-undecided"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "seed-member-leave-key"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "noreplace-rename-and-destination-lock"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "An identified tuple with two distinct spans cannot appear as one row in the v5 unattended output (U6 allows one span per row)",
+      "action": "Decide how an identified tuple with more than one distinct span is represented before CC2 freezes the origin and occurrence format. Option 1: the output row carries one deterministically chosen span, and the digest-bound occurrence table is the normative carrier of every occurrence span, verified by the CC3 evaluator and validation. Option 2: a versioned multi-span row provenance, with U6 changed and a compatibility note. Option 3: one output row per occurrence, with tuple identity defined outside rows. Then update line 138 and the inverse-reading expectations to match.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-identified-tuple-multi-span-vs-u6"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-identified-tuple-multi-span-vs-u6",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "The one-disposition rule has no state for rows outside a restricted mapping",
+      "action": "State the disposition of a restricted mapping in the v2 format. Either it is `mapped` with a mandatory carried residual for the rows outside the condition, under B's origin alias, or B's whole declaration is carried and the in-scope rows are also mapped. Say how the in-scope row's single origin occurrence links to one or two target facts.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "restricted-mapping-residual-disposition"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "restricted-mapping-residual-disposition",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "The output source mode is undecided for reviewed or mixed inputs and for synthesized general declarations",
+      "action": "Decide the output's source mode as a function of the input modes. For example: unattended output only when every root is unattended; otherwise refuse, or publish a reviewed output. State which spans a synthesized general player or general fact cites, for example the bound members' source spans recorded as a licensed generalization in the mapping record.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "output-mode-vs-carried-reviewed-content"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "output-mode-vs-carried-reviewed-content",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "The carried alias does not name a basis that is independent of input form, and its uniqueness scope leaves out seed and constraint IDs",
+      "action": "Derive aliases only from the origin (root digest or pin digest), kind and local ID, with a tie-break that does not depend on input order. Make them unique across the entire ID namespace, including seed-included IDs and carried constraint IDs. State whether replay compares output bytes or content normalized through the origin table.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "carried-alias-basis-and-namespace"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "carried-alias-basis-and-namespace",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "No rule decides which source constraints a mapped general fact carries over the merged extension",
+      "action": "In the plan or the CC3 spec mandate, state how source constraints project onto a general fact: scoped to origin rows, or global with refusal. Also state whether a reviewed action to scope or drop a constraint, analogous to D4, exists. Add a fixture in which the sources' constraints disagree on the overlap.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mapped-fact-constraint-projection-undecided"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mapped-fact-constraint-projection-undecided",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "The leave key defines source identity only for roots, not for seed-declared members",
+      "action": "Key seed-declared members by their defining pin digest, which D2 keeps stable. Add a leave between a root member and a seed member to the CC2 leave-across-forms gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "seed-member-leave-key"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "seed-member-leave-key",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "The no-replace directory rename and the destination lock have no defined mechanism",
+      "action": "Name the primitive for each platform and the fallback: check that the destination is absent while holding a sibling lock file in its parent, then rename, refusing on EEXIST or ENOTEMPTY. Define the path of the destination lock and the cleanup of orphaned staging directories at restart.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "noreplace-rename-and-destination-lock"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "noreplace-rename-and-destination-lock",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    }
+  ]
+}

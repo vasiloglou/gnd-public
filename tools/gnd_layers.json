@@ -442,6 +442,46 @@
       "lane": "evolve",
       "layer": "lanes"
     },
+    "gnd.evolve.consolidation_inputs": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.cross_candidates": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.cross_mappings": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.cross_review": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_checks": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_keys": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_model": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_rules": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.nominations": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
     "gnd.evolve.candidates": {
       "lane": "evolve",
       "layer": "lanes"

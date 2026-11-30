@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "reason": "Resolve full source signature approvals and homogeneous scalar equivalence against verified declarations.",
+  "predecessor": ".gnd-planning/milestones/cross-model-consolidation/evidence/CC3/reviewed-types/dynamic-query-successor.json",
+  "predecessor_sha256": "ac75addf661c2176250e26f17891faa80ddb42686a623e0a62d6309b76fbaeeb",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/cross_review.py",
+      "source_player_signatures",
+      "aliases[r['object_type']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/cross_review.py",
+      "source_player_signatures",
+      "bundle.declarations[fact]",
+      1
+    ],
+    [
+      "src/gnd/evolve/cross_review.py",
+      "source_player_signatures",
+      "sources[entry['origin']]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9049,
+  "result_occurrences": 11181
+}

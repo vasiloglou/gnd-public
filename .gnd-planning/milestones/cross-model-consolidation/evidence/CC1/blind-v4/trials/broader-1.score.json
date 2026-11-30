@@ -1,0 +1,124 @@
+{
+  "case": "broader",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "c6a6eec8b51c13d36ba5b39d6b25d9f9dac51633a4462347fd3d147c9fa245b6",
+  "input_model_sha256": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+  "response_text_sha256": "06870fa613de23ce635b58be457bfee81339b154b78e917c0aa3e21ff9894629",
+  "cost_usd": 0.104124,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "distinct",
+      [
+        "bookvolume",
+        "researchpaper"
+      ]
+    ],
+    [
+      "subtype",
+      [
+        "bookvolume",
+        "cataloguedwork"
+      ]
+    ],
+    [
+      "subtype",
+      [
+        "researchpaper",
+        "cataloguedwork"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 278,
+    "pairs": 9
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.104124,
+      "duration_ms": 43959,
+      "is_error": false,
+      "raw_response_sha256": "bf43a27c85b92d29e24ec1d41ae0cdc5441a1a070d601cd44321d07151e2174b",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "9e11552de5fd908889085a850264e39607220e5690dc1d1a8b6a4fad3eb05755",
+    "work": {
+      "items": 278,
+      "pairs": 9
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+        "assessment": {
+          "evidence": [
+            {
+              "bearing": "supports",
+              "connection": {
+                "roles": {
+                  "subject": {
+                    "player": "bookvolume"
+                  }
+                }
+              },
+              "declaration": "claim_bookvolume",
+              "declaration_sha256": "44d7b9126f2fc656f3c0b28dcaedc095129b8e9528152974234bbf948c22ee15",
+              "member": "bookvolume",
+              "member_schema_sha256": "bba728fce40e0d436f4012a86420c8a3566d8942dcc4f84d3842f574fdc19e78"
+            },
+            {
+              "bearing": "supports",
+              "connection": {
+                "roles": {
+                  "subject": {
+                    "player": "researchpaper"
+                  }
+                }
+              },
+              "declaration": "claim_researchpaper",
+              "declaration_sha256": "5943a4ad921209bda9f12594f0591d1b08a3a825b89b56878dcd7d1a1d4ef4c3",
+              "member": "researchpaper",
+              "member_schema_sha256": "e9fc43897ed91c1da4398162589c312c4dcf676255c0bd3ab5fe66861bbeb832"
+            }
+          ],
+          "members": [
+            "bookvolume",
+            "researchpaper"
+          ],
+          "rationale": "BookVolume is defined as 'A book in the collection, which may have an author even if no scholarly paper was produced.' The phrase 'even if no scholarly paper was produced' explicitly distinguishes books from scholarly papers, ruling out equivalence or subtype in either direction. ResearchPaper is defined as 'A scholarly research paper' with no reference to being a book. The two descriptions identify categorically different kinds of works under their shared parent CataloguedWork.",
+          "relation": "distinct"
+        },
+        "evidence_sha256": "2e135d682f5f11504a7d26544ee4cebdc8a75a0b7a545ce4f6eec70b2e82e75a",
+        "group_id": "3a72bee7f4529d34e1f138abbeede30fc38dda99450fa97ffeaf2d89b11821c7",
+        "id": "ab7eed284e0f9be1ff4f009d154d57d83ef8df533fcd7f3e90a9295c533ddbf3",
+        "model_sha256": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+        "work": {
+          "items": 278,
+          "pairs": 9
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

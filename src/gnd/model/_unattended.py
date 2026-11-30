@@ -371,7 +371,7 @@ class SpanCoverage:
 
 def _span_walk(doc: dict[str, Any], documents: Mapping[str, bytes],
                included: frozenset[int] = frozenset()) -> tuple[list[ValidationIssue], SpanCoverage]:
-    from gnd.anchors import AnchorError, canonical_document_text
+    from gnd.anchors import AnchorError, canonical_document_text, excerpt_matches
 
     source = _unattended_source(doc) or {}
     declared = {entry.get("sha256") for entry in source.get("documents") or [] if isinstance(entry, Mapping)}
@@ -406,7 +406,7 @@ def _span_walk(doc: dict[str, Any], documents: Mapping[str, bytes],
         if span["end"] > len(text):
             issues.append(ValidationIssue(path=path, rule_id="unattended:span-out-of-range",
                                           message=f"span end {span['end']} is past the document's {len(text)} code points"))
-        elif hashlib.sha256(text[span["start"]:span["end"]].encode("utf-8")).hexdigest() != span["excerpt_sha256"]:
+        elif not excerpt_matches(text, span["start"], span["end"], span["excerpt_sha256"]):
             issues.append(ValidationIssue(path=path, rule_id="unattended:excerpt-mismatch",
                                           message=f"the excerpt at [{span['start']}, {span['end']}) has a different sha256"))
     return issues, SpanCoverage(total=total, rehashed=rehashed)

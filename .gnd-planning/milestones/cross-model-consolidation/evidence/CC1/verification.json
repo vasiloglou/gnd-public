@@ -1,0 +1,32 @@
+{
+  "focused": {
+    "exit": 0,
+    "output": "152 passed in 26.88s",
+    "tests": [
+      "test_unattended_growth_guidance",
+      "test_consolidation_nominations",
+      "test_consolidation_candidates",
+      "test_consolidation_loop",
+      "test_source_to_theory_examples",
+      "test_growth_view"
+    ]
+  },
+  "regression_and_structure": {
+    "exit": 1,
+    "output": "1 failed, 1244 passed, 2 deselected in 158.25s (0:02:38)",
+    "failure": "tests/test_development_scaffold.py::test_reference_closure_and_declared_bootstrap",
+    "unresolved_historical_link": "source-to-theory/notes/close-review/closure-results.md -> 001-plan-gate.md"
+  },
+  "ruff": {
+    "exit": 1,
+    "findings": 14,
+    "additional": 0
+  },
+  "component_index": {
+    "exit": 0,
+    "fixes": 0,
+    "warnings": 0,
+    "rereads": 0
+  },
+  "architecture_diagnostic": "architecture-comparison.json"
+}

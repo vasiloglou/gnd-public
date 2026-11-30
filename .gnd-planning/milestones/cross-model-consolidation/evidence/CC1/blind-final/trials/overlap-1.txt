@@ -1,0 +1,38 @@
+## Discovery Analysis
+
+**Entities in inventory:**
+- `certifiedwelder` — staff member with welding certification; reference key `localmark1`
+- `overnightinspector` — staff member on night inspection shift; reference key `localmark0`
+- `localmark0` / `localmark1` — both `value` / `primitive: String`, already found by the finder as a near-name group (score 88)
+
+**certifiedwelder vs overnightinspector**
+
+The descriptions supply explicit cross-references. CertifiedWelder states "some perform night inspections" — confirming a non-empty intersection with OvernightInspector. OvernightInspector states "some are certified welders" — confirming the intersection is non-empty from the other side. Neither description entails the other: some certified welders never do night work; some overnight inspectors hold only optical certification, not welding. This rules out equivalence and subtype in either direction. The correct relation is **overlap**.
+
+**localmark0 vs localmark1**
+
+Both are `kind: "value"` / `primitive: String` and each keys one of the two overlapping staff entities. The nomination format requires at least one root-owned entity per nominated group, so these value types cannot form a valid nomination group. The finder's existing near-name group (score 88) already captures this correspondence; my analysis notes that if the entities were eventually merged the key types would need joint review, but on current evidence the marks key distinct entity types.
+
+---
+
+**Nominations file:**
+
+```json
+{
+  "version": 1,
+  "model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+  "groups": [
+    {
+      "members": ["certifiedwelder", "overnightinspector"],
+      "relation": "overlap",
+      "rationale": "Both denote staff members, but under different qualifying conditions: certifiedwelder requires a welding certification, overnightinspector requires assignment to a night inspection shift. The certifiedwelder description explicitly states that some perform night inspections, and the overnightinspector description explicitly states that some are certified welders. These cross-references confirm a non-empty intersection while ruling out a subtype in either direction, because neither condition entails the other: a welding certification does not place a person on the night shift, and a night-shift assignment does not confer welding certification.",
+      "evidence": [
+        {"member": "certifiedwelder", "declaration": "certifiedwelder", "bearing": "supports"},
+        {"member": "overnightinspector", "declaration": "overnightinspector", "bearing": "supports"}
+      ]
+    }
+  ]
+}
+```
+
+The file contains one nominated group. The `localmark0`/`localmark1` pair is left to the finder's existing near-name group; it cannot be nominated here because the format requires at least one root-owned entity per group and both members are value types.

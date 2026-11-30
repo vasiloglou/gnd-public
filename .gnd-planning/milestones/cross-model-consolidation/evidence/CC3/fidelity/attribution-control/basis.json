@@ -1,0 +1,23 @@
+{
+  "inputs": {
+    "A source document": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+    "B attributed source view model.txt": "47e824b7d797c5b528216d3683428871b20107f00a1a550dff552094ffbd4d62",
+    "B attributed source view population.json": "66dfbb6ff59440a692d102c7fcc9805134b0cdf1600bca6c1139ea52cf7d2279",
+    "B source document": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+    "A attributed source view model.txt": "5c5c90d58ee27ec638c394ec6e79cfc5dfeb4c893404dec774aaa87031a55680",
+    "A attributed source view population.json": "233bc14b816dd73e3c2592a9f8c4a9707e76f73c78a3760ed0dbad598a813005",
+    "merged model.txt": "6c24a493165abf8fd07ced40fb23bc3e99e2285ec918e129cbfb3f31c2444219",
+    "merged population.json": "1106026c037c88c2c198ef449c0c09df52c13f0e3531774035794e62e790df16",
+    "merged attributions.json": "00db593bd56f43707776aa3be85da407eba3474e5866d057ebe1e605efa7d1a8",
+    "source-local entity keys": "e34d4f60128995068b7c972adff451937cbef1b69e358bbd1145b5b4e9c54adb",
+    "approved mappings": "1658bf6567d9b53e63299947f3d3c83d7e4f9e309d3fdcde0bb826a6a01b68ba",
+    "fact coordinates": "41f801ce6b91e63b65014a9f241401405f5de81d5ead03b0330ddee1fa87f7d5"
+  },
+  "prompt_sha256": "aaefa70f75cddb23a11a0ab20f1e52f54366ef69079de067941501c76ffcd3e8",
+  "model_sha256": "9aa8dc2bf2c2b375529e06a19375fd3604d3b50e5aba7ec28cde2c76006c58f7",
+  "population_sha256": "ed82c0398c67cbdf47e7e33f50573a378f15088f6268e5ced7e932f530fae5c5",
+  "source_models": {
+    "A": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+    "B": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7"
+  }
+}

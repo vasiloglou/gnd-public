@@ -11,6 +11,8 @@ Read the [export boundary](references/export-contract.md) and
 Version 2 is for a population made by `gnd compose`: add `--composition RECORD`
 to both `gnd witness` and `gnd replay`, as the certificate contract describes.
 
+When reasoning with a published consolidation, check the premises of the requested conclusion against the original sources using [gnd-merge-sanity](../gnd-merge-sanity/SKILL.md). A replay establishes what follows from the supplied merged inputs.
+
 1. Select the model, candidate population, fixed-reference root and a nonempty
    version-1 target request. Preserve exact input bytes.
 2. Run `gnd witness MODEL POP --targets REQUEST --reference-root ROOT` for a

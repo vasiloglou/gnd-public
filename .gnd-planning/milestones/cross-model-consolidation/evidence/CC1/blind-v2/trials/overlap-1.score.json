@@ -1,0 +1,44 @@
+{
+  "case": "overlap",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "2cc1e18d72f8fa98ce86be7ef3410b32e610cb20b6dfe11fe90ccda221086e43",
+  "input_model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+  "response_text_sha256": "57fb616053860b31e1c0e1ba34369056d97a209fd517a2a19d255fe04487426b",
+  "cost_usd": 0.07078799999999999,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "overlap",
+      [
+        "certifiedwelder",
+        "overnightinspector"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 128,
+    "pairs": 2
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.07078799999999999,
+      "duration_ms": 46184,
+      "is_error": false,
+      "raw_response_sha256": "5d38a09f69791ccadae5140aad2cd46d366d8955fd8ead65352d8b922e6f8299"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "case": "documents",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "59d879d78c9e98cd0d8d28eab8abd87b9364f2542ea05050b8f99dd0171e0aad",
+  "input_model_sha256": "20017ba9c7501b3af73cb7abb599da4a6eb5ee7e3eb9baed4f8762f64a1a795b",
+  "response_text_sha256": "56caf1dd0ee34dd8c0b8d056559f73bdcc68b82f2cdc4da50ae0026a4af01eca",
+  "cost_usd": 0.129411,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "located_members": [
+    "paper",
+    "publication",
+    "work"
+  ],
+  "claims": [
+    [
+      "distinct",
+      [
+        "edition",
+        "work"
+      ]
+    ],
+    [
+      "equivalent",
+      [
+        "paper",
+        "publication",
+        "work"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 3,
+  "pairs_required": 3,
+  "false_equivalences": 0,
+  "work": {
+    "items": 304,
+    "pairs": 17
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.129411,
+      "duration_ms": 64303,
+      "is_error": false,
+      "raw_response_sha256": "0471e2071c571742a365a9d8d669ee4fd5aa4938dbed22b95470e57f71f43f05",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "1ff09598d46e63f60d59d2e7e405e92173f8c77aae4f4249ec731967bcb38a88",
+    "work": {
+      "items": 304,
+      "pairs": 17
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "20017ba9c7501b3af73cb7abb599da4a6eb5ee7e3eb9baed4f8762f64a1a795b",
+        "assessment": {
+          "evidence": [
+            {
+              "bearing": "supports",
+              "binding_digests": [],
+              "connection": {
+                "self": "edition"
+              },
+              "declaration": "edition",
+              "declaration_sha256": "a0404646c15838729facbaccaa25793881f57d2b28e8d50be8b3e3ec0410578d",
+              "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3",
+              "member": "edition",
+              "member_schema_sha256": "a0404646c15838729facbaccaa25793881f57d2b28e8d50be8b3e3ec0410578d",
+              "span": {
+                "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+                "end": 225,
+                "start": 0
+              }
+            },
+            {
+              "bearing": "supports",
+              "binding_digests": [],
+              "connection": {
+                "self": "work"
+              },
+              "declaration": "work",
+              "declaration_sha256": "18823218ee857602f08ae7e9faa761f21f0fd7b62d672fe12293c20f79eb6e0b",
+              "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3",
+              "member": "work",
+              "member_schema_sha256": "18823218ee857602f08ae7e9faa761f21f0fd7b62d672fe12293c20f79eb6e0b",
+              "span": {
+                "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+                "end": 225,
+                "start": 0
+              }
+            }
+          ],
+          "members": [
+            "edition",
+            "work"
+          ],
+          "rationale": "An edition is 'a particular printed edition, issued on a date, of an indexed contribution' — a physical or issued manifestation. A work is the intellectual contribution itself. The source text states 'One contribution may appear in several distinct printed editions', establishing a one-to-many relationship from work to edition. This rules out equivalence (they are not co-extensive) and subtype in either direction (an edition is not a specialisation of a work, nor vice versa). They are distinct kinds of thing with different identity criteria.",
+          "relation": "distinct"
+        },
+        "evidence_sha256": "17e790fc3e2fa57258a2a3856190ef0b0526b49bd4963278c7516278233eae0e",
+        "group_id": "1ff64185a73bdb03e6878380de318fa3d9dac5a6cdddf5a458dca1074fb0b2d2",
+        "id": "84c7d4a89f621a87b5023a739df7834d38c2a9777b31a86168d366d95963f4ee",
+        "model_sha256": "20017ba9c7501b3af73cb7abb599da4a6eb5ee7e3eb9baed4f8762f64a1a795b",
+        "work": {
+          "items": 304,
+          "pairs": 17
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

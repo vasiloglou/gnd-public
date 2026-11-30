@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "model_sha256": "9fc85aa9342e65a6589437e885e47fde670f7504a85b1bfa9fd5331ebaf384f8",
+  "groups": [
+    {
+      "members": ["annealingcycle", "coolingrun", "lehrpass"],
+      "relation": "equivalent",
+      "rationale": "All three entities describe one passage of a loaded rack through a continuous annealing furnace, individuated at the entry or inlet sensor. AnnealingCycle is 'one traversal of the continuous furnace by a single rack, recorded at the inlet sensor regardless of the number of readings or items on the rack.' CoolingRun is 'one cooling journey of a rack through the annealing furnace, identified at entry. Multiple temperature readings belong to the journey.' LehrPass is 'the processing unit logged when a loaded rack crosses the entry sensor of a continuous annealing furnace. Sensor count starts at one for each rack entry.' Each individual is bounded by one rack-entry event at the same furnace boundary and accumulates temperature readings across the same traversal. The descriptions are mutually consistent; none introduces a condition absent from the others. Different domain vocabularies (annealing cycle, cooling run, lehr pass) name the same manufacturing event.",
+      "evidence": [
+        {"member": "annealingcycle", "declaration": "annealingcycle", "bearing": "supports"},
+        {"member": "coolingrun", "declaration": "coolingrun", "bearing": "supports"},
+        {"member": "lehrpass", "declaration": "lehrpass", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["annealingcycle", "thermalreading"],
+      "relation": "distinct",
+      "rationale": "AnnealingCycle is one rack traversal through the furnace. ThermalReading is one temperature measured at one sensor instant within such a traversal: 'a single traversal produces several measurements.' One traversal contains multiple readings. They are at different levels of granularity and denote different kinds of individual.",
+      "evidence": [
+        {"member": "annealingcycle", "declaration": "annealingcycle", "bearing": "supports"},
+        {"member": "thermalreading", "declaration": "thermalreading", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["coolingrun", "thermalreading"],
+      "relation": "distinct",
+      "rationale": "CoolingRun is one cooling journey of a rack through the annealing furnace. ThermalReading is one temperature measured at one sensor instant. The CoolingRun description explicitly states 'multiple temperature readings belong to the journey,' placing ThermalReading as a contained subordinate measurement event. They denote different kinds of individual at different granularities.",
+      "evidence": [
+        {"member": "coolingrun", "declaration": "coolingrun", "bearing": "supports"},
+        {"member": "thermalreading", "declaration": "thermalreading", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["lehrpass", "thermalreading"],
+      "relation": "distinct",
+      "rationale": "LehrPass is one rack-entry event logged at the entry sensor of a continuous annealing furnace. ThermalReading is one temperature measured at one sensor instant. The ThermalReading description states 'a single traversal produces several measurements,' confirming it is a subordinate measurement within a traversal-level event. They denote different kinds of individual at different granularities.",
+      "evidence": [
+        {"member": "lehrpass", "declaration": "lehrpass", "bearing": "supports"},
+        {"member": "thermalreading", "declaration": "thermalreading", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["localmark0", "localmark1", "localmark2"],
+      "relation": "equivalent",
+      "rationale": "LocalMark0, LocalMark1 and LocalMark2 are the reference value types for LehrPass, CoolingRun and AnnealingCycle respectively. Those three entities are proposed equivalent — all denote the same rack-traversal event at a continuous annealing furnace. Because the entities are equivalent, the identifier strings they encode must represent the same domain concept: a local string mark that identifies one rack entry at the furnace. All three are String primitives with no structural distinctions in the inventory beyond their sequential names. Name similarity alone would be insufficient, but the host-entity equivalence provides the structural basis for this claim.",
+      "evidence": [
+        {"member": "localmark0", "declaration": "localmark0", "bearing": "supports"},
+        {"member": "localmark1", "declaration": "localmark1", "bearing": "supports"},
+        {"member": "localmark2", "declaration": "localmark2", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["localmark0", "localmark3"],
+      "relation": "distinct",
+      "rationale": "LocalMark0 is the reference value type for LehrPass (a rack traversal). LocalMark3 is the reference value type for ThermalReading (a single temperature measurement within a traversal). Those host entities are distinct and at different granularities. Their identifier types therefore encode different domain concepts and are distinct.",
+      "evidence": [
+        {"member": "localmark0", "declaration": "localmark0", "bearing": "supports"},
+        {"member": "localmark3", "declaration": "localmark3", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["localmark1", "localmark3"],
+      "relation": "distinct",
+      "rationale": "LocalMark1 is the reference value type for CoolingRun (a rack traversal). LocalMark3 is the reference value type for ThermalReading (a single temperature measurement within a traversal). Those host entities are distinct. Their identifier types encode different domain concepts and are distinct.",
+      "evidence": [
+        {"member": "localmark1", "declaration": "localmark1", "bearing": "supports"},
+        {"member": "localmark3", "declaration": "localmark3", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["localmark2", "localmark3"],
+      "relation": "distinct",
+      "rationale": "LocalMark2 is the reference value type for AnnealingCycle (a rack traversal). LocalMark3 is the reference value type for ThermalReading (a single temperature measurement within a traversal). Those host entities are distinct. Their identifier types encode different domain concepts and are distinct.",
+      "evidence": [
+        {"member": "localmark2", "declaration": "localmark2", "bearing": "supports"},
+        {"member": "localmark3", "declaration": "localmark3", "bearing": "supports"}
+      ]
+    }
+  ]
+}

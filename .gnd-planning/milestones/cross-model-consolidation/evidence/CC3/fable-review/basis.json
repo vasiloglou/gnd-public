@@ -1,0 +1,28 @@
+{
+  "base": "95cdb4cfe1eb845cd2f3c033e1f0640007ec302c",
+  "patch_sha256": "8cb3d11ddb13b11e7c7d2be15503dcfbf81b9d2c75b49597f6afb97049bf5bdb",
+  "prompt_sha256": "e9adea4b8324665790e22c76c9632a68e933ea2467af5024cece61a5396696ff",
+  "spec_sha256": "f9d95e8f73d53e03bb88a002d1fd8a24e0db5ecd93dc0900dfaf044c7536b431",
+  "model": {
+    "claude-fable-5-2": {
+      "inputTokens": 2,
+      "outputTokens": 59246,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 46794,
+      "webSearchRequests": 0,
+      "costUSD": 3.1186898,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 54425,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 46794,
+      "canonicalModel": "claude-fable-5-2",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "effort": "high",
+  "verdict": "request changes",
+  "duration_ms": 617507,
+  "review_sha256": "8d74ef687237f10c778e69d6518c39f57400fa9a566d129c50da932463c826de"
+}

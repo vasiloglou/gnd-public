@@ -1,0 +1,334 @@
+{
+  "format": "gnd-consolidation-union",
+  "version": 2,
+  "roots": [
+    {
+      "sha256": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+      "path": "B.json"
+    },
+    {
+      "sha256": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+      "path": "A.json"
+    }
+  ],
+  "pins": [
+    {
+      "sha256": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa",
+      "path": "seed.json"
+    }
+  ],
+  "origin_table": {
+    "declarations": [
+      {
+        "origin": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa",
+        "kind": "object",
+        "local_id": "method",
+        "alias": "gnd_405269b5f49affe00479b20864d0657759b3018e0fbe20ca93f388643c044eea"
+      },
+      {
+        "origin": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa",
+        "kind": "object",
+        "local_id": "method_code",
+        "alias": "gnd_02cf4cc44fde171125891cb2fa70b419671ccce1fd9e2fc106b28ceb83e12356"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "fact",
+        "local_id": "beats",
+        "alias": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "fact",
+        "local_id": "metric",
+        "alias": "gnd_346140067599c63f5e7653e9076fbafc2f54ab1eee30b09772ee9bbb12ed603e"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "benchmark",
+        "alias": "gnd_ec93e377a9757738b92bb5f1e6509fa6744e7b963e757e3f2967082796baaf23"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "ensemble",
+        "alias": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "learning",
+        "alias": "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "metric_type",
+        "alias": "gnd_f03e8785b28b74a5e3b41ae88f14eb32ce53b7337feaf3c39b108589c6b35f35"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "model",
+        "alias": "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "paper",
+        "alias": "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "percentage",
+        "alias": "gnd_b28a5e44442d50e72457f2cc5757b57d843df48610a1665ac67b922a190d51e7"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "kind": "object",
+        "local_id": "publication",
+        "alias": "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "fact",
+        "local_id": "beats",
+        "alias": "gnd_90a911359029b6af49534d9c6ca96ef9bcd7375832566900605b3f1e0879bfc9"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "fact",
+        "local_id": "logged",
+        "alias": "gnd_b055a567b1b32857baba1b426e061f06d43b590224233aec9060f197379e1c10"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "fact",
+        "local_id": "metric",
+        "alias": "gnd_885749a40361b974aa09b4185c2c3186034eabf0cb133396d6d2b92895d8a4d4"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "object",
+        "local_id": "benchmark",
+        "alias": "gnd_100c1e37a092878865fb74cbdaa01a784de97527a031623265174b8188bde523"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "object",
+        "local_id": "eviction",
+        "alias": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "object",
+        "local_id": "note",
+        "alias": "gnd_5d8638f7d9917704d868a53982beb680fd963ad65c5f39c93bf0259be11b35d9"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "object",
+        "local_id": "percentage",
+        "alias": "gnd_e222a5e05bd13a1d2554d8c84ed90d6f019052b692268097a5881f0d6b4dbd64"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "object",
+        "local_id": "setting",
+        "alias": "gnd_c86f90d4344b23a76295ee8d66915b1a579b929f67dca6159d7bf8b82f73b66e"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "kind": "object",
+        "local_id": "work",
+        "alias": "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc"
+      }
+    ],
+    "roles": [
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "beats",
+        "position": 0,
+        "role": "winner"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "beats",
+        "position": 1,
+        "role": "opponent"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "beats",
+        "position": 2,
+        "role": "metric"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "metric",
+        "position": 0,
+        "role": "method"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "metric",
+        "position": 1,
+        "role": "score"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "metric",
+        "position": 2,
+        "role": "metric"
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "metric",
+        "position": 3,
+        "role": "benchmark"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "beats",
+        "position": 0,
+        "role": "winner"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "beats",
+        "position": 1,
+        "role": "opponent"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "beats",
+        "position": 2,
+        "role": "benchmark"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "logged",
+        "position": 0,
+        "role": "method"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "logged",
+        "position": 1,
+        "role": "text"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "metric",
+        "position": 0,
+        "role": "method"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "metric",
+        "position": 1,
+        "role": "score"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "metric",
+        "position": 2,
+        "role": "benchmark"
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "metric",
+        "position": 3,
+        "role": "setting"
+      }
+    ],
+    "occurrences": [
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "beats",
+        "row": 0,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+          "start": 146,
+          "end": 181,
+          "excerpt_sha256": "10c3d14bf82b8d1dbd562df23ed56b7f344da79f1fd968abb61bd03736707d98"
+        }
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "beats",
+        "row": 1,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+          "start": 182,
+          "end": 216,
+          "excerpt_sha256": "6766004c3150e1f19be2851b4537e47d58122b87152441c7cdaaeb9a49ceaacc"
+        }
+      },
+      {
+        "origin": "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+        "fact": "metric",
+        "row": 0,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+          "start": 217,
+          "end": 260,
+          "excerpt_sha256": "938b167f77dd3d7cdc1658bc499d7789f251805317aa86f47027de5070be8263"
+        }
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "beats",
+        "row": 0,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+          "start": 136,
+          "end": 170,
+          "excerpt_sha256": "8784f4f96b25eeb13944fa09a69e9881dbfc06b25c7694e6c8025fe47d26b300"
+        }
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "beats",
+        "row": 1,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+          "start": 171,
+          "end": 203,
+          "excerpt_sha256": "e609adc6dde51b008f8aa6748eb84ba5f558689029dea4019000bb90855a8ca8"
+        }
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "logged",
+        "row": 0,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+          "start": 331,
+          "end": 373,
+          "excerpt_sha256": "879873679aac78b682b9fead99c8eeabb6da76c83dbf39117c760352134793a0"
+        }
+      },
+      {
+        "origin": "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+        "fact": "metric",
+        "row": 0,
+        "span_index": 0,
+        "span": {
+          "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+          "start": 204,
+          "end": 256,
+          "excerpt_sha256": "43ffe43756c339c52b4e3b993adb0ed016a1fd55977df7c2e7a46a8acd62b3a9"
+        }
+      }
+    ]
+  }
+}

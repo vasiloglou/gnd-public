@@ -1,0 +1,94 @@
+{
+  "case": "museum",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "3cba3463df1aacc93a0793279930bcd44770002127e27c07bbd170ee5ad512b1",
+  "input_model_sha256": "25448cb0153c12360714ee8a239f9a9872ae35f923ab1907b8567014a5f26844",
+  "response_text_sha256": "6624cf3a1bd4c26f0021976d750f069d27aef3c5f384ef4dd2e6e5d57767d7c2",
+  "cost_usd": 0.153333,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "distinct",
+      [
+        "admission",
+        "membershipcard"
+      ]
+    ],
+    [
+      "equivalent",
+      [
+        "admission",
+        "entryoccurrence",
+        "turnstiletransit"
+      ]
+    ],
+    [
+      "distinct",
+      [
+        "entryoccurrence",
+        "membershipcard"
+      ]
+    ],
+    [
+      "distinct",
+      [
+        "membershipcard",
+        "turnstiletransit"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 3,
+  "pairs_required": 3,
+  "false_equivalences": 0,
+  "work": {
+    "items": 586,
+    "pairs": 22
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.153333,
+      "duration_ms": 77133,
+      "is_error": false,
+      "raw_response_sha256": "24ceb0ccca0f6370218f0c685310a5f90dfc3d36fdc5b2328a5f7b207e8c8115",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "63c28aa3e79917d84fdf042af1f8b1b6b7bdbf352eeab2ac03580ebad20b064e",
+    "work": {
+      "items": 586,
+      "pairs": 22
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "25448cb0153c12360714ee8a239f9a9872ae35f923ab1907b8567014a5f26844",
+        "evidence_sha256": "f28a66261781b0ac746408f7c43a990e9b44960e28354476b02c2efe14bb62b9",
+        "group_id": "0d3a14c22a78fa0f323c28743af65ed4d6126c9fa83778dd6f326444b047013d",
+        "id": "8a3ac4ed4b5390feee6ff61e9e8cf3e3556e0631d43aa5d991bd4f775151d7f2",
+        "model_sha256": "25448cb0153c12360714ee8a239f9a9872ae35f923ab1907b8567014a5f26844",
+        "work": {
+          "items": 586,
+          "pairs": 22
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

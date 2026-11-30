@@ -1,0 +1,72 @@
+## Analysis
+
+The eligible entity nomination members are `arrivalcall`, `dockingevent`, `landing`, and `ticketscan`. The six groups already in the inventory are all between value types (`terminalref0`–`terminalref3`); value types cannot be entity nomination members and belong in the ordinary review queue.
+
+Comparing the four entities:
+
+| Entity | Core definition |
+|--------|----------------|
+| ArrivalCall | One event recorded when a ferry arrives at the destination terminal, with a separate entry for every arrival |
+| DockingEvent | One ferry arrival at the destination terminal; cargo and passenger counts are properties of that arrival |
+| Landing | One arrival of a ferry at its destination terminal; each arrival has its own identity regardless of passenger count |
+| TicketScan | One scan of one passenger ticket; several ticket scans can be associated with the same arrival |
+
+**ArrivalCall / DockingEvent / Landing** — all three denote "one ferry arrival at the destination terminal." The name differences and the three separate near-name reference value types are characteristic of parallel independent evolution of the same concept. DockingEvent's cargo/passenger note and Landing's identity note read as clarifying remarks rather than restricting conditions; neither introduces a narrowing criterion that the other lacks. Without fact-type details or supplied documents the direction of any subtype cannot be established, so the relation is `uncertain`.
+
+**TicketScan vs each arrival entity** — TicketScan's own description confirms a many-to-one subordination ("several ticket scans can be associated with the same arrival"), establishing it as a different kind of event rather than a co-extensional or overlapping concept.
+
+---
+
+```json
+{
+  "version": 1,
+  "model_sha256": "b17111fce0fe1dc51cd50a775e5865638a3de1b933f17989f84d391defe6f51e",
+  "groups": [
+    {
+      "members": ["arrivalcall", "dockingevent", "landing"],
+      "relation": "uncertain",
+      "rationale": "All three entities describe one ferry arrival at the destination terminal. The names differ but no description introduces a condition that restricts or extends the others. DockingEvent notes cargo and passenger counts as properties; Landing notes identity independence from passenger count. Without fact-type role details or supplied documents these appear to be clarifying remarks rather than distinguishing criteria, and equivalence cannot be confirmed.",
+      "evidence": [
+        {"member": "arrivalcall",   "declaration": "arrivalcall",   "bearing": "supports"},
+        {"member": "dockingevent",  "declaration": "dockingevent",  "bearing": "supports"},
+        {"member": "landing",       "declaration": "landing",       "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["arrivalcall", "ticketscan"],
+      "relation": "distinct",
+      "rationale": "ArrivalCall denotes one ferry arrival at the destination terminal. TicketScan denotes one scan of one passenger ticket. The TicketScan description states that several ticket scans can be associated with the same arrival, confirming many-to-one subordination rather than identity.",
+      "evidence": [
+        {"member": "arrivalcall", "declaration": "arrivalcall", "bearing": "supports"},
+        {"member": "ticketscan",  "declaration": "ticketscan",  "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["dockingevent", "ticketscan"],
+      "relation": "distinct",
+      "rationale": "DockingEvent denotes one ferry arrival at the destination terminal. TicketScan denotes one scan of one passenger ticket. The TicketScan description confirms a many-to-one relationship with arrivals, establishing these as different kinds.",
+      "evidence": [
+        {"member": "dockingevent", "declaration": "dockingevent", "bearing": "supports"},
+        {"member": "ticketscan",   "declaration": "ticketscan",   "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["landing", "ticketscan"],
+      "relation": "distinct",
+      "rationale": "Landing denotes one arrival of a ferry at its destination terminal. TicketScan denotes one scan of one passenger ticket. The TicketScan description states that several ticket scans associate with the same arrival, confirming these are different kinds.",
+      "evidence": [
+        {"member": "landing",    "declaration": "landing",    "bearing": "supports"},
+        {"member": "ticketscan", "declaration": "ticketscan", "bearing": "supports"}
+      ]
+    }
+  ]
+}
+```
+
+---
+
+**Coverage notes:**
+
+- All six C(4,2) entity pairs are addressed: the three arrival pairs in one `uncertain` group, the three TicketScan pairs as `distinct` binary groups.
+- The six finder-generated groups (`terminalref0`–`terminalref3` near-name pairs) are value-type groups and remain in the ordinary review queue; they do not appear in the nominations file.
+- No documents were supplied, so no span citations are included. Each citation uses the member's own declaration ID as the structural anchor. If role or fact-type declarations become available they should be added before submitting an `equivalent` or `subtype` decision for the arrival group.

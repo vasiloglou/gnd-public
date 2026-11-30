@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "model_sha256": "533e70f8a2c7054b62881772ec11691f0af208a7211d69618cfb95d377e5ea85",
+  "groups": [
+    {
+      "members": ["work", "publication", "paper"],
+      "relation": "equivalent",
+      "rationale": "The supplied source text explicitly names work, publication and paper as the three system-specific labels used by the archive, the university and the library respectively for the same individual: an intellectual research contribution catalogued exactly once. The entity descriptions are synonymous and differ only in the name of the cataloguing institution. The separate key value types (local_key_0, local_key_1, local_key_2) reflect encoding differences across systems, not distinct kinds of individuals.",
+      "evidence": [
+        {"member": "work",        "declaration": "claim_work",        "bearing": "supports"},
+        {"member": "publication", "declaration": "claim_publication", "bearing": "supports"},
+        {"member": "paper",       "declaration": "claim_paper",       "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["edition", "work"],
+      "relation": "distinct",
+      "rationale": "The source text states that one contribution may appear in several distinct printed editions, establishing a one-to-many relationship between the intellectual work and its physical manifestations. An edition is a dated printed object; a work is the intellectual content that may be instantiated in many editions. They denote individuals at different ontological levels and are not interchangeable. The same reasoning applies to publication and paper, which are equivalent to work.",
+      "evidence": [
+        {"member": "edition", "declaration": "claim_edition", "bearing": "supports"},
+        {"member": "work",    "declaration": "claim_work",    "bearing": "supports"}
+      ]
+    }
+  ]
+}

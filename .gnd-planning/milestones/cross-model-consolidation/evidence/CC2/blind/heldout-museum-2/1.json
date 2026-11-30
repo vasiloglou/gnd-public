@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "entryoccurrence",
+      "name": "EntryOccurrence",
+      "kind": "entity",
+      "description": {
+        "summary": "One entry of a person through the staffed museum gate. Each crossing into the museum is recorded once and every record denotes one such crossing."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode2"
+      }
+    },
+    {
+      "id": "registrycode2",
+      "name": "RegistryCode2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "admission",
+      "name": "Admission",
+      "kind": "entity",
+      "description": {
+        "summary": "One entry of a person through a staffed museum gate. For every actual entry the admissions register has exactly one event and each event denotes exactly that entry. A person returning later makes a new entry."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode0"
+      }
+    },
+    {
+      "id": "registrycode0",
+      "name": "RegistryCode0",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "recorded2",
+      "reading": "{EntryOccurrence} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "entryoccurrence"
+        }
+      ]
+    },
+    {
+      "id": "recorded0",
+      "reading": "{Admission} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "admission"
+        }
+      ]
+    }
+  ]
+}

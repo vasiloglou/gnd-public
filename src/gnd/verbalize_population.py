@@ -39,6 +39,18 @@ def validate_model_object(model: Model) -> None:
         if not model.reference_populations:
             excluded.add("reference_populations")
         document = model.model_dump(exclude=excluded, exclude_none=True)
+        if model._included:
+            from gnd.errors import ModelValidationError
+            from gnd.model import _model_warnings
+            from gnd.values import vocabulary_digest
+
+            if model._composed_vocabulary_digest != vocabulary_digest(model):
+                raise PopulationVerbalizationError("composed model differs from its verified vocabulary")
+            try:
+                _model_warnings(model.model_dump(exclude_defaults=True, exclude={"warnings"}), model._provenance)
+            except ModelValidationError as error:
+                raise PopulationVerbalizationError("invalid composed model") from error
+            return
         if _layer1_structural(document) or any(
             issue.severity == "error" for issue in semantic_validate(document)
         ):

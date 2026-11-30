@@ -1,0 +1,306 @@
+{
+  "version": 5,
+  "model_id": "issue-a",
+  "source": {
+    "kind": "prose",
+    "mode": "unattended",
+    "reviewer": "none",
+    "documents": [
+      {
+        "sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+        "label": "A.txt"
+      }
+    ]
+  },
+  "includes": [
+    {
+      "id": "shared",
+      "path": "seed.json",
+      "sha256": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    }
+  ],
+  "object_types": [
+    {
+      "id": "eviction",
+      "kind": "entity",
+      "name": "EvictionMethod",
+      "subtype_of": [
+        "method"
+      ],
+      "inherits_reference": true,
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 0,
+            "end": 135,
+            "excerpt_sha256": "5a10987ed34801d42b615b6acaf547a0077b1ab24ea8123f6ce1fb39c4ad8abf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "benchmark",
+      "name": "Benchmark",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 0,
+            "end": 135,
+            "excerpt_sha256": "5a10987ed34801d42b615b6acaf547a0077b1ab24ea8123f6ce1fb39c4ad8abf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "percentage",
+      "name": "Percentage",
+      "kind": "value",
+      "primitive": "Integer",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 0,
+            "end": 135,
+            "excerpt_sha256": "5a10987ed34801d42b615b6acaf547a0077b1ab24ea8123f6ce1fb39c4ad8abf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "setting",
+      "name": "Setting",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 0,
+            "end": 135,
+            "excerpt_sha256": "5a10987ed34801d42b615b6acaf547a0077b1ab24ea8123f6ce1fb39c4ad8abf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "work",
+      "kind": "entity",
+      "name": "Work",
+      "reference": {
+        "mode": "popular",
+        "value_type": "method_code"
+      },
+      "description": {
+        "summary": "A Work denotes one research contribution indexed by the three catalogues."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 257,
+            "end": 330,
+            "excerpt_sha256": "15fd5f6a5e5df5849446330b28a145ff425785600d51a9c65f06d20e1f7c95a1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "note",
+      "name": "Note",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 0,
+            "end": 135,
+            "excerpt_sha256": "5a10987ed34801d42b615b6acaf547a0077b1ab24ea8123f6ce1fb39c4ad8abf"
+          }
+        ]
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "beats",
+      "reading": "{EvictionMethod} outperforms {EvictionMethod} on {Benchmark}",
+      "roles": [
+        {
+          "role_name": "winner",
+          "object_type": "eviction"
+        },
+        {
+          "role_name": "opponent",
+          "object_type": "eviction"
+        },
+        {
+          "role_name": "benchmark",
+          "object_type": "benchmark"
+        }
+      ],
+      "sample_population": [
+        {
+          "winner": "Alpha",
+          "opponent": "Theta",
+          "benchmark": "Bench1"
+        },
+        {
+          "winner": "Gamma",
+          "opponent": "Eta",
+          "benchmark": "Bench2"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 136,
+            "end": 170,
+            "excerpt_sha256": "8784f4f96b25eeb13944fa09a69e9881dbfc06b25c7694e6c8025fe47d26b300"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+              "start": 136,
+              "end": 170,
+              "excerpt_sha256": "8784f4f96b25eeb13944fa09a69e9881dbfc06b25c7694e6c8025fe47d26b300"
+            }
+          },
+          {
+            "row": 1,
+            "span": {
+              "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+              "start": 171,
+              "end": 203,
+              "excerpt_sha256": "e609adc6dde51b008f8aa6748eb84ba5f558689029dea4019000bb90855a8ca8"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metric",
+      "reading": "{EvictionMethod} achieves {Percentage} on {Benchmark} under {Setting}",
+      "roles": [
+        {
+          "role_name": "method",
+          "object_type": "eviction"
+        },
+        {
+          "role_name": "score",
+          "object_type": "percentage"
+        },
+        {
+          "role_name": "benchmark",
+          "object_type": "benchmark"
+        },
+        {
+          "role_name": "setting",
+          "object_type": "setting"
+        }
+      ],
+      "sample_population": [
+        {
+          "method": "Alpha",
+          "score": 90,
+          "benchmark": "Bench1",
+          "setting": "zero-shot"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 204,
+            "end": 256,
+            "excerpt_sha256": "43ffe43756c339c52b4e3b993adb0ed016a1fd55977df7c2e7a46a8acd62b3a9"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+              "start": 204,
+              "end": 256,
+              "excerpt_sha256": "43ffe43756c339c52b4e3b993adb0ed016a1fd55977df7c2e7a46a8acd62b3a9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "logged",
+      "reading": "{Method} has registered note {Note}",
+      "roles": [
+        {
+          "role_name": "method",
+          "object_type": "method"
+        },
+        {
+          "role_name": "text",
+          "object_type": "note"
+        }
+      ],
+      "sample_population": [
+        {
+          "method": "Alpha",
+          "text": "calibration"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+            "start": 331,
+            "end": 373,
+            "excerpt_sha256": "879873679aac78b682b9fead99c8eeabb6da76c83dbf39117c760352134793a0"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+              "start": 331,
+              "end": 373,
+              "excerpt_sha256": "879873679aac78b682b9fead99c8eeabb6da76c83dbf39117c760352134793a0"
+            }
+          }
+        ]
+      },
+      "constraints": [
+        {
+          "type": "uniqueness",
+          "roles": [
+            "method",
+            "text"
+          ],
+          "status": "proposed",
+          "source": "sample",
+          "modality": "deontic",
+          "rationale": "Distinct observed source entries.",
+          "provenance": {
+            "spans": [
+              {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 331,
+                "end": 373,
+                "excerpt_sha256": "879873679aac78b682b9fead99c8eeabb6da76c83dbf39117c760352134793a0"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

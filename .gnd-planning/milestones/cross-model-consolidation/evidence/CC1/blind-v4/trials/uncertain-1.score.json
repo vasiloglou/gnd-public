@@ -1,0 +1,110 @@
+{
+  "case": "uncertain",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "48ec70ecf13ccd40adb8f910c56dbe518907ebb7532b8d3c20b72b19d09d8e79",
+  "input_model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "response_text_sha256": "367f3615d8f34ace1197e3a7757da82003f21d06b31cf1b34dd48c8226a9cc82",
+  "cost_usd": 0.080577,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "uncertain",
+      [
+        "intakeitem",
+        "registryunit"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 146,
+    "pairs": 3
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.080577,
+      "duration_ms": 27319,
+      "is_error": false,
+      "raw_response_sha256": "23e1ce2b5f70e8fbde43d740d65e20e0c41c1ace023ffab0f745ce2850139804",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "02d9b2d53997b6796ca7df50a346b1e5555880aa4dc247c5e600b006f086d3c4",
+    "work": {
+      "items": 146,
+      "pairs": 3
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+        "assessment": {
+          "evidence": [
+            {
+              "bearing": "supports",
+              "connection": {
+                "roles": {
+                  "subject": {
+                    "player": "intakeitem"
+                  }
+                }
+              },
+              "declaration": "claim_intakeitem",
+              "declaration_sha256": "b0ca2614c62caf63f2665f83bff0cf68b5d95b2b8dbe7e718d61f485c408c8e1",
+              "member": "intakeitem",
+              "member_schema_sha256": "724cec5a6e35a53c0fbacf9a99d58ca15bb793b8727dcf1b64be8b31ba3b8a32"
+            },
+            {
+              "bearing": "supports",
+              "connection": {
+                "roles": {
+                  "subject": {
+                    "player": "registryunit"
+                  }
+                }
+              },
+              "declaration": "claim_registryunit",
+              "declaration_sha256": "2418291749e7e38eef5755bf2d60c38709376990af9905c751c68ef851545b5a",
+              "member": "registryunit",
+              "member_schema_sha256": "c5168ecb5cb1e372b38de1d44415333511e5f0a750c239a9f93ba11b456847c1"
+            }
+          ],
+          "members": [
+            "intakeitem",
+            "registryunit"
+          ],
+          "rationale": "Both entities share an identical fact pattern—each has an assigned author with the same unary role structure—and both use a popular reference mode. The IntakeItem description records no membership definition, and the RegistryUnit description explicitly states its correspondence to any other registry is unspecified. The different key types (Key0 vs Key1) do not by themselves distinguish individuals. The shared fact pattern is insufficient to establish whether these denote the same kind of individual, a subtype relationship, or categorically distinct things.",
+          "relation": "uncertain"
+        },
+        "evidence_sha256": "0b9c7c6f52917fc18d8e32c911acefc8c8aed5cf694f611d6a52a30aafedd6c8",
+        "group_id": "b992a79c692073463d0ce31dc5c1ac6265e65427cb34b920e3e41df53d29e9b8",
+        "id": "c5f784e289699215fa729c8a92d4142edf10e3386eeb7e49e6ea595690285ad9",
+        "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+        "work": {
+          "items": 146,
+          "pairs": 3
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

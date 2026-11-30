@@ -1,0 +1,5 @@
+An EnsembleStrategy, LearningMethod and Model are Methods. Metrics name measures, benchmarks denote evaluation suites and scores are percentages.
+Delta outperforms Beta on Accuracy.
+Theta outperforms Kappa on Recall.
+Alpha achieves 90 percent Recall on Bench2.
+A Publication or Paper denotes one research contribution indexed by the three catalogues.

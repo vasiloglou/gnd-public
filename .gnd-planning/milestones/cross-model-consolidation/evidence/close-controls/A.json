@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "model_id": "ceramics-A",
+  "object_types": [
+    {
+      "id": "sealcyclecode",
+      "kind": "value",
+      "name": "Chamber cycle key",
+      "primitive": "String"
+    },
+    {
+      "id": "sealcycle",
+      "name": "Chamber cycle",
+      "kind": "entity",
+      "description": {
+        "summary": "The interval for one tray of clay from sealing the drying chamber until it reopens, tracked by the tray and the initial seal."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "sealcyclecode"
+      }
+    },
+    {
+      "id": "humiditysamplecode",
+      "kind": "value",
+      "name": "Humidity sample key",
+      "primitive": "String"
+    },
+    {
+      "id": "humiditysample",
+      "name": "Humidity sample",
+      "kind": "entity",
+      "description": {
+        "summary": "One hygrometer reading at a particular sampling time during a chamber closure. A closure can contain many readings."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "humiditysamplecode"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "recorded_sealcycle",
+      "reading": "{Chamber cycle} is logged",
+      "roles": [
+        {
+          "role_name": "item",
+          "object_type": "sealcycle"
+        }
+      ]
+    },
+    {
+      "id": "recorded_humiditysample",
+      "reading": "{Humidity sample} is logged",
+      "roles": [
+        {
+          "role_name": "item",
+          "object_type": "humiditysample"
+        }
+      ]
+    }
+  ]
+}

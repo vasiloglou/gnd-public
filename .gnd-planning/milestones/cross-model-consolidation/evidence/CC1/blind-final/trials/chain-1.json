@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "model_sha256": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c",
+  "groups": [
+    {
+      "members": ["lowerplot", "middleplot"],
+      "relation": "overlap",
+      "rationale": "LowerPlot spans 0–900 m and MiddlePlot spans 600–1400 m. Any surveyed plot with elevation in the shared band 600–900 m satisfies both definitions simultaneously, so the extensions intersect. Each type carries a distinct reference key (LocalMark0 vs LocalMark1), which excludes equivalence. Subtype is also excluded: neither range contains the other.",
+      "evidence": [
+        {"member": "lowerplot", "declaration": "lowerplot", "bearing": "supports"},
+        {"member": "middleplot", "declaration": "middleplot", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["lowerplot", "upperplot"],
+      "relation": "distinct",
+      "rationale": "LowerPlot spans 0–900 m and UpperPlot spans 1200–1800 m. The intervals are disjoint (900 < 1200), so no surveyed plot can belong to both kinds. Different reference keys (LocalMark0 vs LocalMark2) further confirm separate identity.",
+      "evidence": [
+        {"member": "lowerplot", "declaration": "lowerplot", "bearing": "supports"},
+        {"member": "upperplot", "declaration": "upperplot", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["middleplot", "upperplot"],
+      "relation": "overlap",
+      "rationale": "MiddlePlot spans 600–1400 m and UpperPlot spans 1200–1800 m. Any surveyed plot with elevation in the shared band 1200–1400 m satisfies both definitions simultaneously, so the extensions intersect. Each type carries a distinct reference key (LocalMark1 vs LocalMark2), which excludes equivalence. Subtype is also excluded: neither range contains the other.",
+      "evidence": [
+        {"member": "middleplot", "declaration": "middleplot", "bearing": "supports"},
+        {"member": "upperplot", "declaration": "upperplot", "bearing": "supports"}
+      ]
+    }
+  ]
+}

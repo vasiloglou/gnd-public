@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "model_sha256": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c",
+  "groups": [
+    {
+      "members": [
+        "lowerplot",
+        "middleplot"
+      ],
+      "relation": "overlap",
+      "rationale": "LowerPlot is defined as elevation 0\u2013900 m and MiddlePlot as 600\u20131400 m. A surveyed plot at 600\u2013900 m satisfies both definitions simultaneously, so the two sets overlap. Neither range contains the other, ruling out equivalence or a subtype relationship.",
+      "evidence": [
+        {
+          "member": "lowerplot",
+          "declaration": "lowerplot",
+          "bearing": "supports",
+          "span": null
+        },
+        {
+          "member": "middleplot",
+          "declaration": "middleplot",
+          "bearing": "supports",
+          "span": null
+        }
+      ]
+    },
+    {
+      "members": [
+        "lowerplot",
+        "upperplot"
+      ],
+      "relation": "distinct",
+      "rationale": "LowerPlot is defined as elevation 0\u2013900 m and UpperPlot as 1200\u20131800 m. The intervals are entirely disjoint; no individual plot can satisfy both definitions, so the types denote mutually exclusive individuals.",
+      "evidence": [
+        {
+          "member": "lowerplot",
+          "declaration": "lowerplot",
+          "bearing": "supports",
+          "span": null
+        },
+        {
+          "member": "upperplot",
+          "declaration": "upperplot",
+          "bearing": "supports",
+          "span": null
+        }
+      ]
+    },
+    {
+      "members": [
+        "middleplot",
+        "upperplot"
+      ],
+      "relation": "overlap",
+      "rationale": "MiddlePlot is defined as elevation 600\u20131400 m and UpperPlot as 1200\u20131800 m. A surveyed plot at 1200\u20131400 m satisfies both definitions simultaneously, so the two sets overlap. Neither range contains the other, ruling out equivalence or a subtype relationship.",
+      "evidence": [
+        {
+          "member": "middleplot",
+          "declaration": "middleplot",
+          "bearing": "supports",
+          "span": null
+        },
+        {
+          "member": "upperplot",
+          "declaration": "upperplot",
+          "bearing": "supports",
+          "span": null
+        }
+      ]
+    }
+  ]
+}

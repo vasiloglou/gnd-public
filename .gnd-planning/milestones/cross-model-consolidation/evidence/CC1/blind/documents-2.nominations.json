@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "model_sha256": "533e70f8a2c7054b62881772ec11691f0af208a7211d69618cfb95d377e5ea85",
+  "groups": [
+    {
+      "members": [
+        "work",
+        "publication",
+        "paper"
+      ],
+      "relation": "equivalent",
+      "rationale": "The supporting document states explicitly: 'The archive calls it a work, the university a publication and the library a paper.' All three denote the same underlying concept\u2014an intellectual research contribution\u2014identified by institution-specific labels. Their descriptions confirm this: work is 'a research contribution indexed by the archive,' publication is 'one intellectual contribution in the university research index,' and paper is 'a research contribution catalogued by the library.' Each uses a different local key type, reflecting separate system origins rather than distinct meanings. No contrary evidence appears in the inventory.",
+      "evidence": [
+        {
+          "member": "work",
+          "declaration": "claim_work",
+          "bearing": "supports"
+        },
+        {
+          "member": "publication",
+          "declaration": "claim_publication",
+          "bearing": "supports"
+        },
+        {
+          "member": "paper",
+          "declaration": "claim_paper",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "edition",
+        "work"
+      ],
+      "relation": "distinct",
+      "rationale": "An edition is a particular printed instantiation of a contribution, not the contribution itself. The supporting document states 'One contribution may appear in several distinct printed editions,' establishing an explicit one-to-many relationship between a contribution (work/publication/paper) and its editions. The edition description adds temporal specificity ('issued on a date') absent from work. The two entities occupy different levels of abstraction: edition is a physical or dated artifact derived from a contribution.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports"
+        },
+        {
+          "member": "work",
+          "declaration": "claim_work",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

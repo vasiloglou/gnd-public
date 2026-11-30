@@ -607,21 +607,15 @@ def render_growth_view(model: Model) -> str:
     index = ModelIndex.for_model(model)
     objects = []
     subtypes = []
-    for identifier, item in sorted(index.object_types_by_id().items()):
-        objects.append({
-            key: item[key] for key in (
-                "id", "kind", "name", "primitive", "precision", "scale", "reference",
-                "inherits_reference", "derivation", "storage", "independent",
-            ) if key in item
-        })
+    object_rows, fact_rows = index.sorted_vocabulary()
+    for identifier, item in object_rows:
+        objects.append(index.vocabulary_fields("object", item))
         subtypes.extend([identifier, parent] for parent in sorted(item.get("subtype_of", ())))
     role_players = index.role_object_types()
     facts = []
     constraints = [_growth_constraint(item, None) for item in model.constraints]
-    for fact in sorted(index.iter_fact_types_shared(), key=lambda item: item["id"]):
-        row = {key: fact[key] for key in ("id", "reading", "inverse_reading", "objectified_as",
-                                          "objectification_independent", "storage")
-               if key in fact}
+    for _, fact in fact_rows:
+        row = index.vocabulary_fields("fact", fact)
         row["derivation"] = fact.get("derivation", "asserted")
         row["roles"] = list(role_players[fact["id"]].items())
         facts.append(row)

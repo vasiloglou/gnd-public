@@ -15,6 +15,15 @@ Verify one GSD-to-GND migration record against the bytes it claims.
 | `verify(migration, *, root, requirements_rel, budget) -> tuple[list[tuple[str, str]], int]` | function | 298 | Run assertions A1..A6. Returns (failures, model_element_count). |
 | `main(argv) -> int` | function | 447 | (no docstring) |
 
+## gnd.skills.gnd-merge-sanity.scripts.trace_row — `src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py`
+Components: skills.merge_sanity
+Trace one published observation back to its source rows and located passages.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `trace(args)` | function | 21 | (no docstring) |
+| `main()` | function | 180 | (no docstring) |
+
 ## gnd.skills.gnd-model-from-text.scripts.validate_model — `src/gnd/skills/gnd-model-from-text/scripts/validate_model.py`
 Components: skills.model_structure
 Portable structural validator for GND model.orm.yaml files.

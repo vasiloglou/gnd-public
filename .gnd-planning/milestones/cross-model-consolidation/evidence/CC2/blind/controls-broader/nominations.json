@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "subject": {
+    "origin_sha256": "90ad4db6fbb834a18e797ac09f72698acafbbeef28963794e0e58f0bbc837aa2",
+    "pins": [],
+    "roots": [
+      "5f93d0bf9a186ee863a70c5c7baf23895539e6b84642f000972fc79f5156c9df",
+      "fccecd818e39c6e5080e49f655690f376a5e7d25ae627eaf86a1d3845ec6d640"
+    ]
+  },
+  "groups": [
+    {
+      "members": [
+        "gnd_0d074c881dd3fcb384bbceeaa257f8bfd09aa383fb28eb343a8a5a19cc621a80",
+        "gnd_f342cf5d45eb270ebd8bc5973c930686fd79e4dd96803e1d175eff354bffa54d"
+      ],
+      "relation": "subtype",
+      "rationale": "ResearchPaper's description contains an explicit subtype assertion: 'Every such paper is a catalogued work in this collection.' CataloguedWork's description confirms the broader scope by listing scholarly papers as one of the included categories ('including a book or scholarly paper'). The identity criterion runs in one direction only: every ResearchPaper is a CataloguedWork, but CataloguedWork also includes books that are not research papers.",
+      "evidence": [
+        {
+          "member": "gnd_0d074c881dd3fcb384bbceeaa257f8bfd09aa383fb28eb343a8a5a19cc621a80",
+          "declaration": "gnd_c0899e16eaf43ece0c67af773d34b2f571b2062c4071da0cfb99e0ed79993dd9",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_f342cf5d45eb270ebd8bc5973c930686fd79e4dd96803e1d175eff354bffa54d",
+          "declaration": "gnd_ed935b48dd77900380a8cfb5536a28c1fd077a2cd1d33247b4a1042dc1c9645d",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "gnd_ce238714065cb72750e1e9d89230ff8054d079eb993b61295f8e9f4464a4ae7d",
+        "gnd_f342cf5d45eb270ebd8bc5973c930686fd79e4dd96803e1d175eff354bffa54d"
+      ],
+      "relation": "subtype",
+      "rationale": "CataloguedWork's description explicitly enumerates books as a member category ('including a book or scholarly paper'), placing BookVolume as a narrower type. BookVolume is described as 'A book in the collection', which is precisely one of the included categories of CataloguedWork. A book is an intellectual work in the collection, satisfying CataloguedWork's identity criterion.",
+      "evidence": [
+        {
+          "member": "gnd_ce238714065cb72750e1e9d89230ff8054d079eb993b61295f8e9f4464a4ae7d",
+          "declaration": "gnd_35ea558252040951692f677e9e7835ff8ea312d831cae835c4af4169d4596adc",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_f342cf5d45eb270ebd8bc5973c930686fd79e4dd96803e1d175eff354bffa54d",
+          "declaration": "gnd_ed935b48dd77900380a8cfb5536a28c1fd077a2cd1d33247b4a1042dc1c9645d",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "gnd_0d074c881dd3fcb384bbceeaa257f8bfd09aa383fb28eb343a8a5a19cc621a80",
+        "gnd_ce238714065cb72750e1e9d89230ff8054d079eb993b61295f8e9f4464a4ae7d"
+      ],
+      "relation": "distinct",
+      "rationale": "BookVolume's description explicitly contrasts it with scholarly papers: 'which may have an author even if no scholarly paper was produced.' This establishes that a BookVolume can exist independently of any ResearchPaper, and a ResearchPaper is a scholarly document rather than a book volume. The two types share CataloguedWork as a common supertype but denote different kinds of works with no inclusion in either direction.",
+      "evidence": [
+        {
+          "member": "gnd_0d074c881dd3fcb384bbceeaa257f8bfd09aa383fb28eb343a8a5a19cc621a80",
+          "declaration": "gnd_c0899e16eaf43ece0c67af773d34b2f571b2062c4071da0cfb99e0ed79993dd9",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_ce238714065cb72750e1e9d89230ff8054d079eb993b61295f8e9f4464a4ae7d",
+          "declaration": "gnd_35ea558252040951692f677e9e7835ff8ea312d831cae835c4af4169d4596adc",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

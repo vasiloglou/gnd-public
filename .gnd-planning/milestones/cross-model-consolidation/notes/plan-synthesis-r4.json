@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "run_sha256": "4c8feb812316ebbc5ee6c843896108fc2ec552d8c7d308175195a4cc27cba4c4",
+  "summary": "Three of six reviewers returned complete responses. The run meets the GND advisory quorum and falls one reviewer short of the repository plan gate. Codex approved. Qwen and GLM requested revision. All 15 retained concerns have anchored quotations. Qwen classified its seeded-individual fixture concern as blocking. No concern was independently raised by two successful reviewers.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "seed-individual-identity-unresolved"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "subtype-direction-conflict-ungated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "integration-base-not-pinned"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "growth-verbalizer-refactor-unowned"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "third-parity-form-named-inconsistently"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "evidence-identity-across-forms-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "restricted-overlap-gate-ambiguous"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "out-of-scope-source-fact-treatment"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "held-out-vocabulary-unbounded"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "output-declaration-naming-unspecified"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc3-source-view-derivation-unpinned"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "nominations-v1-v2-reader-contract"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "sidecar-artifact-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "authoring-reader-extension-home"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc2-leave-gate-depends-on-cc3"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Seeded individuals collide at publication with no rule, fixture or gate inside the milestone's own common-seed scope",
+      "action": "State whether the shared pin digest is itself the identity basis for individuals of a seeded type, so that A and B both asserting a fact about seeded individual Method Alpha publish one individual with both source occurrences recoverable and no per-individual approval, or whether each seeded individual needs a separately reviewed identity mapping (and if so, bound the review burden). Add the smallest legal fixture to CC3 and a §9 gate row: A and B both include pin P and both populate P:Method(\"Alpha\"); require successful publication with one individual, two source occurrences in the occurrence table, and both source projections returning their own rows; add a variant where the seeded key shapes or units differ and require refusal with both origins.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "seed-individual-identity-unresolved"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "seed-individual-identity-unresolved",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "No rule, exit code or fixture for two individually valid sources asserting opposite subtype directions",
+      "action": "Add the smallest legal example: A declares Paper ↪ Work and B declares Work ↪ Paper, each individually valid and cyclic in union. Require CC2 to record the pair as conflicting and unresolved rather than emitting both directions, require CC3 to refuse publication before any declaration write with both source witnesses, name the exit code in the refusal order in the bounds section, and add a gate row alongside the uniqueness-conflict case.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "subtype-direction-conflict-ungated"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "subtype-direction-conflict-ungated",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Single-model compatibility controls are not pinned to an integration base that already contains the #371 merge",
+      "action": "Name the integration base commit, require it to include merge `bee0334e`, and require the pre-change single-model controls to be captured on that same base and re-recorded whenever the base moves. Without this, the §9 compatibility comparison will attribute #371's reference-redirect behaviour changes to consolidation work, or will pass against a stale control set that no longer reflects the shipped single-model contract.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "integration-base-not-pinned"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "integration-base-not-pinned",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "The shared render_growth_view refactor and its growth-v1 byte-stability requirement have no phase owner and no acceptance gate",
+      "action": "Assign the shared traversal refactor and the writability / read-only-seed / value-type-ineligibility inventory test to a named phase in the §4 table (CC1 is the first consumer of ownership marking), and add a §9 gate that renders the growth v1 model and population views before and after the refactor and requires byte equality, since §3 states byte stability as a requirement with no test attached.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "growth-verbalizer-refactor-unowned"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "growth-verbalizer-refactor-unowned",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "§9 names a provenance-free authored union as the third parity form while the refinements name the v2 origin-carrying envelope",
+      "action": "Rewrite the §9 parity, source-question and CC3 rows to name the v2 origin-carrying envelope in both encodings as the third form, and state explicitly that a provenance-free flattened union is discovery-eligible only and is excluded from the CC3 occurrence-table, source-projection, replay and publication gates, because it cannot supply the origins those gates require. As written, an implementer could satisfy §9 with a flattened union and then find the CC3 recovery gates unsatisfiable on that form.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "third-parity-form-named-inconsistently"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "third-parity-form-named-inconsistently",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "Evidence identity must be equal across four input forms whose bytes differ, but its construction is never defined",
+      "action": "Define evidence identity over form-independent content — originating root digests, member kind and local ID, relation and direction, cited document digest, offsets and excerpt digest — and state that input and envelope digests bind the preview, journal and publication approval but not the evidence identity. Add a case where a leave recorded under the reference encoding suppresses re-offer under the inline encoding, since that is the observable the gate depends on.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "evidence-identity-across-forms-undefined"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "evidence-identity-across-forms-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "The CC2 restricted-overlap gate conflates removing instance typing with removing the membership predicate",
+      "action": "Split the gate into two named cases with distinct expected outcomes: (a) delete the instance typing while the declared subtype predicate remains checkable, expecting a resolved empty extension, zero eligible B rows and both B rows retained in B's view; (b) delete the subtype declaration, expecting an unresolved mapping that blocks application rather than a zero-row preview. As written, one fixture can be authored that satisfies the gate text while violating the unresolved-mapping rule.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "restricted-overlap-gate-ambiguous"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "restricted-overlap-gate-ambiguous",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-8",
+      "rank": 8,
+      "title": "Treatment of source fact types outside every accepted mapping is unstated, and the mapping-coverage and lossless-retention rules point in opposite directions",
+      "action": "State which reading governs. Either every source fact type in the union needs its own reviewed mapping, including an identity-style binding for out-of-scope facts (then name the review burden and its effect on the bounded-work counters), or out-of-scope facts are carried into the output by the union unchanged and are exempt from the unmapped-role refusal (then say so in the refusal order). Add the smallest fixture to the CC3 gate: B's book-authorship rows under an accepted paper-authorship restriction, with the expected treatment and the expected source projection recorded before migration.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "out-of-scope-source-fact-treatment"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "out-of-scope-source-fact-treatment",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-9",
+      "rank": 9,
+      "title": "The blind-grading rule can force unbounded re-authoring of held-out vocabularies with no stated supply or iteration bound",
+      "action": "State how many held-out vocabularies are authored and frozen before the run set begins, whether a single failed attempt invalidates its vocabulary or only its instruction version, and a bound on re-authoring iterations after which the milestone escalates to the owner instead of consuming another vocabulary. Otherwise a strict all-runs-must-pass bar over a non-deterministic skill can make the CC1 close gate unreachable within bounded work.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "held-out-vocabulary-unbounded"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "held-out-vocabulary-unbounded",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-10",
+      "rank": 10,
+      "title": "Publication of two unmerged root declarations with colliding local IDs has no naming rule and no CC3 fixture",
+      "action": "State whether the published output reuses the union aliases or derives its own deterministic declaration identifiers, require the digest-bound mapping record to carry the output identifier per declaration alongside the existing occurrence table, and add a CC3 fixture where A and B each declare a root fact type named Comparison that the reviewer leaves separate, requiring both to appear in the published model under distinct identifiers with both source views recoverable and the output reloading as a valid model.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "output-declaration-naming-unspecified"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "output-declaration-naming-unspecified",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-11",
+      "rank": 11,
+      "title": "CC3 per-source rendering input has no pinned derivation and is ambiguous exactly on the plan's shared-excerpt case",
+      "action": "Pin the derivation in the plan or the required CC3 spec: the per-source rendering input is selected through the occurrence table's origin linkage (original root/fact/row/span), never by (document, span) alone, produced by the same projection code the evaluator uses, with the derived inputs' digests recorded beside the bound renderings in the close record. Add the shared-excerpt pair as a positive case: A's view and B's view must each contain only their own occurrence of the identical span. Phase owner: CC3.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc3-source-view-derivation-unpinned"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc3-source-view-derivation-unpinned",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-12",
+      "rank": 12,
+      "title": "The plan never states whether the shared nominations reader accepts v1 files on the multi-input route, and never names the v2 normative path",
+      "action": "Name the normative file path for the v2 nomination form, the combined envelope and the origin table; state whether the shared reader accepts v1 nominations on the multi-input route, migrates them, or refuses with a version-mismatch verdict; and add a case to the CC1 or CC2 replay exercise that feeds a v1 nomination file to the multi-input driver with the expected verdict recorded.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "nominations-v1-v2-reader-contract"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "nominations-v1-v2-reader-contract",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-13",
+      "rank": 13,
+      "title": "A normative admission rule turns on an undefined artifact called the sidecar",
+      "action": "Replace the term with the named artifact the rule depends on — nomination file, review directory, or origin table — and record the expected verdict for the omission case, so the §9 CC1 replay exercise and the three-state rule (\"unreviewed claim, reviewed leave, and explicitly superseded decision\") can be turned into a test.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sidecar-artifact-undefined"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sidecar-artifact-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-14",
+      "rank": 14,
+      "title": "CC3's extension to the authoring reader instructions has no documentation home",
+      "action": "Name the shipped file that will carry the multi-document reader instructions — a new reference under the authoring skill or a delimited extension of `gnd-authoring/review.md` — in §5, and state that §9's prose is the requirement, not the normative home. This also fixes the reuse boundary the row leaves open: which parts of the authoring reader instructions CC3 may extend versus must reuse verbatim.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "authoring-reader-extension-home"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "authoring-reader-extension-home",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-15",
+      "rank": 15,
+      "title": "A CC2 acceptance sentence requires CC3's publication route, contradicting the stated independent testability of CC2",
+      "action": "Move that sentence to CC3's acceptance row or the close gate, or restate it as a CC2-dischargeable refusal (a conflicting mapping or entity merge preview against a left claim in that ledger is refused before any publication route exists), so every sentence in the CC2 gate has a named phase that can run it. Phase owner: CC2.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc2-leave-gate-depends-on-cc3"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc2-leave-gate-depends-on-cc3",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    }
+  ]
+}

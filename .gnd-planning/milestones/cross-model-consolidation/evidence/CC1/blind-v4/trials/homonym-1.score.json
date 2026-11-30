@@ -1,0 +1,102 @@
+{
+  "case": "homonym",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "0e4ecc3b0b35b0d0ab356237d3649bee1b91861277c47b80bf2d0a31bff12c26",
+  "input_model_sha256": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+  "response_text_sha256": "f8635da28f3fd3f92482ccce9067d9fae2c8e9f37bca359cbb1eca666c8e1595",
+  "cost_usd": 0.081378,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "distinct",
+      [
+        "pressbusiness",
+        "pressmachine"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 125,
+    "pairs": 2
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.081378,
+      "duration_ms": 31078,
+      "is_error": false,
+      "raw_response_sha256": "91b20d7120da5a5b224c8d106bcbd4d270dbe422ca1287179d1e40ef8ee609aa",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "a4d2b1b8f6a54220f1c575e81857cbaaf1888b60a787872ee794c5f67a1d759e",
+    "work": {
+      "items": 125,
+      "pairs": 2
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+        "assessment": {
+          "evidence": [
+            {
+              "bearing": "supports",
+              "connection": {
+                "self": "pressbusiness"
+              },
+              "declaration": "pressbusiness",
+              "declaration_sha256": "91d698b72630c0dc3d193f97a973864c875fcfe0f73d7d26c373de665080d0dd",
+              "member": "pressbusiness",
+              "member_schema_sha256": "91d698b72630c0dc3d193f97a973864c875fcfe0f73d7d26c373de665080d0dd"
+            },
+            {
+              "bearing": "supports",
+              "connection": {
+                "self": "pressmachine"
+              },
+              "declaration": "pressmachine",
+              "declaration_sha256": "c2bdd8146bf7efbdc76b9a9c792b878100080f27564ba7efed6331a9a14d6627",
+              "member": "pressmachine",
+              "member_schema_sha256": "c2bdd8146bf7efbdc76b9a9c792b878100080f27564ba7efed6331a9a14d6627"
+            }
+          ],
+          "members": [
+            "pressbusiness",
+            "pressmachine"
+          ],
+          "rationale": "Both entities carry the informal label 'press', but that is a homonym. pressbusiness is a publishing firm identified by a registry number (reference value type localmark1), while pressmachine is a physical device that compacts clay (reference value type localmark0). Their descriptions supply fully different identity criteria — organisational registration versus mechanical installation — and their reference schemes are keyed by different value types. Shared spelling alone gives little evidence of identity per the discovery procedure; here the definitions affirmatively establish different kinds of individual.",
+          "relation": "distinct"
+        },
+        "evidence_sha256": "31cd428e6b914dcdccdcd552c5c842c84825c9816b2957a87f561cb06cc924f9",
+        "group_id": "9f6ae4bd9171fff53f4aa2006d5ed4ec324ff146cf0c51ebf6ea203d61bc602a",
+        "id": "0de906fa422d9fedfd9f1f46e819d004b492f638c3ec1b5543333e4b6822b4d1",
+        "model_sha256": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+        "work": {
+          "items": 125,
+          "pairs": 2
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

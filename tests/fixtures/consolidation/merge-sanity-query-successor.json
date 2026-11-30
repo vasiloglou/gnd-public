@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "reason": "Resolve one published row, its attributed role bindings, original values and document locators.",
+  "predecessor": "tests/fixtures/consolidation/seed-scope-query-successor.json",
+  "predecessor_sha256": "e4e2edd7453bbeaa867b8b1cf6c8674a69207a0a97bcf87dadd41d6a765ddcfc",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "artifact",
+      "files[name]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "row",
+      "fixed[fact]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "row",
+      "owner['facts'][fact]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "row",
+      "owner['facts'][fact][number]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "artifact('identities.json')[b['identity']]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "dest[b['result_role']]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "dest[b['target_role']]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "documents.get(span['document_sha256'])",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "occurrences[origin, fact, number, witness['span_index']]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "original[key]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "source.samples(declaration)[number]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "sources.get(origin)",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "spans[index]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "text[start:min(end, start + 1000)]",
+      1
+    ],
+    [
+      "src/gnd/skills/gnd-merge-sanity/scripts/trace_row.py",
+      "trace",
+      "witnesses[args.offset:args.offset + args.limit]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9108,
+  "result_occurrences": 11243
+}

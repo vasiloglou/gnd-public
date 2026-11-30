@@ -1,0 +1,146 @@
+{
+  "version": 5,
+  "model_id": "P",
+  "source": {
+    "kind": "prose",
+    "mode": "unattended",
+    "reviewer": "none",
+    "documents": [
+      {
+        "sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+        "label": "P.txt"
+      }
+    ]
+  },
+  "includes": [
+    {
+      "id": "shared",
+      "path": "seed.json",
+      "sha256": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    }
+  ],
+  "object_types": [
+    {
+      "id": "percentage",
+      "name": "Percentage",
+      "kind": "value",
+      "primitive": "Integer",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+            "start": 0,
+            "end": 27,
+            "excerpt_sha256": "32a6bf2b0b6bebec90e9ec7b44380add189b8d67bcbe68c053a01bef7f59b2c1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metric",
+      "name": "Metric",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+            "start": 28,
+            "end": 64,
+            "excerpt_sha256": "7ac677f3658e9323acd985cf0b064997c8d17938bbbc3819cb2187674853da19"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bench",
+      "name": "Benchmark",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+            "start": 65,
+            "end": 104,
+            "excerpt_sha256": "a4dec4dcd2a9968b93666b56f966601dfbea13a59f3fc3db81ec03bb36eee14c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "name": "Setting",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+            "start": 105,
+            "end": 150,
+            "excerpt_sha256": "e0b6ae7a08d600f74b439d13032e3312eccc7c4dbdbea69564d7d7c419cab2f9"
+          }
+        ]
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "observation",
+      "reading": "{Method} achieves {Percentage} {Metric} on {Benchmark} under {Setting}",
+      "roles": [
+        {
+          "role_name": "method",
+          "object_type": "method"
+        },
+        {
+          "role_name": "value",
+          "object_type": "percentage"
+        },
+        {
+          "role_name": "metric",
+          "object_type": "metric"
+        },
+        {
+          "role_name": "benchmark",
+          "object_type": "bench"
+        },
+        {
+          "role_name": "setting",
+          "object_type": "setup"
+        }
+      ],
+      "sample_population": [
+        {
+          "method": "Alpha",
+          "value": 90,
+          "metric": "Accuracy",
+          "benchmark": "Bench1",
+          "setting": "zero-shot"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+            "start": 151,
+            "end": 212,
+            "excerpt_sha256": "38abc8897a952759ecbc553d48d62ce98f6890ecb179b86f37e8ebc2fa7a10d4"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+              "start": 151,
+              "end": 212,
+              "excerpt_sha256": "38abc8897a952759ecbc553d48d62ce98f6890ecb179b86f37e8ebc2fa7a10d4"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

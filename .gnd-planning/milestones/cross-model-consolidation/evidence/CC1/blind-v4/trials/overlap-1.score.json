@@ -1,0 +1,102 @@
+{
+  "case": "overlap",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "538cb459fad7a17bfeeba7ca14dcfd19f223e78a97a825eb7ec6d1e400174c03",
+  "input_model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+  "response_text_sha256": "810cf28fd186ef3cddb23c6c812401c3a134e6111ec92dda77a6bddc689e4af9",
+  "cost_usd": 0.087537,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "overlap",
+      [
+        "certifiedwelder",
+        "overnightinspector"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 128,
+    "pairs": 2
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.087537,
+      "duration_ms": 34873,
+      "is_error": false,
+      "raw_response_sha256": "f1d1b8eea36186cfe2ecbee470b01874c75cb096e7e2ba85ab9d7751a241ac99",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "f608458e847645638ca676b97d05f554b515aad54913eddc6e3e6eef03a9c15c",
+    "work": {
+      "items": 128,
+      "pairs": 2
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+        "assessment": {
+          "evidence": [
+            {
+              "bearing": "supports",
+              "connection": {
+                "self": "certifiedwelder"
+              },
+              "declaration": "certifiedwelder",
+              "declaration_sha256": "cebf2168969a71b1ce4b7a2f52e1fa52f895310b690e2861bde7dd34b0b62b01",
+              "member": "certifiedwelder",
+              "member_schema_sha256": "cebf2168969a71b1ce4b7a2f52e1fa52f895310b690e2861bde7dd34b0b62b01"
+            },
+            {
+              "bearing": "supports",
+              "connection": {
+                "self": "overnightinspector"
+              },
+              "declaration": "overnightinspector",
+              "declaration_sha256": "75d771e93fa792cb18c38e2ca429d13bb5c9f3b705d2e621bcfa4408b9ea8e76",
+              "member": "overnightinspector",
+              "member_schema_sha256": "75d771e93fa792cb18c38e2ca429d13bb5c9f3b705d2e621bcfa4408b9ea8e76"
+            }
+          ],
+          "members": [
+            "certifiedwelder",
+            "overnightinspector"
+          ],
+          "rationale": "The CertifiedWelder description states that some certified welders perform night inspections while others work exclusively on the day shift. The OvernightInspector description states that some overnight inspectors are certified welders while others hold only optical-inspection certification. Each description explicitly places a non-empty subset of one entity within the extension of the other, while also asserting exclusive members in each. The intersection is non-empty, but neither set contains the other. Additionally, the two entities carry distinct reference value types (localmark1 vs localmark0), which is inconsistent with equivalence and consistent with overlap.",
+          "relation": "overlap"
+        },
+        "evidence_sha256": "3825cb612800781e71af702f95ee469d37201423c305bcff0ee4e274f4cf8ef7",
+        "group_id": "bf1f8b26138d1a7615479bb9436a5a027b83beccd3c51529047b82acedb0ba48",
+        "id": "18af0d4cc25db1267c3d1f664a125fa81fdd246ea823dbc59cb55c990805ad15",
+        "model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+        "work": {
+          "items": 128,
+          "pairs": 2
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

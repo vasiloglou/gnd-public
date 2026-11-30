@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "catalogindex0",
+      "name": "CatalogIndex0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "translationjob",
+      "name": "TranslationJob",
+      "kind": "entity",
+      "description": {
+        "summary": "One execution of a translator for a single input manuscript. Identity begins once at translator start and ends once when processing finishes. The job register has exactly one entry per such execution."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "catalogindex0"
+      }
+    },
+    {
+      "id": "catalogindex1",
+      "name": "CatalogIndex1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "renderingrun",
+      "name": "RenderingRun",
+      "kind": "entity",
+      "description": {
+        "summary": "One execution of a translator for a single input manuscript. The run log assigns exactly one entry at translator start and closes it when that execution finishes."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "catalogindex1"
+      }
+    },
+    {
+      "id": "catalogindex2",
+      "name": "CatalogIndex2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "conversionpass",
+      "name": "ConversionPass",
+      "kind": "entity",
+      "description": {
+        "summary": "One execution of a translator for a single input manuscript, counted once between translator start and finish. Multiple output paragraphs belong to that same event."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "catalogindex2"
+      }
+    },
+    {
+      "id": "catalogindex3",
+      "name": "CatalogIndex3",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "outputparagraph",
+      "name": "OutputParagraph",
+      "kind": "entity",
+      "description": {
+        "summary": "One emitted paragraph. The same translator execution emits several separately identified paragraphs."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "catalogindex3"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "entry0",
+      "reading": "{TranslationJob} is registered",
+      "roles": [
+        {
+          "role_name": "entry",
+          "object_type": "translationjob"
+        }
+      ]
+    },
+    {
+      "id": "entry1",
+      "reading": "{RenderingRun} is registered",
+      "roles": [
+        {
+          "role_name": "entry",
+          "object_type": "renderingrun"
+        }
+      ]
+    },
+    {
+      "id": "entry2",
+      "reading": "{ConversionPass} is registered",
+      "roles": [
+        {
+          "role_name": "entry",
+          "object_type": "conversionpass"
+        }
+      ]
+    },
+    {
+      "id": "entry3",
+      "reading": "{OutputParagraph} is registered",
+      "roles": [
+        {
+          "role_name": "entry",
+          "object_type": "outputparagraph"
+        }
+      ]
+    }
+  ]
+}

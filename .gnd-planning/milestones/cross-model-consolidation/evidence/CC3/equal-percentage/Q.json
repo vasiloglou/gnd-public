@@ -1,0 +1,125 @@
+{
+  "version": 5,
+  "model_id": "Q",
+  "source": {
+    "kind": "prose",
+    "mode": "unattended",
+    "reviewer": "none",
+    "documents": [
+      {
+        "sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+        "label": "Q.txt"
+      }
+    ]
+  },
+  "includes": [
+    {
+      "id": "shared",
+      "path": "seed.json",
+      "sha256": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    }
+  ],
+  "object_types": [
+    {
+      "id": "percentage",
+      "name": "Percentage",
+      "kind": "value",
+      "primitive": "Integer",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+            "start": 0,
+            "end": 27,
+            "excerpt_sha256": "32a6bf2b0b6bebec90e9ec7b44380add189b8d67bcbe68c053a01bef7f59b2c1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metric",
+      "name": "Metric",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+            "start": 28,
+            "end": 64,
+            "excerpt_sha256": "7ac677f3658e9323acd985cf0b064997c8d17938bbbc3819cb2187674853da19"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bench",
+      "name": "Benchmark",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+            "start": 65,
+            "end": 104,
+            "excerpt_sha256": "a4dec4dcd2a9968b93666b56f966601dfbea13a59f3fc3db81ec03bb36eee14c"
+          }
+        ]
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "observation",
+      "reading": "{Method} achieves {Percentage} {Metric} on {Benchmark}",
+      "roles": [
+        {
+          "role_name": "method",
+          "object_type": "method"
+        },
+        {
+          "role_name": "value",
+          "object_type": "percentage"
+        },
+        {
+          "role_name": "metric",
+          "object_type": "metric"
+        },
+        {
+          "role_name": "benchmark",
+          "object_type": "bench"
+        }
+      ],
+      "sample_population": [
+        {
+          "method": "Alpha",
+          "value": 90,
+          "metric": "Recall",
+          "benchmark": "Bench2"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+            "start": 105,
+            "end": 148,
+            "excerpt_sha256": "938b167f77dd3d7cdc1658bc499d7789f251805317aa86f47027de5070be8263"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+              "start": 105,
+              "end": 148,
+              "excerpt_sha256": "938b167f77dd3d7cdc1658bc499d7789f251805317aa86f47027de5070be8263"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

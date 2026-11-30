@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "method_code",
+      "name": "MethodCode",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "method",
+      "name": "Method",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "method_code"
+      }
+    }
+  ],
+  "fact_types": []
+}

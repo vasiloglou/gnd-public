@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "reason": "Look up each carried or explicitly lifted scope by its positional constraint reference when reporting population trials.",
+  "predecessor": ".gnd-planning/milestones/cross-model-consolidation/evidence/CC3/fable-final-review/dynamic-query-successor.json",
+  "predecessor_sha256": "fe217a0019c365deda452fc176c1ad8e66046a902bc1f78d45ede37fe9e81492",
+  "removed": [
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "check_population_scopes",
+      "builder.names[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "check_population_scopes",
+      "owners.get(p, set())",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "measured.get(ref)",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "builder.names[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "owners.get(p, set())",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9051,
+  "result_occurrences": 11183
+}

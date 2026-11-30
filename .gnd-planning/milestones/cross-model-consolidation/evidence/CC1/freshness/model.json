@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "key",
+      "name": "Key",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "firing",
+      "kind": "entity",
+      "name": "Firing",
+      "reference": {
+        "mode": "popular",
+        "value_type": "key"
+      }
+    },
+    {
+      "id": "burn",
+      "kind": "entity",
+      "name": "Burn",
+      "reference": {
+        "mode": "popular",
+        "value_type": "key"
+      }
+    },
+    {
+      "id": "operator",
+      "kind": "entity",
+      "name": "Operator",
+      "reference": {
+        "mode": "popular",
+        "value_type": "key"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "runs",
+      "reading": "{Firing} ran",
+      "roles": [
+        {
+          "role_name": "cycle",
+          "object_type": "firing"
+        }
+      ],
+      "sample_population": [
+        {
+          "cycle": "7"
+        },
+        {
+          "cycle": "8"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "b86c978a0e6399d8dc81539b93687dc01a75c406c96920d713358f1b871de981",
+            "start": 0,
+            "end": 19,
+            "excerpt_sha256": "3b8f44c1d21612e0a4a069aefe64a77a356f7b0f3ed63f02a5d797d65e080b9e"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "b86c978a0e6399d8dc81539b93687dc01a75c406c96920d713358f1b871de981",
+              "start": 0,
+              "end": 19,
+              "excerpt_sha256": "3b8f44c1d21612e0a4a069aefe64a77a356f7b0f3ed63f02a5d797d65e080b9e"
+            }
+          },
+          {
+            "row": 1,
+            "span": {
+              "document_sha256": "b86c978a0e6399d8dc81539b93687dc01a75c406c96920d713358f1b871de981",
+              "start": 0,
+              "end": 19,
+              "excerpt_sha256": "3b8f44c1d21612e0a4a069aefe64a77a356f7b0f3ed63f02a5d797d65e080b9e"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trains",
+      "reading": "{Operator} trains",
+      "roles": [
+        {
+          "role_name": "worker",
+          "object_type": "operator"
+        }
+      ]
+    }
+  ]
+}

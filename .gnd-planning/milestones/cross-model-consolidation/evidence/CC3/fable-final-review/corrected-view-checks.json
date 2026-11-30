@@ -1,0 +1,13 @@
+{
+  "head": "24926b11",
+  "basis_sha256": "76b654b92385338b4ac841f02a15b52a6621b537a3539338c8cc9a2920e46fbb",
+  "observed": {
+    "A attributed source view model.txt": "ec001fcec32d1f78e99d25578a8146db94f89693956b79e744bdead4a99e7b34",
+    "A attributed source view population.json": "66dfbb6ff59440a692d102c7fcc9805134b0cdf1600bca6c1139ea52cf7d2279",
+    "B attributed source view model.txt": "07e43f28b7938f8d7126a25425490c96efac8d3c2d9e08e2f1d919f22837a25a",
+    "B attributed source view population.json": "233bc14b816dd73e3c2592a9f8c4a9707e76f73c78a3760ed0dbad598a813005",
+    "merged model.txt": "1a0e1ac15e954a8c5efca452951ea94aefc40a5d228f649e084afc57570ff617",
+    "merged population.json": "1815545f8b461aea96ad01f34a75b12898cfd060a233c61929422feba436c989",
+    "merged attributions.json": "dab6e9c2ed0c0d6a209d42a8177ae26dd29be0730b137c42093fbd680e5cd56f"
+  }
+}

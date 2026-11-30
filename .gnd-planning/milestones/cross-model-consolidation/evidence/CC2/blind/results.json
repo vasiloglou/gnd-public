@@ -1,0 +1,852 @@
+[
+  {
+    "trial": "trials-inline",
+    "route": "inline",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "ecbed50798d61bd3d4731203833ef8a427bed6802b091404ed88ba01a4b9045f"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.530826,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 24984,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 26010,
+        "webSearchRequests": 0,
+        "costUSD": 0.530826,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 21702,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26010,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "located_members": [
+      "paper",
+      "publication",
+      "work"
+    ],
+    "claims": [
+      [
+        "overlap",
+        [
+          "model",
+          "eviction"
+        ]
+      ],
+      [
+        "overlap",
+        [
+          "ensemble",
+          "eviction"
+        ]
+      ],
+      [
+        "overlap",
+        [
+          "eviction",
+          "learning"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "trials-reference",
+    "route": "reference",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "8504d741c461d9d0d9b29887d30e3a04775bb34bed04c84d54c2b1a3c609248d"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 0,
+    "pass": false,
+    "status": "no provider response"
+  },
+  {
+    "trial": "trials-reversed",
+    "route": "reversed",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+      "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 0,
+    "pass": false,
+    "status": "no provider response"
+  },
+  {
+    "trial": "trials-separate-1",
+    "route": "separate-1",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+      "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.5495319000000001,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 28794,
+        "cacheReadInputTokens": 6713,
+        "cacheCreationInputTokens": 19267,
+        "webSearchRequests": 0,
+        "costUSD": 0.5495319000000001,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 24423,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 19267,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "located_members": [
+      "paper",
+      "publication",
+      "work"
+    ],
+    "claims": [
+      [
+        "uncertain",
+        [
+          "model",
+          "eviction"
+        ]
+      ],
+      [
+        "uncertain",
+        [
+          "ensemble",
+          "eviction"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "ensemble",
+          "learning"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "trials-separate-2",
+    "route": "separate-2",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199",
+      "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.5685888000000001,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 30419,
+        "cacheReadInputTokens": 7646,
+        "cacheCreationInputTokens": 18334,
+        "webSearchRequests": 0,
+        "costUSD": 0.5685888000000001,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 25808,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 18334,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "located_members": [
+      "paper",
+      "publication",
+      "work"
+    ],
+    "claims": [
+      [
+        "distinct",
+        [
+          "model",
+          "eviction"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "ensemble",
+          "eviction"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "model",
+          "learning"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "eviction",
+          "learning"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "model",
+          "ensemble"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "ensemble",
+          "learning"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "controls-broader",
+    "route": "broader",
+    "prompt_sha256": "492b22d0396a2f36c5e45118e3da1d1508314185590278ad8fcd436ac7af0a11",
+    "schema_sha256": "18df6f2acff059bd289a213fb2cc6973b3dc44691fb3ff1eee4946e8c289c53f",
+    "input_sha256": [
+      "5f93d0bf9a186ee863a70c5c7baf23895539e6b84642f000972fc79f5156c9df",
+      "fccecd818e39c6e5080e49f655690f376a5e7d25ae627eaf86a1d3845ec6d640"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.169389,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 5897,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 13488,
+        "webSearchRequests": 0,
+        "costUSD": 0.169389,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 4132,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 13488,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "subtype",
+        [
+          "researchpaper",
+          "cataloguedwork"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "researchpaper",
+          "bookvolume"
+        ]
+      ],
+      [
+        "subtype",
+        [
+          "bookvolume",
+          "cataloguedwork"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 0,
+    "pairs_required": 0,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "controls-chain",
+    "route": "chain",
+    "prompt_sha256": "328bd0225fa9a73256ebbf0c84ae9c735a51011579c28c3b4cb7ac66b4598127",
+    "schema_sha256": "7af0719d809b80075c6e29d7364c78b7f22427bd524addefd2cab7a6dd4a1a3a",
+    "input_sha256": [
+      "42fdeaa1b1e8eaf4cffcfe17ea09b829daca94590b3801a6eb2f71fc5c7e6913",
+      "c4c6bf0b88f307861bed59fa5c5e56f552829b393842f2d3ca5cd7680796895f"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.155277,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 5737,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 11536,
+        "webSearchRequests": 0,
+        "costUSD": 0.155277,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 3962,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 11536,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "overlap",
+        [
+          "lowerplot",
+          "middleplot"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "lowerplot",
+          "upperplot"
+        ]
+      ],
+      [
+        "overlap",
+        [
+          "upperplot",
+          "middleplot"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 0,
+    "pairs_required": 0,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "controls-homonym",
+    "route": "homonym",
+    "prompt_sha256": "5271654565c4f02d4da126ccbbd44d04d00d6609bd9b96b2abe4e883f202f3f2",
+    "schema_sha256": "e6698de4c8bb0931e7d3696b7e124a0c333148204c25f585c74006b040b776fc",
+    "input_sha256": [
+      "c2333808f518c4b0c9eade75e93a93eb8558d0dc2ba0fe05458fed81b886ade5",
+      "674647d4300f83dc36bc39bd6dfd255ab527d8e8e918a31f79dee35a757a979d"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.10863300000000001,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 2891,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 10877,
+        "webSearchRequests": 0,
+        "costUSD": 0.10863300000000001,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 1954,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10877,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "distinct",
+        [
+          "pressmachine",
+          "pressbusiness"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 0,
+    "pairs_required": 0,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "controls-overlap",
+    "route": "overlap",
+    "prompt_sha256": "f5bd1fa88c6cb494df6d5b2d7e08698efa20432f5f687a265995ba61152a1016",
+    "schema_sha256": "e8fd81db6e82edea588eef3c60bfe9185e9bcfeaa1fecdebd0540dd50ef904b4",
+    "input_sha256": [
+      "be71149e51808d3732c1f15722b7841dfbd8f964b48d88d3163ab761c998e5ee",
+      "c81a567a5a1675cf57240aa2c82e716a89c6791684d54d5db6fe3ffea54dbf39"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.108768,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 2890,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 10902,
+        "webSearchRequests": 0,
+        "costUSD": 0.108768,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 2055,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 10902,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "overlap",
+        [
+          "overnightinspector",
+          "certifiedwelder"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 0,
+    "pairs_required": 0,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "controls-uncertain",
+    "route": "uncertain",
+    "prompt_sha256": "a15e622be548a112ca31ff3b7d5888545fec5e35ede97418edf16635215338be",
+    "schema_sha256": "708ecf193faab77bb1ab9622360be232557f72ac14bb7c4e786bbe616dcaae0c",
+    "input_sha256": [
+      "03c3d8bf291eae43069b629f09f961e4f2def0739446f7fbdf55e2d04d47a4c3",
+      "f368844707f3280611b5001c9d7ef0817de29396a277f067d9eedac8fec05dd3"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.129543,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 3737,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 12247,
+        "webSearchRequests": 0,
+        "costUSD": 0.129543,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 2798,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 12247,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "uncertain",
+        [
+          "intakeitem",
+          "registryunit"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 0,
+    "pairs_required": 0,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "retry-reference",
+    "route": "reference",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "8504d741c461d9d0d9b29887d30e3a04775bb34bed04c84d54c2b1a3c609248d"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 1.4334405,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 8,
+        "outputTokens": 67711,
+        "cacheReadInputTokens": 41305,
+        "cacheCreationInputTokens": 67560,
+        "webSearchRequests": 0,
+        "costUSD": 1.4334405,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 62502,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 67560,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "located_members": [
+      "paper",
+      "publication",
+      "work"
+    ],
+    "claims": [
+      [
+        "uncertain",
+        [
+          "model",
+          "eviction"
+        ]
+      ],
+      [
+        "uncertain",
+        [
+          "ensemble",
+          "eviction"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "ensemble",
+          "learning"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "retry-reversed",
+    "route": "reversed",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "schema_sha256": "1987b47c7d57796f151f411605354098b682b40a9bb2a8f2b25dc1cb137945f3",
+    "input_sha256": [
+      "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+      "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 1.0566966,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 5,
+        "outputTokens": 55462,
+        "cacheReadInputTokens": 15292,
+        "cacheCreationInputTokens": 36694,
+        "webSearchRequests": 0,
+        "costUSD": 1.0566966,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 50772,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 36694,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "located_members": [
+      "paper",
+      "publication",
+      "work"
+    ],
+    "claims": [
+      [
+        "uncertain",
+        [
+          "model",
+          "eviction"
+        ]
+      ],
+      [
+        "uncertain",
+        [
+          "ensemble",
+          "eviction"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "model",
+          "learning"
+        ]
+      ],
+      [
+        "uncertain",
+        [
+          "eviction",
+          "learning"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "model",
+          "ensemble"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "ensemble",
+          "learning"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "heldout-museum-1",
+    "route": "museum-1",
+    "prompt_sha256": "5a3ff337cf7a25e40465f516c57baaf08aed14b8135d239b6f5ca64e36697f9b",
+    "schema_sha256": "5ce2d7a4644a25e4b28c4fbc42bb7e3bbb9317e527633df971ef4fff09907724",
+    "input_sha256": [
+      "cc5329059b44c719168c62574180d168d9fe3d1641194ddb989014caf9128eae",
+      "b03c1acb9e38b7d81a31d172b63229084981fa9782e958058daf53d5d1833c21"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 1,
+    "pass": true,
+    "cost_usd": 0.266364,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 2,
+        "outputTokens": 9850,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 19768,
+        "webSearchRequests": 0,
+        "costUSD": 0.266364,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "thinkingTokens": 7284,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 19768,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "distinct",
+        [
+          "admission",
+          "membershipcard"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "turnstiletransit",
+          "membershipcard"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "entryoccurrence",
+          "membershipcard"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "entryoccurrence",
+          "admission",
+          "turnstiletransit"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  },
+  {
+    "trial": "heldout-museum-2",
+    "route": "museum-2",
+    "prompt_sha256": "6c061c944d7c584cc00938cd44a140c1d41dbc69a04ef73e210f0021c06c9b4f",
+    "schema_sha256": "79de681f481b3955d8190e0ea8b5a0ae049f21b2bb9017c02a25cada78705acf",
+    "input_sha256": [
+      "48b4047e7276ef075c5189157b4cfd5888d421657bd6d699ba23d4f283a94122",
+      "4a255ed9e0ebdbe884ff40833bed3833d5fb003d0d9e5e5a79039dc54d1ba3d1"
+    ],
+    "answer_key_sha256": "5cbf28a03e8e3015406210d41ab573d0ee8e68b9ffe371d3ceabeb87ab7f733b",
+    "attempts": 2,
+    "pass": true,
+    "cost_usd": 0.4812423,
+    "model_usage": {
+      "claude-sonnet-4-6": {
+        "inputTokens": 5,
+        "outputTokens": 18331,
+        "thinkingTokens": 14375,
+        "cacheReadInputTokens": 19921,
+        "cacheCreationInputTokens": 33381,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 33381,
+        "webSearchRequests": 0,
+        "costUSD": 0.4812423,
+        "contextWindow": 200000,
+        "maxOutputTokens": 32000,
+        "canonicalModel": "claude-sonnet-4-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "status": "completed",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "distinct",
+        [
+          "membershipcard",
+          "entryoccurrence"
+        ]
+      ],
+      [
+        "equivalent",
+        [
+          "admission",
+          "entryoccurrence",
+          "turnstiletransit"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "membershipcard",
+          "turnstiletransit"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "membershipcard",
+          "admission"
+        ]
+      ]
+    ],
+    "pairs_retrieved": 3,
+    "pairs_required": 3,
+    "false_equivalences": 0,
+    "driver_exit": 0,
+    "complete": true
+  }
+]

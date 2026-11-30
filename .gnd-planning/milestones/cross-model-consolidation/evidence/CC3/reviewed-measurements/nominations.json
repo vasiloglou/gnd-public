@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "subject": {
+    "roots": [
+      "900b794790c1745efb2166450e49efbff5c4d29fd039be4e9cb482eb19402552",
+      "ee2c0c6310615b16fd957635168e5960839d536a2783fc66e918edff18a373fc"
+    ],
+    "pins": [
+      "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    ],
+    "origin_sha256": "3246cc08f4de13b1af8a791bb3b9cbb36c6db0910ec818247fc44aff0011e3d6"
+  },
+  "groups": [
+    {
+      "members": [
+        "gnd_8132ea7838ec7232ea5e7282895484f511fe87fb61b8054669161e0e50d6b74a",
+        "gnd_cee054cafc7a3b8c23cd0ab986f54705fb84ffe5a6623af5117c7596aef21e2a",
+        "gnd_3830471128c29ecf3170a79dd4b44294905e76ed326981fa7043b99a357ebf08"
+      ],
+      "relation": "equivalent",
+      "rationale": "Each declaration denotes one research contribution indexed by the same three catalogues and uses the same catalogue key. This decision concerns the type only.",
+      "evidence": [
+        {
+          "member": "gnd_8132ea7838ec7232ea5e7282895484f511fe87fb61b8054669161e0e50d6b74a",
+          "declaration": "gnd_8132ea7838ec7232ea5e7282895484f511fe87fb61b8054669161e0e50d6b74a",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+            "start": 257,
+            "end": 330
+          }
+        },
+        {
+          "member": "gnd_cee054cafc7a3b8c23cd0ab986f54705fb84ffe5a6623af5117c7596aef21e2a",
+          "declaration": "gnd_cee054cafc7a3b8c23cd0ab986f54705fb84ffe5a6623af5117c7596aef21e2a",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+            "start": 261,
+            "end": 350
+          }
+        },
+        {
+          "member": "gnd_3830471128c29ecf3170a79dd4b44294905e76ed326981fa7043b99a357ebf08",
+          "declaration": "gnd_3830471128c29ecf3170a79dd4b44294905e76ed326981fa7043b99a357ebf08",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+            "start": 261,
+            "end": 350
+          }
+        }
+      ]
+    },
+    {
+      "members": [
+        "gnd_125069b20c0991336208521d79662652e42ccbfd5279738c1c9b8acb1835ae9c",
+        "gnd_f137a08573ae5b2b612546aec20497184ab37841f1822d69d2b6772ab7588ea9"
+      ],
+      "evidence": [
+        {
+          "member": "gnd_125069b20c0991336208521d79662652e42ccbfd5279738c1c9b8acb1835ae9c",
+          "declaration": "gnd_125069b20c0991336208521d79662652e42ccbfd5279738c1c9b8acb1835ae9c",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+            "start": 423,
+            "end": 462
+          }
+        },
+        {
+          "member": "gnd_f137a08573ae5b2b612546aec20497184ab37841f1822d69d2b6772ab7588ea9",
+          "declaration": "gnd_f137a08573ae5b2b612546aec20497184ab37841f1822d69d2b6772ab7588ea9",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+            "start": 480,
+            "end": 527
+          }
+        }
+      ],
+      "relation": "equivalent",
+      "rationale": "Both sources define a Benchmark as the name of an evaluation suite. Approve one String value domain with exact lexical equality."
+    },
+    {
+      "members": [
+        "gnd_50d195a043b46ce5144b19f5a657d34e91f3357a33a85e85c8a751a57a30576a",
+        "gnd_c997602849113c88d71602578228346c8a246389cf8b545bf701693159471bdd"
+      ],
+      "evidence": [
+        {
+          "member": "gnd_50d195a043b46ce5144b19f5a657d34e91f3357a33a85e85c8a751a57a30576a",
+          "declaration": "gnd_50d195a043b46ce5144b19f5a657d34e91f3357a33a85e85c8a751a57a30576a",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+            "start": 463,
+            "end": 505
+          }
+        },
+        {
+          "member": "gnd_c997602849113c88d71602578228346c8a246389cf8b545bf701693159471bdd",
+          "declaration": "gnd_c997602849113c88d71602578228346c8a246389cf8b545bf701693159471bdd",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+            "start": 528,
+            "end": 570
+          }
+        }
+      ],
+      "relation": "equivalent",
+      "rationale": "Both sources define Percentage as a whole-number percentage. Approve one Integer value domain with the same percent unit, unscaled. Equal scores do not identify measurements."
+    }
+  ]
+}

@@ -36,8 +36,8 @@ Read-only consolidation signals for one validated conceptual model.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `partial_warning(reason, work)` | function | 21 | (no docstring) |
-| `discover_candidates(model, *, max_items, max_pairs)` | function | 155 | Return deterministic groups, provenance and explicit charged work. |
+| `partial_warning(reason, work)` | function | 22 | (no docstring) |
+| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 112 | Return deterministic groups, provenance and explicit charged work. |
 
 ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
 Components: evolve.command
@@ -52,10 +52,60 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 51 | (no docstring) |
-| `Decision` | class(BaseModel) | 58 | (no docstring) |
-| `step(model_path, *, decision, minimum_score, max_decisions, max_items, max_pairs)` | function | 273 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `main(argv)` | function | 450 | (no docstring) |
+| `Move` | class(BaseModel) | 52 | (no docstring) |
+| `Decision` | class(BaseModel) | 59 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 346 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `main(argv)` | function | 556 | (no docstring) |
+
+## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
+Components: evolve.candidates
+Authenticate separate ORM roots and their lossless union transport before discovery.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `TransportSizeError` | class(ValueError) | 60 | A single input exceeds even the union transport ceiling. |
+| `envelope_at(path)` | function | 64 | Called after the ordinary ORM reader refuses a single input. |
+| `UnionTransport` | class | 83 | (no docstring) |
+| `Source` | class | 102 | (no docstring) |
+| `Source.index(self)` | method | 109 | (no docstring) |
+| `Source.reference_owners(self)` | method | 113 | (no docstring) |
+| `Source.population(self)` | method | 117 | (no docstring) |
+| `Source.samples(self, fact)` | method | 134 | (no docstring) |
+| `Bundle` | class | 141 | (no docstring) |
+| `Bundle.identity(self)` | method | 150 | (no docstring) |
+| `load_bundle(paths, envelope)` | function | 209 | (no docstring) |
+
+## gnd.evolve.cross_candidates — `src/gnd/evolve/cross_candidates.py`
+Components: evolve.candidates
+Read-only correspondences over authenticated, origin-qualified source declarations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `load_nominations(path, bundle)` | function | 25 | (no docstring) |
+| `discover_bundle(bundle, *, max_items, max_pairs, inventory, nominations, mappings, document_paths)` | function | 194 | (no docstring) |
+
+## gnd.evolve.cross_mappings — `src/gnd/evolve/cross_mappings.py`
+Components: evolve.candidates
+Review the source-side effects of a proposed mapping of named fact roles.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `RoleChoice` | class(_Record) | 23 | (no docstring) |
+| `Restriction` | class(_Record) | 29 | (no docstring) |
+| `FactChoice` | class(_Record) | 34 | (no docstring) |
+| `FactMapping` | class(_Record) | 40 | (no docstring) |
+| `read_mappings(path, bundle)` | function | 47 | (no docstring) |
+| `preview_mapping(bundle, mapping, charge)` | function | 73 | (no docstring) |
+
+## gnd.evolve.cross_review — `src/gnd/evolve/cross_review.py`
+Components: evolve.consolidation
+Durable, source-set-scoped review of immutable consolidation inputs.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `source_player_signatures(group, bundle)` | function | 25 | Read the full signatures even if the proposed mapping omitted a source role. |
+| `verified_history(state)` | function | 81 | Check the structure and complete digest chain before consuming decisions. |
+| `step_bundle(paths, envelope, review_dir, *, nominations_path, mappings_path, decision, group_id, do…` | function | 228 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema
@@ -131,6 +181,23 @@ Closed evidence models for staged ORM evolution.
 | `read_evolution_record_document(document) -> EvolutionRecord` | function | 1685 | Read one record after selecting its nested conformance graph by version. |
 | `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1691 | Read a standalone leaf using only its caller-supplied envelope version. |
 
+## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
+Components: evolve.candidates
+Model-bound entity assessments shared by the candidate finder and decision driver.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Span` | class(_Record) | 31 | (no docstring) |
+| `Citation` | class(_Record) | 37 | (no docstring) |
+| `Assessment` | class(_Record) | 44 | (no docstring) |
+| `read_input(path, max_bytes)` | function | 55 | (no docstring) |
+| `read_nominations(path, model_sha256)` | function | 67 | (no docstring) |
+| `located_spans(provenance, charge)` | function | 81 | Read model locators without assuming arbitrary authored metadata is well formed. |
+| `citation_resolver(model, required, allowance)` | function | 195 | Bind individual citations to this verified source and share its declaration indexes. |
+| `resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence)` | function | 255 | (no docstring) |
+| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 296 | Check all member and locator structure before reading the cited documents. |
+| `nomination_schema(inventory)` | function | 310 | Build a host-side output schema from the public finder inventory and v1 input types. |
+
 ## gnd.evolve.outcomes — `src/gnd/evolve/outcomes.py`
 Components: evolve.operation_outcomes
 GO2 (#227): an outcome for every operation of a proposal.
@@ -170,6 +237,57 @@ The population check behind ``gnd evolve preview --check-population`` (UG2).
 | `constraint_placements(placed, final_host) -> dict[int, tuple[str \| None, int]]` | function | 236 | Positions, by identity, of the constraint objects the replay placed, in the final tree. |
 | `verified_sample_appends(candidate, proposal, documents)` | function | 333 | Collect exact operation indices that pass both citation and population admission. |
 | `sample_population_report(candidate)` | function | 359 | Evaluate distinct typed inline samples using the ordinary population checker. |
+
+## gnd.evolve.publication — `src/gnd/evolve/publication.py`
+Components: evolve.consolidation
+Prepare, approve and atomically publish one exact reviewed consolidation destination.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `publication_step(paths, envelope, args)` | function | 325 | (no docstring) |
+
+## gnd.evolve.publication_checks — `src/gnd/evolve/publication_checks.py`
+Components: evolve.consolidation
+Validate and render a candidate, then recover each source through its target bindings.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `validate_destination(builder, files, document_paths, directory)` | function | 367 | (no docstring) |
+
+## gnd.evolve.publication_keys — `src/gnd/evolve/publication_keys.py`
+Components: evolve.consolidation
+Source-local entity identity and explicitly reviewed cross-source witnesses.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `SourceIdentities` | class | 11 | (no docstring) |
+| `SourceIdentities.witness(self, endpoint)` | method | 131 | (no docstring) |
+| `SourceIdentities.translate(self, source, fact_alias, row, role, value)` | method | 146 | (no docstring) |
+
+## gnd.evolve.publication_model — `src/gnd/evolve/publication_model.py`
+Components: evolve.consolidation
+Build a destination ORM model and reversible occurrence mappings in memory.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Destination` | class | 29 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 104 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 112 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 374 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 457 | (no docstring) |
+| `Destination.build(self, groups)` | method | 710 | (no docstring) |
+
+## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
+Components: evolve.consolidation
+Scope checked type and role correspondences for constraint publication.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `translate_rule(rule, source, names, *, references_used)` | function | 12 | Translate model coordinates only, preserving literals and provenance. |
+| `widened_population_scopes(builder, model)` | function | 130 | Identify carried rules whose domain admits individuals from another source. |
+| `mandatory_lift_domains(builder, groups)` | function | 194 | Find original role populations for precisely the mandatory rules being lifted. |
+| `scoped_mandatory_rules(builder, domains)` | function | 234 | Each original domain role must project into the original required role. |
+| `lifted_rules(builder, group, general, player_types, result_role)` | function | 265 | (no docstring) |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

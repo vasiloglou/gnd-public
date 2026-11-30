@@ -1,0 +1,54 @@
+## Discovery
+
+The inventory has two root-owned entities and no existing groups.
+
+**IntakeItem** (`intakeitem`, key `local_key_0` / Key0)
+- Description: "An item with an assigned author. The archive records no membership definition."
+- Fact: `claim_intakeitem` — "{IntakeItem} has an assigned author", role `subject`
+
+**RegistryUnit** (`registryunit`, key `local_key_1` / Key1)
+- Description: "A unit with an assigned author. Its correspondence to any other registry is unspecified."
+- Fact: `claim_registryunit` — "{RegistryUnit} has an assigned author", role `subject`
+
+Value types `local_key_0` and `local_key_1` explain the respective keys and cannot be entity members.
+
+**Comparison — intakeitem vs registryunit**
+
+| Signal | Observation |
+|--------|-------------|
+| Fact readings | Identical: "{X} has an assigned author", identical single-role structure |
+| Key types | Distinct (Key0 ≠ Key1) — separate identity schemes |
+| Names | Different domain vocabulary: *intake* vs *registry* |
+| Descriptions | IntakeItem explicitly lacks a membership definition; RegistryUnit explicitly notes unspecified cross-registry correspondence |
+| Supertypes | None declared for either |
+| Supporting documents | None supplied |
+
+The identical readings and role shapes are the only substantive similarity. Different key types are strong structural evidence against equivalence. The descriptions themselves acknowledge the absence of the information needed to resolve the correspondence. A shared attribute (assigned author) cannot by itself establish equivalence or determine subtype direction.
+
+**Relation: `uncertain`**
+
+---
+
+## Nomination file
+
+```json
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": ["intakeitem", "registryunit"],
+      "relation": "uncertain",
+      "rationale": "Both entities carry a fact with the identical reading '{X} has an assigned author' and an identical single-role structure, suggesting they may denote the same kind of thing. Against equivalence: they use distinct key types (Key0 vs Key1), indicating separate identity schemes; their names draw on different domain vocabularies (intake vs registry); and their descriptions explicitly withhold membership definitions and cross-registry correspondence. The shared assigned-author attribute alone cannot establish equivalence or determine a subtype direction.",
+      "evidence": [
+        {"member": "intakeitem",    "declaration": "claim_intakeitem",    "bearing": "supports"},
+        {"member": "registryunit",  "declaration": "claim_registryunit",  "bearing": "supports"},
+        {"member": "intakeitem",    "declaration": "intakeitem",          "bearing": "conflicts"},
+        {"member": "registryunit",  "declaration": "registryunit",        "bearing": "conflicts"}
+      ]
+    }
+  ]
+}
+```
+
+The two `supports` entries cite the facts in which each entity plays the `subject` role; they establish the shared attribute that motivates the grouping. The two `conflicts` entries cite each entity's own declaration (connected through identity); their descriptions explicitly record the missing evidence needed to resolve the correspondence, conflicting with any stronger claim.

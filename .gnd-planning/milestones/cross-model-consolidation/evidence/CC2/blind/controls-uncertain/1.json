@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_1",
+      "name": "Key1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "registryunit",
+      "name": "RegistryUnit",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_1"
+      },
+      "description": {
+        "summary": "A unit with an assigned author. Its correspondence to any other registry is unspecified."
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_registryunit",
+      "reading": "{RegistryUnit} has an assigned author",
+      "roles": [
+        {
+          "object_type": "registryunit",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

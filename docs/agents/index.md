@@ -43,6 +43,7 @@ locally on DuckDB; Snowflake execution is not yet supported by gnd export.
 | Model multi-valued induced attributes | `gnd-model-multivalued` | `shapes` judgements file | `gnd discover --shape-judgements`, `gnd evolve preview` | 3 a refused verdict |
 | Score rules against labels, discover rules, round-trip a learner or miner, re-check | `gnd-induce` | evolve proposals, measure and discover reports | `gnd measure --labels`, `gnd discover`, `gnd export ilp`, `gnd import ilp-rules`, `gnd import mined-rules`, `gnd check` | 3 a named refusal |
 | Export to Soufflé or Lean, or build a witness | `gnd-export` | export bundle, witness certificate | `gnd export … -verify`, `gnd replay` | 0 replayed |
+| Check an inference against the pre-merge models and text | `gnd-merge-sanity` | scoped finding with source coordinates and passages | bundled row trace helper | 2 row contradiction, 3 unresolved trace |
 | Get an independent multi-model review | `gnd-review-panel`, `gnd-review-panel-light` | `review-request.json`, `synthesis.json` | `gnd review panel`, `finalize` | 16 below quorum |
 | Walk the whole loop, station by station | `gnd-solve` | station records | `gnd solve` | 17 walk halted |
 | Look up the format, constraints or verbalization | `gnd-orm-core` | none (reference library) | | |

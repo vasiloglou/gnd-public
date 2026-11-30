@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": [
+        "intakeitem",
+        "registryunit"
+      ],
+      "relation": "uncertain",
+      "rationale": "Both IntakeItem and RegistryUnit share an identical fact ('has an assigned author') and the same popular reference mode, which establishes a common attribute. However, they carry distinct identity keys\u2014Key0 for IntakeItem and Key1 for RegistryUnit\u2014meaning their identity criteria differ. RegistryUnit's description explicitly notes 'its correspondence to any other registry is unspecified,' acknowledging that the relationship to entities like IntakeItem is unresolved. IntakeItem's description notes the archive records no membership definition, leaving its scope equally open. No documents are available to supply located evidence that would establish a shared identity criterion in both directions, a subtype direction, or firm distinctness. The shared authorship attribute alone is insufficient to decide the relation.",
+      "evidence": [
+        {
+          "member": "intakeitem",
+          "declaration": "claim_intakeitem",
+          "bearing": "supports"
+        },
+        {
+          "member": "registryunit",
+          "declaration": "claim_registryunit",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

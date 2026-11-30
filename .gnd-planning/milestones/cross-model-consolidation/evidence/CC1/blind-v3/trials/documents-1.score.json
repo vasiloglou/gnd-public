@@ -1,0 +1,28 @@
+{
+  "case": "documents",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "a6aeca2eb31bd827b3138f1172091ad5b77cfb1595d2f6a86522a6b9e1542ea4",
+  "input_model_sha256": "04877f93c90233c88bffbbc5bcc2c86723e71d4936701c8bd601ef7e7d52149c",
+  "response_text_sha256": "ff5e7f47b17b411f64992fad088e6c010759ede1b319ea9ee977404890eb4d46",
+  "cost_usd": 0.169404,
+  "pass": false,
+  "finder_exit": 3,
+  "driver_exit": 3,
+  "error": "ERROR: consolidation refused: unresolved or ambiguous cited span",
+  "grading_error": "finder refused the submission",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.169404,
+      "duration_ms": 92027,
+      "is_error": false,
+      "raw_response_sha256": "9ac213b3441e53237b82f40de6f9a5cfce04953694d82e7aff42770092034ddf"
+    }
+  ]
+}

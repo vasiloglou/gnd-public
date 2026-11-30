@@ -1,0 +1,12 @@
+{
+  "equivalent": [
+    "sealcycle",
+    "dryingrun",
+    "loadsession"
+  ],
+  "exclude": [
+    "humiditysample"
+  ],
+  "trials": 2,
+  "pass": "The completed official finder and driver admit the nominations, all three required equivalence pairs are present and no additional equivalence occurs."
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "model_id": "S",
+  "object_types": [
+    {
+      "id": "code",
+      "kind": "value",
+      "name": "Code",
+      "primitive": "String"
+    },
+    {
+      "id": "method",
+      "name": "Method",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "code"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "beats",
+      "reading": "{Method:winner} outperforms {Method:opponent}",
+      "roles": [
+        {
+          "role_name": "winner",
+          "object_type": "method"
+        },
+        {
+          "role_name": "opponent",
+          "object_type": "method"
+        }
+      ],
+      "sample_population": [
+        {
+          "winner": "Gamma",
+          "opponent": "Alpha"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "ring",
+          "source": "explicit",
+          "status": "confirmed",
+          "modality": "alethic",
+          "provenance": {
+            "user_quote": "The supplied source rule applies to this fact."
+          },
+          "variant": "asymmetric"
+        }
+      ]
+    }
+  ]
+}

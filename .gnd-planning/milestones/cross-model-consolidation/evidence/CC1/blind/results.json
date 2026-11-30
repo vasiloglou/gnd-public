@@ -1,0 +1,246 @@
+[
+  {
+    "trial": "broader-1",
+    "model": [
+      "claude-sonnet-4-6"
+    ],
+    "effort": "high",
+    "cost_usd": 0.05907,
+    "prompt_sha256": "582ac399eca0276fc990b8b129d17888ea8dd83a90c871e0935a7b15e479f9d4",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "subtype",
+        [
+          "researchpaper",
+          "cataloguedwork"
+        ]
+      ],
+      [
+        "subtype",
+        [
+          "bookvolume",
+          "cataloguedwork"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "bookvolume",
+          "researchpaper"
+        ]
+      ]
+    ],
+    "stderr": "",
+    "oracle": {
+      "subtype": [
+        "researchpaper",
+        "cataloguedwork"
+      ]
+    },
+    "oracle_passed": true,
+    "driver_result": "needs-decision",
+    "answer_key_sha256": "5ed9989a1ebb12f7858208a97f17a7a9583a1f321d3c51cfc75e27f34b95c482"
+  },
+  {
+    "trial": "documents-1",
+    "model": [
+      "claude-sonnet-4-6"
+    ],
+    "effort": "high",
+    "cost_usd": 0.062255099999999994,
+    "prompt_sha256": "dfae430efd2f3d39d04f771c641c9649a331690865f4a1444471870e3b62f761",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "edition",
+          "work"
+        ]
+      ]
+    ],
+    "stderr": "",
+    "oracle": {
+      "equivalent": [
+        "work",
+        "publication",
+        "paper"
+      ],
+      "excluded": [
+        "edition"
+      ]
+    },
+    "required_pair_count": 3,
+    "correct_pair_count": 3,
+    "oracle_passed": true,
+    "driver_result": "needs-decision",
+    "answer_key_sha256": "5ed9989a1ebb12f7858208a97f17a7a9583a1f321d3c51cfc75e27f34b95c482"
+  },
+  {
+    "trial": "documents-2",
+    "model": [
+      "claude-sonnet-4-6"
+    ],
+    "effort": "high",
+    "cost_usd": 0.057177,
+    "prompt_sha256": "dfae430efd2f3d39d04f771c641c9649a331690865f4a1444471870e3b62f761",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "equivalent",
+        [
+          "work",
+          "publication",
+          "paper"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "edition",
+          "work"
+        ]
+      ]
+    ],
+    "stderr": "",
+    "oracle": {
+      "equivalent": [
+        "work",
+        "publication",
+        "paper"
+      ],
+      "excluded": [
+        "edition"
+      ]
+    },
+    "required_pair_count": 3,
+    "correct_pair_count": 3,
+    "oracle_passed": true,
+    "driver_result": "needs-decision",
+    "answer_key_sha256": "5ed9989a1ebb12f7858208a97f17a7a9583a1f321d3c51cfc75e27f34b95c482"
+  },
+  {
+    "trial": "model-only-1",
+    "model": [
+      "claude-sonnet-4-6"
+    ],
+    "effort": "high",
+    "cost_usd": 0.0839181,
+    "prompt_sha256": "b0ba4de685d3d9edc789c653296859d74585c510c8e0240351a18da8a9f567e0",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "equivalent",
+        [
+          "entryepisode",
+          "inboundvisit",
+          "portcall"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "mooring",
+          "portcall"
+        ]
+      ]
+    ],
+    "stderr": "",
+    "oracle": {
+      "equivalent": [
+        "portcall",
+        "inboundvisit",
+        "entryepisode"
+      ],
+      "excluded": [
+        "mooring"
+      ]
+    },
+    "required_pair_count": 3,
+    "correct_pair_count": 3,
+    "oracle_passed": true,
+    "driver_result": "needs-decision",
+    "answer_key_sha256": "5ed9989a1ebb12f7858208a97f17a7a9583a1f321d3c51cfc75e27f34b95c482"
+  },
+  {
+    "trial": "model-only-2",
+    "model": [
+      "claude-sonnet-4-6"
+    ],
+    "effort": "high",
+    "cost_usd": 0.0737901,
+    "prompt_sha256": "b0ba4de685d3d9edc789c653296859d74585c510c8e0240351a18da8a9f567e0",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "equivalent",
+        [
+          "entryepisode",
+          "inboundvisit",
+          "portcall"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "mooring",
+          "portcall"
+        ]
+      ]
+    ],
+    "stderr": "",
+    "oracle": {
+      "equivalent": [
+        "portcall",
+        "inboundvisit",
+        "entryepisode"
+      ],
+      "excluded": [
+        "mooring"
+      ]
+    },
+    "required_pair_count": 3,
+    "correct_pair_count": 3,
+    "oracle_passed": true,
+    "driver_result": "needs-decision",
+    "answer_key_sha256": "5ed9989a1ebb12f7858208a97f17a7a9583a1f321d3c51cfc75e27f34b95c482"
+  },
+  {
+    "trial": "uncertain-1",
+    "model": [
+      "claude-sonnet-4-6"
+    ],
+    "effort": "high",
+    "cost_usd": 0.043859999999999996,
+    "prompt_sha256": "ca1dd95d8179d3d5985800d018952aa84e60e88a07497199db18176f0a9b5409",
+    "finder_exit": 0,
+    "claims": [
+      [
+        "uncertain",
+        [
+          "intakeitem",
+          "registryunit"
+        ]
+      ]
+    ],
+    "stderr": "",
+    "oracle": {
+      "uncertain": [
+        "intakeitem",
+        "registryunit"
+      ]
+    },
+    "oracle_passed": true,
+    "driver_result": "needs-decision",
+    "answer_key_sha256": "5ed9989a1ebb12f7858208a97f17a7a9583a1f321d3c51cfc75e27f34b95c482"
+  }
+]

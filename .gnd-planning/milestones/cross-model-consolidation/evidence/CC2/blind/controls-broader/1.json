@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_1",
+      "name": "Key1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "cataloguedwork",
+      "name": "CataloguedWork",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_1"
+      },
+      "description": {
+        "summary": "An intellectual work in the collection, including a book or scholarly paper."
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_cataloguedwork",
+      "reading": "{CataloguedWork} has an assigned author",
+      "roles": [
+        {
+          "object_type": "cataloguedwork",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

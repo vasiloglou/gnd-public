@@ -1,0 +1,38 @@
+{
+  "projected": [
+    {
+      "source": "I",
+      "roles": {
+        "winner": "Alpha",
+        "opponent": "Gamma"
+      },
+      "span": {
+        "document_sha256": "9a9d26024321a54972af5374714577d6eaeba9674705fe4c419d5dda92f04c1b",
+        "start": 0,
+        "end": 21,
+        "excerpt_sha256": "ee54249f8f85f8808dc15421be83000e0544e33eb6fa37f637dd0d8e01764b8e"
+      }
+    },
+    {
+      "source": "J",
+      "roles": {
+        "winner": "Alpha",
+        "opponent": "Gamma"
+      },
+      "span": {
+        "document_sha256": "6beb40a86e9ad1d5617111034345d62182722acf51065ad52e1c8e63424287db",
+        "start": 0,
+        "end": 19,
+        "excerpt_sha256": "3d47cae3cefc19962f19542f169c77ba27b24614d550c04ca9abbb7fb4f3b3e1"
+      }
+    }
+  ],
+  "oriented_tuples": [
+    {
+      "winner": "Alpha",
+      "opponent": "Gamma"
+    }
+  ],
+  "occurrences": 2,
+  "result_count_after_reviewed_bindings": 1
+}

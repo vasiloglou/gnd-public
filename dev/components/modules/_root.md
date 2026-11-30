@@ -98,12 +98,13 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `validate_anchor_sidecar(sidecar) -> AnchorSidecar` | function | 182 | Apply the same strict wire validation to an in-memory sidecar. |
 | `vocabulary_digest(model) -> str` | function | 213 | (no docstring) |
 | `canonical_document_text(raw) -> str` | function | 229 | (no docstring) |
-| `bind_anchors(sidecar, model, population_bytes, document_bytes, population) -> str` | function | 238 | (no docstring) |
-| `write_anchor_sidecar(sidecar, population_path) -> Path` | function | 274 | Atomically publish an adjacent sidecar and read it back. |
-| `lexical_ranges(source, values, *, wanted_occurrences) -> dict[str, Any]` | function | 304 | Index requested values with one trie walk over the projected document. |
-| `recognition_target(kind, expected) -> Any` | function | 407 | Canonical comparison key for one admitted recogniser value. |
-| `recognition_index(source, kinds, *, limits) -> dict[str, dict[Any, list[tuple[int, int]]]]` | function | 412 | Scan each declared numeric/date grammar once, independent of fact count. |
-| `recognised_ranges(index, kind, expected) -> list[tuple[int, int]]` | function | 465 | (no docstring) |
+| `excerpt_matches(text, start, end, expected_sha256) -> bool` | function | 238 | Verify a half-open locator against already canonicalized document text. |
+| `bind_anchors(sidecar, model, population_bytes, document_bytes, population) -> str` | function | 243 | (no docstring) |
+| `write_anchor_sidecar(sidecar, population_path) -> Path` | function | 279 | Atomically publish an adjacent sidecar and read it back. |
+| `lexical_ranges(source, values, *, wanted_occurrences) -> dict[str, Any]` | function | 309 | Index requested values with one trie walk over the projected document. |
+| `recognition_target(kind, expected) -> Any` | function | 412 | Canonical comparison key for one admitted recogniser value. |
+| `recognition_index(source, kinds, *, limits) -> dict[str, dict[Any, list[tuple[int, int]]]]` | function | 417 | Scan each declared numeric/date grammar once, independent of fact count. |
+| `recognised_ranges(index, kind, expected) -> list[tuple[int, int]]` | function | 470 | (no docstring) |
 
 ## gnd.api — `src/gnd/api.py`
 Components: cli.api
@@ -213,10 +214,10 @@ Bounded, no-follow artifact reads and publication primitives.
 | `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1292 | Remove one regular leaf only while it has the identity already read. |
 | `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1397 | Publish one complete leaf, requiring absence or an exact prior identity. |
 | `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1528 | Publish one descriptor-bound directory, writing its manifest leaf last. |
-| `canonical_report_text(payload) -> str` | function | 1740 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
-| `reject_json_constant(token) -> None` | function | 1751 | (no docstring) |
-| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1755 | (no docstring) |
-| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1764 | (no docstring) |
+| `canonical_report_text(payload) -> str` | function | 1747 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
+| `reject_json_constant(token) -> None` | function | 1758 | (no docstring) |
+| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1762 | (no docstring) |
+| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1771 | (no docstring) |
 
 ## gnd.assurance_claims — `src/gnd/assurance_claims.py`
 Components: assurance.claims
@@ -779,17 +780,19 @@ Detached model query snapshots with a bounded, content-keyed cache.
 | `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 282 | (no docstring) |
 | `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 289 | (no docstring) |
 | `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 292 | (no docstring) |
-| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 295 | (no docstring) |
-| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 298 | (no docstring) |
-| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 305 | (no docstring) |
-| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 351 | object-type id -> the value type that denotes it, or None. |
-| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 374 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
-| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 388 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
-| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 402 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
-| `ModelIndex.kind(self, identifier) -> str \| None` | method | 420 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
-| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 431 | (no docstring) |
-| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 434 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
-| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 449 | (no docstring) |
+| `ModelIndex.sorted_vocabulary(self)` | method | 295 | Return detached object rows and shared fact rows in canonical ID order. |
+| `ModelIndex.vocabulary_fields(kind, declaration)` | method | 300 | Core schema fields presented to both growth and consolidation hosts. |
+| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 310 | (no docstring) |
+| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 313 | (no docstring) |
+| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 320 | (no docstring) |
+| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 366 | object-type id -> the value type that denotes it, or None. |
+| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 389 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
+| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 403 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
+| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 417 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
+| `ModelIndex.kind(self, identifier) -> str \| None` | method | 435 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
+| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 446 | (no docstring) |
+| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 449 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
+| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 464 | (no docstring) |
 
 ## gnd.model_queries — `src/gnd/model_queries.py`
 Components: model.reference_resolution
@@ -810,10 +813,10 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | --- | --- | --- | --- |
 | `VerbalizationError` | class(ValueError) | 39 | The caller supplied a value that is not a validated ORM model. |
 | `render_growth_view(model) -> str` | function | 604 | Render a versioned, evidence-free vocabulary for an unattended host. |
-| `render_model_verbalization(model) -> str` | function | 637 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 771 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 780 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 789 | Render each selected derived fact type's rule in stable id order. |
+| `render_model_verbalization(model) -> str` | function | 631 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 765 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 774 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 783 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -1514,9 +1517,9 @@ Deterministic, projected sentences for population facts and complete witnesses.
 | --- | --- | --- | --- |
 | `PopulationVerbalizationError` | class(ValueError) | 25 | An input cannot be represented without inventing a role or reading. |
 | `validate_model_object(model) -> None` | function | 29 | Recheck both loader layers for a possibly mutated in-memory model. |
-| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 75 | A bound population contains a named record outside the verbalizer fragment. |
-| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 193 | Render every occurrence, with source indices preserved after sorting. |
-| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 241 | Render one complete offending-fact binding as a forward sentence. |
+| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 87 | A bound population contains a named record outside the verbalizer fragment. |
+| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 205 | Render every occurrence, with source indices preserved after sorting. |
+| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 253 | Render one complete offending-fact binding as a forward sentence. |
 
 ## gnd.vocabulary — `src/gnd/vocabulary.py`
 Components: model.extraction_vocabulary

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "model_sha256": "04877f93c90233c88bffbbc5bcc2c86723e71d4936701c8bd601ef7e7d52149c",
+  "groups": [
+    {
+      "members": ["paper", "publication", "work"],
+      "relation": "equivalent",
+      "rationale": "The source text explicitly states that the archive, the university and the library use three different names for the same intellectual research contribution: 'The archive calls it a work, the university a publication and the library a paper.' Each entity description confirms the same denotation. The distinct reference key types (local_key_0, local_key_1, local_key_2) reflect separate system registries, not distinct kinds of thing.",
+      "evidence": [
+        {
+          "member": "paper",
+          "declaration": "paper",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "publication",
+          "declaration": "publication",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "work",
+          "declaration": "work",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        }
+      ]
+    },
+    {
+      "members": ["edition", "paper"],
+      "relation": "distinct",
+      "rationale": "The source text states 'One contribution may appear in several distinct printed editions,' establishing a one-to-many relationship between contributions and editions. Edition denotes a particular printed instance issued on a date; paper (and its equivalents publication and work) denotes the intellectual contribution itself. The one-to-many multiplicity rules out equivalence, and the difference in ontological category — printed artefact versus intellectual content — rules out a subtype relationship in either direction.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "paper",
+          "declaration": "paper",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        }
+      ]
+    }
+  ]
+}

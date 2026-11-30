@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": [
+        "intakeitem",
+        "registryunit"
+      ],
+      "relation": "uncertain",
+      "rationale": "Both entities share an identical fact pattern\u2014each has an assigned author with the same unary role structure\u2014and both use a popular reference mode. The IntakeItem description records no membership definition, and the RegistryUnit description explicitly states its correspondence to any other registry is unspecified. The different key types (Key0 vs Key1) do not by themselves distinguish individuals. The shared fact pattern is insufficient to establish whether these denote the same kind of individual, a subtype relationship, or categorically distinct things.",
+      "evidence": [
+        {
+          "member": "intakeitem",
+          "declaration": "claim_intakeitem",
+          "bearing": "supports",
+          "span": null
+        },
+        {
+          "member": "registryunit",
+          "declaration": "claim_registryunit",
+          "bearing": "supports",
+          "span": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "ferry": {
+    "equivalent": [
+      "landing",
+      "dockingevent",
+      "arrivalcall"
+    ],
+    "excluded": [
+      "ticketscan"
+    ]
+  }
+}

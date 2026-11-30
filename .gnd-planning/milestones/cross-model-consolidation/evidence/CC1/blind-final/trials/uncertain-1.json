@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": ["intakeitem", "registryunit"],
+      "relation": "uncertain",
+      "rationale": "Both entities carry a fact with the identical reading '{X} has an assigned author' and an identical single-role structure, suggesting they may denote the same kind of thing. Against equivalence: they use distinct key types (Key0 vs Key1), indicating separate identity schemes; their names draw on different domain vocabularies (intake vs registry); and their descriptions explicitly withhold membership definitions and cross-registry correspondence. The shared assigned-author attribute alone cannot establish equivalence or determine a subtype direction.",
+      "evidence": [
+        {"member": "intakeitem",    "declaration": "claim_intakeitem",    "bearing": "supports"},
+        {"member": "registryunit",  "declaration": "claim_registryunit",  "bearing": "supports"},
+        {"member": "intakeitem",    "declaration": "intakeitem",          "bearing": "conflicts"},
+        {"member": "registryunit",  "declaration": "registryunit",        "bearing": "conflicts"}
+      ]
+    }
+  ]
+}

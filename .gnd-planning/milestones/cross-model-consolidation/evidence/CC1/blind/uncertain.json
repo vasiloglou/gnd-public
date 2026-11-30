@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_0",
+      "name": "Key0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "intakeitem",
+      "name": "IntakeItem",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_0"
+      },
+      "description": {
+        "summary": "An item with an assigned author. The archive records no membership definition."
+      }
+    },
+    {
+      "id": "local_key_1",
+      "name": "Key1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "registryunit",
+      "name": "RegistryUnit",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_1"
+      },
+      "description": {
+        "summary": "A unit with an assigned author. Its correspondence to any other registry is unspecified."
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_intakeitem",
+      "reading": "{IntakeItem} has an assigned author",
+      "roles": [
+        {
+          "object_type": "intakeitem",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_registryunit",
+      "reading": "{RegistryUnit} has an assigned author",
+      "roles": [
+        {
+          "object_type": "registryunit",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

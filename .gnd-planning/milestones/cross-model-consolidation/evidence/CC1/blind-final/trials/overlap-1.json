@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+  "groups": [
+    {
+      "members": ["certifiedwelder", "overnightinspector"],
+      "relation": "overlap",
+      "rationale": "Both denote staff members, but under different qualifying conditions: certifiedwelder requires a welding certification, overnightinspector requires assignment to a night inspection shift. The certifiedwelder description explicitly states that some perform night inspections, and the overnightinspector description explicitly states that some are certified welders. These cross-references confirm a non-empty intersection while ruling out a subtype in either direction, because neither condition entails the other: a welding certification does not place a person on the night shift, and a night-shift assignment does not confer welding certification.",
+      "evidence": [
+        {"member": "certifiedwelder", "declaration": "certifiedwelder", "bearing": "supports"},
+        {"member": "overnightinspector", "declaration": "overnightinspector", "bearing": "supports"}
+      ]
+    }
+  ]
+}

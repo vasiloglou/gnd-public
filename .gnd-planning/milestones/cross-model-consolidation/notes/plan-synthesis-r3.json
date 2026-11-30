@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "run_sha256": "c52b0b705b888c357866c3daabb26c3ae17f20b22f11010704e22bd7000ad81e",
+  "summary": "Four complete responses met the project review threshold. Codex approved with no concerns. Claude, Gemini and GLM recommended revision. Reviewers classified four of fifteen concerns as blocking. Claude and GLM independently identified a mismatch between the shared nominations reader and growth over included seed declarations. Gemini’s two concerns had no quotation match according to the panel.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-6",
+      "title": "Define when a shared seed can participate in a root-owned change.",
+      "summary": "CC1 should distinguish reading an included declaration from mutating it. Specify the supported directions for a root-to-seed subtype or merge, the disposition for unsupported pairs, and what happens to other valid nominations in the submission. Exercise the same seeded model through growth and standalone consolidation and require the seed bytes to remain intact. Carry the rule into CC2.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-seed-supertype-nomination-refused"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "growth-seed-member-eligibility-mismatch"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-published-identity-collapse"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "c1-missing-cc2-mapping-instructions"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "c2-single-document-review-gap"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc2-cross-form-leave-gate-missing"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-inline-envelope-unverified-origin"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-cross-form-preview-acceptance"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-cc3-split-decision-stores"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-preparation-aggregate-bound-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-contrary-reports-verdict-unfrozen"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-shared-excerpt-span-multiplicity"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc3-three-measurement-inventory-unpinned"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-driver-exit-code-conflict"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc1-growth-view-refactor-unscoped"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Published output cannot keep same-key individuals from different sources distinct",
+      "action": "State the publication rule in the plan and the CC3 spec for two origins that share a (reference scheme, key) pair with no approved identity. As the MVP, refuse before publication, show both origin witnesses and leave the inputs unchanged. The CC2 preview should report the collision. Add a fixture where A and B each have Method Alpha under the shared seed with no approval. Run it on A+B, B+A and the envelope, and expect that refusal. With approval, expect one individual whose per-source answers still project back through the origin map. Owner: CC3, with CC2 reporting the collision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-published-identity-collapse"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-published-identity-collapse",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Missing agent skill instructions for CC2 fact mappings",
+      "action": "Assign CC2 to extend the gnd-consolidate skill instructions to author fact-level role bindings and restricted overlaps. CC1's instructions only cover entity synonym discovery. Minimal discriminating test: Run the agent on two models with overlapping fact types; without fact mapping instructions, the agent fails to emit the CC2 role bindings. Phase owner: CC2.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-missing-cc2-mapping-instructions"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-missing-cc2-mapping-instructions",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Authoring rubric lacks instructions for auditing merged renderings",
+      "action": "Assign CC3 to define multi-document cross-contamination instructions for the independent reviewer. The existing authoring rubric handles only single documents. Minimal discriminating test: Provide a merged rendering of two conflicting documents to an independent reader using only the single-document rubric; the reader will fail to evaluate cross-source attributions. Phase owner: CC3.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c2-single-document-review-gap"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c2-single-document-review-gap",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "Cross-form leave sharing is asserted in §9 but has no acceptance check and an unpinned third input form",
+      "action": "Add a CC2 gate row exercising cross-form leave sharing (leave on A+B; the group is not re-offered on B+A or the union; an A-alone run is unchanged against pre-change controls); state that the third form is the v2 envelope recording original source digests while the legacy merged-model invocation keeps its own single-model journal; and name how the shared review directory is selected.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc2-cross-form-leave-gate-missing"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc2-cross-form-leave-gate-missing",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "Inline envelope origin digests are asserted, not recomputed from source bytes",
+      "action": "Require the inline encoding to embed each original root's exact bytes. Recompute their SHA-256 at the 'exact input and document bindings (3)' stage and refuse a mismatch. Otherwise, give an inline envelope its own source-set identity that never shares leaves with A+B. Add the altered-inline-section fixture to the CC2 parity gate. Owner: CC2.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-inline-envelope-unverified-origin"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-inline-envelope-unverified-origin",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "Define when a shared seed can participate in a root-owned change.",
+      "action": "CC1 should distinguish reading an included declaration from mutating it. Specify the supported directions for a root-to-seed subtype or merge, the disposition for unsupported pairs, and what happens to other valid nominations in the submission. Exercise the same seeded model through growth and standalone consolidation and require the seed bytes to remain intact. Carry the rule into CC2.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-seed-supertype-nomination-refused"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "growth-seed-member-eligibility-mismatch"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-seed-supertype-nomination-refused",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "growth-seed-member-eligibility-mismatch",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "Unattended replay on another input form has no rule for accepting its fresh preview",
+      "action": "In CC3, define unattended acceptance. A fresh preview on another form may be accepted without a reviewer only if its blast radius, moves, role bindings, restrictions and drops translate through the frozen origin map exactly to the preview a human accepted. Any difference stops for review with exit 3. Test it with a B+A preview that has one extra affected constraint. Owner: CC3.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-cross-form-preview-acceptance"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-cross-form-preview-acceptance",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-8",
+      "rank": 8,
+      "title": "Multi-input leaves and the CC3 publication journal live in separate stores with no stated authority",
+      "action": "Name one authority. Either require the CC3 route to take the review directory, or have it copy the reviewed restrictions into D's journal under the same lock, and check those restrictions before preview. Add a test that records a leave in the review directory and then merges to a fresh destination, and expect refusal until the leave is explicitly superseded. Also state which store holds the cumulative counters. Owners: CC2 for the store, CC3 for the check.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-cc3-split-decision-stores"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-cc3-split-decision-stores",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-9",
+      "rank": 9,
+      "title": "The preparation cap cites an aggregate bound that the input policy does not define",
+      "action": "In CC2, state the aggregate bound's value and where it comes from. It could be the per-payload bound times the number of distinct payloads, or a named new default ratified as an owner decision. Set the envelope decoder's bound to the same value so every form admits the same logical input. Add a fixture above one per-file limit but within the aggregate, on all three forms. Owner: CC2.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-preparation-aggregate-bound-undefined"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-preparation-aggregate-bound-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-10",
+      "rank": 10,
+      "title": "Contrary source reports have no frozen expected verdict",
+      "action": "Freeze the contrary fixture's target fact, constraint inventory and expected verdict before CC3 implementation. For example: both observations objectified with their own result identities and no ring violation, plus a variant against the alethic seed ring that must refuse with both witnesses. Owner: CC3.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-contrary-reports-verdict-unfrozen"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-contrary-reports-verdict-unfrozen",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-11",
+      "rank": 11,
+      "title": "Two origins citing the same excerpt produce byte-identical spans in the published row",
+      "action": "In CC3, pin how the published root represents this. One option: two identical span entries that validation admits, with multiplicity carried by the origin table (source root, fact, row index, span index). The other: a separate occurrence record. Add the shared-excerpt case to the CC3 multiplicity fixture, expecting 1 document, 1 tuple and 2 occurrences. Owner: CC3.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-shared-excerpt-span-multiplicity"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-shared-excerpt-span-multiplicity",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-12",
+      "rank": 12,
+      "title": "The three-measurement qualifier control has no pinned expected result and qualifier inventory",
+      "action": "Pin this control's frozen inventory in §9 (three result identities with settings zero-shot, few-shot and none, with occurrence and span counts), or state explicitly that measurements differing only in a retained qualifier share one result identity and are distinguished at occurrence level, and record which rule the reviewed mapping must satisfy.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc3-three-measurement-inventory-unpinned"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc3-three-measurement-inventory-unpinned",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-13",
+      "rank": 13,
+      "title": "Multi-input exit codes for missing files conflict with the decision driver's convention",
+      "action": "State which codes apply at each entry point. Either limit 66 and 74 to gnd consolidate candidates and keep 3 for the driver, or record the driver change as an owner decision. Add a missing-B case for both entry points. Owner: CC2.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-driver-exit-code-conflict"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-driver-exit-code-conflict",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-14",
+      "rank": 14,
+      "title": "The render_growth_view factoring owned by §3 is absent from CC1's scoped module surfaces and size estimate",
+      "action": "Add the model_verbalization.py factoring and its growth-v1 byte-stability regression to CC1's module surfaces and size estimate, or explicitly reassign it to the phase that first consumes the shared traversal.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc1-growth-view-refactor-unscoped"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc1-growth-view-refactor-unscoped",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    }
+  ]
+}

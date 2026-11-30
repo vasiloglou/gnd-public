@@ -1,0 +1,155 @@
+[
+  {
+    "attempt": "1",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "nominations": {
+      "version": 2,
+      "subject": {
+        "origin_sha256": "7c4f7832f9bd3f0b37ca956c67252cf5ff97f4b10a6964f795577f302114f438",
+        "pins": [
+          "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+        ],
+        "roots": [
+          "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+          "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199"
+        ]
+      },
+      "groups": [
+        {
+          "members": [
+            "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f",
+            "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e",
+            "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc"
+          ],
+          "relation": "equivalent",
+          "rationale": "All three declarations carry the same identity criterion: one research contribution indexed by the three catalogues. Publication and Paper share the exact same provenance span in B.txt (document 76dda\u2026, offsets 261\u2013350) and their descriptions explicitly name both terms for the same concept. Work in A.txt (document 7c7017\u2026, offsets 257\u2013330) states the same criterion word-for-word. The shared bi-directional identity criterion establishes equivalence across all three without additional evidence.",
+          "evidence": [
+            {
+              "member": "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f",
+              "declaration": "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 261,
+                "end": 350
+              }
+            },
+            {
+              "member": "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e",
+              "declaration": "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 261,
+                "end": 350
+              }
+            },
+            {
+              "member": "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc",
+              "declaration": "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 257,
+                "end": 330
+              }
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+            "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944"
+          ],
+          "relation": "overlap",
+          "rationale": "A cross-root key collision places the individual coded Theta as an EnsembleStrategy winner in root 5711's outperforms fact (row 1: Theta outperforms Kappa on Recall) and as an EvictionMethod opponent in root ed87's outperforms fact (row 0: Alpha outperforms Theta on Bench1). The same method code is classified under both types in their respective sources, establishing that some individuals belong to both. The names are semantically distinct (ensemble combination vs eviction policy), consistent with overlap rather than equivalence.",
+          "evidence": [
+            {
+              "member": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "declaration": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 182,
+                "end": 216
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_90a911359029b6af49534d9c6ca96ef9bcd7375832566900605b3f1e0879bfc9",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 136,
+                "end": 170
+              }
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa",
+            "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944"
+          ],
+          "relation": "overlap",
+          "rationale": "LearningMethod occupies the opponent slot (position 1) in root 5711's outperforms fact, and EvictionMethod occupies the equivalent opponent slot in root ed87's outperforms fact. The pre-computed qualified-reading group (score 90) binds these two entity slots across the corresponding facts. Both are Method subtypes playing the same structural role in analogous comparison observations. The names denote different specialisations, so overlap rather than equivalence is the appropriate assessment.",
+          "evidence": [
+            {
+              "member": "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa",
+              "declaration": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 146,
+                "end": 181
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_90a911359029b6af49534d9c6ca96ef9bcd7375832566900605b3f1e0879bfc9",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 136,
+                "end": 170
+              }
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52",
+            "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944"
+          ],
+          "relation": "overlap",
+          "rationale": "A cross-root key collision places the individual coded Alpha as a Model filling the method role in root 5711's metric fact (Alpha achieves 90 percent Recall on Bench2) and as an EvictionMethod filling the method role in root ed87's metric fact (Alpha achieves 90 percent on Bench1 under zero-shot). The same code key identifies the same individual under both types in their respective sources, supporting overlap. The names are semantically distinct, so equivalence is not warranted.",
+          "evidence": [
+            {
+              "member": "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52",
+              "declaration": "gnd_346140067599c63f5e7653e9076fbafc2f54ab1eee30b09772ee9bbb12ed603e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 217,
+                "end": 260
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_885749a40361b974aa09b4185c2c3186034eabf0cb133396d6d2b92895d8a4d4",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 204,
+                "end": 256
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "cost_usd": 0.530826,
+    "finder_exit": 0,
+    "feedback": ""
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "base": "1d7557a2",
+  "head": "24926b11597389a97534a3193a59f3d295652b7c",
+  "model": "claude-fable-5-2",
+  "effort": "high",
+  "prompt_sha256": "b021ac11bc33069daae13230529eb87811652b7620efe5c318535ad9355dde64",
+  "review_sha256": "e40f5bc83cab43d9ba8010faab517ed3a5a36e6f61d389420406c8977ca0f245",
+  "duration_ms": 168034,
+  "modelUsage": {
+    "claude-fable-5-2": {
+      "inputTokens": 2,
+      "outputTokens": 16129,
+      "cacheReadInputTokens": 3109,
+      "cacheCreationInputTokens": 11378,
+      "webSearchRequests": 0,
+      "costUSD": 0.8278458000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 14743,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11378,
+      "canonicalModel": "claude-fable-5-2",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "num_turns": 1
+}

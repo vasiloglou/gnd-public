@@ -1,0 +1,52 @@
+{
+  "base": "4780d1eb",
+  "claims": [],
+  "created": "2026-11-30T05:10:29.426288+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/notes/reviews/pr-366-repairs/diff.patch",
+      "sha256": "b03ab5c9ae2d2698dbf0feca71dbcf62dfb4ea9f6c9ccbd3f1e48b8e8066e8b5"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/st2/README.md",
+      "sha256": "662e2a434f0ee7225de8bf4fbc1c1031f8180f26ad442ee17d05b10bb604348b"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/st2/read_packet.py",
+      "sha256": "78fb1b80b5218c69f4530ceb2a96caa9ac1bf1fe2b8b2075c152814de11ca4c3"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/st2/repair/test_reader.py",
+      "sha256": "a594eda37fd248bc84ae5026eade5dc6f47863f67041284a0eb31b9c19ec9467"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "f1854974edc6d015934c3c88306b9cf89cf690d5e04bd18c888852edebef1eff"
+    },
+    {
+      "path": "src/gnd/skills/gnd-authoring/SKILL.md",
+      "sha256": "7d021af07a3c98751761813f0fd4435124b56f46a393cca92c2d7c0faa369a8b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/SKILL.md",
+      "sha256": "15b7e6fb9859f73a368c7c634976052caef4977736ff42d2c7ecf9d6457425c1"
+    },
+    {
+      "path": "tests/test_doctor_uninstall.py",
+      "sha256": "30e4e88b7feccb2cbeafe86eaafffd7ba60a4415ac2dc718229e79d9f1586312"
+    },
+    {
+      "path": "tests/test_packaged_skills.py",
+      "sha256": "ae055eef6d9a70c86b51adb6750925f44daa7ad201ddba9e8daa1db628956dc0"
+    }
+  ],
+  "head": "4df6ee05c1f3f691612c92087b2637da1100b3f2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "What defects remain in this PR repair delta, including source-mode selection, reader trace validation and inventory pins?",
+  "subject": "phase",
+  "version": 1
+}

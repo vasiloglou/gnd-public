@@ -1,0 +1,217 @@
+diff --git a/.gnd-planning/milestones/source-to-theory/st2/README.md b/.gnd-planning/milestones/source-to-theory/st2/README.md
+index e61030c2..591667d2 100644
+--- a/.gnd-planning/milestones/source-to-theory/st2/README.md
++++ b/.gnd-planning/milestones/source-to-theory/st2/README.md
+@@ -10,6 +10,8 @@ For the measurements the author kept proof, press, stock finish, margin edge, nu
+ 
+ ## Reproduction
+ 
++The offline token measurement script requires Python with `tiktoken` and the `o200k_base` encoding. Live reader replay requires an authenticated Codex CLI with access to the configured model (`gpt-6.2-sol` in the saved run) and a GND executable. These tools belong to the experiment environment.
++
+ Use the exact wheel built from the candidate skill sources, or build it with `uv build --wheel` and install it into a fresh environment. In a new directory run `gnd install --project` and `gnd doctor --project`. The original wheel digest and the byte hashes of both installed skill trees are in verification/install-proof.json. In the walkthrough directory run:
+ 
+     gnd validate model.json
+diff --git a/.gnd-planning/milestones/source-to-theory/st2/read_packet.py b/.gnd-planning/milestones/source-to-theory/st2/read_packet.py
+index e5702cbb..b6b6c7af 100644
+--- a/.gnd-planning/milestones/source-to-theory/st2/read_packet.py
++++ b/.gnd-planning/milestones/source-to-theory/st2/read_packet.py
+@@ -55,7 +55,7 @@ def run_session(instructions, attachments, destination):
+         result = subprocess.run(
+             cmd, input=prompt, text=True, capture_output=True, cwd=empty, check=False
+         )
+-    events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
++    events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+     items = [e.get("item", {}).get("type") for e in events if "item" in e]
+     trace = {
+         "cli_version": cli_version,
+@@ -66,13 +66,23 @@ def run_session(instructions, attachments, destination):
+         "items": items,
+     }
+     (destination / "receipt.json").write_text(json.dumps(trace, indent=2) + "\n")
+-    if result.returncode or not (destination / "response.txt").is_file():
+-        raise RuntimeError(
+-            result.stderr[-1000:]
+-            + str([e for e in events if e.get("type") in {"error", "turn.failed"}])[-600:]
+-        )
++    failure_events = [e for e in events if e.get("type") in {"error", "turn.failed"}]
++    if result.returncode or failure_events:
++        raise RuntimeError(result.stderr[-1000:] + str(failure_events)[-600:])
+     if set(items) - {"agent_message", "reasoning", "plan_update"}:
+         raise RuntimeError("unexpected tool use in reader trace")
++    response = destination / "response.txt"
++    if (
++        not events
++        or events[-1].get("type") != "turn.completed"
++        or not any(
++            e.get("type") == "item.completed" and e.get("item", {}).get("type") == "agent_message"
++            for e in events
++        )
++        or not response.is_file()
++        or not response.read_text().strip()
++    ):
++        raise RuntimeError("incomplete reader response or event trace")
+ 
+ 
+ def fingerprints(files):
+diff --git a/.gnd-planning/milestones/source-to-theory/st2/repair/test_reader.py b/.gnd-planning/milestones/source-to-theory/st2/repair/test_reader.py
+index 661f437c..c0552967 100644
+--- a/.gnd-planning/milestones/source-to-theory/st2/repair/test_reader.py
++++ b/.gnd-planning/milestones/source-to-theory/st2/repair/test_reader.py
+@@ -56,3 +56,42 @@ def test_packet_with_other_case_rendering(staged, tmp_path):
+     (other / "source.txt").write_text("A different document.")
+     with pytest.raises(ValueError, match="stale"):
+         host["checked_packet"](other, packet)
++
++
++@pytest.mark.parametrize(
++    ("trace", "answer", "error"),
++    [
++        ('{"type":"turn.completed"}', "", "incomplete"),
++        ('{"type":"item.completed","item":{"type":"agent_message"}}', "partial", "incomplete"),
++        (
++            (
++                ' {"type":"item.completed","item":{"type":"command_execution"}}\n'
++                '{"type":"item.completed","item":{"type":"agent_message"}}\n'
++                '{"type":"turn.completed"}'
++            ),
++            "answer",
++            "tool use",
++        ),
++        (
++            ' {"type":"item.completed","item":{"type":"agent_message"}}\n{"type":"turn.completed"}',
++            "answer",
++            None,
++        ),
++    ],
++)
++def test_live_reader_requires_a_complete_tool_free_trace(
++    tmp_path, monkeypatch, trace, answer, error
++):
++    destination = tmp_path / "review"
++    monkeypatch.setattr(subprocess, "check_output", lambda *args, **kwargs: "test CLI")
++
++    def run(cmd, **kwargs):
++        (destination / "response.txt").write_text(answer)
++        return subprocess.CompletedProcess(cmd, 0, trace, "")
++
++    monkeypatch.setattr(subprocess, "run", run)
++    if error:
++        with pytest.raises(RuntimeError, match=error):
++            host["run_session"]("review", {}, destination)
++    else:
++        host["run_session"]("review", {}, destination)
+diff --git a/AGENTS.md b/AGENTS.md
+index 9a390c1c..6c3cbeb8 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -41,8 +41,8 @@ stated scope; handoffs between skills require an explicit user selection.
+ 
+ | Skill | Entry point |
+ |---|---|
+-| gnd-authoring | [gnd-authoring](src/gnd/skills/gnd-authoring/SKILL.md) |
+ | gnd-adopt | [gnd-adopt](src/gnd/skills/gnd-adopt/SKILL.md) |
++| gnd-authoring | [gnd-authoring](src/gnd/skills/gnd-authoring/SKILL.md) |
+ | gnd-codegen | [gnd-codegen](src/gnd/skills/gnd-codegen/SKILL.md) |
+ | gnd-consolidate | [gnd-consolidate](src/gnd/skills/gnd-consolidate/SKILL.md) |
+ | gnd-conformance | [gnd-conformance](src/gnd/skills/gnd-conformance/SKILL.md) |
+diff --git a/src/gnd/skills/gnd-authoring/SKILL.md b/src/gnd/skills/gnd-authoring/SKILL.md
+index 0243342d..01011978 100644
+--- a/src/gnd/skills/gnd-authoring/SKILL.md
++++ b/src/gnd/skills/gnd-authoring/SKILL.md
+@@ -39,7 +39,7 @@ derivation_rule:
+ 
+ An invited submission qualifies on its own. An accepted submission without registration or invitation has no derivation from these facts. If the text says only “listed submissions must be registered,” the implication goes the other way and expresses a requirement. If a paper reports “over 15,000,” an exact-count row for 15,000 loses the claim. Preserve the lower bound or record the gap. Missing observations cannot by themselves justify an explicit negative fact.
+ 
+-Choose the model's source mode explicitly. For a standalone one-shot exercise use `source.mode: one-shot` and record the source digest in the host receipt. For unattended document-bound operation use `source.mode: unattended`, `source.reviewer: none`, declare the source and its raw-byte SHA-256 in `source.documents`, and attach document spans to the modeled elements and rows, and keep unattended constraints proposed under the source and modality rules in the representation reference. The host supplies the document digest when the author has no filesystem access.
++When the host authors from a document without a human reviewer, use `source.mode: unattended` and `source.reviewer: none`. An independent model reading the verbalization is still unattended. Declare the source and its raw-byte SHA-256 in `source.documents`. Attach document spans to modeled elements and rows, and follow the unattended provenance and modality rules in the representation reference. Keep constraints proposed. The host supplies the digest when the author has no filesystem access. Reserve `source.mode: one-shot` for an explicitly human-reviewed exercise where a person will edit and confirm the model.
+ 
+ In the population header identify the model and source kind. List the fact types examined in `population.covers`, including each computed head whose extension you check. Supply its expected rows as claims, independently of its premises. An empty covered relation and a relation whose evidence is unavailable have different meanings. When no source row instantiates a conditional obligation, record its vacuous verdict and exercise it in a separate hypothetical population.
+ 
+diff --git a/src/gnd/skills/gnd-model-from-text/SKILL.md b/src/gnd/skills/gnd-model-from-text/SKILL.md
+index 6d03c536..7c5d4c8f 100644
+--- a/src/gnd/skills/gnd-model-from-text/SKILL.md
++++ b/src/gnd/skills/gnd-model-from-text/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: gnd-model-from-text
+-description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a natural-language domain description by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
++description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a domain description in a stakeholder dialogue by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
+ ---
+ 
+ # GND Model From Text
+ 
++For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
++
+ ## Summary
+ 
+ **What:** Conceptual Schema Design Procedure (CSDP) — a dialogue-driven workflow (Steps 0–7) that takes a natural-language domain description (with optional sample facts and user dialogue), builds an ORM 2 conceptual model with full constraint provenance, verbalizes it for stakeholder review, and validates the committed model. Output is `model.orm.yaml` + `model.verbalization.txt`.
+@@ -112,8 +114,6 @@ Before eliciting examples, ask the user:
+ 
+ If no answer: default to **MVP-fast** when the stated goal is a prototype or an MVP slice, and to **Guided** otherwise. Record the choice in `source.mode` of the YAML.
+ 
+-For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
+-
+ #### Unattended mode — no human in the loop
+ 
+ A host pipeline that runs this skill without a person to answer (an LLM proposing the model from document passages) uses **Unattended**, not One-shot. One-shot still assumes a reviewer edits the YAML afterwards and auto-confirms library-tier constraints; Unattended confirms nothing. The host runs the LLM; GND validates the result.
+diff --git a/tests/test_doctor_uninstall.py b/tests/test_doctor_uninstall.py
+index 03715119..e03cc7c5 100644
+--- a/tests/test_doctor_uninstall.py
++++ b/tests/test_doctor_uninstall.py
+@@ -176,10 +176,18 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
+         # The dev-tools components skill (08fcfd0e) is the same kind.
+         ".claude/skills/components/SKILL.md",
+         ".claude/skills/components/references/build.md",
++        ".claude/skills/components/references/handoff-rules.json",
++        ".claude/skills/components/references/phase-branch-rules.json",
++        ".claude/skills/components/references/phase-trial-rules.json",
++        ".claude/skills/components/references/search-rules.json",
+         ".claude/skills/components/references/reader-brief.md",
+         ".claude/skills/components/references/review.md",
+         ".codex/skills/components/SKILL.md",
+         ".codex/skills/components/references/build.md",
++        ".codex/skills/components/references/handoff-rules.json",
++        ".codex/skills/components/references/phase-branch-rules.json",
++        ".codex/skills/components/references/phase-trial-rules.json",
++        ".codex/skills/components/references/search-rules.json",
+         ".codex/skills/components/references/reader-brief.md",
+         ".codex/skills/components/references/review.md",
+         # Later dev-tools deliveries: the components rules check, the
+@@ -200,6 +208,7 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
+         ".claude/skills/dev-handoff/SKILL.md",
+         ".claude/skills/dev-handoff/agents/openai.yaml",
+         ".claude/skills/dev-handoff/references/handoff.md",
++        ".claude/skills/dev-handoff/references/handoff.orm.json",
+         ".claude/skills/dev-handoff/scripts/handoff.py",
+         ".claude/skills/dev-handoff/scripts/handoff.settings.json",
+         ".claude/skills/dev-takeover/SKILL.md",
+@@ -207,6 +216,7 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
+         ".codex/skills/dev-handoff/SKILL.md",
+         ".codex/skills/dev-handoff/agents/openai.yaml",
+         ".codex/skills/dev-handoff/references/handoff.md",
++        ".codex/skills/dev-handoff/references/handoff.orm.json",
+         ".codex/skills/dev-handoff/scripts/handoff.py",
+         ".codex/skills/dev-handoff/scripts/handoff.settings.json",
+         ".codex/skills/dev-takeover/SKILL.md",
+diff --git a/tests/test_packaged_skills.py b/tests/test_packaged_skills.py
+index 22a86be3..3b750478 100644
+--- a/tests/test_packaged_skills.py
++++ b/tests/test_packaged_skills.py
+@@ -16,7 +16,7 @@ import pytest
+ 
+ from gnd import DEV_VERSION, DISTRIBUTION, resolve_version
+ 
+-EXPECTED_SKILL_FILE_COUNT = 76  # AC1 adds the bounded COUNT membership contract; IS1: gnd-induce and the vendored label schema.
++EXPECTED_SKILL_FILE_COUNT = 76  # Includes the single-document author guide and independent review prompt.
+ EXPECTED_SKILL_NAMES = frozenset({'gnd-authoring', 'gnd-consolidate', 'gnd-adopt', 'gnd-induce', 'gnd-judge-fact-types', 'gnd-model-multivalued', 'gnd-codegen', 'gnd-conformance', 'gnd-dev-session', 'gnd-extract', 'gnd-export', 'gnd-model-evolve', 'gnd-model-from-code', 'gnd-model-from-text', 'gnd-new-project', 'gnd-orm-core', 'gnd-render-doc', 'gnd-review-panel', 'gnd-review-panel-light', 'gnd-solve', 'gnd-update-review-panel'})
+ EXPECTED_SKILL_FILES = frozenset({'gnd-authoring/SKILL.md', 'gnd-authoring/review.md', 'gnd-consolidate/SKILL.md', 'gnd-induce/SKILL.md', 'gnd-orm-core/references/labels.schema.json', 'gnd-judge-fact-types/SKILL.md', 'gnd-model-multivalued/SKILL.md', 'gnd-orm-core/references/type-evidence.schema.json', 'gnd-orm-core/references/type-judgements.schema.json', 'gnd-dev-session/references/judgment-contract.md', 'gnd-adopt/SKILL.md', 'gnd-adopt/migration.schema.json', 'gnd-adopt/references/gsd-environment-cleanup.md', 'gnd-adopt/references/gsd-mapping.md', 'gnd-adopt/scripts/verify_migration.py', 'gnd-codegen/SKILL.md', 'gnd-codegen/references/architecture-contract.md', 'gnd-codegen/references/codegen-contract.md', 'gnd-conformance/SKILL.md', 'gnd-conformance/references/conformance-contract.md', 'gnd-dev-session/SKILL.md', 'gnd-dev-session/references/session-v7-contract.md', 'gnd-export/SKILL.md', 'gnd-export/references/export-contract.md', 'gnd-export/references/witness-contract.md', 'gnd-export/references/witness.schema.json', 'gnd-extract/SKILL.md', 'gnd-extract/references/extraction-contract.md', 'gnd-model-evolve/SKILL.md', 'gnd-model-evolve/references/evolution-contract.md', 'gnd-model-from-code/SKILL.md', 'gnd-model-from-code/references/recovery-contract.md', 'gnd-model-from-text/SKILL.md', 'gnd-model-from-text/USAGE.md', 'gnd-model-from-text/evals/README.md', 'gnd-model-from-text/evals/cases.json', 'gnd-model-from-text/evals/expected/synthetic_good_user.orm.yaml', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/README.md', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/dialogue.md', 'gnd-model-from-text/evals/reviewability_checklist.md', 'gnd-model-from-text/examples/library_with_subtypes.dialogue.md', 'gnd-model-from-text/examples/library_with_subtypes.orm.yaml', 'gnd-model-from-text/examples/movie_catalog.dialogue.md', 'gnd-model-from-text/examples/movie_catalog.orm.yaml', 'gnd-model-from-text/examples/objectification_in_enrollment.dialogue.md', 'gnd-model-from-text/examples/objectification_in_enrollment.orm.yaml', 'gnd-model-from-text/examples/reference_scheme_elicitation.dialogue.md', 'gnd-model-from-text/examples/reference_scheme_elicitation.orm.yaml', 'gnd-model-from-text/references/csdp-workflow.md', 'gnd-model-from-text/references/dialogue-patterns.md', 'gnd-model-from-text/references/unattended-growth.md', 'gnd-model-from-text/scripts/validate_model.py', 'gnd-new-project/SKILL.md', 'gnd-orm-core/SKILL.md', 'gnd-orm-core/references/constraint-inference.md', 'gnd-orm-core/references/coverage-and-element-addressing.md', 'gnd-orm-core/references/constraint-reference.md', 'gnd-orm-core/references/halpin-posture.md', 'gnd-orm-core/references/milestone-record-format.md', 'gnd-orm-core/references/orm-meta.schema.json', 'gnd-orm-core/references/population-format.md', 'gnd-orm-core/references/population.schema.json', 'gnd-orm-core/references/provenance-and-modality.md', 'gnd-orm-core/references/representation-format.md', 'gnd-orm-core/references/steps.schema.json', 'gnd-orm-core/references/verbalization-patterns.md', 'gnd-render-doc/SKILL.md', 'gnd-render-doc/references/rendering-contract.md', 'gnd-review-panel/SKILL.md', 'gnd-review-panel/references/review-contract.md', 'gnd-review-panel-light/SKILL.md', 'gnd-solve/SKILL.md', 'gnd-update-review-panel/SKILL.md', 'gnd-update-review-panel/agents/openai.yaml', 'gnd-update-review-panel/scripts/update_harnesses.py'})
+ FROZEN_BASE_DEPENDENCIES = {'jsonschema', 'pydantic', 'ruamel-yaml'}
+@@ -305,7 +305,7 @@ def test_the_packaged_tree_holds_exactly_the_named_skills() -> None:
+     assert root.is_dir(), 'gnd/skills resource directory is absent (see the sibling test)'
+     names = {rel.split('/')[0] for rel, _ in iter_skill_files(root)}
+     assert names == EXPECTED_SKILL_NAMES, f'packaged skills are {sorted(names)}, expected {sorted(EXPECTED_SKILL_NAMES)}.\n  missing: {sorted(EXPECTED_SKILL_NAMES - names)}\n  extra:   {sorted(names - EXPECTED_SKILL_NAMES)}'
+-    assert len(EXPECTED_SKILL_NAMES) == 21, 'the packaged surface is exactly the named skills; another is a decision with a plan behind it, not an edit to this literal (the latest: gnd-induce, induction-skill IS1)'
++    assert len(EXPECTED_SKILL_NAMES) == 21, 'the packaged surface is exactly the named skills; another is a decision with a plan behind it, not an edit to this literal'
+ 
+ def _relative_links(root: Traversable) -> tuple[set[tuple[str, str]], int, list[str]]:
+     """Every (file, relative target) edge of the packaged skill tree, the number of link occurrences,

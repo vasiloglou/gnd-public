@@ -51,4 +51,6 @@ ST1 uses its specified GND commands and control expectations. ST2 verifies packa
 
 ## 10. Decisions and readiness
 
+**Milestone close, 2026-11-30.** ST1 and ST2 have completed their approved scope. The [close record](../007-milestone-close.md) records the independent reviews, reproduced repairs, owner decision and residuals. The paragraph below preserves the original gate-time status.
+
 The single-document boundary is settled. ST1 awaits the owner's ruling on this concrete plan and spec. ST2 follows the ST1 record and its own spec gate. The earlier 12-document pilot and its provider, spend and split decisions retire with ST3. No phase or close acceptance is recorded yet.

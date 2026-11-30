@@ -1,0 +1,27 @@
+{
+  "inputs": {
+    "A source document": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+    "A attributed source view model.txt": "ec001fcec32d1f78e99d25578a8146db94f89693956b79e744bdead4a99e7b34",
+    "A attributed source view published-model.txt": "c51671fc8f6a8d51bd17098664959117d67dde480db0cd954a52b75e083a5769",
+    "A attributed source view population.json": "66dfbb6ff59440a692d102c7fcc9805134b0cdf1600bca6c1139ea52cf7d2279",
+    "B source document": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+    "B attributed source view model.txt": "07e43f28b7938f8d7126a25425490c96efac8d3c2d9e08e2f1d919f22837a25a",
+    "B attributed source view published-model.txt": "1e04d46413058b0310db2895bac139c0ff03af8f3a0452c4c434cf49f7668e20",
+    "B attributed source view population.json": "233bc14b816dd73e3c2592a9f8c4a9707e76f73c78a3760ed0dbad598a813005",
+    "merged model.txt": "87fc37633685cef6dc0cff2813a772c1835feece6df5b5f980fde46e68df6a02",
+    "merged population.json": "6f48dfea74fb64ff503bcf41c099de832796c2105b45abebc8cd780e4121423d",
+    "merged attributions.json": "764039258879d8d364c726cfb60256c8d3f3c02fb598fd5bcbcedda8bd95b318",
+    "source-local entity keys": "76331ba207491b9f6cdc1ecbe14b03df3afc2ddd8a5a077bc9208adf89ea3cf9",
+    "reviewed role coordinates": "0e7f00aea826783b161635529dd9cedb6a525ec2be87c4859706077a2c22a565",
+    "reviewed identity pairs": "255927472c89f53c71b55b84ed695b483741e8db11094de47bc2103cec3cda61",
+    "retained fact decisions": "45b55d683d2a6462576591977e03d66b4a539930866e8783ab60e2f787e85fc8",
+    "fact coordinates": "5dcff17c7edb60ecb257d2fc509dfd7368216cf696c8d8049e9dc54dee3ca943"
+  },
+  "prompt_sha256": "03121ec7c58c30a9924a3d7e8928f875469881b5e335b0fb5c050735b23eeab1",
+  "model_sha256": "b1bf76c6f1f8dfe7389473450fb785962a8a401db334cef0b37a5a9c1da122dc",
+  "population_sha256": "a58ff73dd3ad5e677d673a2dafcdbaf6a59509ccbf0fd65b0cce850485a3c322",
+  "source_models": {
+    "A": "116bad305dbebabd9d2ba170fb25fba17d667e9f7bef13697395fdded7fe1a96",
+    "B": "17644526a94676351bb9b5dbde54a11997a9bf5393eb493f0b975cc07b3061d3"
+  }
+}

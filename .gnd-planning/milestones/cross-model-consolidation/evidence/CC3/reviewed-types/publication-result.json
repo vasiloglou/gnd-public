@@ -1,0 +1,97 @@
+{
+  "implementation": "46b224e4",
+  "frozen_case": "3e8651f2",
+  "canonical_type": "Work",
+  "source_types": [
+    "A/work",
+    "B/paper",
+    "B/publication"
+  ],
+  "contribution_individuals_joined": 0,
+  "comparisons": [
+    {
+      "source": [
+        "B/beats"
+      ],
+      "reading": "{EnsembleStrategy} outperforms {LearningMethod} on {Metric}",
+      "players": {
+        "winner": "EnsembleStrategy",
+        "opponent": "LearningMethod",
+        "metric": "Metric"
+      },
+      "rows": [
+        {
+          "metric": "Accuracy",
+          "opponent": "Beta",
+          "winner": "Delta"
+        },
+        {
+          "metric": "Recall",
+          "opponent": "Kappa",
+          "winner": "Theta"
+        }
+      ]
+    },
+    {
+      "source": [
+        "A/beats"
+      ],
+      "reading": "{EvictionMethod} outperforms {EvictionMethod} on {Benchmark}",
+      "players": {
+        "winner": "EvictionMethod",
+        "opponent": "EvictionMethod",
+        "benchmark": "Benchmark"
+      },
+      "rows": [
+        {
+          "benchmark": "Bench1",
+          "opponent": "Theta",
+          "winner": "Alpha"
+        },
+        {
+          "benchmark": "Bench2",
+          "opponent": "Eta",
+          "winner": "Gamma"
+        }
+      ]
+    }
+  ],
+  "source_occurrences": 7,
+  "public_cli_validation": "passed with both source texts",
+  "prior_corrected_case": "unchanged",
+  "distinct_input_routes_with_identical_files": 4,
+  "verification": {
+    "affected_tests_passed": 135,
+    "component_index": "0 findings",
+    "one_root_compatibility": "matches CC1",
+    "layer_measurement": "matches accepted baseline",
+    "ruff": "14 findings, all match accepted baseline"
+  },
+  "sha256": {
+    "choices.json": "e5946592c23165a76d32ad5cd11a913fc1e2174e78279dc20b26b8d87cbec809",
+    "nominations.json": "682627ac00cb84e1bd651eceb33e7aac0a07bd3cb7f9b079ca7556eac382adb3",
+    "expectations.json": "80cac746cf9648a452b82753d35bbe2d57a5a2b6afd029a57e4430859d715ab2",
+    "decision-ledger.json": "6190e083ade05cb6b87d2d2154cee1086be22c2d49cd77b634279c6549a38674",
+    "publication-receipt.json": "6d8167204e6dbb343e45a0385778e3695a0b35c5c997d7e3e0a4d8d9ef94b891"
+  },
+  "published_type_extensions": {
+    "Model": [
+      "Alpha"
+    ],
+    "Work": [],
+    "LearningMethod": [
+      "Beta",
+      "Kappa"
+    ],
+    "EnsembleStrategy": [
+      "Delta",
+      "Theta"
+    ],
+    "EvictionMethod": [
+      "Alpha",
+      "Eta",
+      "Gamma",
+      "Theta"
+    ]
+  }
+}

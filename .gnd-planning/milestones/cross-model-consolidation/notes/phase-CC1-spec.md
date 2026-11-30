@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Revised following the [final Fable review](fable-final-plan-review.md). The [earlier delegated ruling](../002-plan-gate.md) binds the spec digest recorded there. This revision awaits the milestone plan gate.
+Revised following the [final Fable review](fable-final-plan-review.md). The [earlier delegated ruling](../002-plan-gate.md) binds the spec digest recorded there. The [current delegated plan gate](../007-plan-gate.md) records approval of this revised spec.
 
 ## 2. Provenance
 

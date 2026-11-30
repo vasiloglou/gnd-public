@@ -188,11 +188,13 @@ def _check_mutation(decision, group, before, after):
             continue
         raise ValueError("proposal operation outside the reviewed group")
     if reference_redirected:
-        # Multiple inheritance can acquire a resolved reference only after the merge.
-        old_references = old.reference_value_types()
+        # Multiple parents can agree on a primitive even when their reference IDs differ.
+        old_references, new_references = old.reference_value_types(), new.reference_value_types()
+        players = {player for roles in new_roles.values() for player in roles.values()}
         dependent_players = {
-            player for player, reference in new.reference_value_types().items()
-            if old_references.get(player) != reference
+            player for player in players
+            if old_references.get(player) != new_references.get(player)
+            or old.primitive(player, variant="strict") != new.primitive(player, variant="strict")
         }
         affected.update(
             key for key, roles in new_roles.items() if dependent_players.intersection(roles.values())

@@ -491,16 +491,23 @@ def test_merge_reference_value_types(tmp_path, change):
     assert step(path, decision=choice)["reason"] == "already-completed"
 
 
-def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path):
+@pytest.mark.parametrize("resolution", ["value-type", "primitive"])
+def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path, resolution):
+    from gnd.errors import PopulationValidationError
+
     path = tmp_path / "model.json"
     left, right = [
         {"id": name.lower(), "name": name, "kind": "value", "primitive": "String"}
         for name in ("MethodNameB", "MethodNameC")
     ]
+    other = {"id": "code", "name": "Code", "kind": "value", "primitive": "Integer"}
+    if resolution == "primitive":
+        right["primitive"] = "Integer"
+    second_parent_key = other if resolution == "primitive" else right
     parents = [
         {"id": name.lower(), "name": name, "kind": "entity",
          "reference": {"mode": "popular", "value_type": value["id"]}}
-        for name, value in (("Method", left), ("Procedure", right))
+        for name, value in (("Method", left), ("Procedure", second_parent_key))
     ]
     child = {"id": "hybrid", "name": "Hybrid", "kind": "entity", "inherits_reference": True,
              "subtype_of": [p["id"] for p in parents]}
@@ -513,8 +520,11 @@ def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path):
     rule = {"type": "value", "object_type": right["id"], "allowed": ["a", "c"],
             "source": "user-supplied", "status": "confirmed", "modality": "alethic",
             "provenance": {"user_quote": "Only a or c is allowed."}}
-    original = json.dumps({"version": 1, "object_types": [left, right, *parents, child],
-                           "fact_types": facts, "constraints": [rule]})
+    if resolution == "primitive":
+        # The child keeps two distinct reference IDs but now both identify integers.
+        facts = [facts[0]]
+    original = json.dumps({"version": 1, "object_types": [left, right, other, *parents, child],
+                           "fact_types": facts, "constraints": [rule] if resolution == "value-type" else []})
     path.write_text(original)
     (tmp_path / "model.verbalization.txt").write_text("original")
     info = step(path)
@@ -530,6 +540,10 @@ def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path):
     preview = service.preview(proposal)
     reviewed = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
     choice = decision(info, "merge", preview=reviewed.model_dump(mode="json"))
-    with pytest.raises(ValueError, match="candidate samples do not establish an affected constraint"):
+    if resolution == "value-type":
+        refused = pytest.raises(ValueError, match="candidate samples do not establish an affected constraint")
+    else:
+        refused = pytest.raises(PopulationValidationError)
+    with refused:
         step(path, decision=choice)
     assert path.read_text() == original

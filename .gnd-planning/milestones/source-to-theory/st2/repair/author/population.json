@@ -1,0 +1,70 @@
+{
+  "population": {
+    "model": "model.orm.json",
+    "model_id": "leaflet_desk_evening_proof_notes",
+    "source": "agent-output",
+    "covers": [
+      "proof_received_legibility_pass",
+      "proof_color_pass_receipt",
+      "proof_meets_display_queue_two_pass_condition",
+      "proof_margin_measurement",
+      "reader_reported_caption_easier_to_read"
+    ]
+  },
+  "facts": {
+    "proof_received_legibility_pass": [
+      {
+        "proof": "Juniper"
+      },
+      {
+        "proof": "Elm"
+      }
+    ],
+    "proof_color_pass_receipt": [
+      {
+        "proof": "Juniper",
+        "received": true
+      },
+      {
+        "proof": "Elm",
+        "received": false
+      }
+    ],
+    "proof_meets_display_queue_two_pass_condition": [
+      {
+        "proof": "Juniper"
+      }
+    ],
+    "proof_margin_measurement": [
+      {
+        "proof": "Juniper",
+        "press": "amber",
+        "stock": "matte",
+        "position": "top",
+        "margin_mm": 8
+      },
+      {
+        "proof": "Juniper",
+        "press": "amber",
+        "stock": "matte",
+        "position": "bottom",
+        "margin_mm": 11
+      },
+      {
+        "proof": "Juniper",
+        "press": "amber",
+        "stock": "gloss",
+        "position": "top",
+        "margin_mm": 10
+      }
+    ],
+    "reader_reported_caption_easier_to_read": [
+      {
+        "reader": "evening reader",
+        "proof": "Juniper",
+        "easier_stock": "matte",
+        "comparison_stock": "gloss"
+      }
+    ]
+  }
+}

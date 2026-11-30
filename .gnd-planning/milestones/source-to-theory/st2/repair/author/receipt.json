@@ -1,0 +1,19 @@
+{
+  "cli_version": "codex-cli 0.172.0",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "exit": 0,
+  "usage": [
+    {
+      "input_tokens": 418838,
+      "cached_input_tokens": 343680,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 6831,
+      "reasoning_output_tokens": 425
+    }
+  ],
+  "items": [
+    "agent_message",
+    "agent_message"
+  ]
+}

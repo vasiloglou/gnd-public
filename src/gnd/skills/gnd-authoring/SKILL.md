@@ -39,6 +39,10 @@ derivation_rule:
 
 An invited submission qualifies on its own. An accepted submission without registration or invitation has no derivation from these facts. If the text says only “listed submissions must be registered,” the implication goes the other way and expresses a requirement. If a paper reports “over 15,000,” an exact-count row for 15,000 loses the claim. Preserve the lower bound or record the gap. Missing observations cannot by themselves justify an explicit negative fact.
 
+Choose the model's source mode explicitly. For a standalone one-shot exercise use `source.mode: one-shot` and record the source digest in the host receipt. For unattended document-bound operation use `source.mode: unattended`, `source.reviewer: none`, declare the source and its raw-byte SHA-256 in `source.documents`, and attach document spans to the modeled elements and rows, and keep unattended constraints proposed under the source and modality rules in the representation reference. The host supplies the document digest when the author has no filesystem access.
+
+In the population header identify the model and source kind. List the fact types examined in `population.covers`, including each computed head whose extension you check. Supply its expected rows as claims, independently of its premises. An empty covered relation and a relation whose evidence is unavailable have different meanings. When no source row instantiates a conditional obligation, record its vacuous verdict and exercise it in a separate hypothetical population.
+
 Deliver the loadable model, its source-backed population and a separate claim ledger. Give each ledger entry a passage locator, the claim and its status (observation, definition, requirement, attributed finding or deduction), and the model IDs and named row bindings that express it. For a gap, name the missing evidence or language capability. Preserve table coordinates, units, signs, bounds and unreported cells. When reporting a proposed explanation, retain its attribution and qualifications.
 
 ## Check and compare

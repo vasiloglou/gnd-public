@@ -1517,9 +1517,9 @@ Deterministic, projected sentences for population facts and complete witnesses.
 | --- | --- | --- | --- |
 | `PopulationVerbalizationError` | class(ValueError) | 25 | An input cannot be represented without inventing a role or reading. |
 | `validate_model_object(model) -> None` | function | 29 | Recheck both loader layers for a possibly mutated in-memory model. |
-| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 75 | A bound population contains a named record outside the verbalizer fragment. |
-| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 193 | Render every occurrence, with source indices preserved after sorting. |
-| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 241 | Render one complete offending-fact binding as a forward sentence. |
+| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 87 | A bound population contains a named record outside the verbalizer fragment. |
+| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 205 | Render every occurrence, with source indices preserved after sorting. |
+| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 253 | Render one complete offending-fact binding as a forward sentence. |
 
 ## gnd.vocabulary — `src/gnd/vocabulary.py`
 Components: model.extraction_vocabulary

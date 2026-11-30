@@ -1,0 +1,629 @@
+"""Build a destination ORM model and reversible occurrence mappings in memory."""
+
+from collections import defaultdict
+from copy import deepcopy
+
+from gnd.artifacts import canonical_json_bytes, sha256_hex
+from gnd.evolve.consolidation_inputs import digest
+from gnd.evolve.nominations import located_spans
+from gnd.evolve.publication_keys import SourceIdentities
+from gnd.evolve.publication_rules import lifted_rules, translate_rule
+from gnd.model._validation import _PLACEHOLDER
+from gnd.model_queries import ordered_declared_roles, reference_fact_ids
+
+
+def _ordered_spans(spans):
+    located = {
+        (s["document_sha256"], s["start"], s["end"], s["excerpt_sha256"]): s for s in spans if s
+    }
+    return [located[k] for k in sorted(located)]
+
+
+class Destination:
+    def __init__(self, bundle, choices):
+        self.bundle = bundle
+        self.choices = choices
+        self.sources = {s.sha256: s for s in bundle.sources}
+        self.coords = {r["alias"]: r for r in bundle.table["declarations"]}
+        self.reserved = set()
+        self.names = {}
+        self.objects = {}
+        self.facts = {}
+        self.rows = {}
+        self.occurrences = []
+        self.audit = []
+        self.files = {}
+        self.constraints = []
+        self.common_players = {}
+        self.scoped_facts = {}
+
+        self.locations = defaultdict(list)
+        for entry in bundle.table["occurrences"]:
+            self.locations[entry["origin"], entry["fact"], entry["row"]].append(entry)
+        self.unattended = all(
+            (s.model.source or {}).get("mode") == "unattended" for s in bundle.sources
+        )
+        if not self.unattended and any(
+            (s.model.source or {}).get("mode") == "unattended" for s in bundle.sources
+        ):
+            raise ValueError(
+                "mixed source modes require a representable reviewed provenance policy"
+            )
+        # All retained seed IDs, including constraints, precede generated names.
+        for source in bundle.seed_sources.values():
+            self.reserved.update(r.element_id for r in source.model._provenance if r.element_id)
+            self.reserved.update(source.aliases)
+            for _, constraint, _ in source.index.iter_constraints_shared():
+                if constraint.get("id"):
+                    self.reserved.add(constraint["id"])
+        for alias, coord in self.coords.items():
+            if coord["origin"] in bundle.pins:
+                self.names[alias] = coord["local_id"]
+            else:
+                self.names[alias] = self.allocate(alias)
+        self._copy_objects()
+
+    def allocate(self, proposed):
+        key, suffix = proposed, 0
+        while key in self.reserved:
+            suffix += 1
+            key = proposed + "_" + str(suffix)
+        self.reserved.add(key)
+        return key
+
+    def generated(self, kind, *parts):
+        return self.allocate("gnd_" + digest([kind, *parts]))
+
+    def _copy_objects(self):
+        for alias, coord in self.coords.items():
+            if coord["kind"] != "object":
+                continue
+            obj = deepcopy(self.bundle.declarations[alias])
+            if coord["origin"] in self.sources:
+                source = self.sources[coord["origin"]]
+                if obj.get("derivation_rule") or obj.get("objectifies"):
+                    raise ValueError("unrepresented carried object derivation or objectification")
+                if obj.get("subtype_of"):
+                    obj["subtype_of"] = [self.names[source.aliases[p]] for p in obj["subtype_of"]]
+                reference = obj.get("reference") or {}
+                if reference.get("value_type"):
+                    reference["value_type"] = self.names[source.aliases[reference["value_type"]]]
+            obj.setdefault("name", coord["local_id"])
+            obj["id"] = self.names[alias]
+            self.objects[obj["id"]] = obj
+
+    def _provenance(self, spans):
+        spans = _ordered_spans(spans)
+        if self.unattended and not spans:
+            raise ValueError(
+                "an unattended generated declaration requires a verified physical span"
+            )
+        return {"provenance": {"spans": spans}} if spans else {}
+
+    def _source_spans(self, alias):
+        spans, rows = located_spans(self.bundle.declarations[alias].get("provenance"))
+        return spans or [span for _, span in rows]
+
+    def _general_player(self, name, players, spans):
+        underlying = [self.objects[self.names[p]] for p in players]
+        kinds = {o["kind"] for o in underlying}
+        if len(kinds) != 1:
+            raise ValueError("a general player cannot mix value and entity types")
+        if kinds == {"entity"}:
+            domains = set(players)
+            if name in self.names:
+                domains.add(name)
+            signatures = {
+                digest(self.identities.key_shapes[p])
+                for p in domains
+                if p in self.identities.key_shapes
+            }
+            if len(signatures) != 1 or any(p not in self.identities.schemes for p in domains):
+                raise ValueError(
+                    "general player requires compatible reference modes, units and typed keys"
+                )
+        if name in self.names:
+            target = self.names[name]
+            if target not in self.objects or self.objects[target]["kind"] not in kinds:
+                raise ValueError("reviewed general player is not a compatible object")
+        else:
+            target = self.common_players.get(name)
+            if target is None:
+                target = self.generated("general-player", name)
+                self.common_players[name] = target
+            obj = {
+                "id": target,
+                "name": name,
+                "kind": underlying[0]["kind"],
+                **self._provenance(spans),
+            }
+            if obj["kind"] == "value":
+                properties = [
+                    {k: o[k] for k in ("primitive", "precision", "scale") if k in o}
+                    for o in underlying
+                ]
+                if not all(p == properties[0] for p in properties):
+                    raise ValueError("incompatible value representations for general player")
+                obj.update(properties[0])
+            else:
+                value_type = min(self.names[self.identities.schemes[p][1]] for p in players)
+                reference, _ = self.identities.key_shapes[players[0]]
+                obj["reference"] = {**reference, "value_type": value_type}
+            if target in self.objects:
+                existing = self.objects[target]
+                if any(
+                    existing.get(k) != obj.get(k)
+                    for k in ("kind", "primitive", "precision", "scale", "reference")
+                ):
+                    raise ValueError("a reviewed general player has inconsistent identification")
+                obj.update(
+                    self._provenance([*existing.get("provenance", {}).get("spans", []), *spans])
+                )
+            self.objects[target] = obj
+        dest = self.objects[target]
+        for alias in players:
+            coord = self.coords[alias]
+            obj = self.objects[self.names[alias]]
+            if obj["kind"] == "value":
+                if any(obj.get(k) != dest.get(k) for k in ("primitive", "precision", "scale")):
+                    raise ValueError("reviewed player changes value representation")
+                continue
+            source = self.sources.get(coord["origin"]) or self.bundle.seed_sources[coord["origin"]]
+            possible = {
+                self.names[source.aliases[p]]
+                for p in {coord["local_id"], *source.index.supertype_closure(coord["local_id"])}
+            }
+            if target not in possible and target not in obj.get("subtype_of", []):
+                if coord["origin"] in self.bundle.pins:
+                    raise ValueError("generalization would change an immutable seed declaration")
+                obj.setdefault("subtype_of", []).append(target)
+                obj.setdefault("inherits_reference", not bool(obj.get("reference")))
+        return target
+
+    def _new_fact(self, identifier, role_specs, spans):
+        roles = [{"role_name": name, "object_type": player} for name, player in role_specs]
+        slots = [
+            "{" + self.objects[player]["name"] + ":" + name + "}" for name, player in role_specs
+        ]
+        tail = " and ".join(
+            name + " " + slot for (name, _), slot in zip(role_specs[1:], slots[1:], strict=True)
+        )
+        reading = slots[0] + (" has " + tail if tail else " is recorded")
+        self.facts[identifier] = {
+            "id": identifier,
+            "reading": reading,
+            "roles": roles,
+            **self._provenance(spans),
+        }
+
+    def _add(self, fact, row, spans):
+        index = self.rows.setdefault(fact, {})
+        key = digest(row)
+        if key not in index:
+            index[key] = (len(index), row, [])
+        number, _, observed = index[key]
+        observed.extend(s for s in spans if s)
+        return number
+
+    def _binding(self, role, fact, index, target_role, identity, result_role=None):
+        return {
+            "source_role": role,
+            "target_fact": fact,
+            "target_row": index,
+            "target_role": target_role,
+            **({"identity": identity} if identity else {}),
+            **({"result_role": result_role} if result_role else {}),
+        }
+
+    def _witness(self, source, alias, index, result, bindings, dropped):
+        local = self.coords[alias]["local_id"]
+        for occurrence in self.locations[source.sha256, local, index]:
+            self.occurrences.append(
+                {**occurrence, "result": result, "bindings": bindings, "drops": dropped}
+            )
+
+    def _translated_roles(self, source, alias, index, row, role_names):
+        return {
+            role: self.identities.translate(source, alias, index, role, row[role])
+            for role in role_names
+        }
+
+    def carried(self, source, alias, keep, *, witness=True, target=None):
+        original = source.index.fact_type(self.coords[alias]["local_id"])
+        if original.get("derivation_rule") or original.get("objectified_as"):
+            raise ValueError("unrepresented carried fact derivation or objectification")
+        declared = ordered_declared_roles(original)
+        target = target or self.names[alias]
+        fact = deepcopy(original)
+        fact["id"] = target
+        fact["roles"] = [
+            {**r, "object_type": self.names[source.aliases[r["object_type"]]]} for r in declared
+        ]
+        for field in ("reading", "inverse_reading"):
+            if field not in fact:
+                continue
+            by_name = {r["role_name"]: r for r in ordered_declared_roles(fact)}
+            tokens = iter(ordered_declared_roles(fact))
+
+            def translate(match, field=field, by_name=by_name, tokens=tokens):
+                _, sep, qualifier = match.group()[1:-1].partition(":")
+                if field == "inverse_reading":
+                    if not sep or qualifier.strip() not in by_name:
+                        raise ValueError("inverse template needs a named source binding")
+                    role = by_name[qualifier.strip()]
+                else:
+                    role = next(tokens)
+                return (
+                    "{"
+                    + self.objects[role["object_type"]]["name"]
+                    + (sep + qualifier if sep else "")
+                    + "}"
+                )
+
+            fact[field] = _PLACEHOLDER.sub(translate, fact[field])
+        if fact.get("constraints"):
+            fact["constraints"] = [
+                translate_rule(rule, source, self.names) for rule in fact["constraints"]
+            ]
+        fact.pop("sample_population", None)
+        if "provenance" in fact:
+            fact["provenance"].pop("sample_spans", None)
+        self.facts[target] = fact
+        samples = source.samples(original)
+        for i in keep:
+            translated = self._translated_roles(
+                source, alias, i, samples[i], [r["role_name"] for r in declared]
+            )
+            spans = [e["span"] for e in self.locations[source.sha256, original["id"], i]]
+            number = self._add(target, {k: v for k, (v, _) in translated.items()}, spans)
+            if witness:
+                bindings = [
+                    self._binding(role, target, number, role, ident)
+                    for role, (_, ident) in translated.items()
+                ]
+                self._witness(source, alias, i, None, bindings, [])
+
+    def mapped(self, group):
+        data = group["evidence"]
+        target_name = data["target"]
+        selected = data["sources"]
+        general = self.generated("mapped-fact", target_name, group["members"])
+        spans = [span for entry in selected for span in self._source_spans(entry["fact"])]
+        code = self.generated("result-code", general)
+        result = self.generated("result-object", general)
+        self.objects[code] = {
+            "id": code,
+            "kind": "value",
+            "name": target_name + " identifier",
+            "primitive": "String",
+            **self._provenance(spans),
+        }
+        self.objects[result] = {
+            "id": result,
+            "kind": "entity",
+            "name": target_name + " result",
+            "reference": {"mode": "popular", "value_type": code},
+            **self._provenance(spans),
+        }
+        players = {
+            k: self._general_player(name, data["source_players"][k], spans)
+            for k, name in data["players"].items()
+        }
+        result_role = "result"
+        while result_role in players:
+            result_role += "_"
+        general_roles = sorted(
+            {
+                r["target"]
+                for s in selected
+                for r in s["role_mappings"]
+                if r["disposition"] == "role"
+            }
+        )
+        self._new_fact(
+            general, [(result_role, result), *[(r, players[r]) for r in general_roles]], spans
+        )
+        qualifier_facts = {}
+        for name in sorted(players.keys() - set(general_roles)):
+            qual = self.generated("qualifier", general, name)
+            qualifier_facts[name] = qual
+            qualifier_spans = [
+                span
+                for entry in selected
+                for binding in entry["role_mappings"]
+                if binding["disposition"] == "qualifier" and binding["target"] == name
+                for span in self._source_spans(entry["fact"])
+            ]
+            self._new_fact(qual, [(result_role, result), (name, players[name])], qualifier_spans)
+        result_rows = {}
+        for entry in selected:
+            alias = entry["fact"]
+            source = self.sources[entry["origin"]]
+            original = self.bundle.declarations[alias]
+            if entry["scope_status"] != "checked":
+                raise ValueError("publication needs a checked mapping condition")
+            if original.get("constraints") or source.model.constraints or entry["residual_rows"]:
+                keep = (
+                    list(range(len(source.samples(original))))
+                    if original.get("constraints") or source.model.constraints
+                    else entry["residual_rows"]
+                )
+                self.carried(source, alias, keep, witness=False)
+                for i in entry["residual_rows"]:
+                    row = source.samples(original)[i]
+                    translated = self._translated_roles(source, alias, i, row, row)
+                    key = digest({k: v for k, (v, _) in translated.items()})
+                    number = self.rows[self.names[alias]][key][0]
+                    self._witness(
+                        source,
+                        alias,
+                        i,
+                        None,
+                        [
+                            self._binding(k, self.names[alias], number, k, ident)
+                            for k, (_, ident) in translated.items()
+                        ],
+                        [],
+                    )
+            for i in entry["selected_rows"]:
+                raw = source.samples(original)[i]
+                translated = self._translated_roles(source, alias, i, raw, raw)
+                endpoints = (source.sha256, alias, i)
+                rid = self.result_ids.get(endpoints, digest(["result", general, *endpoints]))
+                values = {
+                    r["target"]: translated[r["source_role"]][0]
+                    for r in entry["role_mappings"]
+                    if r["disposition"] != "drop"
+                }
+                if not set(general_roles) <= values.keys():
+                    raise ValueError("a source cannot supply the required named general roles")
+                if rid in result_rows and result_rows[rid] != values:
+                    raise ValueError(
+                        "reviewed result equivalence would combine distinct source contexts"
+                    )
+                result_rows[rid] = values
+                locations = [e["span"] for e in self.locations[source.sha256, original["id"], i]]
+                base_row = {result_role: rid, **{r: values[r] for r in general_roles}}
+                base_idx = self._add(general, base_row, locations)
+                bindings, dropped = [], []
+                for choice in entry["role_mappings"]:
+                    role = choice["source_role"]
+                    if choice["disposition"] == "drop":
+                        dropped.append(
+                            {
+                                "role": role,
+                                "reason": choice["rationale"],
+                                "lost_projection": [original["id"], i, role],
+                            }
+                        )
+                        continue
+                    name = choice["target"]
+                    target, number = general, base_idx
+                    if name in qualifier_facts:
+                        target = qualifier_facts[name]
+                        number = self._add(
+                            target, {result_role: rid, name: values[name]}, locations
+                        )
+                    bindings.append(
+                        self._binding(role, target, number, name, translated[role][1], result_role)
+                    )
+                self._witness(source, alias, i, rid, bindings, dropped)
+        lifted_rules(self, group, general, players, result_role)
+        self.audit.append(
+            {
+                "group_id": group["group_id"],
+                "target": general,
+                "source_members": group["members"],
+                "source_bindings": selected,
+                "target_players": players,
+                "source_label": target_name,
+                "qualifier_facts": qualifier_facts,
+                "result_role": result_role,
+            }
+        )
+
+    def _reference_files(self, document, selected):
+        """Rebind each fixed relation to its translated facts without making it writable."""
+        for source in self.bundle.sources:
+            if not source.model.reference_populations:
+                continue
+            context = source.model._references
+            for entry, original in zip(
+                source.model.reference_populations, context._populations, strict=True
+            ):
+                facts = {}
+                for local in reference_fact_ids(entry):
+                    alias = source.aliases[local]
+                    if alias in selected:
+                        raise ValueError(
+                            "a mapped fixed reference relation needs a separate reviewed ownership policy"
+                        )
+                    target = self.scoped_facts.get((source.sha256, alias), self.names[alias])
+                    facts[target] = self.facts[target].pop("sample_population", [])
+                instances = {}
+                for local, keys in original.instances.items():
+                    if keys and source.index.kind(local) == "entity":
+                        owner = self.identities.schemes.get(source.aliases[local])
+                        if not owner or any(
+                            digest([source.sha256, owner[0], raw]) not in self.identities.records
+                            for raw in keys
+                        ):
+                            raise ValueError(
+                                "a fixed entity roster needs a reviewed source key witness"
+                            )
+                    instances[self.names[source.aliases[local]]] = keys
+                ref_id = self.generated("reference", source.sha256, entry["id"])
+                path = "references/" + ref_id + ".json"
+                payload = {
+                    "population": {
+                        "model": "model.orm.json",
+                        "model_id": document["model_id"],
+                        "source": "tool-output",
+                        "covers": sorted(facts),
+                    },
+                    "facts": facts,
+                    "instances": instances,
+                }
+                raw = canonical_json_bytes(payload, exact_numbers=True)
+                self.files[path] = raw
+                document.setdefault("reference_populations", []).append(
+                    {
+                        "id": ref_id,
+                        "path": path,
+                        "sha256": sha256_hex(raw),
+                        "fact_types": sorted(facts),
+                    }
+                )
+                self.audit.append(
+                    {
+                        "origin": source.sha256,
+                        "reference": entry["id"],
+                        "source_sha256": entry["sha256"],
+                        "target_reference": ref_id,
+                        "fact_types": sorted(facts),
+                    }
+                )
+
+    def build(self, groups):
+        self.identities = SourceIdentities(self.bundle, self.choices["identity_pairs"], groups)
+        self.result_ids = {}
+        selected = {a for g in groups for a in g["members"]}
+        if sum(len(g["members"]) for g in groups) != len(selected):
+            raise ValueError("one source fact has competing selected mappings")
+        allowed = {
+            (s["origin"], s["fact"], i): group["group_id"]
+            for group in groups
+            for s in group["evidence"]["sources"]
+            for i in s["selected_rows"]
+        }
+        for pair in self.choices["same_results"]:
+            if not isinstance(pair, list) or len(pair) < 2:
+                raise ValueError("result identity requires at least two source rows")
+            if any(
+                not isinstance(r, dict)
+                or set(r) != {"origin", "fact", "row"}
+                or not isinstance(r["origin"], str)
+                or not isinstance(r["fact"], str)
+                or type(r["row"]) is not int
+                for r in pair
+            ):
+                raise ValueError("invalid result identity occurrence")
+            keys = [(r["origin"], r["fact"], r["row"]) for r in pair]
+            if (
+                not all(k in allowed for k in keys)
+                or len({allowed[k] for k in keys}) != 1
+                or len(set(keys)) != len(keys)
+                or any(k in self.result_ids for k in keys)
+            ):
+                raise ValueError("result identity needs distinct rows of the same reviewed mapping")
+            rid = digest(["shared-result", sorted(keys)])
+            self.result_ids.update(dict.fromkeys(keys, rid))
+        for source in self.bundle.sources:
+            for original in source.index.iter_fact_types_shared():
+                local = original["id"]
+                alias = source.aliases[local]
+                if alias in selected:
+                    continue
+                target = self.names[alias]
+                if self.coords[alias]["origin"] in self.bundle.pins:
+                    attached = any(a["fact_type"] == local for a in source.attached_constraints)
+                    if not attached and not source.samples(original):
+                        continue
+                    target = self.generated("source-seed-view", source.sha256, alias)
+                    self.scoped_facts[source.sha256, alias] = target
+                self.carried(source, alias, range(len(source.samples(original))), target=target)
+        if any(
+            not isinstance(lift, dict)
+            or not isinstance(lift.get("target"), str)
+            or lift.get("target") not in {g["evidence"]["target"] for g in groups}
+            for lift in self.choices["lift_constraints"]
+        ):
+            raise ValueError("a rule lift must name a selected target")
+        for group in sorted(groups, key=lambda g: g["group_id"]):
+            self.mapped(group)
+        for fact, index in self.rows.items():
+            model_fact = self.facts[fact]
+            samples, locators = [], []
+            for number, row, spans in index.values():
+                samples.append(row)
+                spans = _ordered_spans(spans)
+                if self.unattended and not spans:
+                    raise ValueError("an unattended destination row needs a source span")
+                if spans:
+                    locators.append({"row": number, "span": spans[0]})
+            model_fact["sample_population"] = samples
+            if locators:
+                model_fact.setdefault("provenance", {})["sample_spans"] = locators
+        docs = {}
+        for s in self.bundle.sources:
+            for entry in (s.model.source or {}).get("documents", []):
+                docs[entry["sha256"]] = entry
+            if s.model.operations or s.model.deontic_notes or s.model.rejected_proposals:
+                raise ValueError(
+                    f"source {s.sha256} needs a scoped translation of its operations or review notes"
+                )
+            original = {o.composed_address: o.origin for o in s.model._provenance}
+            scoped_names = {
+                **self.names,
+                **{
+                    alias: dest
+                    for (origin, alias), dest in self.scoped_facts.items()
+                    if origin == s.sha256
+                },
+            }
+            for i, rule in enumerate(s.model.constraints):
+                if original.get(f"$.constraints[{i}]", "model") == "model":
+                    self.constraints.append(translate_rule(rule, s, scoped_names))
+        pins = []
+        pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
+        for i, pin in enumerate(self.bundle.sources[0].model._included):
+            path = "pins/" + pin.sha256 + (".json" if pin.path.endswith(".json") else ".yaml")
+            self.files[path] = pin.raw
+            pins.append({"id": "seed" + str(i), "path": path, "sha256": pin.sha256})
+        document = {
+            "version": max(
+                5 if pins or self.unattended else 1, *(s.model.version for s in self.bundle.sources)
+            ),
+            "model_id": "consolidated-" + self.bundle.identity["origin_sha256"],
+            "object_types": [v for k, v in sorted(self.objects.items()) if k not in pin_ids],
+            "fact_types": [v for _, v in sorted(self.facts.items())],
+        }
+        if self.constraints:
+            document["constraints"] = self.constraints
+        if pins:
+            document["includes"] = pins
+        if self.unattended:
+            document["source"] = {
+                "mode": "unattended",
+                "kind": "prose",
+                "reviewer": "none",
+                "documents": [docs[k] for k in sorted(docs)],
+            }
+        self._reference_files(document, selected)
+        self.files.update(
+            {
+                name: canonical_json_bytes(value, exact_numbers=True)
+                for name, value in {
+                    "model.orm.json": document,
+                    "origin-table.json": {
+                        "sources": self.bundle.table,
+                        "aliases": self.names,
+                        "scoped_seed_facts": [
+                            {"origin": origin, "alias": alias, "target": target}
+                            for (origin, alias), target in sorted(self.scoped_facts.items())
+                        ],
+                    },
+                    "occurrences.json": self.occurrences,
+                    "identities.json": self.identities.records,
+                    "mappings.json": self.audit,
+                }.items()
+            }
+        )
+        expected = {
+            (e["origin"], e["fact"], e["row"], e["span_index"])
+            for e in self.bundle.table["occurrences"]
+        }
+        observed = [(e["origin"], e["fact"], e["row"], e["span_index"]) for e in self.occurrences]
+        if len(observed) != len(expected) or set(observed) != expected:
+            raise ValueError("publication cannot account for all source occurrences")
+        return self.files

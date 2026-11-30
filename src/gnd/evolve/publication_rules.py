@@ -1,0 +1,143 @@
+"""Scope checked type and role correspondences for constraint publication."""
+
+from copy import deepcopy
+
+from gnd.evolve.consolidation_inputs import digest
+from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
+
+
+def translate_rule(rule, source, names):
+    """Translate model coordinates only, preserving literals and provenance."""
+    references = {"fact_type", "object_type", "supertype", "subtype"}
+    lists = {"subtypes", "fact_types"}
+    opaque = {
+        "provenance",
+        "literal",
+        "values",
+        "value",
+        "expression",
+        "description",
+        "interval",
+        "bound",
+        "bind",
+        "allowed",
+    }
+
+    def translate(value):
+        if isinstance(value, list):
+            return [translate(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        projected = {}
+        for field, item in value.items():
+            if field in references and isinstance(item, str):
+                projected[field] = names[source.aliases[item]]
+            elif field in lists and isinstance(item, list):
+                projected[field] = [names[source.aliases[name]] for name in item]
+            elif field in opaque:
+                projected[field] = deepcopy(item)
+            else:
+                projected[field] = translate(item)
+        return projected
+
+    result = translate(rule)
+    if "id" in result:
+        result["id"] = "gnd_" + digest([source.sha256, "constraint", result["id"]])
+    return result
+
+
+def lifted_rules(builder, group, general, player_types, result_role):
+    for choice in builder.choices["lift_constraints"]:
+        if choice.get("target") != group["evidence"]["target"]:
+            continue
+        if (
+            set(choice) != {"target", "sources", "rationale"}
+            or not isinstance(choice["sources"], list)
+            or not isinstance(choice["rationale"], str)
+            or not choice["rationale"].strip()
+        ):
+            raise ValueError("a rule lift needs source constraints and a reviewed scope rationale")
+        if any(
+            not isinstance(ref, dict)
+            or set(ref) != {"fact", "constraint_index"}
+            or not isinstance(ref["fact"], str)
+            or type(ref["constraint_index"]) is not int
+            for ref in choice["sources"]
+        ):
+            raise ValueError("invalid source constraint witness")
+        references = {r["fact"]: r["constraint_index"] for r in choice["sources"]}
+        entries = group["evidence"]["sources"]
+        if len(references) != len(choice["sources"]) or set(references) != {
+            e["fact"] for e in entries
+        }:
+            raise ValueError("a wider rule needs support from every mapped source")
+        rules = []
+        signatures = []
+        projections = []
+        for entry in entries:
+            fact = builder.bundle.declarations[entry["fact"]]
+            i = references[entry["fact"]]
+            available = fact.get("constraints", [])
+            if type(i) is not int or not 0 <= i < len(available):
+                raise ValueError("unknown source constraint")
+            rule = deepcopy(available[i])
+            by_role = {
+                r["source_role"]: r["target"]
+                for r in entry["role_mappings"]
+                if r["disposition"] == "role"
+            }
+            if rule["type"] == "ring":
+                projected = [by_role.get(r["role_name"]) for r in ordered_declared_roles(fact)]
+            elif rule["type"] in {"mandatory", "uniqueness"}:
+                projected = sorted(by_role.values())
+                if rule["type"] == "mandatory":
+                    rule["role"] = by_role.get(rule["role"])
+                else:
+                    rule["roles"] = [by_role.get(r) for r in ModelIndex.constraint_roles(rule)]
+                if (
+                    not projected
+                    or (rule["type"] == "mandatory" and rule["role"] is None)
+                    or (
+                        rule["type"] == "uniqueness"
+                        and not all(
+                            by_role.get(role) for role in ModelIndex.constraint_roles(available[i])
+                        )
+                    )
+                ):
+                    raise ValueError("rule lift would discard a protected source role")
+            else:
+                raise ValueError(
+                    "unchecked affected alethic or unsupported lifted constraint family"
+                )
+            if None in projected or len(set(projected)) != len(projected):
+                raise ValueError("lifted rule requires an unambiguous general-role projection")
+            projections.append(projected)
+            signatures.append({k: v for k, v in rule.items() if k not in ("id", "provenance")})
+            rule.pop("id", None)
+            rules.append(rule)
+        if any(s != signatures[0] for s in signatures) or any(
+            p != projections[0] for p in projections
+        ):
+            raise ValueError("source rule directions, statuses or modalities differ")
+        names = projections[0]
+        lifted = builder.generated("scope-lift", general, signatures[0], names)
+        spans = [span for entry in entries for span in builder._source_spans(entry["fact"])]
+        builder._new_fact(lifted, [(n, player_types[n]) for n in names], spans)
+        if builder.unattended:
+            rule_spans = [s for rule in rules for s in rule.get("provenance", {}).get("spans", [])]
+            rules[0].setdefault("provenance", {}).update(
+                builder._provenance(rule_spans)["provenance"]
+            )
+        builder.facts[lifted]["constraints"] = [rules[0]]
+        for _, row, row_spans in builder.rows.get(general, {}).values():
+            builder._add(lifted, {n: row[n] for n in names}, row_spans)
+        builder.audit.append(
+            {
+                "lifted_fact": lifted,
+                "source_constraints": choice["sources"],
+                "target": general,
+                "projected_roles": names,
+                "rationale": choice["rationale"],
+            }
+        )

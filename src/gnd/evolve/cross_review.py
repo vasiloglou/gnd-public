@@ -65,6 +65,24 @@ def _claims(aliases, group):
     return members, digest([members, group["signal"], evidence])
 
 
+def verified_history(state):
+    """Check the structure and complete digest chain before consuming decisions."""
+    head = digest([])
+    for row in state["decisions"]:
+        if (not isinstance(row, dict) or not isinstance(row.get("submission"), dict)
+                or not isinstance(row.get("work"), dict) or set(row["work"]) != {"items", "pairs"}
+                or not all(type(n) is int and n >= 0 for n in row["work"].values())
+                or not {"head", "ledger", "action"} <= row["submission"].keys() or "id" not in row):
+            raise ValueError("malformed decision in consolidation review journal")
+        recorded = row["submission"]
+        if recorded["head"] != head or recorded["ledger"] != state["ledger"] or digest(recorded) != row["id"]:
+            raise ValueError("recorded decision or predecessor differs from its bound ledger history")
+        head = digest(row)
+    if state["head"] != head:
+        raise ValueError("recorded ledger head differs from its decision history")
+    return head
+
+
 def _review(bundle, state, decision, *, nominations, mappings, document_paths, minimum_score,
             max_decisions, max_items, max_pairs, group_id):
     if decision is not None and not isinstance(decision, dict):
@@ -73,19 +91,7 @@ def _review(bundle, state, decision, *, nominations, mappings, document_paths, m
     roots = set(subject["roots"])
     ledger = state["ledger"]
     prior = state["decisions"]
-    head = digest([])
-    for row in prior:
-        if (not isinstance(row, dict) or not isinstance(row.get("submission"), dict)
-                or not isinstance(row.get("work"), dict) or set(row["work"]) != {"items", "pairs"}
-                or not all(type(n) is int and n >= 0 for n in row["work"].values())
-                or not {"head", "ledger", "action"} <= row["submission"].keys() or "id" not in row):
-            raise ValueError("malformed decision in consolidation review journal")
-        recorded = row["submission"]
-        if recorded["head"] != head or recorded["ledger"] != ledger or digest(recorded) != row["id"]:
-            raise ValueError("recorded decision or predecessor differs from its bound ledger history")
-        head = digest(row)
-    if state["head"] != head:
-        raise ValueError("recorded ledger head differs from its decision history")
+    head = verified_history(state)
     if decision is not None:
         if (decision.get("ledger") != ledger or decision.get("subject") != subject
                 or not isinstance(decision.get("actor"), str) or not decision["actor"].strip()):

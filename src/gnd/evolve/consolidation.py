@@ -567,6 +567,13 @@ def main(argv=None):
     parser.add_argument("--max-decisions", type=int, default=100)
     parser.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS, help=ITEMS_HELP)
     parser.add_argument("--max-pairs", type=int, default=DEFAULT_MAX_PAIRS, help=PAIRS_HELP)
+    parser.add_argument("--destination", type=Path, help="fresh consolidated output directory")
+    parser.add_argument("--publication-choices", type=Path, help="reviewed source identities, results and rule scopes")
+    publish_action = parser.add_mutually_exclusive_group()
+    publish_action.add_argument("--preview", action="store_true")
+    publish_action.add_argument("--approve", type=Path, help="record one named publication approval")
+    publish_action.add_argument("--publish", action="store_true")
+    publish_action.add_argument("--recover", action="store_true")
     args = parser.parse_args(argv)
     try:
         decision = None
@@ -579,14 +586,24 @@ def main(argv=None):
         options = {"decision": decision, "nominations_path": args.nominations, "document_paths": args.document,
                        "minimum_score": args.minimum_score, "max_decisions": args.max_decisions,
                        "max_items": args.max_items, "max_pairs": args.max_pairs}
+        publication = bool(args.destination or args.publication_choices or args.preview or args.approve or args.publish or args.recover)
+        if publication and not args.review_dir:
+            raise ValueError("publication requires --review-dir")
         multiple = bool(args.other_models or args.review_dir)
         if multiple:
             from gnd.evolve.consolidation_inputs import envelope_at
             from gnd.evolve.cross_review import step_bundle
 
             envelope = None if args.other_models else envelope_at(args.model)
-            result = step_bundle([args.model, *args.other_models], envelope, args.review_dir,
-                                 group_id=args.group_id, mappings_path=args.mappings, **options)
+            if publication:
+                from gnd.evolve.publication import publication_step
+
+                if args.decision or args.group_id or not (args.preview or args.approve or args.publish or args.recover):
+                    raise ValueError("choose one destination publication action")
+                result = publication_step([args.model, *args.other_models], envelope, args)
+            else:
+                result = step_bundle([args.model, *args.other_models], envelope, args.review_dir,
+                                     group_id=args.group_id, mappings_path=args.mappings, **options)
         else:
             if args.group_id or args.mappings:
                 raise ValueError("--group-id requires a multiple-source review directory")

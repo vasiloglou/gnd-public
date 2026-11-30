@@ -75,7 +75,7 @@ def envelope_at(path):
     except (UnicodeError, ValueError):
         return None
     if isinstance(value, dict) and value.get("format") == FORMAT:
-        return UnionTransport(value, len(raw))
+        return UnionTransport(value, len(raw), sha256_hex(raw))
     return None
 
 
@@ -83,6 +83,7 @@ def envelope_at(path):
 class UnionTransport:
     envelope: dict
     size: int
+    sha256: str
 
 
 def _metadata_size(value):

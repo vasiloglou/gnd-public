@@ -458,6 +458,26 @@
       "lane": "evolve",
       "layer": "lanes"
     },
+    "gnd.evolve.publication": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_checks": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_keys": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_model": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.publication_rules": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
     "gnd.evolve.nominations": {
       "lane": "evolve",
       "layer": "lanes"

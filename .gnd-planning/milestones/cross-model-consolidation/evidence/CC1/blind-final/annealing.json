@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "localmark0",
+      "kind": "value",
+      "name": "LocalMark0",
+      "primitive": "String"
+    },
+    {
+      "id": "lehrpass",
+      "name": "LehrPass",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark0"
+      },
+      "description": {
+        "summary": "The processing unit logged when a loaded rack crosses the entry sensor of a continuous annealing furnace. Sensor count starts at one for each rack entry."
+      }
+    },
+    {
+      "id": "localmark1",
+      "kind": "value",
+      "name": "LocalMark1",
+      "primitive": "String"
+    },
+    {
+      "id": "coolingrun",
+      "name": "CoolingRun",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark1"
+      },
+      "description": {
+        "summary": "One cooling journey of a rack through the annealing furnace, identified at entry. Multiple temperature readings belong to the journey."
+      }
+    },
+    {
+      "id": "localmark2",
+      "kind": "value",
+      "name": "LocalMark2",
+      "primitive": "String"
+    },
+    {
+      "id": "annealingcycle",
+      "name": "AnnealingCycle",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark2"
+      },
+      "description": {
+        "summary": "One traversal of the continuous furnace by a single rack, recorded at the inlet sensor regardless of the number of readings or items on the rack."
+      }
+    },
+    {
+      "id": "localmark3",
+      "kind": "value",
+      "name": "LocalMark3",
+      "primitive": "String"
+    },
+    {
+      "id": "thermalreading",
+      "name": "ThermalReading",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark3"
+      },
+      "description": {
+        "summary": "One temperature measured at one sensor instant. A single traversal produces several measurements."
+      }
+    }
+  ],
+  "fact_types": []
+}

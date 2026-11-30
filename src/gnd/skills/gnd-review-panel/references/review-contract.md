@@ -211,6 +211,8 @@ Three and two are different numbers over different populations and neither impli
 
 Supporting reviewer lists are **derived and compared**, never trusted: a list naming a reviewer that raised nothing, omitting one that did, or naming a reviewer that failed is refused.
 
+For every agreed concern and prioritized fix, build `supporting_reviewers` by walking `successful_reviewer_ids` in `panel-run/run.json` and keeping each reviewer whose concern the group or fix cites. Preserve that order. The finalizer compares the list in order, so alphabetizing the same IDs can cause exit 3.
+
 ## 8. The result and the report
 
 `gnd review finalize` returns a `PanelResult` — `schema_version`, `run_sha256`, `synthesis_sha256`, `advisory` (always `true`), `successful_reviewer_ids`, `agreed_concern_count`, `divergent_concern_count`, `prioritized_fix_count`. It is a separate, digest-linked claim over immutable run evidence, and it carries no verdict, no rate, and no conformance field, because those belong to other claim families and blending them is what the separation exists to prevent.

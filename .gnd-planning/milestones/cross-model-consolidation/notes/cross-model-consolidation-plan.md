@@ -1,6 +1,6 @@
 # Cross-model consolidation
 
-Draft for owner review, 2026-11-30. The owner selected milestone planning for #365 and #372. Plan review has not run. The owner has yet to select a review instrument or approve implementation.
+Draft for owner review, 2026-11-30. This revision applies the ontology consolidation research to the owner’s input-parity direction at `e112c0d4`. Plan review is pending selection of the review instrument. Implementation requires its own approval. [Research report](<../../../../reports/Ontology consolidation and ORM types.md>)
 
 Give `gnd-consolidate` the models and their supporting documents. The skill finds plausible synonyms, explains its evidence and presents them for review. Giving it A and B separately must have the same consolidation semantics as giving it their lossless union. Completion requires the public two-document replay in §9 and an accepted milestone close record.
 
@@ -14,6 +14,15 @@ At default-branch commit `74f423e9`, supplying a second model to `gnd consolidat
 
 The predecessor closed single-model consolidation and source-verified growth. Its plan explicitly deferred cross-model alignment. CW1 subsequently fixed the visibility of budget exhaustion. Preserve both contracts, including the ability to reconsider changed evidence. The open-question register assigns its four historical carryovers elsewhere. [CG plan and amendments](../../cross-document-growth/notes/cross-document-growth-plan.md) · [CG close](../../cross-document-growth/008-milestone-close.md) · [CW1 close](../../consolidation-work-limits/003-milestone-close.md) · [Project register](../../../open-questions.md)
 
+| Research precedent | Deliverable in GND | Acceptance evidence |
+|---|---|---|
+| PROMPT asks the modeler to decide proposals. LogMap and BERTMap use surrounding structure to assess candidates. | CC1 teaches the skill to retrieve plausible matches, inspect their meanings and show the strongest contrary evidence. | Run the installed skill blind. Score retrieval and proposed meaning separately. |
+| SSSOM records the relation and justification. SKOS distinguishes exact, close and directional mappings. OAEI tests inverse and restricted relations. | CC1 records equivalence, subtype direction, overlap or uncertainty. CC2 records a binding for each fact role. | Distinguish a Paper from a broader Work. Map an inverse comparison with two Method players correctly. |
+| ROBOT makes source metadata a merge policy. CQL distinguishes schema mappings, instance migration and instance identification. | CC2 constructs a union with recoverable origins. CC3 migrates along reviewed mappings and requires a separate basis for identifying individuals across sources. | Reconcile the same candidate inventory under three input orders/forms. Retain distinct results that share a value. |
+| The W3C n-ary relation pattern gives a qualified relationship an identity. | CC3 binds each retained qualifier to its result. | Reconstruct each source observation. Reject a zero-shot setting attached to the wrong benchmark. |
+
+The report documents these precedents and their limits. Thresholds in §9 apply to the milestone fixtures. Corpus-wide performance remains unmeasured. [Methods and primary sources](<../../../../reports/Ontology consolidation and ORM types.md>)
+
 ## 2. Proposed product contract
 
 1. **Find synonyms as part of running the skill.** CC1 gives the agent instructions to compare what entities denote across declarations, consult their roles, examples and source passages, and explain why they could denote the same thing. The skill prepares nominations for the existing review loop. The caller supplies models and available evidence. A nomination file is an intermediate artifact that can also be replayed. The finder and decision driver must agree on membership and evidence.
@@ -22,6 +31,16 @@ The predecessor closed single-model consolidation and source-verified growth. It
 4. Deliver one valid output model plus its replayable decisions. Input files stay immutable. Bind source document files and exact excerpts at preview and apply, and count duplicate located observations with multiplicity. Revalidate the candidate's constraints and preserve existing transaction recovery.
 
 **What counts as the same input.** A combined file is a valid GND model carrying the same declarations, constraints, observations, ownership and origin information as the separate inputs, including a recoverable correspondence for any renamed IDs. A lossy flattening cannot reconstruct missing origins. Ambiguous references must be reported before a merge decision. File paths, document order and generated aliases have no semantic weight. Exact input digests still bind each preview and journal to the bytes actually reviewed.
+
+**ORM semantics used by the acceptance fixtures**
+
+| Primitive | Meaning | What a reviewed change must preserve |
+|---|---|---|
+| Entity, value, key | An entity type has a carrier of individuals. A simple reference scheme gives an injection `key : Entity ↪ Value` within its scope. Value types may share a scalar encoding. | Preserve identification scope, composite key roles, units and refinements where present. Two locally identical keys from different models need an explicit identity rule before their individuals can coalesce. |
+| Equivalence and subtype | `A ≃ B` requires meaning-preserving maps in both directions. `A ↪ B` supports one direction. A common subtype can witness partial overlap. | Record the proposed relation, direction and supporting or conflicting evidence. Exact-group membership requires evidence for every member. A chain of close matches cannot justify a merge. |
+| Fact and role | A fact type is a predicate `F : T → Prop` on the labelled product of its role-player types. A role selects one coordinate. | For a fact mapping `m`, every retained source fact must satisfy `F(t) ⇒ G(m(t))`. Claiming equivalence also requires the converse on the stated domain. Record role permutations, restrictions and projected constraints. A finite run checks the fixture population. |
+| Objectification and occurrence | A relationship instance can play roles itself. Several located source occurrences can witness one true tuple. | Keep result identity, tuple identity and occurrence identity distinct. Count occurrences and verify their source spans even when tuples compare equal. Record the basis of any cross-source instance identification. |
+| Constraint | Uniqueness makes a role projection injective on the fact extension. In a binary fact, mandatory participation plus uniqueness on the first role makes the relation a total function there. | Check affected keys, participation and role-sequence constraints after remapping. Report alethic violations, deontic warnings and unchecked rules with their actual checker verdicts. |
 
 ## 3. Dependencies and artifact homes
 
@@ -40,9 +59,9 @@ The catalog review flagged 99 entries whose descriptions predate source edits. T
 
 | Phase | Source and deliverable | Acceptance |
 |---|---|---|
-| CC1 | #372, skill-led synonym discovery on one merged model. [First draft spec](phase-CC1-spec.md) | Starting with the model and documents alone, the skill proposes Work, Publication and Paper with reasons. Keep a related entity with a distinct meaning separate and reject an entity/key nomination. A leave survives restart. Existing unaided groups remain reproducible. |
-| CC2 | #365 items 1–2, cross-model discovery and explicit mapping proposal | Two models with a shared pinned seed yield an ordered, source-qualified fact group. Report counts and player differences. Refuse unrelated seeds and ambiguous mappings. Compare the separate, reversed and combined forms using the parity gate in §9. |
-| CC3 | #365 items 3–5, source-verified migration and delivery | With the CC2 proposal, preserve all four “outperforms” observations and both qualified result observations. Validate the output model, every located row and decision replay. Demonstrate all refusals in §9. |
+| CC1 | #372, packaged skill instructions and evidence-backed entity correspondences. [First draft spec](phase-CC1-spec.md) | From a model and its documents, discover the synonym group and distinguish the directional and ambiguous controls. Bind the review to the actual claim and evidence. An unchanged leave survives restart. |
+| CC2 | #365 items 1–2, source-qualified union and fact mappings | Use one eligibility policy for candidates within and across sources, including two candidates both originating in A. Emit each source role, its destination, direction and relevant constraints. Reject an ambiguous binding before it can migrate rows. |
+| CC3 | #365 items 3–5, reviewed migration and validated output | Preserve all four comparison observations and both qualified results. Reconstruct the original associations and occurrence counts, apply the same refusal criteria to every route and replay publication once. |
 
 CC1 and CC2 are independently testable. CC3 consumes CC2's qualified identities and mapping format. Their combined example belongs to the close gate. Later phase specs follow their own gates.
 
@@ -64,11 +83,23 @@ The November 30 approval covers drafting this plan and CC1 spec. The review inst
 
 ## 9. Verification and closure
 
-- **CC1** runs the installed skill on a model and source documents with a separate answer key. Require evidence-backed synonym discovery before exercising the public finder and decision driver with and without saved nominations, shuffled members, malformed and stale input, an exact budget, one less, leave and restart. Record exit codes and report identities. The reporter's 0.55 million items per scan is an example for that corpus. Document how to read actual per-scan and cumulative charges.
-- **CC2** builds two small source models over one pinned vocabulary. Use repeated role players, different local IDs, same local ID for unrelated declarations, two documents and reversed input order. Check each source-qualified member, reading, distinct document count, differing role players, deterministic ordering and stale-seed refusal. Compare the existing single-model baseline.
-- **CC3** maps the four comparison rows and preserves subtype identity or records an explicit demotion. Two result rows retain their own quantities, benchmarks and any observed metric or setting. Represent missing qualifiers as absent assertions bound to a shared result key. Verify document hashes, excerpt offsets and original row multiplicity. Refuse an unmapped role, an unlinked qualifier, a mismatched excerpt, a stale input, and a constraint violation. A recorded approved drop is distinct from a silent loss.
-- **Input parity (CC2 discovery, CC3 publication).** Run the public skill on A+B, B+A and a separately constructed combined fixture. Supply no nominations or preselected decisions during discovery. Compare candidate member sets and their cited evidence through the fixture’s source-ID correspondence. Require the expected synonym and fact groups and exclude the distinct-meaning controls in every route. Separately replay the same reviewed choices in all three. Compare the generalized declarations and constraints, typed observations with multiplicity, source spans, qualifier links and any explicit drops. Assert the same refusal for a detached qualifier. Test colliding local IDs and a shared seed. Compare semantic results across input forms and check exact transaction digests within each run.
-- Require an unattended output and `gnd validate OUTPUT --require-documents --document A.txt --document B.txt` with both fixture sources, a passing affected population check, unchanged inputs after each refusal, and matching output and journal identities after restart. CC3's spec must pin the complete fixture commands before implementation. At close retain the fixture, commands, version, output digests, work counters and disposition per issue.
+CC1 exercises the installed skill with a hidden answer key, then checks the finder and driver with no nominations, saved nominations, shuffled members, malformed input, stale evidence, leave and restart. Exercise the exact budget and one less. The defaults at baseline are 20,000,000 items and 1,000,000 pairs per scan. Capture both per-scan and cumulative charges. The reported 0.55 million items per scan describes the reporter’s corpus.
+
+CC2 exercises colliding local IDs, one pinned vocabulary, an edited seed, two source documents, repeated role players and the ordinary single-model interface. Count distinct documents and compare generalized readings, differing role players and bindings. For parity, start each discovery run with the models and evidence alone. Compare groups and citations through the independently specified origin correspondence.
+
+CC3 replays the same reviewed choices against each of the three input forms, binding each run to its actual bytes. Compare generalized declarations and constraints, typed observations, original subtypes or approved demotions, source spans, qualifier links and explicitly approved drops. Refuse an unmapped role, detached qualifier, mismatched excerpt or stale input. Check input immutability after each refusal. Restart immediately after publication and verify the committed output and journal.
+
+The close record must include the public fixture, commands, version, output digests, work counters and disposition for both issues. Require unattended replay from saved decisions, a passing affected population check, and `gnd validate OUTPUT --require-documents --document A.txt --document B.txt` with both fixture sources. CC3’s spec must pin the full invocation before implementation.
+
+**How to grade the public fixture.** Freeze the answer key before running the skill. Include a same-meaning Work/Publication/Paper group and a separate vocabulary where Work also includes books. Keep the fixtures’ definitions and source passages visible to the skill and the judgements hidden. Retain the raw proposals and record these results independently.
+
+| Gate | Denominator and required result |
+|---|---|
+| CC1 retrieval | For each complete run, report required equivalence pairs retrieved / labelled equivalence pairs (all three pairs in the positive triple), plus total proposals and work charged. A partial run is recorded as incomplete. |
+| CC1 interpretation | Score the proposed relation and direction against every labelled entity case. Require all expected labels and zero false equivalences on the homonym, subtype, edition, identifier and close-chain controls. Count abstentions explicitly. An ambiguous case passes when the skill reports uncertainty and leaves it separate. A value-type identifier is ineligible for entity nomination. |
+| CC2 discovery parity | Require identical source-qualified required groups, relations, candidate eligibility and role bindings for A+B, B+A and an independently authored union. Include one duplicate pair entirely inside A. Check the inverse reading by projecting winner and opponent back to each original source row. Keep the origin map independent of the implementation under test. |
+| CC3 migration safety | With decisions fixed, recover 4/4 comparison occurrences and 2/2 qualified results from the issue fixture. Also exercise equal values: Alpha scores 90% Accuracy on Bench1, zero-shot, and 90% Recall on Bench2 with no setting supplied. Require two results, zero inferred settings on Bench2 and both citations where separate spans assert one tuple. Compare results with the fixture’s complete expected occurrence and qualifier inventory. |
+| CC3 constraints and recovery | Combine individually valid sources whose proposed identity would violate a target uniqueness constraint. Require refusal before publication with source witnesses. Exercise a deontic warning and an unsupported check separately and retain their statuses. A repeated accepted decision preserves output, occurrences and journal cardinality. |
 
 ## 10. Owner decisions
 
@@ -78,5 +109,6 @@ The November 30 approval covers drafting this plan and CC1 spec. The review inst
 | D2, shared vocabulary | Require an identical pinned seed or include. | Explicitly refuse unrelated or drifting vocabularies. Broadening eligibility changes the identity contract. |
 | D3, missing qualifiers | Objectify or key each result and attach observed qualifiers. | Both fixture rows remain valid without inventing a null metric or setting. |
 | D4, drops | Require a named role, rationale and explicit reviewer acceptance. | An omitted mapping or detached retained measurement refuses publication. |
+| D5, correspondence evidence | Adopt the CC1 relation vocabulary and bind relation, direction, reasons and citations to review. | A changed interpretation reopens review. Only a compatible reviewed decision can change the schema. |
 
-D1 records the owner’s product direction. D2–D4 remain proposals for the plan gate. Plan review and implementation approval are pending.
+D1 records the owner’s product direction. D2–D5 remain proposals for the plan gate. Plan review and implementation approval are pending.

@@ -8,6 +8,8 @@ Awaiting owner review.
 
 Drafted on 2026-11-30 against `74f423e9` from plan §§2–4, 6, 9–10 and #372. CG2 supplies candidate identities and CG3 supplies the review journal. CW1 supplies finite work limits and exit 19. On 2026-11-30 the owner assigned synonym discovery to the packaged skill and specified equivalent behavior for separate models and their lossless union. CC1 establishes the discovery procedure on a combined model. CC2 supplies the multi-file entry point. An independent plan or spec review has yet to run. [Milestone plan](cross-model-consolidation-plan.md) · [Issue #372](https://github.com/vasiloglou/gnd-public/issues/372)
 
+The research revision adds a relation and inspectable evidence to the proposed nomination format. A reviewer can now distinguish an equivalence claim from a subtype claim over the same two entities. [Research report](<../../../../reports/Ontology consolidation and ORM types.md>)
+
 ## 3. Obligations
 
 | Source | Obligation | Discharge |
@@ -18,6 +20,7 @@ Drafted on 2026-11-30 against `74f423e9` from plan §§2–4, 6, 9–10 and #372
 | CG3 and plan §§2, 5 | Finder and driver select the same group. Existing review and mutation checks still apply. | §6 driver, T6–T8 |
 | CW1 and plan §§6, 9 | Bounded admission and work, cumulative counters, complete-empty versus incomplete. | §6 order, T9–T10 |
 | Plan §§5 and 9 | Default Python and CLI reports, blind installed-skill exercise and common comparison inventory for the CC2 parity fixture. | T1, T2, T8, T10 |
+| Research report, “A correspondence specifies what travels”, and plan §9 | Score retrieval, relation and direction independently. Preserve the claim and counterevidence through leave, restart and reconsideration. | T2, T5, T6, T11 |
 
 ## 4. Standing rules
 
@@ -47,20 +50,34 @@ Given a valid merged model and its supporting evidence, an agent following `gnd-
 
 1. For each root-owned entity, record its ID, what one instance denotes, its reference scheme, the facts and roles it participates in, and available examples or source passages. Keep original document and declaration identities when comparing across sources.
 2. Look for different names used for the same kind of instance. Use definitions, equivalent role readings and observations in context to support a candidate. A shared String key or name suffix alone gives weak evidence. Check distinctions such as a paper versus a particular edition or a paper versus its identifier. Document tags help locate a declaration and do not establish its meaning.
-3. For each proposed group list all member IDs, cite the declarations, facts or spans that support the interpretation, and state any conflicting evidence. Compare every member with the proposed meaning of the group. If the sources support materially different meanings, keep the declarations separate; if evidence is missing, record the uncertainty for review. Where a scan stops at a budget, report the remaining coverage.
-4. Write the supported groups into the model-bound nomination artifact and pass it to both the finder and the decision driver. Present proposals and their reasons to the reviewer; obtain the normal reviewed decision before applying a change. After a mutation, reassess outstanding nominations against the new model.
+3. For each plausible group, state whether its members are equivalent, one is a subtype of the other, their meanings overlap, they are distinct, or the evidence is inconclusive. For a subtype, name the narrower member first. For an equivalence group, check every member against the shared definition and look for an instance that would break it. A book is such a counterexample when comparing Papers with a vocabulary where Work includes books. Do not infer equivalence through a chain of merely similar terms.
+4. Write the proposed relation, rationale and per-member evidence into the model-bound nomination artifact. Cite contradictory passages when available. Present the assessment to the reviewer. Equivalence can lead to a reviewed merge, subtype to a reviewed `link-subtype`, and every assessment can be left separate. Overlap, distinctness and uncertainty only support leaving the entities separate in this workflow. A revised interpretation requires a fresh assessment. Report coverage when the scan stops at a budget. Reassess outstanding proposals after a mutation.
 
 CC2 must present this same inventory, in canonical source-qualified order, for separate models and their losslessly combined form. It must preserve the evidence the agent used to form each group. The paired fixture in plan §9 checks this property.
 
 **CLI handoff and replay.** Add optional `--nominations FILE` to `gnd consolidate candidates MODEL` and `python -m gnd.evolve.consolidation MODEL`. The skill creates this file during ordinary use; a caller may supply a saved file for replay. Keep the rationale and cited evidence with the review materials and use the same file for the decision. Proposed wire version 1 is illustrated below. Replace the example digest with the SHA-256 of the authored model bytes.
 
 ```json
-{"version":1,"model_sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","groups":[{"members":["work","publication","paper"]}]}
+{
+  "version": 1,
+  "model_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "groups": [{
+    "members": ["paper", "work"],
+    "relation": "subtype",
+    "rationale": "Both have authors. The Work definition also includes books.",
+    "evidence": [
+      {"member": "paper", "declaration": "paper", "bearing": "supports"},
+      {"member": "work", "declaration": "work", "bearing": "supports"}
+    ]
+  }]
+}
 ```
 
-Reject unknown fields, duplicate entries, non-string IDs and groups with fewer than two distinct members. Each member must resolve to a root-owned entity. A value type, included declaration or unknown ID refuses the nomination file. An empty list is valid. Permit a member to appear in different proposed groups. A shared key primitive alone creates no nomination. A reviewer can decline a group proposed by the skill.
+Use the closed relation vocabulary `equivalent`, `subtype`, `overlap`, `distinct`, `uncertain`. Equivalence accepts two or more distinct members. The other relations are binary. Only subtype uses member order (narrower, broader). Require a nonempty rationale and at least one resolvable citation for every member. Each citation names its member, a model declaration and a bearing of `supports` or `conflicts`. It may additionally select an existing located sample of that declaration by source-document digest and start/end offsets. Reuse the model’s span convention and verifier. Cite the observed material when concluding that it leaves identity uncertain.
 
-**Identity and ordering.** Emit signal `nominated`, kind `object`, for groups passed through this interface, including the skill’s own nominations. Use the established digest of signal, kind and sorted members, and the established digest of the ordered model evidence. Suggested priority 90 is a review-order constant, independent of confidence. Preserve ties by group ID. Detect duplicate nominations by canonical member set during admission and refuse repeated groups. Existing near-name entity/key suggestions may still be visible in their own signal.
+Reject unknown fields, duplicate entries, non-string IDs and conflicting assessments for the same member set in one submission. Each member must resolve to a root-owned entity. A value type, included declaration or unknown ID refuses the nomination file. An empty list is valid. Permit a member to appear in different groups. A shared key primitive alone creates no nomination. If distinct groups disagree about a pair, expose the disagreement for review before any merge involving that pair.
+
+**Identity and ordering.** Emit signal `nominated`, kind `object`. Keep the established group ID over signal, kind and sorted members. For this signal, bind the evidence digest to the canonical relation, subtype direction, rationale, citations and resolved model evidence. Canonicalize unordered lists before hashing. Reordering a symmetric group preserves the digest. Reversing a subtype or changing a cited passage changes it and reopens the assessment. Suggested priority 90 orders the review queue. Preserve ties by group ID. Legacy signals keep their current identities and evidence rules.
 
 **Module surfaces and estimated change.**
 
@@ -68,7 +85,7 @@ Reject unknown fields, duplicate entries, non-string IDs and groups with fewer t
 |---|---|---|
 | [Packaged skill](../../../../src/gnd/skills/gnd-consolidate/SKILL.md) | Teach the four discovery steps above and give an example that starts from model declarations and source text. | 30–60 lines of instructions |
 | `src/gnd/evolve/candidates.py` | Extend `discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS, nominations=())` with validated groups. Index each declared ID once. Reuse charged evidence emission and ordering. | 40–70 lines |
-| `src/gnd/evolve/candidates.py` or its existing input helper | `read_nominations(path, *, model_sha256)` returns immutable member groups. Use the bounded reader, existing canonical digest and strict structured input policy. Both entry points supply the digest of the same model bytes they actually loaded. | 35–65 lines |
+| `src/gnd/evolve/candidates.py` or its existing input helper | `read_nominations(path, *, model_sha256)` reads immutable assessments. Resolve members and citations against the loaded model. Both entry points supply the digest of the same model bytes they actually loaded. | 35–65 lines |
 | `src/gnd/commands/discover.py`, `src/gnd/discover/service.py` | Register the option, load the bound model and nominations, and emit the existing report and exit bands. Avoid a hash/load race if the model is replaced. | 15–35 lines |
 | `src/gnd/evolve/consolidation.py` | Add optional keyword `nominations_path=None` to `step` and the CLI. At normal discovery, validate against the already-read model bytes. Finish a previously persisted pending decision using its recorded payload. | 20–40 lines |
 
@@ -84,6 +101,7 @@ A mutation changes the model digest. Require a new nomination file for discovery
 | CC1-D2 | Reject the full file on a stale digest or ineligible member, exit 3. | Silently skipping a group would make an incomplete review appear complete. |
 | CC1-D3 | Use the existing score ordering with priority 90 and the usual minimum threshold. | A separate queue requires new ordering, resume semantics and user guidance. |
 | CC1-D4 | Bound aggregate input with the existing byte/item/pair limits, charging work before allocating pairs. | A tighter fixed per-group limit may reduce cost but would refuse otherwise eligible groups. Measure T9 before ratifying a numerical group ceiling. |
+| CC1-D5 (plan D5) | Bind relation, direction and cited evidence to the assessment. Enforce the action permitted by the reviewed relation. | A members-only artifact cannot replay the reviewed claim or distinguish a reversed subtype. |
 
 ## 8. Tests and expected outcomes
 
@@ -99,6 +117,7 @@ A mutation changes the model digest. Require a new nomination file for discovery
 | T8 | An unrelated entity edit in a nominated merge still refuses with exit 3. A conventional single-model workflow without the option completes unchanged. |
 | T9 | Dense overlapping nominations, one-less and exact measured item and pair limits, independent exhaustion of each, a cumulative two-decision run and an oversized adversarial list. Assert deterministic charged counters, bounded wall time calibrated against the existing work-limit fixture, exit 19 on partial discovery and no offered group. |
 | T10 | Run the installed skill from a fresh fixture directory containing no nominations. Retain the starting inputs, generated nominations, rationale, evidence and reviewed decision. The packaging check must exercise the instructions; a test that supplies the answer file covers only transport. Run both help commands. Verify actual default limits, per-scan and cumulative counters, expected exits, and instructions for stale nominations. |
+| T11 | Run the separate, blind interpretation cases in plan §9. Report all three required synonym pairs, correct narrower-to-broader direction, and zero false exact matches across the controls. Include partial overlap and insufficient evidence. Attempt a merge on each non-equivalent claim and a reversed subtype edit. Require refusal and unchanged model and journal. Change only a reviewed relation, its direction or a cited counterexample and require a fresh review. Reorder symmetric members and citations and require stable identity. Reject unresolved citations and conflicting overlapping claims before a merge. |
 
 During execution run `uv run pytest -q tests/test_consolidation_candidates.py tests/test_consolidation_loop.py`, the repository guard selection, Ruff and the strict component-index checks. Capture actual results in the future phase record.
 
@@ -112,4 +131,4 @@ Estimate 110–210 source lines, 150–240 test lines and 30–60 lines of skill
 
 ## 11. Approval instrument
 
-Gate on this spec, the linked plan, and owner rulings on the remaining decisions CC1-D2 through CC1-D4 after the selected plan review. CC1-D1 is the recorded product direction. Implementation, independent phase review and the numbered record follow phase approval.
+Gate on this spec, the linked plan, and owner rulings on the remaining decisions CC1-D2 through CC1-D5 after the selected plan review. CC1-D1 is the recorded product direction. Implementation, independent phase review and the numbered record follow phase approval.

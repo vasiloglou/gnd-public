@@ -21,7 +21,15 @@ from gnd import input_policy as _rf7_input
 from gnd import resolve_version
 from gnd.artifacts import ArtifactError
 from gnd.checker import check
-from gnd.discover import joined, output, types
+from gnd.discover import (
+    joined,
+    numeric_join,
+    output,
+    solver_audit,
+    solver_completion,
+    solver_questions,
+    types,
+)
 from gnd.discover import type_evidence as evidence
 from gnd.discover import type_judgements as judgements
 from gnd.discover.candidates import (
@@ -208,9 +216,15 @@ def discover(
     show_values: bool = False,
     show_digests: bool = True,
     joined_settings: joined.Settings | None = None,
+    numeric_selection: numeric_join.Selection | None = None,
+    solver_backend: str | None = None,
 ) -> dict[str, Any]:
     """Run discovery; return the report fields plus private build inputs."""
     joined.require_family(families, joined_settings)
+    if (numeric_join.FAMILY in families) != (numeric_selection is not None):
+        raise ValueError("numeric-join requires both role selections")
+    backend = solver_completion.engine(solver_backend) if solver_backend else None
+    solver_report = {"backend": solver_backend} if backend else None
     model_bytes = _read_capped(model_path, MAX_MODEL_BYTES, ModelLoadError, "model")
     population_bytes = _read_capped(
         population_path, MAX_POPULATION_BYTES, PopulationLoadError, "population"
@@ -255,6 +269,51 @@ def discover(
             joined_report["reason"] = "rule-id-collision"
         else:
             generated.candidates.extend(joined_candidates)
+    numeric_report = None
+    declared_numeric = set()
+    numeric_counts = {}
+    if numeric_selection is not None:
+        numeric_candidates, numeric_report, numeric_result = numeric_join.generate(
+            view, numeric_selection, eligible=eligible, redacted=redacted, show_values=show_values
+        )
+        if numeric_result is not None:
+            numeric_counts.update((c.core["id"], numeric_result.checker_bindings) for c in numeric_candidates)
+        if backend and numeric_report["templates"]:
+            completion = solver_completion.complete(solver_backend, backend, numeric_selection, numeric_result,
+                                                     numeric_report["templates"])
+            solver_report["completion"] = completion
+            solver_report["hypotheses"] = [
+                [output.induced(c, version=resolve_version(), digest=hashlib.sha256(population_bytes).hexdigest(),
+                                ref=basename) for c, _ in solver_completion.candidates(view, numeric_selection, numeric_result, fit)]
+                for fit in completion["alternatives"]
+            ]
+            if completion["status"] == "ambiguous":
+                solver_report["question"] = solver_questions.question(
+                    solver_backend, backend, view, document, numeric_selection, numeric_result, numeric_report["templates"],
+                    completion["alternatives"][:2], redacted, hashlib.sha256(population_bytes).hexdigest(), basename,
+                )
+            if completion["status"] == "unique":
+                for candidate, count in solver_completion.candidates(
+                    view, numeric_selection, numeric_result, completion["alternatives"][0]
+                ):
+                    numeric_candidates.append(candidate)
+                    numeric_counts[candidate.core["id"]] = count
+        elif backend:
+            solver_report["completion"] = {"status": "refused", "alternatives": [],
+                                           "reason": numeric_report.get("template_reason") or numeric_report.get("reason") or "no-template"}
+        declarations = [c for _, c, _ in ModelIndex.for_model(model).iter_constraints_shared()]
+        declared_numeric = {k for c in declarations if (k := numeric_join.rule_key(c)) is not None}
+        declared_ids = {c.get("id") for c in declarations}
+        if any(c.core["id"] in declared_ids and numeric_join.rule_key(c.core) not in declared_numeric
+               for c in numeric_candidates):
+            numeric_report = {"status": "refused", "reason": "rule-id-collision", "templates": []}
+            if backend:
+                solver_report = {"backend":solver_backend, "completion":{"status":"refused","reason":"rule-id-collision",
+                                                                        "alternatives":[]}}
+        else:
+            generated.candidates.extend(numeric_candidates)
+    if backend and solver_audit.KINDS.intersection(families):
+        solver_report["audit"] = solver_audit.audit(solver_backend, backend, view, generated.candidates, redacted)
     catalogue = Catalogue(view, model)
     suppressed = dict.fromkeys(CATALOGUE + REDUNDANCY, 0)
     suppressed["redundant-frequency"] = generated.redundant_frequency
@@ -263,6 +322,8 @@ def discover(
     for candidate in generated.candidates:
         if candidate.family == joined.FAMILY:
             rule = "declared" if joined.guard_key(candidate.core) in declared_guards else None
+        elif candidate.family == numeric_join.FAMILY:
+            rule = "declared" if numeric_join.rule_key(candidate.core) in declared_numeric else None
         else:
             rule = catalogue.rule(candidate)
         if rule is not None:
@@ -309,6 +370,10 @@ def discover(
             observed = verdicts.get(ref)
             verdict = None if observed is None else observed.verdict
             subjects = candidate.subjects
+            if candidate.family == numeric_join.FAMILY and (
+                observed is None or observed.binding_count != numeric_counts[candidate.core["id"]] or verdict != "pass"
+            ):
+                raise DiscoveryDefect(f"{ref} disagrees with numeric discovery support or verdict")
             if candidate.family == joined.FAMILY and (
                 observed is None or observed.binding_count != subjects.count
                 or len(observed.offending_facts) != subjects.violations
@@ -357,6 +422,10 @@ def discover(
         }
         type_proposals = types.propose(**type_arguments)
     fields_extra = {} if type_proposals is None else {"fact_type_proposals": type_proposals.report}
+    if solver_report is not None:
+        fields_extra["solver"] = solver_report
+    if numeric_report is not None:
+        fields_extra["numeric_join"] = numeric_report
     if joined_report is not None:
         fields_extra["joined_rules"] = joined_report
     return {
@@ -376,7 +445,7 @@ def discover(
             "model": {"path": str(model_path), "sha256": hashlib.sha256(model_bytes).hexdigest()},
             "population": {"path": str(population_path), "sha256": digest},
             "bounds": {
-                "families": [f for f in (*FAMILIES, types.FAMILY, joined.FAMILY) if f in families],
+                "families": [f for f in (*FAMILIES, types.FAMILY, joined.FAMILY, numeric_join.FAMILY) if f in families],
                 "max_values": max_values,
                 "max_pairs": max_pairs,
                 "max_key_arity": 4,
@@ -485,6 +554,8 @@ def _cmd_discover(
     duplicate_judgements: str | None = None,
     shape_judgements: str | None = None,
     joined_settings: joined.Settings | None = None,
+    numeric_selection: numeric_join.Selection | None = None,
+    solver_backend: str | None = None,
 ) -> int:
     try:
         joined.require_family(families, joined_settings)
@@ -566,12 +637,14 @@ def _cmd_discover(
             families=families, max_values=max_values, max_pairs=max_pairs,
             min_support=min_support, show_values=show_values, show_digests=show_digests,
             joined_settings=joined_settings,
+            **({"solver_backend": solver_backend} if solver_backend else {}),
+            **({"numeric_selection": numeric_selection} if numeric_selection is not None else {}),
         )
         loaded = result["view"].model
         if loaded.includes:
             exclude_input_outputs(model_path, loaded._included, outputs)
     except (IncludeInputError, ModelLoadError, ModelValidationError, PopulationLoadError, ReferenceInputError,
-            types.GenericDeclarationError) as error:
+            types.GenericDeclarationError, solver_completion.SolverUnavailable) as error:
         _stderr(str(error))
         return EXIT_ILL_FORMED
     except ArtifactError as error:

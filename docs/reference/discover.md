@@ -404,3 +404,22 @@ if the family refused. Coverage gaps, missing or ambiguous endpoint classes,
 redacted roles, unrepresentable literals and exhausted work can cause refusal.
 Other selected families can still propose rules. Emitted guarded rules use
 the existing induced, proposed, deontic evolve proposal.
+
+## Integer rules across a join
+
+Select the left fact, shared key and integer target, then the right fact, shared key and up to 12 integer predictors. GND indexes the typed keys, keeps their original fact references and checks direct inequalities and sparse equalities. The default installation runs this family with exact row reduction and bounded enumeration.
+
+```sh
+gnd discover orders.orm.yaml orders.json --families numeric-join \
+  --numeric-left invoice order_id total --numeric-right shipment order_id subtotal \
+  --numeric-guard express --numeric-guard international --solver z3 \
+  --out proposed.json --report discovery.json --actor analyst --requested-at 2026-11-29T12:00:00Z
+```
+
+Install `get-nick-done[solvers]` for the optional engines. Select `--solver sat` for PySAT's MiniSat22 or `--solver z3` for Z3. With guard roles, GND generates hypotheses of the form `total = subtotal + (fee if predicate else 0)`. Both branches need support. The fee is a positive whole number from 1 through 1,000,000 in the selected unit. For string-valued guards use the internal disclosure mode or request `--show-values` where policy permits it. A redacted selection yields a refusal.
+
+A unique solution becomes two ordinary proposed rules. If multiple solutions fit, the report lists the alternatives. A hypothetical question compares the first two within the reported finite domain. GND checks a separating input against each rule independently. An incomplete question includes its reason. Review the proposed rules before applying them through model evolution.
+
+With `--families subset,equality,exclusion --solver sat` (or `z3`), the report also examines unary projection memberships. For one typed value, it checks consistency against observed positive memberships, reachability of a rule's guard and whether its conclusion follows from confirmed projection constraints. Read the named core and source references for conflicts, and the bounded witness for a reachable implication. The report lists excluded declarations. A result applies within its stated projection theory.
+
+A categorical guard must be representable as a GND membership literal. When disclosure or the literal grammar prevents a template, the numeric report gives the reason and preserves independently checked baseline rules.

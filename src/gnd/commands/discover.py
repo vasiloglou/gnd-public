@@ -8,7 +8,7 @@ from gnd.commands._arguments import _add_format_argument
 
 FAMILIES = _handler_discover_service.FAMILIES
 #: Opt-in discovery families are excluded from the defaults.
-OPT_IN = ("fact-type", _handler_discover_service.joined.FAMILY)
+OPT_IN = ("fact-type", _handler_discover_service.joined.FAMILY, _handler_discover_service.numeric_join.FAMILY)
 
 
 def _families(text: str) -> tuple[str, ...]:
@@ -82,7 +82,7 @@ def _register_discover(subparsers):
     )
     discover_parser.add_argument(
         "--families", type=_families, default=FAMILIES,
-        help="comma-separated subset of the seven default families; add fact-type or guarded-join to opt in",
+        help="comma-separated subset of the seven default families; add fact-type, guarded-join or numeric-join to opt in",
     )
     discover_parser.add_argument(
         "--max-values", type=_at_least(1), default=20,
@@ -124,6 +124,13 @@ def _register_discover(subparsers):
                                  help="guarded-join family: restrict same-class candidates by a target marker")
     discover_parser.add_argument("--max-directed-pairs", type=_at_least(0), metavar="N",
                                  help="guarded-join family: most ordered class pairs considered (default 256)")
+    discover_parser.add_argument("--solver", choices=("sat", "z3"), help="optional solver for numeric completion or set-rule audit")
+    discover_parser.add_argument("--numeric-left", nargs=3, metavar=("FACT", "KEY", "TARGET"),
+                                 help="numeric-join target fact and roles")
+    discover_parser.add_argument("--numeric-right", nargs="+", metavar="ROLE_OR_FACT",
+                                 help="numeric-join predictor fact, key and ordered predictor roles")
+    discover_parser.add_argument("--numeric-guard", action="append", default=[], metavar="ROLE",
+                                 help="eligible Boolean or categorical predictor-side guard role")
     _add_format_argument(discover_parser)
     return {"discover_parser": discover_parser}
 
@@ -159,13 +166,16 @@ def handle(args, parsers) -> int:
         judging = {"type_evidence_in": args.type_evidence_in, "duplicate_judgements": args.duplicate_judgements,
                    "shape_judgements": args.shape_judgements}
         judging = {key: value for key, value in judging.items() if value is not None}
-        if "fact-type" not in args.families and (args.show_values or args.min_support is not None
+        if "fact-type" not in args.families and (args.min_support is not None
                                                  or args.type_evidence is not None or judging):
             parsers["discover_parser"].error(
-                "--min-support, --show-values, --type-evidence, --type-evidence-in and the judgements "
+                "--min-support, --type-evidence, --type-evidence-in and the judgements "
                 "options need --families fact-type")
         show_values, show_digests = False, True
-        if "fact-type" in args.families:
+        exposes_values = bool({"numeric-join", "fact-type"}.intersection(args.families))
+        if args.show_values and not exposes_values:
+            parsers["discover_parser"].error("--show-values needs --families fact-type or numeric-join")
+        if exposes_values:
             import sys
 
             from gnd.disclosure import DisclosureRefused, resolve, values_allowed
@@ -191,6 +201,18 @@ def handle(args, parsers) -> int:
             args.joined_relation, args.joined_classifier, args.joined_marker, args.max_directed_pairs
         )):
             parsers["discover_parser"].error("joined options need --families guarded-join")
+        if args.solver and not set(args.families).intersection({"numeric-join", "subset", "exclusion", "equality"}):
+            parsers["discover_parser"].error("--solver needs numeric-join or a set-rule family")
+        numeric_selection = None
+        if "numeric-join" in args.families:
+            if not args.numeric_left or not args.numeric_right or len(args.numeric_right) < 3:
+                parsers["discover_parser"].error("numeric-join needs --numeric-left and --numeric-right")
+            right, key, *predictors = args.numeric_right
+            numeric_selection = _handler_discover_service.numeric_join.Selection(
+                *args.numeric_left, right, key, tuple(predictors), tuple(args.numeric_guard)
+            )
+        elif args.numeric_left or args.numeric_right or args.numeric_guard:
+            parsers["discover_parser"].error("numeric selectors need --families numeric-join")
         return _handler_discover_service._cmd_discover(
             args.model,
             args.population,
@@ -202,6 +224,9 @@ def handle(args, parsers) -> int:
             max_values=args.max_values,
             max_pairs=args.max_pairs,
             output_format=args.format,
+            **({"solver_backend": args.solver} if args.solver else {}),
+            **({"show_values": show_values} if numeric_selection is not None and "fact-type" not in args.families else {}),
+            **({"numeric_selection": numeric_selection} if numeric_selection is not None else {}),
             **({} if joined_settings is None else {"joined_settings": joined_settings}),
             **({} if "fact-type" not in args.families else {
                 "min_support": 20 if args.min_support is None else args.min_support,

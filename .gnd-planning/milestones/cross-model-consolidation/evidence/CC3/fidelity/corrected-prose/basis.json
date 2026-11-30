@@ -1,0 +1,24 @@
+{
+  "inputs": {
+    "A source document": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+    "A attributed source view model.txt": "ec001fcec32d1f78e99d25578a8146db94f89693956b79e744bdead4a99e7b34",
+    "A attributed source view population.json": "66dfbb6ff59440a692d102c7fcc9805134b0cdf1600bca6c1139ea52cf7d2279",
+    "B source document": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+    "B attributed source view model.txt": "07e43f28b7938f8d7126a25425490c96efac8d3c2d9e08e2f1d919f22837a25a",
+    "B attributed source view population.json": "233bc14b816dd73e3c2592a9f8c4a9707e76f73c78a3760ed0dbad598a813005",
+    "merged model.txt": "1a0e1ac15e954a8c5efca452951ea94aefc40a5d228f649e084afc57570ff617",
+    "merged population.json": "1815545f8b461aea96ad01f34a75b12898cfd060a233c61929422feba436c989",
+    "merged attributions.json": "dab6e9c2ed0c0d6a209d42a8177ae26dd29be0730b137c42093fbd680e5cd56f",
+    "source-local entity keys": "595ef319df9b89741c611230507a6cd008558dda7b382d1479a8ed7d9a3c1800",
+    "reviewed role coordinates": "ac065b5044264412d43a460708c1a6a8a14df9d717906cfb3755247af780dbd5",
+    "reviewed identity pairs": "255927472c89f53c71b55b84ed695b483741e8db11094de47bc2103cec3cda61",
+    "fact coordinates": "43e76d3a663c8a1131ad0a93b887f99423b74e4db7041cce1aa7727035234a7a"
+  },
+  "prompt_sha256": "12b32d9b80a98da19f602b3ea17586d285ffdf71cb78ed0c84a7bab5c985636b",
+  "model_sha256": "d38ebeec2f66668ab0acfc08113314d73b6d9976b7ceda6d1ad5441e3a2e082a",
+  "population_sha256": "5efcb87263096267aa5b3489e4d082e9d09df31a7e3bb6770352005994cfcf0e",
+  "source_models": {
+    "A": "116bad305dbebabd9d2ba170fb25fba17d667e9f7bef13697395fdded7fe1a96",
+    "B": "17644526a94676351bb9b5dbde54a11997a9bf5393eb493f0b975cc07b3061d3"
+  }
+}

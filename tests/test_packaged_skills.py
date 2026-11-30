@@ -16,8 +16,8 @@ import pytest
 
 from gnd import DEV_VERSION, DISTRIBUTION, resolve_version
 
-EXPECTED_SKILL_FILE_COUNT = 78  # Includes the multi-source consolidation wire reference.
-EXPECTED_SKILL_NAMES = frozenset({'gnd-authoring', 'gnd-consolidate', 'gnd-adopt', 'gnd-induce', 'gnd-judge-fact-types', 'gnd-model-multivalued', 'gnd-codegen', 'gnd-conformance', 'gnd-dev-session', 'gnd-extract', 'gnd-export', 'gnd-model-evolve', 'gnd-model-from-code', 'gnd-model-from-text', 'gnd-new-project', 'gnd-orm-core', 'gnd-render-doc', 'gnd-review-panel', 'gnd-review-panel-light', 'gnd-solve', 'gnd-update-review-panel'})
+EXPECTED_SKILL_FILE_COUNT = 80
+EXPECTED_SKILL_NAMES = frozenset({'gnd-merge-sanity', 'gnd-authoring', 'gnd-consolidate', 'gnd-adopt', 'gnd-induce', 'gnd-judge-fact-types', 'gnd-model-multivalued', 'gnd-codegen', 'gnd-conformance', 'gnd-dev-session', 'gnd-extract', 'gnd-export', 'gnd-model-evolve', 'gnd-model-from-code', 'gnd-model-from-text', 'gnd-new-project', 'gnd-orm-core', 'gnd-render-doc', 'gnd-review-panel', 'gnd-review-panel-light', 'gnd-solve', 'gnd-update-review-panel'})
 EXPECTED_SKILL_FILES = frozenset({'gnd-authoring/SKILL.md', 'gnd-authoring/review.md', 'gnd-consolidate/SKILL.md', 'gnd-consolidate/references/nominations.md', 'gnd-induce/SKILL.md', 'gnd-orm-core/references/labels.schema.json', 'gnd-judge-fact-types/SKILL.md', 'gnd-model-multivalued/SKILL.md', 'gnd-orm-core/references/type-evidence.schema.json', 'gnd-orm-core/references/type-judgements.schema.json', 'gnd-dev-session/references/judgment-contract.md', 'gnd-adopt/SKILL.md', 'gnd-adopt/migration.schema.json', 'gnd-adopt/references/gsd-environment-cleanup.md', 'gnd-adopt/references/gsd-mapping.md', 'gnd-adopt/scripts/verify_migration.py', 'gnd-codegen/SKILL.md', 'gnd-codegen/references/architecture-contract.md', 'gnd-codegen/references/codegen-contract.md', 'gnd-conformance/SKILL.md', 'gnd-conformance/references/conformance-contract.md', 'gnd-dev-session/SKILL.md', 'gnd-dev-session/references/session-v7-contract.md', 'gnd-export/SKILL.md', 'gnd-export/references/export-contract.md', 'gnd-export/references/witness-contract.md', 'gnd-export/references/witness.schema.json', 'gnd-extract/SKILL.md', 'gnd-extract/references/extraction-contract.md', 'gnd-model-evolve/SKILL.md', 'gnd-model-evolve/references/evolution-contract.md', 'gnd-model-from-code/SKILL.md', 'gnd-model-from-code/references/recovery-contract.md', 'gnd-model-from-text/SKILL.md', 'gnd-model-from-text/USAGE.md', 'gnd-model-from-text/evals/README.md', 'gnd-model-from-text/evals/cases.json', 'gnd-model-from-text/evals/expected/synthetic_good_user.orm.yaml', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/README.md', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/dialogue.md', 'gnd-model-from-text/evals/reviewability_checklist.md', 'gnd-model-from-text/examples/library_with_subtypes.dialogue.md', 'gnd-model-from-text/examples/library_with_subtypes.orm.yaml', 'gnd-model-from-text/examples/movie_catalog.dialogue.md', 'gnd-model-from-text/examples/movie_catalog.orm.yaml', 'gnd-model-from-text/examples/objectification_in_enrollment.dialogue.md', 'gnd-model-from-text/examples/objectification_in_enrollment.orm.yaml', 'gnd-model-from-text/examples/reference_scheme_elicitation.dialogue.md', 'gnd-model-from-text/examples/reference_scheme_elicitation.orm.yaml', 'gnd-model-from-text/references/csdp-workflow.md', 'gnd-model-from-text/references/dialogue-patterns.md', 'gnd-model-from-text/references/unattended-growth.md', 'gnd-model-from-text/scripts/validate_model.py', 'gnd-new-project/SKILL.md', 'gnd-orm-core/SKILL.md', 'gnd-orm-core/references/constraint-inference.md', 'gnd-orm-core/references/coverage-and-element-addressing.md', 'gnd-orm-core/references/constraint-reference.md', 'gnd-orm-core/references/halpin-posture.md', 'gnd-orm-core/references/milestone-record-format.md', 'gnd-orm-core/references/orm-meta.schema.json', 'gnd-orm-core/references/population-format.md', 'gnd-orm-core/references/population.schema.json', 'gnd-orm-core/references/provenance-and-modality.md', 'gnd-orm-core/references/representation-format.md', 'gnd-orm-core/references/steps.schema.json', 'gnd-orm-core/references/verbalization-patterns.md', 'gnd-render-doc/SKILL.md', 'gnd-render-doc/references/rendering-contract.md', 'gnd-review-panel/SKILL.md', 'gnd-review-panel/references/review-contract.md', 'gnd-review-panel-light/SKILL.md', 'gnd-solve/SKILL.md', 'gnd-update-review-panel/SKILL.md', 'gnd-update-review-panel/agents/openai.yaml', 'gnd-update-review-panel/scripts/update_harnesses.py'})
 FROZEN_BASE_DEPENDENCIES = {'jsonschema', 'pydantic', 'ruamel-yaml'}
 PEP723_SIBLING_SCHEMA = 'gnd-orm-core/references/orm-meta.schema.json'
@@ -66,6 +66,7 @@ RELATIVE_LINKS = frozenset({
     ('gnd-conformance/SKILL.md', '../gnd-orm-core/references/representation-format.md#fixed-reference-populations-version-4'),
     ('gnd-conformance/SKILL.md', '../gnd-review-panel/SKILL.md'),
     ('gnd-conformance/references/conformance-contract.md', '../SKILL.md'),
+    ('gnd-consolidate/SKILL.md', '../gnd-merge-sanity/SKILL.md'),
     ('gnd-consolidate/references/cross-model-inputs.md', '../../gnd-authoring/review.md'),
     ('gnd-dev-session/SKILL.md', '../gnd-codegen/SKILL.md'),
     ('gnd-dev-session/SKILL.md', '../gnd-conformance/SKILL.md'),
@@ -78,6 +79,7 @@ RELATIVE_LINKS = frozenset({
     ('gnd-dev-session/SKILL.md', '../gnd-orm-core/references/representation-format.md'),
     ('gnd-dev-session/SKILL.md', '../gnd-review-panel/SKILL.md'),
     ('gnd-export/SKILL.md', '../gnd-induce/SKILL.md'),
+    ('gnd-export/SKILL.md', '../gnd-merge-sanity/SKILL.md'),
     ('gnd-export/SKILL.md', '../gnd-orm-core/SKILL.md'),
     ('gnd-export/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
     ('gnd-export/SKILL.md', '../gnd-orm-core/references/representation-format.md#ossie-interchange'),
@@ -205,6 +207,7 @@ RELATIVE_LINKS = frozenset({
     ('gnd-orm-core/SKILL.md', '../gnd-extract/SKILL.md'),
     ('gnd-orm-core/SKILL.md', '../gnd-induce/SKILL.md'),
     ('gnd-orm-core/SKILL.md', '../gnd-judge-fact-types/SKILL.md'),
+    ('gnd-orm-core/SKILL.md', '../gnd-merge-sanity/SKILL.md'),
     ('gnd-orm-core/SKILL.md', '../gnd-model-evolve/SKILL.md'),
     ('gnd-orm-core/SKILL.md', '../gnd-model-from-code/SKILL.md'),
     ('gnd-orm-core/SKILL.md', '../gnd-model-from-text/SKILL.md'),
@@ -256,7 +259,7 @@ RELATIVE_LINKS = frozenset({
     ('gnd-solve/SKILL.md', '../gnd-review-panel/SKILL.md'),
     ('gnd-update-review-panel/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
 })
-RELATIVE_LINK_COUNT = 277
+RELATIVE_LINK_COUNT = 280
 # MC3 and MC4 normative edges, damaged one at a time by the include-edge test below.
 MC3_INCLUDE_EDGE = ('gnd-model-evolve/references/evolution-contract.md',
                     '../../gnd-orm-core/references/representation-format.md#model-includes-version-5')
@@ -264,7 +267,7 @@ MC4_INCLUDE_EDGES = {
     ('gnd-model-evolve/SKILL.md', '../gnd-orm-core/references/representation-format.md#model-includes-version-5'),
     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/references/representation-format.md#model-includes-version-5'),
 }
-EXPECTED_SKILL_FILES |= {'gnd-export/references/count-witness-contract.md', 'gnd-consolidate/references/cross-model-inputs.md'}
+EXPECTED_SKILL_FILES |= {'gnd-merge-sanity/SKILL.md', 'gnd-merge-sanity/scripts/trace_row.py', 'gnd-export/references/count-witness-contract.md', 'gnd-consolidate/references/cross-model-inputs.md'}
 
 
 RELATIVE_LINK_RE = re.compile(b'\\]\\((\\.\\./[^)\\s]+)\\)')
@@ -308,7 +311,7 @@ def test_the_packaged_tree_holds_exactly_the_named_skills() -> None:
     assert root.is_dir(), 'gnd/skills resource directory is absent (see the sibling test)'
     names = {rel.split('/')[0] for rel, _ in iter_skill_files(root)}
     assert names == EXPECTED_SKILL_NAMES, f'packaged skills are {sorted(names)}, expected {sorted(EXPECTED_SKILL_NAMES)}.\n  missing: {sorted(EXPECTED_SKILL_NAMES - names)}\n  extra:   {sorted(names - EXPECTED_SKILL_NAMES)}'
-    assert len(EXPECTED_SKILL_NAMES) == 21, 'the packaged surface is exactly the named skills; another is a decision with a plan behind it, not an edit to this literal'
+    assert len(EXPECTED_SKILL_NAMES) == 22, 'the packaged surface is exactly the named skills; another is a decision with a plan behind it, not an edit to this literal'
 
 def _relative_links(root: Traversable) -> tuple[set[tuple[str, str]], int, list[str]]:
     """Every (file, relative target) edge of the packaged skill tree, the number of link occurrences,

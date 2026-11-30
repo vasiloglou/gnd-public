@@ -51,6 +51,7 @@ stated scope; handoffs between skills require an explicit user selection.
 | gnd-extract | [gnd-extract](src/gnd/skills/gnd-extract/SKILL.md) |
 | gnd-induce | [gnd-induce](src/gnd/skills/gnd-induce/SKILL.md) |
 | gnd-judge-fact-types | [gnd-judge-fact-types](src/gnd/skills/gnd-judge-fact-types/SKILL.md) |
+| gnd-merge-sanity | [gnd-merge-sanity](src/gnd/skills/gnd-merge-sanity/SKILL.md) |
 | gnd-model-evolve | [gnd-model-evolve](src/gnd/skills/gnd-model-evolve/SKILL.md) |
 | gnd-model-from-code | [gnd-model-from-code](src/gnd/skills/gnd-model-from-code/SKILL.md) |
 | gnd-model-from-text | [gnd-model-from-text](src/gnd/skills/gnd-model-from-text/SKILL.md) |
@@ -62,6 +63,8 @@ stated scope; handoffs between skills require an explicit user selection.
 | gnd-review-panel-light | [gnd-review-panel-light](src/gnd/skills/gnd-review-panel-light/SKILL.md) |
 | gnd-solve | [gnd-solve](src/gnd/skills/gnd-solve/SKILL.md) |
 | gnd-update-review-panel | [gnd-update-review-panel](src/gnd/skills/gnd-update-review-panel/SKILL.md) |
+
+For a reasoning request that relies on a published consolidation, use `gnd-merge-sanity` on the premises used by the answer. It also accepts an explicit sanity-check request. This is a read-only agent workflow. Publication itself does not invoke it.
 
 ## Pull requests are required
 

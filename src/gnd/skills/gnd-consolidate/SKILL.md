@@ -7,6 +7,8 @@ description: Review one or more ORM models for consolidation candidates, prepare
 
 For multiple roots, run `gnd consolidate candidates A B [C ...] --inventory`. An authenticated union envelope can occupy the single file argument. Compare entities both within each root and across roots. In the inventory, each declaration retains its source-local ID and has a unique union alias. Use the aliases for members and citations. A local ID alone can denote different declarations in different sources. Follow the [multiple-source format](references/cross-model-inputs.md) for source binding and role proposals.
 
+After publication, a request to check the merge or reason from it uses [merge sanity](../gnd-merge-sanity/SKILL.md) on the relevant premises. Keep the original models, includes, documents and receipt digest available for that check.
+
 ## Discover correspondences
 
 Start with the model and any supporting documents the caller supplies. Run `gnd consolidate candidates MODEL --inventory`. Examine the full declaration inventory, including entities outside the finder’s existing groups. Compare writable root entities with other root entities and with entities from verified, pinned includes. Record comparisons between two included entities in open questions. Value types may explain a key and cannot be selected as entity members. For each entity determine what one individual denotes, its key and supertypes, and what its roles assert. Compare the source definitions, related readings and located examples. Different spellings can denote the same kind. Shared key encodings or a similar spelling alone give little evidence of identity.

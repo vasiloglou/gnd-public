@@ -427,3 +427,65 @@ def test_decision_driver_never_selects_from_partial_pair_results(tmp_path, capsy
     assert "pairs-limit" in output.err and path.read_bytes() == original
     assert main([str(path)]) == 0
     assert json.loads(capsys.readouterr().out)["reason"] == "needs-decision"
+
+
+@pytest.mark.parametrize("change", ["redirect", "outside-survivors", "edit-entity", "edit-reference", "incompatible-samples"])
+def test_merge_reference_value_types(tmp_path, change):
+    path = tmp_path / "model.orm.json"
+    values = [
+        {"id": name.lower(), "name": name, "kind": "value", "primitive": "String"}
+        for name in ("MethodNameB", "MethodNameC", "Code")
+    ]
+    removed, survivor, other = values
+    if change == "incompatible-samples":
+        survivor["primitive"] = "Integer"
+    objects = list(values)
+    operations = []
+    facts = []
+    for name, subtype, mode in (("Method", "Algorithm", "popular"), ("Procedure", "Protocol", "general")):
+        entity = {"kind": "entity", "id": name.lower(), "name": name,
+                  "reference": {"mode": mode, "value_type": removed["id"]}}
+        objects.append(entity)
+        objects.append({"id": subtype.lower(), "name": subtype, "kind": "entity",
+                        "subtype_of": [entity["id"]], "inherits_reference": True})
+        facts.append({"id": subtype.lower() + "_seen", "reading": "{" + subtype + "} is seen",
+                      "roles": [{"role_name": "subject", "object_type": subtype.lower()}],
+                      "sample_population": [{"subject": "first"}, {"subject": "second"}]})
+        after = deepcopy(entity)
+        after["reference"]["value_type"] = other["id"] if change == "outside-survivors" else survivor["id"]
+        if change == "edit-entity":
+            after["description"] = {"summary": "An additional edit"}
+        if change == "edit-reference":
+            after["reference"]["mode"] = "general"
+        operations.append(policy._op("modify", policy._element("object_types", entity["id"]),
+                                     before=entity, after=after, operation_id=entity["id"]))
+    operations.append(policy._op("delete", policy._element("object_types", removed["id"]),
+                                 before=removed, operation_id="remove"))
+    original = json.dumps({"version": 1, "object_types": objects, "fact_types": facts})
+    path.write_text(original)
+    (tmp_path / "model.verbalization.txt").write_text("original")
+    info = step(path)
+    assert set(info["group"]["members"]) == {removed["id"], survivor["id"]}
+    service = EvolutionService(model_path=path, evidence_root=tmp_path)
+    proposal = policy._proposal(original, tuple(operations))
+    review = service.preview(proposal)
+    approved = service.preview(proposal, accepted_blast_radius_sha256=review.blast_radius.report_sha256)
+    choice = decision(info, "merge", preview=approved.model_dump(mode="json"))
+    if change == "incompatible-samples":
+        from gnd.errors import PopulationLoadError
+
+        with pytest.raises(PopulationLoadError):
+            step(path, decision=choice)
+        assert path.read_text() == original
+        return
+    if change != "redirect":
+        with pytest.raises(ValueError, match="outside the reviewed group"):
+            step(path, decision=choice)
+        assert path.read_text() == original
+        return
+    assert step(path, decision=choice)["reason"] == "completed"
+    final = json.loads(path.read_text())["object_types"]
+    assert removed["id"] not in {obj["id"] for obj in final}
+    assert [obj["reference"]["value_type"] for obj in final if "reference" in obj] == [survivor["id"]] * 2
+    assert json.loads(path.read_text())["fact_types"] == facts
+    assert step(path, decision=choice)["reason"] == "already-completed"

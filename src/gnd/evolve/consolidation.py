@@ -37,7 +37,13 @@ from .candidates import (
     discover_candidates,
     partial_warning,
 )
-from .models import ConstraintLocator, ElementLocator, EvolutionPreview, RoleLocator
+from .models import (
+    ConstraintLocator,
+    ElementLocator,
+    EvolutionPreview,
+    RoleLocator,
+    canonical_sha256,
+)
 from .population_check import sample_population_report
 from .service import EvolutionError, EvolutionService, _missing_artifact
 
@@ -73,6 +79,23 @@ def _located_rows(fact, mapping):
     return result
 
 
+def _redirects_entity_reference(operation, removed, survivors):
+    """Check that a dependent entity changes only its reference value type."""
+    if operation.kind != "modify" or operation.before.get("kind") != "entity":
+        return False
+    old_ref = operation.before.get("reference")
+    new_ref = operation.after.get("reference")
+    if not isinstance(old_ref, dict) or not isinstance(new_ref, dict):
+        return False
+    old_id, new_id = old_ref.get("value_type"), new_ref.get("value_type")
+    if not isinstance(old_id, str) or old_id not in removed:
+        return False
+    if not isinstance(new_id, str) or new_id not in survivors:
+        return False
+    expected = {**operation.before, "reference": {**old_ref, "value_type": new_id}}
+    return canonical_sha256(expected) == operation.after_sha256
+
+
 def _check_mutation(decision, group, before, after):
     old, new = ModelIndex.for_model(before), ModelIndex.for_model(after)
     old_roles, new_roles = old.role_object_types(), new.role_object_types()
@@ -101,8 +124,10 @@ def _check_mutation(decision, group, before, after):
         raise ValueError("a merge needs a surviving group member")
     if (old_objects.keys() - new_objects.keys()) - members:
         raise ValueError("an unrelated object was removed")
-    if decision.action == "merge" and group["kind"] == "object":
-        survivor_ids = members & new_objects.keys()
+    survivor_ids = (
+        members & new_objects.keys() if decision.action == "merge" and group["kind"] == "object" else set()
+    )
+    if survivor_ids:
         for fact_id, roles in old_roles.items():
             for role, player in roles.items():
                 if (
@@ -137,8 +162,7 @@ def _check_mutation(decision, group, before, after):
             _located_rows(old_facts[move.source], move.roles)
         )
         affected.add(move.target)
-    # Each proposal operation must belong to the selected declarations, a role
-    # that actually used a removed object, or an explicit transfer destination.
+    # Allow selected declarations, their dependent references and row-transfer destinations.
     object_ids = members if group["kind"] == "object" else set()
     fact_ids = members if group["kind"] == "fact" else {
         key for key, roles in old_roles.items() if removed.intersection(roles.values())
@@ -146,18 +170,29 @@ def _check_mutation(decision, group, before, after):
     if destinations.keys() - fact_ids:
         raise ValueError("a row source is outside the reviewed group")
     fact_ids = fact_ids.union(destinations.values())
+    redirected_value_types = set()
     for operation in decision.preview.proposal.operations:
         locator = operation.locator
         if isinstance(locator, ElementLocator):
-            if (locator.collection == "object_types" and locator.element_id in object_ids) or (
-                locator.collection == "fact_types" and locator.element_id in fact_ids
-            ):
+            if locator.collection == "object_types":
+                if locator.element_id in object_ids:
+                    continue
+                if survivor_ids and _redirects_entity_reference(operation, removed, survivor_ids):
+                    redirected_value_types.add(operation.before["reference"]["value_type"])
+                    continue
+            if locator.collection == "fact_types" and locator.element_id in fact_ids:
                 continue
         elif (isinstance(locator, RoleLocator) and locator.fact_type_id in fact_ids) or (
             isinstance(locator, ConstraintLocator) and locator.host_id in fact_ids
         ):
             continue
         raise ValueError("proposal operation outside the reviewed group")
+    if redirected_value_types:
+        # An unchanged role can acquire a different primitive through its entity or a parent.
+        dependent_players = old.denoted_by(redirected_value_types)
+        affected.update(
+            key for key, roles in new_roles.items() if dependent_players.intersection(roles.values())
+        )
     for key, fact in old_facts.items():
         if key not in new_facts:
             if (

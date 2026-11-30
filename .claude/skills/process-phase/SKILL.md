@@ -5,6 +5,14 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 # Process Phase
 
+At the start of work, when the project takes the `coders` skill, run
+`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+the table and ask the owner whether to update, keep the current agents, or ask
+again later. Record the owner's response with `versions --answered update|keep|later`.
+Run an update only with the owner's explicit choice of tool and command. A probe
+error is reported and work continues. A nested phase uses the same answer stamp.
+
 **Project hook.** If `references/project.md` exists in this skill's directory,
 read it first. The project owns it; it names the project's review instrument,
 test and gate commands, standing design rules and any project-specific record
@@ -313,6 +321,8 @@ that stays, and record a `skip:` (the checker is not installed) or an exit 2
 (the check did not run) as not run, never as passed. Duplicates
 and tangles the phase exposed in code it did not touch go to the step 5 answer
 as deferred refactors, not into this phase.
+
+When the project takes the `coders` skill, stamp every counted commit with the driving tool and session model. Follow that skill’s record-commit order, quote the pending check in the record and run `check --base <phase-base>` on the resulting HEAD before reporting completion.
 
 The commit uses the record contract's grammar with a phase scope token, an
 evidence-bearing body, `--` rather than em-dashes, **no backticks anywhere in

@@ -41,6 +41,7 @@ and found again by a digest of the content. ``--no-cache`` before the command ig
 from __future__ import annotations
 
 import argparse
+import datetime
 import ast
 from concurrent.futures import ThreadPoolExecutor
 import functools
@@ -54,7 +55,9 @@ import re
 import subprocess
 import sys
 import time
+import tempfile
 import tokenize
+import uuid
 from pathlib import Path
 
 try:
@@ -73,6 +76,8 @@ DEFAULT_SETTINGS = {
     # Whether <docs_dir>/unassigned-baseline.txt may excuse modules from --check --strict. False: a project
     # that keeps no baseline; the strict check then fails while the file exists, and stats refuses to write it.
     'allow_baseline': True,
+    'require_search': False,
+    'growth_lines': 50,
     'docs_dir': 'docs/components',
     'script_path': 'scripts/components_index.py',
     # Which verbs the generated list at the top of the catalog holds: 'all', 'shared'
@@ -100,18 +105,24 @@ def read_settings_file(path: Path) -> dict:
 
 
 def load_settings(path: Path) -> dict:
-    settings = dict(DEFAULT_SETTINGS)
-    if path.is_file():
-        loaded = read_settings_file(path)
-        unknown = sorted(set(loaded) - set(DEFAULT_SETTINGS))
-        if unknown:
-            settings_error(f'{path}: unknown setting(s): {", ".join(unknown)}')
-        for key, value in loaded.items():  # each value has its default's type; a list holds strings
-            kind = type(DEFAULT_SETTINGS[key])
-            if type(value) is not kind or (kind is list and not all(isinstance(item, str) for item in value)):
-                settings_error(f'{path}: {key} must be ' + {str: 'a string', bool: 'true or false',
-                                                            int: 'a whole number', list: 'a list of strings'}[kind])
-        settings.update(loaded)
+    loaded = read_settings_file(path) if path.is_file() else {}
+    return validated_settings(path, loaded)
+
+
+def validated_settings(path: Path, loaded: dict) -> dict:
+    if not isinstance(loaded, dict):
+        settings_error(f'{path}: the settings must be a JSON object')
+    unknown = sorted(set(loaded) - set(DEFAULT_SETTINGS))
+    if unknown:
+        settings_error(f'{path}: unknown setting(s): {", ".join(unknown)}')
+    for key, value in loaded.items():  # each value has its default's type; a list holds strings
+        kind = type(DEFAULT_SETTINGS[key])
+        if type(value) is not kind or (kind is list and not all(isinstance(item, str) for item in value)):
+            settings_error(f'{path}: {key} must be ' + {str: 'a string', bool: 'true or false',
+                                                        int: 'a whole number', list: 'a list of strings'}[kind])
+    settings = {**DEFAULT_SETTINGS, **loaded}
+    if settings['growth_lines'] < 0:
+        settings_error(f'{path}: growth_lines must be nonnegative')
     if settings['verb_list'] not in {'all', 'shared', 'none'}:
         settings_error(f'{path}: verb_list must be all, shared or none')
     for key in ('count_extra_dirs', 'allow_baseline'):
@@ -140,20 +151,32 @@ def checkout_root() -> Path:
 PLUGIN = plugin_root(Path(__file__).resolve())
 SETTINGS_FILE = (checkout_root() / '.devtools' / 'components_index.settings.json' if PLUGIN
                  else Path(__file__).resolve().with_suffix('.settings.json'))
-SETTINGS = load_settings(SETTINGS_FILE)
-if PLUGIN and not (SETTINGS_FILE.is_file() and 'script_path' in json.loads(SETTINGS_FILE.read_text(encoding='utf-8'))):
-    # How the generated files and messages name this script: the plugin's copy, which Claude Code fills in.
-    SETTINGS['script_path'] = '${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py'
 
-PACKAGE_DIR = SETTINGS['package_dir'].strip('/')
-PACKAGE = SETTINGS['import_prefix'] or PACKAGE_DIR.rsplit('/', 1)[-1]
-SOURCE_ROOT = PACKAGE_DIR[:len(PACKAGE_DIR) - len(PACKAGE)]
-EXTRA_DIRS = tuple(SETTINGS['extra_source_dirs'])
-LABEL = SETTINGS['script_path']
-ROOT = checkout_root() if PLUGIN else Path(__file__).resolve().parents[len(Path(LABEL).parts) - 1]
-BASE = SETTINGS['docs_dir'].strip('/') + '/'
+
+def configure_index(settings: dict) -> None:
+    global SETTINGS, PACKAGE_DIR, PACKAGE, SOURCE_ROOT, EXTRA_DIRS, LABEL, ROOT, BASE
+    SETTINGS = settings
+    PACKAGE_DIR = settings['package_dir'].strip('/')
+    PACKAGE = settings['import_prefix'] or PACKAGE_DIR.rsplit('/', 1)[-1]
+    SOURCE_ROOT = PACKAGE_DIR[:len(PACKAGE_DIR) - len(PACKAGE)]
+    EXTRA_DIRS = tuple(settings['extra_source_dirs'])
+    LABEL = settings['script_path']
+    ROOT = checkout_root() if PLUGIN else Path(__file__).resolve().parents[len(Path(LABEL).parts) - 1]
+    BASE = settings['docs_dir'].strip('/') + '/'
+
+
+def working_settings():
+    settings = load_settings(SETTINGS_FILE)
+    if PLUGIN and not (SETTINGS_FILE.is_file() and 'script_path' in read_settings_file(SETTINGS_FILE)):
+        settings['script_path'] = '${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py'
+    return settings
+
+
+# Imported users expect the project's configuration immediately. The CLI first
+# parses its view so a staged or historical check never opens mutable settings.
+configure_index(DEFAULT_SETTINGS if __name__ == '__main__' else working_settings())
 VERBS = re.compile(r'<!-- verbs:begin -->.*?<!-- verbs:end -->', re.S)
-GENERATED = frozenset({'uses', 'used_by', 'part_of', 'members_uses'})
+GENERATED = frozenset({'uses', 'used_by', 'runs', 'run_by', 'part_of', 'members_uses'})
 # The fields that say an entry was read against its code: `review` dates an entry from the newest of
 # them, and `changed` asks for no reread of an entry when one of them holds words it did not hold at the
 # base (`answered`).
@@ -169,7 +192,7 @@ REPEATED, REST = '*repeated', '*rest'
 NOT_FIELDS = frozenset({'id', REPEATED, REST})
 # Fields the script reads. One of these written twice in an entry is an error (the first would be lost).
 CHECKED = frozenset({'does', 'verbs', 'status', 'modules', 'tests', 'components', 'flow',
-                     'duplicates', 'external', 'distinct_from', 'reread'})
+                     'duplicates', 'external', 'distinct_from', 'reread', 'also_runs'})
 LARGE = 12  # `review` names a component that covers more modules than this
 SYMBOLS_SHOWN = 5  # how many matching symbols `search` lists under one module hit
 STOPWORDS = frozenset('a an the to of for and or in on from with into by is it its end'.split())
@@ -285,11 +308,15 @@ def covers(entry: dict, path: str) -> bool:
     return not subsystem(entry) and (path in files or path.startswith(folders))
 
 
+def counted_source(relative: Path) -> bool:
+    return relative.name.endswith('.py') and all(
+        part not in {'tests', 'fixtures', '__pycache__'} and not part.startswith('fake_')
+        for part in relative.parts)
+
+
 def sources(root: Path, directory: str):
     for path in sorted((root / directory).rglob('*.py')):
-        parts = path.relative_to(root / directory).parts
-        if not any(p in {'tests', 'fixtures', '__pycache__'} or p.startswith('fake_')
-                   for p in parts):
+        if counted_source(path.relative_to(root / directory)):
             yield path
 
 
@@ -355,6 +382,24 @@ def validate(root: Path, entries: list[dict], external_names: set[str]) -> list[
         for dotted in values(entry, 'external'):
             if dotted not in external_names:
                 errors.append(f'{name}: external name missing: {dotted}')
+    stating = [e for e in entries if 'also_runs' in e]
+    if stating:  # a statement of a load the code does not show needs a place in the code that could make it true
+        components = {e['id'] for e in entries if not subsystem(e)}
+        owners, _, _, unread = module_graph(root, entries)
+        open_to = set().union(*(owners[path] for path in unread)) if unread else set()
+        for entry in stating:
+            name = entry['id']
+            if subsystem(entry):
+                errors.append(f'{name}: also_runs not allowed on subsystem')
+                continue
+            for other in values(entry, 'also_runs'):
+                if other == name:
+                    errors.append(f'{name}: also_runs names the entry itself')
+                elif other not in components:
+                    errors.append(f'{name}: unknown also_runs id: {other}')
+            if name not in open_to:
+                errors.append(f'{name}: also_runs needs a run-time load the script cannot read in one of its '
+                              f'modules, and there is none (`python3 {LABEL} review` lists the ones it finds)')
     return errors
 
 
@@ -456,6 +501,16 @@ def name_words(text: str) -> set[str]:
     return tokens(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])', ' ', text))
 
 
+def source_text(data: bytes) -> str:
+    """Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as
+    marks, so a file that cannot be decoded is still a file with text."""
+    try:
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
+        return io.TextIOWrapper(io.BytesIO(data), encoding, errors='replace', line_buffering=True).read()
+    except (SyntaxError, LookupError):
+        return data.decode('utf-8', errors='replace')
+
+
 def parse_source(data: bytes, name: str) -> ast.Module:
     encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
     source = io.TextIOWrapper(io.BytesIO(data), encoding, line_buffering=True).read()  # as tokenize.open reads it
@@ -499,7 +554,7 @@ def module_inventory(root: Path, entries: list[dict], cache: bool = False) -> tu
             parts = path.relative_to(root / directory).parts
             group = (parts[0] if len(parts) > 1 else '_root') if directory == PACKAGE_DIR else directory
             dotted = relative.removesuffix('.py').removeprefix(SOURCE_ROOT).replace('/', '.')
-            about, _, rows, _, doc, hidden = file_facts(root, relative, cache)
+            about, _, rows, _, doc, hidden, _ = file_facts(root, relative, cache)
             owners = ', '.join(e['id'] for e in entries if covers(e, relative)) or 'unassigned'
             lines = groups.setdefault(group, [f'# {shown(group)} symbol inventory', '', f'Generated by `{LABEL}`.', ''])
             lines.extend([f'## {shown(dotted)} — `{shown(relative)}`', f'Components: {owners}', about, '', *table(rows), ''])
@@ -516,15 +571,16 @@ def module_inventory(root: Path, entries: list[dict], cache: bool = False) -> tu
     return {BASE + f'modules/{k}.md': '\n'.join(v) for k, v in sorted(groups.items())}, hits
 
 
-FACTS: dict[str, list] = {}   # content digest -> [summary, has a docstring, public rows, imports, docstring, private rows]
+FACTS: dict[str, list] = {}   # content digest -> [summary, has a docstring, public rows, imports, docstring, private rows,
+#                               run-time loads]
 STATE: dict[Path, dict] = {}  # checkout -> what this run knows of its files (see cache_state)
 CACHE = {'on': True}          # off under --no-cache: nothing saved by an earlier run is read, nothing is saved
 SPLIT: dict[str, list[str]] = {}  # text -> its words, for the texts a cached inventory has already split
 
 
 def file_facts(root: Path, relative: str, trust: bool = False) -> list:
-    """[summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows] of one
-    source file. Do not change the result.
+    """[summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time
+    loads] of one source file. Do not change the result.
 
     The file is parsed only when no run has seen this content before: what is kept is found
     by a digest of the content, so a kept answer is the answer a parse would give. With
@@ -546,7 +602,7 @@ def file_facts(root: Path, relative: str, trust: bool = False) -> list:
         tree = parse_source(data, str(root / relative))
         rows = list(symbols(tree, private=True))
         FACTS[key] = [summary(tree), bool(docstring(tree)), [r for r in rows if not r['private']], raw_imports(tree),
-                      docstring(tree), [r for r in rows if r['private']]]
+                      docstring(tree), [r for r in rows if r['private']], run_loads(tree)]
     fresh = [stat.st_mtime_ns, stat.st_size, key]
     if not row or row[:3] != fresh:
         state['files'][relative] = fresh + [row[3] if row and row[2] == key else None]
@@ -569,7 +625,7 @@ def cache_path(root: Path) -> Path:
 def cache_stamp() -> list:
     """What the kept facts depend on besides the content of a file."""
     script = Path(__file__).stat()
-    return [7, script.st_mtime_ns, script.st_size, SETTINGS, list(sys.version_info[:2])]
+    return [8, script.st_mtime_ns, script.st_size, SETTINGS, list(sys.version_info[:2])]
 
 
 def cache_state(root: Path) -> dict:
@@ -741,9 +797,387 @@ def resolve_imports(tree: ast.AST | list, path: str, available: set[str]) -> set
     return imported
 
 
-def module_graph(root: Path, entries: list[dict], overrides=None) -> tuple[dict, dict]:
+# --- Run-time loads: one script loading or starting another by a path, read from the source and never run.
+
+# The calls that are read, by their full dotted name: what they are (`loads` a module from a file, `runs` a
+# script), and where the path is: its place among the positional arguments and its keyword.
+LOAD_CALLS = {'importlib.util.spec_from_file_location': ('loads', 1, 'location'),
+              'runpy.run_path': ('runs', 0, 'path_name'),
+              **{f'subprocess.{name}': ('runs', 0, 'args')
+                 for name in ('run', 'Popen', 'call', 'check_call', 'check_output')}}
+LOADERS = frozenset(name.split('.')[0] for name in LOAD_CALLS)
+SAME_PATH = frozenset({'pathlib.Path', 'pathlib.PurePath', 'str', 'os.fspath', 'os.path.abspath', 'os.path.realpath'})
+PYTHON = re.compile(r'python(3(\.\d+)?)?')  # the last part of a program that is the interpreter
+PYTHON_OPTIONS = frozenset({'-u', '-B', '-E', '-I', '-O', '-OO', '-s', '-S', '-q'})  # skipped before the script
+PYTHON_OPTIONS_WITH_VALUE = ('-X', '-W')  # skipped with their value, the next element or the rest of this one
+PYTHON_RUNS_NO_FILE = frozenset({'-', '-h', '-?', '--help', '-V', '-VV', '--version'})  # as do -c and -m
+SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+CHANGES_THE_COMMAND = frozenset({'executable', 'shell'})  # keywords of a subprocess call
+FOLLOWED = 40  # how many names in a row are followed from one to the next
+UNREADABLE = ('other', None)  # a binding of a name that is neither one plain assignment nor an import
+
+
+def scope_parameters(scope: ast.AST) -> set[str]:
+    if not isinstance(scope, FUNCTIONS):
+        return set()
+    spec = scope.args
+    return {a.arg for a in (*spec.posonlyargs, *spec.args, *spec.kwonlyargs, spec.vararg, spec.kwarg) if a}
+
+
+BINDS = (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor, ast.comprehension, ast.With,
+         ast.AsyncWith, ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
+         ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.MatchMapping, ast.Global, ast.Nonlocal, ast.Delete)
+
+
+def bind_names(node: ast.AST, table: dict[str, list]) -> None:
+    """Add to a scope's table what one node of its body binds: name -> [(kind, what)].
+    A plain assignment is ('value', its expression) and an absolute import ('import', the dotted name the
+    name stands for); any other way a name gets a value, loses it or is declared (a loop, an unpacking, a
+    definition, `+=`, `:=`, a `case`, `del`, `global`, an annotation alone) is UNREADABLE."""
+    def add(name, binding=UNREADABLE):
+        table.setdefault(name, []).append(binding)
+
+    def names(target):
+        """The names a target binds or deletes: `a, b = …` binds both, `box[a] = …` and `a.x = …` bind none."""
+        return [n.id for n in ast.walk(target) if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))]
+
+    if isinstance(node, ast.Assign):
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                add(target.id, ('value', node.value))
+            else:
+                for name in names(target):
+                    add(name)
+    elif isinstance(node, ast.AnnAssign):
+        if isinstance(node.target, ast.Name):  # with no value it still makes the name the scope's own
+            add(node.target.id, UNREADABLE if node.value is None else ('value', node.value))
+    elif isinstance(node, (ast.AugAssign, ast.NamedExpr)):
+        if isinstance(node.target, ast.Name):
+            add(node.target.id)
+    elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+        for name in names(node.target):
+            add(name)
+    elif isinstance(node, (ast.With, ast.AsyncWith)):
+        for item in node.items:
+            for name in names(item.optional_vars) if item.optional_vars is not None else []:
+                add(name)
+    elif isinstance(node, ast.Import):
+        for alias in node.names:
+            first = alias.name.split('.')[0]
+            add(alias.asname or first, ('import', alias.name if alias.asname else first))
+    elif isinstance(node, ast.ImportFrom):
+        for alias in node.names:
+            add(alias.asname or alias.name, UNREADABLE if node.level or not node.module
+                else ('import', f'{node.module}.{alias.name}'))
+    elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        add(node.name)
+    elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+        if node.name:
+            add(node.name)
+    elif isinstance(node, ast.MatchMapping):
+        if node.rest:
+            add(node.rest)
+    elif isinstance(node, (ast.Global, ast.Nonlocal)):
+        for name in node.names:
+            add(name)
+    elif isinstance(node, ast.Delete):
+        for target in node.targets:
+            for name in names(target):
+                add(name)
+
+
+def run_loads(tree: ast.AST) -> list:
+    """The scripts a module loads or runs by path: [line, how, steps], steps None when unread.
+
+    `how` is `loads` (importlib's spec_from_file_location) or `runs` (runpy.run_path, a subprocess call).
+    `steps` say where the path leads from the file itself, as ['up', n] and ['down', 'a/b.py'], when the
+    path is built from `__file__` and string literals alone; a path that comes from anything else (a
+    setting, an argument, a name bound twice) is unread. The source is read and nothing is run.
+    """
+    # The tree is walked once: what each scope binds (a function, lambda or class is a scope, and its
+    # names are its own), its parameters, and every call with the scopes around it.
+    tables, taken, calls, meant = {id(tree): {}}, {id(tree): set()}, [], {}
+    shared = set()  # a name some function declares `global` or `nonlocal` can get a value there: never followed
+    stack = [(tree, (tree,))]
+    while stack:
+        node, scopes = stack.pop()
+        if isinstance(node, BINDS):
+            bind_names(node, tables[id(scopes[-1])])
+            if isinstance(node, (ast.Global, ast.Nonlocal)):
+                shared.update(node.names)
+        elif isinstance(node, ast.Call):
+            calls.append((node, scopes))
+        if isinstance(node, SCOPES):
+            tables[id(node)], taken[id(node)] = {}, scope_parameters(node)
+            scopes = scopes + (node,)
+        stack.extend((child, scopes) for child in ast.iter_child_nodes(node))
+    if not any(binding[0] == 'import' and binding[1].split('.')[0] in LOADERS
+               for table in tables.values() for found in table.values() for binding in found):
+        return []  # no import of a module that loads or runs a file: no call here can be one
+
+    def bound(scope):
+        return tables[id(scope)]
+
+    def parameters(scope):
+        return taken[id(scope)]
+
+    def one(scope, name):
+        """What a name is in the scope that binds it: its one binding, or UNREADABLE (a parameter, a name
+        bound more than once); the same import written twice is one binding."""
+        key = (id(scope), name)
+        if key not in meant:
+            found = bound(scope).get(name, ())
+            if name in parameters(scope) or not found:
+                meant[key] = UNREADABLE
+            elif all(binding == found[0] and binding[0] == 'import' for binding in found) or len(found) == 1:
+                meant[key] = found[0]
+            else:
+                meant[key] = UNREADABLE
+        return meant[key]
+
+    def lookup(name, scopes):
+        """(the binding of a name as Python finds it from the innermost of `scopes`, the scopes down to the
+        one that binds it); (None, ()) for a name no scope binds, such as a builtin. A class is looked in
+        only when it is the innermost scope: its names are not seen from the functions inside it."""
+        for at in range(len(scopes) - 1, -1, -1):
+            scope = scopes[at]
+            if at != len(scopes) - 1 and isinstance(scope, ast.ClassDef):
+                continue
+            if name in parameters(scope) or name in bound(scope):
+                return (UNREADABLE if name in shared else one(scope, name)), scopes[:at + 1]
+        return None, ()
+
+    def dotted(node, scopes):
+        """The full name a Name or an a.b.c chain stands for, read through the import that binds its first
+        part in the scope Python finds it in; None for anything else."""
+        parts = []
+        while isinstance(node, ast.Attribute):
+            parts.append(node.attr)
+            node = node.value
+        if not isinstance(node, ast.Name):
+            return None
+        binding, _ = lookup(node.id, scopes)
+        if binding is None:
+            first = node.id if node.id == 'str' else None
+        else:
+            first = binding[1] if binding[0] == 'import' else None
+        return '.'.join([first, *reversed(parts)]) if first else None
+
+    def literal(node):
+        return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+    def down(steps, parts):
+        """`steps` and then into each literal of `parts`; None when one is not a literal or cannot be joined."""
+        names = [literal(part) for part in parts]
+        if steps is None or not names or any(not name or name.startswith('/') for name in names):
+            return None
+        return steps + [['down', name] for name in names]
+
+    def up(steps, count):
+        """`steps` and then `count` parents; None after a `.` or `..` was joined: a parent is taken from the
+        path as written, and of `a/..` it is `a`, which is not where the path leads."""
+        if steps is None or any(kind == 'down' and {'.', '..'} & set(value.split('/')) for kind, value in steps):
+            return None
+        return steps + [['up', count]]
+
+    def reduce(node, scopes, followed=0):
+        """The steps from the file itself to the path an expression builds, or None when it is not in the grammar."""
+        if isinstance(node, ast.Name):
+            binding, home = lookup(node.id, scopes)
+            if binding is None:
+                return [] if node.id == '__file__' else None
+            # A name is followed in its own function and at module level: not into a function around this one.
+            if binding[0] != 'value' or followed >= FOLLOWED or len(home) not in {1, len(scopes)}:
+                return None
+            return reduce(binding[1], home, followed + 1)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return down(reduce(node.left, scopes, followed), [node.right])
+        if isinstance(node, ast.Attribute) and node.attr == 'parent':
+            return up(reduce(node.value, scopes, followed), 1)
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute) and node.value.attr == 'parents':
+            index = node.slice.value if isinstance(node.slice, ast.Constant) else None
+            if type(index) is not int or index < 0:
+                return None
+            return up(reduce(node.value.value, scopes, followed), index + 1)
+        if not isinstance(node, ast.Call) or node.keywords or any(isinstance(a, ast.Starred) for a in node.args):
+            return None
+        name = dotted(node.func, scopes)
+        if name in SAME_PATH and len(node.args) == 1:
+            return reduce(node.args[0], scopes, followed)
+        if name == 'os.path.dirname' and len(node.args) == 1:
+            return up(reduce(node.args[0], scopes, followed), 1)
+        if name == 'os.path.join' and len(node.args) > 1:
+            return down(reduce(node.args[0], scopes, followed), node.args[1:])
+        if isinstance(node.func, ast.Attribute):
+            steps = reduce(node.func.value, scopes, followed)
+            if steps is None:
+                return None
+            if node.func.attr in {'resolve', 'absolute'} and not node.args:
+                return steps
+            if node.func.attr == 'with_name' and len(node.args) == 1:
+                name = literal(node.args[0])
+                return None if not name or '/' in name or name in {'.', '..'} else down(up(steps, 1), node.args)
+            if node.func.attr == 'joinpath' and node.args:
+                return down(steps, node.args)
+        return None
+
+    def path_steps(node, scopes):
+        try:
+            return reduce(node, scopes)
+        except RecursionError:  # an expression nested deeper than Python can follow
+            return None
+
+    def program(command, scopes):
+        """What a command written out as a list or tuple runs: (the expression of the script, its steps), or
+        None when it runs no script the source names."""
+        if not isinstance(command, (ast.List, ast.Tuple)) or not command.elts:
+            return None
+        parts = command.elts
+        if isinstance(parts[0], ast.Starred):
+            return None
+        steps = path_steps(parts[0], scopes)
+        if steps is not None:
+            return parts[0], steps  # the script is the program
+        first = literal(parts[0])
+        if dotted(parts[0], scopes) == 'sys.executable' or (first and PYTHON.fullmatch(first.rsplit('/', 1)[-1])):
+            at = 1
+            while at < len(parts):
+                option = literal(parts[at])
+                if option is None or not option.startswith('-'):
+                    break
+                if option in PYTHON_OPTIONS:
+                    at += 1
+                elif option in PYTHON_OPTIONS_WITH_VALUE:
+                    at += 2
+                elif option.startswith(PYTHON_OPTIONS_WITH_VALUE):
+                    at += 1
+                elif option == '--':
+                    at += 1
+                    break
+                elif option in PYTHON_RUNS_NO_FILE or option.startswith(('-c', '-m')):
+                    return None  # Python is not running a file
+                else:
+                    return parts[at], None  # an option this script does not know: what follows is not read
+            if at >= len(parts) or any(isinstance(part, ast.Starred) for part in parts[:at + 1]):
+                return None
+            return parts[at], path_steps(parts[at], scopes)
+        if first and first.endswith('.py'):
+            return parts[0], None  # a script named by a bare literal: relative to a folder the source does not say
+        return None
+
+    def argument(call, position, keyword):
+        if any(isinstance(a, ast.Starred) for a in call.args[:position + 1]):
+            return None
+        if len(call.args) > position:
+            return call.args[position]
+        return next((k.value for k in call.keywords if k.arg == keyword), None)
+
+    def as_written(call):
+        """Whether a subprocess call runs its command as the list says: no keyword gives it another program
+        or hands it to a shell (`shell=False` aside)."""
+        return not any(k.arg in CHANGES_THE_COMMAND and not (k.arg == 'shell' and isinstance(k.value, ast.Constant)
+                                                             and k.value.value is False) for k in call.keywords)
+
+    # A function of the module that hands a parameter of its own, untouched, to a subprocess call:
+    # name -> [(the parameter's position, or None when it is taken by keyword alone, its name)].
+    wrappers = {}
+    functions = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))] if isinstance(
+        tree, ast.Module) else []
+    top = {id(function) for function in functions}
+    handed = {}  # a function of the module -> its parameters that such a call takes as its command
+    for node, scopes in calls:
+        if len(scopes) == 2 and id(scopes[1]) in top and node.args and isinstance(node.args[0], ast.Name):
+            kind = LOAD_CALLS.get(dotted(node.func, scopes) or '')
+            if kind and kind[2] == 'args' and as_written(node):
+                handed.setdefault(id(scopes[1]), set()).add(node.args[0].id)
+    for function in functions:
+        positional = [a.arg for a in (*function.args.posonlyargs, *function.args.args)]
+        passed = handed.get(id(function), set()) & (set(positional) | {a.arg for a in function.args.kwonlyargs})
+        if not passed:
+            continue
+        # Changed in place (`command[0] = …`, `command.append(…)`) or bound again, here or in a function
+        # inside this one, it is not the command the caller wrote.
+        for node in ast.walk(function):
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+                passed.discard(node.value.id)
+            elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and not isinstance(node.ctx, ast.Load):
+                passed.discard(node.value.id)
+            elif isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+                passed.discard(node.id)
+        found = [(positional.index(name) if name in positional else None, name) for name in sorted(passed - shared)]
+        if found and len(bound(tree).get(function.name, ())) == 1:
+            wrappers[function.name] = found  # a name the module binds twice is not known to be that function
+
+    rows = []
+    for node, scopes in calls:
+        kind = LOAD_CALLS.get(dotted(node.func, scopes) or '')
+        if kind:
+            how, position, keyword = kind
+            path = argument(node, position, keyword)
+            if path is not None and keyword == 'args':
+                found = program(path, scopes)
+                if found is not None:
+                    rows.append([node.lineno, how, found[1] if as_written(node) else None])
+            elif path is not None:
+                rows.append([node.lineno, how, path_steps(path, scopes)])
+        elif isinstance(node.func, ast.Name) and node.func.id in wrappers and lookup(node.func.id, scopes)[1] == (tree,):
+            for position, keyword in wrappers[node.func.id]:
+                command = argument(node, position, keyword) if position is not None else next(
+                    (k.value for k in node.keywords if k.arg == keyword), None)
+                found = program(command, scopes) if command is not None else None
+                if found is not None:
+                    rows.append([node.lineno, 'runs', found[1]])
+    # A path that is the file itself is a module starting itself: no edge and nothing to look at.
+    return sorted((row for row in rows if row[2] != []), key=lambda row: (row[0], row[1], row[2] is None, row[2] or []))
+
+
+@functools.lru_cache(maxsize=None)
+def text_loads(text: str, name: str) -> list:
+    """The run-time loads of source that is not a file here (a file as it was at another commit)."""
+    return run_loads(ast.parse(text, filename=name))
+
+
+def resolve_loads(rows: list, path: str, available: set[str]) -> tuple[dict[str, list], list]:
+    """(each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach
+    it, and the rows that are unread, as [line, how]).
+
+    A path that leaves the checkout, names the file itself, or names a file that is no module of the index
+    gives neither: nothing in the index can be said about it.
+    """
+    reached, unread = {}, []
+    for line, how, steps in rows:
+        if steps is None:
+            unread.append([line, how])
+            continue
+        parts = path.split('/')
+        for kind, value in steps:
+            if kind == 'up':
+                if value > len(parts):  # above the checkout
+                    parts = None
+                    break
+                del parts[len(parts) - value:]
+                continue
+            for name in value.split('/'):
+                if name == '..':
+                    if not parts:
+                        parts = None
+                        break
+                    parts.pop()
+                elif name not in {'', '.'}:
+                    parts.append(name)
+            if parts is None:
+                break
+        target = '/'.join(parts) if parts else ''
+        if target in available and target != path:
+            reached.setdefault(target, []).append([line, how])
+    return reached, unread
+
+
+def module_graph(root: Path, entries: list[dict], overrides=None) -> tuple[dict, dict, dict, dict]:
     """The files of the package, optionally at a base revision: the components that hold each
-    one, and for each file a component holds, the files it imports."""
+    one, and for each file a component holds, the files it imports, the files it loads or runs
+    by path (each with the [line, how] of the calls), and its loads the script cannot read."""
     overrides = overrides or {}
     paths = {p.relative_to(root).as_posix() for p in (root / PACKAGE_DIR).rglob('*.py')}
     for entry in entries:
@@ -756,19 +1190,28 @@ def module_graph(root: Path, entries: list[dict], overrides=None) -> tuple[dict,
     paths.update(overrides)
     paths = {p for p in paths if overrides.get(p, '') is not None}
     owners = {p: {e['id'] for e in entries if covers(e, p)} for p in paths}
-    imports = {}
+    imports, loads, unread = {}, {}, {}
     for path in sorted(paths):
         if not owners[path]:
             continue
-        rows = text_imports(overrides[path], path) if path in overrides else file_facts(root, path)[3]
+        if path in overrides:
+            rows, found = text_imports(overrides[path], path), text_loads(overrides[path], path)
+        else:
+            kept = file_facts(root, path)
+            rows, found = kept[3], kept[6]
         imports[path] = sorted(resolve_imports(rows, path, paths))
-    return owners, imports
+        reached, missed = resolve_loads(found, path, paths)
+        if reached:
+            loads[path] = reached
+        if missed:
+            unread[path] = missed
+    return owners, imports, loads, unread
 
 
 def component_graph(root: Path, entries: list[dict], overrides=None, files=None) -> dict:
     """Map component pairs to sorted module evidence, optionally at a base revision.
     `files` is what `module_graph` returned for the same arguments, when the caller has it."""
-    owners, imports = files or module_graph(root, entries, overrides)
+    owners, imports, _, _ = files or module_graph(root, entries, overrides)
     edges = {}
     for path, targets in imports.items():
         for target in targets:
@@ -778,6 +1221,28 @@ def component_graph(root: Path, entries: list[dict], overrides=None, files=None)
     return {edge: sorted(set(pairs)) for edge, pairs in sorted(edges.items())}
 
 
+def run_graph(root: Path, entries: list[dict], overrides=None, files=None) -> dict:
+    """Map component pairs to the run-time loads between them, optionally at a base revision: for each
+    pair, the loads read from the code as (source, target, line, how), one per pair of files with its
+    first line, and whether the caller's entry states the load (`also_runs`). A pair is here when the
+    code shows a load or the entry states one."""
+    owners, _, loads, _ = files or module_graph(root, entries, overrides)
+    found = {}
+    for path, targets in loads.items():
+        for target, calls in targets.items():
+            line, how = min(calls)
+            for caller in sorted(owners[path] - owners[target]):
+                for callee in sorted(owners[target]):
+                    found.setdefault((caller, callee), [[], False])[0].append((path, target, line, how))
+    components = {e['id'] for e in entries if not subsystem(e)}
+    for entry in entries:
+        for callee in values(entry, 'also_runs') if not subsystem(entry) else []:
+            if callee in components and callee != entry['id']:
+                found.setdefault((entry['id'], callee), [[], False])[1] = True
+    return {edge: (sorted(loads, key=lambda row: (row[0], row[2], row[1], row[3])), stated)
+            for edge, (loads, stated) in sorted(found.items())}
+
+
 def private(path: str) -> bool:
     """Whether a package file is private by its name: the file, or a folder above it inside the
     package, starts with one underscore. `__init__.py` and `__main__.py` are not."""
@@ -785,11 +1250,15 @@ def private(path: str) -> bool:
     return any(part.startswith('_') and not part.startswith('__') for part in parts)
 
 
-def relations(entries: list[dict], edges: dict) -> dict:
-    result = {e['id']: {'uses': set(), 'used_by': set(), 'part_of': set()} for e in entries}
+def relations(entries: list[dict], edges: dict, runs: dict | None = None) -> dict:
+    result = {e['id']: {'uses': set(), 'used_by': set(), 'runs': set(), 'run_by': set(), 'part_of': set()}
+              for e in entries}
     for caller, callee in edges:
         result[caller]['uses'].add(callee)
         result[callee]['used_by'].add(caller)
+    for caller, callee in runs or ():
+        result[caller]['runs'].add(callee)
+        result[callee]['run_by'].add(caller)
     for entry in entries:
         if not subsystem(entry):
             continue
@@ -847,20 +1316,23 @@ def listing(ids, cap=None) -> str:
     return ', '.join(names) or '(none)'
 
 
-def rewrite(text: str, entries: list[dict], edges: dict) -> str:
+def rewrite(text: str, entries: list[dict], edges: dict, runs: dict | None = None) -> str:
     """Replace only generated fields, preserving the authored catalog content."""
-    links = relations(entries, edges)
+    links = relations(entries, edges, runs)
     by_id = {e['id']: e for e in entries}
 
     def section(match):
         name, body = match[1].strip(), match[2]
-        body = re.sub(r'^- (?:uses|used_by|part_of|members_uses):[^\n]*\n?', '', body, flags=re.M)
+        body = re.sub(r'^- (?:uses|used_by|runs|run_by|part_of|members_uses):[^\n]*\n?', '', body, flags=re.M)
         data = links[name]
         if subsystem(by_id[name]):
             line = '- members_uses: ' + listing(data['members_uses'], 12) + '\n'
             body = re.sub(r'(^- components:[^\n]*)(?:\n|$)', lambda m: m[1] + '\n' + line, body, flags=re.M)
         else:
             lines = f'- uses: {listing(data["uses"])}\n- used_by: {listing(data["used_by"], 12)}\n'
+            for key in ('runs', 'run_by'):  # run-time loads: only where there is one
+                if data[key]:
+                    lines += f'- {key}: {listing(data[key], 12)}\n'
             if data['part_of']:
                 lines += '- part_of: ' + listing(data['part_of']) + '\n'
             body = re.sub(r'(^- modules:[^\n]*)(?:\n|$)', lambda m: m[1] + '\n' + lines, body, flags=re.M)
@@ -869,8 +1341,8 @@ def rewrite(text: str, entries: list[dict], edges: dict) -> str:
     return ENTRY.sub(section, text)
 
 
-def graph_text(entries: list[dict], edges: dict) -> str:
-    links = relations(entries, edges)
+def graph_text(entries: list[dict], edges: dict, runs: dict | None = None) -> str:
+    links = relations(entries, edges, runs)
     lines = ['# Component import graph', '', f'Generated by `{LABEL}`.', '']
     for entry in sorted(entries, key=lambda e: e['id']):
         name = entry['id']
@@ -884,12 +1356,20 @@ def graph_text(entries: list[dict], edges: dict) -> str:
             lines.append(f'#### {name} -> {callee}')
             lines.extend(f'- `{source} -> {target}`' for source, target in edges[name, callee][:3])
             lines.append('')
+        for callee in sorted(links[name]['runs']):
+            loads, stated = runs[name, callee]
+            lines.append(f'#### {name} => {callee} (runs)')
+            lines.extend(f'- `{source} => {target}`' for source, target, _, _ in loads[:3])
+            if stated:
+                lines.append('- stated in the entry (`also_runs`)')
+            lines.append('')
     return '\n'.join(lines)
 
 
-def components_text(root: Path, entries: list[dict], edges: dict | None = None) -> str:
+def components_text(root: Path, entries: list[dict], edges: dict | None = None, runs: dict | None = None) -> str:
     text = catalog(root).read_text(encoding='utf-8')
-    text = rewrite(text, entries, component_graph(root, entries) if edges is None else edges)
+    text = rewrite(text, entries, component_graph(root, entries) if edges is None else edges,
+                   run_graph(root, entries) if runs is None else runs)
     block = verb_block(entries)
     if VERBS.search(text):
         return VERBS.sub(lambda _: block, text)
@@ -903,9 +1383,10 @@ def build_index(root: Path) -> tuple[dict[str, str], list[str]]:
     external, hits, _, errors = external_inventory(root)
     errors.extend(validate(root, entries, {h['id'] for h in hits}))
     modules, _ = module_inventory(root, entries)
-    edges = component_graph(root, entries)
-    return {**modules, **external, BASE + 'COMPONENTS.md': components_text(root, entries, edges),
-            BASE + 'graph.md': graph_text(entries, edges)}, errors
+    files = module_graph(root, entries)
+    edges, runs = component_graph(root, entries, files=files), run_graph(root, entries, files=files)
+    return {**modules, **external, BASE + 'COMPONENTS.md': components_text(root, entries, edges, runs),
+            BASE + 'graph.md': graph_text(entries, edges, runs)}, errors
 
 
 def tokens(text: str) -> set[str]:
@@ -935,6 +1416,415 @@ def recorded_external(root: Path) -> tuple[list[dict], dict[str, str]]:
             hits.append({'kind': 'external', 'id': name, 'summary': description,
                          'text': name + ' ' + description})
     return hits, versions
+
+
+def tree_search_settings(root: Path, tree: str | None) -> dict:
+    """Configuration belongs to the same Git view as its module and evidence files."""
+    if PLUGIN:
+        path = root / '.devtools/components_index.settings.json'
+    else:
+        path = SETTINGS_FILE
+    if tree is None or not path.is_relative_to(root):
+        return load_settings(path)
+    name = path.relative_to(root).as_posix()
+    row = git_bytes(root, 'ls-tree', '-z', tree, '--', name)
+    if not row:
+        return DEFAULT_SETTINGS
+    if not row.startswith((b'100644 blob ', b'100755 blob ')):
+        settings_error(f'{name}: expected a regular settings file in {tree[:12]}')
+    return validated_settings(path, json.loads(files_at(root, tree, [name])[name]))
+
+
+def search_inputs(root: Path, tree: str | None, settings: dict | None = None) -> dict[str, bytes]:
+    """Read counted modules and structured evidence from one tree, index tree, or checkout."""
+    settings = SETTINGS if settings is None else settings
+    source_dirs = [settings['package_dir'].strip('/')]
+    if settings['count_extra_dirs']:
+        source_dirs.extend(settings['extra_source_dirs'])
+    directories = [Path(os.path.normpath(root / d)).relative_to(root) for d in source_dirs]
+    docs = settings['docs_dir'].strip('/') + '/'
+    records = tuple(docs + name + '/' for name in ('receipts', 'decisions', 'overrides'))
+    def wanted(name):
+        if name in {docs + 'COMPONENTS.md', docs + 'search-rules.json'}:
+            return True
+        if name.endswith('.json') and any(name.startswith(prefix) and '/' not in name[len(prefix):] for prefix in records):
+            return True
+        if not name.endswith('.py'):
+            return False
+        path = Path(name)
+        return any(path.is_relative_to(d) and counted_source(path.relative_to(d)) for d in directories)
+    if tree is not None:
+        names = []
+        for field in git_bytes(root, 'ls-tree', '-rz', tree, '--', '.').split(b'\0'):
+            if field.startswith((b'100644 blob ', b'100755 blob ')):
+                name = os.fsdecode(field.split(b'\t', 1)[1])
+                if wanted(name):
+                    names.append(name)
+        return files_at(root, tree, names)
+    names = set(git_paths(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'))
+    files = {}
+    for name in names:
+        if name and wanted(name):
+            path = root / name
+            if path.is_file() and not any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(root)):
+                files[name] = path.read_bytes()
+    return files
+
+
+class SearchFinding(ValueError):
+    """A readable search record violates a mandatory requirement."""
+
+
+class SearchInputError(ValueError):
+    """The supplied evidence or rule document could not be read."""
+
+
+def search_json(path, raw):
+    try:
+        return json.loads(raw)
+    except ValueError as exc:
+        raise SearchInputError(f'{path}: {exc}') from exc
+
+
+def project_search_rules(files, docs):
+    path = docs + 'search-rules.json'
+    if path not in files:
+        return {}
+    doc = search_json(path, files[path])
+    if not isinstance(doc, dict) or not isinstance(doc.get('rules'), list):
+        raise SearchInputError(f'{path}: expected a rules list')
+    return {'rules': doc['rules']}
+
+
+def validate_search_record(kind, identifier, row):
+    if kind == 'receipts':
+        head = row.get('head')
+        if (row.get('id') != identifier or not isinstance(row.get('query'), str) or not isinstance(head, str)
+                or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', head)):
+            raise SearchInputError(f'invalid search receipt: {identifier}')
+        hits = row.get('hits')
+        if (not isinstance(hits, list) or any(not isinstance(h, dict) or not isinstance(h.get('kind'), str)
+                or not isinstance(h.get('id'), str) for h in hits) or not isinstance(row.get('time'), str)):
+            raise SearchInputError(f'incomplete search receipt: {identifier}')
+        record_strings(row, 'modules')
+    else:
+        reason = row.get('reason')
+        if kind == 'overrides' and (not isinstance(reason, str) or not reason.strip()):
+            raise SearchFinding(f'override {identifier} needs a reason')
+        if kind == 'decisions':
+            if row.get('action') not in ('reuse', 'adapt', 'new') or not isinstance(reason, str) or not reason.strip():
+                raise SearchInputError(f'invalid search decision: {identifier}')
+            record_strings(row, 'receipts')
+        record_strings(row, 'files')
+
+
+def search_records(files, kind, docs=None, *, baseline=False):
+    """Only a complete valid record can supply evidence, even in the comparison's parent."""
+    prefix = (BASE if docs is None else docs) + kind + '/'
+    for path, raw in sorted(files.items()):
+        if path.startswith(prefix) and path.endswith('.json'):
+            identifier = path[len(prefix):-5]
+            try:
+                record = search_json(path, raw)
+                if not isinstance(record, dict) or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier) or record.get('version') != 1:
+                    raise SearchInputError(f'{path}: invalid version or record id')
+                validate_search_record(kind, identifier, record)
+            except (SearchFinding, SearchInputError):
+                if baseline:
+                    continue
+                raise
+            yield identifier, record
+
+
+def record_strings(record, key):
+    values = record.get(key)
+    if not isinstance(values, list) or not all(isinstance(v, str) and v for v in values):
+        raise SearchInputError(f'{key} must be a list of nonempty strings')
+    return values
+
+
+def view_file(root: Path, tree: str | None, name: str) -> bytes | None:
+    # Read a regular file in this view, including an untracked working copy.
+    relative = Path(name)
+    if relative.is_absolute() or '..' in relative.parts:
+        raise ValueError(f'expected a project-relative path: {name}')
+    name = relative.as_posix()
+    if tree is not None:
+        field = git_bytes(root, '--literal-pathspecs', 'ls-tree', '-z', tree, '--', name)
+        if field.startswith((b'100644 blob ', b'100755 blob ')):
+            return files_at(root, tree, [name])[name]
+    else:
+        path = root / relative
+        if path.is_file() and not any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(root)):
+            return path.read_bytes()
+    return None
+
+
+def phase_register(root, tree):
+    config = '.devtools/phase_tool.settings.json'
+    if not PLUGIN:
+        config = '.claude/skills/process-phase/scripts/phase_tool.settings.json'
+        receipt = json.loads(view_file(root, tree, '.devtools-receipt.json') or b'{}')
+        for dest, row in receipt.get('files', {}).items():
+            if isinstance(row, dict) and row.get('origin') == 'skills/phase/process-phase/scripts/phase_tool.py':
+                config = Path(dest).with_suffix('.settings.json').as_posix()
+                break
+    settings = json.loads(view_file(root, tree, config) or b'{}')
+    if not isinstance(settings, dict) or not isinstance(settings.get('planning_dir', ''), str):
+        raise ValueError(f'{config}: expected an object with an optional planning_dir string')
+    planning = Path(settings.get('planning_dir', '.planning'))
+    name = (planning / 'DECISIONS.md').as_posix()
+    register = view_file(root, tree, name)
+    if register is None and view_file(root, tree, (planning / 'STATE.md').as_posix()) is None:
+        return name, None
+    # Same row grammar as phase_tool.DEC_ROW, including its DEC-NNN width.
+    return name, set(re.findall(r'^\|\s*(DEC-\d{3})\s*\|', (register or b'').decode('utf-8'), re.M))
+
+
+def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False):
+    docs = BASE if docs is None else docs
+    modules = sorted(path for path in files if path.endswith('.py'))
+    entries = parse_components(files.get(docs + 'COMPONENTS.md', b'').decode('utf-8'))
+    facts = {'module': [{'path': p} for p in modules],
+             'assigned': [{'path': p} for p in modules if any(covers(e, p) for e in entries)]}
+    def add(relation, **roles):
+        facts.setdefault(relation, []).append(roles)
+    observed_by_receipt = {}
+    eligible = set()
+    ancestry = {}
+    for receipt, row in search_records(files, 'receipts', docs, baseline=baseline):
+        head = row['head']
+        observed = set(row['modules'])
+        observed_by_receipt[receipt] = observed
+        if head not in ancestry:
+            ancestry[head] = git(root, 'merge-base', head, revision, check=False).strip() == head
+        if ancestry[head]:
+            eligible.add(receipt)
+            add('eligible', receipt=receipt)
+        for path in sorted(observed):
+            add('observed', receipt=receipt, path=path)
+    omitted = set()
+    for decision, row in search_records(files, 'decisions', docs, baseline=baseline):
+        add('known_decision', decision=decision)
+        citations = row['receipts']
+        add('unresolved_receipts', decision=decision, count=sum(r not in eligible for r in citations))
+        for receipt in citations:
+            add('decision_receipt', decision=decision, receipt=receipt)
+        for path in row['files']:
+            add('decision_file', decision=decision, path=path)
+            for receipt in citations:
+                if receipt in observed_by_receipt and path not in observed_by_receipt[receipt]:
+                    omitted.add((receipt, path))
+    for receipt, path in sorted(omitted):
+        add('omitted', receipt=receipt, path=path)
+    overrides = {}
+    records = list(search_records(files, 'overrides', docs, baseline=baseline))
+    if records:
+        register, decision_ids = phase_register(root, tree)
+    for identifier, row in records:
+        reason = row['reason']
+        if decision_ids is not None and str(row.get('decision', '')) not in decision_ids:
+            if baseline:
+                continue
+            raise SearchFinding(f'override {identifier} needs a decision id in {register}')
+        for path in row['files']:
+            add('overridden', path=path)
+            overrides[path] = f'override {identifier}: {shown(path)}: {shown(reason)}'
+    return facts, overrides, entries
+
+
+def search_comparison(root, parent, tree, revision, label, staged=False):
+    settings = tree_search_settings(root, tree)
+    if not settings['require_search']:
+        return None
+    old_settings = tree_search_settings(root, parent)
+    before = search_inputs(root, parent, old_settings)
+    after = search_inputs(root, tree, settings)
+    docs = settings['docs_dir'].strip('/') + '/'
+    base, _, _ = search_facts(root, before, parent, old_settings['docs_dir'].strip('/') + '/', tree=parent, baseline=True)
+    head, overrides, entries = search_facts(root, after, revision, docs, tree=tree)
+    diff_args = [parent, tree] if tree else [parent]
+    notes = []
+    paths = [row['path'] for row in head['module']]
+    changed_names = {}
+    additions = {}
+    for field in git_paths(root, 'diff', '--relative', '--no-ext-diff', '--no-textconv', '--no-renames', '--numstat', '-z', *diff_args, '--', '.'):
+        if field:
+            count, _, name = field.split('\t', 2)
+            if count.isdigit():
+                additions[name] = int(count)
+    for path in paths:
+        if before.get(path) == after[path]:
+            continue
+        if path not in before:
+            head.setdefault('added', []).append({'path': path})
+        elif additions.get(path, 0) > settings['growth_lines']:
+            head.setdefault('grown', []).append({'path': path})
+        if path in overrides:
+            notes.append(overrides[path])
+        if staged:
+            changed_names[path] = lead_names(after[path], path) - lead_names(before.get(path), path)
+    if any(changed_names.values()):
+        definitions = {p: lead_names(after[p], p) for p in paths}
+        for path, names in sorted(changed_names.items()):
+            for entry in entries:
+                if subsystem(entry) or covers(entry, path):
+                    continue
+                other = set().union(*(definitions[p] for p in paths if covers(entry, p)))
+                verbs = [name_words(v) for v in entry.get('verbs', '').split(',')]
+                for name in sorted(names):
+                    if name in other or name_words(name) in verbs:
+                        notes.append(f'lead: {shown(path)} adds {name}; see {entry["id"]}')
+    result = {'label': label, 'head': head, 'base': base, 'notes': notes}
+    result.update(project_search_rules(after, docs))
+    return result
+
+
+def search_views(root, base, staged, revision_range):
+    if revision_range:
+        match = re.fullmatch(r'([^.][^\s]*?)\.\.([^.][^\s]*)', revision_range)
+        if not match or revision_range.startswith('-') or '...' in revision_range:
+            raise ValueError('expected --range BASE..TIP')
+        start, stop = [git(root, 'rev-parse', '--verify', '--end-of-options', ref+'^{commit}').strip() for ref in match.groups()]
+        comparisons = []
+        empty = git(root, 'hash-object', '-t', 'tree', '/dev/null').strip()
+        for line in git(root, 'rev-list', '--reverse', '--topo-order', '--parents', start+'..'+stop).splitlines():
+            sha, *parents = line.split()
+            comparison = search_comparison(root, parents[0] if parents else empty, sha, sha, sha[:12])
+            if comparison is not None:
+                comparisons.append(comparison)
+        return comparisons
+    head = git(root, 'rev-parse', '--verify', 'HEAD', check=not staged).strip()
+    if not head:  # An unborn branch has an empty parent tree for its first staged change.
+        head = git(root, 'hash-object', '-t', 'tree', '/dev/null').strip()
+    parent = head if staged else git(root, 'merge-base', base, head).strip()
+    tree = git(root, 'write-tree').strip() if staged else None
+    comparison = search_comparison(root, parent, tree, head, 'staged' if staged else 'working tree', staged)
+    return [comparison] if comparison is not None else []
+
+
+def lead_names(data, path):
+    """Optional duplicate leads can only use sources with readable definitions."""
+    try:
+        return public_names(data, path)
+    except (SyntaxError, ValueError, LookupError):
+        return set()
+
+
+def judge_search(root, comparisons, *, stdout=None):
+    checker = Path(__file__).resolve().with_name('rules_check.py')
+    if not checker.is_file():
+        checker = root / '.claude/skills/components/scripts/rules_check.py'
+    if not checker.is_file():
+        print('require_search needs the components rule checker; install the components skill', file=sys.stderr)
+        return 2
+    with tempfile.TemporaryDirectory() as tmp:
+        packet = Path(tmp) / 'search.json'
+        packet.write_text(json.dumps({'comparisons': comparisons}), encoding='utf-8')
+        return subprocess.run([sys.executable, '-I', str(checker), '--root', str(root),
+                               'check', '--search', str(packet)], cwd=root, stdout=stdout).returncode
+
+
+BRIEF_PREFIX = b'<!-- component-search: '
+
+
+def search_file_paths(root, names):
+    """Give the two evidence writers the same project-relative spelling as Git."""
+    project = root.resolve()
+    paths = []
+    for name in names:
+        path = Path(name)
+        if (path.is_absolute() or not path.parts or '..' in path.parts
+                or not (project / path).resolve().is_relative_to(project)):
+            raise ValueError(f'--file needs a project-relative file path: {name!r}')
+        paths.append(path.as_posix())
+    return paths
+
+
+def check_search_brief(root, args):
+    if args.write:
+        path = args.write
+        if path.is_symlink():
+            raise ValueError('brief --write needs a regular file')
+        if not args.decision or not args.file:
+            raise ValueError('brief --write needs --decision and --file')
+        raw = path.read_bytes() if path.is_file() else b''
+        # Preserve the author's prose bytes, including its original line endings.
+        prose = b''.join(line for line in raw.splitlines(keepends=True) if not line.startswith(BRIEF_PREFIX))
+        metadata = json.dumps({'version': 1, 'decisions': args.decision,
+                               'files': search_file_paths(root, args.file)}).encode()
+        path.write_bytes(BRIEF_PREFIX + metadata + b' -->\n' + prose)
+        return 0
+    # With --run the coder owns stdout, including its JSON/JSONL transcript.
+    diagnostics = sys.stderr if args.run else sys.stdout
+    if not SETTINGS['require_search']:
+        print('skip: require_search is off', file=diagnostics, flush=True)
+        if not args.run:
+            return 0
+    raw = args.brief_check.read_bytes()
+    if SETTINGS['require_search']:
+        matches = [line for line in raw.splitlines() if line.startswith(BRIEF_PREFIX)]
+        if len(matches) != 1 or not matches[0].endswith(b' -->'):
+            raise ValueError('brief needs exactly one component-search data line')
+        meta = json.loads(matches[0][len(BRIEF_PREFIX):-4])
+        if not isinstance(meta, dict) or meta.get('version') != 1:
+            raise ValueError('unknown component-search brief format')
+        files = search_inputs(root, None)
+        revision = git(root, 'rev-parse', 'HEAD').strip()
+        decisions = record_strings(meta, 'decisions')
+        # The brief judges its own evidence, even while other decisions are being drafted.
+        evidence = {}
+        for decision in decisions:
+            path = f'{BASE}decisions/{decision}.json'
+            if path in files:
+                evidence[path] = files[path]
+        for _, row in search_records(evidence, 'decisions'):
+            for receipt in record_strings(row, 'receipts'):
+                path = f'{BASE}receipts/{receipt}.json'
+                if path in files:
+                    evidence[path] = files[path]
+        brief_facts, _, _ = search_facts(root, evidence, revision)
+        brief_facts.update(brief=[{'brief': 'input'}],
+                           brief_decision=[{'brief': 'input', 'decision': d} for d in decisions],
+                           allowed=[{'brief': 'input', 'path': p} for p in record_strings(meta, 'files')])
+        comparison = {'label': 'brief', 'head': brief_facts}
+        comparison.update(project_search_rules(files, BASE))
+        code = judge_search(root, [comparison], stdout=diagnostics)
+        if code:
+            return code
+        print('brief sha256:', hashlib.sha256(raw).hexdigest(), file=diagnostics, flush=True)
+    if args.run:
+        argv = [raw.decode('utf-8') if word == '{brief}' else word for word in args.run]
+        return subprocess.run(argv, input=None if '{brief}' in args.run else raw).returncode
+    return 0
+
+
+def record_search(root: Path, query: str, hits: list[dict]) -> str:
+    """Publish a complete receipt under an independent id for each explicit search."""
+    receipt = {'query': query,
+               'time': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               'head': git(root, 'rev-parse', '--verify', 'HEAD').strip(),
+               'modules': sorted(counted_modules(root)), 'hits': hits}
+    return write_record(root, 'receipts', receipt)
+
+
+def write_record(root, kind, record):
+    identifier = uuid.uuid4().hex
+    record = dict(record, version=1, id=identifier)
+    folder = root / BASE / kind
+    if not folder.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f'{kind} directory must be inside the project')
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / (identifier + '.json')
+    temporary = target.with_suffix('.tmp')
+    try:
+        with temporary.open('x', encoding='utf-8') as stream:
+            json.dump(record, stream, indent=2)
+            stream.write('\n')
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return identifier
 
 
 def search(root: Path, query: str, limit: int | None = 5, *,
@@ -1251,7 +2141,7 @@ def base_snapshot(root: Path, base: str) -> tuple[str, str, dict, list[dict], di
     old_entries = parse_components(git(root, 'show', f'{anchor}:./{BASE}COMPONENTS.md', check=False))
     overrides = {p: None for p, code in status.items() if p.endswith('.py')}
     blobs = files_at(root, anchor, [p for p in overrides if status[p] != 'A'])
-    overrides.update({p: data.decode('utf-8', errors='replace') for p, data in blobs.items()})
+    overrides.update({p: source_text(data) for p, data in blobs.items()})
     return base, anchor, status, old_entries, overrides, said, blobs
 
 
@@ -1276,7 +2166,9 @@ def changed(root: Path, base: str, strict: bool) -> int:
         if status[path] == 'A' and path in package and not any(covers(e, path) for e in entries):
             fails.append(f'no component: {path} (new file; add it to the modules of an entry in {BASE}COMPONENTS.md)')
 
-    old_edges = component_graph(root, old_entries, overrides)
+    old_files = module_graph(root, old_entries, overrides)
+    old_edges = component_graph(root, old_entries, overrides, files=old_files)
+    old_runs = run_graph(root, old_entries, overrides, files=old_files)
     retired = {e['id']: e['status'] for e in entries
                if e.get('status') == 'deprecated' or e.get('status', '').startswith('duplicate-of ')}
     known = {e['id'] for e in old_entries}  # a component first described in this change has no "before"
@@ -1290,13 +2182,29 @@ def changed(root: Path, base: str, strict: bool) -> int:
         text = overrides.get(path)
         return bool(text) and target in resolve_imports(text_imports(text, path), path, existed)
 
+    def loaded_before(path, target):
+        """Whether the file already loaded or ran the target at the base."""
+        if path not in status:
+            return True
+        text = overrides.get(path)
+        return bool(text) and target in resolve_loads(text_loads(text, path), path, existed)[0]
+
     warns = []
-    for (caller, callee), pairs in component_graph(root, entries).items():
+    new_files = module_graph(root, entries)
+    for (caller, callee), pairs in component_graph(root, entries, files=new_files).items():
         added = sorted(pair for pair in set(pairs) - set(old_edges.get((caller, callee), []))
                        if not imported_before(*pair))
         if callee in retired and callee in known and added:
             evidence = ', '.join(f'{a} -> {b}' for a, b in added[:3])
             warns.append(f'new caller of {callee} ({retired[callee]}): {caller}: {evidence}')
+    for (caller, callee), (loads, stated) in run_graph(root, entries, files=new_files).items():
+        old_loads, old_stated = old_runs.get((caller, callee), ([], False))
+        before_pairs = {row[:2] for row in old_loads}
+        added = sorted(row[:2] for row in loads if row[:2] not in before_pairs and not loaded_before(*row[:2]))
+        evidence = ', '.join([f'{a} => {b}' for a, b in added[:3]]
+                             + ['stated in the entry (`also_runs`)'] * (stated and not old_stated))
+        if callee in retired and callee in known and evidence:
+            warns.append(f'new caller of {callee} ({retired[callee]}): {caller} runs it: {evidence}')
 
     before = {e['id']: e for e in old_entries}
     now = {e['id']: e for e in entries}
@@ -1388,6 +2296,7 @@ FACT_TYPES = {
     'component_uses': ('{Component} uses {Component}', (('caller', 'component'), ('callee', 'component'))),
     'component_uses_in_cycle': ('{Component} uses {Component} inside a loop of imports',
                                 (('caller', 'component'), ('callee', 'component'))),
+    'component_runs': ('{Component} runs {Component}', (('caller', 'component'), ('callee', 'component'))),
     'component_has_test': ('{Component} is tested in {Path}', (('component', 'component'), ('path', 'path'))),
     'subsystem_has_member': ('{Subsystem} includes {Component}', (('subsystem', 'subsystem'), ('component', 'component'))),
     'area_has_rank': ('{Area} has {Rank}', (('area', 'area'), ('rank', 'rank'))),
@@ -1400,11 +2309,15 @@ MODULE_FACTS = {
     'component_has_module': ('{Component} holds {Path}', (('component', 'component'), ('path', 'path'))),
     'module_imports': ('{Path} imports {Path}', (('importer', 'path'), ('imported', 'path'))),
     'module_is_private': ('{Path} is private', (('path', 'path'),)),
+    'module_runs': ('{Path} runs {Path}', (('runner', 'path'), ('run', 'path'))),
 }
 
 
 def facts(root: Path, base: str = '', modules: bool = False, notes: list | None = None) -> dict:
-    """The catalog and the import graph as rows of facts, for a rule checker.
+    """The catalog, the import graph and the run-time loads as rows of facts, for a rule checker.
+
+    `component_uses` and the cycle facts are imports alone. One script loading or starting another by
+    path is `component_runs`, declared in every document and empty where there is none.
 
     With `base`, the catalog and the code are those of the merge base with it; the ranks
     and forbidden pairs are always today's, so one set of rules judges both revisions.
@@ -1430,8 +2343,9 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
             revision = git(root, 'rev-parse', 'HEAD', check=False).strip()
         except ValueError:  # no git here
             revision = ''
-    owners, imports = module_graph(root, entries, overrides)
-    edges = component_graph(root, entries, overrides, files=(owners, imports))
+    files = owners, imports, loads, _ = module_graph(root, entries, overrides)
+    edges = component_graph(root, entries, overrides, files=files)
+    runs = run_graph(root, entries, overrides, files=files)
     components = [e for e in entries if not subsystem(e)]
     direct = [edge for edge, pairs in direct_edges(edges).items() if pairs]  # a loop is judged without __init__ imports
     groups = cycle_groups(direct)
@@ -1442,6 +2356,7 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
         'component_in_area': [(e['id'], e['id'].split('.')[0]) for e in components],
         'component_uses': list(edges),
         'component_uses_in_cycle': [(a, b) for a, b in direct if a in group_of and group_of[a] == group_of.get(b)],
+        'component_runs': list(runs),
         'component_has_test': [(e['id'], path) for e in components for path in values(e, 'tests')],
         'subsystem_has_member': [(e['id'], member) for e in entries if subsystem(e)
                                  for member in values(e, 'components')],
@@ -1455,6 +2370,17 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
         found['module_imports'] = [(path, target) for path, targets in imports.items()
                                    for target in targets if target in imports and target != path]
         found['module_is_private'] = [(path,) for path in imports if private(path)]
+        found['module_runs'] = [(path, target) for path, targets in loads.items() for target in targets
+                                if target in imports]
+    evidence = {'component_uses': [
+        {'caller': a, 'callee': b,
+         # Every import behind an edge, those a package __init__ makes last.
+         'imports': [list(pair) for pair in sorted(pairs, key=lambda pair: pair[0].endswith('/__init__.py'))]}
+        for (a, b), pairs in edges.items()]}
+    if runs:  # only where there is a load: a project with none sees the declared type and nothing more
+        evidence['component_runs'] = [{'caller': a, 'callee': b, 'loads': [list(row) for row in rows], 'stated': stated}
+                                      for (a, b), (rows, stated) in runs.items()]
+    evidence['cycle_groups'] = groups
     return {
         'format': 'devtools-facts/1',
         'revision': revision,
@@ -1463,12 +2389,7 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
                             for name, (reading, roles) in types.items()}},
         'facts': {name: [dict(zip((role for role, _ in types[name][1]), row)) for row in sorted(set(rows))]
                   for name, rows in found.items()},
-        # Every import behind an edge, those a package __init__ makes last.
-        'evidence': {'component_uses': [
-            {'caller': a, 'callee': b,
-             'imports': [list(pair) for pair in sorted(pairs, key=lambda pair: pair[0].endswith('/__init__.py'))]}
-            for (a, b), pairs in edges.items()],
-                     'cycle_groups': groups},
+        'evidence': evidence,
     }
 
 
@@ -1540,8 +2461,9 @@ def review(root: Path, areas: tuple = (), everything: bool = False) -> list[str]
     """
     entries = read_components(root)
     components = [e for e in entries if not subsystem(e)]
-    edges = component_graph(root, entries)
-    links = relations(entries, edges)
+    graph = holders, _, _, unread = module_graph(root, entries)
+    edges, runs = component_graph(root, entries, files=graph), run_graph(root, entries, files=graph)
+    links = relations(entries, edges, runs)
     package = [p.relative_to(root).as_posix() for p in sources(root, PACKAGE_DIR)]
     # The import graph stays within the package; the groups read from the modules themselves (names,
     # docstrings, size, entry points) cover every counted module, so count_extra_dirs reaches them too.
@@ -1570,12 +2492,21 @@ def review(root: Path, areas: tuple = (), everything: bool = False) -> list[str]
     groups.append((title, [row[1:] for row in sorted(stale)]))
 
     def callers(name):
-        return ', '.join(f'{caller} ({some(dict.fromkeys(a for a, _ in edges[caller, name]), 2)})'
-                         for caller in sorted(links[name]['used_by']))
+        """Who imports a component and who runs it, each with the files that do."""
+        using = ', '.join(f'{caller} ({some(dict.fromkeys(a for a, _ in edges[caller, name]), 2)})'
+                          for caller in sorted(links[name]['used_by']))
+        running = ', '.join(
+            f'{caller} ({some(dict.fromkeys(row[0] for row in runs[caller, name][0]), 2) or "stated in its entry"})'
+            for caller in sorted(links[name]['run_by']))
+        return '; '.join(filter(None, (using and f'used by {using}', running and f'run by {running}')))
+
+    def called(name):
+        return links[name]['used_by'] or links[name]['run_by']
 
     groups.append(('Retired components that are still called', [
-        ([e['id'], *links[e['id']]['used_by']], f'{e["id"]} ({e["status"]}): used by {callers(e["id"])}')
-        for e in components if is_retired(e) and links[e['id']]['used_by']]))
+        ([e['id'], *sorted(links[e['id']]['used_by'] | links[e['id']]['run_by'])],
+         f'{e["id"]} ({e["status"]}): {callers(e["id"])}')
+        for e in components if is_retired(e) and called(e['id'])]))
 
     direct = direct_edges(edges)
 
@@ -1592,7 +2523,7 @@ def review(root: Path, areas: tuple = (), everything: bool = False) -> list[str]
 
     names, undocumented, public, mains, entry_points = {}, [], {}, set(), set()
     for path in counted:
-        _, described, rows, _, _, _ = file_facts(root, path)
+        _, described, rows, _, _, _, _ = file_facts(root, path)
         public[path] = rows = top_level(rows)
         if rows and not described:
             undocumented.append(path)
@@ -1605,11 +2536,11 @@ def review(root: Path, areas: tuple = (), everything: bool = False) -> list[str]
 
     groups.append(('Retired components nothing calls (ready to remove?)', [
         ([e['id']], f'{e["id"]} ({e["status"]})') for e in components
-        if is_retired(e) and e.get('modules') and not links[e['id']]['used_by']]))
+        if is_retired(e) and e.get('modules') and not called(e['id'])]))
 
-    groups.append(('Components nothing in the package imports (an entry point, or unused?)', [
+    groups.append(('Components nothing in the package imports or runs (an entry point, or unused?)', [
         ([e['id']], e['id'] + (' (defines main)' if e['id'] in mains else '')) for e in components
-        if e.get('status') in {'canonical', 'experimental'} and e.get('modules') and not links[e['id']]['used_by']]))
+        if e.get('status') in {'canonical', 'experimental'} and e.get('modules') and not called(e['id'])]))
 
     imports = package_imports(root)
     imported = set().union(*imports.values()) if imports else set()
@@ -1686,16 +2617,23 @@ def review(root: Path, areas: tuple = (), everything: bool = False) -> list[str]
     for entry in entries:
         steps = [m.strip() for m in entry.get('flow', '').split('->') if m.strip()] if subsystem(entry) else []
         for position, step in enumerate(steps[1:], 1):
-            if step not in steps[:position] and not any((earlier, step) in edges for earlier in steps[:position]):
+            if step not in steps[:position] and not any(
+                    (earlier, step) in edges or (earlier, step) in runs for earlier in steps[:position]):
                 wrong.append(([entry['id'], step],
                               f'{entry["id"]}: no earlier step of the flow imports {step}'))
-    groups.append(('Flow steps that no earlier step imports (wrong order, or reached another way?)', wrong))
+    groups.append(('Flow steps that no earlier step imports or runs (wrong order, or reached another way?)', wrong))
     groups.append(('Entries marked as checked in part', [
         ([e['id']], e['id']) for e in entries if e.get('checked', '').startswith('partial')]))
     if components and len(components) == len(entries) and not areas:
         groups.append(('No subsystem entries', [([], 'the main paths through the system are not described')]))
     groups.append(('Modules with no docstring (the search cannot describe them)',
                    [(owners[p], p) for p in undocumented]))
+    groups.append(('Run-time loads an entry states and the code does not show', [
+        ([caller, callee], f'{caller}: also_runs {callee}')
+        for (caller, callee), (loads, stated) in runs.items() if stated and not loads]))
+    groups.append(('Run-time loads the script cannot read (a setting, a computed path)', [
+        (sorted(holders[path]), f'{path}:{line} ({", ".join(sorted(holders[path]))}): {how}')
+        for path, rows in sorted(unread.items()) for line, how in rows]))
     groups.append(('Modules with no component', [([], p) for p in counted_modules(root)
                                                  if not any(covers(e, p) for e in components)]))
 
@@ -1736,9 +2674,18 @@ def show(root: Path, name: str) -> list[str]:
         for target in targets:
             importers.setdefault(target, []).append(path)
     outside = outside_importers(root, package)
+    loads = module_graph(root, entries)[2]
+    runners = {}
+    for path, targets in loads.items():
+        for target in targets:
+            runners.setdefault(target, []).append(path)
 
     def owned(paths):
-        return ', '.join(f'{p} ({", ".join(owners.get(p, [])) or "no component"})' for p in sorted(paths))
+        """Each path with the components that hold it; a run-time load can reach a file outside the package."""
+        for path in paths:
+            if path not in owners:
+                owners[path] = [e['id'] for e in components if covers(e, path)]
+        return ', '.join(f'{p} ({", ".join(owners[p]) or "no component"})' for p in sorted(paths))
 
     for path in [p for p in counted_modules(root) if covers(entry, p)]:
         text = (root / path).read_text(encoding='utf-8', errors='replace')
@@ -1755,6 +2702,10 @@ def show(root: Path, name: str) -> list[str]:
             lines.append(f'  also defines: {some(private + constants, 16)}')
         lines.append(f'  imports: {owned(imports.get(path, ())) or "(nothing in the package)"}')
         lines.append(f'  imported by: {owned(importers.get(path, ())) or "(nothing in the package)"}')
+        if path in loads:  # run-time loads: only where there is one
+            lines.append(f'  runs: {owned(loads[path])}')
+        if path in runners:
+            lines.append(f'  run by: {owned(runners[path])}')
         lines.append(f'  imported from tests and scripts: {len(elsewhere)} file(s)'
                      + (f': {some(elsewhere, 6)}' if elsewhere else ''))
     return lines
@@ -1762,7 +2713,7 @@ def show(root: Path, name: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--root', type=Path)
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--strict', action='store_true', help='with --check: also fail on a module with no component')
     parser.add_argument('--no-cache', dest='fresh', action='store_true',
@@ -1772,21 +2723,43 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser('init')
     find = commands.add_parser('search')
     find.add_argument('words', nargs='+')
+    find.add_argument('--record', action='store_true', help='write a search receipt under the index')
     find.add_argument('--limit', type=int, default=5)
     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
+    decide = commands.add_parser('decision', help='record a reuse decision for named files')
+    decide.add_argument('--file', action='append', required=True)
+    decide.add_argument('--receipt', action='append', required=True)
+    decide.add_argument('--action', choices=('reuse', 'adapt', 'new'), required=True)
+    decide.add_argument('--reason', required=True)
+    brief = commands.add_parser('brief', help='write or check a coder brief')
+    command = brief.add_mutually_exclusive_group(required=True)
+    command.add_argument('--check', dest='brief_check', type=Path)
+    command.add_argument('--write', type=Path)
+    brief.add_argument('--decision', action='append')
+    brief.add_argument('--file', action='append')
+    brief.add_argument('--run', nargs=argparse.REMAINDER, help='give the checked bytes to this command')
     stats = commands.add_parser('stats')
     stats.add_argument('--write-baseline', action='store_true')
     stubs = commands.add_parser('draft')
     stubs.add_argument('--only', default='', help='only modules whose path starts with this')
     stubs.add_argument('--by-importers', action='store_true', help='most-imported modules first')
     diff = commands.add_parser('changed')
-    diff.add_argument('--base', default='main', help='branch or commit the change will merge into')
+    view = diff.add_mutually_exclusive_group()
+    view.add_argument('--staged', action='store_true')
+    view.add_argument('--range', dest='revision_range', metavar='BASE..TIP')
+    view.add_argument('--base', default='main', help='branch or commit the change will merge into')
+    diff.add_argument('--index-only', action='store_true',
+                      help='check index changes against the base; the caller judges search on a separate Git view')
     diff.add_argument('--strict', dest='strict_changed', action='store_true',
                       help='also fail on a new caller of a deprecated or duplicate component, and on a '
                            "component's reread: line left unanswered (a subsystem's never fails)")
     rows = commands.add_parser('facts')
     rows.add_argument('--base', default='', help='write the facts as they were at the merge base with this branch or commit')
+    rows.add_argument('--search', action='store_true')
+    views = rows.add_mutually_exclusive_group()
+    views.add_argument('--staged', action='store_true')
+    views.add_argument('--range', dest='revision_range')
     rows.add_argument('--modules', action='store_true', help='also the files: which component holds which, which imports which, which are private')
     rows.add_argument('--out', type=Path, help='write to this file instead of printing')
     look = commands.add_parser('review')
@@ -1803,6 +2776,17 @@ def main(argv: list[str] | None = None) -> int:
         if isinstance(stream, io.TextIOWrapper):
             stream.reconfigure(errors='backslashreplace')
     args = parser.parse_args(argv)
+    git_view = args.command in ('changed', 'facts') and (args.staged or args.revision_range)
+    if not git_view:
+        configure_index(working_settings())
+    if args.root is None:
+        if git_view and not PLUGIN:
+            # A synced script's path and its settings may both differ in the checkout.
+            here = Path(__file__).resolve().parent
+            args.root = next((p for p in (here, *here.parents) if (p / '.git').exists()), ROOT)
+        else:
+            args.root = ROOT
+    args.root = args.root.resolve()
     if args.check and args.command:
         parser.error('--check cannot be combined with a subcommand')
     if args.strict and not args.check:
@@ -1820,8 +2804,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `python3 {LABEL} write`')
             if args.command == 'init':
                 return 0
+        if args.command == 'decision':
+            if not args.reason.strip():
+                raise ValueError('a decision needs a reason')
+            for rid in args.receipt:
+                if not re.fullmatch(r'[A-Za-z0-9_-]+', rid) or not (args.root / BASE / 'receipts' / (rid+'.json')).is_file():
+                    raise ValueError(f'unknown receipt: {rid}')
+            identifier = write_record(args.root, 'decisions', {'action': args.action, 'reason': args.reason,
+                                      'files': search_file_paths(args.root, args.file), 'receipts': args.receipt})
+            print('decision:', identifier)
+            return 0
+        if args.command == 'brief':
+            return check_search_brief(args.root, args)
         if args.command == 'search':
             hits = search(args.root, ' '.join(args.words), None, cache=not args.no_cache)
+            displayed = []
             budget = 7000
             total = len(tokens(' '.join(args.words)))
 
@@ -1842,10 +2839,17 @@ def main(argv: list[str] | None = None) -> int:
                 if len(line) > budget:
                     break
                 print(line)
+                if args.record:
+                    item = {'kind': hit['kind'], 'id': hit['id']}
+                    if 'symbols' in hit:
+                        item['symbols'] = [symbol['id'] for symbol in hit['symbols'][:SYMBOLS_SHOWN]]
+                    displayed.append(item)
                 budget -= len(line) + 1
             if not any(h['kind'] in {'component', 'subsystem'} for h in hits):
                 print('no component matched: this is not proof that nothing exists; search modules/ and git grep')
             print(coverage_line(args.root, read_components(args.root)))
+            if args.record:
+                print('receipt:', record_search(args.root, ' '.join(args.words), displayed))
             return 0
         if args.command == 'stats':
             entries = read_components(args.root)
@@ -1879,10 +2883,21 @@ def main(argv: list[str] | None = None) -> int:
                 print()
             return 0
         if args.command == 'changed':
-            return changed(args.root, args.base, args.strict_changed)
+            if args.index_only and (args.staged or args.revision_range):
+                parser.error('--index-only requires a base comparison')
+            legacy = 0 if args.staged or args.revision_range else changed(args.root, args.base, args.strict_changed)
+            if args.index_only or (not git_view and not SETTINGS['require_search']):
+                return legacy
+            comparisons = search_views(args.root, args.base, args.staged, args.revision_range)
+            return max(legacy, judge_search(args.root, comparisons)) if comparisons else legacy
         if args.command == 'facts':
             notes = []
-            text = json.dumps(facts(args.root, args.base, args.modules, notes), indent=1, sort_keys=True) + '\n'
+            if args.search or git_view:
+                comparisons = search_views(args.root, args.base or 'HEAD', args.staged, args.revision_range)
+                data = {'enabled': bool(comparisons), 'comparisons': comparisons}
+            else:
+                data = facts(args.root, args.base, args.modules, notes)
+            text = json.dumps(data, indent=1, sort_keys=True) + '\n'
             for line in notes:  # on standard error: standard output, or the file, holds the document only
                 print(f'note: {line}', file=sys.stderr)
             if args.out:
@@ -1899,6 +2914,10 @@ def main(argv: list[str] | None = None) -> int:
         return write_or_check(args.root, args.check, args.strict)
     except (OSError, ValueError, SyntaxError) as exc:
         print(shown(str(exc)), file=sys.stderr)
+        if isinstance(exc, SearchFinding):
+            return 1
+        if isinstance(exc, SearchInputError) or git_view or (args.command == 'facts' and args.search):
+            return 2
         return 1
     finally:
         save_caches()

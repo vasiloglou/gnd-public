@@ -21,7 +21,7 @@ does; this skill is how you use and maintain it. The entry format is defined in
 Paths below assume the default settings (`docs_dir` = `docs/components`, script at
 `scripts/`). A project changes them in `components_index.settings.json` beside the script
 (`package_dir`, `import_prefix`, `extra_source_dirs`, `count_extra_dirs`, `allow_baseline`,
-`docs_dir`, `script_path`, `verb_list`). `count_extra_dirs` (true or false, default false;
+`docs_dir`, `script_path`, `verb_list`, `require_search`, `growth_lines`). `count_extra_dirs` (true or false, default false;
 from plugin 0.1.5) makes the modules of `extra_source_dirs` count like the package's, for a
 project whose code sits in more than one folder. A settings file the script cannot use (an unknown
 key, a wrong value, text that is not a JSON object) stops it with the reason and exit 2.
@@ -32,8 +32,8 @@ project where every module has a component:
 
 | File | What it is | Edit? |
 |---|---|---|
-| `docs/components/COMPONENTS.md` | Subsystems (end-to-end flows that combine components) and one entry per capability | By hand, except the generated verb block and the `uses`, `used_by`, `part_of` and `members_uses` lines |
-| `docs/components/graph.md` | Every component's full `uses` / `used_by`, with up to three importer -> imported module pairs per edge | Never; generated |
+| `docs/components/COMPONENTS.md` | Subsystems (end-to-end flows that combine components) and one entry per capability | By hand, except the generated verb block and the `uses`, `used_by`, `runs`, `run_by`, `part_of` and `members_uses` lines |
+| `docs/components/graph.md` | Every component's full `uses` / `used_by`, with up to three importer -> imported module pairs per edge, and under a component that runs another, `a => b (runs)` with up to three runner => run pairs | Never; generated |
 | `docs/components/modules/<group>.md` | Every module, public class, function and method, with signature, line, first docstring line and the component ids that own the module. One page per top-level folder of the package (`_root.md` for modules directly in it) and one per extra source directory | Never; generated |
 | `docs/components/external/<distribution>.md` | Public top-level classes and functions of the selected dependency modules, with the installed version | Never; generated from `external.toml` |
 | `docs/components/external.toml` | Which dependency modules are listed. Optional: without it no dependency is indexed | By hand |
@@ -58,9 +58,9 @@ the main checkout's), because writing and checking read their installed versions
 | `list [<area>]` | Prints the ids by area, each with its `does` |
 | `draft [--only <path>] [--by-importers]` | Prints one stub entry for each package module no component covers: an id, the module's docstring summary after `TODO`, the test file of the same name when there is one, and indented lines with its public names, what it imports, what imports it and the tests and scripts that import it. `--only` keeps the modules under one path; `--by-importers` puts the most-imported first. Writes nothing. A `does` or `verbs` that still contains `TODO` is a validation error, so a stub cannot be kept as it is |
 | `changed [--base <ref>] [--strict]` | Compares the working tree with its merge base with `<ref>` (default `main`), untracked files included. When `<ref>` is a local branch strictly behind its upstream (in a worktree nothing moves the local `main`), it compares with the upstream and prints a `note:` line saying so; `facts --base` does the same, with the line on standard error. Nothing is fetched: run `git fetch` first for an upstream that is current. Prints `fail:` for every validation error, every stale generated file and every new package module with no component (the baseline does not excuse a new file); `warn:` for a new import of a `deprecated` or `duplicate-of` component; `reread:` for each component whose code changed (a file it holds now, or held at the base, differs, or its `modules` line took a file in or gave one up, edited or not) while none of its `does`, `verbs`, `flow` and `reread` lines was edited or added, and for each subsystem with a member whose code changed while none of the subsystem's own four lines was, whether or not that member's entry was answered (an edit to another field does not answer a line, and neither does one of those four lines deleted or left empty: the line then reads `only notes edited`, `only other lines edited` for a line that is no field, or `reread removed`, in place of `entry not edited`). A component's line ends with what to look for, which fails nothing: `new public names not in does or verbs: …` for the classes and functions its files gained, and `removed public names still in does or verbs: …` for the ones they lost (a name is in them when each of its words is, `HTTPServer` being "HTTP server"). Then a summary line, which says how many of the lines to reread are subsystems. Exits 1 on any `fail`, and with `--strict` on any `warn` and on any `reread:` line of a component (from plugin 0.1.8; before it a `reread:` line never failed). A subsystem's `reread:` line is printed and never fails. Needs git |
-| `facts [--base <ref>] [--out <file>]` | Prints the catalog and the import graph as one JSON document of facts, for a rule checker (see "Project rules" below): which components are listed, their status, area and tests, which component uses which, which of those imports lie inside a loop, the members of each subsystem, and the ranks and forbidden pairs of `layers.toml`. With `--base` the catalog and the code are those of the merge base with `<ref>`; the layers are always today's. Needs no checker installed |
-| `show <id>` | Prints one component as a reader needs it: the entry, then each of its modules with its length, public names and their lines, the private names and constants it also defines, the package modules it imports and is imported by (each with its component), and the files in `tests/` and the extra source directories that import it |
-| `review [<area> …] [--all]` | Prints leads for a review, in groups: descriptions older than their code (commits to the modules since the entry's `does`, `verbs` or `reread` line last changed, with the commit to compare from), retired components that are still called, retired components nothing calls, components that import each other, loops of imports through three or more components, flow steps that no earlier step imports, entries marked `checked: partial`, components nothing imports, modules nothing imports inside a component that is used, the same public name in two or three components (pairs recorded under `duplicates:` or `distinct_from:` are left out), modules under more than one component, components over 12 modules, components with no tests listed, test files that import one component only and are not in its `tests:`, modules with no docstring, modules with no component, and a line when the catalog has no subsystem. With `count_extra_dirs` the groups read from the modules themselves (the same name, no docstring, over 12 modules, `defines main`) cover the extra folders too; the groups built from the import graph stay within the package. Every group is printed with its count, the first 40 leads of each; `--all` prints them all, and `review <area>` (an id or the start of one, such as `datasets`) prints every lead that names a component of that area. Writes nothing and always exits 0. The first group needs git |
+| `facts [--base <ref>] [--out <file>]` | Prints the catalog and the import graph as one JSON document of facts, for a rule checker (see "Project rules" below): which components are listed, their status, area and tests, which component uses which, which of those imports lie inside a loop, which component runs which by a path (`component_runs`, a type of its own: `component_uses` is imports alone), the members of each subsystem, and the ranks and forbidden pairs of `layers.toml`. With `--base` the catalog and the code are those of the merge base with `<ref>`; the layers are always today's. Needs no checker installed |
+| `show <id>` | Prints one component as a reader needs it: the entry, then each of its modules with its length, public names and their lines, the private names and constants it also defines, the package modules it imports and is imported by (each with its component), the ones it runs and is run by where there are any, and the files in `tests/` and the extra source directories that import it |
+| `review [<area> …] [--all]` | Prints leads for a review, in groups: descriptions older than their code (commits to the modules since the entry's `does`, `verbs` or `reread` line last changed, with the commit to compare from), retired components that are still called, retired components nothing calls, components that import each other, loops of imports through three or more components, flow steps that no earlier step imports or runs, entries marked `checked: partial`, components nothing imports or runs, modules nothing imports inside a component that is used, the same public name in two or three components (pairs recorded under `duplicates:` or `distinct_from:` are left out), modules under more than one component, components over 12 modules, components with no tests listed, test files that import one component only and are not in its `tests:`, modules with no docstring, run-time loads an entry states and the code does not show, run-time loads the script cannot read (each with its file and line), modules with no component, and a line when the catalog has no subsystem. With `count_extra_dirs` the groups read from the modules themselves (the same name, no docstring, over 12 modules, `defines main`) cover the extra folders too; the groups built from the import graph stay within the package. Every group is printed with its count, the first 40 leads of each; `--all` prints them all, and `review <area>` (an id or the start of one, such as `datasets`) prints every lead that names a component of that area. Writes nothing and always exits 0. The first group needs git |
 | `--root <dir>` | Runs against another checkout |
 | `--no-cache` | Before the command: parses every source file and ignores what earlier runs kept. After `search` it means the same |
 
@@ -113,6 +113,8 @@ The id is two lower-case parts joined by one dot (each `[a-z][a-z0-9_]*`) and is
 | `external` | with `status: external`; otherwise optional | Dotted names `<module>.<name>` that appear in an `external/` page, so the module must be listed in `external.toml` |
 | `in`, `out`, `notes`, any other key of lower-case letters and underscores | no | Free text: kept as written, not validated, not searched. A line with any other key (`owner2`, `audit-owner`) or with none is no field: it is kept too, and `changed` reports an edit to it as `other lines` |
 | `uses`, `used_by`, `part_of` | generated | Written after the `modules:` line from the runtime imports between component modules (imports under `TYPE_CHECKING` are ignored). `used_by` shows at most 12 names here; the full list is in `graph.md` |
+| `runs`, `run_by` | generated, only when not empty | Until plugin version 0.1.10 these two were free keys like `notes`; a line someone wrote under either is replaced at the next `write`, so move such text to another key (`schedule`, `notes`) first. Written after `used_by`: the components this one loads or starts by a file path (`importlib.util.spec_from_file_location`, `runpy.run_path`, a `subprocess` call), and the ones that do so to it. `uses` and `used_by` stay imports alone. What is read and what is not: `references/build.md`, "What the script reads between components" |
+| `also_runs` | no | Ids of components this one runs through a path the source does not spell (a setting, an argument). The script accepts the line only where one of the entry's modules has a run-time load it could not read, and `review` lists every such statement: it is your word, checked for a place in the code that could make it true, not for where the load goes |
 
 A **subsystem** is an entry whose id is `subsystem.<name>`. It requires `does`, `verbs`,
 `status` and `components` (ids of existing components, never subsystems). `flow` is
@@ -153,11 +155,13 @@ Do this for every capability you are about to build, not once per phase.
    dependency's installed source in `.venv` for the verbs.
 4. **Read the composition.** A component's `uses:` says what it is built from and
    `used_by:` says what calls it inside the package (full list and import evidence in
-   `graph.md`; `show <id>` adds the tests and scripts that import it); `part_of:`
+   `graph.md`; `show <id>` adds the tests and scripts that import it); `runs:` and
+   `run_by:`, where an entry has them, say the same for one script loading or starting
+   another by its path; `part_of:`
    names the subsystem it runs in. For broad work, start from the `subsystem.*` hit: its
    `flow:` is the call order, and `members_uses:` shows what the subsystem depends on
-   outside itself. Before changing a component, read its `used_by:`: those are the callers
-   your change can break.
+   outside itself. Before changing a component, read its `used_by:` and its `run_by:`:
+   those are the callers your change can break.
 5. **Open the code.** For each candidate, read the module and its tests; the index tells
    you where to look, not whether it fits.
 6. **A miss is not proof.** When the search prints `no component matched`, also
@@ -171,6 +175,15 @@ Do this for every capability you are about to build, not once per phase.
 
 Record the decision where the work is planned:
 
+- **Projects with `require_search` enabled.** Run each search with
+  `search --record`. Use the returned receipt id with
+  `decision --action adapt --reason "why this fits" --file src/example.py --receipt ID`.
+  Stage the receipts and decisions under the index with the change. A new
+  module must be absent from its receipt. The search sees the working checkout;
+  a file removed before searching or created in a second checkout is outside
+  that observation. `changed --staged` checks exactly what will be committed.
+  The pull request uses `changed --range BASE..TIP`. GND judges each commit
+  against its parent. See the search rules in `references/rules.md`.
 - **Phase plans** (`NN-MM-PLAN.md`): the `## Reuse` section, which `phase_tool.py check --plan` checks:
   ```markdown
   ## Reuse
@@ -199,8 +212,8 @@ The index must change in the same commit as the code.
 - **New or changed end-to-end flow.** Add or edit a `### subsystem.<name>` entry near the
   top of `COMPONENTS.md`. A subsystem lists component ids, never modules. Write `flow:`
   from the code's real call order, not from names.
-- **Generated composition lines.** Never edit `uses:`, `used_by:`, `part_of:` or
-  `members_uses:`; they come from the imports. If an edge looks wrong, the code imports
+- **Generated composition lines.** Never edit `uses:`, `used_by:`, `runs:`, `run_by:`,
+  `part_of:` or `members_uses:`; they come from the imports and the run-time loads. If an edge looks wrong, the code imports
   the wrong thing, or a module sits in the wrong component: fix that instead.
 - **Duplicate found.** Keep both listed. When a whole module duplicates a component, the
   loser gets its own entry with `status: duplicate-of <winner id>`, and the winner lists
@@ -232,9 +245,10 @@ The index must change in the same commit as the code.
 
   - `fail:` Fix each one: regenerate, correct the entry, or give the new module a
     component.
-  - `warn: new caller of <id>` You added an import of a retired component. Call its
-    replacement instead (the entry's `status` or `notes` names it). If the import must
-    stay, say why in the PR body.
+  - `warn: new caller of <id>` You added an import of a retired component, a script
+    that loads or starts one (`<caller> runs it`), or an `also_runs` line that names
+    one. Call its replacement instead (the entry's `status` or `notes` names it). If
+    the call must stay, say why in the PR body.
   - `reread: <id>` The code of that component changed and its description did not. Its
     code changed when a file it holds differs from the base, when a file it held there
     was deleted or renamed, and when its `modules` line took a file in or gave one up
@@ -270,8 +284,10 @@ The index must change in the same commit as the code.
   component's `reread:` line. Use `--strict` when closing a phase and in CI.
 
   The PR body gets one line: what you searched before writing, what you reused, and the
-  summary line the check printed. A project can run the same command in its CI
-  (`examples/components-check.yml` in the dev-tools repository is a GitHub Actions job).
+  summary line the check printed. Both adopter examples deliver `.github/workflows/components-check.yml`. Its
+  commit checks run the strict change comparison for each revision against its parent.
+  An unrelated commit can proceed while older modules await assignment. With `require_search`
+  enabled, each revision must carry the search evidence its changes require.
 
 ## Build: a project with no catalog
 
@@ -288,7 +304,7 @@ leads, reread every entry against its modules, repair the index, and write the c
 changes you would suggest to `REVIEW.md` in `docs/components/`. The review changes no code;
 the user decides which suggestions become work.
 
-## Project rules: an optional check
+## Project rules and the search requirement
 
 Follow [`references/rules.md`](references/rules.md), which also covers rules about the plans of a
 phase (`check --phase NN`, for a project on the phase workflow). In short: a project that wants rules
@@ -308,7 +324,7 @@ edit a rule to make a line go away. After writing or changing a rule, give it a 
 a passing example and run `rules_check.py test` (`references/rules.md`, Test a rule).
 `rules_check.py suggest` lists the directions between areas the code already keeps, and the
 near misses; show them to the user, and add a `[[forbid]]` pair only with their go-ahead. This
-check is a trial: use it where the user asked for it.
+check is a trial for project-specific rules. The hand-off workflow also uses the three shipped hand-off rules when GND is available.
 
 ## Rules
 
@@ -320,3 +336,5 @@ check is a trial: use it where the user asked for it.
 - Keep entries short: one line per field, a `does` of about 120 characters (the search
   prints it whole for every hit), `notes` of two sentences at most. Details belong in the code's docstrings, which the
   inventory picks up.
+
+The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.

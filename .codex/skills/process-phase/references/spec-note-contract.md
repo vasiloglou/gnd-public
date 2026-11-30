@@ -156,3 +156,5 @@ is. Recording them first is what lets a good number be reported honestly.
 > be suspicious. If it must change, the arithmetic goes in the record rather than
 > the change going in quietly — and the new ceiling is described as what it is,
 > usually a calibrated assumption rather than a consequence of a general law.
+
+For projects with `require_search` enabled, name the recorded search receipt ids beside each capability in the reuse table. The spec remains a human-readable record of the decision.

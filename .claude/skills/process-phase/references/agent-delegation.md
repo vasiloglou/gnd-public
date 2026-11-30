@@ -110,3 +110,5 @@ behaviour, so the bundle the agent receives is the load-bearing design decision:
 **What the result means, stated before the run:** agreement is a disagreement
 *locator*. An agreeing reader and an agreeing implementation can be wrong
 together, and nothing in the pass separates that case. It is a probe, not a rate.
+
+In projects that require search receipts, record the ids used for each assignment. Give a coder the checked brief with the allowed files and the decisions that name them.

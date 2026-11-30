@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_0",
+      "name": "Key0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "work",
+      "name": "Work",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_0"
+      },
+      "description": {
+        "summary": "A research contribution indexed by the archive."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "local_key_1",
+      "name": "Key1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "publication",
+      "name": "Publication",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_1"
+      },
+      "description": {
+        "summary": "One intellectual contribution in the university research index."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "local_key_2",
+      "name": "Key2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_2"
+      },
+      "description": {
+        "summary": "A research contribution catalogued by the library."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "local_key_3",
+      "name": "Key3",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "edition",
+      "name": "Edition",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_3"
+      },
+      "description": {
+        "summary": "A particular printed edition, issued on a date, of an indexed contribution."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        ]
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_work",
+      "reading": "{Work} is recorded",
+      "roles": [
+        {
+          "object_type": "work",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_publication",
+      "reading": "{Publication} is recorded",
+      "roles": [
+        {
+          "object_type": "publication",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_paper",
+      "reading": "{Paper} is recorded",
+      "roles": [
+        {
+          "object_type": "paper",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_edition",
+      "reading": "{Edition} is recorded",
+      "roles": [
+        {
+          "object_type": "edition",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

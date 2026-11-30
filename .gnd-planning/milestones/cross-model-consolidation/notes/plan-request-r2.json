@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/cross-model-consolidation/notes/cross-model-consolidation-plan.md",
+    "sha256": "449590c0fa2115ec062146f047c7e2e419cfba2a64f3a3d4afa075d44d81197b",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Revised consolidation plan and shared source checks",
+    "criteria": [
+      "Review the current governing plan, including the independent-review clarifications, with its directly related notes/phase-CC1-spec.md as context. Cite current requirements and distinguish unresolved issues from ones the amendments close.",
+      "Evaluate the reuse boundary with gnd-model-from-text/references/unattended-growth.md and gnd-authoring/SKILL.md and review.md under src/gnd/skills. Which consolidation discovery and evidence functions, official verbalizers, bidirectional source comparison and source-answer replay should be shared? Identify what already exists as executable code versus a host instruction. Consider missing documents, contradictory originals, cross-source contamination and over-strong merged statements. Give a minimal discriminating test and a phase owner for material gaps.",
+      "Identify any missing prerequisite or untestable claim in the three-phase plan for issues 365 and 372, citing the plan section and a counterexample.",
+      "Assess whether discovery from models alone and equivalence across separate, reversed and independently combined inputs are testable with independent expected outcomes.",
+      "Check the semantics of identity, subtype direction, partial overlaps, source roles, constraint verdicts, occurrence multiplicity, qualifiers, source projections and refusal or replay paths.",
+      "Check bounded work and existing single-model compatibility. Classify concerns as blocking, hardening or completeness and prioritize an implementable MVP.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

@@ -103,8 +103,9 @@ Durable, source-set-scoped review of immutable consolidation inputs.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `verified_history(state)` | function | 68 | Check the structure and complete digest chain before consuming decisions. |
-| `step_bundle(paths, envelope, review_dir, *, nominations_path, mappings_path, decision, group_id, do…` | function | 210 | (no docstring) |
+| `source_player_signatures(group, bundle)` | function | 25 | Read the full signatures even if the proposed mapping omitted a source role. |
+| `verified_history(state)` | function | 81 | Check the structure and complete digest chain before consuming decisions. |
+| `step_bundle(paths, envelope, review_dir, *, nominations_path, mappings_path, decision, group_id, do…` | function | 228 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema
@@ -193,9 +194,9 @@ Model-bound entity assessments shared by the candidate finder and decision drive
 | `read_nominations(path, model_sha256)` | function | 67 | (no docstring) |
 | `located_spans(provenance, charge)` | function | 81 | Read model locators without assuming arbitrary authored metadata is well formed. |
 | `citation_resolver(model, required, allowance)` | function | 195 | Bind individual citations to this verified source and share its declaration indexes. |
-| `resolve_groups(groups, objects, foreign, resolve)` | function | 255 | (no docstring) |
-| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 291 | Check all member and locator structure before reading the cited documents. |
-| `nomination_schema(inventory)` | function | 305 | Build a host-side output schema from the public finder inventory and v1 input types. |
+| `resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence)` | function | 255 | (no docstring) |
+| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 296 | Check all member and locator structure before reading the cited documents. |
+| `nomination_schema(inventory)` | function | 310 | Build a host-side output schema from the public finder inventory and v1 input types. |
 
 ## gnd.evolve.outcomes — `src/gnd/evolve/outcomes.py`
 Components: evolve.operation_outcomes
@@ -243,7 +244,7 @@ Prepare, approve and atomically publish one exact reviewed consolidation destina
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `publication_step(paths, envelope, args)` | function | 314 | (no docstring) |
+| `publication_step(paths, envelope, args)` | function | 325 | (no docstring) |
 
 ## gnd.evolve.publication_checks — `src/gnd/evolve/publication_checks.py`
 Components: evolve.consolidation
@@ -270,11 +271,11 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Destination` | class | 23 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 96 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 104 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 355 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 417 | (no docstring) |
-| `Destination.build(self, groups)` | method | 667 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 95 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 103 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 360 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 422 | (no docstring) |
+| `Destination.build(self, groups)` | method | 672 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation

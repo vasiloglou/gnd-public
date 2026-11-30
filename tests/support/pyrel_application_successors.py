@@ -197,6 +197,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/cross-model-consolidation/evidence/CC2/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/cross-model-consolidation/evidence/CC3/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/cross-model-consolidation/evidence/CC3/reviewed-types/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/cross-model-consolidation/evidence/CC3/reviewed-measurements/dynamic-query-successor.json',
 ]
 
 

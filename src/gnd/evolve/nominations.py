@@ -252,7 +252,7 @@ def citation_resolver(model, required, allowance):
     return resolve
 
 
-def resolve_groups(groups, objects, foreign, resolve):
+def resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence=False):
     assessed = set()
     result = []
     for data in groups:
@@ -267,10 +267,15 @@ def resolve_groups(groups, objects, foreign, resolve):
             raise ValueError("duplicate or invalid nomination members")
         if members - objects.keys():
             raise ValueError("unknown nominated object")
-        if any(objects[m].get("kind") != "entity" for m in members):
-            raise ValueError("a nominated member is not an entity")
+        kinds = {objects[m].get("kind") for m in members}
+        if kinds != {"entity"}:
+            if not allow_value_equivalence:
+                raise ValueError("a nominated member is not an entity")
+            if kinds != {"value"} or group.relation != "equivalent":
+                raise ValueError("a nominated member is not an entity or an eligible value equivalence")
         if members <= foreign:
-            raise ValueError("nomination requires a root-owned entity")
+            raise ValueError("nomination requires a root-owned declaration" if allow_value_equivalence
+                             else "nomination requires a root-owned entity")
         if {cite.member for cite in group.evidence} != members or not group.rationale.strip():
             raise ValueError("nomination requires a reason and evidence for every member")
         assessed.add(members)
@@ -332,6 +337,13 @@ def nomination_schema(inventory):
                 "declaration": {"const": key},
                 "span": {"enum": [selectors[k] for k in sorted(selectors)]}}})
     definitions["Citation"]["anyOf"] = location_options
+    if inventory.get("schema_version") == 2:
+        values = [row["alias"] for row in inventory["inventory"]
+                  if row["kind"] == "object" and row["declaration"]["kind"] == "value"]
+        if values:
+            group["allOf"] = [{"if": {"properties": {"members": {"contains": {"enum": values}}}},
+                               "then": {"properties": {"members": {"items": {"enum": values}},
+                                                       "relation": {"const": "equivalent"}}}}]
     groups = {"type": "array", "items": group}
     if not eligible["root"] or len(allowed) < 2:
         groups["maxItems"] = 0

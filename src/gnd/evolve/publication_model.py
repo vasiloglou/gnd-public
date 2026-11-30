@@ -81,12 +81,11 @@ class Destination:
         self.equivalents = equivalents
         for group in equivalents:
             members = sorted(group["members"])
-            if any(
-                self.coords[a]["origin"] in bundle.pins
-                or bundle.declarations[a]["kind"] != "entity"
-                for a in members
-            ):
-                raise ValueError("type equivalence requires source-owned entity declarations")
+            if any(self.coords[a]["origin"] in bundle.pins for a in members):
+                raise ValueError("type equivalence requires source-owned declarations")
+            kinds = {bundle.declarations[a]["kind"] for a in members}
+            if kinds not in ({"entity"}, {"value"}):
+                raise ValueError("equivalence requires a single kind of object type")
             for alias in members:
                 self.names[alias] = self.names[members[0]]
         self._copy_objects()
@@ -149,17 +148,23 @@ class Destination:
             source = self.sources[self.coords[alias]["origin"]]
             obj = self.bundle.declarations[alias]
             reference = obj.get("reference", {})
-            if not reference.get("value_type") or obj.get("subtype_of"):
+            if obj["kind"] == "entity" and (
+                not reference.get("value_type") or obj.get("subtype_of")
+            ):
                 raise ValueError("equivalent entities require an explicit common reference scheme")
             structure = {
                 k: v
                 for k, v in obj.items()
                 if k not in {"id", "name", "description", "provenance", "reference"}
             }
-            structure["reference"] = {
-                **reference,
-                "value_type": self.names[source.aliases[reference["value_type"]]],
-            }
+            if obj["kind"] == "entity":
+                structure["reference"] = {
+                    **reference,
+                    "value_type": self.names[source.aliases[reference["value_type"]]],
+                }
+            elif not obj.get("primitive") or obj.get("components") or obj.get("subtype_of"):
+                raise ValueError("value equivalence requires simple scalar declarations")
+
             structure["provenance_metadata"] = {
                 k: v for k, v in obj.get("provenance", {}).items() if k != "spans"
             }
@@ -187,14 +192,14 @@ class Destination:
                     raise ValueError("equivalence would change the scope of a source constraint")
         if len(structures) != 1:
             raise ValueError(
-                "equivalent entities require matching reference and declaration semantics"
+                "equivalent types require matching reference and declaration semantics"
             )
         labels = [d["name"] for d in definitions]
         obj = self.objects[target]
         obj["name"] = labels[0]
         obj["description"] = {
             "summary": " ".join(dict.fromkeys(summaries)) or group["assessment"]["rationale"],
-            "notes": "Reviewed equivalent source names: " + ", ".join(labels) + ".",
+            "notes": "Reviewed equivalent source names: " + ", ".join(dict.fromkeys(labels)) + ".",
             "source_definitions": definitions,
         }
         obj.update(self._provenance([s for a in members for s in self._source_spans(a)]))

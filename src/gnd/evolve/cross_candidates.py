@@ -62,7 +62,7 @@ def _assess(bundle, groups, documents, by_alias):
 
     objects = {k: bundle.declarations[k] for k, v in by_alias.items() if v["kind"] == "object"}
     readonly = {k for k, v in by_alias.items() if v["origin"] in pinned}
-    claims = resolve_groups(groups, objects, readonly, resolve)
+    claims = resolve_groups(groups, objects, readonly, resolve, allow_value_equivalence=True)
     _verify_documents(sorted(required), tuple(documents))
     return claims, DEFAULT_MAX_ITEMS - remaining[0]
 
@@ -244,7 +244,7 @@ def discover_bundle(bundle: Bundle, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DE
                     readonly = coord["origin"] in bundle.pins
                     if readonly:
                         element = bundle.declarations[alias]
-                    if first and kind == "object" and element["kind"] == "entity":
+                    if first and kind == "object" and element["kind"] in ("entity", "value"):
                         eligible["read_only" if readonly else "root"].append(alias)
                     if first and inventory:
                         declarations.append({**coord, "root_owned": not readonly, "declaration": element})

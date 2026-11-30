@@ -20,7 +20,13 @@ from gnd.artifacts import (
 from gnd.evolve.consolidation_inputs import digest, envelope_at, load_bundle
 from gnd.evolve.cross_candidates import discover_bundle, load_nominations
 from gnd.evolve.cross_mappings import read_mappings
-from gnd.evolve.cross_review import _CAP, _JOURNAL, _claims, verified_history
+from gnd.evolve.cross_review import (
+    _CAP,
+    _JOURNAL,
+    _claims,
+    source_player_signatures,
+    verified_history,
+)
 from gnd.evolve.nominations import _verify_documents, located_spans, read_input
 from gnd.evolve.publication_checks import validate_destination
 from gnd.evolve.publication_model import Destination
@@ -160,6 +166,11 @@ def _accepted(report, journal, bundle, choices):
                     "group_id": g["group_id"],
                     "decision": decisions[0]["id"],
                     "rationale": decisions[0]["submission"].get("rationale"),
+                    **(
+                        {"approved_source_players": source_player_signatures(g, bundle)}
+                        if "approved_source_players" in decisions[0]["submission"]
+                        else {}
+                    ),
                 }
             )
             continue

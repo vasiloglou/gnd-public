@@ -16,9 +16,22 @@ from gnd.evolve.consolidation_inputs import digest
 from gnd.evolve.cross_candidates import discover_bundle, load_nominations
 from gnd.evolve.cross_mappings import read_mappings
 from gnd.model._paths import retained_root
+from gnd.model_queries import ordered_declared_roles
 
 _CAP = 64 * 1024 * 1024
 _JOURNAL = "consolidation-review.json"
+
+
+def source_player_signatures(group, bundle):
+    """Read the full signatures even if the proposed mapping omitted a source role."""
+    sources = {source.sha256: source for source in bundle.sources}
+    result = {}
+    for entry in group["evidence"]["sources"]:
+        fact = entry["fact"]
+        aliases = sources[entry["origin"]].aliases
+        result[fact] = {r["role_name"]: aliases[r["object_type"]]
+                        for r in ordered_declared_roles(bundle.declarations[fact])}
+    return result
 
 
 def _claims(aliases, group):
@@ -170,7 +183,7 @@ def _review(bundle, state, decision, *, nominations, mappings, document_paths, m
     if decision is None:
         return review
     fields = {"actor", "ledger", "subject", "head", "group_id", "evidence_sha256", "action"}
-    optional = {"supersedes", "rationale", "approved_players"}
+    optional = {"supersedes", "rationale", "approved_players", "approved_source_players"}
     action = decision.get("action")
     if (set(decision) - optional != fields or action not in ("leave", "accept-correspondence")
             or decision["group_id"] != group["group_id"] or decision["evidence_sha256"] != group["evidence_sha256"]):
@@ -180,6 +193,11 @@ def _review(bundle, state, decision, *, nominations, mappings, document_paths, m
         raise ValueError("invalid supersession decision list")
     if "rationale" in decision and (not isinstance(decision["rationale"], str) or not decision["rationale"].strip()):
         raise ValueError("a rationale must be nonempty text")
+    if "approved_source_players" in decision:
+        if action != "leave" or group["signal"] != "proposed-mapping" or not decision.get("rationale"):
+            raise ValueError("source signature approval requires a reason for retaining a fact mapping's source roles")
+        if decision["approved_source_players"] != source_player_signatures(group, bundle):
+            raise ValueError("source signature approval must bind every source fact, role and player exactly")
     if action == "accept-correspondence" and group["signal"] == "proposed-mapping":
         unresolved = group["evidence"]["unresolved"]
         if any(row["reason"] != "player-approval" for row in unresolved):

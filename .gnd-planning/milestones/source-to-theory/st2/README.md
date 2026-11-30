@@ -2,6 +2,8 @@
 
 The installed guide and independent reviewer prompt were built with GND 0.6.0. In an empty project the wheel installed 76 resources per runtime and doctor reported them current. The skill uses a fresh model per document. Cross-document growth remains a separate selection.
 
+For an unattended example, use [the uncued author output](repair/author/model.json) with its source and population. From that directory run `gnd validate model.json --document source.txt --require-documents` and `gnd check model.json population.json --format json`. The historical walkthrough and roster compression fixtures below use one-shot mode. They document the measured experiments and predate the final guide's explicit human-review requirement for that mode. The installation hashes in verification/install-proof.json describe the original ST2 wheel. The milestone close record verifies the wheel built from the revised guides.
+
 ## From a passage to a decision
 
 The source says a proof qualifies for the display queue when it has a legibility pass and a color pass. Juniper has both, while Elm has only the first. The author wrote a derived predicate joining the two observations on the same proof. The official row identifies Juniper as qualifying through both passes. The reviewer checked that against W1 and W2. Queue membership itself is never asserted. Withdrawing Juniper’s color pass made its old claim fail at checker exit 1; removing the claim gave exit 0. Incorrectly adding Elm failed, and withdrawing coverage of the computed result gave exit 4.

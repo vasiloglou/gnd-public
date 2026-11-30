@@ -55,7 +55,30 @@ def run_session(instructions, attachments, destination):
         result = subprocess.run(
             cmd, input=prompt, text=True, capture_output=True, cwd=empty, check=False
         )
-    events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+    events = []
+    bad_line = None
+    for number, line in enumerate(result.stdout.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            bad_line = number
+            break
+        if (
+            not isinstance(event, dict)
+            or not isinstance(event.get("type"), str)
+            or (
+                "item" in event
+                and (
+                    not isinstance(event["item"], dict)
+                    or not isinstance(event["item"].get("type"), str)
+                )
+            )
+        ):
+            bad_line = number
+            break
+        events.append(event)
     items = [e.get("item", {}).get("type") for e in events if "item" in e]
     trace = {
         "cli_version": cli_version,
@@ -65,16 +88,22 @@ def run_session(instructions, attachments, destination):
         "usage": [e["usage"] for e in events if "usage" in e],
         "items": items,
     }
+    if bad_line is not None:
+        trace["malformed_trace_line"] = bad_line
     (destination / "receipt.json").write_text(json.dumps(trace, indent=2) + "\n")
+    if bad_line is not None:
+        raise RuntimeError(f"malformed reader trace line {bad_line}")
     failure_events = [e for e in events if e.get("type") in {"error", "turn.failed"}]
     if result.returncode or failure_events:
         raise RuntimeError(result.stderr[-1000:] + str(failure_events)[-600:])
-    if set(items) - {"agent_message", "reasoning", "plan_update"}:
-        raise RuntimeError("unexpected tool use in reader trace")
+    if set(items) - {"agent_message", "reasoning"}:
+        raise RuntimeError("unrecognized reader item or unexpected tool use in reader trace")
     response = destination / "response.txt"
     if (
         not events
         or events[-1].get("type") != "turn.completed"
+        or sum(e["type"] == "turn.completed" for e in events) != 1
+        or sum(e["type"] == "turn.started" for e in events) > 1
         or not any(
             e.get("type") == "item.completed" and e.get("item", {}).get("type") == "agent_message"
             for e in events

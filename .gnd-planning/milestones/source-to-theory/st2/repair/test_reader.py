@@ -62,6 +62,14 @@ def test_packet_with_other_case_rendering(staged, tmp_path):
     ("trace", "answer", "error"),
     [
         ('{"type":"turn.completed"}', "", "incomplete"),
+        ("warning", "answer", "trace line 1"),
+        ("[]", "answer", "trace line 1"),
+        ('{"type":"item.completed","item":null}', "answer", "trace line 1"),
+        (
+            '{"type":"turn.completed"}\n{"type":"item.completed","item":{"type":"agent_message"}}\n{"type":"turn.completed"}',
+            "answer",
+            "incomplete",
+        ),
         ('{"type":"item.completed","item":{"type":"agent_message"}}', "partial", "incomplete"),
         (
             (
@@ -95,3 +103,5 @@ def test_live_reader_requires_a_complete_tool_free_trace(
             host["run_session"]("review", {}, destination)
     else:
         host["run_session"]("review", {}, destination)
+
+    assert (destination / "receipt.json").is_file()

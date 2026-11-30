@@ -19,6 +19,17 @@ def json_file(path):
     return json.loads(path.read_bytes())
 
 
+def assert_reviewed_files(preview, reviewed):
+    # A fresh ledger assigns new decision IDs in its proposal. All other files,
+    # including the official renderings and the origin tables, must match exactly.
+    assert preview["files"].keys() == reviewed.keys()
+    for name, expected in reviewed.items():
+        if name != "reviewed-proposal.json":
+            assert preview["files"][name] == expected, name
+    proposal = json.loads(preview["contents"]["reviewed-proposal.json"]["utf8"])
+    assert proposal["decisions"] == preview["approval_subject"]["decisions"]
+
+
 def issue_review(tmp_path, capsys, fixture=FIXTURE):
     inputs = [fixture / "A.json", fixture / "B.json"]
     review = tmp_path / "decisions"
@@ -294,10 +305,12 @@ def test_every_route_needs_a_destination_approval(tmp_path, capsys):
     a, b, *opts = issue_review(tmp_path, capsys)
     routes = [[a, b], [b, a], [FIXTURE / "union-reference.json"], [FIXTURE / "union-inline.json"]]
     approvals = []
+    reviewed = json_file(FIXTURE.parents[1] / "CC3/route-evidence.json")["routes"]
     for i, route in enumerate(routes):
         dest = tmp_path / str(i)
         args = [*route, *opts, "--destination", dest]
         preview = driver(capsys, *args, "--preview")
+        assert_reviewed_files(preview, reviewed[i]["files"])
         auth = tmp_path / f"approve-{i}.json"
         auth.write_text(
             json.dumps({**preview["approval_subject"], "actor": "reviewer", "scope": "route test"})
@@ -984,6 +997,12 @@ def test_corrected_prose_fixture_keeps_original_observations_and_type_witnesses(
     args = issue_review(tmp_path, capsys, fixture)
     dest = tmp_path / "out"
     approve_and_publish(capsys, args, dest, tmp_path)
+    basis = json_file(fixture.parent / "fidelity/corrected-prose/basis.json")
+    for name in ("model.txt", "population.json", "attributions.json"):
+        assert (
+            hashlib.sha256((dest / "verbalization" / name).read_bytes()).hexdigest()
+            == (basis["inputs"]["merged " + name])
+        )
     observed = project_issue_answers(dest, args[:2])
     assert observed == json_file(fixture / "expected-source-answers.json")
     assert {k: v["roles"] for k, v in observed.items()} == {
@@ -1064,6 +1083,7 @@ def test_reviewed_type_case_merges_only_contribution_types_and_preserves_compari
         proofs.append(driver(capsys, *args, "--decision", decision)["decision"]["id"])
 
     preview = approve_and_publish(capsys, pub, output, tmp_path)
+    assert_reviewed_files(preview, json_file(case / "publication-receipt.json")["files"])
     assert set(preview["approval_subject"]["decisions"]) == set(proofs)
     for i, route in enumerate(publication_routes(tmp_path, inputs)[1:]):
         other = approve_and_publish(
@@ -1175,3 +1195,77 @@ def test_entity_equivalence_refuses_a_key_or_constraint_scope_change(tmp_path, c
     ]
     with pytest.raises(ValueError, match=refusal):
         Destination(bundle, {}, [{"members": members}])
+
+
+@pytest.mark.parametrize("modality", ["alethic", "deontic"])
+def test_root_mandatory_over_shared_player_requires_source_scope(tmp_path, capsys, modality):
+    base = FIXTURE.parents[1] / "CC3/scoped-constraints"
+    seed = {"version": 1, "object_types": json_file(base / "R.json")["object_types"]}
+    seed_path = tmp_path / "seed.json"
+    seed_path.write_text(json.dumps({**seed, "fact_types": []}))
+    pin = hashlib.sha256(seed_path.read_bytes()).hexdigest()
+    inputs = []
+    for label in ("R", "S"):
+        source = json_file(base / (label + ".json"))
+        source.update(
+            version=5,
+            object_types=[],
+            includes=[{"id": "seed", "path": "seed.json", "sha256": pin}],
+        )
+        fact = source["fact_types"][0]
+        fact.pop("constraints", None)
+        if label == "R":
+            fact["constraints"] = [
+                {
+                    "type": "mandatory",
+                    "role": "winner",
+                    "source": "explicit",
+                    "status": "confirmed",
+                    "modality": modality,
+                    "provenance": {"user_quote": "Every method in this source records a win."},
+                }
+            ]
+            fact["sample_population"] = [{"winner": "Alpha", "opponent": "Alpha"}]
+        else:
+            fact["sample_population"] = [{"winner": "Beta", "opponent": "Beta"}]
+        path = tmp_path / (label + ".json")
+        path.write_text(json.dumps(source))
+        inputs.append(path)
+    args, choices, _ = scenario(tmp_path, capsys, "scoped-constraints", use_inputs=inputs)
+    choices["identity_pairs"] = []
+    choices_path = tmp_path / "choices.json"
+    choices_path.write_text(json.dumps(choices))
+    dest = tmp_path / "out"
+    error = driver(
+        capsys,
+        *args,
+        "--publication-choices",
+        choices_path,
+        "--destination",
+        dest,
+        "--preview",
+        expected=3,
+    )
+    assert "source scope" in error and "mandatory" in error
+    assert not dest.exists()
+
+
+def test_mutated_included_vocabulary_refuses_verbalization():
+    from gnd.model import load_model
+    from gnd.verbalize_population import PopulationVerbalizationError, validate_model_object
+
+    model = load_model(FIXTURE / "A.json")
+    validate_model_object(model)
+    model.fact_types[0]["reading"] += " changed"
+    with pytest.raises(PopulationVerbalizationError, match="verified vocabulary"):
+        validate_model_object(model)
+
+
+def test_publication_refuses_destination_with_linked_parent(tmp_path, capsys):
+    args = issue_review(tmp_path, capsys)
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    link = tmp_path / "alias"
+    link.symlink_to(parent, target_is_directory=True)
+    error = driver(capsys, *args, "--destination", link / "out", "--preview", expected=3)
+    assert error and not list(parent.iterdir())

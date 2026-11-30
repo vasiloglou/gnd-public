@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
+from gnd.universe import constraint_role_refs, universe_types
 
 
 def translate_rule(rule, source, names, *, references_used=None):
@@ -48,6 +49,41 @@ def translate_rule(rule, source, names, *, references_used=None):
 
     result = translate(rule)
     return result
+
+
+def check_population_scopes(builder, model):
+    """A carried source rule may quantify only over its original player domain."""
+    index = ModelIndex.for_model(model)
+    owners = {}
+    for alias, coord in builder.coords.items():
+        if coord["kind"] == "object":
+            origins = (
+                builder.sources if coord["origin"] in builder.bundle.pins else [coord["origin"]]
+            )
+            owners.setdefault(builder.names[alias], set()).update(origins)
+    for origin, rule, host in builder.carried_rules:
+        family = rule["type"]
+        players = set()
+        if family == "mandatory":
+            players.add(index.role_object_type(host, rule["role"]))
+        elif family == "mandatory-disjunctive" or (
+            family == "exclusive-or" and all(len(seq) == 1 for seq in rule["role_seqs"])
+        ):
+            players.update(
+                index.role_object_type(ref["fact_type"], ref["role"])
+                for ref in constraint_role_refs(rule)
+            )
+        elif family == "subtype-partition":
+            players.update(rule["subtypes"])
+            if rule.get("exhaustive"):
+                players.add(rule["supertype"])
+        elif family == "value" or (family == "cardinality" and rule.get("scope") == "object"):
+            players.add(rule["object_type"])
+        for player in sorted(players):
+            if any(owners.get(p, set()) - {origin} for p in universe_types(player, model)):
+                raise ValueError(
+                    f"cannot preserve source scope for {family} on shared player {player}"
+                )
 
 
 def lifted_rules(builder, group, general, player_types, result_role):

@@ -10,6 +10,7 @@ from gnd.artifacts import canonical_json_bytes
 from gnd.checker import check
 from gnd.evolve.consolidation_inputs import digest
 from gnd.evolve.nominations import read_input
+from gnd.evolve.publication_rules import check_population_scopes
 from gnd.model import (
     _composed_view,
     bind_population,
@@ -292,6 +293,7 @@ def validate_destination(builder, files, document_paths, directory):
         if "sample_population" in f
     }
     population, raw_pop = _population(model, facts)
+    check_population_scopes(builder, model)
     results = _measure(model, population, builder)
     files["population.json"] = raw_pop
     files["constraints.json"] = canonical_json_bytes(results, exact_numbers=True)

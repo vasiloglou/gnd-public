@@ -252,7 +252,7 @@ Validate and render a candidate, then recover each source through its target bin
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `validate_destination(builder, files, document_paths, directory)` | function | 260 | (no docstring) |
+| `validate_destination(builder, files, document_paths, directory)` | function | 261 | (no docstring) |
 
 ## gnd.evolve.publication_keys — `src/gnd/evolve/publication_keys.py`
 Components: evolve.consolidation
@@ -271,11 +271,11 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Destination` | class | 23 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 95 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 103 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 360 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 422 | (no docstring) |
-| `Destination.build(self, groups)` | method | 672 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 96 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 104 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 364 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 426 | (no docstring) |
+| `Destination.build(self, groups)` | method | 679 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation
@@ -283,8 +283,9 @@ Scope checked type and role correspondences for constraint publication.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `translate_rule(rule, source, names, *, references_used)` | function | 9 | Translate model coordinates only, preserving literals and provenance. |
-| `lifted_rules(builder, group, general, player_types, result_role)` | function | 53 | (no docstring) |
+| `translate_rule(rule, source, names, *, references_used)` | function | 10 | Translate model coordinates only, preserving literals and provenance. |
+| `check_population_scopes(builder, model)` | function | 54 | A carried source rule may quantify only over its original player domain. |
+| `lifted_rules(builder, group, general, player_types, result_role)` | function | 89 | (no docstring) |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

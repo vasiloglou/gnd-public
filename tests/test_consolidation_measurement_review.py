@@ -5,7 +5,12 @@ import json
 from pathlib import Path
 
 import pytest
-from test_consolidation_publication import approve_and_publish, json_file, publication_routes
+from test_consolidation_publication import (
+    approve_and_publish,
+    assert_reviewed_files,
+    json_file,
+    publication_routes,
+)
 from test_cross_model_consolidation import FIXTURE, driver, finder, submit
 
 from gnd.model import load_model
@@ -77,13 +82,14 @@ def test_reviewed_measurements_preserve_source_semantics_and_direct_provenance(t
         row = driver(capsys, *inputs, *options, "--decision", proposal)["decision"]
         decisions[row["id"]] = row
     options += ["--publication-choices", CASE / "choices.json"]
-    first = None
+    reviewed_files = json_file(CASE / "publication-receipt.json")["files"]
+    route_inventories = []
     for i, route in enumerate(publication_routes(tmp_path, inputs)):
         out = tmp_path / str(i)
         preview = approve_and_publish(capsys, [*route, *options], out, tmp_path)
-        if first is None:
-            first = preview["files"]
-        assert first == preview["files"]
+        assert_reviewed_files(preview, reviewed_files)
+        route_inventories.append(preview["files"])
+    assert all(files == route_inventories[0] for files in route_inventories)
 
     receipt = json_file(out / "receipt.json")
     assert set(receipt["approval"]["decisions"]) == set(decisions)

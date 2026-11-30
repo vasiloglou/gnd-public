@@ -40,6 +40,7 @@ class Destination:
         self.scoped_facts = {}
         self.rule_names = {}
         self.rule_origins = []
+        self.carried_rules = []
         self.membership_facts = {}
         self.protected = defaultdict(set)
         for source in bundle.sources:
@@ -110,6 +111,7 @@ class Destination:
             if coord not in self.rule_names:
                 self.rule_names[coord] = self.generated("constraint", *coord)
             result["id"] = self.rule_names[coord]
+        self.carried_rules.append((source.sha256, result, scope))
         self.rule_origins.append(
             {
                 "origin": source.sha256,
@@ -303,15 +305,17 @@ class Destination:
                 obj.setdefault("inherits_reference", not bool(obj.get("reference")))
         return target
 
+    def _reading_label(self, player):
+        label = self.objects[player]["name"]
+        return player if any(char in label for char in "{}:") else label
+
     def _new_fact(self, identifier, role_specs, spans):
         roles = [{"role_name": name, "object_type": player} for name, player in role_specs]
         slots = []
         for name, player in role_specs:
             if not name or any(c in name for c in "{}:"):
                 raise ValueError("target role cannot be represented in a named reading")
-            label = self.objects[player]["name"]
-            if any(c in label for c in "{}:"):
-                label = player
+            label = self._reading_label(player)
             slots.append("{" + label + ":" + name + "}")
         tail = " and ".join(
             name + " " + slot for (name, _), slot in zip(role_specs[1:], slots[1:], strict=True)
@@ -386,7 +390,7 @@ class Destination:
                     role = next(tokens)
                 return (
                     "{"
-                    + self.objects[role["object_type"]]["name"]
+                    + self._reading_label(role["object_type"])
                     + (sep + qualifier if sep else "")
                     + "}"
                 )
@@ -575,7 +579,10 @@ class Destination:
                                 membership, [("member", local_player)], self._source_spans(alias)
                             )
                             self.facts[membership]["reading"] = (
-                                "{" + obj["name"] + ":member} is a " + obj["name"]
+                                "{"
+                                + self._reading_label(local_player)
+                                + ":member} is a "
+                                + obj["name"]
                             )
                         mrow = self._add(membership, {"member": values[name]}, locations, coords)
                         binding["source_membership"] = {

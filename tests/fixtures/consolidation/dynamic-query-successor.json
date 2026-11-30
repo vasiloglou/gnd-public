@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "reason": "Issue #371 compares the resolved identifying value type for each role player in the old and proposed ModelIndex snapshots. Each lookup occurs once in the source.",
+  "predecessor": "tests/fixtures/numeric-join/dynamic-query-successor.json",
+  "predecessor_sha256": "f1629191dd35f3987fc40d2cce98ba6566e4f6adeb6068ed706253d4a636fac5",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/consolidation.py",
+      "_check_mutation",
+      "new_references.get(player)",
+      1
+    ],
+    [
+      "src/gnd/evolve/consolidation.py",
+      "_check_mutation",
+      "old_references.get(player)",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8712,
+  "result_occurrences": 10800
+}

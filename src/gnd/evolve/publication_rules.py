@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+from gnd.address import positional_constraint_ref
+from gnd.evolve.consolidation_inputs import digest
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 from gnd.universe import constraint_role_refs, universe_types
@@ -61,6 +63,16 @@ def widened_population_scopes(builder, model):
                 builder.sources if coord["origin"] in builder.bundle.pins else [coord["origin"]]
             )
             owners.setdefault(builder.names[alias], set()).update(origins)
+    # A mapping can populate an existing scalar type without creating a subtype.
+    # Attribute the destination role to every source allowed to populate it,
+    # including mappings whose current projection is empty.
+    for entry in builder.audit:
+        for binding in entry.get("source_bindings", []):
+            for role in binding["role_mappings"]:
+                if role["disposition"] != "drop":
+                    player = entry["target_players"][role["target"]]
+                    owners.setdefault(player, set()).add(binding["origin"])
+
     widened = {}
     for origin, rule, host, ref in builder.carried_rules:
         family = rule["type"]
@@ -78,7 +90,9 @@ def widened_population_scopes(builder, model):
             players.update(rule["subtypes"])
             if rule.get("exhaustive"):
                 players.add(rule["supertype"])
-        elif family == "value" or (family == "cardinality" and rule.get("scope") == "object"):
+        elif (family == "value" and not rule.get("role_ref")) or (
+            family == "cardinality" and rule.get("scope") == "object"
+        ):
             players.add(rule["object_type"])
         shared = sorted(
             player
@@ -87,7 +101,87 @@ def widened_population_scopes(builder, model):
         )
         if shared:
             widened[ref] = {"source_root": origin, "shared_players": shared}
+    # A lift names specific source facts. A third source can still contribute
+    # members to a shared mandatory player without signing that broader rule.
+    for entry in builder.audit:
+        if "lifted_fact" not in entry:
+            continue
+        host = entry["lifted_fact"]
+        rule = builder.facts[host]["constraints"][0]
+        if rule["type"] == "mandatory":
+            player = index.role_object_type(host, rule["role"])
+            origins = {builder.coords[r["fact"]]["origin"] for r in entry["source_constraints"]}
+            if any(owners.get(p, set()) - origins for p in universe_types(player, model)):
+                widened[positional_constraint_ref(host, 0)] = {"shared_players": [player]}
     return widened
+
+
+def mandatory_lift_domains(builder, groups):
+    """Find original role populations for precisely the mandatory rules being lifted."""
+    domains = {}
+    for group in groups:
+        for choice in builder.choices["lift_constraints"]:
+            if not isinstance(choice, dict) or choice.get("target") != group["evidence"]["target"]:
+                continue
+            refs = choice.get("sources")
+            if not isinstance(refs, list):
+                continue  # lifted_rules diagnoses malformed proposals.
+            for ref in refs:
+                if not isinstance(ref, dict) or ref.get("fact") not in group["members"]:
+                    continue
+                alias = ref["fact"]
+                position = ref.get("constraint_index")
+                rules = builder.bundle.declarations[alias].get("constraints", [])
+                if type(position) is not int or not 0 <= position < len(rules):
+                    continue
+                rule = rules[position]
+                if rule["type"] != "mandatory":
+                    continue
+                coord = builder.coords[alias]
+                source = builder.sources[coord["origin"]]
+                player = source.index.role_object_type(coord["local_id"], rule["role"])
+                types = universe_types(player, source.model)
+                if any(source.population.instances.get(t) for t in types):
+                    raise ValueError(
+                        "a source mandatory lift needs a projection of its fixed roster"
+                    )
+                roles = [
+                    (fact["id"], role["role_name"])
+                    for fact in source.index.iter_fact_types_shared()
+                    for role in ordered_declared_roles(fact)
+                    if role["object_type"] in types
+                ]
+                domains[alias, position] = roles
+                builder.protected[source.sha256].update(f for f, _ in roles)
+    return domains
+
+
+def scoped_mandatory_rules(builder, domains):
+    """Each original domain role must project into the original required role.
+
+    The separately reviewed lift governs the union relation. Keeping a mandatory
+    on each original fact would instead require participation in *every* source.
+    """
+    for (alias, position), roles in domains.items():
+        coord = builder.coords[alias]
+        source = builder.sources[coord["origin"]]
+        original = builder.bundle.declarations[alias]["constraints"][position]
+        target = {"fact_type": builder.names[alias], "role": original["role"]}
+        for fact, role in roles:
+            member = source.aliases[fact]
+            host = builder.scoped_facts.get((source.sha256, member), builder.names[member])
+            subject = {"fact_type": host, "role": role}
+            rule = {k: deepcopy(v) for k, v in original.items() if k not in ("id", "type", "role")}
+            rule.update(type="subset", subset_role_seq=[subject], superset_role_seq=[target])
+            builder.constraints.append(rule)
+            builder.rule_origins.append(
+                {
+                    "origin": source.sha256,
+                    "source_rule_sha256": digest(original),
+                    "published_rule_sha256": digest(rule),
+                    "scope": target["fact_type"],
+                }
+            )
 
 
 def lifted_rules(builder, group, general, player_types, result_role):
@@ -159,9 +253,9 @@ def lifted_rules(builder, group, general, player_types, result_role):
             signatures.append({k: v for k, v in rule.items() if k not in ("id", "provenance")})
             rule.pop("id", None)
             rules.append(rule)
-        if rules[0]["type"] == "ring":
-            # Every supported binary ring property is invariant when the
-            # relation is replaced everywhere by its converse.
+        if rules[0]["type"] == "ring" and rules[0].get("variant") != "reflexive":
+            # Reflexivity uses the first role's domain. The other supported
+            # ring properties are invariant under taking the converse.
             projections = [sorted(names) for names in projections]
         if any(s != signatures[0] for s in signatures) or any(
             p != projections[0] for p in projections

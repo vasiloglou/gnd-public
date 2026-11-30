@@ -252,7 +252,7 @@ Validate and render a candidate, then recover each source through its target bin
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `validate_destination(builder, files, document_paths, directory)` | function | 300 | (no docstring) |
+| `validate_destination(builder, files, document_paths, directory)` | function | 304 | (no docstring) |
 
 ## gnd.evolve.publication_keys — `src/gnd/evolve/publication_keys.py`
 Components: evolve.consolidation
@@ -270,12 +270,12 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Destination` | class | 24 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 97 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 105 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 367 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 430 | (no docstring) |
-| `Destination.build(self, groups)` | method | 683 | (no docstring) |
+| `Destination` | class | 29 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 103 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 111 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 373 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 440 | (no docstring) |
+| `Destination.build(self, groups)` | method | 693 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation
@@ -283,9 +283,11 @@ Scope checked type and role correspondences for constraint publication.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `translate_rule(rule, source, names, *, references_used)` | function | 10 | Translate model coordinates only, preserving literals and provenance. |
-| `widened_population_scopes(builder, model)` | function | 54 | Identify carried rules whose domain admits individuals from another source. |
-| `lifted_rules(builder, group, general, player_types, result_role)` | function | 93 | (no docstring) |
+| `translate_rule(rule, source, names, *, references_used)` | function | 12 | Translate model coordinates only, preserving literals and provenance. |
+| `widened_population_scopes(builder, model)` | function | 56 | Identify carried rules whose domain admits individuals from another source. |
+| `mandatory_lift_domains(builder, groups)` | function | 119 | Find original role populations for precisely the mandatory rules being lifted. |
+| `scoped_mandatory_rules(builder, domains)` | function | 159 | Each original domain role must project into the original required role. |
+| `lifted_rules(builder, group, general, player_types, result_role)` | function | 187 | (no docstring) |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

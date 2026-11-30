@@ -163,7 +163,7 @@ def scenario(tmp_path, capsys, folder, *, use_inputs=None):
     for path in inputs:
         src = json_file(path)
         origin = hashlib.sha256(path.read_bytes()).hexdigest()
-        (fact,) = src["fact_types"]
+        fact = src["fact_types"][0]  # The mapped fact precedes any auxiliary domain facts.
         member = source_alias[origin, fact["id"]]
         roles = {}
         for r in fact["roles"]:

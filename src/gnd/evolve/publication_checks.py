@@ -39,6 +39,8 @@ def _population(model, facts, instances=None):
 
 
 def _measure(model, population, builder):
+    if model.reference_populations:
+        population = bind_population(model, population, references=model._references).combined
     report = check(model, population)
     verdicts = [v.model_dump(mode="json") for v in report.verdicts]
     index = ModelIndex.for_model(model)
@@ -88,12 +90,25 @@ def _measure(model, population, builder):
         for v in verdicts
         if v["modality"] == "alethic" and v["verdict"] not in ("pass", "vacuous")
     ]
-    if widened or failures:
-        scopes = dict(widened)
-        for entry in builder.audit:
-            if "lifted_fact" in entry:
-                ref = positional_constraint_ref(entry["lifted_fact"], 0)
-                scopes[ref] = {"reviewed_lift": entry["source_constraints"]}
+    scopes = dict(widened)
+    for entry in builder.audit:
+        if "lifted_fact" in entry:
+            ref = positional_constraint_ref(entry["lifted_fact"], 0)
+            scopes.setdefault(ref, {})["reviewed_lift"] = entry["source_constraints"]
+    measured = {v["constraint_ref"]: v for v in verdicts}
+    trials = []
+    for ref, scope in scopes.items():
+        result = measured.get(ref)
+        if result is None:
+            result = {
+                "constraint_ref": ref,
+                "verdict": "unchecked",
+                "message": "No checker verdict.",
+            }
+        trials.append({**scope, **result})
+        # Successful previews and receipts identify the same reviewed trial.
+        result.update(scope)
+    if widened or failures or any(v["verdict"] not in ("pass", "warning") for v in trials):
         if not scopes:
             first = failures[0]
             detail = {
@@ -106,17 +121,6 @@ def _measure(model, population, builder):
                 "destination constraint refuses publication: "
                 + canonical_json_bytes(detail, exact_numbers=True).decode().strip()
             )
-        measured = {v["constraint_ref"]: v for v in verdicts}
-        trials = []
-        for ref, scope in scopes.items():
-            result = measured.get(ref)
-            if result is None:
-                result = {
-                    "constraint_ref": ref,
-                    "verdict": "unchecked",
-                    "message": "No checker verdict.",
-                }
-            trials.append({**scope, **result})
         detail = {"widenings": trials, "failures": failures}
         reason = (
             "cannot preserve source scope"
@@ -331,6 +335,14 @@ def validate_destination(builder, files, document_paths, directory):
         for f in index.iter_fact_types_shared()
         if "sample_population" in f
     }
+    # Empty relations in a complete mandatory projection still count as covered.
+    # Reference-owned relations get their coverage from the bound population.
+    fixed = {f for entry in model.reference_populations for f in reference_fact_ids(entry)}
+    for _, rule, host in index.iter_constraints_shared():
+        if rule["type"] in ("mandatory", "mandatory-disjunctive", "exclusive-or", "subset"):
+            for fact in _scope_fact_types(rule, rule["type"], model, host):
+                if fact not in fixed:
+                    facts.setdefault(fact, [])
     population, raw_pop = _population(model, facts)
     results = _measure(model, population, builder)
     files["population.json"] = raw_pop

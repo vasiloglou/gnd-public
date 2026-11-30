@@ -8,7 +8,12 @@ from gnd.artifacts import canonical_json_bytes, sha256_hex
 from gnd.evolve.consolidation_inputs import digest
 from gnd.evolve.nominations import located_spans
 from gnd.evolve.publication_keys import SourceIdentities
-from gnd.evolve.publication_rules import lifted_rules, translate_rule
+from gnd.evolve.publication_rules import (
+    lifted_rules,
+    mandatory_lift_domains,
+    scoped_mandatory_rules,
+    translate_rule,
+)
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.universe import _constraint_role_refs, _scope_fact_types
@@ -42,6 +47,7 @@ class Destination:
         self.rule_names = {}
         self.rule_origins = []
         self.carried_rules = []
+        self.mandatory_domains = {}
         self.membership_facts = {}
         self.protected = defaultdict(set)
         for source in bundle.sources:
@@ -400,10 +406,14 @@ class Destination:
 
             fact[field] = _PLACEHOLDER.sub(translate, fact[field])
         if fact.get("constraints"):
-            fact["constraints"] = [
-                self._rule(rule, source, self.names, target, i)
-                for i, rule in enumerate(fact["constraints"])
-            ]
+            carried = []
+            for i, rule in enumerate(fact["constraints"]):
+                if (alias, i) not in self.mandatory_domains:
+                    carried.append(self._rule(rule, source, self.names, target, len(carried)))
+            if carried:
+                fact["constraints"] = carried
+            else:
+                del fact["constraints"]
         fact.pop("sample_population", None)
         if "provenance" in fact:
             fact["provenance"].pop("sample_spans", None)
@@ -685,6 +695,7 @@ class Destination:
             self.bundle, self.choices["identity_pairs"], groups, self.equivalents
         )
         self.result_ids = {}
+        self.mandatory_domains = mandatory_lift_domains(self, groups)
         selected = {a for g in groups for a in g["members"]}
         if sum(len(g["members"]) for g in groups) != len(selected):
             raise ValueError("one source fact has competing selected mappings")
@@ -739,6 +750,7 @@ class Destination:
             raise ValueError("a rule lift must name a selected target")
         for group in sorted(groups, key=lambda g: g["group_id"]):
             self.mapped(group)
+        scoped_mandatory_rules(self, self.mandatory_domains)
         for fact, index in self.rows.items():
             model_fact = self.facts[fact]
             samples, locators = [], []

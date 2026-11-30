@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "reason": "Trace destination player contributions and materialize source-local role obligations for explicitly reviewed lifts.",
+  "predecessor": "tests/fixtures/consolidation/widening-query-successor.json",
+  "predecessor_sha256": "282f65f49cc4b9fa6be26fa9f7e72e4e608c8c536ea20f92a96674813456483f",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "mandatory_lift_domains",
+      "builder.bundle.declarations[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "mandatory_lift_domains",
+      "builder.coords[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "mandatory_lift_domains",
+      "builder.protected[source.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "mandatory_lift_domains",
+      "builder.sources[coord['origin']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "mandatory_lift_domains",
+      "rules[position]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "mandatory_lift_domains",
+      "source.population.instances.get(t)",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.bundle.declarations[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.bundle.declarations[alias]['constraints'][position]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.coords[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.names[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.names[member]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.scoped_facts.get((source.sha256, member), builder.names[member])",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "builder.sources[coord['origin']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "scoped_mandatory_rules",
+      "source.aliases[fact]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "builder.coords[r['fact']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "builder.facts[host]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "entry['target_players'][role['target']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "owners.get(p, set())",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9068,
+  "result_occurrences": 11201
+}

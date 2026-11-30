@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "run_sha256": "fe7ad2041b42588d4a387f4ebc4986bd73576667e3416519b3dc5812922ee43b",
+  "summary": "Four complete reviews met the project bar. Codex approved. Claude, Qwen and GLM requested revisions. The three shared concerns concern issue dispositions, replay instructions, and binding regression results to the repaired bytes. Other concerns include the #372 controls, whether the museum corpus was fresh, the review instrument, and missing close evidence.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-3",
+      "title": "Bind the archive and regression selections to the repaired commit",
+      "summary": "Record the common archive bytes, the full test commands and the four-test increase from the pre-repair selection.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repair-review-archive-condition-unattested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "publication-digest-not-byte-bound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-regression-selection-count-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-4",
+      "title": "Give separate issue rulings and delimit original prose fidelity",
+      "summary": "State whether each issue meets its claimed scope and retain the original B membership discrepancy separately from the corrected trial.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue-disposition-lacks-verdict"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "original-fixture-fidelity-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-5",
+      "title": "Publish the commands and outcomes for all four routes",
+      "summary": "Include work counters, saved-decision replay, ordinary population checking, document validation and output digests.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reproduction-commands-incomplete"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-verification-commands-omitted"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc1-controls-missing-edition-identifier"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc3-independent-review-attribution"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-heldout-vocabulary-reused"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "budget-and-refusal-order-unevidenced"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "reference-value-type-regression-unreported"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "reviewed-proposal-wrapper-unpinned"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "zero-witness-question-unrecorded"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "interrupted-private-stage-residue"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc2-leave-across-forms-unevidenced"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "route-to-invocation-form-mapping"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "#372 disposition omits the plan-required edition and identifier controls and reports no abstention counts",
+      "action": "Name each control fixture in the CC1 blind set and map it to the plan's five required controls; if the edition and identifier (value-type ineligibility) controls were not exercised, run them and record labels, abstention counts, total proposals and work charged, or record an explicit owner scope decision narrowing the control set.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-controls-missing-edition-identifier"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-controls-missing-edition-identifier",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Close record attributes the independent CC3 diff review to Fable rather than the owner-selected Claude Code and clears a 'not ready to close' ruling with a bounded follow-up",
+      "action": "Record which reviewer performed each independent CC3 diff review and each blind exercise with its fresh-session evidence; if Fable substituted for the owner-selected Claude Code, record the owner or delegated authorization for that substitution and state whether a bounded follow-up is an accepted replacement for a full re-review of the repaired bytes at `24926b11`.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc3-independent-review-attribution"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc3-independent-review-attribution",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Bind the archive and regression selections to the repaired commit",
+      "action": "Record the common archive bytes, the full test commands and the four-test increase from the pre-repair selection.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repair-review-archive-condition-unattested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "publication-digest-not-byte-bound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-regression-selection-count-unreconciled"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repair-review-archive-condition-unattested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "publication-digest-not-byte-bound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-regression-selection-count-unreconciled",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "Give separate issue rulings and delimit original prose fidelity",
+      "action": "State whether each issue meets its claimed scope and retain the original B membership discrepancy separately from the corrected trial.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue-disposition-lacks-verdict"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "original-fixture-fidelity-disposition"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue-disposition-lacks-verdict",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "original-fixture-fidelity-disposition",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "Publish the commands and outcomes for all four routes",
+      "action": "Include work counters, saved-decision replay, ordinary population checking, document validation and output digests.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reproduction-commands-incomplete"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-verification-commands-omitted"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reproduction-commands-incomplete",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-verification-commands-omitted",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "CC2 'held-out' positives reuse the CC1 v4 museum vocabulary after the instructions changed",
+      "action": "Run two attempts on a fresh held-out vocabulary against the CC2 instruction bytes. Otherwise, relabel the museum runs as a re-exercise of the CC1 v4 vocabulary and do not count them as held-out evidence for #372 generalization.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-heldout-vocabulary-reused"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-heldout-vocabulary-reused",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "No reported evidence for the plan's budget boundary, per-scan versus cumulative charge, and refusal-order gates",
+      "action": "Add the measured N and N−1 boundary results, per-scan and cumulative charges, and completion/exhaustion exit codes for each input form to the close record, or cite the exact phase-record rows that carry them, so the preserved CW1 exhaustion-visibility contract is demonstrable at close.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-and-refusal-order-unevidenced"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-and-refusal-order-unevidenced",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-8",
+      "rank": 8,
+      "title": "The plan-named merged reference value-type regression is not reported and two pre-existing failures carry no owner disposition",
+      "action": "Name the merged reference value-type regression in the close record with its result and selection, distinguish it from the accepted reference-link failure, and record either owner acceptance or a filed follow-up for the two pre-existing rule-verbalization failures together with the `bee0334e` reproduction evidence path.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "reference-value-type-regression-unreported"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "reference-value-type-regression-unreported",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-9",
+      "rank": 9,
+      "title": "Replay checks the approved proposal wrapper only against itself",
+      "action": "Compare the fresh reviewed-proposal.json with the archived copy after normalizing decision IDs. If that is deferred, state in close-delta.md that the reviewer-facing effects in the wrapper are unpinned and record it as an accepted limit.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewed-proposal-wrapper-unpinned"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewed-proposal-wrapper-unpinned",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-10",
+      "rank": 10,
+      "title": "Plan's zero-witness source question is not recorded for the issue fixture",
+      "action": "Record the expected and observed zero-witness answer for zero-shot Recall on Bench2 on each of the four issue routes, or cite the test that evaluates it on the issue fixture's published output.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "zero-witness-question-unrecorded"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "zero-witness-question-unrecorded",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-11",
+      "rank": 11,
+      "title": "Interrupted private staging can remain on disk with no recorded cleanup or retry-with-orphan evidence",
+      "action": "Record whether a retry succeeds when an orphaned transaction-owned private stage already exists, and whether any cleanup or garbage collection bounds accumulation of interrupted staging directories; if the residue is accepted as a limit, record the owner disposition alongside the other accepted findings.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "interrupted-private-stage-residue"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "interrupted-private-stage-residue",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-12",
+      "rank": 12,
+      "title": "The CC2 leave-across-input-forms gate results are absent from the close record",
+      "action": "Report the measured re-offer count, leave count and evidence identity for each of the four routes plus the root-to-seed leave across both encodings, or cite the exact rows of the CC2 phase record that carry them.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-leave-across-forms-unevidenced"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-leave-across-forms-unevidenced",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-13",
+      "rank": 13,
+      "title": "The four reported routes are not mapped onto the plan's named invocation forms including the separately authored combined model",
+      "action": "State which reported route corresponds to the plan's separately authored or independently authored union, or record that the amendment's two envelope encodings supersede that form, so the source-question and CC3 form coverage can be traced from the close record.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "route-to-invocation-form-mapping"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "route-to-invocation-form-mapping",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    }
+  ]
+}

@@ -46,3 +46,9 @@ python -m gnd.evolve.consolidation A.json B.json --review-dir "$REVIEW" --mappin
 gnd check "$DEST/model.orm.json" "$DEST/population.json" --format json
 gnd validate "$DEST/model.orm.json" --require-documents --document A.txt --document B.txt
 ```
+
+## Results after the panel
+
+The code, fixtures, and key for the fresh trial were pinned before the first submission. Two independent Claude Sonnet 4.6 high sessions each recovered the three expected equivalence pairs and returned zero false equivalences. The finder and decision driver both exited 0 in each trial. The first session proposed one relation and used 691 items and 19 pairs. The second proposed four relations and used 712 items and 22 pairs. The inputs were presented in opposite orders. These are independent proposals, so their discovery work can differ. The earlier museum replays remain historical. [Frozen key and inputs](../evidence/close-controls/basis.json) · [Submissions and grades](../evidence/close-controls/blind-results.json).
+
+The named reference-type, identifier, root-to-seed and recovery controls reported 11 passed. In the leave replay the single stored decision charged 719 items and 19 pairs. The mapped scan used the separate 755/19 budget on all four routes. The supplemental failures and the unnormalized proposal wrapper are carried to the rule-verbalization and publication maintainers, respectively. [Measured outcomes](../evidence/close-controls/post-panel-checks.json).

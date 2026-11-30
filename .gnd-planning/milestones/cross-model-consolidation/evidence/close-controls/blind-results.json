@@ -1,0 +1,307 @@
+[
+  {
+    "trial": "trial-1",
+    "model": "claude-sonnet-4-6",
+    "effort": "high",
+    "schema_sha256": "6b4f0d8511a1488cd2a7133c76590b704d608b69d13fe4f2bf9d6ecaa83014d9",
+    "prompt_sha256": "15484314b5c51202273a015be9c6ba18724051f18fb016a461adaff2a4d2898a",
+    "attempts": [
+      {
+        "attempt": "1",
+        "modelUsage": {
+          "claude-sonnet-4-6": {
+            "inputTokens": 2,
+            "outputTokens": 10376,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 15574,
+            "webSearchRequests": 0,
+            "costUSD": 0.24909,
+            "contextWindow": 200000,
+            "maxOutputTokens": 32000,
+            "thinkingTokens": 9272,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 15574,
+            "canonicalModel": "claude-sonnet-4-6",
+            "provider": "firstParty",
+            "costBasis": "list"
+          }
+        },
+        "prompt_sha256": "15484314b5c51202273a015be9c6ba18724051f18fb016a461adaff2a4d2898a",
+        "response_sha256": "3e7fcda0af84dc081fb27caaae9bd5404a6ecea87ca0ee19b2f400baa23f959c",
+        "nomination": {
+          "version": 2,
+          "subject": {
+            "origin_sha256": "5664516b0f4c749818583984eb7932e7ba887dc9c4e0925978db6a3cb292e49a",
+            "pins": [],
+            "roots": [
+              "15e2450082bb6dab70869029467a15cddcd042e74a1b5cd3f18ac42411888b84",
+              "c4c8503581672aa43104fe23ce31f01801222c9486714b386368f7e32e01439c"
+            ]
+          },
+          "groups": [
+            {
+              "members": [
+                "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3"
+              ],
+              "relation": "equivalent",
+              "rationale": "Chamber cycle, Drying run, and Load session each denote exactly one clay tray's bounded interval in the sealed drying chamber from the moment of closure until reopening. All three descriptions share the same identity criterion\u2014the tray and the seal instant\u2014and the same extensional boundary: closure on one side, reopening on the other. No description introduces a distinguishing condition absent from the others. Different source names and different local key-type names do not by themselves distinguish individuals.",
+              "evidence": [
+                {
+                  "member": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "declaration": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "declaration": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "declaration": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "bearing": "supports",
+                  "span": null
+                }
+              ]
+            }
+          ]
+        },
+        "finder_exit": 0,
+        "feedback": "",
+        "duration_ms": 140645
+      }
+    ],
+    "claims": [
+      [
+        "equivalent",
+        [
+          "sealcycle",
+          "dryingrun",
+          "loadsession"
+        ]
+      ]
+    ],
+    "uncertain": 0,
+    "total_proposals": 1,
+    "pairs_retrieved": 3,
+    "required": 3,
+    "false_equivalences": 0,
+    "work": {
+      "items": 691,
+      "pairs": 19
+    },
+    "finder_exit": 0,
+    "driver_exit": 0,
+    "complete": true,
+    "passed": true
+  },
+  {
+    "trial": "trial-2",
+    "model": "claude-sonnet-4-6",
+    "effort": "high",
+    "schema_sha256": "6b4f0d8511a1488cd2a7133c76590b704d608b69d13fe4f2bf9d6ecaa83014d9",
+    "prompt_sha256": "15484314b5c51202273a015be9c6ba18724051f18fb016a461adaff2a4d2898a",
+    "attempts": [
+      {
+        "attempt": "1",
+        "modelUsage": {
+          "claude-sonnet-4-6": {
+            "inputTokens": 2,
+            "outputTokens": 14721,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 15574,
+            "webSearchRequests": 0,
+            "costUSD": 0.314265,
+            "contextWindow": 200000,
+            "maxOutputTokens": 32000,
+            "thinkingTokens": 12059,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 15574,
+            "canonicalModel": "claude-sonnet-4-6",
+            "provider": "firstParty",
+            "costBasis": "list"
+          }
+        },
+        "prompt_sha256": "15484314b5c51202273a015be9c6ba18724051f18fb016a461adaff2a4d2898a",
+        "response_sha256": "c2a8cd11b1402375be5fd0d84e9975b5cd45b87f0e5a7729c526c6e3b23f9364",
+        "nomination": {
+          "version": 2,
+          "subject": {
+            "origin_sha256": "5664516b0f4c749818583984eb7932e7ba887dc9c4e0925978db6a3cb292e49a",
+            "pins": [],
+            "roots": [
+              "15e2450082bb6dab70869029467a15cddcd042e74a1b5cd3f18ac42411888b84",
+              "c4c8503581672aa43104fe23ce31f01801222c9486714b386368f7e32e01439c"
+            ]
+          },
+          "groups": [
+            {
+              "members": [
+                "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3"
+              ],
+              "relation": "equivalent",
+              "rationale": "Chamber cycle, Drying run, and Load session each define exactly one clay tray's stay in the sealed drying chamber from the moment of sealing until reopening, identified by that tray and the seal instant. All three definitions supply the same membership condition and the same identity criterion in both directions. Chamber cycle: 'interval for one tray of clay from sealing the drying chamber until it reopens, tracked by the tray and the initial seal.' Drying run: 'one chamber closure and subsequent reopening for a single clay tray \u2026 identified by that tray and the instant it was sealed.' Load session: 'a single tray's complete stay in the sealed drying chamber, starting at closure and ending at reopening \u2026 a tray and seal instant identify exactly one such stay.' The parallel logging facts (each reading '{X} is logged' with the same role shape) further confirm structural alignment. No contrary evidence is present in the descriptions or key schemes.",
+              "evidence": [
+                {
+                  "member": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "declaration": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "declaration": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "declaration": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "declaration": "gnd_068c5a3e07107fc05929096477772c63d3ea96a7a14b5f669bb9a0d19be65fc6",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "declaration": "gnd_cc10a375ff047ab6afec7a24d4956e36d5dcd603125e5350dea328e99b6f897e",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "declaration": "gnd_d591fd4876da19f61d745afb64f7e34334bf5644e8884b3d19500380a4936a17",
+                  "bearing": "supports",
+                  "span": null
+                }
+              ]
+            },
+            {
+              "members": [
+                "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5"
+              ],
+              "relation": "distinct",
+              "rationale": "Humidity sample is a single hygrometer reading taken at a particular sampling instant during a chamber closure; the declaration states a closure can contain many such readings. Chamber cycle is the closure interval itself, identified by the tray and the seal instant. The two entities are ontologically different: one is a measurement event nested inside a closure, the other is the containing process. No individual can simultaneously be a measurement reading and the closure it was recorded in.",
+              "evidence": [
+                {
+                  "member": "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                  "declaration": "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "declaration": "gnd_35c656db86af6db9bdeffc7814466f884a0a1391dee052f7be36e3bab838b1f5",
+                  "bearing": "supports",
+                  "span": null
+                }
+              ]
+            },
+            {
+              "members": [
+                "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14"
+              ],
+              "relation": "distinct",
+              "rationale": "Humidity sample is one hygrometer reading at a specific sampling time during a chamber closure; a single closure contains many such readings. Drying run is the complete chamber closure event for one tray, identified by tray and seal instant. The measurement is an observation that occurs within the event and is not a specialisation of it. No individual is both a hygrometer reading and a chamber closure.",
+              "evidence": [
+                {
+                  "member": "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                  "declaration": "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "declaration": "gnd_598b501ec08dba471aecc1d05e49c0fc2c92490730bfbf2db63eaa16b56b5e14",
+                  "bearing": "supports",
+                  "span": null
+                }
+              ]
+            },
+            {
+              "members": [
+                "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3"
+              ],
+              "relation": "distinct",
+              "rationale": "Humidity sample is a measurement reading taken at one sampling instant during a sealed drying-chamber stay. Load session is that complete sealed stay itself, from closure to reopening, identified by the tray and the seal instant. The reading is part of the session but is categorically not the session: one is a scalar measurement event, the other is the containing interval. No individual belongs to both kinds.",
+              "evidence": [
+                {
+                  "member": "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                  "declaration": "gnd_cd8c9e9b48625da4532961287547693cb0390fef97f1f0331e928840ab47426e",
+                  "bearing": "supports",
+                  "span": null
+                },
+                {
+                  "member": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "declaration": "gnd_fb3f09c1fb82a8162141fd2c2acfba7056a4698db71ec997dd78622e306550e3",
+                  "bearing": "supports",
+                  "span": null
+                }
+              ]
+            }
+          ]
+        },
+        "finder_exit": 0,
+        "feedback": "",
+        "duration_ms": 181247
+      }
+    ],
+    "claims": [
+      [
+        "equivalent",
+        [
+          "sealcycle",
+          "dryingrun",
+          "loadsession"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "humiditysample",
+          "sealcycle"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "humiditysample",
+          "dryingrun"
+        ]
+      ],
+      [
+        "distinct",
+        [
+          "humiditysample",
+          "loadsession"
+        ]
+      ]
+    ],
+    "uncertain": 0,
+    "total_proposals": 4,
+    "pairs_retrieved": 3,
+    "required": 3,
+    "false_equivalences": 0,
+    "work": {
+      "items": 712,
+      "pairs": 22
+    },
+    "finder_exit": 0,
+    "driver_exit": 0,
+    "complete": true,
+    "passed": true
+  }
+]

@@ -1,6 +1,6 @@
 # CC3 progress and ruling
 
-CC3 closed on the repaired implementation at `24926b11` under the owner’s delegated phase ruling. The source-limit record and all earlier blind verdicts remain available. [Phase decision and verification](../012-phase-CC3.md).
+CC3 closed on the repaired implementation at `24926b11` under the owner’s delegated phase ruling. The source-limit record and all earlier blind verdicts remain available. [Phase decision and verification](../012-phase-CC3.md) · [Milestone ruling](../014-milestone-close.md).
 
 ## Initial trial
 

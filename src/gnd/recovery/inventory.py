@@ -746,6 +746,9 @@ def _load_yaml_static(text: str) -> Any:
             raise ValueError("YAML input exceeds the token cap")
         if isinstance(token, (AliasToken, AnchorToken)):
             raise TypeError("YAML aliases and anchors are unsupported")
+    depth = 0
+    for event in _YAML.parse(text):
+        depth = _rf7_input.checked_yaml_depth(depth, event, max_depth=MAX_DEPTH + 1)
     loaded = _YAML.load(text)
     _validate_structured_data(loaded)
     return loaded

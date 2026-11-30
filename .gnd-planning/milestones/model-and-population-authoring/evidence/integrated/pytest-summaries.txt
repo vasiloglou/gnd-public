@@ -1,0 +1,12 @@
+175 passed in 12.11s
+1048 passed, 2 deselected in 138.96s (0:02:18)
+888 passed, 2 deselected in 124.69s (0:02:04)
+3 failed, 927 passed, 2 deselected in 127.36s (0:02:07)
+280 passed in 15.18s
+17 passed in 11.72s
+291 passed in 24.25s
+1023 passed, 2 deselected in 126.55s (0:02:06)
+112 passed, 34 deselected in 5.96s
+1 failed, 180 passed in 6.12s
+361 passed in 58.20s
+.................................................................

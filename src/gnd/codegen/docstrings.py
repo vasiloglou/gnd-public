@@ -40,6 +40,7 @@ from __future__ import annotations
 from typing import Any
 
 from gnd.extract.vocabulary import reading_text
+from gnd.model_queries import ordered_declared_roles
 from gnd.popvalidate import resolve_primitive
 from gnd.verbalize import _neutralize, neutralize_text
 
@@ -138,7 +139,7 @@ def tool_docstring(model: Any, fact_type: dict[str, Any]) -> str:
             f"declared order:"
         ),
     ]
-    for role in fact_type.get("roles") or []:
+    for role in ordered_declared_roles(fact_type):
         oid = role.get("object_type")
         primitive = resolve_primitive(str(oid), model)
         suffix = f" ({_neutralize(primitive)})" if primitive is not None else ""

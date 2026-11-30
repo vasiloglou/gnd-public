@@ -1,9 +1,7 @@
 # Compatibility and version policy
 
 Distribution `get-nick-done`, import and CLI `gnd` remain stable. Versions
-0.1.0, 0.2.0, 0.3.0, 0.4.0 and 0.5.0 are published (0.5.0 on 2026-11-25).
-Version 0.5.1 is a GitHub tag only and is not published on the package index.
-Version 0.5.2 is a GitHub tag only and is not published on the package index.
+0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0 and 0.6.0 are published (0.6.0 on 2026-11-29).
 For the next version, confirm service ownership and that the version is still
 free before candidate freeze and again before any upload. Milestone numbers are
 not package versions.

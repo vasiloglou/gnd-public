@@ -74,7 +74,7 @@ def invocation(mode: str | None) -> Iterator[None]:
 @dataclass(frozen=True)
 class Surface:
     kind: Literal["site", "value-free", "every-mode"]
-    convention: Literal["declared", "view", "option"] | None = None
+    convention: Literal["declared", "view", "option", "bounded-examples"] | None = None
     spawns: bool = False
     note: str = ""
 
@@ -106,8 +106,8 @@ SURFACES: Mapping[str, Surface] = {
     "gnd compose": Surface("every-mode", note="writes the caller's own composed population"),
     "gnd verbalize model": Surface("every-mode", note="reviews the caller's own model and authored samples"),
     **_rows("value-free", [f"gnd {leaf}" for leaf in (
-        "codegen", "conformance", "coverage", "doctor", "evolve apply",
-        "evolve finalize", "evolve preview", "evolve summary", "exp author-expectation", "exp close", "exp init",
+        "codegen", "conformance", "consolidate candidates", "coverage", "doctor", "evolve apply",
+        "evolve finalize", "evolve preview", "evolve summary", "exp author-expectation", "exp close", "exp init", "exp list",
         "exp validate", "export lean-compile", "export lean-verify", "export pyrel",
         "export souffle-verify", "extract", "flatten", "import ilp-rules", "import mined-rules",
         "import rai-orm", "install", "recovery inventory", "recovery verify", "review finalize",
@@ -119,12 +119,14 @@ SURFACES: Mapping[str, Surface] = {
     "gnd import ossie": Surface(
         "every-mode", note="restores whatever model content the ontology and its sidecar carry"),
     **{f"api:{name}": Surface(**_DECLARED) for name in (
-        "validate", "check", "diff", "verbalize", "transition", "check_with_receipt", "judgments")},
+        "validate", "check", "check_with_extensions", "diff", "verbalize", "transition", "check_with_receipt", "judgments")},
     **{f"api:EvaluationSession.{name}": Surface(**_DECLARED, note="delegates to the gnd.api function")
        for name in ("check", "check_with_receipt", "transition")},
     **{f"api:{name}": Surface(**_VIEW) for name in (
-        "witness", "replay", "why_not", "export_lean", "export_souffle", "run_souffle", "souffle_witness")},
+        "witness", "replay", "why_not", "snapshot_verdict", "export_lean", "export_souffle", "run_souffle", "souffle_witness")},
     "api:EvaluationSession.check_with_feedback": Surface("every-mode", note="session feedback is applied"),
+    "api:graph_paths": Surface("site", convention="bounded-examples"),
+    "api:check_duckdb": Surface("site", convention="bounded-examples"),
     "api:EvaluationSession.observe": Surface("every-mode", note="returns the caller's own population"),
     "api:compose": Surface("every-mode", note="returns the caller's own composed population"),
     "api:verbalize_model": Surface("every-mode", note="reviews the caller's own model and authored samples"),

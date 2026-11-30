@@ -60,6 +60,8 @@ DATATYPES: dict[str, str] = {
     "Number": "Decimal",
     "Binary": "Opaque",
     "Duration": "Opaque",
+    "Decimal": "Opaque",
+    "Rational": "Opaque",
 }
 
 

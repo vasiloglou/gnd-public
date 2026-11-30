@@ -8,6 +8,7 @@ from time import perf_counter_ns
 from gnd.discover.candidates import Candidate
 from gnd.discover.numeric_search import Search, search
 from gnd.discover.support import EXAMPLES_MAX, PopulationView, Subjects, identity
+from gnd.terms import compile_membership
 
 FAMILY = "numeric-join"
 
@@ -38,6 +39,7 @@ class Result:
     scan_ns: int
     bindings: list[tuple[tuple[int, ...], int, tuple]]
     checker_bindings: int
+    multiplicities: list[int]
 
 
 def _index(view, fact, key, names, eligible, redacted, guards=()):
@@ -101,11 +103,14 @@ def discover_numeric(
     if lt != rt:
         raise NumericRefusal("incompatible-keys")
     rows, refs, bindings = [], [], []
+    multiplicities = []
     checker_bindings = 0
     for key, (target, _, left_index) in left.items():
         if key in right:
             values, guard_values, right_index = right[key]
-            checker_bindings += left_counts.get(key, 1) * right_counts.get(key, 1)
+            multiplicity = left_counts.get(key, 1) * right_counts.get(key, 1)
+            multiplicities.append(multiplicity)
+            checker_bindings += multiplicity
             if checker_bindings > max_rows:
                 raise NumericRefusal("join-limit")
             bindings.append((values, target[0], guard_values))
@@ -157,6 +162,7 @@ def discover_numeric(
         scan_ns,
         bindings,
         checker_bindings,
+        multiplicities,
     )
 
 
@@ -203,9 +209,11 @@ def templates(selection, result, *, show_values=False):
     for index, role in enumerate(selection.guards):
         values = {guards[index] for _, _, guards in result.bindings}
         if all(type(v) is bool for v in values):
-            values = {True}
+            values = {False, True}
         elif not show_values:
             raise NumericRefusal("categorical-disclosure")
+        if any(compile_membership([v]) is None for v in values):
+            raise NumericRefusal("unsupported-guard-literal")
         choices.extend((role, literal) for literal in sorted(values))
     if len(choices) > 32:
         raise NumericRefusal("guard-domain-limit")
@@ -256,7 +264,7 @@ def rule_key(rule):
         return None
     comparison = rule.get("consequent", {}).get("comparison")
     atoms = rule.get("antecedent", ())
-    if not isinstance(comparison, dict) or len(atoms) != 2 or rule.get("where"):
+    if not isinstance(comparison, dict) or len(atoms) != 2:
         return None
     if atoms[0]["fact_type"] == atoms[1]["fact_type"]:
         return None
@@ -270,6 +278,13 @@ def rule_key(rule):
             else:
                 literals.append((coord, type(value).__name__, value))
     variables = {v: tuple(sorted(coords)) for v, coords in occurrences.items()}
+    filters = []
+    for predicate in rule.get("where", ()):
+        var, values = predicate.get("left"), predicate.get("right")
+        if (not isinstance(var, str) or var not in variables or predicate.get("operator") not in {"in", "not in"}
+                or not isinstance(values, list) or not all(isinstance(v, str) for v in values)):
+            return None
+        filters.append((variables[var], predicate["operator"], sorted(set(values))))
     terms = _linear({"fn": "sub", "args": [comparison.get("left"), comparison.get("right")]}, variables)
     op = comparison.get("operator")
     if terms is None or op not in ("<=", ">=", "="):
@@ -277,7 +292,11 @@ def rule_key(rule):
     encoded = sorted((json.dumps(k), v) for k, v in terms.items() if v)
     if op == ">=" or (op == "=" and encoded and encoded[0][1] < 0):
         encoded = [(k, -v) for k, v in encoded]
-    return json.dumps([sorted(coords for coords in variables.values() if len(coords) > 1), sorted(literals), "=" if op == "=" else "<=", encoded])
+    shape = [sorted(coords for coords in variables.values() if len(coords) > 1), sorted(literals),
+             "=" if op == "=" else "<=", encoded]
+    if filters:
+        shape.append(sorted(filters))
+    return json.dumps(shape)
 
 
 def candidates_for(view, selection, result):
@@ -315,4 +334,4 @@ def generate(view, selection, *, eligible, redacted, show_values=False):
         "search": {"path": sparse.path, "complete": sparse.complete, "rank": sparse.rank,
                    "augmented_rank": sparse.augmented_rank, "tested": sparse.tested,
                    "rows_touched": sparse.rows_touched},
-    }, result.checker_bindings
+    }, result

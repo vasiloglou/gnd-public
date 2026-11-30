@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/exact-numeric-aggregates/notes/exact-numeric-aggregates-plan.md",
+    "sha256": "3e5924927dfbdb38e8b766ef5604a84a9335f89c77a962a224d83f4aafe9fa0b",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Exact numeric aggregates plan",
+    "criteria": [
+      "Review domain and aggregate semantics, exact representation and rounding, compatibility, boundary fixtures and cross-implementation validation."
+    ]
+  }
+}

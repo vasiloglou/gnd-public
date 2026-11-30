@@ -60,6 +60,7 @@ from gnd import input_policy as _rf7_input
 from gnd import popvalidate
 from gnd.checker import IMPLEMENTED_FAMILIES, CheckReport, check
 from gnd.model import Model
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import PopulationValidationError, load_population
 from gnd.synth.assemble import (
     GeneratorError,
@@ -600,7 +601,7 @@ def _value_target(constraint: dict[str, Any], model: Model) -> tuple[str, str] |
         return str(role_ref.get("fact_type")), str(role_ref.get("role"))
     target = str(constraint.get("object_type"))
     for ft in model.fact_types or []:
-        for role in ft.get("roles") or []:
+        for role in ordered_declared_roles(ft):
             if str(role.get("object_type")) == target:
                 return str(ft.get("id")), str(role.get("role_name"))
     return None
@@ -625,7 +626,7 @@ def _reference_targets(constraint: dict[str, Any], model: Model) -> list[tuple[s
         return []
     out: list[tuple[str, str]] = []
     for ft in model.fact_types or []:
-        for role in ft.get("roles") or []:
+        for role in ordered_declared_roles(ft):
             if str(role.get("object_type")) in identified:
                 out.append((str(ft.get("id")), str(role.get("role_name"))))
     return out

@@ -1,0 +1,13 @@
+{
+  "before": {
+    "references/gnd-events-notes.md": "bc1d0be9f9e5b12a38b19d15f8ab9db3f74ec75cb885ea60fcba1e2532d3634c",
+    "events/typed_rows.py": "58c8bb4975bc57c3a69d968ea813e14d7d0f6cc7c3ec617730e0f13d5852c042",
+    "events/tools.py": "47211722ab5478b22f8b2bc9e501bdf71ae3bb405d9036502fbe325586c5d212"
+  },
+  "after": {
+    "references/gnd-events-notes.md": "bc1d0be9f9e5b12a38b19d15f8ab9db3f74ec75cb885ea60fcba1e2532d3634c",
+    "events/typed_rows.py": "58c8bb4975bc57c3a69d968ea813e14d7d0f6cc7c3ec617730e0f13d5852c042",
+    "events/tools.py": "47211722ab5478b22f8b2bc9e501bdf71ae3bb405d9036502fbe325586c5d212"
+  },
+  "exit": 0
+}

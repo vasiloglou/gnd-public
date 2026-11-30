@@ -124,6 +124,7 @@ def _register_discover(subparsers):
                                  help="guarded-join family: restrict same-class candidates by a target marker")
     discover_parser.add_argument("--max-directed-pairs", type=_at_least(0), metavar="N",
                                  help="guarded-join family: most ordered class pairs considered (default 256)")
+    discover_parser.add_argument("--solver", choices=("sat", "z3"), help="optional solver for numeric completion or set-rule audit")
     discover_parser.add_argument("--numeric-left", nargs=3, metavar=("FACT", "KEY", "TARGET"),
                                  help="numeric-join target fact and roles")
     discover_parser.add_argument("--numeric-right", nargs="+", metavar="ROLE_OR_FACT",
@@ -132,6 +133,19 @@ def _register_discover(subparsers):
                                  help="eligible Boolean or categorical predictor-side guard role")
     _add_format_argument(discover_parser)
     return {"discover_parser": discover_parser}
+
+
+def add_consolidate_parser(subparsers):
+    limits = _handler_discover_service.consolidation
+
+    root = subparsers.add_parser("consolidate", help="review consolidation candidates in one model")
+    root.set_defaults(handler=_handler_discover_service.run_candidates)
+    actions = root.add_subparsers(dest="consolidate_action", required=True)
+    candidates = actions.add_parser("candidates", help="find candidate groups with source locations",
+                                    description="Complete search exits 0. Partial search exits 19 and writes a warning to stderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66 (missing file) or 74 (I/O).")
+    candidates.add_argument("model")
+    candidates.add_argument("--max-items", type=_at_least(0), default=limits.DEFAULT_MAX_ITEMS, help=limits.ITEMS_HELP)
+    candidates.add_argument("--max-pairs", type=_at_least(0), default=limits.DEFAULT_MAX_PAIRS, help=limits.PAIRS_HELP)
 
 
 def add_parsers(subparsers, *, command: str | None = None):
@@ -187,6 +201,8 @@ def handle(args, parsers) -> int:
             args.joined_relation, args.joined_classifier, args.joined_marker, args.max_directed_pairs
         )):
             parsers["discover_parser"].error("joined options need --families guarded-join")
+        if args.solver and not set(args.families).intersection({"numeric-join", "subset", "exclusion", "equality"}):
+            parsers["discover_parser"].error("--solver needs numeric-join or a set-rule family")
         numeric_selection = None
         if "numeric-join" in args.families:
             if not args.numeric_left or not args.numeric_right or len(args.numeric_right) < 3:
@@ -208,6 +224,7 @@ def handle(args, parsers) -> int:
             max_values=args.max_values,
             max_pairs=args.max_pairs,
             output_format=args.format,
+            **({"solver_backend": args.solver} if args.solver else {}),
             **({"show_values": show_values} if numeric_selection is not None and "fact-type" not in args.families else {}),
             **({"numeric_selection": numeric_selection} if numeric_selection is not None else {}),
             **({} if joined_settings is None else {"joined_settings": joined_settings}),

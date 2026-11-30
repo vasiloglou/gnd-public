@@ -1,0 +1,3 @@
+# NA2 · Canonical numeric identity
+
+The phase implements Decimal and Rational admission, canonicalization, typed literals, numeric ordering and identity, native checking and generated typed population round trips. Initial implementation d97fa220, followed by the independent review repair of enum membership and guarded comparison coverage. The accepted writer round trip and adjacent Decimal versus legacy Number control use real models and populations. The final focused run passed 20. The shared suite passed 1078 with two optional deselections; 258 synthesis and Ossie consumer tests, 51 semantic tests and 19 structural/query tests also passed. See evidence/NA2 and notes/reviews/NA2-r1 for the respective selections.

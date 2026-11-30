@@ -631,6 +631,7 @@ async def run_session(
         root,
         run_id=root.name,
         contract_id=contract.experiment_id,
+        portable_media=contract.portable_media,
     )
     resume = store.read_resume_state(contract, expected_payload_versions=payload_versions)
 
@@ -779,9 +780,10 @@ async def run_session(
         identity = validated_resume.best_attempt_identity
         if identity != best_identity:
             raise ValueError("best pointer changed before result publication")
+        bind_contract = has_walk_floor or contract.portable_media
         result = SessionResult(
             schema_version=contract.profile.select_result(
-                walk=has_walk_floor, redaction=redaction is not None,
+                walk=bind_contract, redaction=redaction is not None,
                 transition=any(isinstance(case.acceptance, TransitionAcceptance) for case in contract.cases),
             ),
             run_id=root.name,
@@ -798,7 +800,7 @@ async def run_session(
             },
             acceptance_modes=tuple(sorted({case.acceptance.mode for case in contract.cases})),
             redaction=redaction,
-            contract_sha256=(contract_sha256 if has_walk_floor else None),
+            contract_sha256=(contract_sha256 if bind_contract else None),
             walk_floors=tuple(
                 sorted(
                     (

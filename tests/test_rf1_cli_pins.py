@@ -20,8 +20,8 @@ from gnd.evolve import models as evolve_models
 from gnd.evolve import service as evolve_service
 from gnd.exp import session_eval
 
-EXPECTED_PARSERS = 65  # OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`.
-COUNT_CLI_PATHS = {"gnd", "gnd witness-count", "gnd replay-count"}
+EXPECTED_PARSERS = 68  # OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
+COUNT_CLI_PATHS = {"gnd consolidate", "gnd consolidate candidates", "gnd", "gnd witness-count", "gnd replay-count"}
 COMPILED_SUCCESSOR = json.loads(
     (Path(__file__).parent / 'fixtures/compiled-snapshot-cli/expected.json').read_text()
 )
@@ -197,6 +197,17 @@ def _restore_frozen(parser, node, *, types=None):
     return children
 
 
+def _ordered_why_not_successor():
+    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["why-not"]
+    parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    _restore_frozen(parser, base)
+    next(action for action in parser._actions if action.dest == "row").help = (
+        "a witness request holding ordered target rows for the selected fact type")
+    tree = _walk(parser, ("gnd", "why-not"), {})
+    tree["listed_help"] = base["listed_help"]
+    return tree, parser
+
+
 def _witness_projection_successor(command):
     """Add the two rooted projection options to the frozen witness parser."""
     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"][command]
@@ -228,7 +239,7 @@ def _witness_projection_successor(command):
 
 
 def _model_review_successor():
-    """Decode the frozen grammar independently, then add only MC2's literal leaf."""
+    """Decode the frozen grammar independently, then add MC2's leaf and GC2's opt-in flag."""
     base = json.loads(golden_path('cli', 'tree').read_text())['subcommands']['verbalize']
     reference = cli._BandSafeParser(prog=base['prog'], description=base['description'])
 
@@ -238,6 +249,8 @@ def _model_review_successor():
     assert canonical(before) == canonical(base)  # Every old field binds before widening.
     model = children.add_parser('model', help='Render the complete model for review.')
     model.add_argument('model')
+    model.add_argument('--for-growth', action='store_true',
+                       help='Emit the compact UTF-8 JSON vocabulary for a growth round.')
     after = _walk(reference, ('gnd', 'verbalize'), {})
     after['listed_help'] = base['listed_help']
 
@@ -441,6 +454,26 @@ def _include_preview_reference(*, outcomes):
             'exit_probe': {'help': probe(['--help']), 'unknown_flag': probe(['--rf1-unknown-flag'])}}
 
 
+def _sample_document_successor(command):
+    if command == "preview":
+        base = _include_preview_successor()["tree"]
+    else:
+        base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["evolve"]["subcommands"][command]
+        change = CHECK_POPULATION_SUCCESSOR[command]
+        base["actions"].insert(change["action_index"], copy.deepcopy(change["action"]))
+    parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    _restore_frozen(parser, base)
+    added = parser.add_argument("--sample-document", action="append", metavar="FILE",
+                                help="verify newly appended sample rows against this workspace document; repeatable")
+    if command == "apply":
+        for actions in (parser._actions, parser._optionals._group_actions):
+            actions.remove(added)
+            actions.insert(next(i for i, action in enumerate(actions) if action.dest == "format"), added)
+    tree = _walk(parser, ("gnd", "evolve", command), {})
+    tree["listed_help"] = base["listed_help"]
+    return tree, parser
+
+
 ROUND_SUMMARY_PATHS = {"gnd evolve", "gnd evolve summary"}
 
 
@@ -508,6 +541,19 @@ def _guarded_workflows_check_successor():
     return base, parser
 
 
+def _typed_rows_successor():
+    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["codegen"]
+    base["actions"].append({
+        "class": "_StoreTrueAction", "dest": "typed_rows", "option_strings": ["--typed-rows"],
+        "default": False, "const": True, "choices": None, "metavar": None, "nargs": 0,
+        "required": False, "type": None,
+        "help": "emit model-bound typed population rows and reader",
+    })
+    parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    _restore_frozen(parser, base)
+    return base, parser
+
+
 def _guarded_cases_synth_successor():
     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["synth"]
     base["actions"].insert(-1, {
@@ -521,11 +567,11 @@ def _guarded_cases_synth_successor():
     return base, parser
 
 
-def _guarded_join_discover_successor():
+def _numeric_join_discover_successor():
     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["discover"]
     actions = base["actions"]
     next(action for action in actions if action["dest"] == "families")["help"] = (
-        "comma-separated subset of the seven default families; add fact-type or guarded-join to opt in"
+        "comma-separated subset of the seven default families; add fact-type, guarded-join or numeric-join to opt in"
     )
     for flag, metavar, help_, type_ in (
         ("joined-relation", "FACT:SOURCE:TARGET",
@@ -543,12 +589,32 @@ def _guarded_join_discover_successor():
             "default": None, "const": None, "choices": None, "metavar": metavar, "nargs": None,
             "required": False, "type": type_, "help": help_,
         })
+    for dest, options in (
+        ("solver", {"choices": ["sat", "z3"],
+                    "help": "optional solver for numeric completion or set-rule audit"}),
+        ("numeric_left", {"nargs": 3, "metavar": ("FACT", "KEY", "TARGET"),
+                          "help": "numeric-join target fact and roles"}),
+        ("numeric_right", {"nargs": "+", "metavar": "ROLE_OR_FACT",
+                           "help": "numeric-join predictor fact, key and ordered predictor roles"}),
+        ("numeric_guard", {"class": "_AppendAction", "default": [], "metavar": "ROLE",
+                           "help": "eligible Boolean or categorical predictor-side guard role"}),
+    ):
+        actions.insert(-1, {
+            "class": "_StoreAction", "dest": dest, "option_strings": ["--" + dest.replace("_", "-")],
+            "default": None, "const": None, "choices": None, "metavar": None, "nargs": None,
+            "required": False, "type": None, **options,
+        })
     parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
     # The probe parses only help and an unknown option. Conversion semantics
     # are exercised by the direct discover command fixtures.
     _restore_frozen(parser, base, types={
         action["type"]: str for action in actions if action["type"] is not None
     })
+    # The RF1 tree serializes container defaults and tuple metavars by repr.
+    # The reference parser above needs their original Python values to render help.
+    for action in actions:
+        for field in ("default", "metavar"):
+            action[field] = _name(action[field])
     return base, parser
 
 
@@ -575,6 +641,16 @@ def _count_cli_successor(base):
     }
     for name in base["actions"][-1]["choices"]:
         children.add_parser(name, help=base["subcommands"][name]["listed_help"])
+        if name == "discover":
+            from gnd.commands.discover import _at_least
+
+            group = children.add_parser("consolidate", help="review consolidation candidates in one model")
+            actions = group.add_subparsers(dest="consolidate_action", required=True)
+            leaf = actions.add_parser("candidates", help="find candidate groups with source locations",
+                                      description="Complete search exits 0. Partial search exits 19 and writes a warning to stderr. Unseen groups may rank higher. Errors exit 3 (model), 64 (usage), 66 (missing file) or 74 (I/O).")
+            leaf.add_argument("model")
+            leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")
+            leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct name pairs compared (default %(default)s)")
         if name != "why-not":
             continue
         for count_name, help_text in additions.items():
@@ -590,16 +666,46 @@ def _count_cli_successor(base):
     parsers = {}
     observed = _walk(root, ("gnd",), parsers)
     base["actions"][-1] = observed["actions"][-1]
-    base["subcommands"].update({name: observed["subcommands"][name] for name in additions})
+    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate")})
     return parsers
+
+
+def _experiment_registry_successor():
+    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["exp"]
+    group = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    children = group.add_subparsers(dest="exp_command", required=True)
+    for name in base["actions"][-1]["choices"]:
+        old = base["subcommands"][name]
+        child = children.add_parser(name, help=old["listed_help"], description=old["description"])
+        if name != "init":
+            continue
+        _restore_frozen(child, old, types={"gnd.cli._parse_question": cli._parse_question,
+                                         "gnd.cli._parse_covers": cli._parse_covers})
+        child.add_argument("--location", help="branch or other opaque work location")
+        child.add_argument("--cost", choices=("paid", "unpaid"), help="declared spending category")
+        child.add_argument("--spend-decision", help="decision authorizing a paid trial")
+        listing = children.add_parser("list", help="list experiments and evaluate their close status")
+        listing.add_argument("directory", metavar="DIR")
+        listing.add_argument("--format", choices=("text", "json"), default="text")
+    parsers = {}
+    revised = _walk(group, ("gnd", "exp"), parsers)
+    base["actions"] = revised["actions"]
+    for name in ("init", "list"):
+        base["subcommands"][name] = revised["subcommands"][name]
+    return base, parsers
+
+
+EXPERIMENT_REGISTRY_PATHS = {"gnd exp", "gnd exp init", "gnd exp list"}
 
 
 def test_cli_tree(tree):
     # Preserve RF1's historical bytes; approve only this additive successor.
     expected = json.loads(golden_path("cli", "tree").read_text())
+    expected["subcommands"]["exp"] = _experiment_registry_successor()[0]
     expected["subcommands"]["check"] = _guarded_workflows_check_successor()[0]
+    expected["subcommands"]["codegen"] = _typed_rows_successor()[0]
     expected["subcommands"]["synth"] = _guarded_cases_synth_successor()[0]
-    expected["subcommands"]["discover"] = _guarded_join_discover_successor()[0]
+    expected["subcommands"]["discover"] = _numeric_join_discover_successor()[0]
     expected["subcommands"]["validate"]["actions"].insert(
         IDENTITY_SUCCESSOR["action_index"], copy.deepcopy(IDENTITY_SUCCESSOR["action"])
     )
@@ -607,16 +713,13 @@ def test_cli_tree(tree):
         VALIDATE_DOCUMENTS_SUCCESSOR["action_index"], copy.deepcopy(VALIDATE_DOCUMENTS_SUCCESSOR["action"])
     )
     for command in ("preview", "apply"):
-        successor = CHECK_POPULATION_SUCCESSOR[command]
-        expected["subcommands"]["evolve"]["subcommands"][command]["actions"].insert(
-            successor["action_index"], copy.deepcopy(successor["action"])
-        )
-    expected['subcommands']['evolve']['subcommands']['preview'] = _include_preview_successor()['tree']
+        expected["subcommands"]["evolve"]["subcommands"][command] = _sample_document_successor(command)[0]
     expected['subcommands']['verbalize'] = _model_review_successor()['tree']
     for command in ("export", "import"):
         expected["subcommands"][command] = _ossie_successor(command)["tree"]
     for command in ("witness", "replay"):
         expected["subcommands"][command] = _witness_projection_successor(command)[0]
+    expected["subcommands"]["why-not"] = _ordered_why_not_successor()[0]
     flattened = _flatten_successor()["tree"]
     expected["actions"] = flattened["actions"]
     expected["subcommands"]["flatten"] = flattened["subcommands"]["flatten"]
@@ -627,6 +730,15 @@ def test_cli_tree(tree):
 
 @pytest.mark.parametrize("path", PATHS)
 def test_cli_help(tree, path):
+    if path in EXPERIMENT_REGISTRY_PATHS:
+        parser = _experiment_registry_successor()[1][path]
+        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                          {"path": path, "help": parser.format_help()})
+        return
+    if path == "gnd why-not":
+        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                          {"path": path, "help": _ordered_why_not_successor()[1].format_help()})
+        return
     if path in ROUND_SUMMARY_PATHS:
         parser = _round_summary_successor(json.loads(golden_path("cli", "tree").read_text()))[path]
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
@@ -650,17 +762,24 @@ def test_cli_help(tree, path):
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
                           {"path": path, "help": _ossie_successor(path.split()[1])["help"][path]})
         return
-    if path == 'gnd evolve preview':
+    if path in CHECK_POPULATION_PATHS:
         _assert_successor('cli-help', path, {'path': path, 'help': tree[2][path]},
-                          {'path': path, 'help': _include_preview_successor()['help']})
+                          {'path': path, 'help': _sample_document_successor(CHECK_POPULATION_PATHS[path])[1].format_help()})
         return
     if path in {'gnd verbalize', 'gnd verbalize model'}:
         _assert_successor('cli-help', path, {'path': path, 'help': tree[2][path]},
                           {'path': path, 'help': _model_review_successor()['help'][path]})
         return
     if path == "gnd discover":
+        expected, parser = _numeric_join_discover_successor()
+        if not os.environ.get(CAPTURE_ENV):
+            assert canonical(tree[0]["subcommands"]["discover"]) == canonical(expected)
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
-                          {"path": path, "help": _guarded_join_discover_successor()[1].format_help()})
+                          {"path": path, "help": parser.format_help()})
+        return
+    if path == "gnd codegen":
+        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
+                          {"path": path, "help": _typed_rows_successor()[1].format_help()})
         return
     if path == "gnd synth":
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
@@ -674,10 +793,6 @@ def test_cli_help(tree, path):
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
                           {"path": path, "help": VALIDATE_DOCUMENTS_SUCCESSOR["help"]})
         return
-    if path in CHECK_POPULATION_PATHS:
-        _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
-                          {"path": path, "help": _check_population_successor(path, "help")})
-        return
     assert_golden("cli-help", path, {"path": path, "help": tree[2][path]})
 
 
@@ -687,6 +802,18 @@ def test_cli_exit_probe(path, monkeypatch):
     argv = path.split()[1:]
     shown = run_main([*argv, "--help"])
     refused = run_main([*argv, "--rf1-unknown-flag"])
+    if path in EXPERIMENT_REGISTRY_PATHS:
+        observed = {
+            "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
+            "unknown_flag": {"exit": refused.returncode, "stdout": refused.stdout.decode(), "stderr": refused.stderr.decode()},
+        }
+        _assert_successor("cli-exit", path, observed, _guarded_successor_probe(_experiment_registry_successor()[1][path]))
+        return
+    if path == "gnd why-not":
+        observed = {"help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
+                    "unknown_flag": {"exit": refused.returncode, "stdout": refused.stdout.decode(), "stderr": refused.stderr.decode()}}
+        _assert_successor("cli-exit", path, observed, _guarded_successor_probe(_ordered_why_not_successor()[1]))
+        return
     if path in ROUND_SUMMARY_PATHS:
         observed = {
             "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
@@ -721,7 +848,7 @@ def test_cli_exit_probe(path, monkeypatch):
             expected["unknown_flag"]["stderr"] = expected["unknown_flag"]["stderr"].replace(
                 "witness,replay,witness-view,why-not,import",
                 "witness,replay,witness-view,why-not,witness-count,replay-count,import",
-            )
+            ).replace("discover,extract", "discover,consolidate,extract")
         _assert_successor("cli-exit", path, observed, expected)
         return
     if path in {"gnd export", "gnd export ossie", "gnd import", "gnd import ossie"}:
@@ -731,17 +858,18 @@ def test_cli_exit_probe(path, monkeypatch):
         }
         _assert_successor("cli-exit", path, observed, _ossie_successor(path.split()[1])["exit_probe"][path])
         return
-    if path == 'gnd evolve preview':
+    if path in CHECK_POPULATION_PATHS:
+        expected = _guarded_successor_probe(_sample_document_successor(CHECK_POPULATION_PATHS[path])[1])
         observed = {'help': {'exit': shown.returncode, 'stdout': shown.stdout.decode(), 'stderr': shown.stderr.decode()},
                     'unknown_flag': {'exit': refused.returncode, 'stdout': refused.stdout.decode(), 'stderr': refused.stderr.decode()}}
-        _assert_successor('cli-exit', path, observed, _include_preview_successor()['exit_probe'])
+        _assert_successor('cli-exit', path, observed, expected)
         return
     if path in {'gnd verbalize', 'gnd verbalize model'}:
         observed = {'help': {'exit': shown.returncode, 'stdout': shown.stdout.decode(), 'stderr': shown.stderr.decode()},
                     'unknown_flag': {'exit': refused.returncode, 'stdout': refused.stdout.decode(), 'stderr': refused.stderr.decode()}}
         _assert_successor('cli-exit', path, observed, _model_review_successor()['exit_probe'][path])
         return
-    if path in ("gnd check", "gnd validate", "gnd synth", "gnd discover"):
+    if path in ("gnd check", "gnd validate", "gnd synth", "gnd discover", "gnd codegen"):
         observed = {
             "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
             "unknown_flag": {
@@ -750,23 +878,12 @@ def test_cli_exit_probe(path, monkeypatch):
                 "stderr": refused.stderr.decode(),
             },
         }
-        successors = {"gnd check": _guarded_workflows_check_successor,
+        successors = {"gnd codegen": _typed_rows_successor, "gnd check": _guarded_workflows_check_successor,
                       "gnd synth": _guarded_cases_synth_successor,
-                      "gnd discover": _guarded_join_discover_successor}
+                      "gnd discover": _numeric_join_discover_successor}
         expected = (VALIDATE_DOCUMENTS_SUCCESSOR["exit_probe"] if path == "gnd validate"
                     else _guarded_successor_probe(successors[path]()[1]))
         _assert_successor("cli-exit", path, observed, expected)
-        return
-    if path in CHECK_POPULATION_PATHS:
-        observed = {
-            "help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
-            "unknown_flag": {
-                "exit": refused.returncode,
-                "stdout": refused.stdout.decode(),
-                "stderr": refused.stderr.decode(),
-            },
-        }
-        _assert_successor("cli-exit", path, observed, _check_population_successor(path, "exit_probe"))
         return
     assert_golden(
         "cli-exit",
@@ -799,7 +916,10 @@ def test_cli_exit_map():
         "gnd.evolve.service._EXIT_PRECEDENCE": encode(evolve_service._EXIT_PRECEDENCE),
         "gnd.exp.session_eval.OUTCOME_BY_EXIT": encode(session_eval.OUTCOME_BY_EXIT),
     }
-    assert_golden("cli", "exit-map", observed)
+    before = json.loads(golden_path("cli", "exit-map").read_text())
+    assert "EXIT_CONSOLIDATION_PARTIAL" not in before["gnd.cli"]
+    before["gnd.cli"]["EXIT_CONSOLIDATION_PARTIAL"] = 19
+    assert observed == before
 
 
 def test_cli_coverage(tree):

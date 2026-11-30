@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "reason": "Exact scalar normalization and typed decimal/rational literal handling",
+  "predecessor": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/cache-query-successor.json",
+  "predecessor_sha256": "2720554d72b379246e97982e6f81ab35640a33f9b9342160b595c3105484be8c",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/codegen/typed_rows.py",
+      "_decode",
+      "getattr(population, key)",
+      1
+    ],
+    [
+      "src/gnd/exact_numbers.py",
+      "encode",
+      "digits[-scale:]",
+      1
+    ],
+    [
+      "src/gnd/exact_numbers.py",
+      "encode",
+      "digits[:-scale]",
+      1
+    ],
+    [
+      "src/gnd/exact_numbers.py",
+      "literal",
+      "{'decimal': 'Decimal', 'rational': 'Rational'}.get(next(iter(term)))",
+      1
+    ],
+    [
+      "src/gnd/extensions.py",
+      "_rows_from_facts",
+      "fact[name]",
+      3
+    ],
+    [
+      "src/gnd/population.py",
+      "_normalize_exact_population",
+      "roles.get(name, {})",
+      1
+    ],
+    [
+      "src/gnd/population.py",
+      "_normalize_exact_population",
+      "roles.get(name, {}).get(key)",
+      1
+    ],
+    [
+      "src/gnd/terms.py",
+      "walk",
+      "value[kind.lower()]",
+      2
+    ]
+  ],
+  "result_distinct_rows": 8551,
+  "result_occurrences": 10614
+}

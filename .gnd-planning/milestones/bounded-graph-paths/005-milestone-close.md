@@ -1,0 +1,14 @@
+# Bounded graph paths close
+
+Delegated approval (auto=true), 2026-11-28, for GP1 and GP2 under the six-milestone request. Accept the implementation of issue #335 on draft PR 347. Revision 2 and gate 76917293 settle the choices in the historical draft. GP2 was approved at 630834d1. Numbered phase records 002 and 004 and notes/reviews retain the independent findings and fixes.
+
+Five valid close opinions on the request in 98df610a meet the project's minimum of four. Kimi's response was malformed. The run hash is d9d2d484ee3c6330f2f6b0480fb6d15617dd6c098e99cca3d7c893fe1b0b4f55. The exact plan, results and delta hashes are in notes/close-request-r1.json. See notes/close-panel-r1.md for the dispositions. All evidence paths below are relative to this milestone unless prefixed by a repository directory.
+
+## Reproduction and compatibility
+
+From repository root run `.venv/bin/python .gnd-planning/milestones/bounded-graph-paths/evidence/integrated/replay.py`. The strengthened replay ran against runtime source 98df610a, GND 0.5.2 on Python 3.14.3. It measures the native computed extension through check_with_extensions. Exactly one computed (1,4) tuple corresponds to two edge-distinct paths. The retained edge-permutation oracle enumerates permutations of all lengths, filters adjacency, terminal placements and vertex repetition, then independently selects the shortest sequence. The separate breadth-wise snapshot oracle compares ordinary path counts by hop.
+
+The documented Python example executed from repository root and returned count 2 and shortest [a,c]. The ordinary api.check report on the same fixture was independently serialized using runtime source from cc5d198b and 98df610a, then compared byte for byte. Both hashes are in evidence/integrated/legacy-comparison.txt. The graph operation requires an asserted relation with three scalar roles. Reference-owned and derived relation refusals and a structured endpoint are exercised in tests/test_graph_snapshot.py. Thirteen final graph tests include the exact 64-hop chain, 4096-bit integer, 4096-byte Unicode ID, work ceiling and first ineligible inputs. Existing tests independently pair exact and insufficient work and malformed input with other refusals.
+
+The earlier 154-result GP1 selection includes the derivation-rule suite. GP2's 43-result selection instead includes the public API and graph tests. The broad selections also include different affected suites. The earlier GP2 disclosure failure and its subsequent repairs are recorded separately. The original issue's reachability/recursive-aggregation behavior is tested on the adapted fixture with edge IDs. External reporter confirmation, external backend path counts, unbounded enumeration, release, merge and optional historical certification remain outside this acceptance.
+918 passed, 2 deselected in 125.55s (0:02:05)

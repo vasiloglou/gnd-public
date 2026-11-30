@@ -1,0 +1,8 @@
+{
+  "cli-exit/gnd": "e6a000208e5322357969da33b48613ac1ff459d4b3e866d054f8465d8f365425",
+  "cli-exit/gnd_doctor": "b65506bd18d661edc84c0b35af29463d57d13f69cbb1a270e1e2a9d7e3e9f068",
+  "cli-exit/gnd_install": "6dd2bf91203cb76e68acb3f3cc219dd63f7e058043bbc9e24d6f07c901d017ac",
+  "cli-exit/gnd_uninstall": "f1980193e5ee5094daf5a0fbf3b4eb51a98742050adfd74c12011e5e652bb556",
+  "cli-help/gnd": "a732cd2031cd6c78374fbb021bc35d4e0bcd4f4086789d706e999119c8e431be",
+  "cli-help/gnd_export": "3033b0cc3c266daa9e1f6ca0df4ab7ab0010e76cc1e222d77d2e19f7ef34d308"
+}

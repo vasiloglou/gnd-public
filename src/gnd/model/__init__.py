@@ -285,6 +285,7 @@ from typing import Literal
 from gnd import artifacts
 from gnd.model._validation import parse_model_document as parse_model_document
 from gnd.values import reference_model_digest
+from gnd.values import vocabulary_digest as _composed_model_digest
 
 
 def load_model_bytes(data: bytes, *, source: str | Path) -> Model:
@@ -305,17 +306,18 @@ def _load_model_document(doc) -> Model:
 
 
 def _model_warnings(doc, origins, *, flat_root=False):
+    from gnd.model._authoring import explain_defaults
     from gnd.model._includes import included_rows, remap_issues
     from gnd.model._unattended import _FLAT_ROOT, _INCLUDED, flat_without_root_issue
 
-    issues = remap_issues(_layer1_structural(doc), origins)
+    issues = remap_issues(explain_defaults(_layer1_structural(doc), doc), origins)
     if issues:
         raise ModelValidationError(issues)
     # VG3: the unattended rules read which elements came from an include.
     token = _INCLUDED.set(included_rows(doc, origins))
     flat_token = _FLAT_ROOT.set(flat_root)
     try:
-        issues = remap_issues(semantic_validate(dict(doc)), origins)
+        issues = remap_issues(explain_defaults(semantic_validate(dict(doc)), doc), origins)
     finally:
         _FLAT_ROOT.reset(flat_token)
         _INCLUDED.reset(token)
@@ -334,6 +336,8 @@ def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_v
     warnings = _model_warnings(doc, origins) if _warnings is None else _warnings
     model = Model.model_validate({**dict(doc), "warnings": warnings})
 
+    from gnd.model._authoring import default_origins
+    model._constraint_defaults = default_origins(doc)
     model._provenance = origins
     model._included = included
     if not _references_validated:
@@ -367,6 +371,7 @@ def _load_model_at(data, *, source, descriptor, historical=None, analysis=False)
         else:
             model = _finish_model(doc, origins, included)
         model._authored_sha256 = hashlib.sha256(data).hexdigest()
+        model._composed_vocabulary_digest = _composed_model_digest(model)
         return CompositionView(doc, origins, included, (), model) if analysis else model
     if historical is not None:
         _refuse('declaration')

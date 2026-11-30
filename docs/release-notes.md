@@ -1,15 +1,47 @@
 # Release notes and milestones
 
-Version 0.5.0, published on 2026-11-25, is the latest release; 0.4.0, 0.3.0,
-0.2.0 and 0.1.0 came before it. Version 0.5.1 is a GitHub tag only and is not
-published on the package index. Version 0.5.2 is a GitHub tag only and is not
-published on the package index. Releases follow the [release
+Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
+0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased
+## Unreleased: targeted growth repairs and checker imports
+
+Targeted repairs preserve previously accepted growth rows. [PR #361](https://github.com/vasiloglou/gnd-public/pull/361).
+
+For 0.7.0, 17 checker re-exports now require their standard-library import paths. For example, import `Protocol` from `typing` and `UTC` from `datetime`. [Complete list of replacements](refactoring-import-migration.md#checker-imports-in-070).
+
+## 0.6.0 (2026-11-29)
+
+The published wheel and source distribution match the artifacts built from
+`4fa91552`. All 91 acceptance checks passed. A fresh PyPI install rejected the
+invalid dispatch and release plans and accepted both repairs.
+[PyPI files](https://pypi.org/project/get-nick-done/0.6.0/#files) ·
+[Preparation run](https://github.com/vasiloglou/gnd-public/actions/runs/46275728424).
+
+### Migration of Python import paths
 
 The first release carrying this notice keeps the live refactoring aliases. The migration guide lists replacements and patch sites. See the [import migration guide](refactoring-import-migration.md).
+
+### Changes for CLI and Python callers
+
+- `gnd exp list DIR --format json` reports experiment status, work location, spending authorization and disposition. Newly initialized experiments require `kept` or `dropped` in their conclusions. Older experiments retain their closure rules. [Experiment listing](reference/cli.md#listing-experiment-trials).
+
+- A consolidation search that exhausts its work budget writes a partial JSON report and exits with status 19. Exit 0 means the search completed, including a completed search with no groups. Callers can raise the budget and resume the decision command. [Consolidation work limits](https://github.com/vasiloglou/gnd-public/pull/355).
+- AMIE imports accept numeric identifiers for the head variable in either position and independently recount support for every rule. The importer preserves legacy spellings. [Worked learner example](how-to/compare-ilp-learners.md).
+- Session contracts can opt into portable evidence digests so a copied archive can be verified at its destination. Existing contracts keep their original verification behavior. [Evidence portability](https://github.com/vasiloglou/gnd-public/pull/352).
+- Growth across documents supports source-verified sample appends and compact inventories for growth prompts. Model and population authors can use compact constraint defaults and typed population builders. [Cross-document growth](https://github.com/vasiloglou/gnd-public/pull/343) · [Authoring](https://github.com/vasiloglou/gnd-public/pull/346).
+- Python callers can inspect snapshot evaluation results. DuckDB rule checks expose bounded evidence for supported checks. Graph paths can be enumerated under explicit bounds, and numeric aggregates support exact counts and decimal sums. [Snapshot evaluation](https://github.com/vasiloglou/gnd-public/pull/344) · [DuckDB](https://github.com/vasiloglou/gnd-public/pull/345) · [Graph paths](https://github.com/vasiloglou/gnd-public/pull/347) · [Aggregates](https://github.com/vasiloglou/gnd-public/pull/348).
+
+### Rule induction and fixes
+
+- A new packaged skill, `gnd-induce`, runs GND's induction loop from Claude
+  Code: score a model's rules against host labels, discover rules, round-trip a
+  rule learner with GND re-checking its coverage claim, and re-check a
+  population, handing every proposal to `gnd-model-evolve` for review. The
+  [learn-rules tutorial](tutorials/learn-rules.md) now shows recorded runs of
+  the skill with Claude Code (Haiku), each failure explained beside its replay.
+- `gnd diff` on an install without the optional `synth` extra no longer ends with an internal error. Each model's synthesis is recorded as not derivable, with a reason naming the extra, and the rest of the report is unchanged (issue 323).
 
 ## 0.5.2 (tagged 2026-11-25, not published on PyPI)
 

@@ -1,0 +1,53 @@
+{
+  "panel_files": {
+    "request.json": "bda405802c3c446072cc0f3725212cacc32fdf183fa0d4ac0862be9d3085485c",
+    "reviewers/claude/capability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/claude/capability.stdout": "5ca3a9dac2026e56c221fdd34380c7d7d45ebbb51c1d01b7c17c75cb076a0be8",
+    "reviewers/claude/envelope.json": "9f095b5fda7cfa86c9f5e597bc0d787c7a74a6c6960b319d3e4a323a09c1e9d6",
+    "reviewers/claude/response.json": "dbb046b9b0044cd1a5c37a40f4e45d6df457b674982c54eec156621431052b70",
+    "reviewers/claude/stderr": "c682c85ee27d83f535de1ee5bfeffc16954f08180b4c3babe05b1db0c49ef2e4",
+    "reviewers/claude/stdout": "c50885286b85ba0491afdecd9b379844d3f2b2c7a2e3dc24b45d14756e20aeb6",
+    "reviewers/codex/capability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/codex/capability.stdout": "34ddfe0641ace4caaad89106468d9121bfa81978990eba230dc810985d00310d",
+    "reviewers/codex/envelope.json": "0097c89cfcff71ff7f8a6b8a3a819ab3b4541c16dafae4b2d3d8c879805e68a0",
+    "reviewers/codex/response.json": "ac9676f1a3744d8a8f43baea7b3c55f66429bcd6da69e4cb3a18779a97375a87",
+    "reviewers/codex/stderr": "4a99b29d9c14faf89fa5004ee2ed0459850a03e8197e80f7862c6cc56f39dcb3",
+    "reviewers/codex/stdout": "65e685da8c98ccf466a31818e26ec9058633a7e71fb6ea8c740cbcfc18f327a9",
+    "reviewers/gemini/capability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/gemini/capability.stdout": "b5c6e1af180f48adb3700982e7b06e905f29d2965f047eaeebd0b5c4f676b632",
+    "reviewers/gemini/envelope.json": "a90b3bdd8db07e734e6a67930ddf7f91aff82004a612945d4ffd56bf25b6e611",
+    "reviewers/gemini/stderr": "b57cebcb570e49004344455caeba4a6bc1b028464558a9de3525623a70b550c3",
+    "reviewers/gemini/stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/glm/capability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/glm/capability.stdout": "5ca3a9dac2026e56c221fdd34380c7d7d45ebbb51c1d01b7c17c75cb076a0be8",
+    "reviewers/glm/envelope.json": "bceb5804da9c82b9f032a66b72159519df4216c5076ea8df68ce4a8e18632fee",
+    "reviewers/glm/response.json": "9a209464e8958fb40b38f2f264b61704c55bc206c60ad38bac3be1550e3c0feb",
+    "reviewers/glm/stderr": "84a7a92addfe6124967bec188da43c69300fa0c093fdc46484e5700bb5091db1",
+    "reviewers/glm/stdout": "83d16682a94d927f7411e1315ec13006c464c55c5524330756153f0e0c946a10",
+    "reviewers/kimi/capability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/kimi/capability.stdout": "38366cf8f3a746da0527b722bb8f017d5cdcecd16e6885148a05b19794ef0ca0",
+    "reviewers/kimi/envelope.json": "b1ff596917d05a4c5b4d855c88309fd47b089b50982bb53fafebcac1539f7eb3",
+    "reviewers/kimi/stderr": "d5d654c7ab7d1accb01e753c49e89e19224a32435510e6c796a3c70063b87e05",
+    "reviewers/kimi/stdout": "a229fa01ebc43bc3f5aa6fceacc60db248b205925cb61fde0e53226592056d3b",
+    "reviewers/qwen/capability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviewers/qwen/capability.stdout": "a8b68ecacf715b6c89ced11b02c8f25c46d35117f2eee5782882f2232a2d4c66",
+    "reviewers/qwen/envelope.json": "2a4b1bdc9deb7e01b1f855dfc3388b8015d644382cfa60a4f631878f03e7311a",
+    "reviewers/qwen/response.json": "c07e878d5c3a093897344d74484dbe47c505008852050069f8781693fb377262",
+    "reviewers/qwen/stderr": "7f47e77adae01cdd6d9190bb3a010651b48c47bea02e862f28e3d21f16ac70ab",
+    "reviewers/qwen/stdout": "fe1ad18e7878de416a7056c093fd70548466b14be89eb5487c06dd979a6fed0b",
+    "run.json": "ee4c0106e20b1155f8af8f0dee3a6a6bc94e72acfa7082506b4f189f72f7aa43"
+  },
+  "wheel": "375b2080f0ffa500049e9d3317355ab21dc44f42e9358adaeebcb8be91706f8a",
+  "installed_resources": {
+    ".claude": {
+      "gnd-authoring/SKILL.md": "7d021af07a3c98751761813f0fd4435124b56f46a393cca92c2d7c0faa369a8b",
+      "gnd-authoring/review.md": "fb5f711500a30f96f150964aa0c70fb01fac07088ee7799b3611fd91d3a4481d",
+      "gnd-model-from-text/SKILL.md": "15b7e6fb9859f73a368c7c634976052caef4977736ff42d2c7ecf9d6457425c1"
+    },
+    ".codex": {
+      "gnd-authoring/SKILL.md": "7d021af07a3c98751761813f0fd4435124b56f46a393cca92c2d7c0faa369a8b",
+      "gnd-authoring/review.md": "fb5f711500a30f96f150964aa0c70fb01fac07088ee7799b3611fd91d3a4481d",
+      "gnd-model-from-text/SKILL.md": "15b7e6fb9859f73a368c7c634976052caef4977736ff42d2c7ecf9d6457425c1"
+    }
+  }
+}

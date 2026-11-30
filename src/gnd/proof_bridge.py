@@ -21,6 +21,7 @@ from __future__ import annotations
 from typing import Any
 
 from gnd.documents import Model
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population
 from gnd.proof_kernel import (
     SLICE_VERDICT_NAMES,
@@ -242,7 +243,7 @@ def _candidate_slice(
 
 
 def _role_object_type(fact_type: dict[str, Any], role_name: str) -> str | None:
-    for role in fact_type.get("roles") or []:
+    for role in ordered_declared_roles(fact_type):
         if isinstance(role, dict) and role.get("role_name") == role_name:
             object_type = role.get("object_type")
             return str(object_type) if object_type is not None else None

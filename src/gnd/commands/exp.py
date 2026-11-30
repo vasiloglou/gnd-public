@@ -133,7 +133,7 @@ def _cmd_exp_run(
     """Bridge one validated data-driven experiment into ``run_session`` once."""
 
     from gnd.agents import AgentAdapterId, AgentCLIError
-    from gnd.artifacts import canonical_json_bytes
+    from gnd.artifacts import ArtifactError, canonical_json_bytes, read_regular_bounded
     from gnd.declared_adapter import invoke_declared_adapter
     from gnd.exp.adapter_policy import AdapterPolicyError, read_adapter_policy
     from gnd.exp.session import (
@@ -149,7 +149,7 @@ def _cmd_exp_run(
         TestsAcceptance,
         read_session_contract_with_digest,
     )
-    from gnd.exp.session_store import SessionResult
+    from gnd.exp.session_store import MAX_SESSION_RESULT_BYTES, SessionResult
     from gnd.exp.spec import KIND_POLICY, SpecError, read_spec
 
     root = Path(experiment_dir)
@@ -343,7 +343,7 @@ def _cmd_exp_run(
 
         locator = (
             f"../session.contract.json (sha256:{contract_sha256})"
-            if contract.prompt_format == "portable-v1"
+            if contract.prompt_format in {"portable-v1", "portable-v2"}
             else str(contract_path.absolute())
         )
         prompt = (
@@ -365,7 +365,7 @@ def _cmd_exp_run(
                 redaction=session_redaction,
             )
         )
-        result_bytes = (run_root / "result.json").read_bytes()
+        result_bytes, _ = read_regular_bounded(run_root, "result.json", max_bytes=MAX_SESSION_RESULT_BYTES)
         persisted = SessionResult.model_validate_json(result_bytes)
         if persisted != result:
             print("INTERNAL ERROR: persisted session result disagrees with controller result")
@@ -375,7 +375,7 @@ def _cmd_exp_run(
     except AgentCLIError as error:
         print(f"MISSING: {error}")
         return EXIT_NO_INPUT
-    except (OSError, ValueError) as error:
+    except (ArtifactError, OSError, ValueError) as error:
         print(f"IO ERROR: data-driven session could not be published: {error}")
         return EXIT_IO
     except Exception as error:  # noqa: BLE001 -- preserve predecessor refusal contract
@@ -468,6 +468,13 @@ def _register_exp(subparsers):
         metavar="PATH",
         help="contract inspected only to establish the work tests-only covers exemption",
     )
+
+    exp_init_parser.add_argument("--location", help="branch or other opaque work location")
+    exp_init_parser.add_argument("--cost", choices=("paid", "unpaid"), help="declared spending category")
+    exp_init_parser.add_argument("--spend-decision", help="decision authorizing a paid trial")
+    list_parser = exp_subparsers.add_parser("list", help="list experiments and evaluate their close status")
+    list_parser.add_argument("directory", metavar="DIR")
+    list_parser.add_argument("--format", choices=("text", "json"), default="text")
 
     exp_validate_parser = exp_subparsers.add_parser(
         "validate",
@@ -650,7 +657,12 @@ def handle(args, parsers) -> int:
                 or [("Q1", "What did this experiment establish, and by what evidence?")],
                 args.covers or [],
                 args.session_contract,
+                args.location,
+                args.cost,
+                args.spend_decision,
             )
+        if args.exp_command == "list":
+            return _handler_exp_cli_service._cmd_exp_list(args.directory, args.format)
         if args.exp_command == "validate":
             return _handler_exp_cli_service._cmd_exp_validate(args.directory)
         if args.exp_command == "author-expectation":

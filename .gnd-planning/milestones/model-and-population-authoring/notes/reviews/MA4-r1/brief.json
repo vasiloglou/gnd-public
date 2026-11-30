@@ -1,0 +1,120 @@
+{
+  "base": "8ca3b23c",
+  "claims": [],
+  "created": "2026-11-28T17:01:43.760295+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/reviews/MA4-r1/diff.patch",
+      "sha256": "c4b8835787477bd84a50b4d81524c5f5c74707d5fbc7a01e1e816eb26364aa86"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json",
+      "sha256": "3a1b2e9e1e3cd1bbe5ab68d30c5f7eeb1e29949324323f116eeb79e7975ee0b4"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA4/mypy-valid.txt",
+      "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/evidence/MA4/valid.py",
+      "sha256": "67f8dc8dcdace9dc1fb342e817754209cd894f6931e29772fa6ca82c17caba31"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "1d49ae3471dc7be6c657c3e89678bf3b8575a27667c2ef6711a3d74ed6d12b46"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "617ecb1848a3bb6f50ec38cf9283d745e0170c205b80fe73d4b62ab38b0037ae"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "406454d4cec103250214cc5de1b610d1709d138d231e29675ef01044b9c08739"
+    },
+    {
+      "path": "dev/components/modules/codegen.md",
+      "sha256": "481977ae0589160033f6ab9a3ccb7ac017bced7294dffa92e8be8b96786eb3b4"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "bc3dff9fe24e750b86a8ed55955d377cb31e04d5163fc713d97e61b3039e9cce"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "190eef6ebb24b30bcdacf91a36d3934b971f48ca7c1297d5bc75444c4fd5624a"
+    },
+    {
+      "path": "src/gnd/codegen/typed_rows.py",
+      "sha256": "8c299c5760e40c56b68b4f375adbb5d89bf59983279351f412d3c448705130ec"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "0e8deec4468425935b663c0f5c2f0f7b67f2f9bcdda7da5df994f4fbafd2a469"
+    },
+    {
+      "path": "src/gnd/extract/projection.py",
+      "sha256": "82d5e208b9d2681b87bfc5b66caa819e8e5be2f236f1526c2abac9f91747932a"
+    },
+    {
+      "path": "src/gnd/model_queries.py",
+      "sha256": "13f49791c5f164e611c0b5f1b0a6c919cbac1864937b52092c25c372f6f1e6ef"
+    },
+    {
+      "path": "src/gnd/population.py",
+      "sha256": "48e79b924050e85d05de712a20931f61a70131c1dfc147f3b5b9574bec40f7b4"
+    },
+    {
+      "path": "src/gnd/popvalidate.py",
+      "sha256": "2656a80d430dea42dcf0a464627925dd43ce0fc2a84a3a2ac0606020059db538"
+    },
+    {
+      "path": "src/gnd/schema/orm-meta.schema.json",
+      "sha256": "bbac3e5a0844d3dee04506a52f7c2abf775218cb80dfc319121d9945d4c89fff"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+      "sha256": "bbac3e5a0844d3dee04506a52f7c2abf775218cb80dfc319121d9945d4c89fff"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/population-format.md",
+      "sha256": "df437c000bf58a73cc1ea097084e54870c4b0006cad637add9ed0450210420cb"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+      "sha256": "39d642fe09b277fb8b4f7ea7b326219bb9472b5d6f8c0144279c55b358e6d344"
+    },
+    {
+      "path": "src/gnd/terms.py",
+      "sha256": "34094fc149a7fd4ea030fd22e4ee0c570d0155647b17d5af106800a669540e95"
+    },
+    {
+      "path": "src/gnd/values.py",
+      "sha256": "3b6ffe5dada7ea764add058eb5b98dfeb7042781ef517d83de006379d742adb9"
+    },
+    {
+      "path": "tests/fixtures/typed-populations/structured.orm.yaml",
+      "sha256": "ab688cd6c849504d45ea665ded7115a32451bdc7cba6d09592a7aa7e2d41abf1"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "1dd91aa3e82330b3e41798d2ea4aab5bdec7a998f9a35f6889cb8fc5d4ec1135"
+    },
+    {
+      "path": "tests/test_composite_populations.py",
+      "sha256": "4e45d4628d1f2a4551e417d3ea41b40fac1c49bcb3e87aa0ce357d6ae736a547"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/phase-MA4-spec.md",
+      "sha256": "02f8a821b6c7f9240fdc9eee92b315405c25f61b1d0854c49152f753a15cc9fb"
+    }
+  ],
+  "head": "06baed0eb30d44d80339c8430dcfa86ac0aae670",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the new declared types, native component lookup, model and population validation, identity, type generation, unusual valid inputs and scalar compatibility. Use only small ordinary fixtures. No attack simulation or vulnerability reproduction.",
+  "subject": "phase",
+  "version": 1
+}

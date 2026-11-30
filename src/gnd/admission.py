@@ -8,6 +8,7 @@ from typing import Any
 from gnd.checker import CheckReport
 from gnd.model import Model
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population
 from gnd.popvalidate import resolve_primitive, resolve_reference_value_type
 from gnd.semantic_adapter import canonical_scalar
@@ -97,7 +98,7 @@ def build_admission(
         fact = population.facts[fact_type_id][index]
         node_keys: set[TypedKey] = set()
         opaque: set[OpaqueLocation] = set()
-        for role in fact_type.get("roles") or []:
+        for role in ordered_declared_roles(fact_type):
             role_name = str(role["role_name"])
             object_type = str(role["object_type"])
             value = fact.get(role_name)

@@ -1,0 +1,57 @@
+{
+  "notice_release": "0.6.0",
+  "notice_commit": "4fa91552f34fb5ba1305bd9c3642bc27b76fe86a",
+  "notice_wheel_sha256": "baee2de3cdd2fcbbc2af6fccc6a8ebd005e026a9ee444210504b30ff0871e15c",
+  "target_release": "0.7.0",
+  "base_commit": "97b4d429db36d43af123ade3b81276d6ce1ee114",
+  "base_regenerated_f7_tsv_sha256": "10afd4d4ae435a2fcba301d86ef085ce16934a1e07be1bb63de39989e2081ee9",
+  "target_tsv_sha256": "486f4e340eff57751679497a9c65cd309a8f705f403a3a220b78e83fdc500928",
+  "moves": 1373,
+  "spellings": 1252,
+  "identity_counts_by_row": {
+    "same object": 1351,
+    "bound SPEC_RULE_ID": 1,
+    "bound CONCLUSIONS_RULE_ID": 1,
+    "absent from facade": 17,
+    "absent": 3
+  },
+  "spellings_by_disposition": {
+    "retain": 1206,
+    "keep current import": 26,
+    "retired (RI2, #297)": 17,
+    "retired (FU5, #114)": 3
+  },
+  "patch_old_rows": 20,
+  "patched_historical_spellings": 18,
+  "removed_spellings_with_old_patch_sites": 0,
+  "rf6_inherited_failures": [
+    "tests/test_rf6_packages.py::test_all_predecessor_import_bindings_and_metadata",
+    "tests/test_rf6_packages.py::test_deleted_binding_is_observed",
+    "tests/test_rf6_packages.py::test_new_package_scope_is_complete",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.checker.check_legacy]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.AggregateAnalysis]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._derivation_atoms]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._derivation_head_term_issues]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._derivation_variable_primitives]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._load_meta_schema]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._rule_value_range_order]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model._rule_value_range_type]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.analyze_aggregate]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.analyze_declared_aggregate]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.derivation_dependency_edges]",
+    "tests/test_rf6_packages.py::test_original_definition_body_is_verbatim[gnd.model.yaml_stream_guard_error]",
+    "tests/test_rf6_packages.py::test_package_size_targets_and_over_ceiling_negative"
+  ],
+  "guard_inherited_failures": [
+    "tests/test_rf6_query_policy.py::test_dynamic_candidate_inventory_is_complete_and_live",
+    "tests/test_rf6_query_policy.py::test_dynamic_duplicate_inventory_row_is_refused"
+  ],
+  "inherited_ruff_diagnostics": [
+    "tests/test_growth_rows.py:228:5: I001 [*] Import block is un-sorted or un-formatted",
+    "tests/test_growth_rows.py:273:9: RET501 [*] Do not explicitly `return None` in function if it is the only possible return value",
+    "tests/test_growth_rows.py:273:9: PLR1711 [*] Useless `return` statement at end of function",
+    "tests/test_growth_rows.py:282:5: I001 [*] Import block is un-sorted or un-formatted",
+    "tests/test_growth_rows.py:298:5: I001 [*] Import block is un-sorted or un-formatted",
+    "tests/test_growth_rows.py:348:5: I001 [*] Import block is un-sorted or un-formatted"
+  ]
+}

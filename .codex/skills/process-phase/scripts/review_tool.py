@@ -501,11 +501,25 @@ def pick_reviewer(args, settings) -> str:
     name = args.reviewer or settings["reviewer"]
     if name != "auto":
         return name
+    driver = getattr(args, "driver", None)
+    if driver:
+        return "codex" if driver == "claude" else "claude"
     if os.environ.get("CLAUDECODE"):
         return "codex"
     if any(key.startswith("CODEX_") for key in os.environ):
         return "claude"
     raise Stop("reviewer = auto, and neither Claude Code nor Codex is running this: pass --reviewer")
+
+
+def cmd_reviewer(args, settings) -> int:
+    """Print the effective reviewer role without starting a reviewer."""
+    tool = pick_reviewer(args, settings)
+    key = tool + "_model"
+    explicit = read_json(SETTINGS_FILE) if SETTINGS_FILE.is_file() else {}
+    model = settings[key]
+    source = "configured" if key in explicit and model else "built-in"
+    print(json.dumps(dict(role="reviewer", tool=tool, model=model or "default", model_source=source)))
+    return 0
 
 
 def command(name: str, settings: dict) -> tuple[list[str], str]:
@@ -877,6 +891,9 @@ def main(argv=None) -> int:
     brief.add_argument("--claim", action="append", default=[])
     brief.add_argument("--base")
     brief.add_argument("--pr", type=int)
+    role = sub.add_parser("reviewer", help="show the effective reviewer role as JSON")
+    role.add_argument("--driver", choices=("codex", "claude"))
+    role.set_defaults(reviewer=None)
     run = sub.add_parser("run", help="start the reviewer in the other harness")
     run.add_argument("dir")
     run.add_argument("--reviewer", choices=("codex", "claude"))
@@ -899,7 +916,7 @@ def main(argv=None) -> int:
         if args.command == "_watch":
             return watch(repo_root(), Path(args.dir))
         settings = load_settings()
-        return {"brief": cmd_brief, "run": cmd_run, "status": cmd_status, "post": cmd_post,
+        return {"brief": cmd_brief, "reviewer": cmd_reviewer, "run": cmd_run, "status": cmd_status, "post": cmd_post,
                 "sanitize": cmd_sanitize}[args.command](args, settings)
     except Stop as error:
         print(f"error: {error}", file=sys.stderr)

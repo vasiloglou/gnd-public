@@ -1,0 +1,19 @@
+{
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/public-import-retirement/notes/public-import-retirement-plan.md",
+    "sha256": "d25d2e2bd233a084ef7f36b84a6987c9266f43027af17127f6c34c4492f06e74",
+    "media_type": "text/markdown"
+  },
+  "schema_version": 2,
+  "rubric": {
+    "name": "public-import-retirement milestone plan",
+    "criteria": [
+      "Check whether the release gate enforces retention through a public notice-bearing release before any separately authorized removal. Test the case where the notice is only under Unreleased.",
+      "Check that aliases, defining homes, wrappers, prior retirements and first-party patch sites receive distinct observable dispositions and that third-party usage inference remains bounded.",
+      "Cite the affected plan clause and a discriminating case. Consult only directly relevant files. Do not run tests, build, or delegate.",
+      "Read the three supplied artifacts or the plan, and only directly relevant local files. Do not execute tests, build or delegate.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

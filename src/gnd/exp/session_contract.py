@@ -859,7 +859,7 @@ class _DataDrivenContractV6(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     schema_version: Literal[DECLARED_ADAPTER_SESSION_CONTRACT_VERSION]
-    prompt_format: Literal["absolute-v1", "portable-v1"] = "absolute-v1"
+    prompt_format: Literal["absolute-v1", "portable-v1", "portable-v2"] = "absolute-v1"
     experiment_id: NonEmptyString
     max_attempts: int = Field(gt=0)
     wall_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
@@ -1066,7 +1066,7 @@ class DataDrivenContract(BaseModel):
         PATCH_SESSION_CONTRACT_VERSION,
         JUDGMENT_SESSION_CONTRACT_VERSION,
     ]
-    prompt_format: Literal["absolute-v1", "portable-v1"] = "absolute-v1"
+    prompt_format: Literal["absolute-v1", "portable-v1", "portable-v2"] = "absolute-v1"
     experiment_id: NonEmptyString
     max_attempts: int = Field(gt=0)
     wall_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
@@ -1074,6 +1074,11 @@ class DataDrivenContract(BaseModel):
     adapter: AdapterDeclaration | None = None
     candidate_edits: CandidateEdits | None = None
     ranking: tuple[RankingMetric, ...] | None = None
+
+    @property
+    def portable_media(self) -> bool:
+        """Select the explicit host-independent candidate inventory contract."""
+        return self.prompt_format == "portable-v2"
 
     @property
     def profile(self) -> SessionProfile:
@@ -1310,6 +1315,9 @@ def _read_contract_document(path: Path, root: Path) -> tuple[object, str]:
                     ],
                 )
             raw = stream.read(MAX_SESSION_CONTRACT_BYTES + 1)
+            if len(raw) > MAX_SESSION_CONTRACT_BYTES:
+                message = f"session contract exceeds the {MAX_SESSION_CONTRACT_BYTES}-byte cap"
+                raise SessionContractError(message, [_issue(str(path), message)])
     except SessionContractError:
         raise
     except ManifestError as error:

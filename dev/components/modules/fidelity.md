@@ -22,20 +22,20 @@ The reference-scheme multiset matcher and its four-outcome partition (PANEL-5).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `FidelityPartitionError` | class(RuntimeError) | 72 | A matcher invariant broke: the four extracted outcomes do not sum to the |
-| `FactEvidence` | class | 96 | One extracted fact paired with its actual matcher outcome. |
-| `FactTypeMatch` | class | 104 | One fact type's matched counts for one case. |
-| `FactTypeMatch.precision_numerator(self) -> int` | method | 130 | (no docstring) |
-| `FactTypeMatch.precision_denominator(self) -> int` | method | 134 | INCLUSIVE: every extracted fact, unresolved and ambiguous ones |
-| `FactTypeMatch.recall_numerator(self) -> int` | method | 140 | (no docstring) |
-| `FactTypeMatch.recall_denominator(self) -> int` | method | 144 | (no docstring) |
-| `FactTypeMatch.unresolved_numerator(self) -> int` | method | 148 | (no docstring) |
-| `FactTypeMatch.unresolved_denominator(self) -> int` | method | 152 | (no docstring) |
-| `FactTypeMatch.precision(self) -> float \| None` | method | 156 | (no docstring) |
-| `FactTypeMatch.recall(self) -> float \| None` | method | 160 | (no docstring) |
-| `FactTypeMatch.unresolved_rate(self) -> float \| None` | method | 164 | (no docstring) |
-| `match_fact_type(fact_type_id, source_facts, extracted_facts, *, model, applicable, resolver, index)…` | function | 409 | Match one fact type's facts and return its counts. |
-| `match_case(source_facts, extracted_facts, *, model, applicable) -> list[FactTypeMatch]` | function | 539 | Every fact type the artifact declares, for one case, sorted by id. |
+| `FidelityPartitionError` | class(RuntimeError) | 73 | A matcher invariant broke: the four extracted outcomes do not sum to the |
+| `FactEvidence` | class | 97 | One extracted fact paired with its actual matcher outcome. |
+| `FactTypeMatch` | class | 105 | One fact type's matched counts for one case. |
+| `FactTypeMatch.precision_numerator(self) -> int` | method | 131 | (no docstring) |
+| `FactTypeMatch.precision_denominator(self) -> int` | method | 135 | INCLUSIVE: every extracted fact, unresolved and ambiguous ones |
+| `FactTypeMatch.recall_numerator(self) -> int` | method | 141 | (no docstring) |
+| `FactTypeMatch.recall_denominator(self) -> int` | method | 145 | (no docstring) |
+| `FactTypeMatch.unresolved_numerator(self) -> int` | method | 149 | (no docstring) |
+| `FactTypeMatch.unresolved_denominator(self) -> int` | method | 153 | (no docstring) |
+| `FactTypeMatch.precision(self) -> float \| None` | method | 157 | (no docstring) |
+| `FactTypeMatch.recall(self) -> float \| None` | method | 161 | (no docstring) |
+| `FactTypeMatch.unresolved_rate(self) -> float \| None` | method | 165 | (no docstring) |
+| `match_fact_type(fact_type_id, source_facts, extracted_facts, *, model, applicable, resolver, index)…` | function | 410 | Match one fact type's facts and return its counts. |
+| `match_case(source_facts, extracted_facts, *, model, applicable) -> list[FactTypeMatch]` | function | 540 | Every fact type the artifact declares, for one case, sorted by id. |
 
 ## gnd.fidelity.report — `src/gnd/fidelity/report.py`
 Components: fidelity.report

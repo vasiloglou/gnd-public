@@ -32,6 +32,7 @@ from __future__ import annotations
 from typing import Any
 
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 
 __all__ = ["ProjectionGateError", "audit_allowlist", "project"]
 
@@ -95,6 +96,11 @@ def _expected_required(
     metadata fields, and a fact-items node names exactly its enclosing role
     set — a binary fact type has two role slots the way a tuple has two slots.
     """
+    if ((len(segs) == 7 and segs[:3] == ("properties", "facts", "properties")
+         and segs[4:6] == ("items", "properties"))
+            or (len(segs) == 5 and segs[:3] == ("properties", "instances", "properties")
+                and segs[4] == "items")) and node.get("type") == "object":
+        return list(node.get("properties") or {})
     if segs == ():
         return ["population", "facts"]
     if segs == ("properties", "population"):
@@ -245,23 +251,35 @@ def _build_projection(model: Any) -> dict[str, Any]:
     * fact items carry ``additionalProperties: false`` plus full-role
       ``required`` (arity, validated to reject none of the 451).
     """
+    from gnd.model_queries import CompositePrimitive
+
+    index = ModelIndex.for_model(model)
+    role_types = index.role_object_types()
+
+    def value_shape(object_id):
+        primitive = index.primitive(object_id, variant="strict")
+        if isinstance(primitive, CompositePrimitive):
+            fields = {name: {"$ref": "#/$defs/scalar"} for name, _ in primitive.fields}
+            return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+        return {"$ref": "#/$defs/scalar"}
+
     instance_properties = {
-        str(object_type["id"]): {"type": "array", "items": {"$ref": "#/$defs/scalar"}}
+        str(object_type["id"]): {"type": "array", "items": value_shape(object_type["id"])}
         for object_type in model.object_types
     }
     fact_properties: dict[str, Any] = {}
-    owned = {ft for declaration in model.reference_populations for ft in declaration["fact_types"]}
+    owned = {ft for declaration in model.reference_populations for ft in reference_fact_ids(declaration)}
     for fact_type in ModelIndex.for_model(model).iter_fact_types_shared():
         if fact_type["id"] in owned:
             continue
-        roles = [str(role["role_name"]) for role in (fact_type.get("roles") or [])]
+        roles = [str(role["role_name"]) for role in (ordered_declared_roles(fact_type))]
         fact_properties[str(fact_type["id"])] = {
             "type": "array",
             "items": {
                 "type": "object",
                 "additionalProperties": False,
                 "required": roles,
-                "properties": {name: {"$ref": "#/$defs/scalar"} for name in roles},
+                "properties": {name: value_shape(role_types[str(fact_type["id"])][name]) for name in roles},
             },
         }
     return {

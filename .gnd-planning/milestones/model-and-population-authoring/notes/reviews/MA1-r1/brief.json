@@ -1,0 +1,80 @@
+{
+  "base": "31ca8845",
+  "claims": [],
+  "created": "2026-11-28T16:35:00.376105+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/reviews/MA1-r1/diff.patch",
+      "sha256": "e18037f1bc9ebba64d964e5168782191c09736691f32cbcf56bb441f855fd5bc"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "40ff39e805b47a9a2023f2dabce8d06d8f9bc6fb29e54d28d5dc4a71469d25c2"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "66562bd573bbcbe0f59a007945f1ce28bccd7074786f47454c739d9c930c3941"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "f25d29fd49bcf06c4618807322f69f7b44924f7edd5fb35a9420362cb02da2c1"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "5bd3413d82493d929d6d21adb68de14a1b6c638f3b6783bfc0a1d140643ca6fc"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "1a93713c4e5c190e1cf225a6378a2ec90dd1e19cf491ad3da8133aa6986ca8ce"
+    },
+    {
+      "path": "src/gnd/documents.py",
+      "sha256": "576b0d8d485b6893a2a350c30a78df0c18c49dc1f6a4b542f8f19f70dd88b8d9"
+    },
+    {
+      "path": "src/gnd/model/__init__.py",
+      "sha256": "dbc331a3cc51f2e0fc192fcc70cbb858a2874fb3843cbf5c4c6f44121e67e0bc"
+    },
+    {
+      "path": "src/gnd/model/_authoring.py",
+      "sha256": "b49329b3a0abf67af281657853b421c9897467d83ed3b9169e2972531f6f9ba5"
+    },
+    {
+      "path": "src/gnd/model/_includes.py",
+      "sha256": "b542e76159a4e830dc8e4ab4d300af1cca61ff9b60c5c829780e23c43f6c7ad5"
+    },
+    {
+      "path": "src/gnd/model/_parsing.py",
+      "sha256": "02a1a66c73ae2732fcb3926ec2c3b6c3c97b138929d36d27029445a56c6ca87e"
+    },
+    {
+      "path": "src/gnd/model/_validation.py",
+      "sha256": "e7847e0da14ba429b818b1912874ee3b2fe29fe2879856e3fec9514feb1badaf"
+    },
+    {
+      "path": "tests/fixtures/model-authoring/explicit.orm.json",
+      "sha256": "42d74e03f5665969f6cdeb9bb0f62bc08aa6dfd9609ce848b9414618d36224d7"
+    },
+    {
+      "path": "tests/test_model_and_population_authoring_phase1.py",
+      "sha256": "aab63a48623d0bd5de5500855ee9645b53cc32415ebec7a28e5d10ed8bfe0eb4"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "04b35424825eb6778e745e8fa991791421d5f786286c8db076093cb0efdf56bb"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/phase-MA1-spec.md",
+      "sha256": "5bfad55bc0b5bd84cbc66c95b50569cd5b7c9854aea90f73f6e50168fef9d1a8"
+    }
+  ],
+  "head": "2188ed6613e35213ea7d9d82d42fe8d139a4d337",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the file-local defaults, unmodified raw identity, whole-field precedence, origin diagnostics and JSON/YAML/include/attachment cases. Use small ordinary modeling inputs, the worktree .venv interpreter, and a 45-second per-command limit. Review for correctness without attack simulation or vulnerability reproduction.",
+  "subject": "phase",
+  "version": 1
+}

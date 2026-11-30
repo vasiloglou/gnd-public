@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "run_sha256": "addd2c60e66d6131d5cede9ce2a7d0b88945f0488e0c997f31b914125838b07e",
+  "summary": "Accept after checking the final repair bytes independently, strengthening the public row oracle and runtime manifest, and repeating the original shared and certificate suites at the final source revision.",
+  "agreed_concerns": [
+    {
+      "title": "Require the actual guarded constraint verdict and exact row cardinalities in the native oracle, including a reordered model with renamed fact identifiers.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "guarded-tenths-hardcoded"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "fixture-variation-narrow"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "integrated-row-multiplicity"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Require the actual guarded constraint verdict and exact row cardinalities in the native oracle, including a reordered model with renamed fact identifiers."
+    },
+    {
+      "title": "Bind the replay to final Git source hashes, platform, dependency versions and wheel-identical output.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "runtime-identity-unrecorded"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity-unproven"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "runtime-identity-partial"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Bind the replay to final Git source hashes, platform, dependency versions and wheel-identical output."
+    },
+    {
+      "title": "Review the final runtime repair commit independently, retaining the reviewer's byte-bound opinion and substantive dispositions.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-review-repairs-unreviewed"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unreviewed-repairs"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "post-review-repairs-not-independently-reviewed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-close-01"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-bytes-post-review-repairs-unreviewed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "critical",
+      "summary": "Review the final runtime repair commit independently, retaining the reviewer's byte-bound opinion and substantive dispositions."
+    },
+    {
+      "title": "Repeat the original NA1 shared selection and COUNT certificate suite at final source and name the transient checkout-copy failure. Identify all retained raw summaries and differing phase selections.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "final-source-regression-gap"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "na1-failure-dismissed"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-verbatim-summary"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na1-transient-failure-undispositioned"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-close-02"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-shared-tallies-inconsistent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "transient-failure-unclosed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "verbatim-pytest-summary-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Repeat the original NA1 shared selection and COUNT certificate suite at final source and name the transient checkout-copy failure. Identify all retained raw summaries and differing phase selections."
+    },
+    {
+      "title": "Retain direct observations for Number sum, rational thirds, explicit binary64 conversion and the refused domain on sum.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-na3-verification"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-domain-sum-validation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "legacy-number-sum-parity-not-evidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "domain-on-sum-validation-refusal-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "group_id": "group-5",
+      "severity": "high",
+      "summary": "Retain direct observations for Number sum, rational thirds, explicit binary64 conversion and the refused domain on sum."
+    },
+    {
+      "title": "Exercise the original catalog and lexical boundaries with native work counters, the writer round trip for adjacent exact decimals, and identify the tests for each named obligation.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rev2-obligations-unmapped"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "catalog-row-boundary-unobserved"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na2-writer-roundtrip-deferred"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lexical-admission-bounds-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-6",
+      "severity": "medium",
+      "summary": "Exercise the original catalog and lexical boundaries with native work counters, the writer round trip for adjacent exact decimals, and identify the tests for each named obligation."
+    }
+  ],
+  "divergent_concerns": [],
+  "prioritized_fixes": [
+    {
+      "title": "Require the actual guarded constraint verdict and exact row cardinalities in the native oracle, including a reordered model with renamed fact identifiers.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "guarded-tenths-hardcoded"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "fixture-variation-narrow"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "integrated-row-multiplicity"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Require the actual guarded constraint verdict and exact row cardinalities in the native oracle, including a reordered model with renamed fact identifiers.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "guarded-tenths-hardcoded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "fixture-variation-narrow",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "integrated-row-multiplicity",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind the replay to final Git source hashes, platform, dependency versions and wheel-identical output.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "runtime-identity-unrecorded"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity-unproven"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "runtime-identity-partial"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Bind the replay to final Git source hashes, platform, dependency versions and wheel-identical output.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "runtime-identity-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "runtime-identity-unproven",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "runtime-identity-partial",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Review the final runtime repair commit independently, retaining the reviewer's byte-bound opinion and substantive dispositions.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-review-repairs-unreviewed"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unreviewed-repairs"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "post-review-repairs-not-independently-reviewed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-close-01"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-bytes-post-review-repairs-unreviewed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Review the final runtime repair commit independently, retaining the reviewer's byte-bound opinion and substantive dispositions.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-review-repairs-unreviewed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "unreviewed-repairs",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "post-review-repairs-not-independently-reviewed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-close-01",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-bytes-post-review-repairs-unreviewed",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Repeat the original NA1 shared selection and COUNT certificate suite at final source and name the transient checkout-copy failure. Identify all retained raw summaries and differing phase selections.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "final-source-regression-gap"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "na1-failure-dismissed"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-verbatim-summary"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na1-transient-failure-undispositioned"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-close-02"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-shared-tallies-inconsistent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "transient-failure-unclosed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "verbatim-pytest-summary-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Repeat the original NA1 shared selection and COUNT certificate suite at final source and name the transient checkout-copy failure. Identify all retained raw summaries and differing phase selections.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "final-source-regression-gap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "na1-failure-dismissed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-verbatim-summary",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na1-transient-failure-undispositioned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-close-02",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-shared-tallies-inconsistent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "transient-failure-unclosed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "verbatim-pytest-summary-absent",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Retain direct observations for Number sum, rational thirds, explicit binary64 conversion and the refused domain on sum.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-na3-verification"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-domain-sum-validation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "legacy-number-sum-parity-not-evidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "domain-on-sum-validation-refusal-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Retain direct observations for Number sum, rational thirds, explicit binary64 conversion and the refused domain on sum.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-na3-verification",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-domain-sum-validation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "legacy-number-sum-parity-not-evidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "domain-on-sum-validation-refusal-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Exercise the original catalog and lexical boundaries with native work counters, the writer round trip for adjacent exact decimals, and identify the tests for each named obligation.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rev2-obligations-unmapped"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "catalog-row-boundary-unobserved"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na2-writer-roundtrip-deferred"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lexical-admission-bounds-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Exercise the original catalog and lexical boundaries with native work counters, the writer round trip for adjacent exact decimals, and identify the tests for each named obligation.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rev2-obligations-unmapped",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "catalog-row-boundary-unobserved",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na2-writer-roundtrip-deferred",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lexical-admission-bounds-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

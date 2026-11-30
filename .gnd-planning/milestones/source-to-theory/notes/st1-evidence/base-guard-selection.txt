@@ -1,0 +1,36 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_dynamic_candidate_inventory_is_complete_and_live _____________
+tests/test_rf6_query_policy.py:166: in test_dynamic_candidate_inventory_is_complete_and_live
+    assert_dynamic_inventory(found, rows)
+tests/test_rf6_query_policy.py:126: in assert_dynamic_inventory
+    assert found == approved
+E   AssertionError: assert Counter({('sr...t[role]'): 1}) == Counter({('sr...id, ())'): 1})
+E     
+E     Omitting 8563 identical items, use -vv to show
+E     Left contains 26 more items:
+E     {('src/gnd/growth_rows.py', '<module>', 'Callable[[Reply], Mapping[str, str]]'): 1,
+E      ('src/gnd/growth_rows.py', '<module>', 'Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | int | float | bool | None]'): 1,
+E      ('src/gnd/growth_rows.py', '<module>', 'Mapping[str, Any]'): 2,
+E      ('src/gnd/growth_rows.py', '<module>', 'Mapping[str, str]'): 1,...
+E     
+E     ...Full output truncated (23 lines hidden), use '-vv' to show
+_______________ test_dynamic_duplicate_inventory_row_is_refused ________________
+tests/test_rf6_query_policy.py:191: in test_dynamic_duplicate_inventory_row_is_refused
+    assert_dynamic_inventory(found, rows)
+tests/test_rf6_query_policy.py:126: in assert_dynamic_inventory
+    assert found == approved
+E   AssertionError: assert Counter({('sr...t[role]'): 1}) == Counter({('sr...id, ())'): 1})
+E     
+E     Omitting 8563 identical items, use -vv to show
+E     Left contains 26 more items:
+E     {('src/gnd/growth_rows.py', '<module>', 'Callable[[Reply], Mapping[str, str]]'): 1,
+E      ('src/gnd/growth_rows.py', '<module>', 'Callable[[str, str, Mapping[str, Any], Mapping[str, Any]], SourceQuantity | str | int | float | bool | None]'): 1,
+E      ('src/gnd/growth_rows.py', '<module>', 'Mapping[str, Any]'): 2,
+E      ('src/gnd/growth_rows.py', '<module>', 'Mapping[str, str]'): 1,...
+E     
+E     ...Full output truncated (23 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_rf6_query_policy.py::test_dynamic_candidate_inventory_is_complete_and_live
+FAILED tests/test_rf6_query_policy.py::test_dynamic_duplicate_inventory_row_is_refused
+2 failed, 1 passed in 3.71s

@@ -1,0 +1,858 @@
+diff --git a/.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/cli-successors.json b/.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/cli-successors.json
+new file mode 100644
+index 00000000..be53e0e9
+--- /dev/null
++++ b/.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/cli-successors.json
+@@ -0,0 +1,7 @@
++{
++  "_cmd_exp_run": {
++    "after": "e487523007cbdbc662106f98449722d0662b1b05073492821b94d604fab3b32d",
++    "before": "37d3022c3808c0d32b76631b799bd4c6423e2b2f037ce8030fa01df21fdd3c86",
++    "home": "gnd.commands.exp"
++  }
++}
+diff --git a/.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/session-body-successors.json b/.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/session-body-successors.json
+new file mode 100644
+index 00000000..7398f55f
+--- /dev/null
++++ b/.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/session-body-successors.json
+@@ -0,0 +1,27 @@
++{
++  "_classify": {
++    "ast_sha256": "8cf6baee99c80e5f755e09585cbeb946f91d36fc5f5427a45da5871b6d8c33ab",
++    "path": "src/gnd/exp/session_records.py",
++    "predecessor_sha256": "f86cab2b9d6709f75309e62a6ac7e5e05d6cf76dc3007b5a01adf2bf821bd6f6"
++  },
++  "_collect_candidate": {
++    "ast_sha256": "64171149ef3bcbc27f445f219f21f873e3296b7cb0cf5436d6c3fce11cba71b8",
++    "path": "src/gnd/exp/session_records.py",
++    "predecessor_sha256": "fe6d23f292e8844ac9e5190e7de43ea2bf7de36052ef5398f021f9d2c729a5c6"
++  },
++  "_evaluate": {
++    "ast_sha256": "75676e36de99bf9fbf94bcce715cada7745c3c4357943c8d992927247af500dc",
++    "path": "src/gnd/exp/session_replay.py",
++    "predecessor_sha256": "02c7bf76fb6af560335555f3f38354f333d6bf3ded069d0db1a59f529e6c1899"
++  },
++  "_load_attempt_from_fd": {
++    "ast_sha256": "7c34ff99e00a506c60285a7b4b29afa49bb6e496eeee2d8db7fc3a00ff449831",
++    "path": "src/gnd/exp/session_store.py",
++    "predecessor_sha256": "62375b79922a63ac4b589154ce8e4ec6222b55df3f7da3eaeb2758c819611141"
++  },
++  "reconstruct": {
++    "ast_sha256": "a25103c6f41cb2ebf9244a98c3a19feda4a2cae95ef0aa59beee4db9026b8ab1",
++    "path": "src/gnd/exp/session_replay.py",
++    "predecessor_sha256": "0c29d7626896339fcf19c9cc98c244b6b36af26ab466ddcc6aaa93c4743acde4"
++  }
++}
+diff --git a/dev/components/modules/exp.md b/dev/components/modules/exp.md
+index 9f78bab3..e95b1c7d 100644
+--- a/dev/components/modules/exp.md
++++ b/dev/components/modules/exp.md
+@@ -40,8 +40,8 @@ The close gate — a two-set difference plus pointer resolvability (plan 03-02).
+ | --- | --- | --- | --- |
+ | `CloseFinding` | class | 260 | One undischarged obligation. |
+ | `CloseResult` | class | 277 | The gate's evaluation. ``findings`` empty means the experiment closes. |
+-| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1234 | Evaluate every close obligation and return them ALL. |
+-| `close_outcome(result) -> int` | function | 1343 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
++| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1245 | Evaluate every close obligation and return them ALL. |
++| `close_outcome(result) -> int` | function | 1354 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
+ 
+ ## gnd.exp.conclusions — `src/gnd/exp/conclusions.py`
+ Components: exp.conclusions
+@@ -151,12 +151,13 @@ Closed, digest-bound contracts for data-driven experiment sessions.
+ | `CandidateEdits` | class(BaseModel) | 899 | (no docstring) |
+ | `RankingMetric` | class(BaseModel) | 924 | (no docstring) |
+ | `DataDrivenContract` | class(BaseModel) | 1054 | Version-dispatched contract normalized for the session runtime. |
+-| `DataDrivenContract.profile(self) -> SessionProfile` | method | 1079 | Runtime-only shared capabilities; selection never mutates model equality. |
+-| `DataDrivenContract.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1087 | Dispatch the closed wire version before parsing either schema. |
+-| `DataDrivenContract.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1138 | Route JSON through the version dispatcher above. |
+-| `DataDrivenContract.required_cases(self) -> tuple[SessionCase, ...]` | method | 1221 | Required cases in their contract order. |
+-| `read_session_contract(path, *, experiment_root, experiment_id) -> DataDrivenContract` | function | 1614 | Load, close, path-check, and recompute every contract byte binding. |
+-| `read_session_contract_with_digest(path, *, experiment_root, experiment_id) -> tuple[DataDrivenContr…` | function | 1628 | Return the validated contract and the SHA-256 of the same descriptor read. |
++| `DataDrivenContract.portable_media(self) -> bool` | method | 1079 | Select the explicit host-independent candidate inventory contract. |
++| `DataDrivenContract.profile(self) -> SessionProfile` | method | 1084 | Runtime-only shared capabilities; selection never mutates model equality. |
++| `DataDrivenContract.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1092 | Dispatch the closed wire version before parsing either schema. |
++| `DataDrivenContract.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1143 | Route JSON through the version dispatcher above. |
++| `DataDrivenContract.required_cases(self) -> tuple[SessionCase, ...]` | method | 1226 | Required cases in their contract order. |
++| `read_session_contract(path, *, experiment_root, experiment_id) -> DataDrivenContract` | function | 1619 | Load, close, path-check, and recompute every contract byte binding. |
++| `read_session_contract_with_digest(path, *, experiment_root, experiment_id) -> tuple[DataDrivenContr…` | function | 1633 | Return the validated contract and the SHA-256 of the same descriptor read. |
+ 
+ ## gnd.exp.session_control — `src/gnd/exp/session_control.py`
+ Components: exp.service
+@@ -305,7 +306,7 @@ Version-7 orchestration and read-only reconstruction of its exact evidence.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `reconstruct(store, contract, *, allow_terminal, policy_sha256)` | function | 263 | Reject partial, stale or tampered evidence before another invocation. |
++| `reconstruct(store, contract, *, allow_terminal, policy_sha256)` | function | 264 | Reject partial, stale or tampered evidence before another invocation. |
+ 
+ ## gnd.exp.session_runtime — `src/gnd/exp/session_runtime.py`
+ Components: exp.session_runtime
+@@ -313,7 +314,7 @@ Version-7 orchestration and read-only reconstruction of its exact evidence.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `run(contract, *, contract_sha256, adapter_policy, prompt, candidate_root, run_root, verifier, decla…` | async function | 72 | (no docstring) |
++| `run(contract, *, contract_sha256, adapter_policy, prompt, candidate_root, run_root, verifier, decla…` | async function | 73 | (no docstring) |
+ 
+ ## gnd.exp.session_store — `src/gnd/exp/session_store.py`
+ Components: exp.session_store
+@@ -322,20 +323,20 @@ Append-only, digest-linked evidence for programmatic experiment sessions.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `SessionStore` | class | 329 | Publish the immutable evidence tree for one trusted session run. |
+-| `SessionStore.attempt_path(self, attempt_index) -> Path` | method | 450 | (no docstring) |
+-| `SessionStore.launch_path(self, attempt_index) -> Path` | method | 455 | (no docstring) |
+-| `SessionStore.inventory_candidate(self, candidate_root) -> CandidateInventory` | method | 460 | (no docstring) |
+-| `SessionStore.publish_launch_intent(self, *, attempt_index, contract_sha256, policy_sha256, adapter,…` | method | 464 | Durably consume an attempt index immediately before agent launch. |
+-| `SessionStore.publish_declared_launch_intent(self, *, attempt_index, contract_sha256, policy_id, pol…` | method | 509 | Durably consume an attempt index for a declared adapter. |
+-| `SessionStore.stage_patch_candidate(self, *, attempt_index, base_root, base_sha256, proposal_raw, co…` | method | 589 | (no docstring) |
+-| `SessionStore.stage_candidate(self, *, attempt_index, candidate_root, _patch_source_identity) -> Sta…` | method | 631 | Freeze a candidate after agent cleanup and expose that snapshot to verifiers. |
+-| `SessionStore.publish_feedback(self, *, attempt_index, feedback, staged_candidate) -> EvidenceFile` | method | 861 | Stage canonical current-attempt feedback before ``attempt.json``. |
+-| `SessionStore.publish_attempt(self, *, attempt_index, candidate_root, invocation, verifier_payloads,…` | method | 901 | Publish raw evidence followed by the canonical immutable attempt index. |
+-| `SessionStore.publish_best(self, record) -> Path` | method | 1159 | Atomically point ``best.json`` at the exact immutable attempt manifest. |
+-| `SessionStore.best_identity(self) -> BestAttemptIdentity \| None` | method | 1693 | Identity selected by the most recent validated reconstruction. |
+-| `SessionStore.best_record(self) -> AttemptRecord \| None` | method | 1697 | Selected patch-session attempt, after validated reconstruction. |
+-| `SessionStore.read_resume_state(self, contract, *, expected_payload_versions) -> ResumeState` | method | 1702 | Validate all immutable records and reconstruct the next controller state. |
+-| `SessionStore.publish_result(self, result) -> Path` | method | 1992 | Append the terminal session claim without changing an attempt or pointer. |
++| `SessionStore.attempt_path(self, attempt_index) -> Path` | method | 452 | (no docstring) |
++| `SessionStore.launch_path(self, attempt_index) -> Path` | method | 457 | (no docstring) |
++| `SessionStore.inventory_candidate(self, candidate_root) -> CandidateInventory` | method | 462 | (no docstring) |
++| `SessionStore.publish_launch_intent(self, *, attempt_index, contract_sha256, policy_sha256, adapter,…` | method | 466 | Durably consume an attempt index immediately before agent launch. |
++| `SessionStore.publish_declared_launch_intent(self, *, attempt_index, contract_sha256, policy_id, pol…` | method | 511 | Durably consume an attempt index for a declared adapter. |
++| `SessionStore.stage_patch_candidate(self, *, attempt_index, base_root, base_sha256, proposal_raw, co…` | method | 591 | (no docstring) |
++| `SessionStore.stage_candidate(self, *, attempt_index, candidate_root, _patch_source_identity) -> Sta…` | method | 633 | Freeze a candidate after agent cleanup and expose that snapshot to verifiers. |
++| `SessionStore.publish_feedback(self, *, attempt_index, feedback, staged_candidate) -> EvidenceFile` | method | 865 | Stage canonical current-attempt feedback before ``attempt.json``. |
++| `SessionStore.publish_attempt(self, *, attempt_index, candidate_root, invocation, verifier_payloads,…` | method | 905 | Publish raw evidence followed by the canonical immutable attempt index. |
++| `SessionStore.publish_best(self, record) -> Path` | method | 1164 | Atomically point ``best.json`` at the exact immutable attempt manifest. |
++| `SessionStore.best_identity(self) -> BestAttemptIdentity \| None` | method | 1699 | Identity selected by the most recent validated reconstruction. |
++| `SessionStore.best_record(self) -> AttemptRecord \| None` | method | 1703 | Selected patch-session attempt, after validated reconstruction. |
++| `SessionStore.read_resume_state(self, contract, *, expected_payload_versions) -> ResumeState` | method | 1708 | Validate all immutable records and reconstruct the next controller state. |
++| `SessionStore.publish_result(self, result) -> Path` | method | 1998 | Append the terminal session claim without changing an attempt or pointer. |
+ 
+ ## gnd.exp.session_v7 — `src/gnd/exp/session_v7.py`
+ Components: exp.session_runtime
+diff --git a/src/gnd/commands/exp.py b/src/gnd/commands/exp.py
+index 52ffb9a9..42281e2b 100644
+--- a/src/gnd/commands/exp.py
++++ b/src/gnd/commands/exp.py
+@@ -343,7 +343,7 @@ def _cmd_exp_run(
+ 
+         locator = (
+             f"../session.contract.json (sha256:{contract_sha256})"
+-            if contract.prompt_format == "portable-v1"
++            if contract.prompt_format in {"portable-v1", "portable-v2"}
+             else str(contract_path.absolute())
+         )
+         prompt = (
+diff --git a/src/gnd/exp/close.py b/src/gnd/exp/close.py
+index a5487b0f..43770949 100644
+--- a/src/gnd/exp/close.py
++++ b/src/gnd/exp/close.py
+@@ -877,7 +877,7 @@ def _declared_case_findings(
+     from gnd.exp.session_contract import (
+         SessionContractError,
+         TransitionAcceptance,
+-        read_session_contract,
++        read_session_contract_with_digest,
+     )
+     from gnd.exp.session_eval import case_decision
+     from gnd.exp.session_store import SessionResult, SessionStore
+@@ -888,14 +888,23 @@ def _declared_case_findings(
+     except (ValidationError, ValueError, RecursionError):
+         session_result = None
+     if session_result is not None:
++        contract_path = experiment_root / SESSION_CONTRACT_FILENAME
+         if session_result.schema_version not in {5, 6, 7}:
++            # An older terminal envelope has no binding. Historical runs may
++            # lack a retained contract, but portable-v2 requires that binding.
++            try:
++                declared = _rf7_input.loads(_read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES))
++            except (OSError, ValueError, RecursionError):
++                return []
++            if isinstance(declared, dict) and declared.get("prompt_format") == "portable-v2":
++                return [_session_finding(run.root.name, "portable-v2 requires a contract-bound terminal result")]
+             return []
+-        contract_path = experiment_root / SESSION_CONTRACT_FILENAME
+         try:
+-            raw = _read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES)
+-            document = _rf7_input.loads(raw)
+-            selected_id = experiment_id or document["experiment_id"]
+-            contract = read_session_contract(
++            selected_id = experiment_id
++            if selected_id is None:
++                raw = _read_capped(contract_path, MAX_SESSION_CONTRACT_READ_BYTES)
++                selected_id = _rf7_input.loads(raw)["experiment_id"]
++            contract, contract_digest = read_session_contract_with_digest(
+                 contract_path,
+                 experiment_root=experiment_root,
+                 experiment_id=selected_id,
+@@ -933,7 +942,7 @@ def _declared_case_findings(
+             for row in session_result.walk_floors
+         }
+         case_names = ", ".join(sorted(expected)) or "<none>"
+-        if session_result.contract_sha256 != hashlib.sha256(raw).hexdigest():
++        if session_result.contract_sha256 != contract_digest:
+             return [
+                 _session_finding(
+                     run.root.name,
+@@ -956,6 +965,7 @@ def _declared_case_findings(
+                 run.root,
+                 run_id=run.root.name,
+                 contract_id=contract.experiment_id,
++                portable_media=contract.portable_media,
+             )
+             if session_result.schema_version in {6, 7}:
+                 from gnd.exp.session_replay import reconstruct
+@@ -976,7 +986,8 @@ def _declared_case_findings(
+                     expected_payload_versions=case_payload_versions(contract, experiment_root),
+                 )
+             if (
+-                hashlib.sha256(attempt_bytes).hexdigest()
++                record.evaluation.contract_sha256 != contract_digest
++                or hashlib.sha256(attempt_bytes).hexdigest()
+                 != session_result.best_attempt_manifest_sha256
+                 or record.candidate_inventory.tree_sha256 != session_result.best_candidate_sha256
+             ):
+diff --git a/src/gnd/exp/session.py b/src/gnd/exp/session.py
+index ba1bfd42..d16149ca 100644
+--- a/src/gnd/exp/session.py
++++ b/src/gnd/exp/session.py
+@@ -631,6 +631,7 @@ async def run_session(
+         root,
+         run_id=root.name,
+         contract_id=contract.experiment_id,
++        portable_media=contract.portable_media,
+     )
+     resume = store.read_resume_state(contract, expected_payload_versions=payload_versions)
+ 
+@@ -779,9 +780,10 @@ async def run_session(
+         identity = validated_resume.best_attempt_identity
+         if identity != best_identity:
+             raise ValueError("best pointer changed before result publication")
++        bind_contract = has_walk_floor or contract.portable_media
+         result = SessionResult(
+             schema_version=contract.profile.select_result(
+-                walk=has_walk_floor, redaction=redaction is not None,
++                walk=bind_contract, redaction=redaction is not None,
+                 transition=any(isinstance(case.acceptance, TransitionAcceptance) for case in contract.cases),
+             ),
+             run_id=root.name,
+@@ -798,7 +800,7 @@ async def run_session(
+             },
+             acceptance_modes=tuple(sorted({case.acceptance.mode for case in contract.cases})),
+             redaction=redaction,
+-            contract_sha256=(contract_sha256 if has_walk_floor else None),
++            contract_sha256=(contract_sha256 if bind_contract else None),
+             walk_floors=tuple(
+                 sorted(
+                     (
+diff --git a/src/gnd/exp/session_contract.py b/src/gnd/exp/session_contract.py
+index 009e010e..cf7e83be 100644
+--- a/src/gnd/exp/session_contract.py
++++ b/src/gnd/exp/session_contract.py
+@@ -859,7 +859,7 @@ class _DataDrivenContractV6(BaseModel):
+     model_config = ConfigDict(extra="forbid", frozen=True)
+ 
+     schema_version: Literal[DECLARED_ADAPTER_SESSION_CONTRACT_VERSION]
+-    prompt_format: Literal["absolute-v1", "portable-v1"] = "absolute-v1"
++    prompt_format: Literal["absolute-v1", "portable-v1", "portable-v2"] = "absolute-v1"
+     experiment_id: NonEmptyString
+     max_attempts: int = Field(gt=0)
+     wall_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+@@ -1066,7 +1066,7 @@ class DataDrivenContract(BaseModel):
+         PATCH_SESSION_CONTRACT_VERSION,
+         JUDGMENT_SESSION_CONTRACT_VERSION,
+     ]
+-    prompt_format: Literal["absolute-v1", "portable-v1"] = "absolute-v1"
++    prompt_format: Literal["absolute-v1", "portable-v1", "portable-v2"] = "absolute-v1"
+     experiment_id: NonEmptyString
+     max_attempts: int = Field(gt=0)
+     wall_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+@@ -1075,6 +1075,11 @@ class DataDrivenContract(BaseModel):
+     candidate_edits: CandidateEdits | None = None
+     ranking: tuple[RankingMetric, ...] | None = None
+ 
++    @property
++    def portable_media(self) -> bool:
++        """Select the explicit host-independent candidate inventory contract."""
++        return self.prompt_format == "portable-v2"
++
+     @property
+     def profile(self) -> SessionProfile:
+         """Runtime-only shared capabilities; selection never mutates model equality."""
+diff --git a/src/gnd/exp/session_judgments.py b/src/gnd/exp/session_judgments.py
+index d827dbf6..fc067b78 100644
+--- a/src/gnd/exp/session_judgments.py
++++ b/src/gnd/exp/session_judgments.py
+@@ -29,7 +29,7 @@ def authority(contract, experiment):
+             modes[bound.path] = (experiment / bound.path).lstat().st_mode
+         read_judgment_policy(files[gate.policy.path])
+         trusted = experiment / gate.trusted_root
+-        _, leaves = _collect_candidate(trusted)
++        _, leaves = _collect_candidate(trusted, portable_media=contract.portable_media)
+         for leaf in leaves:
+             name = gate.trusted_root + "/" + leaf.entry.path
+             files[name] = leaf.data
+diff --git a/src/gnd/exp/session_patch.py b/src/gnd/exp/session_patch.py
+index cb06a565..071ec0ec 100644
+--- a/src/gnd/exp/session_patch.py
++++ b/src/gnd/exp/session_patch.py
+@@ -144,7 +144,7 @@ def apply_candidate_patch(
+         try:
+             from gnd.exp.session_records import _collect_candidate
+ 
+-            inventory, collected = _collect_candidate(base_root)
++            inventory, collected = _collect_candidate(base_root, portable_media=contract.portable_media)
+             if inventory.tree_sha256 != base_sha256:
+                 _refuse("stale-base", "base bytes differ from bound identity")
+             files = {leaf.entry.path: leaf.data for leaf in collected}
+diff --git a/src/gnd/exp/session_records.py b/src/gnd/exp/session_records.py
+index 7f444ad0..8ca07a89 100644
+--- a/src/gnd/exp/session_records.py
++++ b/src/gnd/exp/session_records.py
+@@ -1037,8 +1037,24 @@ class _CollectedFile:
+     data: bytes = field(repr=False)
+ 
+ 
+-def _classify(path: str, data: bytes) -> tuple[str, str | None]:
+-    media_type = mimetypes.guess_type(path, strict=False)[0] or "application/octet-stream"
++# These exact values participate in the portable-v2 evidence digest.
++_PORTABLE_MEDIA = {
++    ".csv": "text/csv",
++    ".json": "application/json",
++    ".md": "text/markdown",
++    ".py": "text/x-python",
++    ".tsv": "text/tab-separated-values",
++    ".txt": "text/plain",
++    ".yaml": "application/yaml",
++    ".yml": "application/yaml",
++}
++
++
++def _classify(path: str, data: bytes, *, portable_media: bool = False) -> tuple[str, str | None]:
++    if portable_media:
++        media_type = _PORTABLE_MEDIA.get(PurePosixPath(path).suffix.lower(), "application/octet-stream")
++    else:
++        media_type = mimetypes.guess_type(path, strict=False)[0] or "application/octet-stream"
+     try:
+         data.decode("utf-8")
+     except UnicodeDecodeError:
+@@ -1051,6 +1067,7 @@ def _classify(path: str, data: bytes) -> tuple[str, str | None]:
+ def _collect_candidate(
+     root: Path,
+     *,
++    portable_media: bool = False,
+     expected_identity: tuple[int, int] | None = None,
+     bound_fd: int | None = None,
+ ) -> tuple[CandidateInventory, tuple[_CollectedFile, ...]]:
+@@ -1186,7 +1203,7 @@ def _collect_candidate(
+             ):
+                 raise ValueError(f"candidate file {relative} changed while being read")
+             total_bytes += len(data)
+-            media_type, encoding = _classify(relative, data)
++            media_type, encoding = _classify(relative, data, portable_media=portable_media)
+             entry = CandidateFile(
+                 path=relative,
+                 media_type=media_type,
+diff --git a/src/gnd/exp/session_replay.py b/src/gnd/exp/session_replay.py
+index 884d9165..2d44eae6 100644
+--- a/src/gnd/exp/session_replay.py
++++ b/src/gnd/exp/session_replay.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import json  # noqa: F401 -- historical compatibility binding
++from functools import partial
+ 
+ from gnd import input_policy as _rf7_input
+ from gnd.admission_validation import constraint_annotations, validate_reference_transport
+@@ -75,7 +76,7 @@ def _model(case, experiment):
+     return model, references
+ 
+ 
+-def _evaluate(case, raw, process_exit, snapshot, experiment, digest, contract_sha, run_root=None):
++def _evaluate(case, raw, process_exit, snapshot, experiment, digest, contract_sha, run_root=None, *, portable_media=False):
+     if isinstance(case.acceptance, TestsAcceptance):
+         return validate_tests_payload(
+             raw,
+@@ -150,7 +151,7 @@ def _evaluate(case, raw, process_exit, snapshot, experiment, digest, contract_sh
+             update={"coverage": {ft: row for ft, row in result.coverage.items() if ft not in owned}}
+         )
+     observations = observe_expected_outputs(
+-        case, {f.entry.path: f.entry.sha256 for f in _collect_candidate(snapshot)[1]}
++        case, {f.entry.path: f.entry.sha256 for f in _collect_candidate(snapshot, portable_media=portable_media)[1]}
+     )
+     result = result.model_copy(update={"expected_outputs": observations})
+     if case.judgment_gate is not None:
+@@ -262,6 +263,7 @@ def _feedback(contract, evaluation, invocation, disposition, experiment, redacti
+ 
+ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
+     """Reject partial, stale or tampered evidence before another invocation."""
++    collect = partial(_collect_candidate, portable_media=contract.portable_media)
+     store._assert_store_layout()
+     if (store.root / "result.json").exists() and not allow_terminal:
+         raise ValueError("terminal runs cannot resume")
+@@ -338,7 +340,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
+             or (policy_sha256 is not None and launch.policy_sha256 != policy_sha256)
+         ):
+             raise ValueError("launch/invocation binding differs")
+-        inventory, _ = _collect_candidate(directory / record.candidate_snapshot)
++        inventory, _ = collect(directory / record.candidate_snapshot)
+         if inventory != record.candidate_inventory:
+             raise ValueError("snapshot inventory differs")
+         edit = record.candidate_edit
+@@ -359,7 +361,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
+                     if index > 1
+                     else directory / "base"
+                 )
+-                base_hash = _collect_candidate(base)[0].tree_sha256
++                base_hash = collect(base)[0].tree_sha256
+                 parsed_proposal = read_patch_document(proposal)
+                 mode = proposal_mode(parsed_proposal, contract)
+                 if edit.mode != mode:
+@@ -374,7 +376,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
+                     allow_initial_seed=index == 1,
+                 )
+                 if files != {
+-                    f.entry.path: f.data for f in _collect_candidate(directory / "candidate")[1]
++                    f.entry.path: f.data for f in collect(directory / "candidate")[1]
+                 }:
+                     raise ValueError("proposal reconstruction differs")
+         results = []
+@@ -391,6 +393,7 @@ def reconstruct(store, contract, *, allow_terminal=False, policy_sha256=None):
+                     inventory.tree_sha256,
+                     contract_sha,
+                     store.root,
++                    portable_media=contract.portable_media,
+                 )
+             )
+         rebuilt = AttemptEvaluation(
+diff --git a/src/gnd/exp/session_runtime.py b/src/gnd/exp/session_runtime.py
+index 7842c5fe..e296b1c0 100644
+--- a/src/gnd/exp/session_runtime.py
++++ b/src/gnd/exp/session_runtime.py
+@@ -7,6 +7,7 @@ import json  # noqa: F401 -- historical compatibility binding
+ import stat
+ import tempfile
+ import time
++from functools import partial
+ from pathlib import Path
+ 
+ from gnd.agents import InvocationStatus
+@@ -92,7 +93,11 @@ async def run(
+         raise ValueError("declared adapter policy does not match the session contract")
+     candidate = Path(candidate_root).absolute()
+     experiment = candidate.parent
+-    store = SessionStore(run_root, run_id=Path(run_root).name, contract_id=contract.experiment_id)
++    collect = partial(_collect_candidate, portable_media=contract.portable_media)
++    store = SessionStore(
++        run_root, run_id=Path(run_root).name, contract_id=contract.experiment_id,
++        portable_media=contract.portable_media,
++    )
+     if contract.profile.judgments:
+         from gnd.exp.session_judgments import prepare
+ 
+@@ -109,13 +114,13 @@ async def run(
+         raise ValueError("retained run has exhausted its controller budget")
+     if (
+         state.next_attempt_index > 1
+-        and _collect_candidate(candidate)[0]
+-        != _collect_candidate(store.attempt_path(state.next_attempt_index - 1) / "candidate")[0]
++        and collect(candidate)[0]
++        != collect(store.attempt_path(state.next_attempt_index - 1) / "candidate")[0]
+     ):
+         raise ValueError("resume inbox differs from the preceding immutable candidate")
+     for index in range(state.next_attempt_index, contract.max_attempts + 1):
+         started = time.monotonic()
+-        inventory, original = _collect_candidate(candidate)
++        inventory, original = collect(candidate)
+         before = {f.entry.path: f.data for f in original}
+         feedback_sha = None if feedback_raw is None else _sha(feedback_raw)
+         effective = declared_effective_prompt(
+@@ -188,12 +193,12 @@ async def run(
+                     proposal_raw = _read(candidate, patch_path)
+                     after = {
+                         f.entry.path: f.data
+-                        for f in _collect_candidate(candidate)[1]
++                        for f in collect(candidate)[1]
+                         if f.entry.path != patch_path
+                     }
+                     protected_modes = {
+                         f.entry.path: f.entry.executable
+-                        for f in _collect_candidate(candidate)[1]
++                        for f in collect(candidate)[1]
+                         if f.entry.path != patch_path
+                     }
+                     if after != before or protected_modes != {
+@@ -264,6 +269,7 @@ async def run(
+                                 staged.inventory.tree_sha256,
+                                 contract_sha256,
+                                 store.root,
++                                portable_media=contract.portable_media,
+                             )
+                         )
+                     except (ValueError, OSError, TypeError, KeyError, RuntimeError) as error:
+@@ -316,7 +322,7 @@ async def run(
+             )
+             files = {
+                 "candidate/" + f.entry.path: f.data
+-                for f in _collect_candidate(staged.snapshot_path)[1]
++                for f in collect(staged.snapshot_path)[1]
+             }
+             if index == 1 and contract.candidate_edits is not None:
+                 files.update({"base/" + name: raw for name, raw in before.items()})
+@@ -418,7 +424,7 @@ async def run(
+                 fd = _open_root(candidate)
+                 try:
+                     _clear_directory_fd(fd)
+-                    for leaf in _collect_candidate(staged.snapshot_path)[1]:
++                    for leaf in collect(staged.snapshot_path)[1]:
+                         _write_new_file_at(
+                             fd,
+                             tuple(leaf.entry.path.split("/")),
+diff --git a/src/gnd/exp/session_store.py b/src/gnd/exp/session_store.py
+index 795cc533..e09f1f34 100644
+--- a/src/gnd/exp/session_store.py
++++ b/src/gnd/exp/session_store.py
+@@ -335,11 +335,13 @@ class SessionStore:
+         *,
+         run_id: str,
+         contract_id: str | None = None,
++        portable_media: bool = False,
+     ):
+         if not run_id.strip():
+             raise ValueError("run_id cannot be empty")
+         if contract_id is not None and not contract_id.strip():
+             raise ValueError("contract_id cannot be empty")
++        self._portable_media = portable_media
+         self.root = Path(root)
+         self.run_id = run_id.strip()
+         self.contract_id = contract_id.strip() if contract_id is not None else self.run_id
+@@ -458,7 +460,7 @@ class SessionStore:
+         return self._launches_root / f"{attempt_index:04d}.json"
+ 
+     def inventory_candidate(self, candidate_root: str | Path) -> CandidateInventory:
+-        inventory, _ = _collect_candidate(Path(candidate_root))
++        inventory, _ = _collect_candidate(Path(candidate_root), portable_media=self._portable_media)
+         return inventory
+ 
+     def publish_launch_intent(
+@@ -602,7 +604,7 @@ class SessionStore:
+         name = "patch-input-" + secrets.token_hex(8)
+         executable = set()
+         if base_root is not None:
+-            inventory, _ = _collect_candidate(Path(base_root))
++            inventory, _ = _collect_candidate(Path(base_root), portable_media=contract.portable_media)
+             executable = {f.path for f in inventory.files if f.executable}
+         published_identity = []
+         publish_directory_once(
+@@ -650,7 +652,9 @@ class SessionStore:
+             self._validate_staged_candidate(cached)
+             return cached
+ 
+-        inventory, files = _collect_candidate(source, expected_identity=_patch_source_identity)
++        inventory, files = _collect_candidate(
++            source, expected_identity=_patch_source_identity, portable_media=self._portable_media,
++        )
+         staging = self._staging_root / f"{attempt_index:04d}-{secrets.token_hex(8)}"
+         staging_root_fd = self._open_owned_directory(self._staging_root)
+         staging_fd = -1
+@@ -971,6 +975,7 @@ class SessionStore:
+                 )
+             observed_inventory, candidate_files = _collect_candidate(
+                 staged.snapshot_path,
++                portable_media=self._portable_media,
+                 expected_identity=staged._snapshot_identity,
+             )
+             if observed_inventory != staged.inventory:
+@@ -1466,6 +1471,7 @@ class SessionStore:
+             )
+             observed_inventory, _ = _collect_candidate(
+                 self.root / record.candidate_snapshot,
++                portable_media=contract.portable_media if contract is not None else self._portable_media,
+                 bound_fd=candidate_fd,
+             )
+         except (OSError, ValueError) as error:
+diff --git a/src/gnd/skills/gnd-dev-session/SKILL.md b/src/gnd/skills/gnd-dev-session/SKILL.md
+index 7c16f896..66b6a1fe 100644
+--- a/src/gnd/skills/gnd-dev-session/SKILL.md
++++ b/src/gnd/skills/gnd-dev-session/SKILL.md
+@@ -283,6 +283,19 @@ profiles and contracts that omit this selector retain their original absolute
+ locator. The selector applies to prompt identity. Adapter policy, candidate
+ content and elapsed times have their own evidence fields.
+ 
++For portable candidate inventories, select `"prompt_format": "portable-v2"` in a v6–v8
++contract before the first run. It uses the same relative prompt locator and classifies
++candidate files by their final suffix, ignoring case. JSON uses `application/json`,
++YAML and YML use `application/yaml`, TXT uses `text/plain`, MD uses `text/markdown`,
++CSV uses `text/csv`, TSV uses `text/tab-separated-values`, and PY uses `text/x-python`.
++Every other suffix or suffixless filename uses `application/octet-stream`. Valid UTF-8
++bytes carry the UTF-8 encoding label. Candidate and inventory digests use these values
++during publication and replay. Copy the entire experiment with its original contract,
++bound inputs, protected files and run records when relocating retained evidence.
++A v6 portable-v2 run uses the contract-bound result schema 5, including when no walk
++floor was declared. Recorded clock measurements and the declared adapter policy remain
++part of run identity.
++
+ Preserve the entire run directory, including its terminal `result.json`.
+ Versions 2, 3, 7 and 8 refuse attempts to resume a finished run after this
+ file is removed. Use `gnd exp run` again to allocate a fresh run directory.
+diff --git a/tests/support/rf8_sources.py b/tests/support/rf8_sources.py
+index caf5e33a..a0fcced7 100644
+--- a/tests/support/rf8_sources.py
++++ b/tests/support/rf8_sources.py
+@@ -63,15 +63,24 @@ def predecessor_body(node):
+ 
+ 
+ def reader_expected(row):
+-    if row['function'] != 'reconstruct':
+-        return row['ast_sha256']
+     import json
+     from pathlib import Path
+ 
+     evidence = Path(__file__).resolve().parents[2] / '.gnd-planning/milestones/code-refactoring/evidence'
+-    successor = json.loads((evidence / 'RF9-repair/reconstruct-successor.json').read_text())
+-    ep2 = evidence.parents[1] / 'input-and-evidence-portability/evidence/EP2/reconstruct-successor.json'
+-    current = json.loads(ep2.read_text())
+-    assert current['predecessor_sha256'] == successor['ast_sha256']
+-    assert (current['function'], current['path']) == (successor['function'], successor['path'])
+-    return current['ast_sha256']
++    portability = evidence.parents[1] / 'input-and-evidence-portability/evidence'
++    name = row['function']
++    expected = row['ast_sha256']
++    path = row['physical_path']
++    if name == 'reconstruct':
++        successor = json.loads((evidence / 'RF9-repair/reconstruct-successor.json').read_text())
++        ep2 = evidence.parents[1] / 'input-and-evidence-portability/evidence/EP2/reconstruct-successor.json'
++        current = json.loads(ep2.read_text())
++        assert current['predecessor_sha256'] == successor['ast_sha256']
++        assert (current['function'], current['path']) == (successor['function'], successor['path'])
++        expected = current['ast_sha256']
++    changes = json.loads((portability / 'EP3/session-body-successors.json').read_text())
++    if name in changes:
++        change = changes[name]
++        assert change['path'] == path and change['predecessor_sha256'] == expected
++        expected = change['ast_sha256']
++    return expected
+diff --git a/tests/test_refactoring_session_contracts.py b/tests/test_refactoring_session_contracts.py
+index 606a6cd7..de3dd088 100644
+--- a/tests/test_refactoring_session_contracts.py
++++ b/tests/test_refactoring_session_contracts.py
+@@ -97,20 +97,21 @@ def test_portable_session_prompt_identity(version, tmp_path, monkeypatch):
+ 
+ 
+ @pytest.mark.parametrize("version", range(1, 9))
+-def test_portable_selector_wire_versions(version, tmp_path, monkeypatch):
++@pytest.mark.parametrize("selector", ["portable-v1", "portable-v2"])
++def test_portable_selector_wire_versions(version, selector, tmp_path, monkeypatch):
+     from gnd.exp.session_contract import DataDrivenContract
+ 
+     built = BUILDERS[version](tmp_path, monkeypatch)
+     path = built.root / "session.contract.json"
+     document = json.loads(path.read_bytes())
+     assert "prompt_format" not in DataDrivenContract.model_validate(document).model_dump()
+-    document["prompt_format"] = "portable-v1"
++    document["prompt_format"] = selector
+     if version < 6:
+         with pytest.raises(ValidationError):
+             DataDrivenContract.model_validate(document)
+     else:
+         contract = DataDrivenContract.model_validate(document)
+-        assert contract.model_dump()["prompt_format"] == "portable-v1"
++        assert contract.model_dump()["prompt_format"] == selector
+         document["prompt_format"] = "unknown"
+         with pytest.raises(ValidationError):
+             DataDrivenContract.model_validate(document)
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index f941ca0d..3269e0f9 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -61,14 +61,16 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+                          'after': {'algorithm_sha256': change['before']}}
+         assert change['before'] == successor['after']['algorithm_sha256']
+         successor = {**successor, 'after': {'algorithm_sha256': change['after']}}
+-    ep2 = ROOT / '.gnd-planning/milestones/input-and-evidence-portability/evidence/EP2/cli-successors.json'
+-    intake = json.loads(ep2.read_text()).get(name)
+-    if intake:
++    evidence = ROOT / '.gnd-planning/milestones/input-and-evidence-portability/evidence'
++    for phase, reason in (('EP2', 'bounded input acquisition'), ('EP3', 'portable prompt locator')):
++        intake = json.loads((evidence / phase / 'cli-successors.json').read_text()).get(name)
++        if not intake:
++            continue
+         predecessor = (successor['after']['algorithm_sha256'] if successor else
+                        hashlib.sha256(portable_dump(DEFINITIONS[name]).encode()).hexdigest())
+         assert intake['home'] == HOMES[name] and intake['before'] == predecessor
+         successor = {
+-            'home': intake['home'], 'reason': 'EP2 bounded input acquisition',
++            'home': intake['home'], 'reason': reason,
+             'before': successor['before'] if successor else {'algorithm_sha256': predecessor},
+             'after': {'algorithm_sha256': intake['after']},
+         }
+diff --git a/tests/test_rf8_structure.py b/tests/test_rf8_structure.py
+index 92de6bfd..0beb20c0 100644
+--- a/tests/test_rf8_structure.py
++++ b/tests/test_rf8_structure.py
+@@ -65,8 +65,6 @@ def test_unchanged_moved_bodies_and_shim_identity():
+                       if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                       and n.name == row['name']]
+         node = next((n for n in candidates if hashlib.sha256(predecessor_body(copy.deepcopy(n)).encode()).hexdigest() == row['ast_sha256']), candidates[-1])
+-        if row['name'] == 'reconstruct':
+-            row = dict(row, ast_sha256=reader_expected({'function': 'reconstruct'}))
+         if row['name'] == '_model':
+             successors = json.loads((ROOT / '.gnd-planning/milestones/model-composition/evidence/MC1/body-successors.json').read_text())
+             successor, = successors
+@@ -80,7 +78,8 @@ def test_unchanged_moved_bodies_and_shim_identity():
+             row = dict(row, ast_sha256=change["ast_sha256"])
+         # Run's public identity lookup intentionally changes; its end-to-end matrix is G3.
+         if row['name'] != 'run':
+-            assert hashlib.sha256(predecessor_body(node).encode()).hexdigest() == row['ast_sha256'], row['name']
++            expected = reader_expected({'function': row['name'], 'physical_path': row['new'], 'ast_sha256': row['ast_sha256']})
++            assert hashlib.sha256(predecessor_body(node).encode()).hexdigest() == expected, row['name']
+         old = importlib.import_module(row['old'][4:-3].replace('/', '.'))
+         new = importlib.import_module(row['new'][4:-3].replace('/', '.'))
+         assert getattr(old, row['name']) is getattr(new, row['name'])
+@@ -89,8 +88,7 @@ def test_unchanged_moved_bodies_and_shim_identity():
+ def test_reader_body_observer_can_fail():
+     rows = json.loads((EVIDENCE / 'reader-base.json').read_text())['functions']
+     for row in rows:
+-        if row['function'] == 'reconstruct':
+-            row = dict(row, ast_sha256=reader_expected({'function': 'reconstruct'}))
++        row = dict(row, ast_sha256=reader_expected(row))
+         source = (ROOT / row['physical_path']).read_text()
+         node = next(n for n in ast.walk(ast.parse(source))
+                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == row['function'])
+diff --git a/tests/test_session_evidence_portability.py b/tests/test_session_evidence_portability.py
+index 5ddb0573..e6c376fa 100644
+--- a/tests/test_session_evidence_portability.py
++++ b/tests/test_session_evidence_portability.py
+@@ -1,4 +1,4 @@
+-"""Compare raw portable-v1 session evidence while varying one input at a time."""
++"""Compare raw versioned session evidence while varying one input at a time."""
+ 
+ import hashlib
+ import json
+@@ -51,7 +51,7 @@ def roster_digest(observed):
+     return hashlib.sha256("\n".join(names).encode()).hexdigest()
+ 
+ 
+-def measure(version, tmp_path, monkeypatch):
++def measure(version, tmp_path, monkeypatch, selector="portable-v1", trials=None):
+     # The fixture includes the external command, its state and its policy.
+     # Rebuild each trial from the same pristine tree at the same absolute path.
+     work = tmp_path / "work"
+@@ -60,14 +60,14 @@ def measure(version, tmp_path, monkeypatch):
+     relative = built.root.relative_to(work)
+     contract = built.root / "session.contract.json"
+     content = json.loads(contract.read_bytes())
+-    content["prompt_format"] = "portable-v1"
++    content["prompt_format"] = selector
+     contract.write_text(json.dumps(content, sort_keys=True))
+     (built.root / "candidate" / "portable.txt").write_bytes(b"a")
+     seed = tmp_path / "seed"
+     work.rename(seed)
+     return {
+         trial: run_trial(trial, work, seed, relative, built, monkeypatch)
+-        for trial in ("baseline", "root", "host", "extension", "contract", "candidate", "clock")
++        for trial in trials or ("baseline", "root", "host", "extension", "contract", "candidate", "clock")
+     }
+ 
+ 
+@@ -165,3 +165,97 @@ def test_comparison_detects_absence_and_opaque_values():
+     }
+     assert roster_digest(baseline) != roster_digest(altered)
+     assert changed_coordinates(coordinates({"r.json": b"true"}), coordinates({"r.json": b"1"}))
++
++
++@pytest.mark.parametrize("version", [6, 7, 8])
++def test_v2_raw_evidence_repeats_across_root_and_registry(version, tmp_path, monkeypatch):
++    outputs = measure(version, tmp_path, monkeypatch, "portable-v2")
++    _, baseline = outputs["baseline"]
++    assert baseline == outputs["root"][1] == outputs["host"][1]
++    for trial in ("extension", "contract", "candidate", "clock"):
++        if trial != "extension":
++            assert baseline.keys() == outputs[trial][1].keys()
++        assert baseline != outputs[trial][1], trial
++    launch = json.loads(baseline["launches/0001.json"])
++    terminal = json.loads(baseline["result.json"])
++    assert terminal["contract_sha256"] == launch["contract_sha256"]
++    for trial in ("candidate", "extension"):
++        other = json.loads(outputs[trial][1]["launches/0001.json"])
++        assert other["candidate_inventory_sha256"] != launch["candidate_inventory_sha256"]
++    other = json.loads(outputs["contract"][1]["result.json"])
++    assert other["contract_sha256"] != terminal["contract_sha256"]
++    assert json.loads(outputs["clock"][1]["result.json"])["best_attempt_manifest_sha256"] != terminal["best_attempt_manifest_sha256"]
++
++
++@pytest.mark.parametrize(("filename", "media"), [
++    ("nested/X.CsV", "text/csv"), ("foo.JSON", "application/json"), ("README.md", "text/markdown"),
++    ("a.b.py", "text/x-python"), ("data.tsv", "text/tab-separated-values"), ("file.TXT", "text/plain"),
++    ("m.YAML", "application/yaml"), ("m.yml", "application/yaml"), ("a.unknown", "application/octet-stream"),
++    (".yaml", "application/octet-stream"), ("NOTICE", "application/octet-stream"),
++])
++def test_v2_media_and_encoding_are_independent(filename, media):
++    from gnd.exp.session_records import _classify
++
++    assert _classify(filename, b"x", portable_media=True) == (media, "utf-8")
++    assert _classify(filename, b"\xff", portable_media=True) == (media, None)
++
++
++@pytest.mark.parametrize("selector", ["absolute-v1", "portable-v1", "portable-v2"])
++@pytest.mark.parametrize("version", [6, 7, 8])
++def test_retained_evidence_replays_after_relocation(version, selector, tmp_path, monkeypatch):
++    from gnd.exp.close import _declared_case_findings, _session_runs
++    from gnd.exp.session import case_payload_versions
++    from gnd.exp.session_contract import read_session_contract
++    from gnd.exp.session_store import SessionStore
++
++    measure(version, tmp_path, monkeypatch, selector, ("baseline",))
++    original, = (tmp_path / "baseline").rglob("session.contract.json")
++    root = tmp_path / "copied-experiment"
++    shutil.copytree(original.parent, root)
++    path = root / original.name
++    run, = _session_runs(root)[0]
++    terminal = run.root / "result.json"
++    retained = evidence_tree(run.root)
++    # Old contracts reproduce their publishing registry. v2 must also replay on
++    # a host that disagrees about every type in the same candidate.
++    def registry(name, *, strict):
++        if selector == "portable-v2":
++            return "text/x-other", None
++        return ("text/plain" if Path(name).suffix == ".txt" else "application/octet-stream"), None
++
++    monkeypatch.setattr(mimetypes, "guess_type", registry)
++    contract = read_session_contract(path, experiment_root=root, experiment_id=json.loads(path.read_bytes())["experiment_id"])
++    store = SessionStore(run.root, run_id=run.root.name, contract_id=contract.experiment_id)
++    with pytest.raises(ValueError, match="terminal"):
++        store.read_resume_state(contract)
++    def findings():
++        return _declared_case_findings(run, root, terminal.read_bytes(), experiment_id=contract.experiment_id)
++
++    assert findings() == []
++    assert evidence_tree(run.root) == retained
++    if selector == "portable-v2":
++        if version == 6:
++            terminal_bytes = terminal.read_bytes()
++            downgraded = json.loads(terminal_bytes)
++            downgraded["schema_version"] = 3
++            for field in ("contract_sha256", "walk_floors", "redaction"):
++                del downgraded[field]
++            terminal.write_text(json.dumps(downgraded))
++            assert "contract-bound terminal" in str(findings())
++            terminal.write_bytes(terminal_bytes)
++        contract_bytes = path.read_bytes()
++        relabeled = json.loads(contract_bytes)
++        relabeled["prompt_format"] = "portable-v1"
++        path.write_text(json.dumps(relabeled))
++        assert "different session contract digest" in str(findings())
++        path.write_bytes(contract_bytes)
++        best = json.loads(terminal.read_bytes())["best_attempt"]
++        leaf, = (run.root / "attempts" / f"{best:04d}").rglob("portable.txt")
++        leaf.write_bytes(b"tampered")
++        assert findings()
++    elif version == 6:
++        # Historical v6 without a walk floor used an unbound terminal envelope.
++        # Exercise its complete immutable attempt reader on a disposable copy.
++        terminal.unlink()
++        state = store.read_resume_state(contract, expected_payload_versions=case_payload_versions(contract, root))
++        assert state.next_attempt_index > 1

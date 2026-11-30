@@ -1,0 +1,10 @@
+{
+  "baseline-corrected": {
+    "schema.txt": 3341,
+    "rows.jsonl": 581
+  },
+  "compact-corrected": {
+    "schema.txt": 3244,
+    "rows.jsonl": 581
+  }
+}

@@ -73,7 +73,7 @@ SAMPLE_FILE = "gnd-orm-core/SKILL.md"
 #: Twenty-four became twenty-six in milestone v1.2 with gnd-new-project, the
 #: `.gnd-planning/` scaffold, and twenty-six became twenty-eight in milestone
 #: v2.0 phase 6a with gnd-adopt, the GSD migration skill. type-induction-skills
-#: TS3 adds gnd-judge-fact-types and TS4 gnd-model-multivalued (two more links each).
+#: TS3 adds gnd-judge-fact-types, TS4 gnd-model-multivalued and induction-skill IS1 gnd-induce (two more links each).
 REPOSITORY_LINK_TARGETS: dict[str, str] = {
     ".claude/skills/gnd-export": "../../src/gnd/skills/gnd-export",
     ".codex/skills/gnd-export": "../../src/gnd/skills/gnd-export",
@@ -84,6 +84,9 @@ REPOSITORY_LINK_TARGETS: dict[str, str] = {
     ".claude/skills/gnd-extract": "../../src/gnd/skills/gnd-extract",
     ".claude/skills/gnd-judge-fact-types": "../../src/gnd/skills/gnd-judge-fact-types",
     ".claude/skills/gnd-model-multivalued": "../../src/gnd/skills/gnd-model-multivalued",
+    ".claude/skills/gnd-authoring": "../../src/gnd/skills/gnd-authoring",
+    ".claude/skills/gnd-consolidate": "../../src/gnd/skills/gnd-consolidate",
+    ".claude/skills/gnd-induce": "../../src/gnd/skills/gnd-induce",
     ".claude/skills/gnd-model-evolve": "../../src/gnd/skills/gnd-model-evolve",
     ".claude/skills/gnd-model-from-code": "../../src/gnd/skills/gnd-model-from-code",
     ".claude/skills/gnd-new-project": "../../src/gnd/skills/gnd-new-project",
@@ -101,6 +104,9 @@ REPOSITORY_LINK_TARGETS: dict[str, str] = {
     ".codex/skills/gnd-extract": "../../src/gnd/skills/gnd-extract",
     ".codex/skills/gnd-judge-fact-types": "../../src/gnd/skills/gnd-judge-fact-types",
     ".codex/skills/gnd-model-multivalued": "../../src/gnd/skills/gnd-model-multivalued",
+    ".codex/skills/gnd-authoring": "../../src/gnd/skills/gnd-authoring",
+    ".codex/skills/gnd-consolidate": "../../src/gnd/skills/gnd-consolidate",
+    ".codex/skills/gnd-induce": "../../src/gnd/skills/gnd-induce",
     ".codex/skills/gnd-model-evolve": "../../src/gnd/skills/gnd-model-evolve",
     ".codex/skills/gnd-model-from-code": "../../src/gnd/skills/gnd-model-from-code",
     ".codex/skills/gnd-new-project": "../../src/gnd/skills/gnd-new-project",
@@ -170,10 +176,18 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
         # The dev-tools components skill (08fcfd0e) is the same kind.
         ".claude/skills/components/SKILL.md",
         ".claude/skills/components/references/build.md",
+        ".claude/skills/components/references/handoff-rules.json",
+        ".claude/skills/components/references/phase-branch-rules.json",
+        ".claude/skills/components/references/phase-trial-rules.json",
+        ".claude/skills/components/references/search-rules.json",
         ".claude/skills/components/references/reader-brief.md",
         ".claude/skills/components/references/review.md",
         ".codex/skills/components/SKILL.md",
         ".codex/skills/components/references/build.md",
+        ".codex/skills/components/references/handoff-rules.json",
+        ".codex/skills/components/references/phase-branch-rules.json",
+        ".codex/skills/components/references/phase-trial-rules.json",
+        ".codex/skills/components/references/search-rules.json",
         ".codex/skills/components/references/reader-brief.md",
         ".codex/skills/components/references/review.md",
         # Later dev-tools deliveries: the components rules check, the
@@ -194,6 +208,7 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
         ".claude/skills/dev-handoff/SKILL.md",
         ".claude/skills/dev-handoff/agents/openai.yaml",
         ".claude/skills/dev-handoff/references/handoff.md",
+        ".claude/skills/dev-handoff/references/handoff.orm.json",
         ".claude/skills/dev-handoff/scripts/handoff.py",
         ".claude/skills/dev-handoff/scripts/handoff.settings.json",
         ".claude/skills/dev-takeover/SKILL.md",
@@ -201,6 +216,7 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
         ".codex/skills/dev-handoff/SKILL.md",
         ".codex/skills/dev-handoff/agents/openai.yaml",
         ".codex/skills/dev-handoff/references/handoff.md",
+        ".codex/skills/dev-handoff/references/handoff.orm.json",
         ".codex/skills/dev-handoff/scripts/handoff.py",
         ".codex/skills/dev-handoff/scripts/handoff.settings.json",
         ".codex/skills/dev-takeover/SKILL.md",

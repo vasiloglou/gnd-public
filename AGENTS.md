@@ -1,19 +1,19 @@
 # GND development agreements
 
-Use [start-milestone](.codex/skills/start-milestone/SKILL.md) to prepare or resume
+Use `/dvt-milestone:start-milestone` to prepare or resume
 milestone plans and their first draft phase spec. Use
-[process-phase](.codex/skills/process-phase/SKILL.md) for numbered phase execution.
-Use [process-milestone](.codex/skills/process-milestone/SKILL.md) to coordinate
+`/dvt-milestone:process-phase` for numbered phase execution.
+Use `/dvt-milestone:process-milestone` to coordinate
 a whole named milestone; `auto=true` requires explicit scoped owner delegation.
 The complete normative references are shipped in both real discovery roots;
 keep twins byte-for-byte and executable-mode identical. These three skills are
 delivered from dev-tools (`.devtools.toml`) and are not edited here; this
 repository's own rules for them are in
 [project.md](.codex/skills/process-phase/references/project.md). When unfinished work
-moves to another assistant or machine, use [dev-handoff](.codex/skills/dev-handoff/SKILL.md)
-on the leaving side and [dev-takeover](.codex/skills/dev-takeover/SKILL.md) on the receiving
+moves to another assistant or machine, use `/dvt-milestone:dev-handoff`
+on the leaving side and `/dvt-milestone:dev-takeover` on the receiving
 side, also delivered from dev-tools; the note informs and approves nothing. Use
-[review-pr](.codex/skills/review-pr/SKILL.md), delivered the same way, for an independent
+`/dvt-milestone:review-pr`, delivered the same way, for an independent
 review of a pull request; it posts only on the owner's approval for that pull request. The owned compatibility
 [plan-review-panel](.codex/skills/plan-review-panel/SKILL.md) requires an explicit
 handoff to the maintained advisory panel. No automatic sibling execution.
@@ -42,11 +42,14 @@ stated scope; handoffs between skills require an explicit user selection.
 | Skill | Entry point |
 |---|---|
 | gnd-adopt | [gnd-adopt](src/gnd/skills/gnd-adopt/SKILL.md) |
+| gnd-authoring | [gnd-authoring](src/gnd/skills/gnd-authoring/SKILL.md) |
 | gnd-codegen | [gnd-codegen](src/gnd/skills/gnd-codegen/SKILL.md) |
+| gnd-consolidate | [gnd-consolidate](src/gnd/skills/gnd-consolidate/SKILL.md) |
 | gnd-conformance | [gnd-conformance](src/gnd/skills/gnd-conformance/SKILL.md) |
 | gnd-dev-session | [gnd-dev-session](src/gnd/skills/gnd-dev-session/SKILL.md) |
 | gnd-export | [gnd-export](src/gnd/skills/gnd-export/SKILL.md) |
 | gnd-extract | [gnd-extract](src/gnd/skills/gnd-extract/SKILL.md) |
+| gnd-induce | [gnd-induce](src/gnd/skills/gnd-induce/SKILL.md) |
 | gnd-judge-fact-types | [gnd-judge-fact-types](src/gnd/skills/gnd-judge-fact-types/SKILL.md) |
 | gnd-model-evolve | [gnd-model-evolve](src/gnd/skills/gnd-model-evolve/SKILL.md) |
 | gnd-model-from-code | [gnd-model-from-code](src/gnd/skills/gnd-model-from-code/SKILL.md) |
@@ -118,3 +121,8 @@ it, and report a wrong result as a finding that names the input. A review
 round carries this check in its brief; the rule's full text is "Code fitted to
 its examples" in
 [standing-rules.md](.codex/skills/process-phase/references/standing-rules.md).
+
+## Released dvt workflow
+
+Use `/dvt-milestone:process-milestone` and the other `dvt-milestone:` commands for development workflow skills. Read `.devtools/project.md` for this repository’s rules.
+The plugin’s `.planning` path points to the existing `.gnd-planning` tree.

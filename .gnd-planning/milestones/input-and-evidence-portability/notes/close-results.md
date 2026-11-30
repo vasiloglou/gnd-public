@@ -1,0 +1,13 @@
+# Input boundaries and portable evidence results
+
+[EP1](../003-phase-EP1.md) measured all wire coordinates in three local sessions at two roots with one external policy. The historical portable-v1 fixtures produced 19, 24 and 43 files. Changing only the host MIME registry changed 59, 57 and 57 coordinates. Changing only the root changed zero. Changing the observed clock changed 12 for each version.
+
+[EP2](../005-phase-EP2.md) enumerated 274 parser-shaped calls in 104 modules of a 307-file source population. The reader inventory documents ownership, cap, parser limits, diagnostics and exclusions. Controls measured physical reads at the cap and one byte over, file growth during acquisition, header byte accounting, first refusal, parser budgets and validator-specific errors. The post-review selected run passed 393 tests. The ordinary guards passed 873 with two deselected. Ruff and the strict component index passed.
+
+[EP3](../007-phase-EP3.md) adds portable-v2 to v6–v8 session contracts. It uses a fixed suffix table and the existing relative prompt locator. The v6 producer selects the existing digest-bearing terminal envelope 5. Other profiles retain their historical publication shapes. A declared launch now authenticates the original contract when closing a retained legacy terminal envelope. A legacy declared-adapter archive needs that original contract for close verification.
+
+The [EP3 observations](../evidence/EP3/portable-v2-observations.json) compare raw file digests and every typed JSON coordinate on selected real offline adapter paths. The v6 roster contains 667 coordinates. V7 and v8 contain 1,160 and 2,245. Root and MIME trials match byte-for-byte for every version. Contract, candidate, clock and suffix trials change authenticated fields. In v6 the three added coordinates are the terminal digest, walk list and redaction field. The historical roster independently checks the rest. The relocation controls cover all nine combinations of contract version and historical or new selector. They retain full experiment inputs and invoke the work-session close checker. Normal resume refuses completed runs.
+
+Claude Code supplied one direct phase review for each phase. Each opinion covered its initial revision and led to repairs. The close panel is asked to review the resulting integrated evidence, including the reviewer and fixture limitations.
+
+The repaired EP3 focused selection passed 170 tests with one warning from the existing deliberately invalid Pydantic copy. Its independent architecture, inventory and source-identity subset passed 26 tests. The strict component index and Ruff passed.

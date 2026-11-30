@@ -1,0 +1,416 @@
+{
+  "source": {
+    "exit": 0,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "source-strict": {
+    "exit": 2,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Elm loses a necessary signature": {
+    "exit": 1,
+    "counts": {
+      "pass": 8,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Elm loses that claim too": {
+    "exit": 0,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Iris loses invitation": {
+    "exit": 1,
+    "counts": {
+      "pass": 8,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Yew retains invitation": {
+    "exit": 0,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Yew retains conjunction": {
+    "exit": 0,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Ash wrongly scheduled": {
+    "exit": 1,
+    "counts": {
+      "pass": 8,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "Rue wrongly omitted from known negatives": {
+    "exit": 1,
+    "counts": {
+      "pass": 8,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "fail"
+      ]
+    ],
+    "offenders": []
+  },
+  "Elm given conflicting invitation": {
+    "exit": 1,
+    "counts": {
+      "pass": 8,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": [
+      [
+        [
+          "Elm"
+        ]
+      ]
+    ]
+  },
+  "Ash given conflicting filing": {
+    "exit": 1,
+    "counts": {
+      "pass": 7,
+      "fail": 2,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": [
+      [
+        [
+          "Ash"
+        ]
+      ]
+    ]
+  },
+  "Ash given conflicting invitation": {
+    "exit": 1,
+    "counts": {
+      "pass": 7,
+      "fail": 2,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": [
+      [
+        [
+          "Ash"
+        ]
+      ]
+    ]
+  },
+  "Rue given conflicting invitation": {
+    "exit": 1,
+    "counts": {
+      "pass": 7,
+      "fail": 2,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": [
+      [
+        [
+          "Rue"
+        ]
+      ]
+    ]
+  },
+  "Rue given conflicting endorsement": {
+    "exit": 1,
+    "counts": {
+      "pass": 7,
+      "fail": 2,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "fail"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": [
+      [
+        [
+          "Rue"
+        ]
+      ]
+    ]
+  },
+  "partial claims": {
+    "exit": 4,
+    "counts": {
+      "pass": 8,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 1,
+      "vacuous": 1
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "unchecked"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "rostered note lacks invitation": {
+    "exit": 0,
+    "counts": {
+      "pass": 10,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "rostered poster invited": {
+    "exit": 0,
+    "counts": {
+      "pass": 10,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": []
+  },
+  "rostered poster lacks invitation": {
+    "exit": 0,
+    "counts": {
+      "pass": 9,
+      "fail": 0,
+      "warning": 1,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "derivations": [
+      [
+        "derivation:scheduled",
+        "pass"
+      ],
+      [
+        "derivation:known_unscheduled",
+        "pass"
+      ]
+    ],
+    "offenders": [
+      [
+        {
+          "$s": "Yew"
+        }
+      ]
+    ]
+  }
+}

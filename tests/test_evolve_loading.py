@@ -515,6 +515,8 @@ H3_BEFORE = json.loads((REPO_ROOT / "tests" / "fixtures" / "induced_knowledge"
 # leaked an ArtifactError now refuse by name. The fixture keeps the before-r2
 # measurement; these four rows are the ruled outcomes.
 IKE_Q3_RULED = {
+    # DB1 supports this intact guarded-exists catalog. Damaged inputs still refuse.
+    "pyrel/intact": ["return", "str"],
     "discover/missing": ["return", 66, None],
     "discover/linked": ["return", 74, None],
     "judgments/missing": ["return", 3, {"message": "invalid bound judgment input",

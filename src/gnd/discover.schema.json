@@ -828,6 +828,99 @@
           }
         }
       ]
+    },
+    "solver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "sat",
+            "z3"
+          ]
+        },
+        "completion": {
+          "type": "object",
+          "required": [
+            "status",
+            "alternatives"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "unique",
+                "ambiguous",
+                "no-fit",
+                "incomplete",
+                "refused"
+              ]
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "base",
+                  "role",
+                  "equals",
+                  "fee",
+                  "active_support",
+                  "inactive_support"
+                ]
+              }
+            }
+          }
+        },
+        "question": {
+          "type": "object",
+          "required": [
+            "status",
+            "kind",
+            "alternatives"
+          ],
+          "properties": {
+            "kind": {
+              "const": "hypothetical"
+            },
+            "status": {
+              "enum": [
+                "distinguished",
+                "equivalent-within-domain",
+                "incomplete"
+              ]
+            }
+          }
+        },
+        "audit": {
+          "type": "object",
+          "required": [
+            "scope",
+            "groups",
+            "excluded_declarations",
+            "protected_proposals_withheld"
+          ]
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "antecedent",
+                "consequent",
+                "provenance"
+              ]
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

@@ -1,0 +1,4 @@
+# DB3 completion
+
+Under the delegated auto ruling, accept the local database parity evidence for the fragments specified in 005. See the executable and machine-readable transcript in evidence/DB3. The native checker and direct backend agree on all three supported families with fully bound sources, and five guarded cases agree with the genuinely executed PyRel program. Compound-key membership fails on two disconnected component matches. Coverage omission is documented separately, including its native disagreement. The independent review reproduced the original bound-case evidence and requested two substantive evidence repairs plus one normalization improvement. All three are recorded in notes/reviews/DB3-r1/FINDINGS.md. The original broad run passed 904 with 41 deselected and two source-scan failures from the new disclosure convention; its exact successor retains the original inventory. No second independent review of the repaired evidence.
+18 passed in 12.11s

@@ -102,6 +102,7 @@ from gnd.conformance import ConformanceError, Finding
 from gnd.conformance.integrity import MAX_CONFORMANCE_BYTES, open_project_root
 from gnd.extract.bundle import bundle_stem
 from gnd.model import structured_derivation_ids
+from gnd.model_queries import ordered_declared_roles
 
 __all__ = [
     "DERIVED_TOOL_MODULE",
@@ -300,7 +301,7 @@ def expected_surface(model: Any) -> tuple[tuple[ExpectedTool, ...], tuple[Findin
 
     tools: list[ExpectedTool] = []
     for fact_type, fact_id in zip(fact_types, fact_ids, strict=True):
-        roles = [str(role.get("role_name")) for role in (fact_type.get("roles") or [])]
+        roles = [str(role.get("role_name")) for role in (ordered_declared_roles(fact_type))]
         try:
             parameters = symbol_table(roles, kind=f"role of fact type '{fact_id}'")
         except IdentifierError as error:

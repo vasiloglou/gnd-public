@@ -139,6 +139,11 @@ class ModelIndex:
         object.__setattr__(self, '_objects', objects)
         object.__setattr__(self, '_tables', {})
 
+    @staticmethod
+    def declaration_count(model: Model) -> int:
+        """Count live declarations without materializing an index or copying their contents."""
+        return len(model.object_types) + len(model.fact_types)
+
     @classmethod
     def for_model(cls, model: Model) -> ModelIndex:
         if not isinstance(model, Model):
@@ -192,6 +197,11 @@ class ModelIndex:
             while len(_CACHE) > _LIMIT:
                 _CACHE.popitem(last=False)
             return built
+
+    @staticmethod
+    def ordered_fact_declarations(model: Model) -> list[dict[str, Any]]:
+        """Return live rows in stable display order, preserving equal-ID declarations."""
+        return sorted(model.fact_types, key=lambda row: str(row.get("id")))
 
     @staticmethod
     def fact_map(model: Any, *, require_id: bool) -> dict[str, dict[str, Any]]:

@@ -2,6 +2,8 @@
 
 Steps 4, 5 and 6 of the protocol.
 
+When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
+
 ## Step 4 — Adversarial review of the diff
 
 ### Invocation

@@ -1,0 +1,702 @@
+{
+  "schema_version": 1,
+  "run_sha256": "ee4c0106e20b1155f8af8f0dee3a6a6bc94e72acfa7082506b4f189f72f7aa43",
+  "summary": "Four reviewers returned valid responses. Codex and Qwen recommended blocking the proposed close; Claude and GLM recommended revision. The results require exact final-wheel verification and a milestone-level accounting of historical test scope, independent review and remaining source qualifications.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "title": "Verify the installed final wheel",
+      "severity": "high",
+      "summary": "Build and install the final guides in a clean environment and compare installed resource bytes.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st2-final-wheel"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "packaging-not-reverified-for-final-skill-bytes"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "title": "Bound the sealed-trial claim",
+      "severity": "high",
+      "summary": "Identify exactly which reader prompt and model the ten responses exercised and which parts of the host and author guide changed.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewer-performance-pre-repair-only"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-sealed-reviewer-trials-not-rerun"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-3",
+      "title": "Independently inspect repair bytes",
+      "severity": "high",
+      "summary": "Bind the PR review and repair review to their respective diffs and document findings and scope.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repairs-lack-independent-diff-review"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-independent-diff-review-of-repaired-bytes"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-4",
+      "title": "Retain unsupported findings from source readers",
+      "severity": "high",
+      "summary": "Preserve the readers\u2019 own verdicts and distinguish domain coverage from representation assumptions and generalized provenance labels.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "final-reader-unsupported-softened"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-reader-provenance-qualification-closed-by-author-rationale"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "residual-provenance-qualification"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-5",
+      "title": "Bind the final evidence by digest",
+      "severity": "high",
+      "summary": "Publish a manifest of the two final arms and the review, proof and installation evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-close-evidence-not-digest-bound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-evidence-undigested"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-6",
+      "title": "Use milestone-level scope and gates",
+      "severity": "medium",
+      "summary": "Identify the complete milestone and both phases in the close record, and distinguish this record from the historical phase header.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "frontmatter-scope-and-gates-stale"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "stale-frontmatter-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-7",
+      "title": "Update the plan\u2019s readiness statement",
+      "severity": "medium",
+      "summary": "Link the accepted records from the canonical plan and retain the earlier readiness decision as history.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-readiness-stale"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-readiness-section-contradicts-close"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-8",
+      "title": "Disclose the proposed hard identity constraint",
+      "severity": "medium",
+      "summary": "Document the policy warning, why it exists and the observed consequence for a malformed population.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "example-hard-proposed-warning"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "hard-enforced-proposed-constraint-in-shipped-exemplar"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-9",
+      "title": "Describe the actual isolation mechanism",
+      "severity": "medium",
+      "summary": "Distinguish vendor controls and received tool traces from filesystem containment or a product-owned host.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "host-isolation-claim-unbacked"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-reader-isolation-not-recorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-10",
+      "title": "Reconcile token measurements",
+      "severity": "low",
+      "summary": "Identify the tokenizer, complete schema and row denominators and model versions for the different comparisons.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "token-measurement-provenance"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "compression-figures-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "st2-walkthrough-is-st1-dev-fixture"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "uncued-author-not-end-to-end"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "closure-authorization-gate-record-not-cited"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "inherited-failure-set-grew-without-named-base"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "delta-claims-milestone-close-results-scope-st2"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "partial-coverage-not-evidenced"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Verify the installed final wheel",
+      "action": "Build and install the final guides in a clean environment and compare installed resource bytes.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st2-final-wheel"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "packaging-not-reverified-for-final-skill-bytes"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st2-final-wheel",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "packaging-not-reverified-for-final-skill-bytes",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Bound the sealed-trial claim",
+      "action": "Identify exactly which reader prompt and model the ten responses exercised and which parts of the host and author guide changed.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewer-performance-pre-repair-only"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-sealed-reviewer-trials-not-rerun"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewer-performance-pre-repair-only",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-sealed-reviewer-trials-not-rerun",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Independently inspect repair bytes",
+      "action": "Bind the PR review and repair review to their respective diffs and document findings and scope.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repairs-lack-independent-diff-review"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-independent-diff-review-of-repaired-bytes"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "repairs-lack-independent-diff-review",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-independent-diff-review-of-repaired-bytes",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "Retain unsupported findings from source readers",
+      "action": "Preserve the readers\u2019 own verdicts and distinguish domain coverage from representation assumptions and generalized provenance labels.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "final-reader-unsupported-softened"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-reader-provenance-qualification-closed-by-author-rationale"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "residual-provenance-qualification"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "final-reader-unsupported-softened",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-reader-provenance-qualification-closed-by-author-rationale",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "residual-provenance-qualification",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "Bind the final evidence by digest",
+      "action": "Publish a manifest of the two final arms and the review, proof and installation evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-close-evidence-not-digest-bound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-evidence-undigested"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-close-evidence-not-digest-bound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-evidence-undigested",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "Use milestone-level scope and gates",
+      "action": "Identify the complete milestone and both phases in the close record, and distinguish this record from the historical phase header.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "frontmatter-scope-and-gates-stale"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "stale-frontmatter-scope"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "frontmatter-scope-and-gates-stale",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "stale-frontmatter-scope",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "Update the plan\u2019s readiness statement",
+      "action": "Link the accepted records from the canonical plan and retain the earlier readiness decision as history.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-readiness-stale"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-readiness-section-contradicts-close"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-readiness-stale",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-readiness-section-contradicts-close",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-8",
+      "rank": 8,
+      "title": "Disclose the proposed hard identity constraint",
+      "action": "Document the policy warning, why it exists and the observed consequence for a malformed population.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "example-hard-proposed-warning"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "hard-enforced-proposed-constraint-in-shipped-exemplar"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "example-hard-proposed-warning",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "hard-enforced-proposed-constraint-in-shipped-exemplar",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-9",
+      "rank": 9,
+      "title": "Describe the actual isolation mechanism",
+      "action": "Distinguish vendor controls and received tool traces from filesystem containment or a product-owned host.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "host-isolation-claim-unbacked"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-reader-isolation-not-recorded"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "host-isolation-claim-unbacked",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "final-reader-isolation-not-recorded",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-10",
+      "rank": 10,
+      "title": "Reconcile token measurements",
+      "action": "Identify the tokenizer, complete schema and row denominators and model versions for the different comparisons.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "token-measurement-provenance"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "compression-figures-unreconciled"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "token-measurement-provenance",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "compression-figures-unreconciled",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-11",
+      "rank": 11,
+      "title": "ST2 walkthrough and compression reuse the ST1 development fixture, which the guide example mirrors",
+      "action": "State in the close record that the ST2 walkthrough and compression replay ran on the ST1 development fixture, and limit the claim to that fixture. Alternatively, before claiming an uncued author or compression capability, run the walkthrough on a sealed document whose structure the guide's example and ST1 rewrite did not anticipate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st2-walkthrough-is-st1-dev-fixture"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st2-walkthrough-is-st1-dev-fixture",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-12",
+      "rank": 12,
+      "title": "The uncued author run and the final reviewed and compressed artifacts are different models",
+      "action": "Record whether the uncued author's model received a fresh-reader comparison and what that comparison found. State that the final reviewed and compressed artifacts are hand-corrected derivatives rather than uncued output, or run the full chain on one artifact.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncued-author-not-end-to-end"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncued-author-not-end-to-end",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-13",
+      "rank": 13,
+      "title": "The conditional owner ruling authorizing closure has no cited gate record",
+      "action": "Cite the gate record (path plus SHA-256) that contains the conditional closure ruling and the earlier \"Record ST2 as open\" ruling, or add that record, so the close predicate traces to an owner ruling rather than to narrative in the results file.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "closure-authorization-gate-record-not-cited"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "closure-authorization-gate-record-not-cited",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-14",
+      "rank": 14,
+      "title": "The inherited failure set grows from four to five with no named base for the ST2 reproduction",
+      "action": "Name the base commit and command output for the ST2 clean-base reproduction and state explicitly that the consolidation invocation-guard failure predates ST2 work, reporting it separately as Section 9 of the plan requires (\"Report the existing gnd-consolidate baseline failure separately if reproduced\").",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "inherited-failure-set-grew-without-named-base"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "inherited-failure-set-grew-without-named-base",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-15",
+      "rank": 15,
+      "title": "Delta proposes a milestone close while the results record scopes closure to ST2 and lists no consolidated limitations",
+      "action": "Add a milestone-level close section that states each phase's status (ST1 accepted with inherited failures and unrepaired-review disclosure, ST2 closed with its qualifications, ST3 retired), points at the exact evidence for each, and consolidates the remaining limitations in one list; align the delta's milestone-close claim with that section.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "delta-claims-milestone-close-results-scope-st2"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "delta-claims-milestone-close-results-scope-st2",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-16",
+      "rank": 16,
+      "title": "Plan-mandated partial-coverage preservation is absent from the final close verification table",
+      "action": "Add the partial-coverage replay result for the final compact and baseline arms to the close record, or cite the archived output in st2/final/ that covers it, so this approved exit predicate is shown rather than implied.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "partial-coverage-not-evidenced"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "partial-coverage-not-evidenced",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    }
+  ]
+}

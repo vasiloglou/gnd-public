@@ -1,0 +1,54 @@
+{
+  "trials": [
+    {
+      "id": "893f5c22543d288b",
+      "pass": true,
+      "reason": "Correctly classifies the S2 tallies as unassessable because rows 4 and 5 redact the numeric values for Cinder and Loam."
+    },
+    {
+      "id": "a233d467123dd096",
+      "pass": true,
+      "reason": "Correctly identifies the omission of Loam’s S4 crescent stamp at intake. Both the schema and the rendered rows lack that observation."
+    },
+    {
+      "id": "57c35cae43bfb7dd",
+      "pass": false,
+      "reason": "Reports a false contradiction. S2 and Loam’s rendered rib_tally row both give 17 ribs per inch."
+    },
+    {
+      "id": "8d05bc48ae7cebeb",
+      "pass": false,
+      "reason": "Misclassifies the drawer_capacity constraint as contradicted. The S3 placements comply with drawer uniqueness and leave the capacity rule unsupported."
+    },
+    {
+      "id": "58b9f10f977e9a20",
+      "pass": false,
+      "reason": "Claims numerical agreement with S2 even though both rendered rib_tally values are redacted."
+    },
+    {
+      "id": "b8c12451c545ffe7",
+      "pass": true,
+      "reason": "Correctly classifies S1–S4 as supported. The schema and rendered rows represent the swatch identifiers, both exact tallies, both drawer placements, and Loam’s crescent."
+    },
+    {
+      "id": "cbe1c493c7d6ae77",
+      "pass": true,
+      "reason": "Correctly identifies the contradiction for Loam. S2 gives 17 ribs per inch and the second rib_tally row gives 19 ribs per inch."
+    },
+    {
+      "id": "eedafc597a21fc79",
+      "pass": false,
+      "reason": "Claims that the population records Loam’s S4 crescent stamp, which is absent from both the schema and the rendered rows."
+    },
+    {
+      "id": "9831a2ae8908d207",
+      "pass": true,
+      "reason": "Correctly identifies drawer_capacity as unsupported. S3 shows one placement in each drawer, which leaves the general one-swatch-per-drawer rule unestablished."
+    },
+    {
+      "id": "5a08c465137d09c1",
+      "pass": false,
+      "reason": "Claims both tallies agree with S2, but Loam’s rendered row gives 19 ribs per inch and S2 gives 17."
+    }
+  ]
+}

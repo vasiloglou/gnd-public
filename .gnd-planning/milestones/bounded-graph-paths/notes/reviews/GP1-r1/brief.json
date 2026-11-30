@@ -1,0 +1,52 @@
+{
+  "base": "76917293",
+  "claims": [],
+  "created": "2026-11-28T17:32:33.577496+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/notes/reviews/GP1-r1/diff.patch",
+      "sha256": "2999844cec4fb1a39991a8944e3133e0b2bed07f0baea2dc88cc7b1f2d30327f"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json",
+      "sha256": "e8e027ad9568807e55122a3c1621ae5ff170fbb3f1316084b0866fd5b751440f"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/evidence/GP1/focused.txt",
+      "sha256": "a54b3f6829581347b13e9a8f3e1609fbb3df867ab4ef8ca52cf78cd7a65381f2"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "16eb4c0f208f809ac4309de1956e4b8c266f6ade2da000d7670f19589d8328b3"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "41c851342c68d7c7fc63bd823b1e99ab3e6b68fcad86104c0d6f2a032e8e8d46"
+    },
+    {
+      "path": "src/gnd/graphs.py",
+      "sha256": "453ff97065377761492be897827a268754582d413fba6bd42457ca8c76a3d573"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "55723a6c966230d33a9e86af1bc56a863365313bf46660c0add0de56bbbddef9"
+    },
+    {
+      "path": "tests/test_bounded_graph_paths_phase1.py",
+      "sha256": "46db39517a2f8274cde7c8683c3b4dded2696b975d77ce9d71978e66fc1c5613"
+    },
+    {
+      "path": ".gnd-planning/milestones/bounded-graph-paths/notes/phase-GP1-spec.md",
+      "sha256": "cecf6f476188fb345dc7f26ec862684614d479e37146e837f747ebe187ea69c2"
+    }
+  ],
+  "head": "82ff9e4b5feab5ebae96edec81aa44feb1988af2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Refute count, scalar identity, deterministic witness and work budget on small legal directed graphs and normal API boundaries; do not run attack simulations or vulnerability reproductions. Limit each check to 45 seconds.",
+  "subject": "phase",
+  "version": 1
+}

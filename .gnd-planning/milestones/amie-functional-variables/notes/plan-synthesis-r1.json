@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "run_sha256": "c6e25bdf4d6dc88fee24e12f4555a4d54c15ce3e2180d042f456da6739fd2532",
+  "summary": "Five seats returned valid opinions. The amended contract states the two legacy forms explicitly, ties new numeric IDs to head membership and identifies the receipt and population checks separately. Gemini returned malformed output.",
+  "agreed_concerns": [
+    {
+      "title": "Preserve historical -1 and single-letter named forms irrespective of head membership, with direct controls. Require head membership for every newly supported numeric ID.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-minus1-compat-contradicts-absent-refusal"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-named-form-head-membership-unstated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "af1-absent-head-id"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-01-compat-vs-refusal-conflict"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-03-named-form-overbroad-acceptance-uncontrolled"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-1"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-legacy-minus-one-vs-absent-refusal"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-named-variable-grammar-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Preserve historical -1 and single-letter named forms irrespective of head membership, with direct controls. Require head membership for every newly supported numeric ID."
+    },
+    {
+      "title": "Pin the v4.0.0 ID mapping, both head positions, body-only and absent controls, and state the decision in sections 2 and 10.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-overbroad-acceptance-controls-missing"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-02-open-decision-settled-by-own-evidence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-04-contract-section-restates-abstract"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-3"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-4"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-id-vs-position-not-discriminated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-version-bound-not-published"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-section2-restates-abstract"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "medium",
+      "summary": "Pin the v4.0.0 ID mapping, both head positions, body-only and absent controls, and state the decision in sections 2 and 10."
+    },
+    {
+      "title": "Record upstream help and measured small-population runs.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-2"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-small-population-command-ungrounded"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-3",
+      "severity": "medium",
+      "summary": "Record upstream help and measured small-population runs."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "af1-support-authority-tie-break"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "af1-output-directory-observable-missing"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "af1-unnamed-mined-import-consumer"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Preserve historical -1 and single-letter named forms irrespective of head membership, with direct controls. Require head membership for every newly supported numeric ID.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-minus1-compat-contradicts-absent-refusal"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-named-form-head-membership-unstated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "af1-absent-head-id"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-01-compat-vs-refusal-conflict"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-03-named-form-overbroad-acceptance-uncontrolled"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-1"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-legacy-minus-one-vs-absent-refusal"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-named-variable-grammar-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Preserve historical -1 and single-letter named forms irrespective of head membership, with direct controls. Require head membership for every newly supported numeric ID.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-minus1-compat-contradicts-absent-refusal",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-named-form-head-membership-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "af1-absent-head-id",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-01-compat-vs-refusal-conflict",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-03-named-form-overbroad-acceptance-uncontrolled",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-1",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-legacy-minus-one-vs-absent-refusal",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-named-variable-grammar-unstated",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Pin the v4.0.0 ID mapping, both head positions, body-only and absent controls, and state the decision in sections 2 and 10.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-overbroad-acceptance-controls-missing"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-02-open-decision-settled-by-own-evidence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-04-contract-section-restates-abstract"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-3"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-4"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-id-vs-position-not-discriminated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-version-bound-not-published"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-section2-restates-abstract"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Pin the v4.0.0 ID mapping, both head positions, body-only and absent controls, and state the decision in sections 2 and 10.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "af-overbroad-acceptance-controls-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-02-open-decision-settled-by-own-evidence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "af1-plan-04-contract-section-restates-abstract",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-3",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-4",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-id-vs-position-not-discriminated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-version-bound-not-published",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-section2-restates-abstract",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Record upstream help and measured small-population runs.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-2"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-small-population-command-ungrounded"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Record upstream help and measured small-population runs.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "amie-fv-2",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-small-population-command-ungrounded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind reported files by digest, recount support on the population, require refusal without publication, and name the public command and tests.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-support-authority-tie-break"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-output-directory-observable-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-unnamed-mined-import-consumer"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Bind reported files by digest, recount support on the population, require refusal without publication, and name the public command and tests.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-support-authority-tie-break",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-output-directory-observable-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "af1-unnamed-mined-import-consumer",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

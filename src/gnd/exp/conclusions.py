@@ -177,6 +177,7 @@ class ExperimentConclusions(BaseModel):
     #: Required, but deliberately unbounded below — see the module docstring: an
     #: empty ``resolves:`` is the gate's business (band 14, naming every
     #: forgotten question), not the schema's.
+    disposition: Literal["kept", "dropped"] | None = None
     resolves: list[Resolution]
 
     @field_validator("id")

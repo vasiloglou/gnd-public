@@ -13,6 +13,7 @@ The repository is public. No paid support SLA is offered.
 | macOS 27 arm64, Python 3.11, uv 0.10.10 | Observed in release acceptance of the 0.3.0 candidate built from `4c07c0e6` |
 | macOS 27.0.1 arm64, Python 3.11.18, uv 0.10.10 | Observed in release acceptance of the 0.4.0 candidate built from `648cc6e0` |
 | macOS 27.0.1 arm64, Python 3.11.18, uv 0.10.10 | Observed in release acceptance of the 0.5.0 candidate built from `85d076ba` |
+| Ubuntu, Python 3.11.18, uv 0.10.10 | Observed in release acceptance of the 0.6.0 candidate built from `4fa91552` |
 | Other Python >=3.11 / OS | Metadata compatibility only, unmeasured |
 | Native/provider extras | Optional, unmeasured in this preparation |
 

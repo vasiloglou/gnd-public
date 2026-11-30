@@ -1,0 +1,20 @@
+...FF.....................................................               [100%]
+=================================== FAILURES ===================================
+____________________________ test_t2_corpus_floors _____________________________
+tests/test_rule_verbalization.py:107: in test_t2_corpus_floors
+    for result in render_rule_verbalizations(model):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/nikolaosvasiloglou/.codex/worktrees/gnd-authoring-skill/gnd-public/src/gnd/model_verbalization.py:832: in render_rule_verbalizations
+    raise VerbalizationError(
+E   gnd.model_verbalization.VerbalizationError: observed_region: derivation_rule is not a validated structured rule (unrecognized-term)
+___________________ test_t3_parity_and_t3b_mutation_control ____________________
+tests/test_rule_verbalization.py:131: in test_t3_parity_and_t3b_mutation_control
+    for result in render_rule_verbalizations(model):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/nikolaosvasiloglou/.codex/worktrees/gnd-authoring-skill/gnd-public/src/gnd/model_verbalization.py:832: in render_rule_verbalizations
+    raise VerbalizationError(
+E   gnd.model_verbalization.VerbalizationError: observed_region: derivation_rule is not a validated structured rule (unrecognized-term)
+=========================== short test summary info ============================
+FAILED tests/test_rule_verbalization.py::test_t2_corpus_floors - gnd.model_ve...
+FAILED tests/test_rule_verbalization.py::test_t3_parity_and_t3b_mutation_control
+2 failed, 56 passed in 54.72s

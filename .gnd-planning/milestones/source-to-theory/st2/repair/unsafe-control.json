@@ -1,0 +1,28 @@
+{
+  "change": "remove poster_identity from the roster implication",
+  "hypothetical": [
+    "rostered",
+    "Elm"
+  ],
+  "exit": 0,
+  "verdict": {
+    "constraint_ref": "constraints[0]",
+    "address": "constraint:poster_invitation",
+    "addressing": "declared-id",
+    "remedy": null,
+    "constraint_type": "guarded",
+    "modality": "deontic",
+    "source": "explicit",
+    "status": "confirmed",
+    "verdict": "warning",
+    "message": "Guarded atom consequent evaluated over bindings=1 \u2014 violated by bindings: {'$s': 'Elm'}.",
+    "offending_facts": [
+      {
+        "$s": "Elm"
+      }
+    ],
+    "reason_code": null,
+    "novelty": null,
+    "row_novelty": null
+  }
+}

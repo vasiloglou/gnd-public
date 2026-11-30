@@ -221,3 +221,35 @@ with the sync sets them in its `.devtools.toml`, in the settings block of the
 | `env_paths` | `[]` | paths the checkout has once it is set up, such as `".venv"`; a worktree may find them in the main checkout. A missing one makes `takeover` report not ready |
 | `setup_command` | `""` | the command that creates them, such as `"uv sync --frozen"`; `doctor` prints it as the fix |
 | `key_files` | `[]` | files under the home directory the project's runs read; `doctor` reports only whether each exists |
+
+## Inventory and prose companions
+
+Keep the branch note, its `.inventory.json`, and the hand-off folder's
+`.gitattributes` together in git. The snapshot binds the inventory filename
+and exact bytes by SHA-256. Each row records the path, kind and file count.
+Filesystem bytes use percent encoding in these rows. Use the literal filename
+in prose. The readable path list and its continuation support older receivers.
+
+For the optional prose extraction, finish the note first. From the installed
+dev-handoff `references` folder run `gnd extract handoff.orm.json --out DIR`
+with an empty scratch directory as DIR. Use the tagged GND `gnd-extract` skill
+with this bundle and the finished note. Read “Outside git” for waived paths
+and running jobs with a host and folder. Leave the computed inventory to the
+writer. In the note's folder save the branch-stemmed `.population.json` and
+`.population.extraction.json`. The sidecar names the note and population by
+basename. From the same model directory run
+`gnd verify handoff.orm.json POPULATION --artifacts DIR` with the absolute
+population path. Stage both companions with the final note. Editing the note
+afterward requires a fresh extraction. A level 3 check reports missing or
+unverified prose as a minor finding.
+
+Takeover checks the inventory with Python and git. A missing or changed
+companion, or an older note without a binding, withholds readiness. A legacy
+note may explicitly state a remaining count. JSON returns null when the count
+is unknown. With GND and the installed components checker, takeover also
+reports the three hand-off rules, missing paths explicitly waived by verified
+prose, and running jobs. Waivers never remove paths from the missing list or
+change readiness. The rules_script setting defaults to the installed sibling
+`components/scripts/rules_check.py`; an empty string disables this optional
+check. Remove the note and its three branch-specific companions together before
+merging. The directory's LF attributes are shared by hand-offs.

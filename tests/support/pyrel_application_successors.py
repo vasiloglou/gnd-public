@@ -20,6 +20,9 @@ QUERY_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/literature-identity/evidence/main-integration/query-successor.json',
     ROOT / '.gnd-planning/milestones/growth-round-outcomes/evidence/GO2/query-successor.json',
     ROOT / '.gnd-planning/milestones/refactoring-followups/evidence/F3/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/binding-shape-successor.json',
+    ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json',
+    ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/query-successor.json',
 ]
 
 
@@ -164,6 +167,31 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/ossie-relational-bundle/evidence/OB4/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/ossie-relational-bundle/evidence/close-followups/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/refactoring-followups/evidence/F5/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/compact-growth-context/evidence/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/cross-document-growth/evidence/CG1/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/cross-document-growth/evidence/CG2/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/cross-document-growth/evidence/CG3/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/python-snapshot-evaluation/evidence/PS1/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/python-snapshot-evaluation/evidence/PS2/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/python-snapshot-evaluation/evidence/PS3/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB1/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB1/review-query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB2/query-successor.json',
+    ROOT / '.gnd-planning/milestones/duckdb-rule-checking/evidence/DB3/disclosure-registry-successor.json',
+    ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA3/dynamic-reader-successor.json',
+    ROOT / '.gnd-planning/milestones/model-and-population-authoring/evidence/MA4/dynamic-reader-successor.json',
+    ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP1/dynamic-reader-successor.json',
+    ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/dynamic-reader-successor.json',
+    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/cache-query-successor.json',
+    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/exact-numeric-aggregates/evidence/NA2/guarded-query-successor.json',
+    ROOT / '.gnd-planning/milestones/input-and-evidence-portability/evidence/EP3/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/amie-functional-variables/evidence/AF1/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/experiment-registry/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/growth-rows/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/numeric-join/dynamic-query-successor.json',
 ]
 
 

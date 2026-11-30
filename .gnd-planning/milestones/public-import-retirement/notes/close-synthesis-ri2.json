@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "run_sha256": "d601425ce033d1b6bfa1ee90c58420774b6052967bcd7327b870dccd839d23fc",
+  "summary": "Six seats returned valid opinions. Codex and Kimi approved. Four requested more precise links between measured bytes, reviewer scope, published artifacts, known failures and the owner decision. The close record supplies those details and distinguishes implementation from release.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "severity": "high",
+      "title": "Identify the measured candidate and its focused test outcome",
+      "summary": "Identify the measured candidate and its focused test outcome.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri2-candidate-revision-unrecorded"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-285-focused-outcome-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "severity": "high",
+      "title": "Link the migration guide, public table and 0.7.0 release-note entry",
+      "summary": "Link the migration guide, public table and 0.7.0 release-note entry.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-docs-edits-for-removals"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-migration-docs-outcome-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "group-3",
+      "severity": "high",
+      "title": "Identify the independent review opinion, subject and refactoring disposition",
+      "summary": "Identify the independent review opinion, subject and refactoring disposition.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "incomplete-independent-reviews"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-review-disposition-unsupported"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "group-4",
+      "severity": "medium",
+      "title": "Record the guard failures measured on the base and candidate",
+      "summary": "Record the guard failures measured on the base and candidate.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-ri2-guard-failures-inheritance-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-guard-failures-inheritance-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-5",
+      "severity": "medium",
+      "title": "Name the additional Python interpreter, command and outcomes",
+      "summary": "Name the additional Python interpreter, command and outcomes.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-ri2-unnamed-additional-selection"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-interpreter-coverage-undefined-selection"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "unsupported-issue-open-claim"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ri2-second-release-identifier-missing"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ri2-site-link-fix-outside-edit-set"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ri2-per-name-listing-not-in-reviewed-bytes"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ri2-retained-population-unreconciled"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Identify the measured candidate and its focused test outcome",
+      "action": "Record the evidence and its scope in the RI close record.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri2-candidate-revision-unrecorded"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-285-focused-outcome-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri2-candidate-revision-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-285-focused-outcome-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Link the migration guide, public table and 0.7.0 release-note entry",
+      "action": "Record the evidence and its scope in the RI close record.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-docs-edits-for-removals"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-migration-docs-outcome-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-docs-edits-for-removals",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-migration-docs-outcome-missing",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Identify the independent review opinion, subject and refactoring disposition",
+      "action": "Record the evidence and its scope in the RI close record.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "incomplete-independent-reviews"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-review-disposition-unsupported"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "incomplete-independent-reviews",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-review-disposition-unsupported",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "Record the guard failures measured on the base and candidate",
+      "action": "Record the evidence and its scope in the RI close record.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-ri2-guard-failures-inheritance-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-guard-failures-inheritance-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-ri2-guard-failures-inheritance-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-guard-failures-inheritance-unmeasured",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "Name the additional Python interpreter, command and outcomes",
+      "action": "Record the evidence and its scope in the RI close record.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-ri2-unnamed-additional-selection"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-interpreter-coverage-undefined-selection"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-ri2-unnamed-additional-selection",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-interpreter-coverage-undefined-selection",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

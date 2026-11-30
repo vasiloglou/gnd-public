@@ -38,8 +38,8 @@ Read-only occurrence admission projection for a completed check report.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `build_admission(model, population, report, *, max_cells) -> dict[str, list[dict[str, Any]]]` | function | 68 | Partition asserted occurrences using typed joins and completed verdicts. |
-| `wire_verdicts(payload, report, population, model) -> None` | function | 206 | Put typed occurrence addresses on v10 without touching old report rows. |
+| `build_admission(model, population, report, *, max_cells) -> dict[str, list[dict[str, Any]]]` | function | 69 | Partition asserted occurrences using typed joins and completed verdicts. |
+| `wire_verdicts(payload, report, population, model) -> None` | function | 207 | Put typed occurrence addresses on v10 without touching old report rows. |
 
 ## gnd.admission_validation — `src/gnd/admission_validation.py`
 Components: check.admission
@@ -116,22 +116,26 @@ Stable in-process access to GND validation and checking reports.
 | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
 | `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 671 | Validate a model path or reuse a loaded model, returning its report. |
 | `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 683 | Check one population and return the same payload emitted by the CLI. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 749 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 933 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 961 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model) -> str` | function | 1022 | Render the caller's complete model for review, including authored samples. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1031 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1074 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1103 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1220 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1244 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1259 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1267 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1277 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1286 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1298 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1301 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1304 | (no docstring) |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 756 | Count bounded directed paths in explicitly covered asserted graph relations. |
+| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 764 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 772 | Check a snapshot and select bounded derived rows from that execution. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 837 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 892 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1079 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1107 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1168 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1190 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1233 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1262 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1379 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1403 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1418 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1426 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1436 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1445 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1457 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1460 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1463 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -139,7 +143,7 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `applicable_scope_ids(model, population) -> tuple[str, ...]` | function | 13 | All outcomes owed by admitted input, independently of any proof declaration. |
+| `applicable_scope_ids(model, population) -> tuple[str, ...]` | function | 14 | All outcomes owed by admitted input, independently of any proof declaration. |
 
 ## gnd.architecture — `src/gnd/architecture.py`
 Components: model.architecture
@@ -147,19 +151,19 @@ Closed, bounded architecture contracts for generated agent projects.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ArchitectureIssue` | class | 90 | One ordered architecture-contract diagnostic. |
-| `ArchitectureContractError` | class(ValueError) | 98 | An architecture contract could not be safely loaded and validated. |
-| `ArchitectureContractNotFoundError` | class(ArchitectureContractError) | 106 | The project does not contain its architecture contract leaf. |
-| `ArchitectureSymbol` | class(BaseModel) | 114 | (no docstring) |
-| `ArchitectureModule` | class(BaseModel) | 121 | (no docstring) |
-| `ArchitectureArtifact` | class(BaseModel) | 128 | (no docstring) |
-| `ArchitectureExit` | class(BaseModel) | 135 | (no docstring) |
-| `ArchitectureEntryPoint` | class(BaseModel) | 142 | (no docstring) |
-| `ArchitectureSmoke` | class(BaseModel) | 153 | (no docstring) |
-| `ArchitectureContract` | class(BaseModel) | 162 | (no docstring) |
-| `parse_architecture_contract_bytes(data, *, source) -> ArchitectureContract` | function | 371 | Return one validated contract, or one closed error surface for any bytes. |
-| `read_architecture_contract_bytes(project_root, *, root_fd) -> tuple[bytes, LeafSnapshot]` | function | 421 | Read and bind the project-root contract without parsing it. |
-| `load_architecture_contract(project_root, *, root_fd) -> ArchitectureContract` | function | 453 | Read and validate the project-root contract through no-follow descriptors. |
+| `ArchitectureIssue` | class | 91 | One ordered architecture-contract diagnostic. |
+| `ArchitectureContractError` | class(ValueError) | 99 | An architecture contract could not be safely loaded and validated. |
+| `ArchitectureContractNotFoundError` | class(ArchitectureContractError) | 107 | The project does not contain its architecture contract leaf. |
+| `ArchitectureSymbol` | class(BaseModel) | 115 | (no docstring) |
+| `ArchitectureModule` | class(BaseModel) | 122 | (no docstring) |
+| `ArchitectureArtifact` | class(BaseModel) | 129 | (no docstring) |
+| `ArchitectureExit` | class(BaseModel) | 136 | (no docstring) |
+| `ArchitectureEntryPoint` | class(BaseModel) | 143 | (no docstring) |
+| `ArchitectureSmoke` | class(BaseModel) | 154 | (no docstring) |
+| `ArchitectureContract` | class(BaseModel) | 163 | (no docstring) |
+| `parse_architecture_contract_bytes(data, *, source) -> ArchitectureContract` | function | 374 | Return one validated contract, or one closed error surface for any bytes. |
+| `read_architecture_contract_bytes(project_root, *, root_fd) -> tuple[bytes, LeafSnapshot]` | function | 424 | Read and bind the project-root contract without parsing it. |
+| `load_architecture_contract(project_root, *, root_fd) -> ArchitectureContract` | function | 456 | Read and validate the project-root contract through no-follow descriptors. |
 
 ## gnd.archsmoke — `src/gnd/archsmoke.py`
 Components: agent.architecture_smoke
@@ -184,34 +188,35 @@ Bounded, no-follow artifact reads and publication primitives.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ArtifactError` | class(Exception) | 76 | An artifact path, identity, bound, or publication invariant failed. |
-| `ArtifactIdentityError` | class(ArtifactError) | 80 | A descriptor-bound leaf changed from an identity already budgeted. |
-| `LeafSnapshot` | class(BaseModel) | 84 | Stable identity observed while one regular leaf descriptor was open. |
-| `TreeFile` | class(BaseModel) | 99 | One regular leaf in a complete tree inventory. |
-| `TrackedRegularEntry` | class(BaseModel) | 111 | One LISTED regular leaf, observed while its descriptor was open. |
-| `TrackedSymlinkEntry` | class(BaseModel) | 126 | One LISTED symlink leaf, described by its LEXICAL target, never followed. |
-| `TreeInventory` | class(BaseModel) | 140 | Canonical identity of all regular leaves beneath one real directory. |
-| `is_sha256_hex(value) -> bool` | function | 165 | Whether value is an unprefixed lowercase ASCII SHA-256 hex string. |
-| `canonical_json_bytes(value, *, exact_numbers) -> bytes` | function | 174 | Return the one canonical JSON document form every stored digest is over. |
-| `json_pointer(parts) -> str` | function | 216 | The RFC 6901 JSON pointer for PARTS: each part after a ``/``, with ``~`` written |
-| `canonical_json_text(value) -> str` | function | 222 | Return the canonical JSON form as text, without the trailing newline. |
-| `sha256_hex(data) -> str` | function | 232 | Return the lowercase hex content digest of ``data``. |
-| `tree_sha256_from_inventory(files) -> str` | function | 244 | Return the tree identity of a *declared* file inventory. |
-| `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 257 | Read one regular leaf from an explicitly trusted directory anchor. |
-| `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 287 | Return the tree identity of a real directory root, by walking descriptors. |
-| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 715 | Read one leaf beneath a caller-owned retained root descriptor. |
-| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 739 | No-follow stat one leaf beneath a caller-owned root descriptor. |
-| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 773 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
-| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 827 | Observe exactly the leaves a caller listed, and return their identity. |
-| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 906 | Read one contained regular leaf through no-follow descriptors. |
-| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1076 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
-| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1287 | Remove one regular leaf only while it has the identity already read. |
-| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1392 | Publish one complete leaf, requiring absence or an exact prior identity. |
-| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1523 | Publish one descriptor-bound directory, writing its manifest leaf last. |
-| `canonical_report_text(payload) -> str` | function | 1735 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
-| `reject_json_constant(token) -> None` | function | 1746 | (no docstring) |
-| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1750 | (no docstring) |
-| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1759 | (no docstring) |
+| `ArtifactError` | class(Exception) | 77 | An artifact path, identity, bound, or publication invariant failed. |
+| `ArtifactSizeError` | class(ArtifactError) | 81 | A regular file exceeds the caller's byte budget. |
+| `ArtifactIdentityError` | class(ArtifactError) | 85 | A descriptor-bound leaf changed from an identity already budgeted. |
+| `LeafSnapshot` | class(BaseModel) | 89 | Stable identity observed while one regular leaf descriptor was open. |
+| `TreeFile` | class(BaseModel) | 104 | One regular leaf in a complete tree inventory. |
+| `TrackedRegularEntry` | class(BaseModel) | 116 | One LISTED regular leaf, observed while its descriptor was open. |
+| `TrackedSymlinkEntry` | class(BaseModel) | 131 | One LISTED symlink leaf, described by its LEXICAL target, never followed. |
+| `TreeInventory` | class(BaseModel) | 145 | Canonical identity of all regular leaves beneath one real directory. |
+| `is_sha256_hex(value) -> bool` | function | 170 | Whether value is an unprefixed lowercase ASCII SHA-256 hex string. |
+| `canonical_json_bytes(value, *, exact_numbers) -> bytes` | function | 179 | Return the one canonical JSON document form every stored digest is over. |
+| `json_pointer(parts) -> str` | function | 221 | The RFC 6901 JSON pointer for PARTS: each part after a ``/``, with ``~`` written |
+| `canonical_json_text(value) -> str` | function | 227 | Return the canonical JSON form as text, without the trailing newline. |
+| `sha256_hex(data) -> str` | function | 237 | Return the lowercase hex content digest of ``data``. |
+| `tree_sha256_from_inventory(files) -> str` | function | 249 | Return the tree identity of a *declared* file inventory. |
+| `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 262 | Read one regular leaf from an explicitly trusted directory anchor. |
+| `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 292 | Return the tree identity of a real directory root, by walking descriptors. |
+| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 720 | Read one leaf beneath a caller-owned retained root descriptor. |
+| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 744 | No-follow stat one leaf beneath a caller-owned root descriptor. |
+| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 778 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
+| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 832 | Observe exactly the leaves a caller listed, and return their identity. |
+| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 911 | Read one contained regular leaf through no-follow descriptors. |
+| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1081 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
+| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1292 | Remove one regular leaf only while it has the identity already read. |
+| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1397 | Publish one complete leaf, requiring absence or an exact prior identity. |
+| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1528 | Publish one descriptor-bound directory, writing its manifest leaf last. |
+| `canonical_report_text(payload) -> str` | function | 1740 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
+| `reject_json_constant(token) -> None` | function | 1751 | (no docstring) |
+| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1755 | (no docstring) |
+| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1764 | (no docstring) |
 
 ## gnd.assurance_claims — `src/gnd/assurance_claims.py`
 Components: assurance.claims
@@ -286,16 +291,16 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Branch` | class | 80 | (no docstring) |
-| `UnregisteredBranchError` | class(LookupError) | 96 | An internal decision has no matching production branch contract. |
-| `branch(scope_id) -> Branch` | function | 1354 | (no docstring) |
-| `is_registered(scope_id) -> bool` | function | 1361 | (no docstring) |
-| `snapshot_branch(family, variant, event) -> str` | function | 1365 | Resolve a non-violation outcome; this lookup alone records no execution. |
-| `violated_branch(family, variant, modality) -> str` | function | 1370 | (no docstring) |
-| `capture_branches() -> Iterator[set[str]]` | function | 1380 | Collect observed ids in this context, including nested observations. |
-| `record_branch(scope_id, *, outcome) -> str` | function | 1390 | (no docstring) |
-| `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1406 | The first inline clock operand, preserving the evaluator's role precedence. |
-| `constraint_variant(constraint, fact_type) -> str` | function | 1417 | Classify the evaluator's representation variant, without evaluating it. |
+| `Branch` | class | 81 | (no docstring) |
+| `UnregisteredBranchError` | class(LookupError) | 97 | An internal decision has no matching production branch contract. |
+| `branch(scope_id) -> Branch` | function | 1355 | (no docstring) |
+| `is_registered(scope_id) -> bool` | function | 1362 | (no docstring) |
+| `snapshot_branch(family, variant, event) -> str` | function | 1366 | Resolve a non-violation outcome; this lookup alone records no execution. |
+| `violated_branch(family, variant, modality) -> str` | function | 1371 | (no docstring) |
+| `capture_branches() -> Iterator[set[str]]` | function | 1381 | Collect observed ids in this context, including nested observations. |
+| `record_branch(scope_id, *, outcome) -> str` | function | 1391 | (no docstring) |
+| `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1407 | The first inline clock operand, preserving the evaluator's role precedence. |
+| `constraint_variant(constraint, fact_type) -> str` | function | 1418 | Classify the evaluator's representation variant, without evaluating it. |
 
 ## gnd.checking_service — `src/gnd/checking_service.py`
 Components: check.service
@@ -311,7 +316,7 @@ Components: cli.dispatch
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `main(argv) -> int` | function | 626 | (no docstring) |
+| `main(argv) -> int` | function | 627 | (no docstring) |
 
 ## gnd.compiled_obligations — `src/gnd/compiled_obligations.py`
 Components: check.compiled_obligations
@@ -403,20 +408,20 @@ Read-only element coverage over models and previously emitted evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `SourceBindingGap` | class | 76 | One accepted check/verify source that never named its model. |
-| `SourceBindingGap.row(self) -> dict[str, Any]` | method | 84 | (no docstring) |
-| `SourceBindingGap.order(self) -> tuple[str, str]` | method | 92 | (no docstring) |
-| `Claim` | class | 97 | One covers row from one experiment. |
-| `Evidence` | class | 108 | One previously emitted payload row naming a model element. |
-| `ElementRow` | class | 117 | (no docstring) |
-| `CoverageResult` | class | 127 | (no docstring) |
-| `build_payload(result, *, gnd_version) -> dict[str, Any]` | function | 170 | Serialize a result into the closed coverage output contract. |
-| `render_coverage(payload) -> str` | function | 248 | Render the human element roadmap without an aggregate or grade. |
-| `CoverageInputError` | class(Exception) | 359 | A named source could not be consumed as the declared evidence kind. |
-| `CoverageMissingError` | class(Exception) | 363 | A path explicitly named by the caller does not exist. |
-| `CoveragePathError` | class(Exception) | 367 | A source path crossed a symlink or had a refused file type. |
-| `guard_named_source(path, *, directory) -> None` | function | 388 | Apply existence before the path guard for one argv-named source. |
-| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 459 | Read one evidence object, or raise :class:`CoverageInputError`. |
+| `SourceBindingGap` | class | 77 | One accepted check/verify source that never named its model. |
+| `SourceBindingGap.row(self) -> dict[str, Any]` | method | 85 | (no docstring) |
+| `SourceBindingGap.order(self) -> tuple[str, str]` | method | 93 | (no docstring) |
+| `Claim` | class | 98 | One covers row from one experiment. |
+| `Evidence` | class | 109 | One previously emitted payload row naming a model element. |
+| `ElementRow` | class | 118 | (no docstring) |
+| `CoverageResult` | class | 128 | (no docstring) |
+| `build_payload(result, *, gnd_version) -> dict[str, Any]` | function | 171 | Serialize a result into the closed coverage output contract. |
+| `render_coverage(payload) -> str` | function | 249 | Render the human element roadmap without an aggregate or grade. |
+| `CoverageInputError` | class(Exception) | 360 | A named source could not be consumed as the declared evidence kind. |
+| `CoverageMissingError` | class(Exception) | 364 | A path explicitly named by the caller does not exist. |
+| `CoveragePathError` | class(Exception) | 368 | A source path crossed a symlink or had a refused file type. |
+| `guard_named_source(path, *, directory) -> None` | function | 389 | Apply existence before the path guard for one argv-named source. |
+| `read_json_document(path, *, kind, payload_version) -> dict[str, Any]` | function | 460 | Read one evidence object, or raise :class:`CoverageInputError`. |
 | `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 628 | Read and validate one document as exactly the evidence kind declared. |
 | `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 961 | Build one coverage view by indexing sources, then walking elements once. |
 
@@ -456,7 +461,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 157 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 159 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -468,9 +473,19 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `ElementOrigin` | class | 20 | (no docstring) |
 | `IncludedFile` | class | 28 | (no docstring) |
 | `Model` | class(BaseModel) | 38 | A loaded, validated ORM conceptual model. |
-| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 88 | (no docstring) |
-| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 102 | The compiled and retained obligations of one operation, in order. |
-| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 118 | Ids of fact types whose ``derivation_rule`` is the structured object |
+| `Model.constraint_default_origins(self) -> tuple` | method | 71 | Per-rule source, original address and fields supplied by file-local defaults. |
+| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 96 | (no docstring) |
+| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 110 | The compiled and retained obligations of one operation, in order. |
+| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 126 | Ids of fact types whose ``derivation_rule`` is the structured object |
+
+## gnd.duckdb_check — `src/gnd/duckdb_check.py`
+Components: check.duckdb
+Read-only constraint checks over explicitly bound, local DuckDB base tables.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `BindingError` | class(ValueError) | 22 | A fixed refusal code suitable for a projected report. |
+| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 164 | (no docstring) |
 
 ## gnd.errors — `src/gnd/errors.py`
 Components: infra.errors
@@ -505,6 +520,22 @@ Closed in-process count feedback and validated host relation replacement.
 | `build_feedback(model, population, payload, *, attempt)` | function | 95 | Project bounded counts using the ordinary structured calculation only. |
 | `compose_observation(model, population, replacements)` | function | 150 | Compose an untrusted whole-relation replacement through the normal loader. |
 
+## gnd.exact_numbers — `src/gnd/exact_numbers.py`
+Components: infra.exact_numbers
+Bounded, canonical text for model-declared decimal and rational scalars.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `ExactScalar` | class(str) | 16 | Canonical JSON text carrying its declared type during native evaluation. |
+| `ExactScalar.ratio(self) -> Fraction` | method | 22 | (no docstring) |
+| `DecimalScalar` | class(ExactScalar) | 26 | (no docstring) |
+| `RationalScalar` | class(ExactScalar) | 31 | (no docstring) |
+| `bounded(value) -> bool` | function | 36 | (no docstring) |
+| `encode(kind, value) -> ExactScalar` | function | 40 | (no docstring) |
+| `parse(kind, text) -> ExactScalar` | function | 70 | (no docstring) |
+| `valid(kind, text) -> bool` | function | 82 | (no docstring) |
+| `literal(term) -> str \| None` | function | 90 | (no docstring) |
+
 ## gnd.exits — `src/gnd/exits.py`
 Components: infra.exit_codes
 The exit bands shared by more than one module — one home, by construction.
@@ -521,8 +552,8 @@ Bounded ephemeral preparation for one admitted check evaluation.
 | `fingerprint(value) -> tuple \| None` | function | 95 | (no docstring) |
 | `CalculationScope` | class | 109 | (no docstring) |
 | `CalculationScope.calculate(self, key_identity, snapshot, calculate, clone, record) -> Result` | method | 116 | (no docstring) |
-| `current_scope() -> CalculationScope \| None` | function | 161 | (no docstring) |
-| `calculation_scope(model, population) -> Iterator[CalculationScope]` | function | 166 | (no docstring) |
+| `current_scope() -> CalculationScope \| None` | function | 165 | (no docstring) |
+| `calculation_scope(model, population) -> Iterator[CalculationScope]` | function | 170 | (no docstring) |
 
 ## gnd.extensions — `src/gnd/extensions.py`
 Components: semantics.extensions
@@ -530,18 +561,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DerivationFinding` | class(BaseModel) | 95 | One missing or offending row in a structured derivation claim. |
-| `DerivationVerdict` | class(BaseModel) | 103 | One alethic comparison obligation for one derived fact type. |
-| `JoinDisconnectedError` | class(Exception) | 159 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 275 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2038 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2074 | (no docstring) |
-| `StructuredExtensionView` | class | 2104 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2162 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2420 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2591 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2618 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3018 | Validated effective facts for applicability, using the checker policies. |
+| `DerivationFinding` | class(BaseModel) | 97 | One missing or offending row in a structured derivation claim. |
+| `DerivationVerdict` | class(BaseModel) | 105 | One alethic comparison obligation for one derived fact type. |
+| `JoinDisconnectedError` | class(Exception) | 161 | The referenced fact types cannot be chained through shared anchor object |
+| `RelationUnavailable` | class | 278 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2169 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2205 | (no docstring) |
+| `StructuredExtensionView` | class | 2235 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2293 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2551 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2722 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2749 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3149 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -551,6 +582,14 @@ One policy walk for document-extraction fact-type scope.
 | --- | --- | --- | --- |
 | `fact_type_scope(model) -> dict[str, str \| None]` | function | 18 | Classify every fact type once; ``None`` means document-extractable. |
 
+## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
+Components: api.graph_paths
+Project a validated asserted snapshot into the finite graph traversal.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 48 | Count routes through explicitly bound, covered relations. All refusals use fixed reasons. |
+
 ## gnd.graphs — `src/gnd/graphs.py`
 Components: infra.graphs
 Graph algorithms shared across layers; imports nothing from gnd.
@@ -558,6 +597,25 @@ Graph algorithms shared across layers; imports nothing from gnd.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `strongly_connected_components(nodes, successors) -> list[list[N]]` | function | 11 | Every strongly connected component, in Tarjan completion order. |
+| `GraphInputError` | class(ValueError) | 74 | Fixed reason; it never contains a supplied node or edge identifier. |
+| `path_limits(max_hops, max_work)` | function | 78 | (no docstring) |
+| `graph_scalar(value)` | function | 84 | Stable sorting key and normalized-input byte charge for a native scalar. |
+| `count_simple_paths(edges, source, target, *, max_hops, max_work, terminal_edges)` | function | 104 | Count bounded edge sequences and return the first shortest witness under typed ID order. |
+
+## gnd.growth_rows — `src/gnd/growth_rows.py`
+Components: model.growth_row_repair
+Rejected-row repairs for one unattended growth reply on a pinned snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `SourceQuantity` | class | 36 | A trusted source measurement and its exact scale into the role's unit. |
+| `GrowthRowRepairFailed` | class(RuntimeError) | 144 | The loop stopped; .state retains its last full candidate and row decisions. |
+| `GrowthRowRepair` | class | 152 | A gated candidate. Each repair returns a new state on the same host gate. |
+| `GrowthRowRepair.for_model(cls, reply, gate, model, *, bindings) -> "GrowthRowRepair"` | method | 168 | Recheck reused numeric and source-contracted bindings on every sparse repair. |
+| `GrowthRowRepair.repair_request(self) -> dict[str, dict[str, Any]]` | method | 209 | Return just the rows the grower can patch, keyed by stable location. |
+| `GrowthRowRepair.retry(self, patch) -> "GrowthRowRepair"` | method | 217 | Re-gate a sparse patch. Omitted rows and the prior state stay intact. |
+| `GrowthRowRepair.repair_with(self, grower, *, max_retries) -> "GrowthRowRepair"` | method | 245 | Ask for sparse patches until the gate accepts, the grower defers, or the budget runs out. |
+| `GrowthRowRepair.accepted_reply(self) -> Reply` | method | 274 | Return the cumulative reply with rejected rows removed for final application. |
 
 ## gnd.incremental_state — `src/gnd/incremental_state.py`
 Components: check.incremental_reuse
@@ -590,10 +648,10 @@ RF7 shared JSON, YAML and ISO datetime input restrictions.
 | `JSONDecoder` | class(json.JSONDecoder) | 76 | Native decoder interface with one duplicate/finite/depth policy. |
 | `JSONDecoder.raw_decode(self, text, idx)` | method | 108 | (no docstring) |
 | `loads(raw, *, max_bytes, **kwargs)` | function | 114 | Decode with native numeric types or caller hooks; refuse unsafe syntax. |
-| `load(handle, **kwargs)` | function | 124 | Apply the byte cap to the read, before decoding or constructing nodes. |
-| `checked_yaml_depth(depth, event, *, max_depth, error_type)` | function | 130 | Advance one collection event, refusing the first over-limit collection. |
-| `guard_yaml(raw, *, max_bytes, max_events, max_depth)` | function | 141 | Reject amplification and over-budget input before constructing YAML nodes. |
-| `parse_datetime(value)` | function | 164 | Parse the approved ASCII extended ISO grammar, retaining naive values. |
+| `load(handle, *, max_bytes, **kwargs)` | function | 124 | Apply the byte cap to the read, before decoding or constructing nodes. |
+| `checked_yaml_depth(depth, event, *, max_depth, error_type)` | function | 131 | Advance one collection event, refusing the first over-limit collection. |
+| `guard_yaml(raw, *, max_bytes, max_events, max_depth)` | function | 142 | Reject amplification and over-budget input before constructing YAML nodes. |
+| `parse_datetime(value)` | function | 165 | Parse the approved ASCII extended ISO grammar, retaining naive values. |
 
 ## gnd.install — `src/gnd/install.py`
 Components: install.skill_lifecycle
@@ -601,39 +659,39 @@ Place the packaged skill tree into a runtime's skill directory (PKG-02).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ManifestError` | class(InstallError) | 248 | A manifest on disk could not be read as a manifest. |
-| `ManifestSchemaError` | class(ManifestError) | 252 | The manifest declares a schema version this build does not understand. |
-| `packaged_skills_root() -> Traversable` | function | 261 | The ``Traversable`` for ``gnd/skills`` inside the installed distribution. |
-| `iter_skill_files(root, prefix) -> Iterator[tuple[str, Traversable]]` | function | 278 | Yield ``(posix-relative-path, resource)`` for every file beneath ``root``. |
-| `InstallTarget` | class(BaseModel) | 305 | One resolved destination: which runtime, which scope, which root. |
-| `InstallTarget.label(self) -> str` | method | 314 | (no docstring) |
-| `resolve_targets(runtimes, scope, project) -> list[InstallTarget]` | function | 330 | One :class:`InstallTarget` per requested runtime. |
-| `standard_targets(project) -> list[InstallTarget]` | function | 351 | Every root in the standard set — both runtimes, both scopes. |
-| `ManifestFile` | class(BaseModel) | 408 | One placed asset. ``size`` is redundant with the digest but makes a |
-| `ManifestSkill` | class(BaseModel) | 418 | (no docstring) |
-| `Manifest` | class(BaseModel) | 428 | ``<target-root>/.gnd-install.json``. |
-| `Manifest.link_entries(self) -> list[str]` | method | 452 | Recorded skill names, validated. The artifact set in ``symlink`` mode. |
-| `Manifest.file_entries(self) -> dict[str, ManifestFile]` | method | 465 | Recorded relpaths flattened to ``<skill>/<rest>``, every one validated. |
-| `read_manifest(root) -> Manifest \| None` | function | 481 | The manifest at ``root``, or ``None`` when there is none. |
-| `write_manifest(root, manifest) -> Path` | function | 536 | Serialize the manifest through the same atomic writer every asset uses. |
-| `SkillFileState` | class(BaseModel) | 553 | Per-artifact classification record. |
-| `ApplyResult` | class(BaseModel) | 570 | What :func:`apply` did, in numbers a test can assert on. |
-| `plan(skills_root, target, manifest, *, mode) -> list[SkillFileState]` | function | 816 | Classify every GND-owned artifact at ``target.root``. Writes nothing. |
-| `apply(skills_root, target, records, *, mode, force, manifest) -> ApplyResult` | function | 1040 | Write only the deltas ``records`` names, then the manifest, last. |
-| `TargetDiagnosis` | class(BaseModel) | 1349 | What one target root looks like right now. |
-| `TargetDiagnosis.counts(self) -> dict[str, int]` | method | 1373 | (no docstring) |
-| `TargetDiagnosis.has_collision(self) -> bool` | method | 1379 | (no docstring) |
-| `TargetDiagnosis.has_drift(self) -> bool` | method | 1382 | (no docstring) |
-| `Shadowing` | class(BaseModel) | 1386 | A user-scope install of a skill name that a project-scope install also has. |
-| `DoctorReport` | class(BaseModel) | 1403 | Per-target diagnoses plus the two environment facts that explain most |
-| `DoctorReport.installed_anywhere(self) -> bool` | method | 1414 | (no docstring) |
-| `DoctorReport.has_collision(self) -> bool` | method | 1417 | (no docstring) |
-| `DoctorReport.has_drift(self) -> bool` | method | 1420 | (no docstring) |
-| `executable_directory() -> Path` | function | 1424 | The directory the running ``gnd`` was **found in** — never where it points. |
-| `directory_is_on_path(directory, path_value) -> bool` | function | 1467 | Whether ``directory`` appears in ``PATH``, compared as resolved paths. |
-| `diagnose(skills_root, targets) -> DoctorReport` | function | 1588 | Report the state of every GND-owned asset at every ``targets`` root. |
-| `RemoveResult` | class(BaseModel) | 1619 | What :func:`remove` did, in terms a report can name. |
-| `remove(skills_root, target, manifest) -> RemoveResult` | function | 1712 | Delete only what the manifest claims AND still owns. Two hard rules. |
+| `ManifestError` | class(InstallError) | 249 | A manifest on disk could not be read as a manifest. |
+| `ManifestSchemaError` | class(ManifestError) | 253 | The manifest declares a schema version this build does not understand. |
+| `packaged_skills_root() -> Traversable` | function | 262 | The ``Traversable`` for ``gnd/skills`` inside the installed distribution. |
+| `iter_skill_files(root, prefix) -> Iterator[tuple[str, Traversable]]` | function | 279 | Yield ``(posix-relative-path, resource)`` for every file beneath ``root``. |
+| `InstallTarget` | class(BaseModel) | 306 | One resolved destination: which runtime, which scope, which root. |
+| `InstallTarget.label(self) -> str` | method | 315 | (no docstring) |
+| `resolve_targets(runtimes, scope, project) -> list[InstallTarget]` | function | 331 | One :class:`InstallTarget` per requested runtime. |
+| `standard_targets(project) -> list[InstallTarget]` | function | 352 | Every root in the standard set — both runtimes, both scopes. |
+| `ManifestFile` | class(BaseModel) | 409 | One placed asset. ``size`` is redundant with the digest but makes a |
+| `ManifestSkill` | class(BaseModel) | 419 | (no docstring) |
+| `Manifest` | class(BaseModel) | 429 | ``<target-root>/.gnd-install.json``. |
+| `Manifest.link_entries(self) -> list[str]` | method | 453 | Recorded skill names, validated. The artifact set in ``symlink`` mode. |
+| `Manifest.file_entries(self) -> dict[str, ManifestFile]` | method | 466 | Recorded relpaths flattened to ``<skill>/<rest>``, every one validated. |
+| `read_manifest(root) -> Manifest \| None` | function | 482 | The manifest at ``root``, or ``None`` when there is none. |
+| `write_manifest(root, manifest) -> Path` | function | 538 | Serialize the manifest through the same atomic writer every asset uses. |
+| `SkillFileState` | class(BaseModel) | 555 | Per-artifact classification record. |
+| `ApplyResult` | class(BaseModel) | 572 | What :func:`apply` did, in numbers a test can assert on. |
+| `plan(skills_root, target, manifest, *, mode) -> list[SkillFileState]` | function | 818 | Classify every GND-owned artifact at ``target.root``. Writes nothing. |
+| `apply(skills_root, target, records, *, mode, force, manifest) -> ApplyResult` | function | 1042 | Write only the deltas ``records`` names, then the manifest, last. |
+| `TargetDiagnosis` | class(BaseModel) | 1351 | What one target root looks like right now. |
+| `TargetDiagnosis.counts(self) -> dict[str, int]` | method | 1375 | (no docstring) |
+| `TargetDiagnosis.has_collision(self) -> bool` | method | 1381 | (no docstring) |
+| `TargetDiagnosis.has_drift(self) -> bool` | method | 1384 | (no docstring) |
+| `Shadowing` | class(BaseModel) | 1388 | A user-scope install of a skill name that a project-scope install also has. |
+| `DoctorReport` | class(BaseModel) | 1405 | Per-target diagnoses plus the two environment facts that explain most |
+| `DoctorReport.installed_anywhere(self) -> bool` | method | 1416 | (no docstring) |
+| `DoctorReport.has_collision(self) -> bool` | method | 1419 | (no docstring) |
+| `DoctorReport.has_drift(self) -> bool` | method | 1422 | (no docstring) |
+| `executable_directory() -> Path` | function | 1426 | The directory the running ``gnd`` was **found in** — never where it points. |
+| `directory_is_on_path(directory, path_value) -> bool` | function | 1469 | Whether ``directory`` appears in ``PATH``, compared as resolved paths. |
+| `diagnose(skills_root, targets) -> DoctorReport` | function | 1590 | Report the state of every GND-owned asset at every ``targets`` root. |
+| `RemoveResult` | class(BaseModel) | 1621 | What :func:`remove` did, in terms a report can name. |
+| `remove(skills_root, target, manifest) -> RemoveResult` | function | 1714 | Delete only what the manifest claims AND still owns. Two hard rules. |
 
 ## gnd.json_input — `src/gnd/json_input.py`
 Components: infra.bounded_json
@@ -703,33 +761,35 @@ Detached model query snapshots with a bounded, content-keyed cache.
 | `independent_index_scope(model) -> Iterator[ModelIndex \| None]` | function | 77 | Own a fresh call scope even under a caller-held outer index scope. |
 | `cache_info() -> dict[str, int]` | function | 112 | (no docstring) |
 | `ModelIndex` | class | 118 | A retained snapshot: queries return detached values, never writable cache state. |
-| `ModelIndex.for_model(cls, model) -> ModelIndex` | method | 143 | (no docstring) |
-| `ModelIndex.fact_map(model, *, require_id) -> dict[str, dict[str, Any]]` | method | 197 | Live fact rows by string id, with the last duplicate taking precedence. |
-| `ModelIndex.object_map(model) -> dict[str, dict[str, Any]]` | method | 204 | Compatibility lookup retains live rows and historical malformed errors. |
-| `ModelIndex.role_map(model) -> dict[str, dict[str, str]]` | method | 210 | (no docstring) |
-| `ModelIndex.constraint_roles(constraint) -> list[str]` | method | 218 | The role names a fact-type constraint spans (uniqueness, frequency), in declared order. |
-| `ModelIndex.scope_facts(model, targets) -> list[str]` | method | 224 | (no docstring) |
-| `ModelIndex.fact_types(self) -> tuple[dict[str, Any], ...]` | method | 229 | (no docstring) |
-| `ModelIndex.iter_fact_types(self) -> Iterator[dict[str, Any]]` | method | 232 | (no docstring) |
-| `ModelIndex.iter_fact_types_shared(self) -> Iterator[dict[str, Any]]` | method | 235 | Internal readers only: the index's own fact-type rows, not copied. |
-| `ModelIndex.role_object_types(self) -> dict[str, dict[str, str]]` | method | 244 | (no docstring) |
-| `ModelIndex.fact_type_roles(self) -> dict[str, set[str]]` | method | 254 | (no docstring) |
-| `ModelIndex.facts_for_objects(self, identifiers) -> list[str]` | method | 260 | (no docstring) |
-| `ModelIndex.legacy_fact_type(model, identifier) -> dict[str, Any] \| None` | method | 265 | (no docstring) |
-| `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 272 | (no docstring) |
-| `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 279 | (no docstring) |
-| `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 282 | (no docstring) |
-| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 285 | (no docstring) |
-| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 288 | (no docstring) |
-| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 295 | (no docstring) |
-| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 341 | object-type id -> the value type that denotes it, or None. |
-| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 364 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
-| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 378 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
-| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 392 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
-| `ModelIndex.kind(self, identifier) -> str \| None` | method | 410 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
-| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 421 | (no docstring) |
-| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 424 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
-| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 439 | (no docstring) |
+| `ModelIndex.declaration_count(model) -> int` | method | 143 | Count live declarations without materializing an index or copying their contents. |
+| `ModelIndex.for_model(cls, model) -> ModelIndex` | method | 148 | (no docstring) |
+| `ModelIndex.ordered_fact_declarations(model) -> list[dict[str, Any]]` | method | 202 | Return live rows in stable display order, preserving equal-ID declarations. |
+| `ModelIndex.fact_map(model, *, require_id) -> dict[str, dict[str, Any]]` | method | 207 | Live fact rows by string id, with the last duplicate taking precedence. |
+| `ModelIndex.object_map(model) -> dict[str, dict[str, Any]]` | method | 214 | Compatibility lookup retains live rows and historical malformed errors. |
+| `ModelIndex.role_map(model) -> dict[str, dict[str, str]]` | method | 220 | (no docstring) |
+| `ModelIndex.constraint_roles(constraint) -> list[str]` | method | 228 | The role names a fact-type constraint spans (uniqueness, frequency), in declared order. |
+| `ModelIndex.scope_facts(model, targets) -> list[str]` | method | 234 | (no docstring) |
+| `ModelIndex.fact_types(self) -> tuple[dict[str, Any], ...]` | method | 239 | (no docstring) |
+| `ModelIndex.iter_fact_types(self) -> Iterator[dict[str, Any]]` | method | 242 | (no docstring) |
+| `ModelIndex.iter_fact_types_shared(self) -> Iterator[dict[str, Any]]` | method | 245 | Internal readers only: the index's own fact-type rows, not copied. |
+| `ModelIndex.role_object_types(self) -> dict[str, dict[str, str]]` | method | 254 | (no docstring) |
+| `ModelIndex.fact_type_roles(self) -> dict[str, set[str]]` | method | 264 | (no docstring) |
+| `ModelIndex.facts_for_objects(self, identifiers) -> list[str]` | method | 270 | (no docstring) |
+| `ModelIndex.legacy_fact_type(model, identifier) -> dict[str, Any] \| None` | method | 275 | (no docstring) |
+| `ModelIndex.legacy_role_type(model, fact_type_id, role_name) -> str \| None` | method | 282 | (no docstring) |
+| `ModelIndex.fact_type(self, identifier) -> dict[str, Any] \| None` | method | 289 | (no docstring) |
+| `ModelIndex.object_type(self, identifier) -> dict[str, Any] \| None` | method | 292 | (no docstring) |
+| `ModelIndex.object_types_by_id(self) -> dict[str, dict[str, Any]]` | method | 295 | (no docstring) |
+| `ModelIndex.role_object_type(self, fact_type_id, role_name) -> str \| None` | method | 298 | (no docstring) |
+| `ModelIndex.supertype_closure(self, identifier) -> frozenset[str]` | method | 305 | (no docstring) |
+| `ModelIndex.reference_value_types(self) -> MappingProxyType[str, str \| None]` | method | 351 | object-type id -> the value type that denotes it, or None. |
+| `ModelIndex.denoted_by(self, value_type_ids) -> set[str]` | method | 374 | Object types whose resolved value type is one of ``value_type_ids`` (a new set). |
+| `ModelIndex.subtype_children(self) -> MappingProxyType[str, frozenset[str]]` | method | 388 | Declared id -> the ids that name it in ``subtype_of`` (direct children). |
+| `ModelIndex.descendants(self, identifier) -> set[str]` | method | 402 | ``identifier`` and every transitive subtype of it, cycle-safe (a new set). |
+| `ModelIndex.kind(self, identifier) -> str \| None` | method | 420 | The ``kind`` of the first object type whose ``str(id)`` is ``identifier``, or None. |
+| `ModelIndex.primitive(self, identifier, *, variant) -> str \| None` | method | 431 | (no docstring) |
+| `ModelIndex.iter_constraints_shared(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| No…` | method | 434 | Internal readers only: ``iter_constraints`` refs and order, rows not copied. |
+| `ModelIndex.iter_constraints(self) -> Iterator[tuple[str, dict[str, Any], dict[str, Any] \| None]]` | method | 449 | (no docstring) |
 
 ## gnd.model_queries — `src/gnd/model_queries.py`
 Components: model.reference_resolution
@@ -737,7 +797,10 @@ Shared strict reference traversal with compatibility entry points.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 111 | Retain both predecessor variant names under the approved strict policy. |
+| `CompositePrimitive` | class(str) | 33 | A named closed type for scalar-compatible type-resolution callers. |
+| `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 125 | Retain both predecessor variant names under the approved strict policy. |
+| `ordered_declared_roles(fact) -> Any` | function | 139 | Read authored role declarations in place, with a fresh empty fallback. |
+| `reference_fact_ids(declaration) -> Any` | function | 144 | Return the required, ordered fact IDs owned by a reference population. |
 
 ## gnd.model_verbalization — `src/gnd/model_verbalization.py`
 Components: model.verbalization
@@ -745,11 +808,12 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `VerbalizationError` | class(ValueError) | 38 | The caller supplied a value that is not a validated ORM model. |
-| `render_model_verbalization(model) -> str` | function | 567 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 701 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 710 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 719 | Render each selected derived fact type's rule in stable id order. |
+| `VerbalizationError` | class(ValueError) | 39 | The caller supplied a value that is not a validated ORM model. |
+| `render_growth_view(model) -> str` | function | 604 | Render a versioned, evidence-free vocabulary for an unattended host. |
+| `render_model_verbalization(model) -> str` | function | 637 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 771 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 780 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 789 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -818,9 +882,9 @@ Population loading — the ONE shared code path (D-11).
 | `Population.model_copy(self, *, update, deep) -> Population` | method | 170 | Copy, keeping the producer invariant that ``update`` would otherwise skip (issue 115). |
 | `Population.validated_against(self) -> Model \| None` | method | 183 | The :class:`~gnd.model.Model` OBJECT this population passed layer-2 |
 | `Population.matches_validation_marker(self, model) -> bool` | method | 198 | Whether THIS content passed layer 2 against THIS model object (D-02). |
-| `load_population_bytes(data, *, source, model) -> Population` | function | 537 | Load already-opened population bytes through the normal validation path. |
-| `load_population(path, *, model) -> Population` | function | 554 | Load a population file (YAML or JSON) through the single shared code path. |
-| `read_population_bytes(path) -> bytes` | function | 584 | The bytes of one regular population file, refused past the size cap. |
+| `load_population_bytes(data, *, source, model) -> Population` | function | 567 | Load already-opened population bytes through the normal validation path. |
+| `load_population(path, *, model) -> Population` | function | 584 | Load a population file (YAML or JSON) through the single shared code path. |
+| `read_population_bytes(path) -> bytes` | function | 614 | The bytes of one regular population file, refused past the size cap. |
 
 ## gnd.population_shape — `src/gnd/population_shape.py`
 Components: model.population_shape
@@ -836,7 +900,9 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `population_validate(doc, model) -> list[ValidationIssue]` | function | 623 | Run every layer-2 rule over a parsed population document, given a model. |
+| `accepts_population_scalar(primitive, value) -> bool` | function | 224 | Test a value against a declared scalar population wire type. |
+| `population_validate(doc, model) -> list[ValidationIssue]` | function | 629 | Run every layer-2 rule over a parsed population document, given a model. |
+| `composite_population_shape(doc, model)` | function | 637 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process
@@ -855,10 +921,10 @@ The two admitted-value bridges, and the verified gates they submit to.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `adapt_phase1_slice(model, population, constraint, fact_type, constraint_ref) -> SliceInput \| None` | function | 39 | Admitted values to the bounded slice value, or None (never an exception). |
-| `phase1_refusal_reason(model, population, constraint, fact_type, constraint_ref) -> str \| None` | function | 59 | Which A14.4 refusal token a refused constraint earned, or None. |
-| `project_phase1_result(verdicts, *, band, coverage, applicable, current, in_scope) -> dict[str, Any]` | function | 86 | N8. Containers around values the verified kernel already decided. |
-| `public_witness(row) -> list[Any]` | function | 135 | A14.3. Today's family-specific public witness shape, byte for byte. |
+| `adapt_phase1_slice(model, population, constraint, fact_type, constraint_ref) -> SliceInput \| None` | function | 40 | Admitted values to the bounded slice value, or None (never an exception). |
+| `phase1_refusal_reason(model, population, constraint, fact_type, constraint_ref) -> str \| None` | function | 60 | Which A14.4 refusal token a refused constraint earned, or None. |
+| `project_phase1_result(verdicts, *, band, coverage, applicable, current, in_scope) -> dict[str, Any]` | function | 87 | N8. Containers around values the verified kernel already decided. |
+| `public_witness(row) -> list[Any]` | function | 136 | A14.3. Today's family-specific public witness shape, byte for byte. |
 
 ## gnd.proof_currency — `src/gnd/proof_currency.py`
 Components: semantics.proof_currency
@@ -894,15 +960,15 @@ Deterministic import of the bounded ``rai-orm-from-schema`` dialect.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RaiImportError` | class(Exception) | 40 | A named, input-caused import refusal. |
-| `RaiImportCollision` | class(RaiImportError) | 50 | The create-once output directory already exists. |
-| `RaiImportIO` | class(RaiImportError) | 54 | A bounded input read or descriptor-bound publication failed. |
-| `RaiImportMissing` | class(RaiImportError) | 58 | A required import input is missing. |
-| `RaiImportRequest` | class | 63 | (no docstring) |
-| `RaiImportResult` | class | 71 | (no docstring) |
-| `parse_rai_model_bytes(data, *, source) -> MutableMapping[str, Any]` | function | 108 | Parse one plain UTF-8 YAML mapping or raise a named total refusal. |
-| `plan_rai_import(request) -> RaiImportResult` | function | 391 | Read, classify, rewrite and validate without touching ``output_dir``. |
-| `publish_rai_import(request, result) -> None` | function | 656 | Publish the validated pair create-once, with the alias map last. |
+| `RaiImportError` | class(Exception) | 41 | A named, input-caused import refusal. |
+| `RaiImportCollision` | class(RaiImportError) | 51 | The create-once output directory already exists. |
+| `RaiImportIO` | class(RaiImportError) | 55 | A bounded input read or descriptor-bound publication failed. |
+| `RaiImportMissing` | class(RaiImportError) | 59 | A required import input is missing. |
+| `RaiImportRequest` | class | 64 | (no docstring) |
+| `RaiImportResult` | class | 72 | (no docstring) |
+| `parse_rai_model_bytes(data, *, source) -> MutableMapping[str, Any]` | function | 109 | Parse one plain UTF-8 YAML mapping or raise a named total refusal. |
+| `plan_rai_import(request) -> RaiImportResult` | function | 399 | Read, classify, rewrite and validate without touching ``output_dir``. |
+| `publish_rai_import(request, result) -> None` | function | 664 | Publish the validated pair create-once, with the alias map last. |
 
 ## gnd.redaction — `src/gnd/redaction.py`
 Components: infra.report_redaction
@@ -910,11 +976,11 @@ Post-verdict witness projection for model-declared sensitive roles.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `RedactionProjectionError` | class(RuntimeError) | 48 | The output could not be copied or projected without guessing. |
-| `RedactionDeclaration` | class | 53 | (no docstring) |
-| `RedactionDeclaration.as_dict(self) -> dict[str, Any]` | method | 59 | (no docstring) |
-| `RedactionPolicy` | class | 69 | (no docstring) |
-| `RedactionPolicy.from_model(cls, model, *, case_id) -> RedactionPolicy` | method | 91 | (no docstring) |
+| `RedactionProjectionError` | class(RuntimeError) | 49 | The output could not be copied or projected without guessing. |
+| `RedactionDeclaration` | class | 54 | (no docstring) |
+| `RedactionDeclaration.as_dict(self) -> dict[str, Any]` | method | 60 | (no docstring) |
+| `RedactionPolicy` | class | 70 | (no docstring) |
+| `RedactionPolicy.from_model(cls, model, *, case_id) -> RedactionPolicy` | method | 92 | (no docstring) |
 | `RedactionPolicy.active(self) -> bool` | method | 363 | (no docstring) |
 | `RedactionPolicy.marker(self, roles) -> dict[str, Any]` | method | 366 | (no docstring) |
 | `RedactionPolicy.fact_roles(self, fact_type) -> frozenset[tuple[str, str]]` | method | 372 | (no docstring) |
@@ -941,11 +1007,11 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reference_identity(object_type_id, model, *, _seen) -> tuple[str, Any]` | function | 131 | ``("direct", value_type_id)`` \| ``("composite", resolved_role_refs)`` \| |
-| `applicable_set(model) -> dict[str, Any]` | function | 218 | The per-model applicable set as the first-class artifact dict. |
-| `role_player_signature(role_players) -> tuple[str, ...]` | function | 303 | The sorted multiset of role-player object-type ids of one fact type. |
-| `fact_type_signatures(index) -> dict[str, tuple[str, ...]]` | function | 313 | Every fact type's role-player signature, read through ``ModelIndex``. |
-| `entity_reference(object_type_id, model) -> tuple[str, str \| None]` | function | 321 | ``(kind, value_type)`` for one entity: the kind ``reference_identity`` |
+| `reference_identity(object_type_id, model, *, _seen) -> tuple[str, Any]` | function | 132 | ``("direct", value_type_id)`` \| ``("composite", resolved_role_refs)`` \| |
+| `applicable_set(model) -> dict[str, Any]` | function | 219 | The per-model applicable set as the first-class artifact dict. |
+| `role_player_signature(role_players) -> tuple[str, ...]` | function | 304 | The sorted multiset of role-player object-type ids of one fact type. |
+| `fact_type_signatures(index) -> dict[str, tuple[str, ...]]` | function | 314 | Every fact type's role-player signature, read through ``ModelIndex``. |
+| `entity_reference(object_type_id, model) -> tuple[str, str \| None]` | function | 322 | ``(kind, value_type)`` for one entity: the kind ``reference_identity`` |
 
 ## gnd.report — `src/gnd/report.py`
 Components: infra.report_payloads
@@ -996,7 +1062,9 @@ Public filesystem seams; variants retain predecessor behavior.
 | `NotRegularFileError` | class(OSError) | 529 | A caller path names a FIFO, socket, device or directory, not a regular file. |
 | `publish_new_files(outputs) -> None` | function | 533 | Stage a create-once set, then publish in the caller's order. |
 | `open_regular(path) -> int` | function | 606 | Open a caller path for reading; never block waiting for a FIFO writer. |
-| `file_sha256(path) -> str` | function | 623 | Stream a stable regular leaf; never block waiting for a FIFO writer. |
+| `read_bytes_bounded(path, *, max_bytes) -> bytes` | function | 623 | Read at most max_bytes + 1 physical bytes, following regular-file links. |
+| `read_utf8_bounded(path, *, max_bytes, preserve_newlines) -> str` | function | 639 | Decode a bounded regular file, retaining the caller's newline convention. |
+| `file_sha256(path) -> str` | function | 645 | Stream a stable regular leaf; never block waiting for a FIFO writer. |
 
 ## gnd.semantic_adapter — `src/gnd/semantic_adapter.py`
 Components: semantics.snapshot_adapter
@@ -1007,11 +1075,11 @@ Admitted snapshot -> immutable semantic inputs, without verdict evaluation.
 | `ValueOrigin` | class | 84 | (no docstring) |
 | `SnapshotObservation` | class | 96 | (no docstring) |
 | `AdaptedSnapshot` | class | 109 | (no docstring) |
-| `adapt_constraint(constraint, fact_type, ref, model) -> IRConstraint` | function | 324 | Total over constraint JSON shapes; refusals never become empty successful predicates. |
-| `universe_of(object_type_id, model, population) -> IRRoster` | function | 475 | The production universe walk, retaining every occurrence and its order. |
-| `adapt_snapshot(model, population, *, effective_facts, computed_available) -> SnapshotIR` | function | 594 | (no docstring) |
-| `adapt_snapshot_observed(model, population, *, effective_facts, computed_available, effective_lineag…` | function | 748 | Retain the exact value origins beside the immutable semantic snapshot. |
-| `correspondence_scope(adapted) -> tuple[str, tuple[IRRefusal, ...]]` | function | 931 | Fail closed when any admitted value needed by the snapshot was refused. |
+| `adapt_constraint(constraint, fact_type, ref, model) -> IRConstraint` | function | 330 | Total over constraint JSON shapes; refusals never become empty successful predicates. |
+| `universe_of(object_type_id, model, population) -> IRRoster` | function | 482 | The production universe walk, retaining every occurrence and its order. |
+| `adapt_snapshot(model, population, *, effective_facts, computed_available) -> SnapshotIR` | function | 601 | (no docstring) |
+| `adapt_snapshot_observed(model, population, *, effective_facts, computed_available, effective_lineag…` | function | 755 | Retain the exact value origins beside the immutable semantic snapshot. |
+| `correspondence_scope(adapted) -> tuple[str, tuple[IRRefusal, ...]]` | function | 938 | Fail closed when any admitted value needed by the snapshot was refused. |
 
 ## gnd.semantic_ir — `src/gnd/semantic_ir.py`
 Components: semantics.snapshot_ir
@@ -1033,6 +1101,7 @@ Immutable snapshot inputs for the v6 formal specification.
 | `IRDerivation` | class | 130 | (no docstring) |
 | `IRConstraint` | class | 141 | (no docstring) |
 | `SnapshotIR` | class | 174 | (no docstring) |
+| `fact_types_by_id(snapshot) -> dict[str, IRFactType]` | function | 189 | Index typed rows in declaration order, using the final row for duplicate IDs. |
 
 ## gnd.semantic_origins — `src/gnd/semantic_origins.py`
 Components: semantics.witness_origins
@@ -1071,142 +1140,155 @@ Executable v6 snapshot specifications, separate from production correspondence.
 | --- | --- | --- | --- |
 | `scalar_identical(left, right) -> bool` | function | 19 | NS-IDENT-1: temporal coordinates do not change raw string identity. |
 | `scalar_order(left, right) -> int` | function | 24 | NS-ORDER-2: -2 denotes incomparable, otherwise -1, 0 or 1. |
-| `scalar_member(value, values) -> bool` | function | 46 | NS-IDENT-1 membership, independent of scalar ordering coordinates. |
-| `scalar_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 56 | NF-VALUE-RANGE-1: -1 undecided, 0 outside, 1 inside the range. |
-| `scalar_ranges_state(value, ranges) -> int` | function | 83 | NF-VALUE-RANGES-1: a deciding inclusion outranks an undecided range. |
-| `value_cell_state(value, constraint) -> int` | function | 105 | NF-VALUE-ENUM/RANGE/RANGES-1: classify one represented occurrence. |
-| `snapshot_roster_index(snapshot, object_type) -> int` | function | 123 | Return the first matching IR position, or -1 when absent. |
-| `snapshot_fact_index(snapshot, fact_type) -> int` | function | 133 | Return the first matching IR position, or -1 when absent. |
-| `snapshot_relation_index(snapshot, fact_type) -> int` | function | 143 | Return the first matching IR position, or -1 when absent. |
-| `fact_role_index(fact, role) -> int` | function | 153 | Return the first matching IR position, or -1 when absent. |
-| `append_projected_cell(values, rows, column, index) -> None` | function | 163 | Extend an owned projection prefix by its next represented occurrence. |
-| `project_optional_column(rows, column) -> tuple[bool, list[Scalar \| None]]` | function | 173 | Project every occurrence; retain None cells and refuse malformed rows. |
-| `scalar_member_before(value, values, end) -> bool` | function | 190 | Identity membership before an exclusive index; outlying ends are clipped. |
-| `row_identical(left, right) -> bool` | function | 200 | NS-IDENT-1 lifted to tuples, preserving arity and component order. |
-| `row_member(row, rows) -> bool` | function | 212 | Identity membership of a complete tuple, including the empty tuple. |
-| `scalar_list_member(value, values) -> bool` | function | 222 | Identity membership in an owned list without changing its contents. |
-| `append_absent_value(result, value, players, universe, index) -> None` | function | 232 | Append a missing identity, preserving already-established input coverage. |
-| `advance_missing_prefix(index, universe, players, result) -> int` | function | 247 | Advance after handling the current identity; the proof checks coverage. |
-| `missing_identities(universe, players) -> list[Scalar]` | function | 257 | NF-MAND-1 set difference, retaining first occurrence before sorting. |
-| `scalar_canonical_rank(value) -> int` | function | 274 | NS-CANON-2 scalar kind order: boolean, number, string, null. |
-| `scalar_canonical_less(left, right) -> bool` | function | 287 | Strict NS-CANON-2 order over represented scalar identities. |
-| `canonical_insert(values, value) -> None` | function | 300 | Insert one distinct identity into an already canonical owned list. |
-| `canonical_distinct(values) -> list[Scalar]` | function | 308 | Return one representative per identity in NS-CANON-2 order. |
-| `mandatory_cursor(constraint, snapshot) -> tuple[int, int, int, int]` | function | 319 | Resolve host fact, role column, relation and transitive roster positions. |
-| `mandatory_state(constraint, snapshot) -> int` | function | 343 | NF-MAND-1: -1 unchecked, 0 violated, 1 satisfied. |
-| `mandatory_holds(constraint, snapshot) -> bool` | function | 374 | True exactly when the admitted, covered mandatory predicate is satisfied. |
-| `mandatory_witness(constraint, snapshot) -> list[Scalar]` | function | 379 | Every distinct missing player in NS-CANON-2 order, else no witness. |
-| `mandatory_disjunctive_cursor(constraint, snapshot) -> tuple[str, int, list[tuple[int, int]]]` | function | 409 | Resolve one shared subject roster and every covered role population. |
-| `mandatory_disjunctive_state(constraint, snapshot) -> int` | function | 451 | NF-MAND-DISJ-1: -1 unchecked, 0 violated, 1 inclusive-or satisfied. |
-| `mandatory_disjunctive_holds(constraint, snapshot) -> bool` | function | 485 | True exactly when every shared-type member plays at least one named role. |
-| `mandatory_disjunctive_witness(constraint, snapshot) -> list[Scalar]` | function | 490 | Every member playing none of the named roles, in NS-CANON-2 order. |
-| `row_list_member(row, rows) -> bool` | function | 523 | NS-IDENT-1 membership in an owned row list. |
-| `row_canonical_less(left, right) -> bool` | function | 533 | Lexicographic NS-CANON-2 order, with a shorter equal prefix first. |
-| `canonical_distinct_rows(values) -> list[tuple[Scalar, ...]]` | function | 545 | Return one representative per row identity in canonical order. |
-| `role_sequence_rows(sequence, snapshot) -> tuple[bool, list[tuple[Scalar, ...]]]` | function | 560 | NS-JOIN-1 projection or natural join for one role sequence. |
-| `set_family_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], list[tuple[S…` | function | 721 | Resolve the two sequences shared by subset, equality and exclusion. |
-| `subset_state(constraint, snapshot) -> int` | function | 754 | NF-SUBSET-1: -1 unchecked, 0 violated, 1 subset. |
-| `subset_holds(constraint, snapshot) -> bool` | function | 767 | (no docstring) |
-| `subset_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 771 | (no docstring) |
-| `equality_state(constraint, snapshot) -> int` | function | 784 | NF-EQUALITY-1: -1 unchecked, 0 unequal, 1 equal. |
-| `equality_holds(constraint, snapshot) -> bool` | function | 802 | (no docstring) |
-| `equality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 806 | (no docstring) |
-| `exclusion_state(constraint, snapshot) -> int` | function | 824 | NF-EXCLUSION-1: -1 unchecked, 0 overlapping, 1 disjoint. |
-| `exclusion_holds(constraint, snapshot) -> bool` | function | 837 | (no docstring) |
-| `exclusion_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 841 | (no docstring) |
-| `exclusive_or_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 854 | NF-XOR-SINGLE/MULTI-1 state and exact ordered witness. |
-| `exclusive_or_state(constraint, snapshot) -> int` | function | 956 | (no docstring) |
-| `exclusive_or_holds(constraint, snapshot) -> bool` | function | 960 | (no docstring) |
-| `exclusive_or_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 964 | (no docstring) |
-| `count_bound_integer(bound) -> int` | function | 968 | Return -2 for absent, -1 for invalid, or a nonnegative integer bound. |
-| `count_interval_state(count, minimum, maximum) -> int` | function | 983 | Classify one finite count against optional inclusive integral bounds. |
-| `fact_projection_rows(fact_type, roles, snapshot) -> tuple[bool, list[tuple[Scalar, ...]], list[tupl…` | function | 996 | Project complete covered facts while retaining their full source rows. |
-| `counting_projection_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], lis…` | function | 1041 | Resolve inline/internal or external counting inputs with multiplicity. |
-| `uniqueness_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1057 | NF-UC-INTERNAL/EXTERNAL-1 state and exhaustive witness. |
-| `uniqueness_state(constraint, snapshot) -> int` | function | 1089 | (no docstring) |
-| `uniqueness_holds(constraint, snapshot) -> bool` | function | 1093 | (no docstring) |
-| `uniqueness_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1097 | (no docstring) |
-| `frequency_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1101 | NF-FREQ-INTERNAL/EXTERNAL-1 over occurring duplicate-preserving groups. |
-| `frequency_state(constraint, snapshot) -> int` | function | 1126 | (no docstring) |
-| `frequency_holds(constraint, snapshot) -> bool` | function | 1130 | (no docstring) |
-| `frequency_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1134 | (no docstring) |
-| `cardinality_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1138 | NF-CARD-OBJECT/ROLE-1 distinct count and counted-member witness. |
-| `cardinality_state(constraint, snapshot) -> int` | function | 1175 | (no docstring) |
-| `cardinality_holds(constraint, snapshot) -> bool` | function | 1179 | (no docstring) |
-| `cardinality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1183 | (no docstring) |
-| `snapshot_object_type_index(snapshot, object_type) -> int` | function | 1187 | Return the first matching object-type declaration position, or -1. |
-| `subtype_partition_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1197 | NF-PARTITION-2/4/5 state and ordered exhaustive witness. |
-| `subtype_partition_state(constraint, snapshot) -> int` | function | 1291 | (no docstring) |
-| `subtype_partition_holds(constraint, snapshot) -> bool` | function | 1295 | (no docstring) |
-| `subtype_partition_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1299 | (no docstring) |
-| `ring_pair_member(pair, pairs) -> bool` | function | 1303 | Exact identity membership in a ring pair set. |
-| `ring_cycle_witness(pairs) -> list[Scalar]` | function | 1308 | NF-RING-ACYCLIC-1 deterministic forward cycle, or empty when acyclic. |
-| `ring_component_witness(component, pairs) -> list[tuple[Scalar, ...]]` | function | 1384 | Exhaustive primitive ring witnesses, except one sound acyclic cycle. |
-| `ring_pairs(constraint, snapshot) -> list[tuple[Scalar, ...]] \| None` | function | 1435 | The distinct pairs a ring constraint judges, in canonical order, or None when it cannot be judged. |
-| `acyclic_extent(pairs) -> tuple[list[tuple[Scalar, ...]], list[int]]` | function | 1457 | Every pair inside a strongly connected group, in ``pairs`` order, and the group sizes, largest first. |
-| `ring_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1484 | NF-RING primitive and NF-RING-SHAPE-2 combined result. |
-| `ring_state(constraint, snapshot) -> int` | function | 1531 | (no docstring) |
-| `ring_holds(constraint, snapshot) -> bool` | function | 1535 | (no docstring) |
-| `ring_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1539 | (no docstring) |
-| `guarded_name_index(names, variable) -> int` | function | 1543 | Return a guarded variable's first-introduction position. |
-| `guarded_variable_names(constraint) -> tuple[str, ...]` | function | 1553 | NF-GUARDED-1 variable order from antecedent first introduction. |
-| `guarded_bindings(constraint, snapshot) -> tuple[bool, tuple[str, ...], list[tuple[Scalar, ...]]]` | function | 1568 | Conjunctively join antecedent atoms by exact variable identity. |
-| `guarded_operand_value(operand, names, binding) -> Scalar \| None` | function | 1635 | Ground one comparison operand from a complete binding. |
-| `guarded_atom_state(atom, names, binding, snapshot) -> int` | function | 1656 | Return whether one fully grounded consequent atom is present. |
-| `guarded_comparison_state(constraint, names, binding) -> int` | function | 1700 | (no docstring) |
-| `guarded_pair_state(operator, left_operand, right_operand, names, binding, *, temporal_work) -> int` | function | 1704 | (no docstring) |
-| `guarded_filtered_bindings(constraint, snapshot, names, bindings)` | function | 1738 | Filter positive bindings using a bounded negative relation index. |
-| `GuardedDisjunctionLimit` | class(Exception) | 1819 | A disjunction exceeded its shared evaluation budget. |
-| `GuardedDisjunctionBudget` | class | 1823 | (no docstring) |
-| `GuardedDisjunctionBudget.charge(self, amount) -> None` | method | 1828 | (no docstring) |
-| `GuardedDisjunctionBudget.start_alternative(self, alternate, bindings)` | method | 1833 | (no docstring) |
-| `GuardedDisjunctionBudget.comparison_state(self, operator, left, right, names, binding)` | method | 1837 | (no docstring) |
-| `GuardedDisjunctionBudget.charge_exists_comparison(self, result)` | method | 1851 | (no docstring) |
-| `guarded_term_binding(binding)` | function | 1857 | (no docstring) |
-| `guarded_exists_comparison(operator, left, right, binding, *, budget)` | function | 1883 | (no docstring) |
-| `guarded_relation_availability(snapshot)` | function | 1899 | Separate declared covers from computed relations whose evaluation is unavailable. |
-| `guarded_alternative_available(alternate, relations, covers, unavailable)` | function | 1908 | (no docstring) |
-| `guarded_disjunction_state(states)` | function | 2031 | Compose true, unknown and false in descending precedence. |
-| `guarded_result(constraint, snapshot, *, prepared_bindings) -> tuple[int, list[list[Scalar]]]` | function | 2072 | NF-GUARDED result with unknown precedence and exhaustive bindings. |
-| `guarded_state(constraint, snapshot) -> int` | function | 2137 | (no docstring) |
-| `guarded_holds(constraint, snapshot) -> bool` | function | 2141 | (no docstring) |
-| `guarded_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2145 | (no docstring) |
-| `comparison_pair_state(left, right, operator) -> int` | function | 2149 | NF-VC-1/NS-ORDER-2: -1 unknown, 0 violates, 1 satisfies. |
-| `value_comparison_pairs(constraint, snapshot) -> tuple[bool, list[tuple[Scalar, Scalar]]]` | function | 2169 | Resolve NF-VC-1 inline, cross-same or connected cross-joined pairs. |
-| `value_comparison_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2257 | NF-VC-1 result with incomparability before violation. |
-| `value_comparison_state(constraint, snapshot) -> int` | function | 2290 | (no docstring) |
-| `value_comparison_holds(constraint, snapshot) -> bool` | function | 2294 | (no docstring) |
-| `value_comparison_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2298 | (no docstring) |
-| `pack_witness_row(values) -> list[list[Scalar]]` | function | 2302 | Wrap collected members in one aggregate row, including an empty row. |
-| `decision_of(band) -> str` | function | 2311 | NS-DECISION-2: the empty token means no semantic decision. |
-| `assurance_of(applicable, current, in_scope) -> str` | function | 2322 | NS-DECISION-2: counts of independently established applicable/current ids. |
-| `assurance_for_route(applicable, current, in_scope, admitted, currency_valid, extraction_required, a…` | function | 2331 | r2 A2/A6: suppress assurance if any external eligibility gate fails. |
-| `band_of(verdicts) -> int` | function | 2350 | NS-BAND-1: alethic fail > alethic unchecked > any vacuity > clean. |
-| `optional_identical(value, other) -> bool` | function | 2366 | (no docstring) |
-| `optional_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 2372 | (no docstring) |
-| `append_value_witness(witness, value) -> None` | function | 2438 | Append one selected occurrence while preserving the witness prefix. |
-| `value_cursor(constraint, snapshot) -> tuple[int, int, int]` | function | 2443 | Resolve one immutable subject cursor: kind, source position, column. |
-| `value_occurrence_count(cursor, snapshot) -> int` | function | 2466 | Return the immutable cursor length, or -1 for an invalid cursor. |
-| `value_occurrence_scalar(cursor, snapshot, index) -> Scalar \| None` | function | 2475 | Read one occurrence without allocating a projected subject sequence. |
-| `value_occurrence_state(cursor, constraint, snapshot, index) -> int` | function | 2497 | Classify one cursor occurrence; malformed or absent cells are unknown. |
-| `value_violation_count(cursor, constraint, snapshot, end) -> int` | function | 2510 | Mathematical prefix rank used to specify ordered witness multiplicity. |
-| `value_cursor_state(cursor, constraint, snapshot) -> int` | function | 2524 | Evaluate an immutable cursor without intermediate subject or state lists. |
-| `value_cursor_witness(cursor, constraint, snapshot) -> list[Scalar]` | function | 2543 | Collect every violating cursor occurrence in source order. |
-| `value_state(constraint, snapshot) -> int` | function | 2561 | Evaluate all selected value occurrences: -1 unknown, 0 violated, 1 satisfied. |
-| `value_holds(constraint, snapshot) -> bool` | function | 2570 | True exactly when the value family is evaluated and satisfied. |
-| `value_witness(constraint, snapshot) -> list[Scalar]` | function | 2575 | Return the exhaustive, ordered flat witness for a decided violation. |
-| `value_verdict(constraint, snapshot) -> str` | function | 2583 | Compose value-family state, modality, refusal, and vacuity into a verdict. |
-| `value_reason(constraint, snapshot) -> str` | function | 2608 | Return the frozen reason token for unchecked and vacuous value outcomes. |
-| `relation_empty_state(snapshot, fact_type) -> int` | function | 2631 | Return -1 for absent, 0 for populated, and 1 for empty relations. |
-| `sequence_join_reason(sequence, snapshot) -> str` | function | 2641 | Classify connectedness and anchor ambiguity for one role sequence. |
-| `join_refusal_of(constraint, snapshot) -> str` | function | 2704 | Return the closed join refusal before family evaluation. |
-| `subject_slots_opaque(constraint, snapshot) -> bool` | function | 2767 | True when a resolved single-subject rule is stopped only by an opaque cell. |
-| `unchecked_reason_of(constraint, snapshot) -> str` | function | 2809 | Map an unevaluable IR constraint to the closed reason vocabulary. |
-| `snapshot_family_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2856 | Select one family provider from the shared registry. |
-| `sequence_spans_facts(sequence) -> bool` | function | 2866 | True when a role sequence names at least two fact types. |
-| `joined_pass_is_empty(constraint, snapshot) -> bool` | function | 2877 | NS-VACUITY-4 pass-only empty joined-universe classification. |
-| `applicability_of(constraint, snapshot) -> str` | function | 2895 | Classify the pre-evaluation stages of NS-ORDER-OF-RESOLUTION-1. |
-| `verdict_of(constraint, snapshot) -> tuple[str, str \| None, tuple[tuple[Scalar, ...], ...]]` | function | 2954 | Compose applicability, one family result, modality and pass-only vacuity. |
+| `scalar_member(value, values) -> bool` | function | 47 | NS-IDENT-1 membership, independent of scalar ordering coordinates. |
+| `scalar_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 57 | NF-VALUE-RANGE-1: -1 undecided, 0 outside, 1 inside the range. |
+| `scalar_ranges_state(value, ranges) -> int` | function | 84 | NF-VALUE-RANGES-1: a deciding inclusion outranks an undecided range. |
+| `value_cell_state(value, constraint) -> int` | function | 106 | NF-VALUE-ENUM/RANGE/RANGES-1: classify one represented occurrence. |
+| `snapshot_roster_index(snapshot, object_type) -> int` | function | 124 | Return the first matching IR position, or -1 when absent. |
+| `snapshot_fact_index(snapshot, fact_type) -> int` | function | 134 | Return the first matching IR position, or -1 when absent. |
+| `snapshot_relation_index(snapshot, fact_type) -> int` | function | 144 | Return the first matching IR position, or -1 when absent. |
+| `fact_role_index(fact, role) -> int` | function | 154 | Return the first matching IR position, or -1 when absent. |
+| `append_projected_cell(values, rows, column, index) -> None` | function | 164 | Extend an owned projection prefix by its next represented occurrence. |
+| `project_optional_column(rows, column) -> tuple[bool, list[Scalar \| None]]` | function | 174 | Project every occurrence; retain None cells and refuse malformed rows. |
+| `scalar_member_before(value, values, end) -> bool` | function | 191 | Identity membership before an exclusive index; outlying ends are clipped. |
+| `row_identical(left, right) -> bool` | function | 201 | NS-IDENT-1 lifted to tuples, preserving arity and component order. |
+| `row_member(row, rows) -> bool` | function | 213 | Identity membership of a complete tuple, including the empty tuple. |
+| `scalar_list_member(value, values) -> bool` | function | 223 | Identity membership in an owned list without changing its contents. |
+| `append_absent_value(result, value, players, universe, index) -> None` | function | 233 | Append a missing identity, preserving already-established input coverage. |
+| `advance_missing_prefix(index, universe, players, result) -> int` | function | 248 | Advance after handling the current identity; the proof checks coverage. |
+| `missing_identities(universe, players) -> list[Scalar]` | function | 258 | NF-MAND-1 set difference, retaining first occurrence before sorting. |
+| `scalar_canonical_rank(value) -> int` | function | 275 | NS-CANON-2 scalar kind order: boolean, number, string, null. |
+| `scalar_canonical_less(left, right) -> bool` | function | 288 | Strict NS-CANON-2 order over represented scalar identities. |
+| `canonical_insert(values, value) -> None` | function | 301 | Insert one distinct identity into an already canonical owned list. |
+| `canonical_distinct(values) -> list[Scalar]` | function | 309 | Return one representative per identity in NS-CANON-2 order. |
+| `mandatory_cursor(constraint, snapshot) -> tuple[int, int, int, int]` | function | 320 | Resolve host fact, role column, relation and transitive roster positions. |
+| `mandatory_state(constraint, snapshot) -> int` | function | 344 | NF-MAND-1: -1 unchecked, 0 violated, 1 satisfied. |
+| `mandatory_holds(constraint, snapshot) -> bool` | function | 375 | True exactly when the admitted, covered mandatory predicate is satisfied. |
+| `mandatory_witness(constraint, snapshot) -> list[Scalar]` | function | 380 | Every distinct missing player in NS-CANON-2 order, else no witness. |
+| `mandatory_disjunctive_cursor(constraint, snapshot) -> tuple[str, int, list[tuple[int, int]]]` | function | 410 | Resolve one shared subject roster and every covered role population. |
+| `mandatory_disjunctive_state(constraint, snapshot) -> int` | function | 452 | NF-MAND-DISJ-1: -1 unchecked, 0 violated, 1 inclusive-or satisfied. |
+| `mandatory_disjunctive_holds(constraint, snapshot) -> bool` | function | 486 | True exactly when every shared-type member plays at least one named role. |
+| `mandatory_disjunctive_witness(constraint, snapshot) -> list[Scalar]` | function | 491 | Every member playing none of the named roles, in NS-CANON-2 order. |
+| `row_list_member(row, rows) -> bool` | function | 524 | NS-IDENT-1 membership in an owned row list. |
+| `row_canonical_less(left, right) -> bool` | function | 534 | Lexicographic NS-CANON-2 order, with a shorter equal prefix first. |
+| `canonical_distinct_rows(values) -> list[tuple[Scalar, ...]]` | function | 546 | Return one representative per row identity in canonical order. |
+| `role_sequence_rows(sequence, snapshot) -> tuple[bool, list[tuple[Scalar, ...]]]` | function | 561 | NS-JOIN-1 projection or natural join for one role sequence. |
+| `set_family_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], list[tuple[S…` | function | 722 | Resolve the two sequences shared by subset, equality and exclusion. |
+| `subset_state(constraint, snapshot) -> int` | function | 755 | NF-SUBSET-1: -1 unchecked, 0 violated, 1 subset. |
+| `subset_holds(constraint, snapshot) -> bool` | function | 768 | (no docstring) |
+| `subset_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 772 | (no docstring) |
+| `equality_state(constraint, snapshot) -> int` | function | 785 | NF-EQUALITY-1: -1 unchecked, 0 unequal, 1 equal. |
+| `equality_holds(constraint, snapshot) -> bool` | function | 803 | (no docstring) |
+| `equality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 807 | (no docstring) |
+| `exclusion_state(constraint, snapshot) -> int` | function | 825 | NF-EXCLUSION-1: -1 unchecked, 0 overlapping, 1 disjoint. |
+| `exclusion_holds(constraint, snapshot) -> bool` | function | 838 | (no docstring) |
+| `exclusion_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 842 | (no docstring) |
+| `exclusive_or_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 855 | NF-XOR-SINGLE/MULTI-1 state and exact ordered witness. |
+| `exclusive_or_state(constraint, snapshot) -> int` | function | 957 | (no docstring) |
+| `exclusive_or_holds(constraint, snapshot) -> bool` | function | 961 | (no docstring) |
+| `exclusive_or_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 965 | (no docstring) |
+| `count_bound_integer(bound) -> int` | function | 969 | Return -2 for absent, -1 for invalid, or a nonnegative integer bound. |
+| `count_interval_state(count, minimum, maximum) -> int` | function | 984 | Classify one finite count against optional inclusive integral bounds. |
+| `fact_projection_rows(fact_type, roles, snapshot) -> tuple[bool, list[tuple[Scalar, ...]], list[tupl…` | function | 997 | Project complete covered facts while retaining their full source rows. |
+| `counting_projection_rows(constraint, snapshot, family) -> tuple[bool, list[tuple[Scalar, ...]], lis…` | function | 1042 | Resolve inline/internal or external counting inputs with multiplicity. |
+| `uniqueness_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1058 | NF-UC-INTERNAL/EXTERNAL-1 state and exhaustive witness. |
+| `uniqueness_state(constraint, snapshot) -> int` | function | 1090 | (no docstring) |
+| `uniqueness_holds(constraint, snapshot) -> bool` | function | 1094 | (no docstring) |
+| `uniqueness_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1098 | (no docstring) |
+| `frequency_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1102 | NF-FREQ-INTERNAL/EXTERNAL-1 over occurring duplicate-preserving groups. |
+| `frequency_state(constraint, snapshot) -> int` | function | 1127 | (no docstring) |
+| `frequency_holds(constraint, snapshot) -> bool` | function | 1131 | (no docstring) |
+| `frequency_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1135 | (no docstring) |
+| `cardinality_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1139 | NF-CARD-OBJECT/ROLE-1 distinct count and counted-member witness. |
+| `cardinality_state(constraint, snapshot) -> int` | function | 1176 | (no docstring) |
+| `cardinality_holds(constraint, snapshot) -> bool` | function | 1180 | (no docstring) |
+| `cardinality_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1184 | (no docstring) |
+| `snapshot_object_type_index(snapshot, object_type) -> int` | function | 1188 | Return the first matching object-type declaration position, or -1. |
+| `subtype_partition_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1198 | NF-PARTITION-2/4/5 state and ordered exhaustive witness. |
+| `subtype_partition_state(constraint, snapshot) -> int` | function | 1292 | (no docstring) |
+| `subtype_partition_holds(constraint, snapshot) -> bool` | function | 1296 | (no docstring) |
+| `subtype_partition_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1300 | (no docstring) |
+| `ring_pair_member(pair, pairs) -> bool` | function | 1304 | Exact identity membership in a ring pair set. |
+| `ring_cycle_witness(pairs) -> list[Scalar]` | function | 1309 | NF-RING-ACYCLIC-1 deterministic forward cycle, or empty when acyclic. |
+| `ring_component_witness(component, pairs) -> list[tuple[Scalar, ...]]` | function | 1385 | Exhaustive primitive ring witnesses, except one sound acyclic cycle. |
+| `ring_pairs(constraint, snapshot) -> list[tuple[Scalar, ...]] \| None` | function | 1436 | The distinct pairs a ring constraint judges, in canonical order, or None when it cannot be judged. |
+| `acyclic_extent(pairs) -> tuple[list[tuple[Scalar, ...]], list[int]]` | function | 1458 | Every pair inside a strongly connected group, in ``pairs`` order, and the group sizes, largest first. |
+| `ring_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 1485 | NF-RING primitive and NF-RING-SHAPE-2 combined result. |
+| `ring_state(constraint, snapshot) -> int` | function | 1532 | (no docstring) |
+| `ring_holds(constraint, snapshot) -> bool` | function | 1536 | (no docstring) |
+| `ring_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 1540 | (no docstring) |
+| `guarded_name_index(names, variable) -> int` | function | 1544 | Return a guarded variable's first-introduction position. |
+| `guarded_variable_names(constraint) -> tuple[str, ...]` | function | 1554 | NF-GUARDED-1 variable order from antecedent first introduction. |
+| `guarded_bindings(constraint, snapshot) -> tuple[bool, tuple[str, ...], list[tuple[Scalar, ...]]]` | function | 1569 | Conjunctively join antecedent atoms by exact variable identity. |
+| `guarded_operand_value(operand, names, binding) -> Scalar \| None` | function | 1636 | Ground one comparison operand from a complete binding. |
+| `guarded_atom_state(atom, names, binding, snapshot) -> int` | function | 1657 | Return whether one fully grounded consequent atom is present. |
+| `guarded_comparison_state(constraint, names, binding) -> int` | function | 1701 | (no docstring) |
+| `guarded_pair_state(operator, left_operand, right_operand, names, binding, *, temporal_work) -> int` | function | 1705 | (no docstring) |
+| `guarded_filtered_bindings(constraint, snapshot, names, bindings)` | function | 1739 | Filter positive bindings using a bounded negative relation index. |
+| `GuardedDisjunctionLimit` | class(Exception) | 1820 | A disjunction exceeded its shared evaluation budget. |
+| `GuardedDisjunctionBudget` | class | 1824 | (no docstring) |
+| `GuardedDisjunctionBudget.charge(self, amount) -> None` | method | 1829 | (no docstring) |
+| `GuardedDisjunctionBudget.start_alternative(self, alternate, bindings)` | method | 1834 | (no docstring) |
+| `GuardedDisjunctionBudget.comparison_state(self, operator, left, right, names, binding)` | method | 1838 | (no docstring) |
+| `GuardedDisjunctionBudget.charge_exists_comparison(self, result)` | method | 1852 | (no docstring) |
+| `guarded_term_binding(binding)` | function | 1858 | (no docstring) |
+| `guarded_exists_comparison(operator, left, right, binding, *, budget)` | function | 1890 | (no docstring) |
+| `guarded_relation_availability(snapshot)` | function | 1906 | Separate declared covers from computed relations whose evaluation is unavailable. |
+| `guarded_alternative_available(alternate, relations, covers, unavailable)` | function | 1915 | (no docstring) |
+| `guarded_disjunction_state(states)` | function | 2038 | Compose true, unknown and false in descending precedence. |
+| `guarded_result(constraint, snapshot, *, prepared_bindings) -> tuple[int, list[list[Scalar]]]` | function | 2079 | NF-GUARDED result with unknown precedence and exhaustive bindings. |
+| `guarded_state(constraint, snapshot) -> int` | function | 2144 | (no docstring) |
+| `guarded_holds(constraint, snapshot) -> bool` | function | 2148 | (no docstring) |
+| `guarded_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2152 | (no docstring) |
+| `comparison_pair_state(left, right, operator) -> int` | function | 2156 | NF-VC-1/NS-ORDER-2: -1 unknown, 0 violates, 1 satisfies. |
+| `value_comparison_pairs(constraint, snapshot) -> tuple[bool, list[tuple[Scalar, Scalar]]]` | function | 2176 | Resolve NF-VC-1 inline, cross-same or connected cross-joined pairs. |
+| `value_comparison_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2264 | NF-VC-1 result with incomparability before violation. |
+| `value_comparison_state(constraint, snapshot) -> int` | function | 2297 | (no docstring) |
+| `value_comparison_holds(constraint, snapshot) -> bool` | function | 2301 | (no docstring) |
+| `value_comparison_witness(constraint, snapshot) -> list[list[Scalar]]` | function | 2305 | (no docstring) |
+| `pack_witness_row(values) -> list[list[Scalar]]` | function | 2309 | Wrap collected members in one aggregate row, including an empty row. |
+| `decision_of(band) -> str` | function | 2318 | NS-DECISION-2: the empty token means no semantic decision. |
+| `assurance_of(applicable, current, in_scope) -> str` | function | 2329 | NS-DECISION-2: counts of independently established applicable/current ids. |
+| `assurance_for_route(applicable, current, in_scope, admitted, currency_valid, extraction_required, a…` | function | 2338 | r2 A2/A6: suppress assurance if any external eligibility gate fails. |
+| `band_of(verdicts) -> int` | function | 2357 | NS-BAND-1: alethic fail > alethic unchecked > any vacuity > clean. |
+| `optional_identical(value, other) -> bool` | function | 2373 | (no docstring) |
+| `optional_range_state(value, minimum, maximum, min_inclusive, max_inclusive) -> int` | function | 2379 | (no docstring) |
+| `append_value_witness(witness, value) -> None` | function | 2445 | Append one selected occurrence while preserving the witness prefix. |
+| `value_cursor(constraint, snapshot) -> tuple[int, int, int]` | function | 2450 | Resolve one immutable subject cursor: kind, source position, column. |
+| `value_occurrence_count(cursor, snapshot) -> int` | function | 2473 | Return the immutable cursor length, or -1 for an invalid cursor. |
+| `value_occurrence_scalar(cursor, snapshot, index) -> Scalar \| None` | function | 2482 | Read one occurrence without allocating a projected subject sequence. |
+| `value_occurrence_state(cursor, constraint, snapshot, index) -> int` | function | 2504 | Classify one cursor occurrence; malformed or absent cells are unknown. |
+| `value_violation_count(cursor, constraint, snapshot, end) -> int` | function | 2517 | Mathematical prefix rank used to specify ordered witness multiplicity. |
+| `value_cursor_state(cursor, constraint, snapshot) -> int` | function | 2531 | Evaluate an immutable cursor without intermediate subject or state lists. |
+| `value_cursor_witness(cursor, constraint, snapshot) -> list[Scalar]` | function | 2550 | Collect every violating cursor occurrence in source order. |
+| `value_state(constraint, snapshot) -> int` | function | 2568 | Evaluate all selected value occurrences: -1 unknown, 0 violated, 1 satisfied. |
+| `value_holds(constraint, snapshot) -> bool` | function | 2577 | True exactly when the value family is evaluated and satisfied. |
+| `value_witness(constraint, snapshot) -> list[Scalar]` | function | 2582 | Return the exhaustive, ordered flat witness for a decided violation. |
+| `value_verdict(constraint, snapshot) -> str` | function | 2590 | Compose value-family state, modality, refusal, and vacuity into a verdict. |
+| `value_reason(constraint, snapshot) -> str` | function | 2615 | Return the frozen reason token for unchecked and vacuous value outcomes. |
+| `relation_empty_state(snapshot, fact_type) -> int` | function | 2638 | Return -1 for absent, 0 for populated, and 1 for empty relations. |
+| `sequence_join_reason(sequence, snapshot) -> str` | function | 2648 | Classify connectedness and anchor ambiguity for one role sequence. |
+| `join_refusal_of(constraint, snapshot) -> str` | function | 2711 | Return the closed join refusal before family evaluation. |
+| `subject_slots_opaque(constraint, snapshot) -> bool` | function | 2774 | True when a resolved single-subject rule is stopped only by an opaque cell. |
+| `unchecked_reason_of(constraint, snapshot) -> str` | function | 2816 | Map an unevaluable IR constraint to the closed reason vocabulary. |
+| `snapshot_family_result(constraint, snapshot) -> tuple[int, list[list[Scalar]]]` | function | 2863 | Select one family provider from the shared registry. |
+| `sequence_spans_facts(sequence) -> bool` | function | 2873 | True when a role sequence names at least two fact types. |
+| `joined_pass_is_empty(constraint, snapshot) -> bool` | function | 2884 | NS-VACUITY-4 pass-only empty joined-universe classification. |
+| `applicability_of(constraint, snapshot) -> str` | function | 2902 | Classify the pre-evaluation stages of NS-ORDER-OF-RESOLUTION-1. |
+| `verdict_of(constraint, snapshot) -> tuple[str, str \| None, tuple[tuple[Scalar, ...], ...]]` | function | 2961 | Compose applicability, one family result, modality and pass-only vacuity. |
+
+## gnd.snapshot_worker — `src/gnd/snapshot_worker.py`
+Components: cli.snapshot_worker
+Local JSON Lines protocol for repeated ordinary Python snapshot checks.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `RequestError` | class(ValueError) | 19 | A fixed protocol code, suitable for returning across the process boundary. |
+| `Worker` | class | 23 | (no docstring) |
+| `Worker.close(self)` | method | 29 | (no docstring) |
+| `Worker.check(self, request)` | method | 34 | (no docstring) |
+| `Worker.reply(self, raw)` | method | 62 | (no docstring) |
+| `serve(incoming, outgoing)` | function | 84 | (no docstring) |
 
 ## gnd.solve — `src/gnd/solve.py`
 Components: agent.solve
@@ -1232,8 +1314,8 @@ Bounded Gregorian evaluation at the guarded-comparison boundary.
 | --- | --- | --- | --- |
 | `temporal_operand(operand) -> bool` | function | 12 | (no docstring) |
 | `term_syntax(operand) -> Any` | function | 33 | (no docstring) |
-| `evaluate_temporal_guard(constraint, snapshot)` | function | 44 | Stream connected joins; stop before the 10,001st function application. |
-| `evaluate_filtered_temporal_guard(constraint, names, bindings)` | function | 170 | (no docstring) |
+| `evaluate_temporal_guard(constraint, snapshot)` | function | 46 | Stream connected joins; stop before the 10,001st function application. |
+| `evaluate_filtered_temporal_guard(constraint, names, bindings)` | function | 172 | (no docstring) |
 
 ## gnd.terms — `src/gnd/terms.py`
 Components: model.scalar_terms
@@ -1241,31 +1323,32 @@ Closed exact scalar-term language shared by derivations and guarded rules.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `valid_duration(value) -> bool` | function | 56 | (no docstring) |
-| `valid_date(value) -> bool` | function | 62 | (no docstring) |
-| `temporal_nodes(value)` | function | 81 | Iterate authored syntax without descending into provenance, archived proposals or data. |
-| `is_temporal_node(node) -> bool` | function | 109 | (no docstring) |
-| `uses_temporal(model) -> bool` | function | 115 | (no docstring) |
-| `require_non_temporal(model, consumer) -> None` | function | 132 | Refuse unsupported consumers before they publish artifacts or claims. |
-| `ExactTermLimits` | class | 156 | (no docstring) |
-| `TermAnalysis` | class | 166 | (no docstring) |
-| `ExactTermResult` | class | 175 | (no docstring) |
-| `ExactTermResult.available(self) -> bool` | method | 184 | (no docstring) |
-| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 188 | Build the unpinned exact-term extension of the guarded operand seam. |
-| `variable_name(term) -> str \| None` | function | 274 | (no docstring) |
-| `is_function_term(term) -> bool` | function | 280 | (no docstring) |
-| `term_variables(term) -> tuple[str, ...]` | function | 284 | Return variables without an unbounded recursive walk. |
-| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 321 | Infer one term's primitive and structural budget without evaluating it. |
-| `membership_domain(primitive) -> str \| None` | function | 421 | (no docstring) |
-| `compile_membership(terms) -> MembershipSet \| None` | function | 452 | Compile an authored literal list once for a guarded or derivation filter. |
-| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 470 | Return the membership verdict or unavailable for an incompatible value. |
-| `where_uses_membership(where) -> bool` | function | 484 | (no docstring) |
-| `guard_uses_membership(consequent) -> bool` | function | 491 | (no docstring) |
-| `guarded_clause_refusal(constraint) -> str \| None` | function | 501 | Name the new clause shapes for profiles that cannot represent them. |
-| `prepare_comparisons(comparisons)` | function | 515 | Keep the existing filter rows while compiling any membership lists. |
-| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 528 | Evaluate exactly, returning a named unavailable result instead of raising. |
-| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 774 | (no docstring) |
-| `materialize_scalar(value) -> Any` | function | 881 | Return the existing wire scalar for a head value; fractions never escape. |
+| `valid_duration(value) -> bool` | function | 58 | (no docstring) |
+| `valid_date(value) -> bool` | function | 64 | (no docstring) |
+| `temporal_nodes(value)` | function | 83 | Iterate authored syntax without descending into provenance, archived proposals or data. |
+| `is_temporal_node(node) -> bool` | function | 111 | (no docstring) |
+| `uses_temporal(model) -> bool` | function | 117 | (no docstring) |
+| `require_non_temporal(model, consumer) -> None` | function | 134 | Refuse unsupported consumers before they publish artifacts or claims. |
+| `ExactTermLimits` | class | 158 | (no docstring) |
+| `TermAnalysis` | class | 168 | (no docstring) |
+| `ExactTermResult` | class | 177 | (no docstring) |
+| `ExactTermResult.available(self) -> bool` | method | 186 | (no docstring) |
+| `guarded_operand_evaluator(legacy, scalar_factory)` | function | 190 | Build the unpinned exact-term extension of the guarded operand seam. |
+| `is_component_term(term)` | function | 291 | (no docstring) |
+| `variable_name(term) -> str \| None` | function | 295 | (no docstring) |
+| `is_function_term(term) -> bool` | function | 301 | (no docstring) |
+| `term_variables(term) -> tuple[str, ...]` | function | 305 | Return variables without an unbounded recursive walk. |
+| `analyze_term(term, variables, *, limits) -> TermAnalysis` | function | 344 | Infer one term's primitive and structural budget without evaluating it. |
+| `membership_domain(primitive) -> str \| None` | function | 460 | (no docstring) |
+| `compile_membership(terms) -> MembershipSet \| None` | function | 491 | Compile an authored literal list once for a guarded or derivation filter. |
+| `membership_verdict(operator, value, members, primitive) -> bool \| None` | function | 509 | Return the membership verdict or unavailable for an incompatible value. |
+| `where_uses_membership(where) -> bool` | function | 523 | (no docstring) |
+| `guard_uses_membership(consequent) -> bool` | function | 530 | (no docstring) |
+| `guarded_clause_refusal(constraint) -> str \| None` | function | 540 | Name the new clause shapes for profiles that cannot represent them. |
+| `prepare_comparisons(comparisons)` | function | 554 | Keep the existing filter rows while compiling any membership lists. |
+| `evaluate_term(term, binding, *, limits, temporal_work) -> ExactTermResult` | function | 567 | Evaluate exactly, returning a named unavailable result instead of raising. |
+| `compare_terms(operator, left, right, binding, *, limits, bound_cross_product, left_primitive, tempo…` | function | 848 | (no docstring) |
+| `materialize_scalar(value) -> Any` | function | 959 | Return the existing wire scalar for a head value; fractions never escape. |
 
 ## gnd.transition — `src/gnd/transition.py`
 Components: semantics.transitions
@@ -1273,31 +1356,31 @@ Transition evaluation -- the loader half (Phase 2, lane 1).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `operations_digest(operations) -> str` | function | 96 | The digest of exactly the ``operations`` section, as loaded. |
-| `transition_model_identity(model) -> str` | function | 116 | The same function ``population.py`` uses, called from a second place. |
-| `population_file_digest(path) -> str` | function | 125 | sha256 over the population FILE BYTES as read. |
-| `read_steps_document(path) -> dict[str, Any]` | function | 160 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
-| `validate_steps_document(document) -> dict[str, Any]` | function | 206 | Copy and validate an already-loaded steps document through layer 1. |
-| `verify_digests(document, model, pre_path) -> None` | function | 249 | Stage 2. Each mismatch has its own rule id, so a caller is never left |
-| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 302 | Validate one operation plus either exact bindings or a binding subset. |
-| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 376 | Stage 3. Every step names a declared operation and binds exactly its |
-| `touched_fact_types(model, steps) -> set[str]` | function | 409 | Every fact type any step's operation asserts into or retracts from. |
-| `assert_frame_coverage(union, populations, supplied) -> None` | function | 431 | Stage 4. A population whose declared coverage omits a touched fact type |
-| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 459 | Require complete asserted inputs for static derivations used by the walk. |
-| `assert_dynamic_derivation_coverage(model, steps, populations, supplied) -> None` | function | 508 | Require selected/read dynamic heads and every transitive asserted leaf. |
-| `TransitionVerdict` | class(BaseModel) | 572 | One finding about one walk. |
-| `DerivedChange` | class(BaseModel) | 636 | One changed computed extension, observational and never banded. |
-| `StepResult` | class(BaseModel) | 650 | One step: what it was asked to do, what was found, and the state after. |
-| `FrameGrading` | class(BaseModel) | 666 | How one touched fact type is graded, and by whose declaration. |
-| `TransitionReport` | class(BaseModel) | 675 | Four claim families, never merged into an aggregate. |
-| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 714 | (no docstring) |
-| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 721 | (no docstring) |
-| `ComputedTransition` | class | 726 | A transition report paired with the final population it computed. |
-| `band(report) -> int` | function | 734 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
-| `UnknownComparisonError` | class(ValueError) | 774 | A dynamic rule named an operator the evaluator does not implement. |
-| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2051 | The whole declared-post walk, in the normative evaluation order. |
-| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2093 | Apply a walk and return its computed post without a frame comparison. |
-| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2142 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
+| `operations_digest(operations) -> str` | function | 97 | The digest of exactly the ``operations`` section, as loaded. |
+| `transition_model_identity(model) -> str` | function | 117 | The same function ``population.py`` uses, called from a second place. |
+| `population_file_digest(path) -> str` | function | 126 | sha256 over the population FILE BYTES as read. |
+| `read_steps_document(path) -> dict[str, Any]` | function | 161 | Read and layer-1 validate a walk. TOTAL over arbitrary bytes. |
+| `validate_steps_document(document) -> dict[str, Any]` | function | 207 | Copy and validate an already-loaded steps document through layer 1. |
+| `verify_digests(document, model, pre_path) -> None` | function | 250 | Stage 2. Each mismatch has its own rule id, so a caller is never left |
+| `operation_binding_issues(model, *, declared, operation_id, bindings, operation_path, bindings_path,…` | function | 303 | Validate one operation plus either exact bindings or a binding subset. |
+| `validate_steps(document, model) -> list[dict[str, Any]]` | function | 377 | Stage 3. Every step names a declared operation and binds exactly its |
+| `touched_fact_types(model, steps) -> set[str]` | function | 410 | Every fact type any step's operation asserts into or retracts from. |
+| `assert_frame_coverage(union, populations, supplied) -> None` | function | 432 | Stage 4. A population whose declared coverage omits a touched fact type |
+| `assert_static_derivation_coverage(model, steps, populations, supplied) -> None` | function | 460 | Require complete asserted inputs for static derivations used by the walk. |
+| `assert_dynamic_derivation_coverage(model, steps, populations, supplied) -> None` | function | 509 | Require selected/read dynamic heads and every transitive asserted leaf. |
+| `TransitionVerdict` | class(BaseModel) | 573 | One finding about one walk. |
+| `DerivedChange` | class(BaseModel) | 637 | One changed computed extension, observational and never banded. |
+| `StepResult` | class(BaseModel) | 651 | One step: what it was asked to do, what was found, and the state after. |
+| `FrameGrading` | class(BaseModel) | 667 | How one touched fact type is graded, and by whose declaration. |
+| `TransitionReport` | class(BaseModel) | 676 | Four claim families, never merged into an aggregate. |
+| `TransitionReport.all_verdicts(self) -> list[TransitionVerdict]` | method | 715 | (no docstring) |
+| `TransitionReport.embedded_reports(self) -> list[CheckReport]` | method | 722 | (no docstring) |
+| `ComputedTransition` | class | 727 | A transition report paired with the final population it computed. |
+| `band(report) -> int` | function | 735 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
+| `UnknownComparisonError` | class(ValueError) | 775 | A dynamic rule named an operator the evaluator does not implement. |
+| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2052 | The whole declared-post walk, in the normative evaluation order. |
+| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2094 | Apply a walk and return its computed post without a frame comparison. |
+| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2143 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
 
 ## gnd.transition_kernel — `src/gnd/transition_kernel.py`
 Components: semantics.transitions
@@ -1332,9 +1415,9 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `resolved_primitive(object_type_id, object_types, seen) -> str \| None` | function | 37 | Historical model-intake signature, explicitly choosing truthy resolution. |
-| `resolve_reference_value_type(object_type_id, model) -> str \| None` | function | 59 | The id of the value type whose values DENOTE this object type's instances. |
-| `resolve_primitive(object_type_id, model) -> str \| None` | function | 85 | The primitive an object type's values carry, or ``None`` (D-05). |
+| `resolved_primitive(object_type_id, object_types, seen) -> str \| None` | function | 42 | Historical model-intake signature, explicitly choosing truthy resolution. |
+| `resolve_reference_value_type(object_type_id, model) -> str \| None` | function | 64 | The id of the value type whose values DENOTE this object type's instances. |
+| `resolve_primitive(object_type_id, model) -> str \| None` | function | 90 | The primitive an object type's values carry, or ``None`` (D-05). |
 
 ## gnd.values — `src/gnd/values.py`
 Components: model.scalar_identity
@@ -1342,14 +1425,16 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reference_model_digest(model) -> str` | function | 222 | (no docstring) |
-| `ModelIdentityError` | class(ValueError) | 232 | A loaded model that has no canonical identity, or a version it does not define. |
-| `model_identity_document(model) -> dict[str, Any]` | function | 276 | The canonical identity document of a loaded model. |
-| `model_identity_bytes(model) -> bytes` | function | 289 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
-| `model_identity(model, version) -> str` | function | 294 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
-| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 309 | Which identity of ``model`` the ``supplied`` value names, or None. |
-| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 339 | The identities :func:`model_identity_matches` accepts, legacy first. |
-| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 381 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
+| `vocabulary_digest(model) -> str` | function | 204 | Bind positional model rows, including loader-accepted non-JSON metadata. |
+| `reference_model_digest(model) -> str` | function | 235 | (no docstring) |
+| `ModelIdentityError` | class(ValueError) | 245 | A loaded model that has no canonical identity, or a version it does not define. |
+| `model_identity_document(model) -> dict[str, Any]` | function | 289 | The canonical identity document of a loaded model. |
+| `model_identity_bytes(model) -> bytes` | function | 302 | The canonical bytes the identity hashes; :class:`ModelIdentityError` if there are none. |
+| `model_identity(model, version) -> str` | function | 307 | ``sha256:<hex>`` over :func:`model_identity_bytes`: the model's canonical identity. |
+| `model_identity_matches(supplied, model, *, prefixed) -> IdentityMatch \| None` | function | 322 | Which identity of ``model`` the ``supplied`` value names, or None. |
+| `accepted_model_identities(model, *, prefixed) -> tuple[str, ...]` | function | 352 | The identities :func:`model_identity_matches` accepts, legacy first. |
+| `record_token(value)` | function | 394 | Order-independent named coordinates with native Boolean and exact numeric identities. |
+| `canonical_scalar(value, primitive) -> Scalar \| Opaque \| None` | function | 407 | Exact identity plus optional ordering coordinates; never stringify a type mismatch. |
 
 ## gnd.verbalize — `src/gnd/verbalize.py`
 Components: infra.verdict_prose
@@ -1429,8 +1514,9 @@ Deterministic, projected sentences for population facts and complete witnesses.
 | --- | --- | --- | --- |
 | `PopulationVerbalizationError` | class(ValueError) | 25 | An input cannot be represented without inventing a role or reading. |
 | `validate_model_object(model) -> None` | function | 29 | Recheck both loader layers for a possibly mutated in-memory model. |
-| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 187 | Render every occurrence, with source indices preserved after sorting. |
-| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 235 | Render one complete offending-fact binding as a forward sentence. |
+| `UnsupportedRecordVerbalization` | class(PopulationVerbalizationError) | 75 | A bound population contains a named record outside the verbalizer fragment. |
+| `verbalize_population(model, population, *, anchors, population_bytes, document_bytes, unredacted, e…` | function | 193 | Render every occurrence, with source indices preserved after sorting. |
+| `render_witness(model, fact_type_id, binding, *, unredacted) -> str` | function | 241 | Render one complete offending-fact binding as a forward sentence. |
 
 ## gnd.vocabulary — `src/gnd/vocabulary.py`
 Components: model.extraction_vocabulary
@@ -1438,8 +1524,8 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reading_text(reading) -> str` | function | 18 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
-| `render_verbalization(model) -> str` | function | 96 | The constraint-blind verbalization document for ``model``. |
+| `reading_text(reading) -> str` | function | 19 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
+| `render_verbalization(model) -> str` | function | 97 | The constraint-blind verbalization document for ``model``. |
 
 ## gnd.yaml_comments — `src/gnd/yaml_comments.py`
 Components: infra.yaml_comments

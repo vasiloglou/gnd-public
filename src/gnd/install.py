@@ -86,6 +86,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from gnd import DISTRIBUTION, resolve_version
 from gnd import input_policy as _rf7_input
+from gnd.artifacts import ArtifactError, read_regular_bounded
 from gnd.artifacts import sha256_hex as _sha256
 from gnd.safefs import (
     ANCHORED_MUTATION as ANCHORED_MUTATION,  # noqa: PLC0414 -- compatibility surface
@@ -508,8 +509,9 @@ def read_manifest(root: Path) -> Manifest | None:
             f"much memory and time the parser spends."
         )
     try:
-        raw: Any = _rf7_input.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+        data, _ = read_regular_bounded(path.parent.resolve(strict=True), path.name, max_bytes=MAX_MANIFEST_BYTES)
+        raw: Any = _rf7_input.loads(data.decode("utf-8"))
+    except (OSError, ValueError, ArtifactError, RecursionError) as error:
         raise ManifestError(f"{path} could not be read as JSON: {error}") from error
     if not isinstance(raw, dict):
         raise ManifestError(f"{path} is not a JSON object")

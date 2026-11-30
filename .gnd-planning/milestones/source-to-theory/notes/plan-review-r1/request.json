@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/source-to-theory/notes/source-to-theory-plan.md",
+    "sha256": "f8b8d3748c28d753e7e4165663739f6ba0dd2dce82c5252f520f6885df13f8ee",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Source-to-theory milestone plan, first review",
+    "criteria": [
+      "Assess whether a fresh author and a separate source reviewer can meet the stated obligations with existing GND capabilities. Cite the governing plan section and a falsifying example. The linked ST1 spec may be consulted as context.",
+      "Check whether the proposed experiment measures preservation of substantive findings and valid deductions, source fidelity, and safe simplification independently of coverage, oracle leakage and search or token confounds.",
+      "Separate concrete blockers needing an owner decision before ST1 from design choices that can wait for ST2 or ST3. Identify minimal fixes and retain meaningful counterarguments."
+    ]
+  }
+}

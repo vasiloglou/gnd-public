@@ -41,6 +41,7 @@ from gnd.report import (
     PAYLOAD_SCHEMA_VERSION,
     payload_schema_version,
 )
+from gnd.safefs import read_bytes_bounded
 from gnd.transition import transition_model_identity
 from gnd.values import model_identity_matches
 
@@ -464,8 +465,7 @@ def read_json_document(
 ) -> dict[str, Any]:
     """Read one evidence object, or raise :class:`CoverageInputError`.
 
-    Total over arbitrary bytes. ``stat()`` runs before ``read_bytes()`` so the
-    cap bounds the read itself. Refuses over-cap and unreadable files, non-UTF-8,
+    The stat check and descriptor byte budget both precede decoding. Refuses over-cap and unreadable files, non-UTF-8,
     malformed JSON (including long-integer ``ValueError`` and deep-nesting
     ``RecursionError``), NaN/Infinity, non-object roots, and schema versions
     unsupported for the evidence kind named by the caller.
@@ -488,8 +488,8 @@ def read_json_document(
             f"{path} is {size} bytes, over the {MAX_EVIDENCE_BYTES}-byte evidence cap"
         )
     try:
-        raw = path.read_bytes()
-    except OSError as error:
+        raw = read_bytes_bounded(path, max_bytes=MAX_EVIDENCE_BYTES)
+    except (ValueError, OSError) as error:
         raise CoverageInputError(f"{path} could not be read: {error}") from error
     try:
         text = raw.decode("utf-8")

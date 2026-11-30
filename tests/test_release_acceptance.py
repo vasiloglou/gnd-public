@@ -87,7 +87,7 @@ def test_retained_candidate_identity(candidate):
         with zipfile.ZipFile(wheel) as archive:
             names = archive.namelist()
             assert len(names) == len(set(names))
-            assert sum(p.file_size for p in archive.infolist()) <= 12 * 1024 * 1024
+            assert sum(p.file_size for p in archive.infolist()) <= 13 * 1024 * 1024   # IS2 C2
             assert 'gnd/yaml_comments.py' in names
             from test_packaged_skills import EXPECTED_SKILL_FILES, EXPECTED_SKILL_NAMES
             skill_names = {n.removeprefix('gnd/skills/') for n in names
@@ -223,8 +223,9 @@ assert code==0 and p.passed>0 and not p.skips,(code,p.passed,p.skips)
                *['tests/' + n for n in modules]], checkout, env, timeout=1200))
 
 
-def test_installed_behavior_families(installed):
-    installed_pytest(installed, FAMILIES)
+@pytest.mark.parametrize("module", FAMILIES)
+def test_installed_behavior_families(installed, module):
+    installed_pytest(installed, [module])
 
 
 def test_target_only_contributor_lifecycle(installed):
@@ -246,7 +247,10 @@ def test_target_only_contributor_lifecycle(installed):
 
 # Only the latest published wheel provides release availability controls.
 # The older release probes stay as positive regressions.
-PUBLISHED_WHEEL_SHA256 = {'0.4.0': '36288e7a918b17d14ea307b6492acfbad741755e1e83818641836452cee9ea5c'}
+PUBLISHED_WHEEL_SHA256 = {
+    '0.4.0': '36288e7a918b17d14ea307b6492acfbad741755e1e83818641836452cee9ea5c',
+    '0.5.0': 'c843909e6f5f676b19f06522b0e9dffe89b84421e1f7bd5610ee0494b32b0d49',
+}
 MODEL, HEAD, BASE, FIXED = (f'catalog/{n}' for n in [
     'model.orm.yaml', 'head.population.yaml', 'base.population.yaml', 'fixed.population.yaml'])
 REMEDIES = {
@@ -557,10 +561,10 @@ def test_installed_0_3_0_regressions(installed, tmp_path):
 
 @pytest.fixture(scope='module')
 def rv2_installed(installed):
-    """The candidate, required to be 0.5.0 before any 0.4.0 or 0.5.0 probe touches its inputs."""
+    """Bind historical regression probes to the version declared by this candidate."""
     outside, checkout, python, _wheel, env, prefix = installed
-    assert declared_version(checkout) == '0.5.0'
-    assert gnd(python, prefix, env, outside, '--version', expected=0).stdout.strip() == 'gnd 0.5.0'
+    expected = f'gnd {declared_version(checkout)}'
+    assert gnd(python, prefix, env, outside, '--version', expected=0).stdout.strip() == expected
     return installed
 
 
@@ -1021,3 +1025,40 @@ def test_installed_rw2_seeded_growth(rv2_installed, published_0_4_0, tmp_path):
     assert 'semantic:unattended-u5' in {issue['rule_id'] for issue in json.loads(refused.stdout)['issues']}
     assert run([*prefix, old_python, '-I', '-c', PACKAGE_HAS_DIRECTORY, 'examples/seeded_growth'],
                tmp_path, old_env).strip() == 'False'
+
+
+@pytest.fixture(scope="module")
+def published_0_5_0(tmp_path_factory):
+    return published_wheel(tmp_path_factory, "0.5.0")
+
+
+def test_installed_experiment_registry(installed, published_0_5_0, tmp_path):
+    _, _, python, wheel, env, prefix = installed
+    with zipfile.ZipFile(wheel) as archive:
+        metadata_name, = (n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+        description = email.message_from_bytes(archive.read(metadata_name)).get_payload()
+        assert "retains the live compatibility aliases" in description
+        assert "refactoring-import-migration/" in description
+
+    old, old_env = published_0_5_0
+    previous = gnd(old, [], old_env, tmp_path, "exp", "list", ".", expected=64)
+    assert "invalid choice" in previous.stderr and "'list'" in previous.stderr
+
+    name = "EXP-001-analysis"
+    gnd(python, prefix, env, tmp_path, "exp", "init", name, "--out", ".", "--kind", "analysis",
+        "--location", "trial/q1", "--cost", "paid", "--spend-decision", "D1", expected=0)
+    trial = tmp_path / name
+    # The spec itself is the evidence for this check of the generated declaration.
+    record = {"id": name, "resolves": [{"id": "Q1", "outcome": "answered", "evidence": "SPEC.md"}]}
+    conclusions = trial / "CONCLUSIONS.md"
+    def save_record():
+        conclusions.write_text("---\n" + json.dumps(record) + "\n---\n", encoding="utf-8")
+    save_record()
+    assert "missing-disposition" in gnd(python, prefix, env, tmp_path, "exp", "close", name, expected=14).stdout
+    record["disposition"] = "kept"
+    save_record()
+    gnd(python, prefix, env, tmp_path, "exp", "close", name, expected=0)
+    report = gnd(python, prefix, env, tmp_path, "exp", "list", ".", "--format", "json", expected=0)
+    row, = json.loads(report.stdout)
+    assert (row["id"], row["status"], row["disposition"]) == (name, "closed", "kept")
+    assert (row["location"], row["cost"], row["spend_decision"]) == ("trial/q1", "paid", "D1")

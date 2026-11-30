@@ -206,6 +206,7 @@ from pathlib import Path
 
 Path("EXP-001-pay-dinner/CONCLUSIONS.md").write_text("""---
 id: EXP-001-pay-dinner
+disposition: kept
 resolves:
   - id: Q1
     outcome: answered

@@ -1,0 +1,63 @@
+{
+  "input": "tests/fixtures/ilp_learners/il4/expected/staffing/facts.tsv",
+  "input_sha256": "fa9abba9fe0e7eb6b6e84e43bf8fab1a5d6b053a29987730322600ebf663b867",
+  "runs": {
+    "defaults": {
+      "arguments": [
+        "-enstd",
+        "-minc",
+        "1"
+      ],
+      "rule_count": 0,
+      "rules": [],
+      "search_space": 0
+    },
+    "mins": {
+      "arguments": [
+        "-enstd",
+        "-minc",
+        "1",
+        "-mins",
+        "3"
+      ],
+      "rule_count": 2,
+      "rules": [
+        "?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b\t1.000000\t1.000000\t1.000000\t5\t5\t5\t-1",
+        "?e  f_team_site  ?b  ?a  f_works_in  ?e   => ?a  f_based_at  ?b\t1.000000\t1.000000\t1.000000\t20\t20\t20\t-1"
+      ],
+      "search_space": 50
+    },
+    "minis": {
+      "arguments": [
+        "-enstd",
+        "-minc",
+        "1",
+        "-minis",
+        "3"
+      ],
+      "rule_count": 2,
+      "rules": [
+        "?e  f_team_site  ?b  ?a  f_works_in  ?e   => ?a  f_based_at  ?b\t1.000000\t1.000000\t1.000000\t20\t20\t20\t-1",
+        "?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b\t1.000000\t1.000000\t1.000000\t5\t5\t5\t-1"
+      ],
+      "search_space": 50
+    },
+    "both": {
+      "arguments": [
+        "-enstd",
+        "-minc",
+        "1",
+        "-mins",
+        "3",
+        "-minis",
+        "3"
+      ],
+      "rule_count": 2,
+      "rules": [
+        "?e  f_based_at  ?b  ?e  f_works_in  ?a   => ?a  f_team_site  ?b\t1.000000\t1.000000\t1.000000\t5\t5\t5\t-1",
+        "?f  f_team_site  ?b  ?a  f_works_in  ?f   => ?a  f_based_at  ?b\t1.000000\t1.000000\t1.000000\t20\t20\t20\t-1"
+      ],
+      "search_space": 50
+    }
+  }
+}

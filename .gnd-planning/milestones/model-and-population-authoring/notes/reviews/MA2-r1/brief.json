@@ -1,0 +1,40 @@
+{
+  "base": "1dea8ecf",
+  "claims": [],
+  "created": "2026-11-28T16:43:50.460611+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/reviews/MA2-r1/diff.patch",
+      "sha256": "8d0956b7aea08caf966f2d917f21530250d9ce66013ef4cb9666ffb434e8960d"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "aedf5e9c89102a0fce9527046b169e7a7ce02295b3dad20b391a367617cfba44"
+    },
+    {
+      "path": "docs/reference/formats.md",
+      "sha256": "59821146d8f3356de9ea2115ffe08f7dac364b6c24584d2767635597e0f1b34b"
+    },
+    {
+      "path": "src/gnd/model/_authoring.py",
+      "sha256": "1ca667b21891e068c7859b1ca565425fc6af44c195080e2b06f4ff9e65392361"
+    },
+    {
+      "path": "tests/test_compact_model_authoring.py",
+      "sha256": "6386c79f89fe28b9b157dda2087393f1c2787d5469684d70a78800e994a10422"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-and-population-authoring/notes/phase-MA2-spec.md",
+      "sha256": "e6e909655d7a4cbdde65a49ef4ffd7f64a04bba9bdfdefb4ce929b6d71c295f4"
+    }
+  ],
+  "head": "92d527bb109e5cf4a4fb6153e75193f6ec6b0abc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review compact clauses, generated readings, legal atypical inputs and prior contracts. Use bounded read-only commands. No attack simulation or vulnerability reproduction.",
+  "subject": "phase",
+  "version": 1
+}

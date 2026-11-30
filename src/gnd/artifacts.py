@@ -32,6 +32,7 @@ from pydantic import (
 __all__ = [
     "ArtifactError",
     "ArtifactIdentityError",
+    "ArtifactSizeError",
     "LeafSnapshot",
     "Sha256",
     "TrackedRegularEntry",
@@ -75,6 +76,10 @@ NonEmptyString = Annotated[str, StringConstraints(min_length=1)]
 
 class ArtifactError(Exception):
     """An artifact path, identity, bound, or publication invariant failed."""
+
+
+class ArtifactSizeError(ArtifactError):
+    """A regular file exceeds the caller's byte budget."""
 
 
 class ArtifactIdentityError(ArtifactError):
@@ -592,14 +597,14 @@ def _read_fd(
     if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino):
         raise ArtifactIdentityError(f"artifact {relative} changed identity before it opened")
     if opened.st_size > max_bytes:
-        raise ArtifactError(
+        raise ArtifactSizeError(
             f"artifact {relative} is {opened.st_size} bytes, over the {max_bytes}-byte cap"
         )
     chunks = bytearray()
     while chunk := os.read(descriptor, min(64 * 1024, max_bytes + 1 - len(chunks))):
         chunks.extend(chunk)
         if len(chunks) > max_bytes:
-            raise ArtifactError(f"artifact {relative} grew over the {max_bytes}-byte cap")
+            raise ArtifactSizeError(f"artifact {relative} grew over the {max_bytes}-byte cap")
     final = os.fstat(descriptor)
     stable_fields = (
         "st_dev",

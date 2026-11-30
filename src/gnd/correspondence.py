@@ -30,7 +30,7 @@ from gnd.semantic_adapter import (
     adapt_snapshot_observed,
     correspondence_scope,
 )
-from gnd.semantic_ir import IRConstraint, Scalar, SnapshotIR
+from gnd.semantic_ir import IRConstraint, Scalar, SnapshotIR, fact_types_by_id
 from gnd.semantic_origins import OriginIndex, OriginSelection
 from gnd.semantic_rows import (
     canonical_rows as _canonical_rows,
@@ -672,7 +672,7 @@ def _indexed_guarded_exists_verdict(
     if missing:
         return "unchecked", "guarded-exists-coverage-missing", ()
 
-    facts_by_id = {row.id: row for row in snapshot.fact_types}
+    facts_by_id = fact_types_by_id(snapshot)
     relations_by_id = {row.fact_type: row for row in snapshot.relations}
     work = 0
     counts = work_counts if work_counts is not None else {}

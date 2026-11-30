@@ -29,6 +29,69 @@ with a fact about a party. The rest of this file is what prevents that.
 - **Never emit an inferred operation.** Operations are commitments about side effects; an
   unattended host does not guess them.
 
+## Current model in the growth prompt
+
+Start a round with `gnd verbalize model MODEL --for-growth` or
+`gnd.api.verbalize_model(MODEL, for_growth=True)`. Both supply the same complete
+inventory of the validated model, including IDs from verified includes. Name
+existing elements by those IDs. The compact form omits provenance, samples and
+rationale. Consult the full model for the evidence or meaning of a constraint
+before deciding that two constraints are equivalent.
+
+If the view exceeds the prompt budget, retain it in the host and give the
+agent excerpts on demand. Label every excerpt with the full view's SHA-256
+and whether it is partial. The agent chooses its searches: after a reading
+misses, try a synonym, inspect a role player's facts, follow a subtype or
+reference, or widen to the complete inventory. Record the queries, candidates
+shown and inspected IDs in order. At the budget limit, defer an unresolved
+claim in the round's open questions. Before proposing a new element, check
+the complete inventory for its shape and assess the matching readings against
+the occurrence. Any number of missing shortlist entries alone is
+insufficient evidence of novelty. A shape match prompts a reading and
+role-direction check; it establishes no equivalence on its own.
+
+For each decision retain the document digest, exact occurrence and evidence
+binding each named role, the decision (reuse, propose new, or defer), and the
+reason. Replay the saved excerpts and decisions. Bind the proposal's
+`expected_model_sha256` to the exact root bytes read for the round. Those bytes
+pin the included files; GND authenticates the files when loading the root.
+Reload and verify before applying through the ordinary evolution gates. A view
+digest is a prompt cache key: evidence-only edits can leave it unchanged.
+The packaged `examples/seeded_growth/README.md` walks through a missed search
+and a second route to an included fact.
+
+### Growth view v1
+
+Hash the UTF-8 encoding of the returned string, including its single final LF.
+V1 is compact JSON, with sorted keys, no extra whitespace, unescaped Unicode
+and no normalization of model strings. It preserves stable IDs, excludes
+filesystem paths, and uses these arrays:
+
+- `object_types` is sorted by ID. Records carry ID and kind, plus authored name,
+  primitive, precision, scale, reference scheme, inherited-reference flag, derivation,
+  storage and independence when present.
+- `subtypes` lists direct `[subtype, supertype]` pairs in endpoint order.
+- `fact_types` is sorted by ID. Each record has its primary reading, authored
+  inverse reading and objectification target when present, derivation status
+  (default `asserted`), authored storage and objectification independence, and ordered `[role_name, object_type]` pairs.
+- `constraints` is sorted by the canonical JSON of each signature, preserving
+  multiplicity. Every record identifies its type and host (fact ID or JSON
+  null for a model-level constraint), plus its authored ID when present.
+  Authored lifecycle status and modality are preserved. Rejected constraints are marked `archived: true`. Other absent fields are omitted.
+
+Uniqueness, mandatory, disjunctive mandatory, anchored and frequency signatures
+retain their role operands and authored scope, preferred flag, recognizers or
+bounds. Ring retains its variant. Subset, equality, exclusion and exclusive-or
+keep the named operand sides and ordered sequences. Value, value-comparison,
+cardinality and subtype-partition keep their declared targets, comparison
+operators, domain values/ranges, bounds or partition flags. Guarded signatures
+identify participating atoms by location, fact ID and role names; textual
+signatures identify the language when declared. Rule bodies, free-text
+expressions, operations and sample populations belong to the full model.
+The signature is for finding candidates; interpreting an entire rule requires
+the full model. Redacted models can still expose vocabulary and declared domain
+values. Handle the view as model data.
+
 ## What one round is
 
 One round is one document, in four moves.
@@ -60,6 +123,71 @@ One round is one document, in four moves.
    To log the round, `gnd evolve summary ROUND_FILE --proposal P --preview V --record D` prints
    what it reused, dropped, proposed, admitted and added (the fields are the evolution
    contract's "Round summary").
+
+### Repairing rejected rows
+
+When a growth reply has both accepted and rejected rows, keep the original round
+and its source/model digests. Use the packaged host helper on the complete reply:
+
+```python
+from gnd.growth_rows import GrowthRowRepair
+
+state = GrowthRowRepair.for_model(reply, gate_rows, before_model, bindings=source_bindings)
+state = state.repair_with(grower.repair_rows, max_retries=retry_limit)
+apply_checked_reply(state.accepted_reply())
+```
+
+Use this model-aware path for hosts that accept population rows on fact types
+already declared in the validated before-model. Those fact IDs determine the
+role layouts and numeric population wire types, including exact Decimal and
+Rational encodings. The host gate owns validation of new fact declarations
+and their sample populations. A newly proposed fact may reference existing
+role players while introducing its own role layout.
+For units and identifiers, pass a mapping from role-player object type ID to a
+source resolver. The resolver receives the fact ID, role name, complete role
+values and row. Resolve the host-located quote in the pinned document. Return
+the canonical scalar key in its population wire type for an identifier, or a `gnd.growth_rows.SourceQuantity`
+for a measurement. Its four arguments are the exact source value (a
+`fractions.Fraction`), source unit, stored unit, and exact multiplicative scale.
+For example, 0.5 metres in a centimetre role uses
+`SourceQuantity(Fraction(1, 2), "m", "cm", Fraction(100))`. Derive scale and
+identity conventions from the source format and schema. For Number and Float,
+integral converted quantities retain exact integer identity. Fractional results
+round once to the nearest binary64 value. Integer, Decimal and Rational use
+exact conversion. When their wire type cannot represent a result, defer the
+row or revise the source contract using the source’s stated precision. Return `None` if a
+registered binding lacks evidence. The grower receives all failed role checks
+for its slot. Without source bindings, numeric representation checks still run.
+Hosts that already perform these checks inside their own gate may continue
+using `GrowthRowRepair(reply, gate_rows)`.
+
+The host supplies the callbacks in this example. `gate_rows` runs the
+ordinary gates on an isolated candidate against the same pinned inputs each
+time. After successful validation it returns a mapping from each dropped row's
+original location (e.g. `fact_types[1].rows[2]`) to its reason. A failure of
+the whole candidate or a non-row rejection belongs to the outer host loop and
+must raise. An empty mapping means the gate accepted every row.
+
+Ask the grower for a JSON object mapping rejected locations to corrected row
+objects. A tagged replacement carries `fact_type` and `row` and may echo the request’s
+`reason` field. The fields `fact_type` and `row` are reserved for tagged replacements and must appear together. The tag must match the rejected slot. Each slot retains its original fact and role contract. An omitted slot
+keeps its row contents. The gate reassesses every row in the candidate,
+including unchanged rows affected by a correction elsewhere.
+
+An out-of-scope patch or a recheck that would reject an already accepted row
+stops the loop. Before advancing to a partially repaired state, the host gate
+also checks that its accepted rows can stand without the unresolved rows.
+During `repair_with`, a `GrowthRowRepairFailed` exception carries
+the last full candidate and its row decisions in `.state` and the original
+error in `.__cause__`.
+Direct calls to `retry` and `accepted_reply` propagate gate exceptions.
+
+On budget exhaustion, log the remaining `repair_request()` entries as unresolved.
+If removing those rows invalidates the remaining candidate, `accepted_reply()`
+raises. The host retains the unresolved rows for further repair. This can
+happen on the initial candidate before any repair has succeeded.
+Apply the accumulated accepted reply through the ordinary gates with the
+source/model digest checks and the host's treatment of reused population rows.
 
 ### Acting on a shape match
 
@@ -329,11 +457,17 @@ already holds `party` and `policy_has_holder`: the reply names them and repeats 
 |---|---|
 | `quote` | A verbatim excerpt of the document. The host searches the NFC text; no match, or more than one without a `quote_occurrence` (0-based), drops the entry and logs it |
 | `object_types`, `fact_types` | New elements only, in the model's own element shapes; `quote` becomes `provenance.spans`. An element the model already has, its own or included, is named by its id where a field takes an id and is not repeated here; the host drops a repeated one and logs it |
-| `rows` | Rows for a new fact type only, one entry per sample row; `quote` becomes the row's `sample_spans` entry (U6 needs every row named once). Rows the document gives for a fact type the model already has are an `open_questions` entry: the additive policy refuses a changed sample row (`fact_types.modify` in the evolution contract's additive matrix) |
+| `rows` | Default reply without source-file admission: Rows for a new fact type only, one entry per sample row; `quote` becomes the row's `sample_spans` entry (U6 needs every row named once). Rows the document gives for a fact type the model already has are an `open_questions` entry: the additive policy refuses a changed sample row (`fact_types.modify` in the evolution contract's additive matrix) |
 | `subtype_links` | Sets `subtype_of` and `inherits_reference` on the subtype, appends the span to its `provenance.spans`, puts `rationale` in `provenance.rationale` |
 | `constraints` | `host` is a fact type id, or `model` for a top-level constraint. `constraint` is the constraint body as the [constraint reference](../../gnd-orm-core/references/constraint-reference.md) gives it, without `source`, `status`, `modality` or `provenance`. The host writes those: `text-cue` is `llm-inferred` with `rationale_world_fact` set to `cue`, `rows` is `sample`, `library` is `common-sense` with `library_entry`; always `proposed` and `deontic` |
 | `derived_fact_types` | The model's fact type shape with `derivation: derived`, `storage: computed` and a structured `derivation_rule`, the object form that `representation-format.md` defines under derived fact types. `quote` is the sentence that defines the term and becomes `provenance.spans`; `rationale` goes to `provenance.rationale`. No `rows`: its facts follow from the rule, so it holds no sample. A rule the grammar cannot express is an `open_questions` entry, never a string rule |
 | `open_questions` | Anything the evidence does not settle. Not written to the model; kept in the host's log for the owner |
+
+A host with the source file can submit located observations for an existing
+root-owned fact through a separate additive MODIFY. Pass `--sample-document`
+to both preview and apply and follow “Located sample appends” in the evolution
+contract. Keep the open question when source evidence or constraint coverage is
+insufficient, or when the target belongs to an include.
 
 ## Constraints on fact types that already hold facts
 

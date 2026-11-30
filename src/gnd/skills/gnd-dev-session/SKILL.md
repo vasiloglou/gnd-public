@@ -229,7 +229,7 @@ agent under test and your own improvisation:
   per-constraint rates; set `min_facts` from what the corpus actually
   exercises, not from intuition. Against a host's own labelled populations,
   `uv run gnd measure MODEL --labels MANIFEST` reports each rule's agreement
-  with those labels instead.
+  with those labels instead. To act on those labels, see [gnd-induce](../gnd-induce/SKILL.md).
 - **Corpus to contract:** a selected corpus artifact enters a case either as
   a digest-bound input blob or, through `author-expectation`, as an expected
   output. The contract binds bytes, so a regenerated corpus is a new contract
@@ -282,6 +282,19 @@ Moving an identical experiment preserves these prompt digests. The older
 profiles and contracts that omit this selector retain their original absolute
 locator. The selector applies to prompt identity. Adapter policy, candidate
 content and elapsed times have their own evidence fields.
+
+For portable candidate inventories, select `"prompt_format": "portable-v2"` in a v6–v8
+contract before the first run. It uses the same relative prompt locator and classifies
+candidate files by their final suffix, ignoring case. JSON uses `application/json`,
+YAML and YML use `application/yaml`, TXT uses `text/plain`, MD uses `text/markdown`,
+CSV uses `text/csv`, TSV uses `text/tab-separated-values`, and PY uses `text/x-python`.
+Every other suffix or suffixless filename uses `application/octet-stream`. Valid UTF-8
+bytes carry the UTF-8 encoding label. Candidate and inventory digests use these values
+during publication and replay. Copy the entire experiment with its original contract,
+bound inputs, protected files and run records when relocating retained evidence.
+A v6 portable-v2 run uses the contract-bound result schema 5, including when no walk
+floor was declared. Recorded clock measurements and the declared adapter policy remain
+part of run identity.
 
 Preserve the entire run directory, including its terminal `result.json`.
 Versions 2, 3, 7 and 8 refuse attempts to resume a finished run after this
@@ -355,6 +368,10 @@ the controller prompt. A re-run after a nonaccepted session is a **new run with
 its own evidence**, never a mutation of this one.
 
 ### 5. Close the experiment
+
+For a spec created by the current CLI (schema version 2), set the top-level
+`disposition` to `kept` or `dropped` in the conclusions. This records whether
+the trial’s work was retained.
 
 Write `CONCLUSIONS.md` resolving every declared question id with an outcome
 and an evidence pointer that names a file inside the experiment directory,

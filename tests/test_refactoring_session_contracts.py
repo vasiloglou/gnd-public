@@ -97,20 +97,21 @@ def test_portable_session_prompt_identity(version, tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("version", range(1, 9))
-def test_portable_selector_wire_versions(version, tmp_path, monkeypatch):
+@pytest.mark.parametrize("selector", ["portable-v1", "portable-v2"])
+def test_portable_selector_wire_versions(version, selector, tmp_path, monkeypatch):
     from gnd.exp.session_contract import DataDrivenContract
 
     built = BUILDERS[version](tmp_path, monkeypatch)
     path = built.root / "session.contract.json"
     document = json.loads(path.read_bytes())
     assert "prompt_format" not in DataDrivenContract.model_validate(document).model_dump()
-    document["prompt_format"] = "portable-v1"
+    document["prompt_format"] = selector
     if version < 6:
         with pytest.raises(ValidationError):
             DataDrivenContract.model_validate(document)
     else:
         contract = DataDrivenContract.model_validate(document)
-        assert contract.model_dump()["prompt_format"] == "portable-v1"
+        assert contract.model_dump()["prompt_format"] == selector
         document["prompt_format"] = "unknown"
         with pytest.raises(ValidationError):
             DataDrivenContract.model_validate(document)

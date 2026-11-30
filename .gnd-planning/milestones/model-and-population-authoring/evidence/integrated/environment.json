@@ -1,0 +1,9 @@
+{
+  "python": "3.14.3",
+  "get-nick-done": "0.5.2",
+  "pydantic": "2.13.4",
+  "jsonschema": "4.26.0",
+  "ruamel.yaml": "0.19.1",
+  "generated_client_type_checker": "mypy 1.18.2",
+  "type_checker_python": "3.13.12"
+}

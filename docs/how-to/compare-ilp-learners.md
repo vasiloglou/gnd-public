@@ -7,6 +7,11 @@ learner output through `gnd`, so you can see what each learner proposed and
 what GND did with it. No learner is installed or run here: the learners ran
 once each, during development, and their outputs ship with GND.
 
+This page runs the commands by hand. With an assistant, the
+[gnd-induce](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-induce/SKILL.md)
+skill runs the same export and import for a learner you have installed and
+name; the [ILP bridge](../reference/ilp-bridge.md) sets the two side by side.
+
 Each block runs in the project's tests, and the output shown is the output of
 a real run. The [comparison table](../reference/ilp-bridge.md#comparing-the-learners)
 summarizes every row.
@@ -254,6 +259,15 @@ IMPORTED 2 mined rules -> amie-2.proposal.json
   rule 0 constraints[0]: holds on 5 of 5 head pairs
   rule 1 constraints[1]: holds on 20 of 20 head pairs
 ```
+
+On a small population, the default support thresholds can leave the search
+space empty. For example, run
+`java -jar amie4.0.0.jar -enstd -minc 1 -mins 3 -minis 3 DIR/amie/facts.tsv`
+on the AMIE facts from your export. `-mins` sets minimum absolute support and
+`-minis` sets the minimum size of a relation eligible as a rule head. AMIE
+4.0.0 lists 100 as the default for each. The public staffing export produced
+zero rules with the default settings for those thresholds and two with both set
+to three. GND still checks each rule on the supplied population.
 
 These are the two rules that held in the first run: a team sits where its
 members are based, and a person in a team is based at the team's site.

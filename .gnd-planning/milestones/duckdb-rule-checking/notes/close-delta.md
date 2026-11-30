@@ -1,0 +1,7 @@
+# DuckDB milestone boundaries
+
+Issue #330 is implemented for positive connected asserted consequents in the snapshot DuckDB profile. LQP, operation models, incompatible joint primitive types, filters and disconnected programs remain outside this fragment. The report caps printed existential witnesses at 100 and signals truncation. Native candidate, probe and merged-prefix counts govern the supported work ceiling. The existing generated program input ceiling also applies.
+
+Issue #327 is implemented for standalone value-only models, signed integer, Boolean and String columns, local read-only DuckDB main-schema base tables and explicitly supplied rosters. Native uniqueness preserves physical duplicates, which corrected the revision-2 plan assumption. Counts are exact even when returned examples are truncated. A missing mapping is unverified input and differs from a covered empty relation. The database API and generated program each cover their own constraint fragment. Other SQL engines, live external views, network access, general SQL and hosted deployment are outside scope. Engine memory is limited to 256 MB, one thread, no temporary spill, and a 1–120 second deadline. No warehouse throughput figure or adversarial database guarantee is claimed.
+
+Versioned inputs, expected outcomes and known unverified boundaries are identified in the three phase records. The two issues stay open until integration through a separately authorized merge.

@@ -1,0 +1,2 @@
+{"n": 128, "max_items": 20000000, "max_pairs": 1000000, "groups": 8128, "complete": true, "reason": "complete", "work": {"items": 757695, "pairs": 8128}, "serialized_bytes": 3971152, "discovery_seconds": 0.151, "process_peak_rss_bytes": 67993600}
+{"n": 256, "max_items": 20000000, "max_pairs": 1000000, "groups": 32640, "complete": true, "reason": "complete", "work": {"items": 3007131, "pairs": 32640}, "serialized_bytes": 16002898, "discovery_seconds": 0.623, "process_peak_rss_bytes": 92913664}

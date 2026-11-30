@@ -5,6 +5,14 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 # Process Phase
 
+At the start of work, when the project takes the `coders` skill, run
+`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+the table and ask the owner whether to update, keep the current agents, or ask
+again later. Record the owner's response with `versions --answered update|keep|later`.
+Run an update only with the owner's explicit choice of tool and command. A probe
+error is reported and work continues. A nested phase uses the same answer stamp.
+
 **Project hook.** If `references/project.md` exists in this skill's directory,
 read it first. The project owns it; it names the project's review instrument,
 test and gate commands, standing design rules and any project-specific record
@@ -294,10 +302,18 @@ command and exit verbatim:
 python scripts/components_index.py changed --base <the phase's base commit> --strict
 ```
 
-Fix every `fail:`. For a `warn:` (a new caller of a retired component), call the
-replacement or record the reason in the boundary section and rerun without
-`--strict`, saying so. For each `reread:` line, read the entry beside the diff
-and either edit it or state in the record that it is still accurate. In a
+Fix every `fail:`. For each `reread:` line, read the entry beside the diff; the
+end of the line names the public names to look for. If
+the phase changed what the component does, edit the entry's `does` or `verbs`;
+if it did not, add or update the entry's `reread:` line (the `components` skill,
+"Before a PR"). Name those entries in the record too. A sentence in the record
+alone does not answer the line: the index keeps no trace of it, and from plugin
+0.1.8 `--strict` exits 1 while a component's `reread:` line is left. A
+subsystem's line (`its members changed`) is advice and never fails: answer it
+the same way when the phase changed the flow. For a `warn:` (a new
+caller of a retired component), call the replacement, or record the reason in
+the boundary section and, once no component's `reread:` line is left, rerun
+without `--strict`, saying so. In a
 project with rules of its own (`docs/components/rules.json`), also run
 `python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
 and list it the same way: fix every `fail:`, record the reason for a `warn:`
@@ -305,6 +321,8 @@ that stays, and record a `skip:` (the checker is not installed) or an exit 2
 (the check did not run) as not run, never as passed. Duplicates
 and tangles the phase exposed in code it did not touch go to the step 5 answer
 as deferred refactors, not into this phase.
+
+When the project takes the `coders` skill, stamp every counted commit with the driving tool and session model. Follow that skill’s record-commit order, quote the pending check in the record and run `check --base <phase-base>` on the resulting HEAD before reporting completion.
 
 The commit uses the record contract's grammar with a phase scope token, an
 evidence-bearing body, `--` rather than em-dashes, **no backticks anywhere in

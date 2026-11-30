@@ -1,0 +1,27 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+.................................F...................................... [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+__________ test_controls_reject_isolated_mutations[missing-boundary] ___________
+tests/test_development_scaffold.py:337: in test_controls_reject_isolated_mutations
+    shutil.copytree(ROOT, staged, symlinks=True, ignore=shutil.ignore_patterns('.git', '.venv', '__pycache__', '.pytest_cache', '.gnd-install.json'))
+/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/shutil.py:654: in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/shutil.py:608: in _copytree
+    raise Error(errors)
+E   shutil.Error: [('/private/tmp/gnd-cross-document-growth-run/model.orm.json', '/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-13279/test_controls_reject_isolated_5/scaffold/model.orm.json', "[Errno 2] No such file or directory: '/private/tmp/gnd-cross-document-growth-run/model.orm.json'")]
+=========================== short test summary info ============================
+FAILED tests/test_development_scaffold.py::test_controls_reject_isolated_mutations[missing-boundary]
+1 failed, 1050 passed, 2 deselected in 129.07s (0:02:09)

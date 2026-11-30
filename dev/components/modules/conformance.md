@@ -76,15 +76,15 @@ Assertion #3 — does the emitted surface still name the MODEL's fact types?
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `derived_tool_relpath(model_path) -> str` | function | 141 | The exact generated tool module path, derived from the model path only. |
-| `ExpectedTool` | class | 147 | What the MODEL says the emitted surface must contain, for one fact type. |
-| `ObservedSymbol` | class | 162 | One module-level ``def`` found on disk, with where it was found. |
-| `ObservedString` | class | 185 | One string constant from the complete AST, including nested bodies. |
-| `SourceObservation` | class | 193 | The one parsed observation shared by structural and architecture checks. |
-| `SourceObservationError` | class(ValueError) | 202 | A source's bytes could not become a static AST observation. |
-| `SatisfiedBy` | class | 212 | A fact type, the file that satisfied it, and who owns that file. |
-| `StructuralResult` | class | 229 | Findings, the satisfied-by partition, and what the assertion actually read. |
-| `expected_surface(model) -> tuple[tuple[ExpectedTool, ...], tuple[Finding, ...]]` | function | 260 | ``(tools, findings)`` computed from ``model`` and from nothing else. |
-| `observe_source_bytes(data, relpath, *, tool_relpath) -> SourceObservation` | function | 360 | Parse once and collect effective bindings plus whole-AST observations. |
-| `observed_surface(project_root, *, tool_relpath, root_fd) -> tuple[tuple[ObservedSymbol, ...], tuple…` | function | 457 | ``(symbols, findings)`` for every ``*.py`` under ``project_root``. |
-| `check_structural(model, project_root, manifest, *, model_path, root_fd) -> StructuralResult` | function | 631 | Assertion #3: does the tree at ``project_root`` name ``model``'s fact types? |
+| `derived_tool_relpath(model_path) -> str` | function | 142 | The exact generated tool module path, derived from the model path only. |
+| `ExpectedTool` | class | 148 | What the MODEL says the emitted surface must contain, for one fact type. |
+| `ObservedSymbol` | class | 163 | One module-level ``def`` found on disk, with where it was found. |
+| `ObservedString` | class | 186 | One string constant from the complete AST, including nested bodies. |
+| `SourceObservation` | class | 194 | The one parsed observation shared by structural and architecture checks. |
+| `SourceObservationError` | class(ValueError) | 203 | A source's bytes could not become a static AST observation. |
+| `SatisfiedBy` | class | 213 | A fact type, the file that satisfied it, and who owns that file. |
+| `StructuralResult` | class | 230 | Findings, the satisfied-by partition, and what the assertion actually read. |
+| `expected_surface(model) -> tuple[tuple[ExpectedTool, ...], tuple[Finding, ...]]` | function | 261 | ``(tools, findings)`` computed from ``model`` and from nothing else. |
+| `observe_source_bytes(data, relpath, *, tool_relpath) -> SourceObservation` | function | 361 | Parse once and collect effective bindings plus whole-AST observations. |
+| `observed_surface(project_root, *, tool_relpath, root_fd) -> tuple[tuple[ObservedSymbol, ...], tuple…` | function | 458 | ``(symbols, findings)`` for every ``*.py`` under ``project_root``. |
+| `check_structural(model, project_root, manifest, *, model_path, root_fd) -> StructuralResult` | function | 632 | Assertion #3: does the tree at ``project_root`` name ``model``'s fact types? |

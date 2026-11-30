@@ -23,6 +23,7 @@ from __future__ import annotations
 __all__ = [
     "EXIT_CHECKER_DEFECT",
     "EXIT_COLLISION",
+    "EXIT_CONSOLIDATION_PARTIAL",
     "EXIT_DRIFT",
     "EXIT_EVOLUTION_OPERATIONS_GATED",
     "EXIT_EXPERIMENT_OPEN",
@@ -132,6 +133,9 @@ EXIT_REVIEW_INCONCLUSIVE = 16  # a completed panel had fewer than three successe
 EXIT_EVOLUTION_OPERATIONS_GATED = 18  # a v2 operation delta gnd evolve does not own
 # EXIT_IO (74) is imported from gnd.exits -- see the note above.
 
+
+# Discovery reached a work ceiling before it could rank all candidate groups.
+EXIT_CONSOLIDATION_PARTIAL = 19
 
 EXIT_OK = 0
 EXIT_ILL_FORMED = 3

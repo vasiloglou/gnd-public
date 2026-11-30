@@ -79,6 +79,7 @@ from pydantic import (
 
 from gnd import input_policy as _rf7_input
 from gnd.extract.manifest import manifest_path_issue
+from gnd.safefs import read_utf8_bounded
 
 __all__ = [
     "CODEGEN_MANIFEST_VERSION",
@@ -318,8 +319,8 @@ def _read_document(path: Path) -> Any:
             f"cap for an untrusted codegen manifest (T-03-21)"
         )
     try:
-        return _rf7_input.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        return _rf7_input.loads(read_utf8_bounded(path, max_bytes=MAX_CODEGEN_MANIFEST_BYTES))
+    except (OSError, ValueError, RecursionError) as error:
         raise _refuse(f"{path} is not parseable JSON: {error}") from error
 
 
@@ -371,7 +372,7 @@ def read_manifest_bytes(data: bytes, *, source: str) -> CodegenManifest:
         )
     try:
         document = _rf7_input.loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (ValueError, RecursionError) as error:
         raise _refuse(f"{source} is not parseable JSON: {error}") from error
     return _validate_document(document, source)
 

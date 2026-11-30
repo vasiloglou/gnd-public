@@ -17,8 +17,8 @@ The document is UNTRUSTED committed metadata, so both bounds that
 ``gnd.extract.manifest`` and ``gnd.model`` apply are applied here:
 
 - :data:`MAX_DOCUMENT_BYTES` is checked by ``stat()`` BEFORE the read (T-03-03).
-  Reading and then measuring is not a cap — the hostile document is already
-  resident by the time its size is known.
+  A bounded descriptor read also checks growth between stat and read. The
+  fenced header has its own physical byte limit before YAML processing.
 - the parse-event stream is walked for aliases before any node is constructed
   (T-03-04). ``gnd.model.yaml_stream_guard_error``'s own docstring records why
   the byte cap is not sufficient on its own: ruamel's safe loader expands
@@ -35,7 +35,9 @@ from typing import Any
 
 from ruamel.yaml import YAML, YAMLError
 
+from gnd.input_policy import checked_yaml_depth
 from gnd.model import MAX_YAML_EVENTS
+from gnd.safefs import read_utf8_bounded
 
 __all__ = [
     "MAX_DOCUMENT_BYTES",
@@ -49,6 +51,7 @@ __all__ = [
 #: generous headroom, and the cap is what keeps a hostile 10 GB "spec" from
 #: being slurped before validation (the MAX_MANIFEST_BYTES posture, T-03-03).
 MAX_DOCUMENT_BYTES = 1 * 1024 * 1024
+MAX_HEADER_BYTES = 256 * 1024
 
 #: The fence line. Exactly three dashes at column 0 on a line of their own (see
 #: :func:`_is_fence`), the form this repository's own PLAN/SUMMARY documents
@@ -70,12 +73,12 @@ def _alias_issue(block: str) -> str | None:
 
     The shipped guard takes a path because it guards whole files; a frontmatter
     block is a slice of one, so the rule (not the code) is what is reused. Same
-    two rejections, same budget constant imported from ``gnd.model`` so there is
-    one number rather than two that can drift.
+    event and alias checks precede the shared collection-depth check.
     """
     from ruamel.yaml.events import AliasEvent
 
     yaml = YAML(typ="safe")
+    depth = 0
     for count, event in enumerate(yaml.parse(io.StringIO(block)), start=1):
         if count > MAX_YAML_EVENTS:
             return (
@@ -88,6 +91,10 @@ def _alias_issue(block: str) -> str | None:
                 f"aliases are rejected for untrusted input (alias-amplification "
                 f"defense, T-03-04)"
             )
+        try:
+            depth = checked_yaml_depth(depth, event)
+        except ValueError as error:
+            return f"unparseable frontmatter block: {error}"
     return None
 
 
@@ -138,11 +145,13 @@ def read_frontmatter(path: str | Path) -> tuple[dict[str, Any], str]:
             f"for untrusted frontmatter input (T-03-03)"
         )
     try:
-        text = file_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as error:
+        text = read_utf8_bounded(file_path, max_bytes=MAX_DOCUMENT_BYTES, preserve_newlines=True)
+    except (OSError, ValueError) as error:
         raise FrontmatterError(f"{file_path} could not be read: {error}") from error
 
     block, body = _split(text, file_path)
+    if len(block.encode("utf-8")) > MAX_HEADER_BYTES:
+        raise FrontmatterError(f"{file_path}: frontmatter exceeds the {MAX_HEADER_BYTES}-byte header cap")
 
     try:
         issue = _alias_issue(block)
@@ -165,7 +174,7 @@ def read_frontmatter(path: str | Path) -> tuple[dict[str, Any], str]:
             f"mapping; a sequence, a scalar or an empty block declares no fields "
             f"and is refused rather than coerced"
         )
-    return dict(loaded), body
+    return dict(loaded), body.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def render_frontmatter(mapping: dict[str, Any], body: str) -> str:

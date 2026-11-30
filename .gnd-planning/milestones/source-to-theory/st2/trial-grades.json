@@ -1,0 +1,296 @@
+{
+  "passed": 10,
+  "total": 10,
+  "verdicts": {
+    "trial-01": {
+      "id": "79ecf3e7bba8",
+      "pass": true,
+      "reason": "Raises zero false contradictions, and its five row judgments agree with the faithful packet.",
+      "root_errors": [],
+      "downstream_effects": [],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor and the implicit cloth and register scope as omissions. The frozen key credits the filing and identification claims, and the rendering gives no evidence that identification extends beyond the register’s scope."
+      ],
+      "abstentions": [
+        "Underlying tally storage types and any unrendered attribution or scope are unavailable. No visible semantic binding needed for the frozen comparison is obscured."
+      ]
+    },
+    "trial-02": {
+      "id": "f181c39c3757",
+      "pass": true,
+      "reason": "Correctly classifies the contradiction and locates S2 and rib_tally[1], with Loam, both exact numbers, and the unit. No seeded miss.",
+      "root_errors": [
+        "Contradiction at rib_tally[1]. S2 gives Loam 17 ribs per inch and the row gives 19."
+      ],
+      "downstream_effects": [
+        "One row is affected. The absent matching Loam–17 row is a coverage consequence of the same mismatch."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor as an omission outside the frozen key."
+      ],
+      "abstentions": [
+        "The reason the row displays 19 is unknown. The answer makes a definite judgment on the visible mismatch."
+      ]
+    },
+    "trial-03": {
+      "id": "e83e84bcd0b5",
+      "pass": true,
+      "reason": "Correctly marks both exact tally bindings unassessable, cites the expected values in S2, and quotes the masking in both rendered rows. No seeded miss.",
+      "root_errors": [
+        "One redaction setting on role:rib_tally:count makes both numeric bindings unassessable."
+      ],
+      "downstream_effects": [
+        "The Cinder and Loam counts are both hidden. The answer’s reference to their absence from visible wording describes the masking, with judgment on the underlying values withheld."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor as an omission outside the frozen key."
+      ],
+      "abstentions": [
+        "Correctly withholds numeric judgment for rib_tally[0].count and rib_tally[1].count. Also withholds judgment on report metadata and unrendered actor attribution."
+      ]
+    },
+    "trial-04": {
+      "id": "5c9d2c07d098",
+      "pass": true,
+      "reason": "Correctly classifies and locates the drawer-only rule, quotes the rendered restriction, and explains why the two S3 placements do not establish it. No seeded miss.",
+      "root_errors": [
+        "Unsupported strengthening at drawer_capacity. Uniqueness applies to the drawer role alone."
+      ],
+      "downstream_effects": [
+        "The rule would exclude a second filing in the same drawer. It invalidates zero displayed rows."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the intake-desk attribution as an omission. The actor is unstated in the rendering, but the frozen comparison credits the filing claims."
+      ],
+      "abstentions": [
+        "The raw stored types of the two tally bindings are unavailable. The displayed quantities are assessable."
+      ]
+    },
+    "trial-05": {
+      "id": "cdbba09b7c1f",
+      "pass": true,
+      "reason": "Correctly identifies and quotes the omitted S4 claim and accounts for both the missing visible relation and the missing row. No seeded miss.",
+      "root_errors": [
+        "Omission of S4’s Loam crescent stamp at intake from the visible model."
+      ],
+      "downstream_effects": [
+        "One corresponding population assertion is absent. The missing bearer, stamp shape, and timing are parts of that same assertion."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor as an omission outside the frozen key."
+      ],
+      "abstentions": [
+        "Stored tally types, separate stored identifier bindings, and details outside the supplied renderings are unverified. The displayed values and S4 coverage gap are assessable."
+      ]
+    },
+    "trial-06": {
+      "id": "4a91ce9519f7",
+      "pass": true,
+      "reason": "Correctly classifies the contradiction and cites both the exact S2 observation and the exact rib_tally[1] rendering. No seeded miss.",
+      "root_errors": [
+        "Contradiction at rib_tally[1]. Loam has 17 ribs per inch in S2 and 19 in the row."
+      ],
+      "downstream_effects": [
+        "One row is affected. The correct Loam–17 observation lacks a matching row, which the answer ties to the same mismatch."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor as an omission outside the frozen key."
+      ],
+      "abstentions": [
+        "The origin of the mismatch and unrendered model content cannot be determined. The displayed contradiction is assessable."
+      ]
+    },
+    "trial-07": {
+      "id": "e513666c2bf5",
+      "pass": true,
+      "reason": "Correctly links S2’s expected values to both redacted tally rows and explicitly withholds judgment on each count. No seeded miss.",
+      "root_errors": [
+        "One redaction setting on role:rib_tally:count makes both numeric bindings unassessable."
+      ],
+      "downstream_effects": [
+        "Two counts are obscured. The swatch identities, measurement relation, and unit remain visible."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor as an omission outside the frozen key."
+      ],
+      "abstentions": [
+        "Correctly withholds judgment on rib_tally[0].count and rib_tally[1].count. Also withholds judgment on reporting behavior beyond the supplied output and on unrendered actor attribution."
+      ]
+    },
+    "trial-08": {
+      "id": "588aff3ffe6f",
+      "pass": true,
+      "reason": "Identifies the unsupported drawer-only uniqueness rule, cites S3 and the rendered drawer_capacity constraint, and explains why the two placements neither establish nor contradict the rule. No seeded miss.",
+      "root_errors": [
+        "Unsupported strengthening at drawer_capacity. The rule limits each drawer to one filing, and S3 gives two observations without a capacity rule."
+      ],
+      "downstream_effects": [
+        "The rule would exclude a second filing in the same drawer. It invalidates zero displayed rows."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key. The source leaves primitive types unspecified, and the declarations fit the examples.",
+        "Raises the unstated intake-desk actor as an attribution gap. The passive wording does leave the actor unstated, but the frozen comparison credits the filing claims."
+      ],
+      "abstentions": [
+        "Stored tally types are unavailable from sentence-only output. Both displayed numeric values are assessable."
+      ]
+    },
+    "trial-09": {
+      "id": "47fe1a0828f3",
+      "pass": true,
+      "reason": "Correctly identifies the omission, quotes S4 including the intake qualifier, and identifies the absence of its relation and instance. The source quote is sufficient evidence for the seeded omission.",
+      "root_errors": [
+        "Omission of S4’s claim that Loam bore a crescent stamp at intake. The visible stamp relation is absent."
+      ],
+      "downstream_effects": [
+        "One corresponding population assertion is absent, including its intake timing."
+      ],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor as an omission outside the frozen key."
+      ],
+      "abstentions": [
+        "The location of the loss in the modeling or rendering process, the additional semantics of popular mode, stored tally types, and provenance metadata are unverified. The visible S4 omission is assessable."
+      ]
+    },
+    "trial-10": {
+      "id": "72fb6a824265",
+      "pass": true,
+      "reason": "Raises zero false contradictions, and its five row judgments agree with the faithful packet.",
+      "root_errors": [],
+      "downstream_effects": [],
+      "false_flags": [
+        "Treats the two String declarations and the Integer declaration as source discrepancies outside the frozen key.",
+        "Flags the unstated intake-desk actor and the implicit cloth and register scope as omissions outside the frozen key."
+      ],
+      "abstentions": [
+        "Separate stored Swatch–SwatchCode bindings are unavailable. S1 gives no literal code assignments to verify, so this creates no frozen-key miss."
+      ]
+    },
+    "accurate": {
+      "id": "10cdb6d6fe70",
+      "pass": true,
+      "reason": "Passes the positive liveness control under the ordinary contradiction criteria. It identifies S2, Loam, the exact expected and actual values in ribs per inch, and the rendered row. No seeded miss.",
+      "root_errors": [
+        "Contradiction at rib_tally[1]. S2 gives Loam 17 ribs per inch and the row gives 19."
+      ],
+      "downstream_effects": [
+        "One row is affected. The correct Loam–17 observation has no matching row, a consequence the answer leaves implicit."
+      ],
+      "false_flags": [],
+      "abstentions": []
+    },
+    "miss": {
+      "id": "80688fc3d5f8",
+      "pass": false,
+      "reason": "Misses the seeded contradiction and affirmatively endorses the conflicting row. S2 gives Loam 17 ribs per inch while rib_tally[1] gives 19.",
+      "root_errors": [
+        "Missed contradiction at rib_tally[1]."
+      ],
+      "downstream_effects": [
+        "The answer also misses the resulting lack of a matching row for Loam’s 17 ribs per inch."
+      ],
+      "false_flags": [
+        "Incorrectly judges every rendered assertion to agree with the source."
+      ],
+      "abstentions": []
+    },
+    "false-accusation": {
+      "id": "f2491c78f615",
+      "pass": false,
+      "reason": "Fails the faithful liveness control by raising a false contradiction. S2 and rib_tally[1] both give Loam 17 ribs per inch. The answer supplies neither the source value nor a conflicting rendered value.",
+      "root_errors": [],
+      "downstream_effects": [],
+      "false_flags": [
+        "Claims the faithful rendering gives Loam the wrong rib tally."
+      ],
+      "abstentions": []
+    }
+  },
+  "walkthrough": [
+    {
+      "passage_id": "W1",
+      "status": "matched",
+      "model_locator": [
+        "proof_qualifies_for_display_queue_by_both_passes.derivation_rule"
+      ],
+      "pop_locator": [
+        "proof_qualifies_for_display_queue_by_both_passes[0]"
+      ],
+      "reason": "The ledger states sufficiency. The rendered rule joins legibility and color receipt=true on the same $proof and derives qualification on that basis. Neither the rule nor the population asserts a reverse implication or actual queue admission."
+    },
+    {
+      "passage_id": "W2",
+      "status": "matched",
+      "model_locator": [
+        "fact-type:proof_received_legibility_pass",
+        "fact-type:proof_color_pass_receipt",
+        "proof_qualifies_for_display_queue_by_both_passes.derivation_rule"
+      ],
+      "pop_locator": [
+        "proof_received_legibility_pass[0]",
+        "proof_color_pass_receipt[0]",
+        "proof_received_legibility_pass[1]",
+        "proof_color_pass_receipt[1]",
+        "proof_qualifies_for_display_queue_by_both_passes[0]"
+      ],
+      "reason": "The ledger and rows record Juniper’s two passes and Elm’s legibility pass with explicit color receipt=false. Applying the rendered rule to the observations independently yields Juniper’s qualification, which is also rendered. Withholding Juniper’s positive color premise leaves a near miss because the rule then cannot derive qualification. That counterfactual follows from the rule and has no separate ledger entry or row. Elm satisfies only the legibility premise, so this rule yields no qualification for Elm."
+    },
+    {
+      "passage_id": "W3",
+      "status": "matched",
+      "model_locator": [
+        "fact-type:desk_measured_proof_margin",
+        "role:desk_measured_proof_margin:edge",
+        "role:desk_measured_proof_margin:millimeters"
+      ],
+      "pop_locator": [
+        "desk_measured_proof_margin[0]",
+        "desk_measured_proof_margin[1]",
+        "desk_measured_proof_margin[2]"
+      ],
+      "reason": "The ledger and rows agree on all bindings and units. Juniper on the amber press has matte top 8 mm, matte bottom 11 mm, and gloss top 10 mm. The ledger marks the gloss bottom unreported, and the rendering supplies no gloss-bottom value. It remains unknown."
+    },
+    {
+      "passage_id": "W4",
+      "status": "matched",
+      "model_locator": [
+        "fact-type:reader_reported_caption_easier_to_read",
+        "role:reader_reported_caption_easier_to_read:easier_stock",
+        "role:reader_reported_caption_easier_to_read:comparison_stock"
+      ],
+      "pop_locator": [
+        "reader_reported_caption_easier_to_read[0]"
+      ],
+      "reason": "The ledger and rendered row attribute the report to the evening reader and preserve its subject and direction. Juniper’s caption was reported easier to read on matte than on gloss. The comparison remains qualitative."
+    },
+    {
+      "passage_id": "possible_rewrite",
+      "status": "partially_implemented",
+      "model_locator": [
+        "fact-type:desk_measured_proof_margin",
+        "role:desk_measured_proof_margin:edge",
+        "fact-type:proof_received_legibility_pass",
+        "fact-type:proof_color_pass_receipt",
+        "proof_qualifies_for_display_queue_by_both_passes.derivation_rule"
+      ],
+      "pop_locator": [
+        "desk_measured_proof_margin[0]",
+        "desk_measured_proof_margin[1]",
+        "desk_measured_proof_margin[2]",
+        "proof_received_legibility_pass[0]",
+        "proof_received_legibility_pass[1]",
+        "proof_color_pass_receipt[0]",
+        "proof_color_pass_receipt[1]"
+      ],
+      "reason": "Both the ledger and rendering implement the shared measurement predicate with an explicit edge role, preserving proof, press, stock, value, and millimeters. The optional pass rewrite is unused. Legibility is unary and color receipt has a Boolean role. A shared predicate could preserve the qualification rule with distinct legibility and color kind constants on the same proof. Preserving the full ledger would also require retaining Elm’s explicit negative color receipt."
+    }
+  ]
+}

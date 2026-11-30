@@ -3,7 +3,7 @@
 # `get-nick-done`. The import package and the console script both stay `gnd` —
 # only the name users type after `uv tool install` changes.
 name = "get-nick-done"
-version = "0.5.2"
+version = "0.6.0"
 description = "GND — Get Nick Done: ORM-grounded agentic development runtime (model authoring, population checking)"
 # Issue 175: without this key the wheel and sdist carry no long description and
 # the PyPI project page shows no text. PYPI.md is a short description written
@@ -24,7 +24,7 @@ license-files = ["LICENSE", "NOTICE"]
 # which is the mechanical form of this policy.
 dependencies = [
     "jsonschema==4.26.0",
-    "pydantic==2.13.4",
+    "pydantic>=2.12.5,<2.14",
     "ruamel-yaml==0.19.1",
 ]
 
@@ -38,6 +38,7 @@ dependencies = [
 # joins) and Hypothesis is deferred. Adding either here, or promoting faker into
 # [project.dependencies], fails tests/test_packaged_skills.py.
 [project.optional-dependencies]
+solvers = ["python-sat==1.9.dev25", "z3-solver==5.4.1.0"]
 synth = ["faker==40.36.0"]
 
 [project.urls]

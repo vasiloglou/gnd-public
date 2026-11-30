@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "run_sha256": "3ba46542410dff0a7e357da475c0d1fc308d16d3f19fcc06e6876554a05a1cdc",
+  "summary": "All six seats responded. The revised plan binds both public releases, all compatibility categories and the exact audit revision. RI2 owns the migration guide and must repeat the audit at the release-owner gate.",
+  "agreed_concerns": [
+    {
+      "title": "Require the published notice-bearing release and a strictly later selected release, each identified by release evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri-release-ordering-anchor"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ri-gate-unreleased-notice-trigger-undefined"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pir-release-definition"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri-gate-notice-release-unverified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-closure-record-missing-notice-release"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Require the published notice-bearing release and a strictly later selected release, each identified by release evidence."
+    },
+    {
+      "title": "Record retained aliases, defining homes, rule wrappers, earlier retirements, patch coverage and unknown external use individually.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri2-category-preservation-checks"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ri1-closure-record-omits-reconciled-categories"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-record-fields-omit-prior-retirement-wrapper"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-alias-category-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Record retained aliases, defining homes, rule wrappers, earlier retirements, patch coverage and unknown external use individually."
+    },
+    {
+      "title": "Bind RI1 to completed MQ2 and refresh the packet on the selected release revision.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pir-query-migrations-trigger"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-stale-packet-no-revalidation"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-3",
+      "severity": "medium",
+      "summary": "Bind RI1 to completed MQ2 and refresh the packet on the selected release revision."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ri2-notice-doc-not-owned"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Require the published notice-bearing release and a strictly later selected release, each identified by release evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri-release-ordering-anchor"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ri-gate-unreleased-notice-trigger-undefined"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pir-release-definition"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri-gate-notice-release-unverified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-closure-record-missing-notice-release"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Require the published notice-bearing release and a strictly later selected release, each identified by release evidence.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri-release-ordering-anchor",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ri-gate-unreleased-notice-trigger-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pir-release-definition",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri-gate-notice-release-unverified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-closure-record-missing-notice-release",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Record retained aliases, defining homes, rule wrappers, earlier retirements, patch coverage and unknown external use individually.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri2-category-preservation-checks"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ri1-closure-record-omits-reconciled-categories"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-record-fields-omit-prior-retirement-wrapper"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-alias-category-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Record retained aliases, defining homes, rule wrappers, earlier retirements, patch coverage and unknown external use individually.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ri2-category-preservation-checks",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ri1-closure-record-omits-reconciled-categories",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-record-fields-omit-prior-retirement-wrapper",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-alias-category-absent",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind RI1 to completed MQ2 and refresh the packet on the selected release revision.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pir-query-migrations-trigger"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-stale-packet-no-revalidation"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Bind RI1 to completed MQ2 and refresh the packet on the selected release revision.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "pir-query-migrations-trigger",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri1-stale-packet-no-revalidation",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "At RI2 update the consumer notice and migration assets for each selected name.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-notice-doc-not-owned"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "At RI2 update the consumer notice and migration assets for each selected name.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ri2-notice-doc-not-owned",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

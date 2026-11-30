@@ -135,6 +135,15 @@ def golden_path(lane: str, key: str) -> Path | None:
     keyed = GOLDENS / lane / f"{stem}.{minor_tag()}.json"
     if keyed.is_file():
         return keyed
+    if minor_tag() == "py312":
+        # Six 3.12 captures from the commands that produced the predecessor pins:
+        # export help at abc872a4, root help and the four exit probes at 2c25ba4d.
+        captures = json.loads((PINS_ROOT.parent / "cli-reference-py312/captures.json").read_text())
+        digest = captures.get(f"{lane}/{stem}")
+        if digest is not None:
+            shared = GOLDENS / lane / f"{stem}.py311.json"
+            assert sha256_hex(shared.read_bytes()) == digest, shared
+            return shared
     if any((GOLDENS / lane / f"{stem}.{tag}.json").is_file() for tag in MINORS):
         return None
     raise AssertionError(f"RF1 golden missing: {lane}/{stem}.json")

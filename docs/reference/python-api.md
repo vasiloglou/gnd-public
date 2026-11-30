@@ -7,10 +7,26 @@ finding and what action to take.
 
 The supported functions are `validate`, `check`, `check_with_receipt`, `transition`,
 `verbalize`, `verbalize_rules`, `diff`, `witness`, `replay`, `why_not` and
-`compose`: eleven functions, the one count other pages refer to. The opt-in `EvaluationSession`
+`compose`, plus `verbalize_model`: twelve functions, the one count other pages refer to. The opt-in `EvaluationSession`
 class reuses eligible work between calls. Code generation, experiment
 orchestration, and model evolution have CLI and skill workflows described in
 the [task guides](../advanced.md).
+
+For a growth round, `gnd.api.verbalize_model(path, for_growth=True)` returns
+the canonical compact inventory as a string. Its UTF-8 encoding is byte-identical
+to `gnd verbalize model MODEL --for-growth`. Omitting the keyword gives the
+ordinary full model review.
+The growth option revalidates a loaded model because its nested rows can change.
+
+For partial row rejection in unattended growth, `gnd.growth_rows.GrowthRowRepair`
+keeps the gated reply. Its `repair_with` method sends the grower the rejected
+slots and reasons, rechecks sparse corrections through the host gate, and
+returns the cumulative state. Use `GrowthRowRepair.for_model(reply, gate, before_model, bindings=...)`
+to validate numeric values in rows of pre-existing fact types. Supply source resolvers for unit conversions
+and canonical identifiers when those depend on the input format. Use `accepted_reply()` for final application.
+
+A changed composed vocabulary must be reloaded from its root before rendering.
+For a round that may apply edits, capture its original root bytes and verify its include pins.
 
 ## Set up the examples
 
@@ -549,3 +565,77 @@ receipts. These are shared-host observations with small samples and recorded ran
 not guaranteed speedups. Compare arms within a run; the earlier IE5 numbers use a
 separate measurement and must not be chained into a speedup claim. The missing
 547-program workload still prevents downstream performance acceptance.
+
+### Reading a snapshot verdict
+
+Pass the versioned result of `api.check` to `api.snapshot_verdict(report)`. It returns `status`, `exit_code`, `constraints`, `derivations`, `warnings` and `diagnostics`. It accepts plain check schemas 7, 9, 10, 11, 13 and 15–17 and reference wrappers 12 and 14. Unknown versions return `unsupported-schema`. A malformed or unrelated report returns `invalid-report`. A missing population returns `invalid-input` even if all counts are zero. Other statuses are `accepted`, `violated`, `inadequate`, `vacuous`, `unchecked` and `internal-error`. Inspect individual verdicts for mixed outcomes. The accessor preserves the original report. Customer mode exposes only the closed verdict labels and run status, since the supplied report may have been produced under a different policy.
+
+```python
+from gnd import api
+
+report = api.check("model.orm.yaml", "facts.json", allow_vacuous=True)
+decision = api.snapshot_verdict(report)
+```
+
+The Python keyword matches `gnd check model.orm.yaml facts.json --allow-vacuous`. It defaults to false, applies to plain snapshots and changes only the acceptance of an otherwise vacuous run. Each vacuous verdict stays visible. For “every requested item has an outcome”, bind the item in a `requested` antecedent and require a matching `outcome` in a guarded existential. With a known request, a covered empty outcome relation violates the rule. Missing outcome coverage leaves it unchecked. A role-local mandatory constraint on outcomes alone can be vacuous for an empty outcome extension.
+
+The vacuity override uses the CLI's plain schema-7 model policy. Reference-bound, temporal and declared-redaction models are refused by that policy. Anchored, admission, composed and compiled checks cannot be combined with the override.
+
+### Reading inferred rows from the check that computed them
+
+Use `api.check_with_extensions(model, population, fact_types=["active"], max_rows=1000)`. The `report` field contains the ordinary check result, including findings about asserted claims. The `extensions` field contains one result per requested identifier, in request order. A missing claim can be unchecked while its inferred rows are complete.
+
+A complete relation includes `rows`, which may be empty. Unknown, non-derived, incompletely covered and uncomputable relations return `unavailable`. Declared protected roles or inputs return `protected` under the ordinary applied disclosure policy. This decision precedes the row cap. Each request accepts 1–64 distinct identifiers and a total output budget of 0–10,000 rows. A complete relation that would overflow the remaining budget returns `output-limit` and consumes zero rows. Source and rule evaluation use the checker's ordinary work limits.
+
+For a semiderived head, complete describes the inferred extension alone. Caller-asserted rows remain in the input snapshot.
+
+### Proofs using grounded absence
+
+A finite witness can use negative premises over covered asserted inputs. Each negative role is grounded by a positive premise or an admitted literal. The proof records the rule, clause, positive premises and exact bindings. Replay reconstructs the entire correlated negative tuple against the bound snapshot. Uncovered and opaque inputs cannot establish absence. An edit invalidates the snapshot binding. Use `why_not` with ordered targets to inspect related blocked tuples against the same loaded inputs.
+
+### Persistent local evaluator
+
+Run `python -m gnd.snapshot_worker` in the evaluator environment. Send one UTF-8 JSON object followed by a newline on stdin. Read one JSON response per line on stdout. A version-1 request contains exactly these fields:
+
+```json
+{"version":1,"id":"check-1","model":"inventory.orm.yaml","population":{"population":{"model":"inventory.orm.yaml","source":"host","covers":["listed"]},"facts":{"listed":[]}}}
+```
+
+The model path is local to the worker. Local path aliases resolve to the same canonical file before the bounded read. The caller supplies the population as JSON data. The response echoes the supplied request ID and returns `status="evaluated"`, `model_sha256`, `model_reused` and the ordinary versioned check report. An evaluated population can violate constraints. Interpret its report with `snapshot_verdict`. A protocol or input failure returns `status="error"` with a stable error code. An unusable request ID is returned as null. Maximum input is 4 MiB per physical line, including its newline, and IDs contain 1–128 characters.
+
+The worker rereads model bytes for each request, reuses one loaded standalone model and EvaluationSession, and replaces both when the model path or digest changes. Reference-population and include-dependent models require their bound inputs and are outside protocol v1. Closing stdin exits the worker. After a process failure, launch a new worker and resend the entire request. Its first valid request loads the model. Use one writer per worker and the ordinary disclosure environment for the intended audience.
+
+The wheel accepts Pydantic >=2.12.5,<2.14. The installed-worker and derived-row examples were exercised on Python 3.14.3 with Pydantic 2.12.5 and 2.13.4. The repository lock retains 2.13.4.
+
+### Bind a read-only DuckDB snapshot
+
+Install DuckDB in the caller's Python environment (direct checks exercised with 1.5.5). Supply exact names of local main-schema base tables and columns. For example, the following maps the two roles of a fact to the corresponding database fields.
+
+```python
+report = api.check_duckdb("model.orm.json", "snapshot.duckdb", bindings={
+    "version": 1,
+    "facts": {"assignment": {"table": "assignments", "roles": {"person": "person_id", "team": "team_id"}}},
+    "instances": {"person": {"table": "people", "column": "person_id"}},
+}, max_examples=20, timeout_seconds=30)
+```
+
+The gnd-duckdb-check/1 report supports fact-level uniqueness and mandatory participation, and single-fact projections on each side of subset rules. Bind every role of each participating asserted fact. Mandatory participation requires an explicit roster and coverage of other facts involving that object type. The supported model uses value types without subtyping; the supported columns are VARCHAR, BOOLEAN and signed integer types. NULL, views, incomplete columns and incompatible types produce fixed input errors. An unbound required relation produces an unchecked constraint. The adapter preserves repeated physical facts for uniqueness. An empty applicable fact scope produces vacuous. A successful evaluation returns the model, file and projection digests plus the DuckDB version. Keep the database checkpointed. The connection is read-only, with external access disabled, one worker thread, 256 MB engine memory and no disk spill. The deadline is 1–120 seconds. Witnesses use role order and deterministic typed ordering, with a cap of 0–100 rows per rule. Customer mode or a model with restricted roles omits counts and examples.
+
+### Bounded path counts
+
+An ordinary edge sequence visits each vertex at most once. An explicitly terminal edge can finish the sequence even when it returns to a visited vertex. Both ordinary and terminal-completed routes ending at the target count; an empty path never counts. Edge IDs are globally unique, and parallel edges have distinct IDs. The example minimizes length, then the entire edge-ID sequence. IDs order by Boolean, numeric, then text domain; equal numeric values share identity. Maximum hops includes a terminal edge. Reaching the hop bound defines an exact bounded result. Running out of edge examinations returns an indeterminate result with no partial count or example. Default limits are 16 hops and 100,000 examinations, with ceilings of 64 and 1,000,000 respectively. Normalization separately limits input to 16,384 edges and 16 MiB of identifier payload.
+
+Use the same relation binding for both directions of an ordinary edge, naming the applicable source and target roles. For the shipped bounded-graph diamond:
+
+```python
+from pathlib import Path
+from gnd import api
+
+fixture = Path("tests/fixtures/bounded-graph")
+edge = {"fact_type": "edge", "id": "id", "source": "s", "target": "t"}
+report = api.graph_paths(fixture / "model.orm.yaml", fixture / "diamond.json",
+                         1, 4, edges=edge, max_hops=2, max_work=4)
+assert report["count"] == 2 and report["shortest_edge_ids"] == ["a", "c"]
+```
+
+A missing relation in the population's coverage gives `indeterminate`. A covered relation with zero rows contributes no routes. An opaque bound value gives `indeterminate`; a stale population or incompatible role mapping gives `refused`. Customer disclosure or model-declared protection gives `withheld`, omitting coverage, count, work and example. The operation supports asserted candidate relations and named scalar roles.

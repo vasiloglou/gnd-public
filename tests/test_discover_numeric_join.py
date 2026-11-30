@@ -62,8 +62,8 @@ def test_cli_generates_open_template_and_checks_numeric_support(tmp_path):
                                 ["ft0#2", "ft1#1"], ["ft0#3", "ft1#2"]]
     template, = nj["templates"]
     assert template["base"] == ["shipment", "subtotal"]
-    assert template["predicates"] == [{"role": "express", "equals": True},
-                                      {"role": "international", "equals": True}]
+    assert template["predicates"] == [{"role": role, "equals": literal}
+                                      for role in ("express", "international") for literal in (False, True)]
     assert template["fee_domain"] == [1, 1_000_000] and "fee" not in template
     candidate, = report["emitted"]
     assert candidate["family"] == "numeric-join" and candidate["support"]["numerator"] == 4
@@ -137,7 +137,7 @@ def test_confounded_training_retains_both_open_choices(tmp_path):
         population.write_text(json.dumps(data))
     report = discover_fee(tmp_path, adjust=confound)
     hypothesis, = report["numeric_join"]["templates"]
-    assert [term["role"] for term in hypothesis["predicates"]] == ["express", "international"]
+    assert {term["role"] for term in hypothesis["predicates"]} == {"express", "international"}
 
 
 def test_existing_guarded_comparison_is_suppressed(tmp_path):

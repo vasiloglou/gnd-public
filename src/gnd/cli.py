@@ -396,6 +396,7 @@ from gnd.evolve.cli_service import (
 from gnd.exits import (
     EXIT_CHECKER_DEFECT,  # noqa: F401 -- historical CLI binding
     EXIT_COLLISION,  # noqa: F401 -- historical CLI binding
+    EXIT_CONSOLIDATION_PARTIAL,  # noqa: F401 -- public CLI exit registry
     EXIT_DRIFT,  # noqa: F401 -- historical CLI binding
     EXIT_EVOLUTION_OPERATIONS_GATED,  # noqa: F401 -- historical CLI binding
     EXIT_EXPERIMENT_OPEN,  # noqa: F401 -- historical CLI binding
@@ -660,6 +661,7 @@ def main(argv: list[str] | None = None) -> int:
     _group_synth.add_parsers(subparsers, command='synth')
     _group_measure.add_parsers(subparsers, command='measure')
     _group_discover.add_parsers(subparsers, command='discover')
+    _group_discover.add_consolidate_parser(subparsers)
     _group_extract.add_parsers(subparsers, command='extract')
     _group_flatten.add_parsers(subparsers, command='flatten')
     _group_export.add_parsers(subparsers, command='export')

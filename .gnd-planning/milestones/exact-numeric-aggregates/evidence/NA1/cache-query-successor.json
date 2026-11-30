@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "Include the coverage bit in calculated extension cache identity",
+  "predecessor": ".gnd-planning/milestones/exact-numeric-aggregates/evidence/NA1/dynamic-query-successor.json",
+  "predecessor_sha256": "cc356fe63ff34708415c5e5c71b75c38114bfb7904ef170d5985169fe608229a",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/extensions.py",
+      "_reuse_extension_unit",
+      "relations[name]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8543,
+  "result_occurrences": 10603
+}

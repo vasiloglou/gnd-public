@@ -1,0 +1,135 @@
+{
+  "format_version": 2,
+  "population": {
+    "model": "model.json",
+    "model_id": "urn:st2:roster",
+    "source": "fixture",
+    "covers": [
+      "endorsed",
+      "filed",
+      "invited",
+      "scheduled",
+      "note_venue",
+      "poster_venue",
+      "poster_identity",
+      "rostered",
+      "note_identity",
+      "no_invitation",
+      "only_endorsed",
+      "only_filed",
+      "known_unscheduled"
+    ]
+  },
+  "instances": {
+    "note": [
+      "Elm",
+      "Ash",
+      "Rue"
+    ],
+    "poster": [
+      "Iris",
+      "Yew"
+    ]
+  },
+  "facts": {
+    "endorsed": [
+      {
+        "item": "Elm"
+      },
+      {
+        "item": "Ash"
+      },
+      {
+        "item": "Yew"
+      }
+    ],
+    "filed": [
+      {
+        "item": "Elm"
+      },
+      {
+        "item": "Rue"
+      },
+      {
+        "item": "Yew"
+      }
+    ],
+    "invited": [
+      {
+        "item": "Iris"
+      },
+      {
+        "item": "Yew"
+      }
+    ],
+    "scheduled": [
+      {
+        "item": "Elm"
+      },
+      {
+        "item": "Iris"
+      },
+      {
+        "item": "Yew"
+      }
+    ],
+    "note_venue": [
+      {
+        "item": "Elm",
+        "venue": "Hall"
+      }
+    ],
+    "poster_venue": [
+      {
+        "item": "Iris",
+        "venue": "Hall"
+      },
+      {
+        "item": "Yew",
+        "venue": "Loft"
+      }
+    ],
+    "poster_identity": [
+      {
+        "item": "Iris"
+      },
+      {
+        "item": "Yew"
+      }
+    ],
+    "note_identity": [
+      {
+        "item": "Elm"
+      },
+      {
+        "item": "Ash"
+      },
+      {
+        "item": "Rue"
+      }
+    ],
+    "no_invitation": [
+      {
+        "item": "Elm"
+      }
+    ],
+    "only_endorsed": [
+      {
+        "item": "Ash"
+      }
+    ],
+    "only_filed": [
+      {
+        "item": "Rue"
+      }
+    ],
+    "known_unscheduled": [
+      {
+        "item": "Ash"
+      },
+      {
+        "item": "Rue"
+      }
+    ]
+  }
+}

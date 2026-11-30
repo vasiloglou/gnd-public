@@ -38,10 +38,10 @@ The close gate — a two-set difference plus pointer resolvability (plan 03-02).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `CloseFinding` | class | 260 | One undischarged obligation. |
-| `CloseResult` | class | 277 | The gate's evaluation. ``findings`` empty means the experiment closes. |
-| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1235 | Evaluate every close obligation and return them ALL. |
-| `close_outcome(result) -> int` | function | 1344 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
+| `CloseFinding` | class | 261 | One undischarged obligation. |
+| `CloseResult` | class | 278 | The gate's evaluation. ``findings`` empty means the experiment closes. |
+| `evaluate_close(spec, conclusions, spec_path) -> CloseResult` | function | 1260 | Evaluate every close obligation and return them ALL. |
+| `close_outcome(result) -> int` | function | 1373 | Close findings -> exit code. ONE decision function, like ``_install_outcome``. |
 
 ## gnd.exp.conclusions — `src/gnd/exp/conclusions.py`
 Components: exp.conclusions
@@ -52,7 +52,7 @@ The closed ``CONCLUSIONS.md`` record — what an experiment RESOLVED (plan 03-02
 | `ConclusionsError` | class(Exception) | 115 | A ``CONCLUSIONS.md`` failed to read, parse, or validate. |
 | `Resolution` | class(BaseModel) | 133 | One declared question, resolved. |
 | `ExperimentConclusions` | class(BaseModel) | 171 | What an experiment resolved. The ``resolved`` side of the gate's subtraction. |
-| `read_conclusions(path) -> ExperimentConclusions` | function | 216 | Load an :class:`ExperimentConclusions` strictly, or raise :class:`ConclusionsError`. |
+| `read_conclusions(path) -> ExperimentConclusions` | function | 217 | Load an :class:`ExperimentConclusions` strictly, or raise :class:`ConclusionsError`. |
 
 ## gnd.exp.declared_invocation — `src/gnd/exp/declared_invocation.py`
 Components: exp.declared_invocation
@@ -80,9 +80,9 @@ The ``---``-fenced YAML frontmatter reader/writer (plan 03-01).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `FrontmatterError` | class(Exception) | 59 | A document could not be read, was unfenced, or its block was not a mapping. |
-| `read_frontmatter(path) -> tuple[dict[str, Any], str]` | function | 124 | Return ``(mapping, body)`` for a fenced document, or raise. |
-| `render_frontmatter(mapping, body) -> str` | function | 171 | Render ``mapping`` as a fenced block above ``body``, byte-deterministically. |
+| `FrontmatterError` | class(Exception) | 62 | A document could not be read, was unfenced, or its block was not a mapping. |
+| `read_frontmatter(path) -> tuple[dict[str, Any], str]` | function | 131 | Return ``(mapping, body)`` for a fenced document, or raise. |
+| `render_frontmatter(mapping, body) -> str` | function | 180 | Render ``mapping`` as a fenced block above ``body``, byte-deterministically. |
 
 ## gnd.exp.junit — `src/gnd/exp/junit.py`
 Components: exp.junit
@@ -151,12 +151,13 @@ Closed, digest-bound contracts for data-driven experiment sessions.
 | `CandidateEdits` | class(BaseModel) | 899 | (no docstring) |
 | `RankingMetric` | class(BaseModel) | 924 | (no docstring) |
 | `DataDrivenContract` | class(BaseModel) | 1054 | Version-dispatched contract normalized for the session runtime. |
-| `DataDrivenContract.profile(self) -> SessionProfile` | method | 1079 | Runtime-only shared capabilities; selection never mutates model equality. |
-| `DataDrivenContract.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1087 | Dispatch the closed wire version before parsing either schema. |
-| `DataDrivenContract.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1138 | Route JSON through the version dispatcher above. |
-| `DataDrivenContract.required_cases(self) -> tuple[SessionCase, ...]` | method | 1221 | Required cases in their contract order. |
-| `read_session_contract(path, *, experiment_root, experiment_id) -> DataDrivenContract` | function | 1611 | Load, close, path-check, and recompute every contract byte binding. |
-| `read_session_contract_with_digest(path, *, experiment_root, experiment_id) -> tuple[DataDrivenContr…` | function | 1625 | Return the validated contract and the SHA-256 of the same descriptor read. |
+| `DataDrivenContract.portable_media(self) -> bool` | method | 1079 | Select the explicit host-independent candidate inventory contract. |
+| `DataDrivenContract.profile(self) -> SessionProfile` | method | 1084 | Runtime-only shared capabilities; selection never mutates model equality. |
+| `DataDrivenContract.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1092 | Dispatch the closed wire version before parsing either schema. |
+| `DataDrivenContract.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1143 | Route JSON through the version dispatcher above. |
+| `DataDrivenContract.required_cases(self) -> tuple[SessionCase, ...]` | method | 1226 | Required cases in their contract order. |
+| `read_session_contract(path, *, experiment_root, experiment_id) -> DataDrivenContract` | function | 1619 | Load, close, path-check, and recompute every contract byte binding. |
+| `read_session_contract_with_digest(path, *, experiment_root, experiment_id) -> tuple[DataDrivenContr…` | function | 1633 | Return the validated contract and the SHA-256 of the same descriptor read. |
 
 ## gnd.exp.session_control — `src/gnd/exp/session_control.py`
 Components: exp.service
@@ -305,7 +306,7 @@ Version-7 orchestration and read-only reconstruction of its exact evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reconstruct(store, contract, *, allow_terminal, policy_sha256)` | function | 263 | Reject partial, stale or tampered evidence before another invocation. |
+| `reconstruct(store, contract, *, allow_terminal, policy_sha256)` | function | 264 | Reject partial, stale or tampered evidence before another invocation. |
 
 ## gnd.exp.session_runtime — `src/gnd/exp/session_runtime.py`
 Components: exp.session_runtime
@@ -313,7 +314,7 @@ Version-7 orchestration and read-only reconstruction of its exact evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run(contract, *, contract_sha256, adapter_policy, prompt, candidate_root, run_root, verifier, decla…` | async function | 72 | (no docstring) |
+| `run(contract, *, contract_sha256, adapter_policy, prompt, candidate_root, run_root, verifier, decla…` | async function | 73 | (no docstring) |
 
 ## gnd.exp.session_store — `src/gnd/exp/session_store.py`
 Components: exp.session_store
@@ -322,20 +323,20 @@ Append-only, digest-linked evidence for programmatic experiment sessions.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `SessionStore` | class | 329 | Publish the immutable evidence tree for one trusted session run. |
-| `SessionStore.attempt_path(self, attempt_index) -> Path` | method | 450 | (no docstring) |
-| `SessionStore.launch_path(self, attempt_index) -> Path` | method | 455 | (no docstring) |
-| `SessionStore.inventory_candidate(self, candidate_root) -> CandidateInventory` | method | 460 | (no docstring) |
-| `SessionStore.publish_launch_intent(self, *, attempt_index, contract_sha256, policy_sha256, adapter,…` | method | 464 | Durably consume an attempt index immediately before agent launch. |
-| `SessionStore.publish_declared_launch_intent(self, *, attempt_index, contract_sha256, policy_id, pol…` | method | 509 | Durably consume an attempt index for a declared adapter. |
-| `SessionStore.stage_patch_candidate(self, *, attempt_index, base_root, base_sha256, proposal_raw, co…` | method | 589 | (no docstring) |
-| `SessionStore.stage_candidate(self, *, attempt_index, candidate_root, _patch_source_identity) -> Sta…` | method | 631 | Freeze a candidate after agent cleanup and expose that snapshot to verifiers. |
-| `SessionStore.publish_feedback(self, *, attempt_index, feedback, staged_candidate) -> EvidenceFile` | method | 861 | Stage canonical current-attempt feedback before ``attempt.json``. |
-| `SessionStore.publish_attempt(self, *, attempt_index, candidate_root, invocation, verifier_payloads,…` | method | 901 | Publish raw evidence followed by the canonical immutable attempt index. |
-| `SessionStore.publish_best(self, record) -> Path` | method | 1159 | Atomically point ``best.json`` at the exact immutable attempt manifest. |
-| `SessionStore.best_identity(self) -> BestAttemptIdentity \| None` | method | 1693 | Identity selected by the most recent validated reconstruction. |
-| `SessionStore.best_record(self) -> AttemptRecord \| None` | method | 1697 | Selected patch-session attempt, after validated reconstruction. |
-| `SessionStore.read_resume_state(self, contract, *, expected_payload_versions) -> ResumeState` | method | 1702 | Validate all immutable records and reconstruct the next controller state. |
-| `SessionStore.publish_result(self, result) -> Path` | method | 1992 | Append the terminal session claim without changing an attempt or pointer. |
+| `SessionStore.attempt_path(self, attempt_index) -> Path` | method | 452 | (no docstring) |
+| `SessionStore.launch_path(self, attempt_index) -> Path` | method | 457 | (no docstring) |
+| `SessionStore.inventory_candidate(self, candidate_root) -> CandidateInventory` | method | 462 | (no docstring) |
+| `SessionStore.publish_launch_intent(self, *, attempt_index, contract_sha256, policy_sha256, adapter,…` | method | 466 | Durably consume an attempt index immediately before agent launch. |
+| `SessionStore.publish_declared_launch_intent(self, *, attempt_index, contract_sha256, policy_id, pol…` | method | 511 | Durably consume an attempt index for a declared adapter. |
+| `SessionStore.stage_patch_candidate(self, *, attempt_index, base_root, base_sha256, proposal_raw, co…` | method | 591 | (no docstring) |
+| `SessionStore.stage_candidate(self, *, attempt_index, candidate_root, _patch_source_identity) -> Sta…` | method | 633 | Freeze a candidate after agent cleanup and expose that snapshot to verifiers. |
+| `SessionStore.publish_feedback(self, *, attempt_index, feedback, staged_candidate) -> EvidenceFile` | method | 865 | Stage canonical current-attempt feedback before ``attempt.json``. |
+| `SessionStore.publish_attempt(self, *, attempt_index, candidate_root, invocation, verifier_payloads,…` | method | 905 | Publish raw evidence followed by the canonical immutable attempt index. |
+| `SessionStore.publish_best(self, record) -> Path` | method | 1164 | Atomically point ``best.json`` at the exact immutable attempt manifest. |
+| `SessionStore.best_identity(self) -> BestAttemptIdentity \| None` | method | 1699 | Identity selected by the most recent validated reconstruction. |
+| `SessionStore.best_record(self) -> AttemptRecord \| None` | method | 1703 | Selected patch-session attempt, after validated reconstruction. |
+| `SessionStore.read_resume_state(self, contract, *, expected_payload_versions) -> ResumeState` | method | 1708 | Validate all immutable records and reconstruct the next controller state. |
+| `SessionStore.publish_result(self, result) -> Path` | method | 1998 | Append the terminal session claim without changing an attempt or pointer. |
 
 ## gnd.exp.session_v7 — `src/gnd/exp/session_v7.py`
 Components: exp.session_runtime
@@ -356,7 +357,7 @@ The closed ``SPEC.md`` record — what an experiment DECLARES (plan 03-01).
 | `Question` | class(BaseModel) | 158 | One declared question. Closed, because the nested record is where an |
 | `CoversEntry` | class(BaseModel) | 169 | One explicit model-element address covered by a work experiment. |
 | `ExperimentSpec` | class(BaseModel) | 198 | What an experiment declares before it runs. |
-| `read_spec(path) -> ExperimentSpec` | function | 259 | Load an :class:`ExperimentSpec` strictly, or raise :class:`SpecError`. |
+| `read_spec(path) -> ExperimentSpec` | function | 272 | Load an :class:`ExperimentSpec` strictly, or raise :class:`SpecError`. |
 
 ## gnd.exp.tests_runner — `src/gnd/exp/tests_runner.py`
 Components: exp.tests_runner

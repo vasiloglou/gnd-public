@@ -1,0 +1,271 @@
+diff --git a/.gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-parsed.json b/.gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-parsed.json
+new file mode 100644
+index 00000000..c23e9a9c
+--- /dev/null
++++ b/.gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-parsed.json
+@@ -0,0 +1,58 @@
++[
++  {
++    "body": [
++      [
++        "?a",
++        "f_assertion_cites_passage",
++        "?f"
++      ],
++      [
++        "?b",
++        "f_version_has_passage",
++        "?f"
++      ]
++    ],
++    "head": [
++      "?a",
++      "f_assertion_in_version",
++      "?b"
++    ],
++    "support": 30,
++    "body_size": 30,
++    "figures": {
++      "head_coverage": "1.000000",
++      "std_confidence": "1.000000",
++      "pca_confidence": "1.000000",
++      "pca_body_size": "30",
++      "functional_variable": "-1"
++    }
++  },
++  {
++    "body": [
++      [
++        "?e",
++        "f_assertion_cites_passage",
++        "?b"
++      ],
++      [
++        "?e",
++        "f_assertion_in_version",
++        "?a"
++      ]
++    ],
++    "head": [
++      "?a",
++      "f_version_has_passage",
++      "?b"
++    ],
++    "support": 30,
++    "body_size": 30,
++    "figures": {
++      "head_coverage": "1.000000",
++      "std_confidence": "1.000000",
++      "pca_confidence": "1.000000",
++      "pca_body_size": "30",
++      "functional_variable": "-2"
++    }
++  }
++]
+diff --git a/.gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-rules.tsv b/.gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-rules.tsv
+new file mode 100644
+index 00000000..61047509
+--- /dev/null
++++ b/.gnd-planning/milestones/amie-functional-variables/evidence/AF1/reported-rules.tsv
+@@ -0,0 +1,2 @@
++?a  f_assertion_cites_passage  ?f  ?b  f_version_has_passage  ?f   => ?a  f_assertion_in_version  ?b	1.000000	1.000000	1.000000	30	30	30	-1
++?e  f_assertion_cites_passage  ?b  ?e  f_assertion_in_version  ?a   => ?a  f_version_has_passage  ?b	1.000000	1.000000	1.000000	30	30	30	-2
+diff --git a/dev/components/modules/export.md b/dev/components/modules/export.md
+index 894c0ea1..2978664a 100644
+--- a/dev/components/modules/export.md
++++ b/dev/components/modules/export.md
+@@ -68,15 +68,15 @@ AMIE-style mined rules: the typed triple export and the Horn-rule reader (ilp-le
+ | `canonical_bytes(document) -> bytes` | function | 224 | (no docstring) |
+ | `render(model, population, population_sha256) -> dict[str, bytes]` | function | 228 | ``amie/facts.tsv`` and ``amie/relations.json`` for one population. |
+ | `render_tables(relations, skipped, facts, population_sha256) -> dict[str, bytes]` | function | 242 | :func:`render` over a relation table and pairs already built, so the mined |
+-| `parse_rules(text) -> list[dict[str, Any]]` | function | 281 | AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6). |
+-| `extract_rules(stdout) -> str` | function | 333 | Keep variable- and constant-first rule rows in AMIE's printed order. |
+-| `canonical(body, head) -> tuple[tuple[str, str, str], ...]` | function | 348 | A rule up to variable renaming and body order: the least renaming over every |
+-| `MinedRule` | class | 367 | One rule after the mapping: its constraint core and its typed atoms. |
+-| `mapped(rule, index, relations, uncovered, shape, closures) -> MinedRule` | function | 418 | The mapping table of spec §6, in :data:`MAPPING_REFUSALS` order. |
+-| `provenance(head_pairs, satisfied, fact_id, fact_type) -> list[str]` | function | 509 | Each satisfied head pair's first fact, named by FACT_ID, in satisfied order. |
+-| `Counts` | class | 524 | Distinct head pairs: those the body reaches (denominator) and those that hold. |
+-| `recount_work(rule, facts, index, *, limit) -> int` | function | 533 | Bound join prefixes, distinct projection and two scans of the head relation. |
+-| `count(rule, facts, index, *, limit) -> Counts` | function | 548 | Recount distinct exported head pairs reached by literal-aware body joins. |
++| `parse_rules(text) -> list[dict[str, Any]]` | function | 292 | AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6). |
++| `extract_rules(stdout) -> str` | function | 345 | Keep variable- and constant-first rule rows in AMIE's printed order. |
++| `canonical(body, head) -> tuple[tuple[str, str, str], ...]` | function | 360 | A rule up to variable renaming and body order: the least renaming over every |
++| `MinedRule` | class | 379 | One rule after the mapping: its constraint core and its typed atoms. |
++| `mapped(rule, index, relations, uncovered, shape, closures) -> MinedRule` | function | 430 | The mapping table of spec §6, in :data:`MAPPING_REFUSALS` order. |
++| `provenance(head_pairs, satisfied, fact_id, fact_type) -> list[str]` | function | 521 | Each satisfied head pair's first fact, named by FACT_ID, in satisfied order. |
++| `Counts` | class | 536 | Distinct head pairs: those the body reaches (denominator) and those that hold. |
++| `recount_work(rule, facts, index, *, limit) -> int` | function | 545 | Bound join prefixes, distinct projection and two scans of the head relation. |
++| `count(rule, facts, index, *, limit) -> Counts` | function | 560 | Recount distinct exported head pairs reached by literal-aware body joins. |
+ 
+ ## gnd.export.ilp_asp — `src/gnd/export/ilp_asp.py`
+ Components: export.ilasp
+diff --git a/docs/how-to/compare-ilp-learners.md b/docs/how-to/compare-ilp-learners.md
+index bcb3dfa8..90886a90 100644
+--- a/docs/how-to/compare-ilp-learners.md
++++ b/docs/how-to/compare-ilp-learners.md
+@@ -260,6 +260,15 @@ IMPORTED 2 mined rules -> amie-2.proposal.json
+   rule 1 constraints[1]: holds on 20 of 20 head pairs
+ ```
+ 
++On a small population, the default support thresholds can leave the search
++space empty. For example, run
++`java -jar amie4.0.0.jar -enstd -minc 1 -mins 3 -minis 3 DIR/amie/facts.tsv`
++on the AMIE facts from your export. `-mins` sets minimum absolute support and
++`-minis` sets the minimum size of a relation eligible as a rule head. AMIE
++4.0.0 lists 100 as the default for each. The public staffing export produced
++zero rules with the default settings for those thresholds and two with both set
++to three. GND still checks each rule on the supplied population.
++
+ These are the two rules that held in the first run: a team sits where its
+ members are based, and a person in a team is based at the team's site.
+ 
+diff --git a/docs/reference/ilp-bridge.md b/docs/reference/ilp-bridge.md
+index b707f008..3ab4fca9 100644
+--- a/docs/reference/ilp-bridge.md
++++ b/docs/reference/ilp-bridge.md
+@@ -521,7 +521,13 @@ rule is space-separated triples, `=>`, then one triple:
+ `?a  f_works_in  ?b  ?b  f_team_site  ?c   => ?a  f_based_at  ?c`. Support and
+ body size are counts; a body size of `-1` (AMIE computes it only with
+ `-enstd`) means not reported. The other figures are kept verbatim and never
+-compared. Anything else is refused `unparsable`: a line in another shape, an
++compared. AMIE 4.0.0 prints the numeric ID of the selected head variable.
++For the supported variables `?a` through `?z`, the IDs run from `-1` through
++`-26`. For example, `-2` identifies `?b` in either head position. Numeric IDs
++from `-2` through `-26` must name a variable in the head. Historical receipts
++may use `-1` or a single lowercase named variable independently of head membership.
++The import retains the exact spelling in the report and recounts support from
++the supplied population. Anything else is refused `unparsable`: a line in another shape, an
+ empty file, a blank line, a rule printed twice (up to variable renaming and
+ body order), a variable other than `?a` to `?z`, more
+ than 256 rules, more than 4 atoms, a count over 18 digits, more than 1 MiB.
+diff --git a/src/gnd/export/ilp_amie.py b/src/gnd/export/ilp_amie.py
+index 2ebf8998..987994ac 100644
+--- a/src/gnd/export/ilp_amie.py
++++ b/src/gnd/export/ilp_amie.py
+@@ -25,6 +25,7 @@ from __future__ import annotations
+ import re
+ from collections.abc import Mapping
+ from dataclasses import dataclass
++from string import ascii_lowercase
+ from typing import Any
+ 
+ from gnd.exits import EXIT_ILL_FORMED
+@@ -66,7 +67,6 @@ _TOKEN = re.compile(r"[!-~]+")
+ _COUNT = re.compile(rf"[0-9]{{1,{MAX_DIGITS}}}")
+ _FIGURE = re.compile(rf"-?[0-9]{{1,{MAX_DIGITS}}}(?:\.[0-9]{{1,{MAX_DIGITS}}})?")
+ _SIZE = re.compile(rf"-1|[0-9]{{1,{MAX_DIGITS}}}")
+-_FUNCTIONAL = re.compile(r"-1|\?[a-z]")
+ _ESCAPES = {"\\": "\\\\", "\t": "\\t", "\n": "\\n"}
+ _UNESCAPE = {encoded: raw for raw, encoded in _ESCAPES.items()}
+ _INTEGER_LITERAL = re.compile(r"0|-?[1-9][0-9]*")
+@@ -278,6 +278,17 @@ def _atoms(tokens: list[str], number: int) -> list[list[str]]:
+     return atoms
+ 
+ 
++def _functional_spelling(value: str, head: list[str]) -> bool:
++    # Older receipts admit a named figure or -1 independently of head membership.
++    if value == "-1" or _VARIABLE.fullmatch(value):
++        return True
++    # AMIE 4.0.0 numbers ?a, ?b, ... from -1 downward in either head position.
++    return any(
++        value == f"-{ascii_lowercase.index(term[1]) + 1}"
++        for term in (head[0], head[2]) if _VARIABLE.fullmatch(term)
++    )
++
++
+ def parse_rules(text: str) -> list[dict[str, Any]]:
+     """AMIE's printed rule lines to rules; anything else is ``unparsable`` (spec §6).
+ 
+@@ -314,10 +325,11 @@ def parse_rules(text: str) -> list[dict[str, Any]]:
+         for name, value, pattern in (("head coverage", coverage, _FIGURE),
+                                      ("standard confidence", standard, _FIGURE),
+                                      ("PCA confidence", pca, _FIGURE), ("Support", support, _COUNT),
+-                                     ("body size", body_size, _SIZE), ("PCA body size", pca_body, _SIZE),
+-                                     ("functional variable", functional, _FUNCTIONAL)):
++                                     ("body size", body_size, _SIZE), ("PCA body size", pca_body, _SIZE)):
+             if not value.isascii() or pattern.fullmatch(value) is None:
+                 raise _refuse(f"line {number}: {name} {value[:40]!r} is not in AMIE's spelling")
++        if not _functional_spelling(functional, head[0]):
++            raise _refuse(f"line {number}: functional variable {functional[:40]!r} is not in AMIE's spelling")
+         key = canonical(body, head[0])
+         if key in seen:
+             raise _refuse(f"line {number}: the rule is printed twice")
+diff --git a/tests/test_ilp_amie.py b/tests/test_ilp_amie.py
+index e7e34652..94a070dc 100644
+--- a/tests/test_ilp_amie.py
++++ b/tests/test_ilp_amie.py
+@@ -663,3 +663,74 @@ def test_r7_a_body_size_that_agrees_is_recorded_true(tmp_path):
+     result, _ = _import(tmp_path, [f"{GOOD}\t1.000000\t1.000000\t1.000000\t20\t20\t20\t-1"])
+     assert result.returncode == 0, result.stderr
+     assert [row["body_size_agrees"] for row in json.loads(result.stdout)["rules"]] == [True]
++
++
++def test_numeric_functional_ids_follow_head_letters_in_either_position():
++    from string import ascii_lowercase
++
++    from gnd.export.ilp_amie import parse_rules
++
++    for number, letter in enumerate(ascii_lowercase, 1):
++        variable = "?" + letter
++        for subject, obj in ((variable, "site:north"), ("site:north", variable)):
++            row = _line(f"{subject} r {obj} => {subject} s {obj}").split("\t")
++            row[-1] = f"-{number}"
++            assert parse_rules("\t".join(row))[0]["figures"]["functional_variable"] == row[-1]
++
++
++@pytest.mark.parametrize("raw", ["-2", "-4", "-27", "-02", "2", "0", "-0", "-٢", "−3", "?aa", ""])
++def test_bad_functional_figure_refuses_the_rule(raw):
++    from gnd.export.ilp import IlpError
++    from gnd.export.ilp_amie import parse_rules
++
++    row = _line("?b r ?c => ?c s site:north").split("\t")
++    row[-1] = raw
++    with pytest.raises(IlpError, match="line 1: functional variable"):
++        parse_rules("\t".join(row))
++
++
++@pytest.mark.parametrize("figure", ["-1", "?z"])
++def test_legacy_functional_figures_need_no_matching_head_variable(figure):
++    from gnd.export.ilp_amie import parse_rules
++
++    row = _line("?b r ?c => ?b s ?c").split("\t")
++    row[-1] = figure
++    assert parse_rules("\t".join(row))[0]["figures"]["functional_variable"] == figure
++
++
++@pytest.mark.parametrize("damage", [None, "bad-id", "wrong-support", "empty"])
++def test_mixed_functional_ids_at_receipt_bound_import(tmp_path, damage):
++    case = next(case for case in CORPUS["import"] if case["id"] == "a2")
++    lines = [line.split("\t") for line in case["rules"]]
++    lines[1][-1] = "-2"
++    if damage == "bad-id":
++        lines[1][-1] = "-26"
++    elif damage == "wrong-support":
++        lines[1][4] = "9"
++    elif damage == "empty":
++        lines = []
++    result, out = _import(tmp_path, ["\t".join(fields) for fields in lines])
++    if damage is not None:
++        expected = {"bad-id": "line 2: functional variable", "wrong-support": "support-mismatch",
++                    "empty": "unparsable: no rule"}
++        assert result.returncode == 3 and expected[damage].encode() in result.stderr
++        assert not out.exists() and not result.stdout
++        return
++    assert result.returncode == 0, result.stderr
++    rows = json.loads(result.stdout)["rules"]
++    assert [row["reported"]["functional_variable"] for row in rows] == ["-1", "-2"]
++    assert [row["reported"]["support"] for row in rows] == [20, 5]
++    assert [row["reported"]["body_size"] for row in rows] == [None, None]
++    assert [row["reported"]["std_confidence"] for row in rows] == ["-2.000000"] * 2
++    assert [row["support"] for row in rows] == [
++        {"numerator": n, "denominator": n} for n in (20, 5)
++    ]
++    assert len(_constraints(out)) == 2
++    original = out.read_bytes()
++    work = out.parent
++    (work / "rules.txt").write_text("malformed\n")
++    repeated = run_main(["import", "mined-rules", str(work / "model.orm.yaml"), str(work / "rules.txt"),
++                         "--population", str(work / "population.yaml"), "--reported", str(work / "reported.json"),
++                         "--target", "amie", "--out", str(out), "--actor", "il4-test",
++                         "--requested-at", REQUESTED_AT])
++    assert repeated.returncode == 11 and out.read_bytes() == original

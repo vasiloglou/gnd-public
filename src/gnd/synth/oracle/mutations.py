@@ -19,6 +19,7 @@ from gnd.checker import (
     check,
 )
 from gnd.model import Model
+from gnd.model_queries import ordered_declared_roles
 from gnd.population import PopulationValidationError, load_population
 from gnd.synth.comparison import normalize_operands as _normalize_comparison_operands
 from gnd.synth.guarded import (
@@ -151,7 +152,7 @@ def _applies_duplicate_covered(model, constraint, ft, doc):
     if ft is None or not isinstance(constraint.get("roles"), list):
         return _SKIP
     covered = [str(r) for r in constraint.get("roles") or []]
-    all_roles = [str(r.get("role_name")) for r in ft.get("roles") or []]
+    all_roles = [str(r.get("role_name")) for r in ordered_declared_roles(ft)]
     if set(covered) >= set(all_roles):
         return _SKIP  # spanning — exact-duplicate-row's shape
     rows = (doc.get("facts") or {}).get(str(ft.get("id")), [])
@@ -167,7 +168,7 @@ def _apply_duplicate_covered(doc, model, ref, rng):
     rows = _facts_of(doc, ftid)
     base = next(row for row in rows if all(c in row for c in covered))
     new: dict[str, Any] = {c: base[c] for c in covered}
-    for role in ft.get("roles") or []:
+    for role in ordered_declared_roles(ft):
         rn = str(role.get("role_name"))
         if rn in new:
             continue
@@ -187,7 +188,7 @@ def _applies_exact_duplicate(model, constraint, ft, doc):
     if ft is None or not isinstance(constraint.get("roles"), list):
         return _SKIP
     covered = [str(r) for r in constraint.get("roles") or []]
-    all_roles = [str(r.get("role_name")) for r in ft.get("roles") or []]
+    all_roles = [str(r.get("role_name")) for r in ordered_declared_roles(ft)]
     if set(covered) < set(all_roles):
         return _SKIP  # a proper subset — duplicate-covered-role-value's shape
     rows = (doc.get("facts") or {}).get(str(ft.get("id")), [])
@@ -199,7 +200,7 @@ def _applies_exact_duplicate(model, constraint, ft, doc):
 def _apply_exact_duplicate(doc, model, ref, rng):
     _constraint, ft = _resolve(model, ref)
     ftid = str(ft.get("id"))
-    all_roles = [str(r.get("role_name")) for r in ft.get("roles") or []]
+    all_roles = [str(r.get("role_name")) for r in ordered_declared_roles(ft)]
     rows = _facts_of(doc, ftid)
     base = next(row for row in rows if all(rn in row for rn in all_roles))
     rows.append(dict(base))
@@ -272,7 +273,7 @@ def _other_ft_with_role(model, host_ftid: str, oid: str) -> tuple[dict[str, Any]
     for ft in model.fact_types or []:
         if str(ft.get("id")) == host_ftid:
             continue
-        for role in ft.get("roles") or []:
+        for role in ordered_declared_roles(ft):
             if str(role.get("object_type")) == str(oid):
                 return ft, str(role.get("role_name"))
     return None
@@ -511,7 +512,7 @@ def _ring_components_of(constraint) -> tuple[str, ...]:
 
 
 def _ring_edges(doc, model, ft) -> tuple[str, str, list[tuple[Any, Any]]]:
-    roles = [str(r.get("role_name")) for r in ft.get("roles") or []]
+    roles = [str(r.get("role_name")) for r in ordered_declared_roles(ft)]
     from_role, to_role = roles[0], roles[1]
     edges = [
         (fact[from_role], fact[to_role])
@@ -522,7 +523,7 @@ def _ring_edges(doc, model, ft) -> tuple[str, str, list[tuple[Any, Any]]]:
 
 
 def _ring_gate(ft) -> Any:
-    roles = ft.get("roles") or []
+    roles = ordered_declared_roles(ft)
     if len(roles) != 2:
         return "ring host is not binary"
     return None
@@ -635,7 +636,7 @@ def _value_occurrence(constraint, model, doc) -> tuple[str, str] | None:
     target = str(constraint.get("object_type"))
     for ft in model.fact_types or []:
         ftid = str(ft.get("id"))
-        for role in ft.get("roles") or []:
+        for role in ordered_declared_roles(ft):
             if str(role.get("object_type")) != target:
                 continue
             rn = str(role.get("role_name"))
@@ -678,12 +679,12 @@ def _governed_ft_with_entity_role(constraint, model) -> tuple[dict[str, Any], st
     else:
         target = str(constraint.get("object_type"))
         for ft in model.fact_types or []:
-            for role in ft.get("roles") or []:
+            for role in ordered_declared_roles(ft):
                 if str(role.get("object_type")) == target:
                     candidates.append((ft, str(role.get("role_name"))))
                     break
     for ft, role_name in candidates:
-        if any(_is_entity(model, str(r.get("object_type"))) for r in ft.get("roles") or []):
+        if any(_is_entity(model, str(r.get("object_type"))) for r in ordered_declared_roles(ft)):
             return ft, role_name
     return None
 

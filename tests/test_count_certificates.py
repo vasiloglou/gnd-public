@@ -427,3 +427,16 @@ def test_public_count_routes_share_disclosure_policy(case):
     assert _command(case, "witness-count", *args, "--raw", "--out", "certificate.json")[0] == 3
     replay = _command(case, "--disclosure", "customer", "replay-count", *args, "certificate.json")
     assert replay[0] == 0 and json.loads(replay[1]) == public
+
+
+def test_separate_group_domain_is_outside_existing_certificate(case):
+    model_path = case / "model.orm.yaml"
+    model = YAML(typ="safe").load(model_path.read_text())
+    model["fact_types"].append({"id": "catalog", "reading": "{Method} is catalogued",
+                                "roles": [{"object_type": "method", "role_name": "group"}]})
+    rule = model["fact_types"][1]["derivation_rule"]
+    rule["aggregate"]["domain"] = {"fact_type": "catalog", "bind": {"group": "$group"}}
+    model_path.write_text(json.dumps(model))
+    code, out, err = _produce(case)
+    assert code == 2 and b"fragment-unsupported" in out, (out, err)
+    assert not (case / "certificate.json").exists()

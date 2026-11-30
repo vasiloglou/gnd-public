@@ -1,0 +1,7 @@
+{
+  "name": "_cmd_codegen",
+  "home": "gnd.codegen.service",
+  "reason": "MA3 routes opt-in typed row generation through the existing codegen service.",
+  "before": "1f8e93b180223ab23a5e76bb3eacf0a3e56b8fec3f9103c7fa81d772af15ae53",
+  "after": "9931fb455b584c2226c23c7f324ca2aceecb99bcb30e1df36fb5a135e5b63bc0"
+}

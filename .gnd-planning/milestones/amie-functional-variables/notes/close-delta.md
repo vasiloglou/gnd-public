@@ -1,0 +1,7 @@
+# Change and scope
+
+Previously a valid -2 in the second row caused exit 3 with no proposal. With the change, numeric IDs for ?b through ?z are admitted when the corresponding variable occurs as the head subject or object. Raw names ?a through ?z and the literal -1 retain their prior acceptance. In particular, the second rule in IL4 fixture a2 historically used -1 with head ?b ... ?c. Other signed or padded tokens, out-of-alphabet IDs and new IDs for absent or body-only variables are refused. A -2 reports ?b. Swapping head positions preserves that meaning.
+
+The tested wire source is AMIE 4.0.0. The current bridge's single-letter term grammar and existing learner receipt-version policy continue to govern admission. New numeric figures do not supply ground truth or bypass receipt verification. A valid receipt binds the submitted files; the importer still requires the reported support to agree with the independently evaluated population. Results establish handling of the reported syntax on synthetic and public data, with no claim about access to or reproduction of the reporter's original dataset.
+
+The how-to gives an illustrative small-population command and separates minimum support from minimum initial head-relation size. Lowering the thresholds changes the miner's search; it does not lower GND's admission criteria. The independently executed tagged jar and native receipt probes are recorded separately from the default Python test selection. Issue #351 and its GitHub milestone remain open pending integration on main.

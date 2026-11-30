@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "AF1 adds the single list[str] annotation for an already parsed AMIE head. The general syntax scanner counts annotations alongside runtime subscriptions.",
+  "predecessor": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/dynamic-query-successor.json",
+  "predecessor_sha256": "381b9ff93f16753c4bbdf2c95cde027c61045ecbc41d34bc1fe49a28ab6a50cb",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/export/ilp_amie.py",
+      "_functional_spelling",
+      "list[str]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 8558,
+  "result_occurrences": 10621
+}

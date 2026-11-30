@@ -1,0 +1,3 @@
+F1. Registered the public operation in the disclosure surface table and regenerated its reference. At the reviewed commit the table test failed. The complete disclosure and GP2 selection now passes 78 tests.
+F2. The integrated executable replay, input fixture hashes and measured report live in evidence/integrated. The phase-selection command is included in notes/close-results.md.
+F3. Added model-bound cases for an unknown relation, ordinary cycle, terminal self-loop and incompatible terminal identity type. A breadth-wise independent prefix enumeration checks multiple hop limits at the public entry point. The lower-level permutation oracle remains independent.

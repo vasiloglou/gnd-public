@@ -188,6 +188,28 @@ def render_text(report: dict[str, Any]) -> str:
         numeric = report["numeric_join"]
         detail = numeric.get("reason") or f"support={numeric['support']} templates={len(numeric['templates'])}"
         lines.append(f"NUMERIC JOIN {numeric['status']} {detail}")
+    if "solver" in report:
+        solver = report["solver"]
+        lines.append(f"SOLVER {solver['backend']}")
+        if "completion" in solver:
+            completion = solver["completion"]
+            lines.append(f"COMPLETION {completion['status']} {completion.get('reason', '')}".rstrip())
+            for fit in completion["alternatives"]:
+                lines.append(f"  {fit['base']} + {fit['fee']} when {fit['role']} = {fit['equals']!r}")
+        if "question" in solver:
+            question = solver["question"]
+            lines.append(f"HYPOTHETICAL {question['status']} {question.get('reason', '')}".rstrip())
+            if "facts" in question:
+                lines.append(json.dumps(question["facts"], ensure_ascii=False, sort_keys=True))
+        if "audit" in solver:
+            for group in solver["audit"]["groups"]:
+                lines.append(f"RULE AUDIT {group['object_type']} {group['status']}")
+                if group.get("core"):
+                    lines.append("  conflict " + ", ".join(group["core"]))
+                for row in group.get("rules", []):
+                    lines.append(f"  {row['left']} {row['rule']} {row['right']} {row['status']}")
+                    if row.get("core"):
+                        lines.append("    " + ", ".join(row["core"]))
     if "joined_rules" in report:
         joined = report["joined_rules"]
         lines.append(f"GUARDED JOIN {joined['reason'] or 'compared=' + str(joined['compared'])}")

@@ -1,15 +1,24 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import stat
+import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from gnd.exits import EXIT_COLLISION, EXIT_EXPERIMENT_OPEN, EXIT_IO, EXIT_NO_INPUT, EXIT_USAGE
 from gnd.model import ValidationIssue
 from gnd.output import _print_issues
+
+if TYPE_CHECKING:
+    from gnd.exp.close import CloseResult
+    from gnd.exp.conclusions import ExperimentConclusions
+    from gnd.exp.spec import ExperimentSpec
+
 
 CLI_TEST_ARGV_REQUIRED_REASON = "cli:test-argv-required"
 
@@ -70,6 +79,9 @@ def _cmd_exp_init(
     questions: list[tuple[str, str]],
     covers: list[Any],
     session_contract: str | None,
+    location: str | None = None,
+    cost: str | None = None,
+    spend_decision: str | None = None,
 ) -> int:
     """``gnd exp init ID --out DIR`` — scaffold ``DIR/ID/SPEC.md``.
 
@@ -92,12 +104,16 @@ def _cmd_exp_init(
     from gnd.synth.paths import safe_output_path
 
     frontmatter: dict[str, Any] = {
+        "schema_version": 2,
         "id": experiment_id,
         "kind": kind,
         "title": title,
         "questions": [{"id": qid, "text": text} for qid, text in questions],
         "follows": [],
     }
+    for key, value in (("location", location), ("cost", cost), ("spend_decision", spend_decision)):
+        if value is not None:
+            frontmatter[key] = value
     contract = None
     if session_contract is not None:
         contract_path = Path(session_contract)
@@ -166,7 +182,7 @@ def _cmd_exp_init(
         + "".join(f"- **{qid}** — {text}\n" for qid, text in questions)
         + "\nRecord answers in CONCLUSIONS.md beside this file. Every declared "
         "question id must appear there, and every evidence pointer must name a "
-        "file inside this directory.\n"
+        "file inside this directory. Record disposition: kept or dropped.\n"
     )
     staging: Path | None = None
     try:
@@ -398,76 +414,15 @@ def _cmd_exp_close(experiment_dir: str) -> int:
     project whose repair is ``gnd codegen``, and this is a claim about an
     experiment whose repair is to re-measure and re-conclude.
     """
-    from gnd.exp.close import CONCLUSIONS_FILENAME, close_outcome, evaluate_close
-    from gnd.exp.conclusions import ConclusionsError, read_conclusions
-    from gnd.exp.spec import SpecError, read_spec
-
     root = Path(experiment_dir)
-    spec_path = root / "SPEC.md"
-    if not spec_path.is_file():
-        print(
-            f"MISSING: {spec_path} does not exist — there is no declared question "
-            f"set to close against, so nothing can be said about this directory"
-        )
-        return _experiment_outcome([], [str(spec_path)], [], [])
-
-    try:
-        spec = read_spec(spec_path)
-    except SpecError as error:
-        _print_issues(error.issues)
-        return _experiment_outcome([], [], [str(error)], [])
-
-    actual = root.resolve().name
-    if actual != spec.id:
-        message = (
-            f"the spec declares id {spec.id!r} but sits in directory {actual!r}; "
-            f"follows: references resolve by directory name, so this experiment "
-            f"cannot be closed under a location it does not declare"
-        )
-        _print_issues(
-            [ValidationIssue(path="id", message=message, rule_id="experiment:spec-invalid")]
-        )
-        return _experiment_outcome([], [], [message], [])
-
-    conclusions_path = root / CONCLUSIONS_FILENAME
-    if not conclusions_path.is_file():
-        message = (
-            f"{conclusions_path} does not exist; this experiment declared "
-            f"{len(spec.questions)} question(s) and has recorded no conclusions, "
-            f"so it is OPEN. Every declared id must be resolved — an honest "
-            f"'unanswered' with a reason closes it, a silence does not."
-        )
-        print(f"OPEN: {message}")
-        return _experiment_outcome([], [], [], [message])
-
-    try:
-        conclusions = read_conclusions(conclusions_path)
-    except ConclusionsError as error:
-        _print_issues(error.issues)
-        return _experiment_outcome([], [], [str(error)], [])
-
-    # The conclusions declare which experiment they belong to, so that claim is
-    # checked rather than decorative — otherwise a CONCLUSIONS.md copied from a
-    # sibling resolves THIS experiment's ids against THAT one's work. Ill-formed
-    # (3) rather than open (14): the document is not this experiment's
-    # conclusions at all, so its obligations were never evaluated. Same band and
-    # same reasoning as `gnd exp validate`'s id/directory refusal.
-    if conclusions.id != spec.id:
-        message = (
-            f"{CONCLUSIONS_FILENAME} declares id {conclusions.id!r} but sits beside "
-            f"a SPEC.md declaring {spec.id!r}; these are not this experiment's "
-            f"conclusions"
-        )
-        _print_issues(
-            [ValidationIssue(path="id", message=message, rule_id="experiment:conclusions-invalid")]
-        )
-        return _experiment_outcome([], [], [message], [])
-
-    try:
-        result = evaluate_close(spec, conclusions, spec_path)
-    except OSError as error:
-        print(f"IO ERROR: {root} could not be inspected: {error}")
-        return _experiment_outcome([str(error)], [], [], [])
+    inspection = _inspect_close(root)
+    if inspection.issues:
+        _print_issues(inspection.issues)
+    if inspection.message:
+        print(inspection.message)
+    result, conclusions = inspection.result, inspection.conclusions
+    if result is None or conclusions is None:
+        return inspection.code
 
     print(f"  declared: {', '.join(result.declared)}")
     print(f"  resolved: {', '.join(result.resolved) or '(none)'}")
@@ -479,7 +434,7 @@ def _cmd_exp_close(experiment_dir: str) -> int:
             f"OPEN {root} — {len(result.findings)} obligation(s) undischarged "
             f"({EXIT_EXPERIMENT_OPEN})"
         )
-        return close_outcome(result)
+        return inspection.code
 
     # The outcomes are reported AFTER the verdict was computed, and reporting
     # them is all that was ever done with them: the gate enforces completeness
@@ -488,9 +443,122 @@ def _cmd_exp_close(experiment_dir: str) -> int:
     print(f"CLOSED {root}")
     for resolution in conclusions.resolves:
         print(f"  {resolution.id}: {resolution.outcome} — cites {resolution.evidence}")
-    return close_outcome(result)
+    return inspection.code
 
 
+@dataclass
+class _Inspection:
+    code: int
+    spec: ExperimentSpec | None = None
+    conclusions: ExperimentConclusions | None = None
+    result: CloseResult | None = None
+    message: str = ""
+    issues: list[ValidationIssue] | None = None
+
+
+def _inspect_close(root: Path) -> _Inspection:
+    """Read once so the listing metadata and the close verdict use the same records."""
+    from gnd.exp.close import CONCLUSIONS_FILENAME, close_outcome, evaluate_close
+    from gnd.exp.conclusions import ConclusionsError, read_conclusions
+    from gnd.exp.spec import SpecError, read_spec
+
+    spec_path = root / "SPEC.md"
+    spec = None
+    try:
+        if not spec_path.is_file():
+            return _Inspection(
+                EXIT_NO_INPUT,
+                message=f"MISSING: {spec_path} does not exist — there is no declared question set to close against",
+            )
+        spec = read_spec(spec_path)
+        actual = root.resolve().name
+        if actual != spec.id:
+            message = f"the spec declares id {spec.id!r} but sits in directory {actual!r}; follows: references resolve by directory name"
+            return _Inspection(
+                3,
+                spec,
+                issues=[
+                    ValidationIssue(path="id", message=message, rule_id="experiment:spec-invalid")
+                ],
+            )
+        path = root / CONCLUSIONS_FILENAME
+        if not path.is_file():
+            return _Inspection(
+                EXIT_EXPERIMENT_OPEN,
+                spec,
+                message=f"OPEN: {path} does not exist; this experiment declared {len(spec.questions)} question(s) and has recorded no conclusions",
+            )
+        conclusions = read_conclusions(path)
+        if conclusions.id != spec.id:
+            message = f"{CONCLUSIONS_FILENAME} declares id {conclusions.id!r} but sits beside a SPEC.md declaring {spec.id!r}; these are not this experiment's conclusions"
+            return _Inspection(
+                3,
+                spec,
+                issues=[
+                    ValidationIssue(
+                        path="id", message=message, rule_id="experiment:conclusions-invalid"
+                    )
+                ],
+            )
+        result = evaluate_close(spec, conclusions, spec_path)
+        return _Inspection(close_outcome(result), spec, conclusions, result)
+    except (SpecError, ConclusionsError) as error:
+        return _Inspection(3, spec, issues=error.issues)
+    except OSError as error:
+        return _Inspection(
+            EXIT_IO, spec, message=f"IO ERROR: {root} could not be inspected: {error}"
+        )
+
+
+def _cmd_exp_list(directory: str, output_format: str) -> int:
+    """List real experiment directories in stable path order, without following directory links."""
+    from gnd.exp.spec import EXPERIMENT_DIR_PATTERN
+
+    root = Path(directory)
+    if not root.is_dir():
+        print(f"Missing experiment directory: {root}", file=sys.stderr)
+        return EXIT_NO_INPUT
+
+    def raise_walk_error(error: OSError) -> None:
+        raise error
+
+    rows = []
+    try:
+        for current, dirs, _files in os.walk(root, onerror=raise_walk_error):
+            dirs.sort()
+            path = Path(current)
+            if not EXPERIMENT_DIR_PATTERN.fullmatch(path.name):
+                continue
+            inspection = _inspect_close(path)
+            spec, conclusions = inspection.spec, inspection.conclusions
+            statuses = {0: "closed", EXIT_EXPERIMENT_OPEN: "open"}
+            rows.append(
+                {
+                    "path": path.relative_to(root).as_posix(),
+                    "id": spec.id if spec else path.name,
+                    "kind": spec.kind if spec else None,
+                    "title": spec.title if spec else None,
+                    "status": statuses.get(inspection.code, "invalid"),
+                    "close_exit": inspection.code,
+                    "disposition": conclusions.disposition if conclusions else None,
+                    "location": spec.location if spec else None,
+                    "cost": spec.cost if spec else None,
+                    "spend_decision": spec.spend_decision if spec else None,
+                }
+            )
+    except OSError as error:
+        print(f"IO ERROR: {error}", file=sys.stderr)
+        return EXIT_IO
+    if output_format == "json":
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    else:
+        for row in rows:
+            print(
+                "  ".join(
+                    f"{key}={json.dumps(value, ensure_ascii=False)}" for key, value in row.items()
+                )
+            )
+    return 0
 
 
 _experiment_outcome.__module__ = "gnd.cli"

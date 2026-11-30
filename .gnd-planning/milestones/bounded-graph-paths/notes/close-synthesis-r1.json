@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "run_sha256": "d9d2d484ee3c6330f2f6b0480fb6d15617dd6c098e99cca3d7c893fe1b0b4f55",
+  "summary": "Accept after replaying the repaired shared suite, comparing previous-interface bytes, measuring computed reachability and strengthening boundary and refusal controls.",
+  "agreed_concerns": [
+    {
+      "title": "Repeat the shared checks after disclosure repair and distinguish phase-specific selections in the close record.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gp2-shared-suite-not-green-after-repair"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-test-totals-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Repeat the shared checks after disclosure repair and distinguish phase-specific selections in the close record."
+    },
+    {
+      "title": "Bind the replay to the source commit, actual runtime and exact root-relative invocation.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "replay-runtime-commit-unidentified"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "GP-CLOSE-RUNTIME-IDENTITY"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "replay-path-unresolvable-from-repo-root"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "medium",
+      "summary": "Bind the replay to the source commit, actual runtime and exact root-relative invocation."
+    },
+    {
+      "title": "Exercise the derived, reference-owned and structured endpoint refusals directly.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delta-claims-without-measured-evidence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "snapshot-refusal-paths-untested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "delta-refusals-unevidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Exercise the derived, reference-owned and structured endpoint refusals directly."
+    },
+    {
+      "title": "Count the computed target rows through check_with_extensions and compare with independent enumeration of edge sequences.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ordinary-tuple-count-is-input-not-derivation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gp1-brute-force-oracle-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "issue-335-repro-outcome-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Count the computed target rows through check_with_extensions and compare with independent enumeration of edge sequences."
+    },
+    {
+      "title": "List the remaining external, optional, and out-of-scope claims and identify the authoritative revision and gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-unverified-claims-inventory"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-status-and-open-decisions-stale"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-header-stale-open-decisions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-5",
+      "severity": "medium",
+      "summary": "List the remaining external, optional, and out-of-scope claims and identify the authoritative revision and gate."
+    },
+    {
+      "title": "Compare the full ordinary report from both revisions and run the published example verbatim.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "GP-CLOSE-PRIOR-INPUT"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "docs-example-compat-run-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ],
+      "group_id": "group-6",
+      "severity": "medium",
+      "summary": "Compare the full ordinary report from both revisions and run the published example verbatim."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "validation-order-unevidenced"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "zero-hop-and-ceiling-limits-unevidenced"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Repeat the shared checks after disclosure repair and distinguish phase-specific selections in the close record.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gp2-shared-suite-not-green-after-repair"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-test-totals-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Repeat the shared checks after disclosure repair and distinguish phase-specific selections in the close record.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gp2-shared-suite-not-green-after-repair",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "phase-test-totals-unreconciled",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind the replay to the source commit, actual runtime and exact root-relative invocation.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "replay-runtime-commit-unidentified"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "GP-CLOSE-RUNTIME-IDENTITY"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "replay-path-unresolvable-from-repo-root"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Bind the replay to the source commit, actual runtime and exact root-relative invocation.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "replay-runtime-commit-unidentified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "GP-CLOSE-RUNTIME-IDENTITY",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "replay-path-unresolvable-from-repo-root",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Exercise the derived, reference-owned and structured endpoint refusals directly.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delta-claims-without-measured-evidence"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "snapshot-refusal-paths-untested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "delta-refusals-unevidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Exercise the derived, reference-owned and structured endpoint refusals directly.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delta-claims-without-measured-evidence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "snapshot-refusal-paths-untested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "delta-refusals-unevidenced",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Count the computed target rows through check_with_extensions and compare with independent enumeration of edge sequences.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ordinary-tuple-count-is-input-not-derivation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gp1-brute-force-oracle-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "issue-335-repro-outcome-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Count the computed target rows through check_with_extensions and compare with independent enumeration of edge sequences.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ordinary-tuple-count-is-input-not-derivation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gp1-brute-force-oracle-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "issue-335-repro-outcome-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "List the remaining external, optional, and out-of-scope claims and identify the authoritative revision and gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-unverified-claims-inventory"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-status-and-open-decisions-stale"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-header-stale-open-decisions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "List the remaining external, optional, and out-of-scope claims and identify the authoritative revision and gate.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-unverified-claims-inventory",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-status-and-open-decisions-stale",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-header-stale-open-decisions",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Compare the full ordinary report from both revisions and run the published example verbatim.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "GP-CLOSE-PRIOR-INPUT"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "docs-example-compat-run-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Compare the full ordinary report from both revisions and run the published example verbatim.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "GP-CLOSE-PRIOR-INPUT",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "docs-example-compat-run-unrecorded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Retain direct checks for validation order, scalar and hop ceilings and exact budget exhaustion.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "validation-order-unevidenced"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "zero-hop-and-ceiling-limits-unevidenced"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Retain direct checks for validation order, scalar and hop ceilings and exact budget exhaustion.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "validation-order-unevidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "zero-hop-and-ceiling-limits-unevidenced",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

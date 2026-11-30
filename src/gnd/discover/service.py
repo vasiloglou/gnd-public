@@ -21,7 +21,15 @@ from gnd import input_policy as _rf7_input
 from gnd import resolve_version
 from gnd.artifacts import ArtifactError
 from gnd.checker import check
-from gnd.discover import joined, numeric_join, output, types
+from gnd.discover import (
+    joined,
+    numeric_join,
+    output,
+    solver_audit,
+    solver_completion,
+    solver_questions,
+    types,
+)
 from gnd.discover import type_evidence as evidence
 from gnd.discover import type_judgements as judgements
 from gnd.discover.candidates import (
@@ -35,6 +43,7 @@ from gnd.discover.candidates import (
 )
 from gnd.discover.support import PopulationView, Work, work_ceiling
 from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
+from gnd.evolve import candidates as consolidation
 from gnd.evolve._includes import IncludeInputError, exclude_input_outputs, included_hosts
 from gnd.evolve.service import (
     MAX_EVOLUTION_PROPOSAL_BYTES,
@@ -43,6 +52,7 @@ from gnd.evolve.service import (
 )
 from gnd.exits import (
     EXIT_COLLISION,
+    EXIT_CONSOLIDATION_PARTIAL,
     EXIT_ILL_FORMED,
     EXIT_INTERNAL,
     EXIT_IO,
@@ -207,11 +217,14 @@ def discover(
     show_digests: bool = True,
     joined_settings: joined.Settings | None = None,
     numeric_selection: numeric_join.Selection | None = None,
+    solver_backend: str | None = None,
 ) -> dict[str, Any]:
     """Run discovery; return the report fields plus private build inputs."""
     joined.require_family(families, joined_settings)
     if (numeric_join.FAMILY in families) != (numeric_selection is not None):
         raise ValueError("numeric-join requires both role selections")
+    backend = solver_completion.engine(solver_backend) if solver_backend else None
+    solver_report = {"backend": solver_backend} if backend else None
     model_bytes = _read_capped(model_path, MAX_MODEL_BYTES, ModelLoadError, "model")
     population_bytes = _read_capped(
         population_path, MAX_POPULATION_BYTES, PopulationLoadError, "population"
@@ -258,18 +271,49 @@ def discover(
             generated.candidates.extend(joined_candidates)
     numeric_report = None
     declared_numeric = set()
+    numeric_counts = {}
     if numeric_selection is not None:
-        numeric_candidates, numeric_report, numeric_checker_count = numeric_join.generate(
+        numeric_candidates, numeric_report, numeric_result = numeric_join.generate(
             view, numeric_selection, eligible=eligible, redacted=redacted, show_values=show_values
         )
+        if numeric_result is not None:
+            numeric_counts.update((c.core["id"], numeric_result.checker_bindings) for c in numeric_candidates)
+        if backend and numeric_report["templates"]:
+            completion = solver_completion.complete(solver_backend, backend, numeric_selection, numeric_result,
+                                                     numeric_report["templates"])
+            solver_report["completion"] = completion
+            solver_report["hypotheses"] = [
+                [output.induced(c, version=resolve_version(), digest=hashlib.sha256(population_bytes).hexdigest(),
+                                ref=basename) for c, _ in solver_completion.candidates(view, numeric_selection, numeric_result, fit)]
+                for fit in completion["alternatives"]
+            ]
+            if completion["status"] == "ambiguous":
+                solver_report["question"] = solver_questions.question(
+                    solver_backend, backend, view, document, numeric_selection, numeric_result, numeric_report["templates"],
+                    completion["alternatives"][:2], redacted, hashlib.sha256(population_bytes).hexdigest(), basename,
+                )
+            if completion["status"] == "unique":
+                for candidate, count in solver_completion.candidates(
+                    view, numeric_selection, numeric_result, completion["alternatives"][0]
+                ):
+                    numeric_candidates.append(candidate)
+                    numeric_counts[candidate.core["id"]] = count
+        elif backend:
+            solver_report["completion"] = {"status": "refused", "alternatives": [],
+                                           "reason": numeric_report.get("template_reason") or numeric_report.get("reason") or "no-template"}
         declarations = [c for _, c, _ in ModelIndex.for_model(model).iter_constraints_shared()]
         declared_numeric = {k for c in declarations if (k := numeric_join.rule_key(c)) is not None}
         declared_ids = {c.get("id") for c in declarations}
         if any(c.core["id"] in declared_ids and numeric_join.rule_key(c.core) not in declared_numeric
                for c in numeric_candidates):
             numeric_report = {"status": "refused", "reason": "rule-id-collision", "templates": []}
+            if backend:
+                solver_report = {"backend":solver_backend, "completion":{"status":"refused","reason":"rule-id-collision",
+                                                                        "alternatives":[]}}
         else:
             generated.candidates.extend(numeric_candidates)
+    if backend and solver_audit.KINDS.intersection(families):
+        solver_report["audit"] = solver_audit.audit(solver_backend, backend, view, generated.candidates, redacted)
     catalogue = Catalogue(view, model)
     suppressed = dict.fromkeys(CATALOGUE + REDUNDANCY, 0)
     suppressed["redundant-frequency"] = generated.redundant_frequency
@@ -327,7 +371,7 @@ def discover(
             verdict = None if observed is None else observed.verdict
             subjects = candidate.subjects
             if candidate.family == numeric_join.FAMILY and (
-                observed is None or observed.binding_count != numeric_checker_count or verdict != "pass"
+                observed is None or observed.binding_count != numeric_counts[candidate.core["id"]] or verdict != "pass"
             ):
                 raise DiscoveryDefect(f"{ref} disagrees with numeric discovery support or verdict")
             if candidate.family == joined.FAMILY and (
@@ -378,6 +422,8 @@ def discover(
         }
         type_proposals = types.propose(**type_arguments)
     fields_extra = {} if type_proposals is None else {"fact_type_proposals": type_proposals.report}
+    if solver_report is not None:
+        fields_extra["solver"] = solver_report
     if numeric_report is not None:
         fields_extra["numeric_join"] = numeric_report
     if joined_report is not None:
@@ -509,6 +555,7 @@ def _cmd_discover(
     shape_judgements: str | None = None,
     joined_settings: joined.Settings | None = None,
     numeric_selection: numeric_join.Selection | None = None,
+    solver_backend: str | None = None,
 ) -> int:
     try:
         joined.require_family(families, joined_settings)
@@ -590,13 +637,14 @@ def _cmd_discover(
             families=families, max_values=max_values, max_pairs=max_pairs,
             min_support=min_support, show_values=show_values, show_digests=show_digests,
             joined_settings=joined_settings,
+            **({"solver_backend": solver_backend} if solver_backend else {}),
             **({"numeric_selection": numeric_selection} if numeric_selection is not None else {}),
         )
         loaded = result["view"].model
         if loaded.includes:
             exclude_input_outputs(model_path, loaded._included, outputs)
     except (IncludeInputError, ModelLoadError, ModelValidationError, PopulationLoadError, ReferenceInputError,
-            types.GenericDeclarationError) as error:
+            types.GenericDeclarationError, solver_completion.SolverUnavailable) as error:
         _stderr(str(error))
         return EXIT_ILL_FORMED
     except ArtifactError as error:
@@ -685,4 +733,34 @@ def _cmd_discover(
         sys.stdout.write(json.dumps(fields, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     else:
         sys.stdout.write(output.render_text(fields))
+    return EXIT_OK
+
+
+def run_candidates(args):
+    """Read a model and emit its consolidation report."""
+
+    from ruamel.yaml.error import YAMLError
+
+    from gnd.model import load_model
+
+    try:
+        model = load_model(args.model)
+    except FileNotFoundError as error:
+        _stderr(str(error))
+        return EXIT_NO_INPUT
+    except (OSError, ArtifactError) as error:
+        _stderr(str(error))
+        return EXIT_IO
+    except ModelValidationError as error:
+        _stderr("invalid model: " + ", ".join(sorted({issue.rule_id for issue in error.issues})))
+        return EXIT_ILL_FORMED
+    except (ModelLoadError, ReferenceInputError, YAMLError, ValueError):
+        _stderr("could not load the model or its references")
+        return EXIT_ILL_FORMED
+    report = consolidation.discover_candidates(model, max_items=args.max_items, max_pairs=args.max_pairs)
+    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+    sys.stdout.write("\n")
+    if not report["complete"]:
+        print(consolidation.partial_warning(report["reason"], report["work"]), file=sys.stderr)
+        return EXIT_CONSOLIDATION_PARTIAL
     return EXIT_OK

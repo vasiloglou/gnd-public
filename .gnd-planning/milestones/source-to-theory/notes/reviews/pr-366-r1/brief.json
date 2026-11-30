@@ -1,0 +1,34 @@
+{
+  "base": null,
+  "claims": [
+    "No user questionnaire is required.",
+    "This change adds no provider dependency.",
+    "The skill asks for explicit coverage gaps and checks that simplifying a model preserves its examples."
+  ],
+  "created": "2026-11-30T05:02:24.746358+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/notes/reviews/pr-366-r1/diff.patch",
+      "sha256": "6797992f5b21ca6f4784997d1e87cf3cf3ac064092d782fc3440415aab4e34dc"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/notes/source-to-theory-plan.md",
+      "sha256": "fe6f2473edb4bd467e974c62f2cf5a5a61099b8090757265afee430a1b795a05"
+    }
+  ],
+  "head": "820beb063d1f033a2b622245be21be898aa4a14a",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "80662afc5f6db5c2d949e85dcc13420a59d9b605",
+    "head": "820beb063d1f033a2b622245be21be898aa4a14a",
+    "number": 366,
+    "title": "Add a GND authoring skill with independent source comparison",
+    "url": "https://github.com/vasiloglou/gnd-public/pull/366"
+  },
+  "question": "Does this single-document authoring change fulfill its stated behavior and what does it break?",
+  "subject": "pr",
+  "version": 1
+}

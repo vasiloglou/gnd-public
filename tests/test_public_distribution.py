@@ -277,7 +277,7 @@ def test_artifact_and_installed_resource_sets(package_probe):
     with zipfile.ZipFile(probe["wheel"]) as archive:
         audit_archive_names(archive.namelist(), "wheel")
         assert not any(stat.S_ISLNK(row.external_attr >> 16) for row in archive.infolist())
-        assert sum(row.file_size for row in archive.infolist()) <= 12582912
+        assert sum(row.file_size for row in archive.infolist()) <= 13631488   # 13 MiB wheel budget, IS2 C2
         wheel_payload = {
             n: archive.read(n)
             for n in archive.namelist()
@@ -289,7 +289,7 @@ def test_artifact_and_installed_resource_sets(package_probe):
         requires = metadata.get_all("Requires-Dist")
         assert {r for r in requires if ";" not in r} == {
             "jsonschema==4.26.0",
-            "pydantic==2.13.4",
+            "pydantic>=2.12.5,<2.14",
             "ruamel-yaml==0.19.1",
         }
         assert any(r.startswith("faker==40.36.0") and "synth" in r for r in requires)
@@ -314,7 +314,7 @@ def test_artifact_and_installed_resource_sets(package_probe):
     for resource in ["gnd/schema/orm-meta.schema.json", "gnd/schema/population.schema.json"]:
         json.loads(wheel_payload[resource])
     paths = [p for p in wheel_payload if p.endswith("/SKILL.md")]
-    assert len(paths) == 18
+    assert len(paths) == 19
     missing = dict(wheel_payload)
     missing.pop("gnd/schema/orm-meta.schema.json")
     with pytest.raises(AssertionError, match="orm-meta.schema.json"):

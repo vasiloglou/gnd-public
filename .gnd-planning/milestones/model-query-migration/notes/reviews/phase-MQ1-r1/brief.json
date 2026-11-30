@@ -1,0 +1,42 @@
+{
+  "base": "08fa2e80",
+  "claims": [
+    "287 rows and 351 occurrences reconcile. All 67 migration candidates have an executable per-site observation; strict, optional, order, identity and duplicate controls distinguish several wrong implementations."
+  ],
+  "created": "2026-11-28T21:14:54.136280+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/notes/reviews/phase-MQ1-r1/diff.patch",
+      "sha256": "f4d9ea013be4429ce1aeee4ef12ebabbfdc3497e5a8a865782f792f3708b27e5"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ1/baseline.json",
+      "sha256": "e6b7819b20f3c509e97e1c6c9353d61bc336234f38f256a0cddb52d816f34f2c"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ1/inventory.py",
+      "sha256": "a5982aba1978a73e2ace10347a0cb30ff3b61b53e9a8c5759f8fe1d9b45eb55e"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/evidence/MQ1/occurrences.tsv",
+      "sha256": "aa9338baf0bd3376cd8d148986aee24829b2bb92274f4732697550cbe8f22219"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-query-migration/notes/MQ1-inventory.md",
+      "sha256": "1c2082880455f7e7ac9c49553c713ccd78d6dc756b2b9a90f51a92fc0884e6fb"
+    },
+    {
+      "path": "tests/test_model_query_migration.py",
+      "sha256": "2c87909fa8a9856de0098488fa5c3401ace1a12ea399e26348ad02f43f293512"
+    }
+  ],
+  "head": "08fa2e80b977dcd09adcb4bf562f2d4b5d760868",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check inventory completeness and the targeted caller-pin observations. Inspect the bound Python code and a small sample of the TSV. Use at most two small ordinary probes; no full suites or agents. Which selected read could lose an input class when routed?",
+  "subject": "phase",
+  "version": 1
+}

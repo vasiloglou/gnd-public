@@ -1,0 +1,3 @@
+# GP2 · Snapshot graph paths
+
+Implementation d02d48df plus reviewed repairs binds asserted, explicitly covered relations to GP1 through gnd.api.graph_paths. Existing native loader markers verify content and model identity. Public data are withheld for protected or customer workflows. Independent review verified the diamond, order, cycles, parallel edges, terminal loops, coverage and stale inputs. Findings and dispositions are in notes/reviews/GP2-r1. The integrated replay retains the model/population hashes, exact results and counters. The initial shared guard run passed 881 with one missing disclosure registration; 78 disclosure and graph tests passed after the repair. The final GP1+GP2 selection and all raw outputs are under evidence/GP2.

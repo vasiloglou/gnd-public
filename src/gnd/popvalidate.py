@@ -64,14 +64,17 @@ import math
 import re
 from collections.abc import Callable
 from datetime import date, datetime  # noqa: F401 -- historical compatibility binding
+from functools import partial
 from typing import Any
 
 from gnd import input_policy as _rf7_input
 from gnd import verbalize
 from gnd.documents import Model
 from gnd.errors import ValidationIssue
+from gnd.exact_numbers import valid as valid_exact
 from gnd.extraction_scope import fact_type_scope
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.terms import valid_duration
 from gnd.universe import (
     identifying_id as _identifying_id,  # noqa: F401 -- compatibility export
@@ -158,11 +161,7 @@ def _is_number(value: Any) -> bool:
     # RFC 8259 §6 permits neither in JSON, so accepting them would also break
     # D-11 YAML/JSON parity (WR-04 rejects both at the JSON front end).
     # `_is_integer` needs no such guard: a Python `int` is always finite.
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    )
+    return _is_integer(value) or (isinstance(value, float) and math.isfinite(value))
 
 
 def _is_boolean(value: Any) -> bool:
@@ -210,6 +209,8 @@ def _is_binary(value: Any) -> bool:
 _PRIMITIVE_PREDICATES: dict[str, Callable[[Any], bool]] = {
     "String": _is_string,
     "Integer": _is_integer,
+    "Decimal": partial(valid_exact, "Decimal"),
+    "Rational": partial(valid_exact, "Rational"),
     "Float": _is_number,
     "Number": _is_number,
     "Date": _is_date,
@@ -218,6 +219,11 @@ _PRIMITIVE_PREDICATES: dict[str, Callable[[Any], bool]] = {
     "Binary": _is_binary,
     "Duration": valid_duration,
 }
+
+
+def accepts_population_scalar(primitive: str, value: Any) -> bool:
+    """Test a value against a declared scalar population wire type."""
+    return _PRIMITIVE_PREDICATES[primitive](value)
 
 
 # --- layer-2 rules (each: pure function (doc, model) -> list[ValidationIssue]) ---
@@ -524,7 +530,7 @@ def _rule_anchored_empty_string(doc: dict[str, Any], model: Model) -> list[Valid
         fact_type_id = str(fact_type.get("id"))
         declared = {
             str(role.get("role_name"))
-            for role in fact_type.get("roles") or []
+            for role in ordered_declared_roles(fact_type)
             if isinstance(role, dict) and role.get("role_name") is not None
         }
         anchored_roles: set[str] = set()
@@ -626,3 +632,58 @@ def population_validate(doc: dict[str, Any], model: Model) -> list[ValidationIss
     for rule in _POPULATION_RULES:
         issues.extend(rule(doc, model))
     return issues
+
+
+def composite_population_shape(doc, model):
+    """Check every bound record, then expose its slot to the ordinary scalar-shape gate.
+
+    Only the transient shape copy receives a scalar placeholder. All model-relative
+    rules, validation markers, reports and derivations receive the original document.
+    """
+    from gnd.model_queries import CompositePrimitive
+
+    if not isinstance(doc, dict) or not any("components" in obj for obj in model.object_types):
+        return doc, []
+    index = ModelIndex.for_model(model)
+    roles = index.role_object_types()
+    problems = []
+
+    def check(value, primitive, path):
+        if not isinstance(primitive, CompositePrimitive):
+            return value
+        if doc.get("format_version") == 2 and isinstance(value, dict) and set(value) == {"$opaque"}:
+            return value
+        def issue(at, message):
+            problems.append(ValidationIssue(path=at, message=message, rule_id="population:component"))
+        if not isinstance(value, dict):
+            issue(path, "expected a declared component mapping")
+        else:
+            fields = dict(primitive.fields)
+            for key in value.keys() - fields.keys():
+                issue(f"{path}.{verbalize.path_segment(key)}", "undeclared component")
+            for key, scalar in fields.items():
+                if key not in value or not _PRIMITIVE_PREDICATES[scalar](value[key]):
+                    issue(f"{path}.{key}", f"required component of type {scalar}")
+        return ""
+
+    result = dict(doc)
+    if isinstance(doc.get("facts"), dict):
+        tables = dict(doc["facts"])
+        for name, rows in tables.items():
+            layout = {key: index.primitive(obj, variant="strict") for key, obj in roles.get(name, {}).items()}
+            if not isinstance(rows, list) or not any(isinstance(p, CompositePrimitive) for p in layout.values()):
+                continue
+            tables[name] = [
+                {key: check(value, layout.get(key), f"$.facts.{name}[{i}].{verbalize.path_segment(key)}")
+                 for key, value in row.items()} if isinstance(row, dict) else row
+                for i, row in enumerate(rows)
+            ]
+        result["facts"] = tables
+    if isinstance(doc.get("instances"), dict):
+        rosters = dict(doc["instances"])
+        for name, rows in rosters.items():
+            primitive = index.primitive(name, variant="strict")
+            if isinstance(rows, list) and isinstance(primitive, CompositePrimitive):
+                rosters[name] = [check(value, primitive, f"$.instances.{name}[{i}]") for i, value in enumerate(rows)]
+        result["instances"] = rosters
+    return result, problems

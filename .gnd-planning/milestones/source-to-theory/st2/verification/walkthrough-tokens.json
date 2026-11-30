@@ -1,0 +1,10 @@
+{
+  "initial": {
+    "schema.txt": 1573,
+    "rows.jsonl": 385
+  },
+  "proposed": {
+    "schema.txt": 1561,
+    "rows.jsonl": 381
+  }
+}

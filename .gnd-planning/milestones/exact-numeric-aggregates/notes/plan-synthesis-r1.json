@@ -1,0 +1,618 @@
+{
+  "schema_version": 1,
+  "run_sha256": "9b421012c6d1d6f25dc6a6d9de49bcafedae2c6742b308bea162e970da250f99",
+  "summary": "Approve a count-only explicit domain, canonical typed identities, exact bounded arithmetic, and a round-once binary64 contract with an independent standard-library oracle.",
+  "agreed_concerns": [
+    {
+      "title": "Define kind-sensitive identity, canonical wire forms and regression tests for grouping including the unmodified legacy Number case.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mixed-kind-equality-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "na1-identity-before-na2"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "boundary-fixture-gaps"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-legacy-coercion-scope-conflict"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-canonical-grouping-and-number-identity-unfixtureed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-1",
+      "severity": "high",
+      "summary": "Define kind-sensitive identity, canonical wire forms and regression tests for grouping including the unmodified legacy Number case."
+    },
+    {
+      "title": "Treat the catalog as an explicit filter, document excluded groups and prove excluded contributions cannot create or alter catalog counts.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncatalogued-key-silent-exclusion"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA1-CATALOG-COVERAGE"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "absent-keys-boundary"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na1-out-of-catalog-semantics-untested"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-absent-key-decision-untested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-catalog-exclusion-contradicts-no-silent-zero"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Treat the catalog as an explicit filter, document excluded groups and prove excluded contributions cannot create or alter catalog counts."
+    },
+    {
+      "title": "Round to nearest even at a single explicit binary64 boundary, including signed, tie, subnormal, overflow and cancellation controls.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "binary64-rounding-unpinned"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "float-sum-order"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA3-BINARY64-ROUNDING"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "rounding-ties-fixtures"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na3-conversion-rounding-unspecified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "signed-boundary-fixtures-absent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-rounding-mode-and-lossy-conversion-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "high",
+      "summary": "Round to nearest even at a single explicit binary64 boundary, including signed, tie, subnormal, overflow and cancellation controls."
+    },
+    {
+      "title": "Use Python Fraction and independent Decimal arithmetic plus known wire and binary64 values across public entry points.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-cross-implementation-oracle"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA3-NATIVE-COMPARISON"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "cross-impl-validation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cross-implementation-parity-unfixtured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-fixtures-lack-expected-values-and-independent-oracle"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Use Python Fraction and independent Decimal arithmetic plus known wire and binary64 values across public entry points."
+    },
+    {
+      "title": "Quantify lexical, bit, and cardinality limits with equality and first-over-limit controls.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bit-bound-unspecified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-bound-size-unbounded-exact"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-work-and-size-bounds-unquantified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "group-5",
+      "severity": "medium",
+      "summary": "Quantify lexical, bit, and cardinality limits with equality and first-over-limit controls."
+    },
+    {
+      "title": "Keep the domain count-only. A sum without contributions has no group.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-group-sum-type"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na3-zero-contribution-sum-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "group_id": "group-6",
+      "severity": "medium",
+      "summary": "Keep the domain count-only. A sum without contributions has no group."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "na-exit-criteria-restate-deliverables"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "na1-verification-delegated-to-unpinned-spec"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "na-unresolvable-baseline-and-index-pointers"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "na-risk-section-duplicates-binding-rules"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Define kind-sensitive identity, canonical wire forms and regression tests for grouping including the unmodified legacy Number case.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mixed-kind-equality-undefined"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "na1-identity-before-na2"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "boundary-fixture-gaps"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-legacy-coercion-scope-conflict"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-canonical-grouping-and-number-identity-unfixtureed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Define kind-sensitive identity, canonical wire forms and regression tests for grouping including the unmodified legacy Number case.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mixed-kind-equality-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "na1-identity-before-na2",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "boundary-fixture-gaps",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-legacy-coercion-scope-conflict",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-canonical-grouping-and-number-identity-unfixtureed",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Treat the catalog as an explicit filter, document excluded groups and prove excluded contributions cannot create or alter catalog counts.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncatalogued-key-silent-exclusion"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA1-CATALOG-COVERAGE"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "absent-keys-boundary"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na1-out-of-catalog-semantics-untested"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-absent-key-decision-untested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-catalog-exclusion-contradicts-no-silent-zero"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Treat the catalog as an explicit filter, document excluded groups and prove excluded contributions cannot create or alter catalog counts.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "uncatalogued-key-silent-exclusion",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA1-CATALOG-COVERAGE",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "absent-keys-boundary",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na1-out-of-catalog-semantics-untested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-absent-key-decision-untested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-catalog-exclusion-contradicts-no-silent-zero",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Round to nearest even at a single explicit binary64 boundary, including signed, tie, subnormal, overflow and cancellation controls.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "binary64-rounding-unpinned"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "float-sum-order"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA3-BINARY64-ROUNDING"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "rounding-ties-fixtures"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na3-conversion-rounding-unspecified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "signed-boundary-fixtures-absent"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-rounding-mode-and-lossy-conversion-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Round to nearest even at a single explicit binary64 boundary, including signed, tie, subnormal, overflow and cancellation controls.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "binary64-rounding-unpinned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "float-sum-order",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA3-BINARY64-ROUNDING",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "rounding-ties-fixtures",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na3-conversion-rounding-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "signed-boundary-fixtures-absent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-rounding-mode-and-lossy-conversion-unspecified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Use Python Fraction and independent Decimal arithmetic plus known wire and binary64 values across public entry points.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-cross-implementation-oracle"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA3-NATIVE-COMPARISON"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "cross-impl-validation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cross-implementation-parity-unfixtured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-fixtures-lack-expected-values-and-independent-oracle"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Use Python Fraction and independent Decimal arithmetic plus known wire and binary64 values across public entry points.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "no-cross-implementation-oracle",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "NA3-NATIVE-COMPARISON",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "cross-impl-validation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cross-implementation-parity-unfixtured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-fixtures-lack-expected-values-and-independent-oracle",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Quantify lexical, bit, and cardinality limits with equality and first-over-limit controls.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bit-bound-unspecified"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-bound-size-unbounded-exact"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-work-and-size-bounds-unquantified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Quantify lexical, bit, and cardinality limits with equality and first-over-limit controls.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bit-bound-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "ena-bound-size-unbounded-exact",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-work-and-size-bounds-unquantified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Keep the domain count-only. A sum without contributions has no group.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-group-sum-type"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na3-zero-contribution-sum-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Keep the domain count-only. A sum without contributions has no group.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "empty-group-sum-type",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "na3-zero-contribution-sum-semantics",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Give each phase independent pass/fail controls, cite the intake and inherited limits, and pin the first spec in its ruling.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-exit-criteria-restate-deliverables"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na1-verification-delegated-to-unpinned-spec"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-unresolvable-baseline-and-index-pointers"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-risk-section-duplicates-binding-rules"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Give each phase independent pass/fail controls, cite the intake and inherited limits, and pin the first spec in its ruling.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-exit-criteria-restate-deliverables",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na1-verification-delegated-to-unpinned-spec",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-unresolvable-baseline-and-index-pointers",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "na-risk-section-duplicates-binding-rules",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,695 @@
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index e155ce76..f6b17a5b 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1877,14 +1877,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### model.loading
+-- does: Load bounded models, compose pinned vocabularies, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
++- does: Load bounded models, compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
+ - verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes
+ - in: Model path or immutable bytes; optional composition/reference root, declared content hashes and validated candidate population.
+ - out: Validated Model with warnings, include provenance/private authored-byte binding and compiled side table; bound reference context or combined population.
+ - status: canonical
+-- modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
+-- uses: infra.artifacts, infra.errors, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
+-- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +83 more (graph.md)
++- modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
++- uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
++- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +84 more (graph.md)
+ - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
+ - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py
+ - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns one pinned-model resolver and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
+@@ -1897,7 +1897,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: Ordered ValidationIssue errors or warnings; aggregate analyses, labelled dependency edges, classifications and strata.
+ - status: canonical
+ - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
+-- uses: check.universe, infra.errors, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
++- uses: check.universe, infra.errors, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+ - used_by: evolve.candidates, evolve.command, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
+ - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py
+ - checked: partial
+@@ -2342,7 +2342,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/input_policy.py
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, … +62 more (graph.md)
++- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, … +63 more (graph.md)
+ - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
+ - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
+ 
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 6e4bc98f..047d1eb4 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -3728,7 +3728,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.input_policy
+ - uses: (none)
+-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, cli.snapshot_worker, codegen.manifest, conformance.report, discover.joined, discover.service, discover.type_evidence, discover.type_judgements, evolve.consolidation, evolve.round_summary, evolve.schema, evolve.service, examples.literature_reading, exp.acceptance, exp.adapter_policy, exp.close, exp.expectation_author, exp.schema, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, export.ilp_service, export.ossie, export.ossie_relational, export.physical_binding, export.souffle_lowering, export.souffle_runtime, extract.manifest, extract.service, fidelity.doccheck, fidelity.report, fidelity.service, infra.bounded_json, infra.report_payloads, install.skill_lifecycle, measure.labels, measure.report, measure.service, model.anchors, model.ossie_import, model.population_loading, model.population_shape, model.query_index, model.rai_import, model.scalar_identity, model.validation, recovery.inventory, recovery.verify, review.schema, review.service, semantics.transitions, synth.assemble, synth.boundary, synth.constructive, synth.corpus, synth.pool, synth.provenance, synth.service, synth.values, witness.count_membership, witness.schema, witness.service
++- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, checker.evaluate, cli.api, cli.arguments, cli.checking_command, cli.exp_command, cli.snapshot_worker, codegen.manifest, conformance.report, discover.joined, discover.service, discover.type_evidence, discover.type_judgements, evolve.consolidation, evolve.round_summary, evolve.schema, evolve.service, examples.literature_reading, exp.acceptance, exp.adapter_policy, exp.close, exp.expectation_author, exp.schema, exp.session_evidence, exp.session_replay, exp.session_runtime, exp.session_store, export.ilp_service, export.ossie, export.ossie_relational, export.physical_binding, export.souffle_lowering, export.souffle_runtime, extract.manifest, extract.service, fidelity.doccheck, fidelity.report, fidelity.service, infra.bounded_json, infra.report_payloads, install.skill_lifecycle, measure.labels, measure.report, measure.service, model.anchors, model.loading, model.ossie_import, model.population_loading, model.population_shape, model.query_index, model.rai_import, model.scalar_identity, model.validation, recovery.inventory, recovery.verify, review.schema, review.service, semantics.transitions, synth.assemble, synth.boundary, synth.constructive, synth.corpus, synth.pool, synth.provenance, synth.service, synth.values, witness.count_membership, witness.schema, witness.service
+ 
+ ### infra.output
+ - uses: infra.text_output
+@@ -4252,8 +4252,8 @@ Generated by `scripts/components_index.py`.
+ - used_by: fidelity.report, measure.report
+ 
+ ### model.loading
+-- uses: infra.artifacts, infra.errors, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
+-- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, cli.snapshot_worker, codegen.emit, codegen.manifest, codegen.service, conformance.currency, conformance.service, conformance.structural, discover.narrow, discover.service, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.population_check, evolve.schema, evolve.service, examples.literature_assertion_admission, examples.literature_interop, examples.literature_lineage, examples.literature_reference_set, examples.literature_revision, examples.plan_apps, exp.command, exp.conclusions, exp.evidence_paths, exp.frontmatter, exp.schema, exp.service, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.spec, export.applications, export.ilp_service, export.include_roots, export.lean_bundle, export.lean_lowering, export.ossie, export.pyrel_emit, export.pyrel_rules, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.report_payloads, infra.report_redaction, infra.text_output, measure.coverage, measure.promote, measure.report, measure.service, measure.truth, model.composition, model.diff, model.ossie_import, model.population_sentences, model.rai_import, model.reference_binding, model.verbalization, recovery.verify, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, synth.frontier, synth.mutations, synth.pool, synth.prediction, synth.service, synth.value_domain, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service, witness.why_not
++- uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
++- used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, cli.snapshot_worker, codegen.emit, codegen.manifest, codegen.service, conformance.currency, conformance.service, conformance.structural, discover.narrow, discover.service, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.population_check, evolve.schema, evolve.service, examples.literature_assertion_admission, examples.literature_interop, examples.literature_lineage, examples.literature_reference_set, examples.literature_revision, examples.plan_apps, exp.command, exp.conclusions, exp.evidence_paths, exp.frontmatter, exp.schema, exp.service, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.spec, export.applications, export.ilp_service, export.include_roots, export.lean_bundle, export.lean_lowering, export.ossie, export.pyrel_emit, export.pyrel_rules, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.report_payloads, infra.report_redaction, infra.text_output, measure.coverage, measure.promote, measure.report, measure.service, measure.truth, model.composition, model.diff, model.ossie_import, model.population_sentences, model.rai_import, model.reference_binding, model.validation, model.verbalization, recovery.verify, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.assemble, synth.boundary, synth.comparison, synth.constructive, synth.frontier, synth.mutations, synth.pool, synth.prediction, synth.service, synth.value_domain, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service, witness.why_not
+ 
+ #### model.loading -> infra.artifacts
+ - `src/gnd/model/__init__.py -> src/gnd/artifacts.py`
+@@ -4262,8 +4262,11 @@ Generated by `scripts/components_index.py`.
+ 
+ #### model.loading -> infra.errors
+ - `src/gnd/model/__init__.py -> src/gnd/errors.py`
++- `src/gnd/model/_authoring.py -> src/gnd/errors.py`
+ - `src/gnd/model/_includes.py -> src/gnd/errors.py`
+-- `src/gnd/model/_paths.py -> src/gnd/errors.py`
++
++#### model.loading -> infra.input_policy
++- `src/gnd/model/_authoring.py -> src/gnd/input_policy.py`
+ 
+ #### model.loading -> model.document
+ - `src/gnd/model/_includes.py -> src/gnd/documents.py`
+@@ -4509,7 +4512,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/terms.py -> src/gnd/semantic_ir.py`
+ 
+ ### model.validation
+-- uses: check.universe, infra.errors, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
++- uses: check.universe, infra.errors, infra.graphs, infra.input_policy, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+ - used_by: evolve.candidates, evolve.command, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
+ 
+ #### model.validation -> check.universe
+@@ -4546,6 +4549,10 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/model/_parsing.py -> src/gnd/documents.py`
+ - `src/gnd/model/_validation.py -> src/gnd/documents.py`
+ 
++#### model.validation -> model.loading
++- `src/gnd/model/_parsing.py -> src/gnd/model/_authoring.py`
++- `src/gnd/model/_validation.py -> src/gnd/model/_authoring.py`
++
+ #### model.validation -> model.population_loading
+ - `src/gnd/model/_parsing.py -> src/gnd/population.py`
+ 
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 410c2793..0c2351f0 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -471,9 +471,10 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ | `ElementOrigin` | class | 20 | (no docstring) |
+ | `IncludedFile` | class | 28 | (no docstring) |
+ | `Model` | class(BaseModel) | 38 | A loaded, validated ORM conceptual model. |
+-| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 89 | (no docstring) |
+-| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 103 | The compiled and retained obligations of one operation, in order. |
+-| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 119 | Ids of fact types whose ``derivation_rule`` is the structured object |
++| `Model.constraint_default_origins(self) -> tuple` | method | 71 | Per-rule source, original address and fields supplied by file-local defaults. |
++| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 96 | (no docstring) |
++| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 110 | The compiled and retained obligations of one operation, in order. |
++| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 126 | Ids of fact types whose ``derivation_rule`` is the structured object |
+ 
+ ## gnd.duckdb_check — `src/gnd/duckdb_check.py`
+ Components: check.duckdb
+diff --git a/dev/components/modules/model.md b/dev/components/modules/model.md
+index a1c9b2c1..36794dec 100644
+--- a/dev/components/modules/model.md
++++ b/dev/components/modules/model.md
+@@ -9,21 +9,33 @@ Model loading with two-layer validation.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `load_model_bytes(data, *, source) -> Model` | function | 291 | Validate one immutable bounded buffer; source is diagnostic metadata. |
+-| `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 381 | Resolve the authored model and bind references under one retained root. |
+-| `load_model(path) -> Model` | function | 446 | Read model and reference bytes beneath a single retained directory. |
+-| `ReferenceOrigin` | class | 506 | (no docstring) |
+-| `OccurrenceOrigin` | class | 512 | (no docstring) |
+-| `BoundReferenceContext` | class | 518 | (no docstring) |
+-| `BoundPopulationView` | class | 528 | (no docstring) |
+-| `validate_reference_structure(document) -> None` | function | 535 | (no docstring) |
+-| `validate_declarations(model) -> dict[str, str]` | function | 550 | (no docstring) |
+-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 657 | (no docstring) |
+-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 663 | Bind a model's declared reference populations at ``root``, or return None |
+-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 678 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+-| `resolve_context(model, references) -> BoundReferenceContext` | function | 687 | (no docstring) |
+-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 719 | (no docstring) |
+-| `candidate_fact_count(view) -> int` | function | 795 | (no docstring) |
+-| `is_bound_population(model, population, context) -> bool` | function | 799 | Recognize only a current combined population created by this binder. |
++| `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 384 | Resolve the authored model and bind references under one retained root. |
++| `load_model(path) -> Model` | function | 449 | Read model and reference bytes beneath a single retained directory. |
++| `ReferenceOrigin` | class | 509 | (no docstring) |
++| `OccurrenceOrigin` | class | 515 | (no docstring) |
++| `BoundReferenceContext` | class | 521 | (no docstring) |
++| `BoundPopulationView` | class | 531 | (no docstring) |
++| `validate_reference_structure(document) -> None` | function | 538 | (no docstring) |
++| `validate_declarations(model) -> dict[str, str]` | function | 553 | (no docstring) |
++| `bind_references(model, *, root) -> BoundReferenceContext` | function | 660 | (no docstring) |
++| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 666 | Bind a model's declared reference populations at ``root``, or return None |
++| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 681 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
++| `resolve_context(model, references) -> BoundReferenceContext` | function | 690 | (no docstring) |
++| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 722 | (no docstring) |
++| `candidate_fact_count(view) -> int` | function | 798 | (no docstring) |
++| `is_bound_population(model, population, context) -> bool` | function | 802 | Recognize only a current combined population created by this binder. |
++
++## gnd.model._authoring — `src/gnd/model/_authoring.py`
++Components: model.loading
++Expand opt-in authoring forms before validating a single source document.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `DefaultOrigin` | class | 14 | (no docstring) |
++| `default_origins(document)` | function | 53 | (no docstring) |
++| `explain_defaults(issues, document)` | function | 57 | (no docstring) |
++| `load_meta_schema()` | function | 80 | (no docstring) |
++| `expand(document, source, byte_limit)` | function | 85 | (no docstring) |
+ 
+ ## gnd.model._documents — `src/gnd/model/_documents.py`
+ Components: model.json_document
+@@ -53,16 +65,16 @@ One resolver and admission guards for pinned version-5 model includes.
+ | `declares_includes(document) -> bool` | function | 57 | (no docstring) |
+ | `parse_declarations(document) -> Declarations` | function | 62 | (no docstring) |
+ | `parse_included(raw, *, include_id, path) -> dict` | function | 92 | (no docstring) |
+-| `include_reason(error) -> str \| None` | function | 117 | (no docstring) |
+-| `compose(document, *, descriptor, source, historical, issues)` | function | 182 | (no docstring) |
+-| `included_rows(document, origins) -> frozenset[int]` | function | 246 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+-| `include_attribution(model) -> list[dict[str, Any]]` | function | 264 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+-| `remap_issues(issues, origins)` | function | 290 | (no docstring) |
+-| `refuse_unsupported(route) -> NoReturn` | function | 328 | (no docstring) |
+-| `guard_document(document, route)` | function | 332 | (no docstring) |
+-| `bytes_declare_includes(raw, *, source) -> bool` | function | 337 | True when RAW parses and declares includes or attachments. |
+-| `guard_bytes(raw, *, source, route)` | function | 352 | (no docstring) |
+-| `guard_path(path, route)` | function | 357 | (no docstring) |
++| `include_reason(error) -> str \| None` | function | 118 | (no docstring) |
++| `compose(document, *, descriptor, source, historical, issues)` | function | 183 | (no docstring) |
++| `included_rows(document, origins) -> frozenset[int]` | function | 247 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
++| `include_attribution(model) -> list[dict[str, Any]]` | function | 265 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
++| `remap_issues(issues, origins)` | function | 291 | (no docstring) |
++| `refuse_unsupported(route) -> NoReturn` | function | 329 | (no docstring) |
++| `guard_document(document, route)` | function | 333 | (no docstring) |
++| `bytes_declare_includes(raw, *, source) -> bool` | function | 338 | True when RAW parses and declares includes or attachments. |
++| `guard_bytes(raw, *, source, route)` | function | 353 | (no docstring) |
++| `guard_path(path, route)` | function | 358 | (no docstring) |
+ 
+ ## gnd.model._induction — `src/gnd/model/_induction.py`
+ Components: model.validation
+@@ -118,21 +130,21 @@ Model loading with two-layer validation.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `yaml_stream_guard_error(path) -> str \| None` | function | 119 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
+-| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2155 | Do the roles the SUBJECT BINDS determine at most one value? |
+-| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2872 | Present legacy sugar and every explicit clause without changing model bytes. |
+-| `AggregateAnalysis` | class | 3034 | The one shared, total interpretation of a structured aggregate. |
+-| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3048 | Analyze an aggregate without assuming schema-valid input. |
+-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3309 | Use the one aggregate policy walk with declared body-role primitives. |
+-| `body_components(rule) -> list[frozenset[str]]` | function | 3324 | The connected components of a rule body's join graph, canonically ordered. |
+-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3384 | Fact type -> the fact types its rule reads. |
+-| `DerivationEdge` | class | 3403 | (no docstring) |
+-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3411 | Keep every labelled atom edge, including duplicate and mixed edges. |
+-| `DerivationClassification` | class | 3435 | One structured fact type's stability under the declared operations. |
+-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3448 | Return asserted leaves beneath one structured head, failing closed. |
+-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3539 | Classify every structured fact type against every operation touch. |
+-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3666 | SCC-condensed, dependency-first deterministic structured strata. |
+-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4784 | Run every layer-2 semantic rule over a parsed model document. |
++| `yaml_stream_guard_error(path) -> str \| None` | function | 120 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
++| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2150 | Do the roles the SUBJECT BINDS determine at most one value? |
++| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2867 | Present legacy sugar and every explicit clause without changing model bytes. |
++| `AggregateAnalysis` | class | 3029 | The one shared, total interpretation of a structured aggregate. |
++| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3043 | Analyze an aggregate without assuming schema-valid input. |
++| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3304 | Use the one aggregate policy walk with declared body-role primitives. |
++| `body_components(rule) -> list[frozenset[str]]` | function | 3319 | The connected components of a rule body's join graph, canonically ordered. |
++| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3379 | Fact type -> the fact types its rule reads. |
++| `DerivationEdge` | class | 3398 | (no docstring) |
++| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3406 | Keep every labelled atom edge, including duplicate and mixed edges. |
++| `DerivationClassification` | class | 3430 | One structured fact type's stability under the declared operations. |
++| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3443 | Return asserted leaves beneath one structured head, failing closed. |
++| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3534 | Classify every structured fact type against every operation touch. |
++| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3661 | SCC-condensed, dependency-first deterministic structured strata. |
++| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4779 | Run every layer-2 semantic rule over a parsed model document. |
+ 
+ ## gnd.model.flattening — `src/gnd/model/flattening.py`
+ Components: model.loading
+diff --git a/docs/reference/formats.md b/docs/reference/formats.md
+index 5ec8aba9..8f4eaf36 100644
+--- a/docs/reference/formats.md
++++ b/docs/reference/formats.md
+@@ -84,3 +84,7 @@ reference](rule-check-report.md).
+ Reference-aware reports can wrap the mechanical report, while the base diff
+ schema has its own shape. Use the [API examples](python-api.md) for concrete
+ access patterns rather than reaching into private evaluator internals.
++
++### File-local constraint defaults
++
++A parsed JSON or YAML model may declare `defaults.constraints` with any of `source`, `status`, `modality` and `provenance`. Absent rule fields inherit their complete values. A supplied field, including null or an invalid value, wins and is validated as supplied. Provenance mappings replace each other as a whole. Each active inline, top-level or attached rule still has to meet its own evidence policy. Rejected proposals remain explicit. Defaults apply in the declaring file before include composition. The loader retains each affected rule's original source, address and inherited field names in `model.constraint_default_origins`; errors on an affected rule also identify its inherited fields. Raw source files and include digests retain their original bytes.
+diff --git a/src/gnd/documents.py b/src/gnd/documents.py
+index 0eb6446f..52cfe901 100644
+--- a/src/gnd/documents.py
++++ b/src/gnd/documents.py
+@@ -65,6 +65,13 @@ class Model(BaseModel):
+     reference_populations: list[dict[str, Any]] = Field(default_factory=list)
+     includes: list[dict[str, Any]] = Field(default_factory=list)
+     fact_type_constraints: list[dict[str, Any]] = Field(default_factory=list)
++    _constraint_defaults: tuple = PrivateAttr(default=())
++
++    @property
++    def constraint_default_origins(self) -> tuple:
++        """Per-rule source, original address and fields supplied by file-local defaults."""
++        return self._constraint_defaults
++
+     _provenance: tuple[ElementOrigin, ...] = PrivateAttr(default=())
+     _included: tuple[IncludedFile, ...] = PrivateAttr(default=())
+     _composed_vocabulary_digest: str | None = PrivateAttr(default=None)
+diff --git a/src/gnd/model/__init__.py b/src/gnd/model/__init__.py
+index 7874a39b..6406c16d 100644
+--- a/src/gnd/model/__init__.py
++++ b/src/gnd/model/__init__.py
+@@ -306,17 +306,18 @@ def _load_model_document(doc) -> Model:
+ 
+ 
+ def _model_warnings(doc, origins, *, flat_root=False):
++    from gnd.model._authoring import explain_defaults
+     from gnd.model._includes import included_rows, remap_issues
+     from gnd.model._unattended import _FLAT_ROOT, _INCLUDED, flat_without_root_issue
+ 
+-    issues = remap_issues(_layer1_structural(doc), origins)
++    issues = remap_issues(explain_defaults(_layer1_structural(doc), doc), origins)
+     if issues:
+         raise ModelValidationError(issues)
+     # VG3: the unattended rules read which elements came from an include.
+     token = _INCLUDED.set(included_rows(doc, origins))
+     flat_token = _FLAT_ROOT.set(flat_root)
+     try:
+-        issues = remap_issues(semantic_validate(dict(doc)), origins)
++        issues = remap_issues(explain_defaults(semantic_validate(dict(doc)), doc), origins)
+     finally:
+         _FLAT_ROOT.reset(flat_token)
+         _INCLUDED.reset(token)
+@@ -335,6 +336,8 @@ def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_v
+     warnings = _model_warnings(doc, origins) if _warnings is None else _warnings
+     model = Model.model_validate({**dict(doc), "warnings": warnings})
+ 
++    from gnd.model._authoring import default_origins
++    model._constraint_defaults = default_origins(doc)
+     model._provenance = origins
+     model._included = included
+     if not _references_validated:
+diff --git a/src/gnd/model/_authoring.py b/src/gnd/model/_authoring.py
+new file mode 100644
+index 00000000..3a5fffff
+--- /dev/null
++++ b/src/gnd/model/_authoring.py
+@@ -0,0 +1,120 @@
++"""Expand opt-in authoring forms before validating a single source document."""
++from __future__ import annotations
++
++import json
++from copy import deepcopy
++from dataclasses import dataclass
++from importlib.resources import files
++
++from gnd import input_policy
++from gnd.errors import ModelValidationError, ValidationIssue
++
++
++@dataclass(frozen=True)
++class DefaultOrigin:
++    source: str
++    address: str
++    fields: tuple[str, ...]
++
++
++class _Inherited(dict):
++    """The mapping serializes as the ordinary rule. Metadata survives include composition."""
++    origin: DefaultOrigin
++
++
++def _refuse(source, address, message):
++    raise ModelValidationError([ValidationIssue(path=address, message=f"{source}: {message}", rule_id="authoring:defaults")])
++
++
++def _lists(document):
++    """Yield ordinary rule lists with both schema-index and semantic-selector locations."""
++    yield "$.constraints", "$.constraints", document.get("constraints")
++    for section in ("fact_types", "fact_type_constraints"):
++        elements = document.get(section)
++        if not isinstance(elements, list):
++            continue
++        for position, element in enumerate(elements):
++            if isinstance(element, dict):
++                path = f"$.{section}[{position}].constraints"
++                alternate = f"$.fact_types[id={element.get('id')}].constraints" if section == "fact_types" else path
++                yield path, alternate, element.get("constraints")
++
++
++def _origins(document):
++    if not isinstance(document, dict):
++        return
++    for path, alternate, rules in _lists(document):
++        if isinstance(rules, list):
++            for i, rule in enumerate(rules):
++                if isinstance(rule, _Inherited):
++                    yield (f"{path}[{i}]", f"{alternate}[{i}]"), rule.origin
++
++
++def default_origins(document):
++    return tuple(origin for _, origin in _origins(document))
++
++
++def explain_defaults(issues, document):
++    if not issues:
++        return issues
++    origins = {path: origin for paths, origin in _origins(document) for path in paths}
++    if not origins:
++        return issues
++    result = []
++    for issue in issues:
++        origin = origins.get(issue.path)
++        if origin is None:
++            # Existing validators add suffixes like ".provenance.user_quote".
++            prefix = issue.path
++            while "." in prefix and origin is None:
++                prefix = prefix.rpartition(".")[0]
++                origin = origins.get(prefix)
++        if origin:
++            message = (f"{issue.message} (rule {origin.address} in {origin.source}; "
++                       f"inherited from $.defaults.constraints: {', '.join(origin.fields)})")
++            issue = issue.model_copy(update={"message": message})
++        result.append(issue)
++    return result
++
++
++def load_meta_schema():
++    schema = files("gnd").joinpath("schema/orm-meta.schema.json").read_text(encoding="utf-8")
++    return input_policy.loads(schema)
++
++
++def expand(document, source, byte_limit):
++    if not isinstance(document, dict) or "defaults" not in document:
++        return document
++    defaults = document["defaults"]
++    if not isinstance(defaults, dict) or set(defaults) != {"constraints"} or not isinstance(defaults["constraints"], dict):
++        _refuse(source, "$.defaults", "expected a constraints mapping")
++    values = defaults["constraints"]
++    defs = load_meta_schema()["$defs"]
++    permitted = {"source": defs["source_kind"]["enum"],
++                 **{key: defs["constraint_common"]["properties"][key]["enum"] for key in ("status", "modality")}}
++    for field, value in values.items():
++        if field == "provenance":
++            if not isinstance(value, dict):
++                _refuse(source, "$.defaults.constraints.provenance", "provenance must be a mapping")
++        elif field not in permitted or value not in permitted[field]:
++            _refuse(source, f"$.defaults.constraints.{field}", "unknown field or invalid constraint default")
++    result = deepcopy(document)
++    del result["defaults"]
++    costs = {k: len(json.dumps(v, ensure_ascii=True, default=str).encode()) + len(k) + 4 for k, v in values.items()}
++    added = 0
++    for path, _, rules in _lists(result):
++        if not isinstance(rules, list):
++            continue
++        for i, constraint in enumerate(rules):
++            if not isinstance(constraint, dict):
++                continue
++            fields = tuple(key for key in values if key not in constraint)
++            if fields:
++                added += sum(costs[key] for key in fields)
++                if added > byte_limit:
++                    _refuse(source, "$.defaults", "expanded default fields exceed the model byte budget")
++                rule = _Inherited(constraint)
++                rule.update({key: deepcopy(values[key]) for key in fields})
++                rule.origin = DefaultOrigin(str(source), f"{path}[{i}]", fields)
++                rules[i] = rule
++    return result
+diff --git a/src/gnd/model/_includes.py b/src/gnd/model/_includes.py
+index 2eb98ee5..ebf3e8e9 100644
+--- a/src/gnd/model/_includes.py
++++ b/src/gnd/model/_includes.py
+@@ -101,7 +101,8 @@ def parse_included(raw: bytes, *, include_id: str, path: str) -> dict:
+ 
+ def _structural(document):
+     try:
+-        return _layer1_structural(document)
++        from gnd.model._authoring import explain_defaults
++        return explain_defaults(_layer1_structural(document), document)
+     except (TypeError, ValueError, RecursionError):
+         _refuse('declaration')
+ 
+diff --git a/src/gnd/model/_parsing.py b/src/gnd/model/_parsing.py
+index 211b25d0..a8684c08 100644
+--- a/src/gnd/model/_parsing.py
++++ b/src/gnd/model/_parsing.py
+@@ -128,14 +128,16 @@ def parse_model_document(data: bytes, *, source: str | Path) -> Any:
+ 
+     Inside a ``parse_scope`` the same bytes under the same reader return the
+     document already built, shared and not copied."""
++    from gnd.model._authoring import expand
++
+     scope = _active()
+     if scope is None or len(data) > MAX_MODEL_BYTES:
+-        return _parse_model_document(data, source=source)
++        return expand(_parse_model_document(data, source=source), source, MAX_MODEL_BYTES)
+     key = (hashlib.sha256(data).hexdigest(), _strict_json_source(source))
+     if key not in scope.documents:
+         document = _parse_model_document(data, source=source)
+         scope.documents[key] = [document, _snapshot(document) if _VERIFY else None]
+-    return scope.documents[key][0]
++    return expand(scope.documents[key][0], source, MAX_MODEL_BYTES)
+ 
+ 
+ def _parse_model_document(data: bytes, *, source: str | Path) -> Any:
+diff --git a/src/gnd/model/_validation.py b/src/gnd/model/_validation.py
+index c5f09ba8..b3bfdd18 100644
+--- a/src/gnd/model/_validation.py
++++ b/src/gnd/model/_validation.py
+@@ -35,7 +35,7 @@ import re
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+ from datetime import UTC, date, datetime
+-from importlib.resources import files
++from importlib.resources import files as files  # noqa: PLC0414 -- historical model import
+ from pathlib import Path
+ from typing import Any, Literal
+ 
+@@ -62,6 +62,7 @@ from gnd.errors import (
+     issues_from_validation_error,  # historical compatibility export
+ )
+ from gnd.graphs import strongly_connected_components
++from gnd.model._authoring import load_meta_schema as _load_meta_schema
+ from gnd.model._guarded import (
+     _GUARDED_LITERAL_DOMAIN_WORK,
+     _guarded_alternatives,
+@@ -149,12 +150,6 @@ def yaml_stream_guard_error(path: str | Path) -> str | None:
+ 
+ from gnd.documents import structured_derivation_ids  # historical compatibility export
+ 
+-
+-def _load_meta_schema() -> dict[str, Any]:
+-    schema_text = files("gnd").joinpath("schema/orm-meta.schema.json").read_text(encoding="utf-8")
+-    return _rf7_input.loads(schema_text)
+-
+-
+ #: The keys the structured derivation arm admits. Named here as well as in the
+ #: meta-schema because the hint below has to say WHICH key was wrong, and a
+ #: `oneOf` failure cannot: it can only report that the value matched neither
+diff --git a/tests/fixtures/model-authoring/explicit.orm.json b/tests/fixtures/model-authoring/explicit.orm.json
+new file mode 100644
+index 00000000..120f8f12
+--- /dev/null
++++ b/tests/fixtures/model-authoring/explicit.orm.json
+@@ -0,0 +1,82 @@
++{
++  "version": 1,
++  "model_id": "item-policy",
++  "object_types": [
++    {
++      "id": "item",
++      "name": "Item",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "request",
++      "reading": "{Item} was requested",
++      "roles": [
++        {
++          "object_type": "item",
++          "role_name": "id"
++        }
++      ],
++      "constraints": [
++        {
++          "type": "mandatory",
++          "role": "id",
++          "source": "explicit",
++          "status": "confirmed",
++          "modality": "alethic",
++          "provenance": {
++            "user_quote": "The roles are required."
++          }
++        }
++      ]
++    },
++    {
++      "id": "payment",
++      "reading": "{Item} was paid",
++      "roles": [
++        {
++          "object_type": "item",
++          "role_name": "id"
++        }
++      ],
++      "constraints": [
++        {
++          "type": "mandatory",
++          "role": "id",
++          "source": "explicit",
++          "status": "confirmed",
++          "modality": "alethic",
++          "provenance": {
++            "user_quote": "The roles are required."
++          }
++        }
++      ]
++    },
++    {
++      "id": "billable",
++      "reading": "{Item} is billable",
++      "roles": [
++        {
++          "object_type": "item",
++          "role_name": "id"
++        }
++      ],
++      "derivation": "derived",
++      "derivation_rule": {
++        "body": [
++          {
++            "fact_type": "request",
++            "bind": {
++              "id": "$x"
++            }
++          }
++        ],
++        "head": {
++          "id": "$x"
++        }
++      }
++    }
++  ]
++}
+diff --git a/tests/test_model_and_population_authoring_phase1.py b/tests/test_model_and_population_authoring_phase1.py
+new file mode 100644
+index 00000000..fe09f4d9
+--- /dev/null
++++ b/tests/test_model_and_population_authoring_phase1.py
+@@ -0,0 +1,93 @@
++import hashlib
++import json
++from pathlib import Path
++
++import pytest
++
++from gnd import api
++from gnd.model import ModelValidationError, load_model, load_model_bytes
++from gnd.model._parsing import parse_scope
++
++EXPLICIT = Path(__file__).parent / "fixtures/model-authoring/explicit.orm.json"
++
++
++def compact():
++    doc = json.loads(EXPLICIT.read_bytes())
++    rules = [ft["constraints"][0] for ft in doc["fact_types"] if ft.get("constraints")]
++    fields = ("source", "modality", "status", "provenance")
++    doc["defaults"] = {"constraints": {key: rules[0][key] for key in fields}}
++    for rule in rules:
++        for field in fields:
++            rule.pop(field)
++    return doc
++
++
++def test_defaults_match_explicit_model_and_check(tmp_path):
++    path = tmp_path / EXPLICIT.name
++    raw = json.dumps(compact()).encode()
++    path.write_bytes(raw)
++    assert load_model(path).model_dump() == load_model(EXPLICIT).model_dump()
++    origins = load_model(path).constraint_default_origins
++    assert len(origins) == 2 and origins[0].source == str(path)
++    assert set(origins[0].fields) == {"source", "status", "modality", "provenance"}
++    pop = tmp_path / "pop.json"
++    pop.write_text(json.dumps({"population": {"source": "fixture", "model": EXPLICIT.name, "covers": ["request", "payment"]},
++                               "facts": {"request": [{"id": "a"}], "payment": [{"id": "a"}]}}))
++    assert api.check(path, pop)["verdicts"] == api.check(EXPLICIT, pop)["verdicts"]
++    with parse_scope():
++        for name in ("left.json", "right.json"):
++            assert load_model_bytes(raw, source=name).constraint_default_origins[0].source == name
++    assert path.read_bytes() == raw
++
++
++def test_overrides_and_invalid_defaults(tmp_path):
++    doc = compact()
++    rule = doc["fact_types"][0]["constraints"][0]
++    rule["modality"] = "deontic"
++    rule["provenance"] = {"user_quote": "Local quote"}
++    def load():
++        return load_model_bytes(json.dumps(doc).encode(), source="declaring.json")
++    checked = load()
++    assert checked.fact_types[0]["constraints"][0]["provenance"] == {"user_quote": "Local quote"}
++    assert set(checked.constraint_default_origins[0].fields) == {"source", "status"}
++    rule["modality"] = None
++    with pytest.raises(ModelValidationError) as invalid:
++        load()
++    assert "inherited from $.defaults.constraints" in str(invalid.value)
++    rule["modality"] = "deontic"
++    del doc["defaults"]["constraints"]["provenance"]
++    with pytest.raises(ModelValidationError):
++        load()
++    for field, value in (("bogus", 1), ("source", False), ("provenance", [])):
++        doc["defaults"]["constraints"] = {field: value}
++        with pytest.raises(ModelValidationError, match="declaring.json"):
++            load()
++
++
++def test_each_included_file_and_attachment_owns_its_fields(tmp_path):
++    includes = []
++    for name, modality in (("left", "deontic"), ("right", "alethic")):
++        doc = compact()
++        obj = doc["object_types"][0]
++        obj.update(id=name, name=name.title())
++        fact = doc["fact_types"][0]
++        fact.update(id=name + "_fact", reading="{" + name.title() + "} occurs")
++        fact["roles"][0]["object_type"] = name
++        doc.update(model_id=name, fact_types=[fact])
++        doc["defaults"]["constraints"]["modality"] = modality
++        file = tmp_path / (name + ".orm.json")
++        file.write_text(json.dumps(doc))
++        includes.append({"id": name, "path": file.name, "sha256": hashlib.sha256(file.read_bytes()).hexdigest()})
++    defaults = compact()["defaults"]
++    root = {"version": 5, "includes": includes, "defaults": defaults,
++            "fact_type_constraints": [{"fact_type": "left_fact", "constraints": [{"type": "uniqueness", "roles": ["id"]}]}],
++            "constraints": [{"type": "subset", "id": "self_subset",
++                             "subset_role_seq": [{"fact_type": "left_fact", "role": "id"}],
++                             "superset_role_seq": [{"fact_type": "left_fact", "role": "id"}]}]}
++    path = tmp_path / "combined.orm.json"
++    path.write_text(json.dumps(root))
++    model = load_model(path)
++    assert [f["constraints"][0]["modality"] for f in model.fact_types] == ["deontic", "alethic"]
++    origins = model.constraint_default_origins
++    assert {Path(o.source).name for o in origins} == {"combined.orm.json", "left.orm.json", "right.orm.json"}
++    assert {o.address for o in origins} >= {"$.constraints[0]", "$.fact_type_constraints[0].constraints[0]"}
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index 8aa8c3be..2f19dc92 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -762,6 +762,9 @@
+     "gnd.model._guarded": {
+       "layer": "model"
+     },
++    "gnd.model._authoring": {
++      "layer": "model"
++    },
+     "gnd.model._parsing": {
+       "layer": "model"
+     },

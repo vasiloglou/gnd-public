@@ -1,9 +1,11 @@
 ---
 name: gnd-model-from-text
-description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a natural-language domain description by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
+description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a domain description in a stakeholder dialogue by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
 ---
 
 # GND Model From Text
+
+For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
 
 ## Summary
 
@@ -119,6 +121,7 @@ A host pipeline that runs this skill without a person to answer (an LLM proposin
 - Set `source.mode: unattended`, `source.reviewer: none`, and list every source document in `source.documents` with the SHA-256 of its raw bytes. A growth round declares a new document with a `source-document` operation in its `gnd evolve` proposal.
 - Every object type, fact type and sample row, and every constraint except `common-sense` (which cites `library_entry`) and `induced` (which cites its `induction` evidence), carries a span of the document it came from.
 - Every constraint stays `proposed`, and every constraint this workflow emits stays `deontic`; no `explicit` or `user-supplied` source, since nobody said it.
+- For a partial row rejection, use the [row repair loop](references/unattended-growth.md#repairing-rejected-rows) and send the grower only the rejected slots.
 - Validate with `gnd validate MODEL --document DOC ... --require-documents`, supplying every declared document, not `scripts/validate_model.py`, which checks the schema only and cannot see these rules.
 
 The rules, span units and refusals are in [representation-format.md](../gnd-orm-core/references/representation-format.md) ("Unattended source").

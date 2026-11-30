@@ -1,0 +1,12 @@
+format_version: 2
+population:
+  model: model.yaml
+  model_id: urn:st1:d
+  source: fixture
+  covers: [withdrawn, retained, inspection, catalogued]
+instances: {}
+facts:
+  withdrawn:
+  - {item: scarlet banner}
+  inspection:
+  - {item: scarlet banner}

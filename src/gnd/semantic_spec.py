@@ -29,6 +29,7 @@ def scalar_order(left: Scalar, right: Scalar) -> int:
         return -2
     if (
         left.kind != "number"
+        and left.kind not in ("Decimal", "Rational")
         and left.kind != "date"
         and left.kind != "datetime-aware"
         and left.kind != "datetime-naive"
@@ -1859,6 +1860,10 @@ def guarded_term_binding(binding):
 
 
 def _guarded_term_scalar(value):
+    if value.kind in ("Decimal", "Rational"):
+        from gnd.exact_numbers import parse
+
+        return parse(value.kind, value.token)
     if value.kind == "number":
         rational = Fraction(value.num, value.den)
         return rational.numerator if rational.denominator == 1 else rational
@@ -1875,6 +1880,8 @@ def _guarded_term_syntax(operand, *, keep_tags=False):
             _guarded_term_syntax(argument, keep_tags=keep_tags) for argument in operand.arguments
         ]}
     value = _guarded_term_scalar(operand.literal) if operand.literal is not None else None
+    if operand.tagged and operand.primitive in ("Decimal", "Rational"):
+        return {operand.primitive.lower(): operand.literal.token}
     if keep_tags and operand.tagged:
         return {"date" if operand.primitive == "Date" else "duration_days": value}
     return value

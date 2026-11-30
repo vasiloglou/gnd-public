@@ -1,4 +1,4 @@
-A submission is listed exactly when it is accepted and registered, or invited.
+A submission is scheduled exactly when it is endorsed and filed, or invited.
 Notes and posters are submissions. Every poster on the roster must be invited.
-Note Elm is accepted and registered and shown at Hall. Elm has no invitation. Poster Iris is invited and shown at Hall.
-Note Ash is only accepted. Note Rue is only registered. Poster Yew is accepted, registered and invited; it is shown at Loft.
+Note Elm is endorsed and filed and shown at Hall. Elm has no invitation. Poster Iris is invited and shown at Hall.
+Note Ash is only endorsed. Note Rue is only filed. Poster Yew is endorsed, filed and invited; it is shown at Loft.

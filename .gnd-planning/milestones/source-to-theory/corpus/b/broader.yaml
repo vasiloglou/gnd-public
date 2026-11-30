@@ -13,7 +13,7 @@ object_types:
   primitive: String
   provenance:
     spans:
-    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256:
         7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
 - id: shift
   name: Shift
@@ -21,7 +21,7 @@ object_types:
   primitive: String
   provenance:
     spans:
-    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256:
         7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
 fact_types:
 - id: assigned
@@ -31,7 +31,7 @@ fact_types:
   - {object_type: shift, role_name: shift}
   provenance:
     spans:
-    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256:
         7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
 - id: lamp
   reading: '{Member} carries a lamp'
@@ -39,7 +39,7 @@ fact_types:
   - {object_type: member, role_name: item}
   provenance:
     spans:
-    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256:
         7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
 constraints:
 - type: guarded
@@ -57,6 +57,6 @@ constraints:
       bind: {item: $s}
   provenance:
     spans:
-    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
+    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256:
         7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
     rationale_world_fact: The policy names the night shift.

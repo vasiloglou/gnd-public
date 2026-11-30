@@ -19,20 +19,20 @@ object_types:
   subtype_of: [submission]
   inherits_reference: true
 fact_types:
-- id: accepted
-  reading: '{Submission} is accepted'
+- id: endorsed
+  reading: '{Submission} is endorsed'
   roles:
   - {object_type: submission, role_name: item}
-- id: registered
-  reading: '{Submission} is registered'
+- id: filed
+  reading: '{Submission} is filed'
   roles:
   - {object_type: submission, role_name: item}
 - id: invited
   reading: '{Submission} is invited'
   roles:
   - {object_type: submission, role_name: item}
-- id: listed
-  reading: '{Submission} is listed'
+- id: scheduled
+  reading: '{Submission} is scheduled'
   roles:
   - {object_type: submission, role_name: item}
   derivation: derived
@@ -41,9 +41,9 @@ fact_types:
     head: {item: $s}
     clauses:
     - body:
-      - fact_type: accepted
+      - fact_type: endorsed
         bind: {item: $s}
-      - fact_type: registered
+      - fact_type: filed
         bind: {item: $s}
     - body:
       - fact_type: invited
@@ -52,6 +52,13 @@ fact_types:
   reading: '{Poster} is a poster'
   roles:
   - {object_type: poster, role_name: item}
+  constraints:
+  - type: mandatory
+    role: item
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "Notes and posters are submissions."}
 - id: rostered
   reading: '{Submission} is on the submission roster'
   roles:
@@ -69,6 +76,8 @@ constraints:
   status: confirmed
   antecedent:
   - fact_type: poster_identity
+    bind: {item: $s}
+  - fact_type: rostered
     bind: {item: $s}
   consequent:
     atom:

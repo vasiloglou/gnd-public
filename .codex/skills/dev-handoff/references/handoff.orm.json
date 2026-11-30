@@ -1,0 +1,87 @@
+{
+  "version": 4,
+  "model_id": "urn:devtools:handoff@1",
+  "source": {
+    "kind": "text-conversation",
+    "mode": "one-shot",
+    "confidence": "standard"
+  },
+  "object_types": [
+    {
+      "id": "path",
+      "kind": "value",
+      "name": "Path",
+      "primitive": "String"
+    },
+    {
+      "id": "host",
+      "kind": "value",
+      "name": "Host",
+      "primitive": "String"
+    },
+    {
+      "id": "folder",
+      "kind": "value",
+      "name": "Folder",
+      "primitive": "String"
+    },
+    {
+      "id": "kind",
+      "kind": "value",
+      "name": "Kind",
+      "primitive": "String"
+    },
+    {
+      "id": "files",
+      "kind": "value",
+      "name": "Files",
+      "primitive": "Integer"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "listed",
+      "reading": "{Path} of {Kind} has {Files} files",
+      "roles": [
+        {
+          "role_name": "path",
+          "object_type": "path"
+        },
+        {
+          "role_name": "kind",
+          "object_type": "kind"
+        },
+        {
+          "role_name": "files",
+          "object_type": "files"
+        }
+      ]
+    },
+    {
+      "id": "waived",
+      "reading": "{Path} is explicitly described as unnecessary",
+      "roles": [
+        {
+          "role_name": "path",
+          "object_type": "path"
+        }
+      ]
+    },
+    {
+      "id": "running_job",
+      "reading": "A job is running on {Host} in {Folder}",
+      "roles": [
+        {
+          "role_name": "host",
+          "object_type": "host"
+        },
+        {
+          "role_name": "folder",
+          "object_type": "folder"
+        }
+      ]
+    }
+  ],
+  "constraints": [],
+  "rejected_proposals": []
+}

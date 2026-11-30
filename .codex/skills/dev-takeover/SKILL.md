@@ -55,7 +55,12 @@ Both can be said in plain words ("take over the cache work from the build machin
    branch it lists the notes that exist: switch to the right branch, or tell the
    user that no hand-off was written and continue from the code and the
    project's own files.
-5. **Resolve what it reports.**
+5. **Resolve what it reports.** The snapshot binds the inventory by SHA-256.
+   If the inventory is missing or its digest differs, recover the matching
+   note and inventory from the leaving checkout. With GND, the receiver
+   verifies the extracted prose against the current note and the shipped model.
+   A waived path still appears among missing paths. When GND or the checker is
+   unavailable, the report explains which optional checks ran.
    - The note's commit is missing or not in this branch: fetch, or ask which
      branch was meant.
    - Ignored paths are missing and the next step needs them:

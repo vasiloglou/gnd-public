@@ -1,0 +1,20 @@
+.............F.......................................................... [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 73%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_no_skill_document_instructs_the_module_invocation[gnd-consolidate/SKILL.md] _
+tests/test_public_packaged_invocation_guards.py:85: in test_no_skill_document_instructs_the_module_invocation
+    assert not hits, f'{rel} tells the reader to run GND as a Python module:\n' + '\n'.join(hits) + '\n  Repair: name the installed console script instead — `gnd validate` / `gnd check`. The module form only resolves inside a checkout with an activated environment, and a user who installed GND without cloning it has no such directory (PKG-03, D-13). Drop any `uv run` wrapper too: the binary is on PATH after installation, and a project runner in front of it reintroduces the project-directory assumption by the back door.'
+E   AssertionError: gnd-consolidate/SKILL.md tells the reader to run GND as a Python module:
+E         line 8: Use a terminal in the model's workspace. Run `gnd consolidate candidates MODEL` to inspect all six signals and their evidence. Use `python -m gnd.evolve.consolidation MODEL --minimum-score 85 --max-decisions 20` to get the next eligible group. Keep the score threshold across the run. Discovery defaults to 20,000,000 charged items and 1,000,000 distinct name pairs. A complete search exits 0 even if it finds no groups. Exit 19 means discovery stopped at its item or pair budget. Read the JSON reason and the warning on stderr. Partial groups are sorted by score and group ID, and unseen groups can rank higher. The decision driver selects a group only after a complete search. Its partial report gives the configured limits, work charged to completed decisions and the allowance available when the current scan started. Increase the limiting option and repeat the command to continue. For each member, search the authored model for role and constraint references, then read the cited documents at their normalized character offsets and verify their excerpt digests.
+E         line 30: Run `python -m gnd.evolve.consolidation MODEL --decision decision.json` with the same budget options. On `completed`, check the conformance exit and load the next group. The model directory holds the durable journal under `.gnd-consolidation`. Keep it together with the model. After interruption rerun the command without a decision to finish the pending action. Repeating the same completed decision returns its ID. Stop on `decision-limit`, `items-limit`, `pairs-limit`, `no-eligible-group`, a refusal, or a group for which the reviewer needs more evidence. The workflow never touches git.
+E         line 43: python -m gnd.evolve.consolidation codes.json > next.json
+E         line 45: python -m gnd.evolve.consolidation codes.json --decision decision.json
+E         line 46: python -m gnd.evolve.consolidation codes.json
+E       Repair: name the installed console script instead — `gnd validate` / `gnd check`. The module form only resolves inside a checkout with an activated environment, and a user who installed GND without cloning it has no such directory (PKG-03, D-13). Drop any `uv run` wrapper too: the binary is on PATH after installation, and a project runner in front of it reintroduces the project-directory assumption by the back door.
+E   assert not ["    line 8: Use a terminal in the model's workspace. Run `gnd consolidate candidates MODEL` to inspect all six signa...volve.consolidation codes.json --decision decision.json', '    line 46: python -m gnd.evolve.consolidation codes.json']
+=========================== short test summary info ============================
+FAILED tests/test_public_packaged_invocation_guards.py::test_no_skill_document_instructs_the_module_invocation[gnd-consolidate/SKILL.md]
+1 failed, 292 passed in 0.40s

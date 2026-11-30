@@ -1,0 +1,34 @@
+=== Header ===
+Complete deterministic ORM review; version=2 model_id="urn:gnd:leaflet-desk:evening-proof-notes" source={"artifacts":["source.txt"],"kind":"text-conversation","mode":"one-shot"}
+
+=== Object Types ===
+[object-type:color_pass_received] ColorPassReceived is a value of type Boolean. canonical={"id":"color_pass_received","kind":"value","name":"ColorPassReceived","primitive":"Boolean"}
+[object-type:margin_edge] MarginEdge is a value of type String. canonical={"id":"margin_edge","kind":"value","name":"MarginEdge","primitive":"String"}
+[object-type:margin_millimeters] MarginMillimeters is a value of type Number. Description: 'A measured margin length in millimeters.'. canonical={"description":{"summary":"A measured margin length in millimeters."},"id":"margin_millimeters","kind":"value","name":"MarginMillimeters","primitive":"Number"}
+[object-type:press] Press is identified by PressDesignation. reference={"mode":"popular","value_type":"press_designation"} canonical={"id":"press","kind":"entity","name":"Press","reference":{"mode":"popular","value_type":"press_designation"}}
+[object-type:press_designation] PressDesignation is a value of type String. canonical={"id":"press_designation","kind":"value","name":"PressDesignation","primitive":"String"}
+[object-type:proof] Proof is identified by ProofName. reference={"mode":"popular","value_type":"proof_name"} canonical={"id":"proof","kind":"entity","name":"Proof","reference":{"mode":"popular","value_type":"proof_name"}}
+[object-type:proof_name] ProofName is a value of type String. canonical={"id":"proof_name","kind":"value","name":"ProofName","primitive":"String"}
+[object-type:reader] Reader is identified by ReaderDesignation. reference={"mode":"popular","value_type":"reader_designation"} canonical={"id":"reader","kind":"entity","name":"Reader","reference":{"mode":"popular","value_type":"reader_designation"}}
+[object-type:reader_designation] ReaderDesignation is a value of type String. canonical={"id":"reader_designation","kind":"value","name":"ReaderDesignation","primitive":"String"}
+[object-type:stock_finish] StockFinish is a value of type String. canonical={"id":"stock_finish","kind":"value","name":"StockFinish","primitive":"String"}
+
+=== Fact Types ===
+[fact-type:desk_measured_proof_margin] For Proof on Press using StockFinish stock, the leaflet desk measured the MarginEdge margin at MarginMillimeters mm. reading="For {Proof} on {Press} using {StockFinish} stock, the leaflet desk measured the {MarginEdge} margin at {MarginMillimeters} mm" canonical={"id":"desk_measured_proof_margin","reading":"For {Proof} on {Press} using {StockFinish} stock, the leaflet desk measured the {MarginEdge} margin at {MarginMillimeters} mm"}
+[role:desk_measured_proof_margin:proof] proof is played by Proof. canonical={"object_type":"proof","role_name":"proof"}
+[role:desk_measured_proof_margin:press] press is played by Press. canonical={"object_type":"press","role_name":"press"}
+[role:desk_measured_proof_margin:stock] stock is played by StockFinish. canonical={"object_type":"stock_finish","role_name":"stock"}
+[role:desk_measured_proof_margin:edge] edge is played by MarginEdge. canonical={"object_type":"margin_edge","role_name":"edge"}
+[role:desk_measured_proof_margin:millimeters] millimeters is played by MarginMillimeters. canonical={"object_type":"margin_millimeters","role_name":"millimeters"}
+[fact-type:proof_color_pass_receipt] Whether Proof received a color pass is ColorPassReceived. reading="Whether {Proof} received a color pass is {ColorPassReceived}" canonical={"id":"proof_color_pass_receipt","reading":"Whether {Proof} received a color pass is {ColorPassReceived}"}
+[role:proof_color_pass_receipt:proof] proof is played by Proof. canonical={"object_type":"proof","role_name":"proof"}
+[role:proof_color_pass_receipt:received] received is played by ColorPassReceived. canonical={"object_type":"color_pass_received","role_name":"received"}
+[fact-type:proof_qualifies_for_display_queue_by_both_passes] Proof qualifies for the leaflet desk's display queue by receiving both passes. This fact type is derived: when proof_received_legibility_pass(proof = $proof) and proof_color_pass_receipt(proof = $proof, received = true), derive (proof = $proof) reading="{Proof} qualifies for the leaflet desk's display queue by receiving both passes" derivation="derived" derivation_rule={"body":[{"bind":{"proof":"$proof"},"fact_type":"proof_received_legibility_pass"},{"bind":{"proof":"$proof","received":true},"fact_type":"proof_color_pass_receipt"}],"head":{"proof":"$proof"}} storage="computed" canonical={"derivation":"derived","derivation_rule":{"body":[{"bind":{"proof":"$proof"},"fact_type":"proof_received_legibility_pass"},{"bind":{"proof":"$proof","received":true},"fact_type":"proof_color_pass_receipt"}],"head":{"proof":"$proof"}},"id":"proof_qualifies_for_display_queue_by_both_passes","reading":"{Proof} qualifies for the leaflet desk's display queue by receiving both passes","storage":"computed"}
+[role:proof_qualifies_for_display_queue_by_both_passes:proof] proof is played by Proof. canonical={"object_type":"proof","role_name":"proof"}
+[fact-type:proof_received_legibility_pass] Proof received a legibility pass. reading="{Proof} received a legibility pass" canonical={"id":"proof_received_legibility_pass","reading":"{Proof} received a legibility pass"}
+[role:proof_received_legibility_pass:proof] proof is played by Proof. canonical={"object_type":"proof","role_name":"proof"}
+[fact-type:reader_reported_caption_easier_to_read] Reader reported that Proof's caption was easier to read on the StockFinish (easier_stock) sheet than on the StockFinish (comparison_stock) sheet. Repeated object-type roles are named reader and proof and easier_stock and comparison_stock. reading="{Reader} reported that {Proof}'s caption was easier to read on the {StockFinish:easier_stock} sheet than on the {StockFinish:comparison_stock} sheet" canonical={"id":"reader_reported_caption_easier_to_read","reading":"{Reader} reported that {Proof}'s caption was easier to read on the {StockFinish:easier_stock} sheet than on the {StockFinish:comparison_stock} sheet"}
+[role:reader_reported_caption_easier_to_read:reader] reader is played by Reader. canonical={"object_type":"reader","role_name":"reader"}
+[role:reader_reported_caption_easier_to_read:proof] proof is played by Proof. canonical={"object_type":"proof","role_name":"proof"}
+[role:reader_reported_caption_easier_to_read:easier_stock] easier_stock is played by StockFinish. canonical={"object_type":"stock_finish","role_name":"easier_stock"}
+[role:reader_reported_caption_easier_to_read:comparison_stock] comparison_stock is played by StockFinish. canonical={"object_type":"stock_finish","role_name":"comparison_stock"}

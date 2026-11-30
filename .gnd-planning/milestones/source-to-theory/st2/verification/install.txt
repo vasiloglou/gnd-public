@@ -1,0 +1,4 @@
+claude/project -> /private/tmp/gnd-st2/project/.claude/skills
+  placed 76 file(s)
+codex/project -> /private/tmp/gnd-st2/project/.codex/skills
+  placed 76 file(s)

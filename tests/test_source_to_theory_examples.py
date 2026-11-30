@@ -272,8 +272,12 @@ def test_fixture_and_prompt_manifest():
     import hashlib
 
     manifest = json.loads((HOME / "grading/manifest.json").read_text())
+    # The ST1 receipt names the prototype prompt bytes. ST2 ships successor prompts.
+    snapshot = HOME / "st2/st1-prompt-snapshot"
+    historical = {"src/gnd/skills/gnd-authoring/SKILL.md": snapshot / "guide.txt",
+                  "src/gnd/skills/gnd-authoring/review.md": snapshot / "reader.txt"}
     for name, expected in manifest.items():
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected, name
+        assert hashlib.sha256(historical.get(name, ROOT / name).read_bytes()).hexdigest() == expected, name
 
 
 @pytest.mark.parametrize("view", ["model", "population"])

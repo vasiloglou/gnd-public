@@ -112,7 +112,7 @@ Before eliciting examples, ask the user:
 
 If no answer: default to **MVP-fast** when the stated goal is a prototype or an MVP slice, and to **Guided** otherwise. Record the choice in `source.mode` of the YAML.
 
-For a source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
+For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
 
 #### Unattended mode — no human in the loop
 

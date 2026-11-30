@@ -1,11 +1,11 @@
 ---
 name: gnd-authoring
-description: Author a source-grounded GND ORM program from prose and independently compare GND's verbalization with the source. Use for unattended formalization of findings, definitions, implications, alternatives, and their supporting facts.
+description: Author a standalone GND ORM program from one document, independently review its verbalization, and test compression. Use for unattended formalization of findings, definitions, implications, alternatives, and their supporting facts.
 ---
 
 # Author a theory from text
 
-The host makes two calls with separate contexts. The first receives the source, this language guide, and any starting model. It produces a candidate model and the population needed to express the document's claims. The second receives the original source and GND's rendering of that candidate. Neither call needs questions supplied by a user.
+Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [model from text](../gnd-model-from-text/SKILL.md). For a specified change to an existing model, select [model evolution](../gnd-model-evolve/SKILL.md).
 
 ## Author call
 
@@ -39,12 +39,21 @@ derivation_rule:
 
 An invited submission qualifies on its own. An accepted submission without registration or invitation has no derivation from these facts. If the text says only “listed submissions must be registered,” the implication goes the other way and expresses a requirement. If a paper reports “over 15,000,” an exact-count row for 15,000 loses the claim. Preserve the lower bound or record the gap. Missing observations cannot by themselves justify an explicit negative fact.
 
-When extending a model, search existing readings, role directions and definitions, changing search paths as needed. Reuse equivalent predicates. Introduce a new predicate or type when it preserves a distinction the current vocabulary loses. Keep the source wording for unsupported logic and identify the missing construct. A quoted rule or an author's reported conclusion carries no executable proof. Once the claims are represented, try factoring repeated readings into shared predicates, subtypes or value types. Recheck the same source-backed rows and rule examples after each simplification, including the near misses. Apply the [unattended source and growth contract](../gnd-model-from-text/references/unattended-growth.md) to proposed changes in that mode, including its evidence requirements, additive gates and reply vocabulary.
+Deliver the loadable model, its source-backed population and a separate claim ledger. Give each ledger entry a passage locator, the claim and its status (observation, definition, requirement, attributed finding or deduction), and the model IDs and named row bindings that express it. For a gap, name the missing evidence or language capability. Preserve table coordinates, units, signs, bounds and unreported cells. When reporting a proposed explanation, retain its attribution and qualifications.
 
-## Between calls
+## Check and compare
 
-Validate the candidate with `gnd validate MODEL` (include the required source documents in unattended mode). Check its population with `gnd check MODEL POPULATION` and inspect failures, unchecked and vacuous results. Exercise rules with a qualifying example and a near miss when possible. Keep invented test rows in a separate population. For a claimed derivation, check that the conclusion follows from premises without using the conclusion itself as evidence.
+1. Run `gnd validate MODEL`. For an unattended model bind the source using `--document SOURCE --require-documents`. Run `gnd check MODEL POPULATION --format json` and inspect individual verdicts, coverage and offending bindings, including warnings at exit zero. Repair check failures. Report unresolved warnings or missing coverage.
+2. For each computed conclusion, trace its premises. Exercise a positive witness and perturb a necessary premise with alternative paths controlled. Keep synthetic probes separate. A claimed output row used to check the computed extension cannot supply a premise for its own proof.
+3. Render with `gnd verbalize model MODEL` and `gnd verbalize population MODEL POPULATION --format jsonl`. Give a fresh reader the [source-comparison prompt](review.md), the complete original source and both full official outputs. Use neutral packet names. Keep the author's ledger, conversation, probes, answer keys and other candidates outside the reader's context and filesystem access. Record the scope examined, official redactions, unavailable or truncated output, and any warning separately.
+4. Bind the comparison to the source, model, population and rendered bytes by digest. Repair material contradictions, unsupported additions and substantive omissions, then regenerate the outputs and repeat the independent comparison. If a material gap remains, deliver the qualified result and identify what blocks compression.
 
-Render the candidate with `gnd verbalize model MODEL` and its source-backed rows with `gnd verbalize population MODEL POPULATION --format jsonl`. The compact growth view omits material needed for review. For an extension, mark the changed element IDs and rows, with enough surrounding definitions to read them. Preserve locators, status, redactions and renderer limitations. Keep hypothetical test rows out of the source review.
+## Compress a reviewed program
 
-Start a fresh call with the [source-comparison prompt](review.md), the source and those actual renderings. Keep the author's interpretation, self-assessment and conversation out of the review context. Supply renderings as data, including any author-written rationale they contain. The host keeps the review paired with the candidate it checked. If the author revises the candidate, regenerate its verbalization before reviewing it again. In a milestone, the driving agent follows the [record contract](../gnd-orm-core/references/milestone-record-format.md). GND itself never touches git.
+Freeze the reviewed baseline. On a separate copy inspect the type hierarchy and ORM model for common relations on a supertype, meaningful subtypes, and repeated value types. Compare role identity, scope, modality, domains, units and independent coverage declarations before merging anything. Map affected types, rules and old rows to their new bindings. Retaining an already factored model is a valid result.
+
+Validate and check the alternative. Replay the same source answers, positive witnesses, counterexamples, premise perturbations and partially covered populations on both versions. A lifted requirement that now applies to another subtype or a previously unchecked conclusion that becomes a failure changes the contract. Measure schema and population tokens separately with the same official renderers and tokenizer. Record which representation got smaller.
+
+For a changed candidate, obtain a fresh comparison of the source against its complete new renderings before adoption. Keep the reviewed original if the rewrite changes supported meaning, checking behavior, or yields no useful saving. Deliver the selected model and population with their ledger, source comparison, verification evidence and compression decision.
+
+In a milestone, the driving agent follows the [record contract](../gnd-orm-core/references/milestone-record-format.md). GND itself never touches git.

@@ -1,0 +1,71 @@
+{
+  "format_version": 2,
+  "population": {
+    "model": "model.orm.yaml",
+    "model_id": "urn:gnd:leaflet-desk:evening-proof-notes",
+    "source": "agent-output",
+    "covers": [
+      "proof_received_legibility_pass",
+      "proof_color_pass_receipt",
+      "proof_qualifies_for_display_queue_by_both_passes",
+      "desk_measured_proof_margin",
+      "reader_reported_caption_easier_to_read"
+    ]
+  },
+  "facts": {
+    "proof_received_legibility_pass": [
+      {
+        "proof": "Juniper"
+      },
+      {
+        "proof": "Elm"
+      }
+    ],
+    "proof_color_pass_receipt": [
+      {
+        "proof": "Juniper",
+        "received": true
+      },
+      {
+        "proof": "Elm",
+        "received": false
+      }
+    ],
+    "proof_qualifies_for_display_queue_by_both_passes": [
+      {
+        "proof": "Juniper"
+      }
+    ],
+    "desk_measured_proof_margin": [
+      {
+        "proof": "Juniper",
+        "press": "amber press",
+        "stock": "matte",
+        "edge": "top",
+        "millimeters": 8
+      },
+      {
+        "proof": "Juniper",
+        "press": "amber press",
+        "stock": "matte",
+        "edge": "bottom",
+        "millimeters": 11
+      },
+      {
+        "proof": "Juniper",
+        "press": "amber press",
+        "stock": "gloss",
+        "edge": "top",
+        "millimeters": 10
+      }
+    ],
+    "reader_reported_caption_easier_to_read": [
+      {
+        "reader": "evening reader",
+        "proof": "Juniper",
+        "easier_stock": "matte",
+        "comparison_stock": "gloss"
+      }
+    ]
+  }
+}

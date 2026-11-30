@@ -1,0 +1,33 @@
+{
+  "steward": 1,
+  "cli_sessions": [
+    "author",
+    "compressor",
+    "control-reader-a",
+    "control-reader-b",
+    "grader",
+    "initial-reader",
+    "post-reader",
+    "trial-01",
+    "trial-02",
+    "trial-03",
+    "trial-04",
+    "trial-05",
+    "trial-06",
+    "trial-07",
+    "trial-08",
+    "trial-09",
+    "trial-10"
+  ],
+  "total": 18,
+  "cap": 20,
+  "claude_diff_review_budget": 1,
+  "metered_cli_tokens": {
+    "input_tokens": 454177,
+    "cached_input_tokens": 179200,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 36969,
+    "reasoning_output_tokens": 3243
+  },
+  "steward_tokens": "not metered"
+}

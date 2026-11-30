@@ -1,0 +1,170 @@
+{
+  "model": {
+    "source": {
+      "exit": 0,
+      "counts": {
+        "pass": 3,
+        "fail": 0,
+        "warning": 0,
+        "unchecked": 0,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "pass"
+      ],
+      "offenders": []
+    },
+    "near-miss": {
+      "exit": 1,
+      "counts": {
+        "pass": 2,
+        "fail": 1,
+        "warning": 0,
+        "unchecked": 0,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "fail"
+      ],
+      "offenders": []
+    },
+    "partial": {
+      "exit": 4,
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "warning": 0,
+        "unchecked": 1,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "unchecked"
+      ],
+      "offenders": []
+    }
+  },
+  "compact": {
+    "source": {
+      "exit": 0,
+      "counts": {
+        "pass": 3,
+        "fail": 0,
+        "warning": 0,
+        "unchecked": 0,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "pass"
+      ],
+      "offenders": []
+    },
+    "near-miss": {
+      "exit": 1,
+      "counts": {
+        "pass": 2,
+        "fail": 1,
+        "warning": 0,
+        "unchecked": 0,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "fail"
+      ],
+      "offenders": []
+    },
+    "partial": {
+      "exit": 4,
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "warning": 0,
+        "unchecked": 1,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "unchecked"
+      ],
+      "offenders": []
+    }
+  },
+  "lifted": {
+    "source": {
+      "exit": 1,
+      "counts": {
+        "pass": 2,
+        "fail": 1,
+        "warning": 0,
+        "unchecked": 0,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "pass"
+      ],
+      "offenders": [
+        [
+          {
+            "$s": "Ash"
+          },
+          {
+            "$s": "Elm"
+          },
+          {
+            "$s": "Rue"
+          }
+        ]
+      ]
+    },
+    "near-miss": {
+      "exit": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 2,
+        "warning": 0,
+        "unchecked": 0,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "fail"
+      ],
+      "offenders": [
+        [
+          {
+            "$s": "Ash"
+          },
+          {
+            "$s": "Elm"
+          },
+          {
+            "$s": "Rue"
+          }
+        ]
+      ]
+    },
+    "partial": {
+      "exit": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 1,
+        "warning": 0,
+        "unchecked": 1,
+        "vacuous": 0
+      },
+      "derivation_verdicts": [
+        "unchecked"
+      ],
+      "offenders": [
+        [
+          {
+            "$s": "Ash"
+          },
+          {
+            "$s": "Elm"
+          },
+          {
+            "$s": "Rue"
+          }
+        ]
+      ]
+    }
+  }
+}

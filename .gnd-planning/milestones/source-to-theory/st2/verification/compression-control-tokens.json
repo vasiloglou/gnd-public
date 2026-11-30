@@ -1,0 +1,52 @@
+{
+  "a/model": {
+    "schema": {
+      "sha256": "ea13199f75030f64a3e069586d06ea937abf2d484e08c22d2475f1418608f243",
+      "tokens": 1359
+    },
+    "rows": {
+      "sha256": "c32e48ec964c434f2a51dda8c0988af85d62dadcd2a4cdcb39a9721d82236cb6",
+      "tokens": 504
+    }
+  },
+  "a/compact": {
+    "schema": {
+      "sha256": "8c678e1f6238dfa7c624d4d2b0c4f2cc5b5e7db9c6f6690e0ab7e38464f68b58",
+      "tokens": 1262
+    },
+    "rows": {
+      "sha256": "4c04b79b2e596207f3aabd8501831cd9c4d073eb82e236f5435aeafcd30c06d1",
+      "tokens": 504
+    }
+  },
+  "a/lifted": {
+    "schema": {
+      "sha256": "4e2f16f74f635118543c051d480cd0464805a82c3852f7c812fb544b0f0244f7",
+      "tokens": 1242
+    },
+    "rows": {
+      "sha256": "4c04b79b2e596207f3aabd8501831cd9c4d073eb82e236f5435aeafcd30c06d1",
+      "tokens": 504
+    }
+  },
+  "c/model": {
+    "schema": {
+      "sha256": "d72267137226a68dcee3621c8a14161f036b7f4a7092068c1bcaf7371d9149b4",
+      "tokens": 543
+    },
+    "rows": {
+      "sha256": "119bdc8a653bbf67777d485fc3a76a6eadb1e6bbdbed98513462eb57c917e7a2",
+      "tokens": 87
+    }
+  },
+  "c/compact": {
+    "schema": {
+      "sha256": "4b052a2f6166660ce524c5fab1c0ee42fa931d75625251882d8c748333260c57",
+      "tokens": 536
+    },
+    "rows": {
+      "sha256": "90b6e2faf7a2dad2a844e3e499bbeb80c2e1517c0bc414b3b3ebfc12dfd2a869",
+      "tokens": 84
+    }
+  }
+}

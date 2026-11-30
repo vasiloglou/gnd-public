@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/cross-model-consolidation/notes/cross-model-consolidation-plan.md",
+    "sha256": "b1562121c957d7982c0353724f5dff696204ed3dce067fa22c3c2a56a5eb4ce0",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/cross-model-consolidation/notes/close-results.md",
+    "sha256": "256e37d80789f2f61f8710181da8535a52612436ae1f145d476ac4e4e92565b2",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/cross-model-consolidation/notes/close-delta.md",
+    "sha256": "f2746f34e885bc28c26eee851b867dfbc7820fe9fbbb3b81ad55d145f5f93114",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Cross-model consolidation milestone close",
+    "criteria": [
+      "Decide whether the measured outcomes meet the approved #365 and #372 requirements. Check discovery, input parity, publication, source-specific fidelity, recovery, verification, and disposition of the independent CC3 diff review. Distinguish the original issue and each separately frozen case. The lack of an exhaustive benchmark roster and the unknown subtype disjointness are limits of A.txt and B.txt. Cite a concrete discrepancy and a named artifact for each concern, or explain what you verified if you approve.",
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer."
+    ]
+  }
+}

@@ -1,48 +1,59 @@
 {
   "phase": "CC3",
-  "status": "open",
-  "implementation": "5d091d26",
-  "date": "2026-11-30",
-  "focused_publication_tests": {
-    "passed": 34
+  "implementation": "24926b11597389a97534a3193a59f3d295652b7c",
+  "scope": "Repaired CC3 publication and phase review. Milestone close is a separate decision.",
+  "gnd_version": "0.6.0",
+  "gates": [
+    {
+      "command": "python -m pytest -q tests/test_consolidation_publication.py tests/test_consolidation_measurement_review.py --tb=short",
+      "exit": 0,
+      "output": "46 passed in 24.62s"
+    },
+    {
+      "command": "python -m pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py tests/test_consolidation_measurement_review.py tests/test_consolidation_nominations.py tests/test_cross_model_consolidation.py tests/test_consolidation_publication.py tests/test_consolidation_candidates.py tests/test_consolidation_loop.py --tb=short",
+      "exit": 1,
+      "output": "1 failed, 1032 passed, 2 deselected in 177.08s (0:02:57)"
+    },
+    {
+      "command": "python -m pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py tests/test_consolidation_measurement_review.py tests/test_consolidation_nominations.py tests/test_cross_model_consolidation.py tests/test_consolidation_publication.py tests/test_consolidation_candidates.py tests/test_consolidation_loop.py tests/test_model_verbalization.py tests/test_rule_verbalization.py tests/test_v62_phase6_verbalization.py tests/test_model_and_population_authoring_phase1.py tests/test_source_to_theory_examples.py tests/test_compact_model_authoring.py --tb=short",
+      "exit": 1,
+      "output": "3 failed, 1147 passed, 2 deselected in 234.74s (0:03:54)",
+      "additional_diagnostic": "The two rule-verbalization corpus failures reproduced independently at bee0334e."
+    },
+    {
+      "command": "python -m pytest -q tests/test_rule_verbalization.py -k 't2_corpus_floors or t3_parity_and_t3b_mutation_control' --tb=short (bee0334e)",
+      "exit": 1,
+      "output": "2 failed, 56 deselected in 8.67s"
+    },
+    {
+      "command": "ruff check --no-cache --output-format json",
+      "exit": 1,
+      "output": "14 baseline findings. No additional entries."
+    },
+    {
+      "command": "python -m pytest -q tests/test_rf1_layering.py --tb=short",
+      "exit": 1,
+      "output": "1 failed, 30 passed in 2.99s"
+    },
+    {
+      "command": "python scripts/components_index.py --no-cache changed --base 1d7557a2 --strict",
+      "exit": 0,
+      "output": "0 to fix, 0 warning(s), 0 to reread"
+    }
+  ],
+  "accepted_historical_failures": [
+    "historical link in source-to-theory/notes/close-review/closure-results.md",
+    "five-module gnd.model parent-initialization cycle",
+    "fourteen DVT lint entries"
+  ],
+  "single_root_compatibility": "Compared with the CC1 frozen compatibility controls.",
+  "prior_verification": "verification-at-5d091d26.json",
+  "independent_diff": "fable-final-review/review.md",
+  "repair_review": "fable-final-review/repair-review.md",
+  "additional_diagnostics": {
+    "failing_rule": "observed_region, unrecognized-term",
+    "introduced_by_milestone": false,
+    "status": "Historical defect in standalone rule verbalization, outside the required project guards. Open for the rule verbalization maintainer."
   },
-  "regression_selection": {
-    "passed": 1088,
-    "failed": 1,
-    "deselected": 2,
-    "baseline_failure": "tests/test_development_scaffold.py::test_reference_closure_and_declared_bootstrap",
-    "historical_link": "source-to-theory/notes/close-review/closure-results.md -> 001-plan-gate.md",
-    "timing": "before adding the partial-stage and mixed-mode probes, which passed in the focused run"
-  },
-  "query_policy": {
-    "passed": 17
-  },
-  "layer_suite": {
-    "passed": 30,
-    "failed": 1,
-    "baseline_failure": "tests/test_rf1_layering.py::test_package_initialization_core_ratchet",
-    "current_layer_measurement_identical_to_baseline": true
-  },
-  "lint": {
-    "ruff_findings": 14,
-    "exact_match_to_accepted_paths_locations_codes_messages": true
-  },
-  "one_root_compatibility": "All frozen CC1 fields match.",
-  "four_routes": {
-    "ordinary_cli_validate_with_source_documents": 4,
-    "answers_per_route": 7,
-    "unique_approval_subjects": 4,
-    "evidence": "route-evidence.json"
-  },
-  "blind_readers": {
-    "original": "Recovered observations, identified missing prose for subtype memberships.",
-    "swapped": "Detected both source projection swaps.",
-    "corrected": "All seven observations supported. Entity equivalence and role widening remain open."
-  },
-  "independent_phase_diff": {
-    "reviewer": "Fable 5.2 high",
-    "verdict_on_initial_diff": "request changes",
-    "evidence": "fable-review/disposition.md"
-  },
-  "close_panel": "not run"
+  "blind_review": "reviewed-measurements/blind-review/review.md"
 }

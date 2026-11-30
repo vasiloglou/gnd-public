@@ -1,0 +1,349 @@
+{
+  "baseline_commit": "bee0334e57ee2210c82d4cc86feeaa19e3d63891",
+  "cli": {
+    "complete": {
+      "exit": 0,
+      "report": {
+        "complete": true,
+        "groups": [
+          {
+            "evidence": [
+              {
+                "id": "archived",
+                "name": "archived",
+                "player_spans": {
+                  "code": []
+                },
+                "reading": "{Code} is listed",
+                "role_players": [
+                  "code"
+                ],
+                "samples": [
+                  {
+                    "row": 0,
+                    "span": {
+                      "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                      "end": 6,
+                      "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                      "start": 0
+                    }
+                  }
+                ],
+                "spans": [
+                  {
+                    "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                    "end": 6,
+                    "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                    "start": 0
+                  }
+                ]
+              },
+              {
+                "id": "listed",
+                "name": "listed",
+                "player_spans": {
+                  "code": []
+                },
+                "reading": "{Code} is listed",
+                "role_players": [
+                  "code"
+                ],
+                "samples": [
+                  {
+                    "row": 0,
+                    "span": {
+                      "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                      "end": 6,
+                      "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                      "start": 0
+                    }
+                  }
+                ],
+                "spans": [
+                  {
+                    "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                    "end": 6,
+                    "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                    "start": 0
+                  }
+                ]
+              }
+            ],
+            "evidence_sha256": "6295b2c5ed56c343bd5cd24fd3246a3278ed8c346f379afde039d5037c6fe0f7",
+            "group_id": "1b9bcf8deb6bbaefa62f93201044c4c363ed4dcdb521666d1ed1d3f3089cb752",
+            "kind": "fact",
+            "members": [
+              "archived",
+              "listed"
+            ],
+            "score": 90,
+            "signal": "reading-shape"
+          },
+          {
+            "evidence": [
+              {
+                "id": "archived",
+                "name": "archived",
+                "player_spans": {
+                  "code": []
+                },
+                "reading": "{Code} is listed",
+                "role_players": [
+                  "code"
+                ],
+                "samples": [
+                  {
+                    "row": 0,
+                    "span": {
+                      "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                      "end": 6,
+                      "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                      "start": 0
+                    }
+                  }
+                ],
+                "spans": [
+                  {
+                    "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                    "end": 6,
+                    "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                    "start": 0
+                  }
+                ]
+              },
+              {
+                "id": "listed",
+                "name": "listed",
+                "player_spans": {
+                  "code": []
+                },
+                "reading": "{Code} is listed",
+                "role_players": [
+                  "code"
+                ],
+                "samples": [
+                  {
+                    "row": 0,
+                    "span": {
+                      "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                      "end": 6,
+                      "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                      "start": 0
+                    }
+                  }
+                ],
+                "spans": [
+                  {
+                    "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                    "end": 6,
+                    "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                    "start": 0
+                  }
+                ]
+              }
+            ],
+            "evidence_sha256": "6295b2c5ed56c343bd5cd24fd3246a3278ed8c346f379afde039d5037c6fe0f7",
+            "group_id": "4540993708be747614aa90c0e3dd326606f456baaa0f5966ae34f1f7e6ea81f4",
+            "kind": "fact",
+            "members": [
+              "archived",
+              "listed"
+            ],
+            "score": 90,
+            "signal": "role-players"
+          }
+        ],
+        "reason": "complete",
+        "schema_version": 1,
+        "work": {
+          "items": 54,
+          "pairs": 0
+        }
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3dc1986bf3d701955ee86b7694e4b978a43769dcf528700e997833e1b60bcecb"
+    },
+    "partial": {
+      "exit": 19,
+      "report": {
+        "complete": false,
+        "groups": [],
+        "reason": "items-limit",
+        "schema_version": 1,
+        "work": {
+          "items": 0,
+          "pairs": 0
+        }
+      },
+      "stderr_sha256": "65ad22c6a2cbf19df4f28c42ee34fb858f20a69d8b3e742d22a75a3b57764264",
+      "stdout_sha256": "14602c905ec9522faaed03244098cdc675d2d5b6640f13b37641d5744c458bf7"
+    }
+  },
+  "decisions": {
+    "first": "1b9bcf8deb6bbaefa62f93201044c4c363ed4dcdb521666d1ed1d3f3089cb752",
+    "first_evidence": "6295b2c5ed56c343bd5cd24fd3246a3278ed8c346f379afde039d5037c6fe0f7",
+    "leave": "bff399d21db20c3727e96173c815f6b74c226453d0619c02e93d6bed167e0bfa",
+    "next": "4540993708be747614aa90c0e3dd326606f456baaa0f5966ae34f1f7e6ea81f4",
+    "retry_reason": "already-completed"
+  },
+  "fixture": "tests/test_consolidation_loop.py::workspace",
+  "growth_sha256": "42306f3744f4cb13baee6e79a62f4b66b9fcab69ee7339143b72b7dea57db6dc",
+  "model_sha256": "754453934a40ba45acfb192a63e35dcbf2681490694dfa8acce3d6127cd5f4e3",
+  "python": {
+    "complete": true,
+    "groups": [
+      {
+        "evidence": [
+          {
+            "id": "archived",
+            "name": "archived",
+            "player_spans": {
+              "code": []
+            },
+            "reading": "{Code} is listed",
+            "role_players": [
+              "code"
+            ],
+            "samples": [
+              {
+                "row": 0,
+                "span": {
+                  "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                  "end": 6,
+                  "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                  "start": 0
+                }
+              }
+            ],
+            "spans": [
+              {
+                "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                "end": 6,
+                "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                "start": 0
+              }
+            ]
+          },
+          {
+            "id": "listed",
+            "name": "listed",
+            "player_spans": {
+              "code": []
+            },
+            "reading": "{Code} is listed",
+            "role_players": [
+              "code"
+            ],
+            "samples": [
+              {
+                "row": 0,
+                "span": {
+                  "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                  "end": 6,
+                  "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                  "start": 0
+                }
+              }
+            ],
+            "spans": [
+              {
+                "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                "end": 6,
+                "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                "start": 0
+              }
+            ]
+          }
+        ],
+        "evidence_sha256": "6295b2c5ed56c343bd5cd24fd3246a3278ed8c346f379afde039d5037c6fe0f7",
+        "group_id": "1b9bcf8deb6bbaefa62f93201044c4c363ed4dcdb521666d1ed1d3f3089cb752",
+        "kind": "fact",
+        "members": [
+          "archived",
+          "listed"
+        ],
+        "score": 90,
+        "signal": "reading-shape"
+      },
+      {
+        "evidence": [
+          {
+            "id": "archived",
+            "name": "archived",
+            "player_spans": {
+              "code": []
+            },
+            "reading": "{Code} is listed",
+            "role_players": [
+              "code"
+            ],
+            "samples": [
+              {
+                "row": 0,
+                "span": {
+                  "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                  "end": 6,
+                  "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                  "start": 0
+                }
+              }
+            ],
+            "spans": [
+              {
+                "document_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                "end": 6,
+                "excerpt_sha256": "7c6e5fb369293c93503d156fb77c17d8429d8f35eb6fe170c38feb416d54326d",
+                "start": 0
+              }
+            ]
+          },
+          {
+            "id": "listed",
+            "name": "listed",
+            "player_spans": {
+              "code": []
+            },
+            "reading": "{Code} is listed",
+            "role_players": [
+              "code"
+            ],
+            "samples": [
+              {
+                "row": 0,
+                "span": {
+                  "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                  "end": 6,
+                  "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                  "start": 0
+                }
+              }
+            ],
+            "spans": [
+              {
+                "document_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                "end": 6,
+                "excerpt_sha256": "550531708163ea1221f1ef8daf5d0096d6f5fe496782f6172d0cc24d48050205",
+                "start": 0
+              }
+            ]
+          }
+        ],
+        "evidence_sha256": "6295b2c5ed56c343bd5cd24fd3246a3278ed8c346f379afde039d5037c6fe0f7",
+        "group_id": "4540993708be747614aa90c0e3dd326606f456baaa0f5966ae34f1f7e6ea81f4",
+        "kind": "fact",
+        "members": [
+          "archived",
+          "listed"
+        ],
+        "score": 90,
+        "signal": "role-players"
+      }
+    ],
+    "reason": "complete",
+    "schema_version": 1,
+    "work": {
+      "items": 54,
+      "pairs": 0
+    }
+  }
+}

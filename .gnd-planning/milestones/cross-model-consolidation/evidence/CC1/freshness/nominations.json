@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "model_sha256": "268db508acc7902246ba82829c7d3eedd821aaa444b90b12a89cb5d7ebf86e4a",
+  "groups": [
+    {
+      "members": [
+        "firing",
+        "burn"
+      ],
+      "relation": "equivalent",
+      "rationale": "Both name one complete kiln cycle.",
+      "evidence": [
+        {
+          "member": "firing",
+          "declaration": "runs",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "b86c978a0e6399d8dc81539b93687dc01a75c406c96920d713358f1b871de981",
+            "start": 0,
+            "end": 19
+          }
+        },
+        {
+          "member": "burn",
+          "declaration": "burn",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

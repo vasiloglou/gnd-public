@@ -2,11 +2,11 @@
 
 ## 1. Status
 
-Awaiting owner review.
+Revised after the full plan panel and the dedicated Fable 5.2 review. The delegated ruling is recorded in the milestone plan gate.
 
 ## 2. Provenance
 
-Drafted on 2026-11-30 against `74f423e9` from plan §§2–4, 6, 9–10 and #372. CG2 supplies candidate identities and CG3 supplies the review journal. CW1 supplies finite work limits and exit 19. On 2026-11-30 the owner assigned synonym discovery to the packaged skill and specified equivalent behavior for separate models and their lossless union. CC1 establishes the discovery procedure on a combined model. CC2 supplies the multi-file entry point. An independent plan or spec review has yet to run. [Milestone plan](cross-model-consolidation-plan.md) · [Issue #372](https://github.com/vasiloglou/gnd-public/issues/372)
+Drafted on 2026-11-30 against `74f423e9` from plan §§2–4, 6, 9–10 and #372. CG2 supplies candidate identities and CG3 supplies the review journal. CW1 supplies finite work limits and exit 19. On 2026-11-30 the owner assigned synonym discovery to the packaged skill and specified equivalent behavior for separate models and their lossless union. CC1 establishes the discovery procedure on a combined model. CC2 supplies the multi-file entry point. Fable 5.2 reviewed this revision’s predecessor at `f2279e16`. [Milestone plan](cross-model-consolidation-plan.md) · [Issue #372](https://github.com/vasiloglou/gnd-public/issues/372)
 
 The research revision adds a relation and inspectable evidence to the proposed nomination format. A reviewer can now distinguish an equivalence claim from a subtype claim over the same two entities. [Research report](<../../../../reports/Ontology consolidation and ORM types.md>)
 
@@ -28,7 +28,7 @@ The research revision adds a relation and inspectable evidence to the proposed n
 | Rule | Application and evidence |
 |---|---|
 | Totality belongs to the reader | Read bounded bytes and validate the closed JSON document before iterating members. T3 includes malformed structures and nonfinite numbers. |
-| Bound algorithmic work | Charge listing, sorting and emitted evidence; cap group cardinality before pair accounting. Reject oversized input before building a second representation. T9 covers dense and adversarial shapes. |
+| Bound algorithmic work | Charge listing, sorting and emitted evidence; check the pair bound before materializing pairs. Reject oversized input before building a second representation. T9 covers dense and adversarial shapes. |
 | State validation order | File and envelope precede subject identity, membership, work and decision application. T3 and T7 present competing failures. |
 | Enforce a shared policy once | Discovery and the decision driver use one admission and grouping path. T2 and T6 compare group and evidence identities from both entry points. |
 | One normative home | Put nomination format, eligibility and ordering in the consolidation reference. CLI and skill link there and provide examples. T10 executes the example. |
@@ -70,7 +70,7 @@ CC2 must present this same inventory, in canonical source-qualified order, for s
     "rationale": "Both have authors. The Work definition also includes books.",
     "evidence": [
       {"member": "paper", "declaration": "paper", "bearing": "supports"},
-      {"member": "work", "declaration": "work", "bearing": "supports"}
+      {"member": "work", "declaration": "book_is_a_work", "bearing": "supports"}
     ]
   }]
 }
@@ -78,9 +78,9 @@ CC2 must present this same inventory, in canonical source-qualified order, for s
 
 Use the closed relation vocabulary `equivalent`, `subtype`, `overlap`, `distinct`, `uncertain`. Equivalence accepts two or more distinct members. The other relations are binary. Only subtype uses member order (narrower, broader). Require a nonempty rationale and at least one resolvable citation for every member. Each citation names its member, a model declaration and a bearing of `supports` or `conflicts`. It may additionally select an existing located sample of that declaration by source-document digest and start/end offsets. Reuse the model’s span convention and verifier. Cite the observed material when concluding that it leaves identity uncertain.
 
-Reject unknown fields, duplicate entries, non-string IDs and conflicting assessments for the same member set in one submission. Each member must resolve to a root-owned entity. A value type, included declaration or unknown ID refuses the nomination file. An empty list is valid. Permit a member to appear in different groups. A shared key primitive alone creates no nomination. If distinct groups disagree about a pair, expose the disagreement for review before any merge involving that pair.
+Reject unknown fields, duplicate entries, non-string IDs and conflicting assessments for the same member set in one submission. Each member must resolve to a root-owned entity. A value type, included declaration or unknown ID refuses the nomination file. An empty list is valid. Permit a member to appear in different groups. A shared key primitive alone creates no nomination. Refuse inconsistent relations or directions assigned to a pair in overlapping groups. An admitted non-equivalence blocks merging those members even if another signal offers them.
 
-**Identity and ordering.** Emit signal `nominated`, kind `object`. Keep the established group ID over signal, kind and sorted members. For this signal, bind the evidence digest to the canonical relation, subtype direction, rationale, citations and resolved model evidence. Canonicalize unordered lists before hashing. Reordering a symmetric group preserves the digest. Reversing a subtype or changing a cited passage changes it and reopens the assessment. Suggested priority 90 orders the review queue. Preserve ties by group ID. Legacy signals keep their current identities and evidence rules.
+**Identity and ordering.** Emit signal `nominated`, kind `object`. Keep the established group ID over signal, kind and sorted members. For this signal, bind the evidence digest to the canonical relation, subtype direction, citations and resolved declaration evidence. Canonicalize unordered lists before hashing. Reordering a symmetric group preserves the digest. Reversing a subtype or changing a cited passage changes it and reopens the assessment. Suggested priority 90 orders the review queue. Preserve ties by group ID. Legacy signals keep their current identities and evidence rules.
 
 **Module surfaces and estimated change.**
 
@@ -104,7 +104,7 @@ A mutation changes the model digest. Require a new nomination file for discovery
 | CC1-D2 | Reject the full file on a stale digest or ineligible member, exit 3. | Silently skipping a group would make an incomplete review appear complete. |
 | CC1-D3 | Use the existing score ordering with priority 90 and the usual minimum threshold. | A separate queue requires new ordering, resume semantics and user guidance. |
 | CC1-D4 | Bound aggregate input with the existing byte/item/pair limits, charging work before allocating pairs. | A tighter fixed per-group limit may reduce cost but would refuse otherwise eligible groups. Measure T9 before ratifying a numerical group ceiling. |
-| CC1-D5 (plan D5) | Bind relation, direction and cited evidence to the assessment. Enforce the action permitted by the reviewed relation. | A members-only artifact cannot replay the reviewed claim or distinguish a reversed subtype. |
+| CC1-D5 (plan D5) | Journal the full assessment. Suppress a leave using relation, direction and cited evidence. Enforce the action permitted by the reviewed relation. | A members-only artifact cannot replay the reviewed claim or distinguish a reversed subtype. |
 
 ## 8. Tests and expected outcomes
 
@@ -136,3 +136,12 @@ Estimate 110–210 source lines, 150–240 test lines and 30–60 lines of skill
 ## 11. Approval instrument
 
 Gate on this spec, the linked plan, and owner rulings on the remaining decisions CC1-D2 through CC1-D5 after the selected plan review. CC1-D1 is the recorded product direction. Implementation, independent phase review and the numbered record follow phase approval.
+
+### Clarifications from the independent review
+
+The [Fable review](fable-plan-review-r1.md) applies to the previous spec bytes. The following decisions govern CC1 implementation.
+
+- Wire v1 binds one authored root. CC2 owns source-qualified v2 and rebinding. Preserve the full rationale in the journal. Leave suppression excludes free text and root digest, and uses the resolved cited declarations and located samples. A changed rationale alone keeps the same leave. Before applying a pending or completed decision, replay uses the recorded assessment. A saved multi-step replay retains each step’s input-bound nominations.
+- An optional citation selector `span` has exactly `document_sha256`, `start` and `end` with a lowercase SHA-256 and nonnegative half-open offsets (`end > start`). Bind the matching excerpt digest from the declaration. Admission verifies the locator in model evidence. CC3 verifies external source bytes at preview and apply. A declaration citation may refer to an included declaration, while nominated members must be origin-owned. A substantive subtype claim must cite directional evidence, either a defining declaration with the subtype information or another supporting declaration or span. The blind exercise grades evidence quality.
+- Validate the bounded file, model digest and schema before comparing or emitting any pair. Unknown members and bad locators refuse even at zero work budget. Use distinguishable refusal reasons in tests. After admission charge each visit to a group, member, citation or pair. Charge each unique pair only once across old and nominated signals. Perform overlapping-pair conflict checks under those bounds. Incomplete discovery offers no group. Reuse the finder’s evidence emission charges.
+- Provide an opt-in, deterministic declaration inventory for the skill including eligible origins, roles, constraints and evidence references. Test it against the complete independently enumerated fixture. Keep ordinary finder JSON compatible. Add regression tests for leave, unrelated mutation, reworded rationale and changed citations, and attempting a legacy near-name merge of members assessed as distinct.

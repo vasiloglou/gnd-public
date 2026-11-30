@@ -1,0 +1,13 @@
+{
+  "tested_commit": "5f5101c68c1401fa5e4300eced0f5bf8be910f90",
+  "inputs": {
+    "A.json": "c4c8503581672aa43104fe23ce31f01801222c9486714b386368f7e32e01439c",
+    "prompt-1.txt": "15484314b5c51202273a015be9c6ba18724051f18fb016a461adaff2a4d2898a",
+    "prompt-2.txt": "15484314b5c51202273a015be9c6ba18724051f18fb016a461adaff2a4d2898a",
+    "answer-key.json": "5bc05903f3686ac314132a851f0c76e7f3a156fe7ffe7f507f1b91b1c5bcf7e7",
+    "B.json": "15e2450082bb6dab70869029467a15cddcd042e74a1b5cd3f18ac42411888b84"
+  },
+  "answer_key_withheld": true,
+  "model": "claude-sonnet-4-6",
+  "effort": "high"
+}

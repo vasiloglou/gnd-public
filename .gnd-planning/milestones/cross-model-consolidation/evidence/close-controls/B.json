@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "model_id": "ceramics-B",
+  "object_types": [
+    {
+      "id": "dryingruncode",
+      "kind": "value",
+      "name": "Drying run key",
+      "primitive": "String"
+    },
+    {
+      "id": "dryingrun",
+      "name": "Drying run",
+      "kind": "entity",
+      "description": {
+        "summary": "One chamber closure and subsequent reopening for a single clay tray. Each event is identified by that tray and the instant it was sealed."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "dryingruncode"
+      }
+    },
+    {
+      "id": "loadsessioncode",
+      "kind": "value",
+      "name": "Load session key",
+      "primitive": "String"
+    },
+    {
+      "id": "loadsession",
+      "name": "Load session",
+      "kind": "entity",
+      "description": {
+        "summary": "A single tray’s complete stay in the sealed drying chamber, starting at closure and ending at reopening. A tray and seal instant identify exactly one such stay."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "loadsessioncode"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "recorded_dryingrun",
+      "reading": "{Drying run} is logged",
+      "roles": [
+        {
+          "role_name": "item",
+          "object_type": "dryingrun"
+        }
+      ]
+    },
+    {
+      "id": "recorded_loadsession",
+      "reading": "{Load session} is logged",
+      "roles": [
+        {
+          "role_name": "item",
+          "object_type": "loadsession"
+        }
+      ]
+    }
+  ]
+}

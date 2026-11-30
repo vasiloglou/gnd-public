@@ -146,7 +146,7 @@ def project_issue_answers(dest, inputs=None):
     return observed
 
 
-def scenario(tmp_path, capsys, folder, *, use_inputs=None):
+def scenario(tmp_path, capsys, folder, *, use_inputs=None, additional_roots=()):
     import itertools
 
     names = {
@@ -157,7 +157,8 @@ def scenario(tmp_path, capsys, folder, *, use_inputs=None):
     }[folder]
     base = FIXTURE.parents[1] / "CC3" / folder
     inputs = use_inputs or [base / (n + ".json") for n in names]
-    report = json.loads(finder(*inputs, "--inventory").stdout)
+    roots = [*inputs, *additional_roots]
+    report = json.loads(finder(*roots, "--inventory").stdout)
     source_alias = {(d["origin"], d["local_id"]): d["alias"] for d in report["inventory"]}
     members, players, witnesses = [], {}, {}
     for path in inputs:
@@ -196,11 +197,11 @@ def scenario(tmp_path, capsys, folder, *, use_inputs=None):
     mapfile.write_text(
         json.dumps({"version": 2, "subject": report["subject"], "mappings": [mapping]})
     )
-    args = [*inputs, "--review-dir", tmp_path / "review", "--mappings", mapfile]
+    args = [*roots, "--review-dir", tmp_path / "review", "--mappings", mapfile]
     for name in names:
         if (base / (name + ".txt")).exists():
             args.extend(["--document", base / (name + ".txt")])
-    q = finder(*inputs, "--mappings", mapfile)
+    q = finder(*roots, "--mappings", mapfile)
     (group,) = [g for g in json.loads(q.stdout)["groups"] if g["signal"] == "proposed-mapping"]
     offer = driver(capsys, *args, "--group-id", group["group_id"])
     decision = submit(
@@ -672,7 +673,8 @@ def test_unchecked_scoped_text_rule_prevents_publication(tmp_path, capsys):
     assert '"verdict":"unchecked"' in error
 
 
-def test_source_attached_seed_rule_does_not_constrain_other_root(tmp_path, capsys):
+@pytest.mark.parametrize("seed_mandatory", [False, True])
+def test_source_attached_seed_rule_does_not_constrain_other_root(tmp_path, capsys, seed_mandatory):
     # Each source adds an obligation to the same pinned fact in its own scope.
     base = FIXTURE.parents[1] / "CC3/scoped-constraints"
     seed = {
@@ -687,6 +689,17 @@ def test_source_attached_seed_rule_does_not_constrain_other_root(tmp_path, capsy
             }
         ],
     }
+    if seed_mandatory:
+        seed["fact_types"][0]["constraints"] = [
+            {
+                "type": "mandatory",
+                "role": "label",
+                "modality": "alethic",
+                "source": "explicit",
+                "status": "confirmed",
+                "provenance": {"user_quote": "Every label is catalogued."},
+            }
+        ]
     path = tmp_path / "seed.json"
     path.write_text(json.dumps(seed))
     pin = hashlib.sha256(path.read_bytes()).hexdigest()

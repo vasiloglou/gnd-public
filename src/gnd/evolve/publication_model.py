@@ -405,6 +405,20 @@ class Destination:
                 )
 
             fact[field] = _PLACEHOLDER.sub(translate, fact[field])
+        if (
+            self.coords[alias]["origin"] in self.bundle.pins
+            and original["id"] not in source.reference_owners
+        ):
+            # The immutable seed still hosts its own constraints. Its local
+            # copies carry only attachments supplied by this root.
+            fact["constraints"] = [
+                rule
+                for entry in source.attached_constraints
+                if entry["fact_type"] == original["id"]
+                for rule in entry["constraints"]
+            ]
+            if not fact["constraints"]:
+                del fact["constraints"]
         if fact.get("constraints"):
             carried = []
             for i, rule in enumerate(fact["constraints"]):
@@ -414,6 +428,8 @@ class Destination:
                 fact["constraints"] = carried
             else:
                 del fact["constraints"]
+        if "sample_population" in fact:
+            self.rows.setdefault(target, {})  # An explicitly empty sampled relation is covered.
         fact.pop("sample_population", None)
         if "provenance" in fact:
             fact["provenance"].pop("sample_spans", None)

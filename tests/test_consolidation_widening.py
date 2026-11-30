@@ -7,7 +7,9 @@ import pytest
 from test_consolidation_publication import FIXTURE, approve_and_publish, driver, json_file, scenario
 
 
-def ranking(tmp_path, capsys, configure, *, pinned=False, scalar=True, lift=False):
+def ranking(
+    tmp_path, capsys, configure, *, pinned=False, scalar=True, lift=False, third_player=None
+):
     base = FIXTURE.parents[1] / "CC3/scoped-constraints"
     paths = []
     for label in ("R", "S"):
@@ -39,7 +41,24 @@ def ranking(tmp_path, capsys, configure, *, pinned=False, scalar=True, lift=Fals
         path = tmp_path / (label + ".json")
         path.write_text(json.dumps(doc))
         paths.append(path)
-    args, choices, members = scenario(tmp_path, capsys, "scoped-constraints", use_inputs=paths)
+    additional = []
+    if third_player:
+        third = tmp_path / "T.json"
+        doc["model_id"] = "T"
+        doc["object_types"] = [{"id": "other", "kind": "value", "primitive": "String"}]
+        doc["fact_types"] = [
+            {
+                "id": "listed",
+                "reading": "{" + third_player.title() + "} is listed",
+                "roles": [{"role_name": "item", "object_type": third_player}],
+                "sample_population": [{"item": "T"}],
+            }
+        ]
+        third.write_text(json.dumps(doc))
+        additional.append(third)
+    args, choices, members = scenario(
+        tmp_path, capsys, "scoped-constraints", use_inputs=paths, additional_roots=additional
+    )
     choices["identity_pairs"] = []
     if lift:
         choices["lift_constraints"] = [
@@ -71,7 +90,7 @@ def source_rule(**fields):
 
 
 @pytest.mark.parametrize("family", ["mandatory", "value"])
-def test_mapping_into_source_scalar_requires_scope_approval(tmp_path, capsys, family):
+def test_mapping_into_source_scalar_refuses_unapproved_widening(tmp_path, capsys, family):
     def configure(label, doc, fact):
         del fact["constraints"]
         if label == "R":
@@ -115,10 +134,18 @@ def test_value_on_source_role_allows_other_source_values(tmp_path, capsys):
     assert result["verdict"] == "pass"
 
 
+@pytest.mark.parametrize("all_empty", [False, True])
 @pytest.mark.parametrize("modality,expected", [("alethic", "fail"), ("deontic", "warning")])
-def test_disjunctive_trial_includes_known_empty_role(tmp_path, capsys, modality, expected):
+def test_disjunctive_trial_includes_known_empty_role(
+    tmp_path, capsys, modality, expected, all_empty
+):
     def configure(label, doc, fact):
         del fact["constraints"]
+        if all_empty:
+            for role, name in zip(fact["roles"], ["left", "right"], strict=True):
+                role["role_name"] = name
+            fact["reading"] = "{Code:left} precedes {Code:right}"
+            fact["sample_population"] = [] if label == "R" else [{"left": "S", "right": "S"}]
         if label == "R":
             doc["fact_types"].append(
                 {
@@ -133,7 +160,7 @@ def test_disjunctive_trial_includes_known_empty_role(tmp_path, capsys, modality,
                     **source_rule(
                         type="mandatory-disjunctive",
                         role_refs=[
-                            {"fact_type": fact["id"], "role": "winner"},
+                            {"fact_type": fact["id"], "role": fact["roles"][0]["role_name"]},
                             {"fact_type": "extra", "role": "x"},
                         ],
                     ),
@@ -221,3 +248,73 @@ def test_lift_requires_an_actual_decisive_checker_result(tmp_path, capsys, monke
     monkeypatch.setattr(publication_checks, "check", partial_report)
     (trial,) = refusal(capsys, args, dest)["widenings"]
     assert trial["verdict"] == "unchecked" and trial["reviewed_lift"]
+
+
+def test_omitted_source_relation_keeps_coverage_unknown(tmp_path, capsys):
+    def configure(label, doc, fact):
+        del fact["constraints"]
+        if label == "S":
+            fact["sample_population"] = [{"winner": "S", "opponent": "Sb"}]
+            doc["fact_types"].append(
+                {
+                    "id": "extra",
+                    "reading": "{Code:x} qualifies",
+                    "roles": [{"role_name": "x", "object_type": "code"}],
+                }
+            )
+            doc["constraints"] = [
+                source_rule(
+                    type="mandatory-disjunctive",
+                    role_refs=[
+                        {"fact_type": fact["id"], "role": "winner"},
+                        {"fact_type": "extra", "role": "x"},
+                    ],
+                )
+            ]
+
+    args = ranking(tmp_path, capsys, configure)
+    dest = tmp_path / "out"
+    out = approve_and_publish(capsys, args, dest, tmp_path)
+    (result,) = out["effects"]["constraints"]
+    assert result["verdict"] == "vacuous" and "coverage" in result["message"].lower()
+    model = json_file(dest / "model.orm.json")
+    extra = next(f["id"] for f in model["fact_types"] if f["reading"].endswith(" qualifies"))
+    assert extra not in json_file(dest / "population.json")["population"]["covers"]
+
+
+@pytest.mark.parametrize("third_player", ["other", "code"])
+def test_mandatory_lift_has_only_the_signed_source_domains(tmp_path, capsys, third_player):
+    def configure(label, doc, fact):
+        fact["constraints"] = [source_rule(type="mandatory", role="winner")]
+
+    args = ranking(tmp_path, capsys, configure, pinned=True, lift=True, third_player=third_player)
+    dest = tmp_path / "out"
+    if third_player == "other":
+        approve_and_publish(capsys, args, dest, tmp_path)
+    else:
+        (trial,) = refusal(capsys, args, dest)["widenings"]
+        assert trial["shared_players"] == ["code"] and trial["verdict"] == "fail"
+
+
+@pytest.mark.parametrize("declared_empty", [True, False])
+def test_one_sided_lift_distinguishes_empty_from_unreported(tmp_path, capsys, declared_empty):
+    def configure(label, doc, fact):
+        fact["reading"] = "{Method:left} precedes {Method:right}"
+        for role, name in zip(fact["roles"], ("left", "right"), strict=True):
+            role["role_name"] = name
+        if label == "R":
+            fact["sample_population"] = [{"left": "A", "right": "B"}]
+        elif declared_empty:
+            fact["sample_population"] = []
+        else:
+            del fact["sample_population"]
+
+    args = ranking(tmp_path, capsys, configure, scalar=False, lift=True)
+    dest = tmp_path / "out"
+    if declared_empty:
+        preview = approve_and_publish(capsys, args, dest, tmp_path)
+        (trial,) = [v for v in preview["effects"]["constraints"] if "reviewed_lift" in v]
+        assert trial["verdict"] == "pass"
+    else:
+        (trial,) = refusal(capsys, args, dest)["widenings"]
+        assert trial["verdict"] == "unchecked" and len(trial["uncovered_sources"]) == 1

@@ -58,11 +58,25 @@ def widened_population_scopes(builder, model):
     index = ModelIndex.for_model(model)
     owners = {}
     for alias, coord in builder.coords.items():
-        if coord["kind"] == "object":
-            origins = (
-                builder.sources if coord["origin"] in builder.bundle.pins else [coord["origin"]]
-            )
-            owners.setdefault(builder.names[alias], set()).update(origins)
+        if coord["kind"] == "object" and coord["origin"] in builder.sources:
+            owners.setdefault(builder.names[alias], set()).add(coord["origin"])
+    # Importing a shared vocabulary alone contributes no individuals. Count
+    # the source facts and explicit rosters that can populate its players.
+    for source in builder.bundle.sources:
+        for fact in source.index.iter_fact_types_shared():
+            alias = source.aliases[fact["id"]]
+            if (
+                builder.coords[alias]["origin"] != source.sha256
+                and fact["id"] not in source.reference_owners
+            ):
+                continue
+            for role in ordered_declared_roles(fact):
+                player = builder.names[source.aliases[role["object_type"]]]
+                owners.setdefault(player, set()).add(source.sha256)
+        for local, values in source.population.instances.items():
+            if values:
+                owners.setdefault(builder.names[source.aliases[local]], set()).add(source.sha256)
+
     # A mapping can populate an existing scalar type without creating a subtype.
     # Attribute the destination role to every source allowed to populate it,
     # including mappings whose current projection is empty.
@@ -273,6 +287,14 @@ def lifted_rules(builder, group, general, player_types, result_role):
                 builder._provenance(rule_spans)["provenance"]
             )
         builder.facts[lifted]["constraints"] = [rules[0]]
+        uncovered = [
+            entry["fact"]
+            for entry in entries
+            if builder.coords[entry["fact"]]["local_id"]
+            not in builder.sources[entry["origin"]].population.covers
+        ]
+        if not uncovered:
+            builder.rows.setdefault(lifted, {})
         for index, row, row_spans in builder.rows.get(general, {}).values():
             builder._add(
                 lifted, {n: row[n] for n in names}, row_spans, builder.row_origins[general, index]
@@ -280,6 +302,7 @@ def lifted_rules(builder, group, general, player_types, result_role):
         builder.audit.append(
             {
                 "lifted_fact": lifted,
+                **({"uncovered_sources": uncovered} if uncovered else {}),
                 "source_constraints": choice["sources"],
                 "target": general,
                 "projected_roles": names,

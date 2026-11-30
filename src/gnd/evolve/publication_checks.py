@@ -23,7 +23,7 @@ from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.model_verbalization import render_model_verbalization
 from gnd.population import load_population_bytes
-from gnd.universe import _scope_fact_types, instances_of
+from gnd.universe import _scope_fact_types, constraint_role_refs, instances_of
 from gnd.values import identity_key
 from gnd.verbalize_population import render_witness, verbalize_population
 
@@ -48,19 +48,35 @@ def _measure(model, population, builder):
     # The ordinary snapshot reports an empty host relation as vacuous. A
     # covered source projection can still contain individuals of its player.
     for verdict in verdicts:
-        if verdict["constraint_type"] != "mandatory" or verdict["verdict"] != "vacuous":
+        if verdict["verdict"] != "vacuous":
             continue
         rule, host = by_ref[verdict["constraint_ref"]]
-        role = rule["role"]
-        player = index.role_object_type(host["id"], role)
-        known = instances_of(player, model, population)
-        present = {identity_key(row[role]) for row in population.facts.get(host["id"], [])}
+        if rule["type"] == "mandatory":
+            roles = [(host["id"], rule["role"])]
+        elif rule["type"] == "mandatory-disjunctive" or (
+            rule["type"] == "exclusive-or" and all(len(seq) == 1 for seq in rule["role_seqs"])
+        ):
+            roles = [(ref["fact_type"], ref["role"]) for ref in constraint_role_refs(rule)]
+        else:
+            continue
+        if any(fact not in population.covers for fact, _ in roles):
+            continue
+        players = {index.role_object_type(fact, role) for fact, role in roles}
+        if len(players) != 1:
+            continue
+        known = instances_of(players.pop(), model, population)
+        present = {
+            identity_key(row[role])
+            for fact, role in roles
+            for row in population.facts.get(fact, [])
+        }
         missing = sorted(
             (key for key in known if identity_key(key) not in present), key=identity_key
         )
         if missing:
             verdict["ordinary_verdict"] = "vacuous"
             verdict["verdict"] = "fail" if verdict["modality"] == "alethic" else "warning"
+            verdict["offending_facts"] = missing
             verdict["witness"] = missing
             verdict["message"] = (
                 "Known individuals lack a mandatory role in the complete projected population."
@@ -94,7 +110,10 @@ def _measure(model, population, builder):
     for entry in builder.audit:
         if "lifted_fact" in entry:
             ref = positional_constraint_ref(entry["lifted_fact"], 0)
-            scopes.setdefault(ref, {})["reviewed_lift"] = entry["source_constraints"]
+            scope = scopes.setdefault(ref, {})
+            scope["reviewed_lift"] = entry["source_constraints"]
+            if "uncovered_sources" in entry:
+                scope["uncovered_sources"] = entry["uncovered_sources"]
     measured = {v["constraint_ref"]: v for v in verdicts}
     trials = []
     for ref, scope in scopes.items():
@@ -104,6 +123,13 @@ def _measure(model, population, builder):
                 "constraint_ref": ref,
                 "verdict": "unchecked",
                 "message": "No checker verdict.",
+            }
+        if "uncovered_sources" in scope and result["verdict"] in ("pass", "warning", "vacuous"):
+            result = {
+                **result,
+                "ordinary_verdict": result["verdict"],
+                "verdict": "unchecked",
+                "message": "A source of the reviewed lift did not declare its population.",
             }
         trials.append({**scope, **result})
         # Successful previews and receipts identify the same reviewed trial.
@@ -335,14 +361,6 @@ def validate_destination(builder, files, document_paths, directory):
         for f in index.iter_fact_types_shared()
         if "sample_population" in f
     }
-    # Empty relations in a complete mandatory projection still count as covered.
-    # Reference-owned relations get their coverage from the bound population.
-    fixed = {f for entry in model.reference_populations for f in reference_fact_ids(entry)}
-    for _, rule, host in index.iter_constraints_shared():
-        if rule["type"] in ("mandatory", "mandatory-disjunctive", "exclusive-or", "subset"):
-            for fact in _scope_fact_types(rule, rule["type"], model, host):
-                if fact not in fixed:
-                    facts.setdefault(fact, [])
     population, raw_pop = _population(model, facts)
     results = _measure(model, population, builder)
     files["population.json"] = raw_pop

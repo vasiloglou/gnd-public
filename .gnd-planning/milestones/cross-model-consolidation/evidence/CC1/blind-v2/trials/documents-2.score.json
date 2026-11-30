@@ -1,0 +1,28 @@
+{
+  "case": "documents",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "669eda483ff84e3275421b062f8a5f8c39c7d655ec7c0639a865565dec02ec7f",
+  "input_model_sha256": "20017ba9c7501b3af73cb7abb599da4a6eb5ee7e3eb9baed4f8762f64a1a795b",
+  "response_text_sha256": "3aefa40f17a5dada973f036631c821c5bcb157d9e250f0283466caa09f5c906b",
+  "cost_usd": 0.173706,
+  "pass": false,
+  "finder_exit": 3,
+  "driver_exit": 3,
+  "error": "ERROR: consolidation refused: invalid nomination group or citation fields",
+  "grading_error": "finder refused the submission",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.173706,
+      "duration_ms": 113615,
+      "is_error": false,
+      "raw_response_sha256": "e71e115bd166dc4316c72ef24ca535ae56953ab94361e8da0c1acde00bdba990"
+    }
+  ]
+}

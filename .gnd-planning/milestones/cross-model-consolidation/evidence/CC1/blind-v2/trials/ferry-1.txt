@@ -1,0 +1,44 @@
+## Discovery analysis
+
+**Eligible entities** (all root-owned): `arrivalcall`, `dockingevent`, `landing`, `ticketscan`
+
+**Pairwise assessment:**
+
+| Pair | Assessment |
+|---|---|
+| arrivalcall ↔ dockingevent | Plausible — both describe one ferry arrival at destination terminal |
+| arrivalcall ↔ landing | Plausible — same core referent |
+| dockingevent ↔ landing | Plausible — same core referent; DockingEvent adds cargo/passenger mention |
+| ticketscan ↔ any arrival entity | Not plausible — TicketScan description explicitly positions it as a child of an arrival ("Several ticket scans can be associated with the same arrival") |
+
+**Key observations:**
+- ArrivalCall, DockingEvent, and Landing all summarize as "one ferry arrival at the destination terminal, with its own identity."
+- DockingEvent mentions cargo and passenger counts as properties; the other two do not — this may reflect a richer entity or merely different emphasis.
+- No role, fact, or constraint evidence is available in the supplied inventory; no source documents were supplied.
+- Each entity uses a distinct TerminalRef value type (TerminalRef0/1/2), all of which score 90 on near-name in the existing groups, consistent with the entities being duplicate definitions of the same concept.
+- Because cargo/passenger attribution in DockingEvent cannot be confirmed as a structural distinction without role evidence, equivalence cannot be established independently; relation is `uncertain`.
+
+---
+
+## Nominations file
+
+```json
+{
+  "version": 1,
+  "model_sha256": "bac00ac77fc35adb4975ccdc0f4fcf6a0ae3d9b0ae97b116119466384f512022",
+  "groups": [
+    {
+      "members": ["arrivalcall", "dockingevent", "landing"],
+      "relation": "uncertain",
+      "rationale": "All three descriptions converge on the same referent: one ferry arrival at the destination terminal, with a distinct identity per arrival. ArrivalCall states 'one event recorded when a ferry arrives at the destination terminal, with a separate entry for every arrival.' DockingEvent states 'one ferry arrival at the destination terminal' and adds that cargo and passenger counts are properties of that arrival. Landing states 'one arrival of a ferry at its destination terminal' and emphasises that each arrival has its own identity. The names differ but the core membership definition is shared across all three. DockingEvent's mention of cargo and passenger counts may indicate additional attributes that set it apart structurally, but no role or constraint evidence is available to confirm whether those counts constitute a genuine structural distinction or merely contextual emphasis in the description. Each entity carries its own TerminalRef value type (TerminalRef0, TerminalRef1, TerminalRef2), all of which are pairwise near-name matches at score 90, consistent with the three entities being independently introduced for the same concept. No source documents were supplied to resolve the overlap. The convergent descriptions support correspondence but do not independently establish equivalence.",
+      "evidence": [
+        {"member": "arrivalcall", "declaration": "arrivalcall", "bearing": "supports"},
+        {"member": "dockingevent", "declaration": "dockingevent", "bearing": "supports"},
+        {"member": "landing", "declaration": "landing", "bearing": "supports"}
+      ]
+    }
+  ]
+}
+```
+
+**Note on ticketscan:** Not nominated. Its description explicitly states it is associated with an arrival ("Several ticket scans can be associated with the same arrival"), making correspondence with any of the three arrival entities implausible. It is left visible in the existing inventory without a nominations entry.

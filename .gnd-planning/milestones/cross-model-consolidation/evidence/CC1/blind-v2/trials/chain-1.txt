@@ -1,0 +1,63 @@
+## Discovery analysis
+
+**Eligible entity members (root):** `lowerplot`, `middleplot`, `upperplot`
+
+The finder's existing groups (`localmark0/1/2`) are all value types — ineligible for entity nominations per the skill rules. I work only from the three root entities.
+
+**Elevation bands from descriptions:**
+| Entity | Range (m) |
+|---|---|
+| LowerPlot | 0 – 900 |
+| MiddlePlot | 600 – 1400 |
+| UpperPlot | 1200 – 1800 |
+
+**Pairwise intersections:**
+- `lowerplot` ∩ `middleplot` = 600–900 m (non-empty → **overlap**)
+- `middleplot` ∩ `upperplot` = 1200–1400 m (non-empty → **overlap**)
+- `lowerplot` ∩ `upperplot` = 0–900 ∩ 1200–1800 = ∅ (structural gap → **distinct**)
+
+No subtype holds: neither range nests inside another. No chain of overlaps makes the endpoints equivalent — a plot at 500 m is LowerPlot only; a plot at 1600 m is UpperPlot only.
+
+The two overlap nominations are mutually consistent: `middleplot` is interpreted by its 600–1400 m range in both groups, and the shared pairs (lowerplot∩middleplot, middleplot∩upperplot) are non-intersecting with each other.
+
+No documents were supplied; citations use the entity's own identity declaration.
+
+---
+
+## Nominations file
+
+```json
+{
+  "version": 1,
+  "model_sha256": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c",
+  "groups": [
+    {
+      "members": ["lowerplot", "middleplot"],
+      "relation": "overlap",
+      "rationale": "LowerPlot covers 0–900 m and MiddlePlot covers 600–1400 m. A surveyed plot at any elevation in 600–900 m qualifies as both; plots below 600 m are LowerPlot only and plots above 900 m are MiddlePlot only. Neither range nests inside the other, so neither is a subtype. The descriptions state plots exist throughout each interval, confirming the overlap zone is populated.",
+      "evidence": [
+        {"member": "lowerplot", "declaration": "lowerplot", "bearing": "supports"},
+        {"member": "middleplot", "declaration": "middleplot", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["middleplot", "upperplot"],
+      "relation": "overlap",
+      "rationale": "MiddlePlot covers 600–1400 m and UpperPlot covers 1200–1800 m. A surveyed plot at any elevation in 1200–1400 m qualifies as both; plots below 1200 m are MiddlePlot only and plots above 1400 m are UpperPlot only. Neither range nests inside the other. The descriptions confirm plots exist throughout each interval.",
+      "evidence": [
+        {"member": "middleplot", "declaration": "middleplot", "bearing": "supports"},
+        {"member": "upperplot", "declaration": "upperplot", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["lowerplot", "upperplot"],
+      "relation": "distinct",
+      "rationale": "LowerPlot covers 0–900 m and UpperPlot covers 1200–1800 m. The bands do not intersect; no surveyed plot can qualify as both. The descriptions confirm plots exist throughout each interval, so the 900–1200 m gap is structural. The chain lowerplot–middleplot (overlap) and middleplot–upperplot (overlap) does not establish equivalence or overlap between the endpoints.",
+      "evidence": [
+        {"member": "lowerplot", "declaration": "lowerplot", "bearing": "supports"},
+        {"member": "upperplot", "declaration": "upperplot", "bearing": "supports"}
+      ]
+    }
+  ]
+}
+```

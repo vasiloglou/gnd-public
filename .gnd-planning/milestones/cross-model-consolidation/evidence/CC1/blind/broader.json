@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_0",
+      "name": "Key0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "researchpaper",
+      "name": "ResearchPaper",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_0"
+      },
+      "description": {
+        "summary": "A scholarly research paper. Every such paper is a catalogued work in this collection."
+      }
+    },
+    {
+      "id": "local_key_1",
+      "name": "Key1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "cataloguedwork",
+      "name": "CataloguedWork",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_1"
+      },
+      "description": {
+        "summary": "An intellectual work in the collection, including a book or scholarly paper."
+      }
+    },
+    {
+      "id": "local_key_2",
+      "name": "Key2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "bookvolume",
+      "name": "BookVolume",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_2"
+      },
+      "description": {
+        "summary": "A book in the collection, which may have an author even if no scholarly paper was produced."
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_researchpaper",
+      "reading": "{ResearchPaper} has an assigned author",
+      "roles": [
+        {
+          "object_type": "researchpaper",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_cataloguedwork",
+      "reading": "{CataloguedWork} has an assigned author",
+      "roles": [
+        {
+          "object_type": "cataloguedwork",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_bookvolume",
+      "reading": "{BookVolume} has an assigned author",
+      "roles": [
+        {
+          "object_type": "bookvolume",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

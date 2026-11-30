@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "model_sha256": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+  "groups": [
+    {
+      "members": ["pressbusiness", "pressmachine"],
+      "relation": "distinct",
+      "rationale": "Both names derive from the word 'press', but they are homonyms denoting unrelated kinds. PressBusiness is an organizational entity—a publishing firm identified by its own registry number (reference via localmark1). PressMachine is a physical artifact—an installed machine that compacts clay (reference via localmark0). The descriptions, domains and reference schemes are incompatible; shared root spelling alone is not evidence of a shared kind.",
+      "evidence": [
+        {
+          "member": "pressbusiness",
+          "declaration": "pressbusiness",
+          "bearing": "supports"
+        },
+        {
+          "member": "pressmachine",
+          "declaration": "pressmachine",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

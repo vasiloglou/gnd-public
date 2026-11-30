@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "model_sha256": "b17111fce0fe1dc51cd50a775e5865638a3de1b933f17989f84d391defe6f51e",
+  "groups": [
+    {
+      "members": ["arrivalcall", "dockingevent", "landing"],
+      "relation": "uncertain",
+      "rationale": "All three entities describe one ferry arrival at the destination terminal. The names differ but no description introduces a condition that restricts or extends the others. DockingEvent notes cargo and passenger counts as properties; Landing notes identity independence from passenger count. Without fact-type role details or supplied documents these appear to be clarifying remarks rather than distinguishing criteria, and equivalence cannot be confirmed.",
+      "evidence": [
+        {"member": "arrivalcall",   "declaration": "arrivalcall",   "bearing": "supports"},
+        {"member": "dockingevent",  "declaration": "dockingevent",  "bearing": "supports"},
+        {"member": "landing",       "declaration": "landing",       "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["arrivalcall", "ticketscan"],
+      "relation": "distinct",
+      "rationale": "ArrivalCall denotes one ferry arrival at the destination terminal. TicketScan denotes one scan of one passenger ticket. The TicketScan description states that several ticket scans can be associated with the same arrival, confirming many-to-one subordination rather than identity.",
+      "evidence": [
+        {"member": "arrivalcall", "declaration": "arrivalcall", "bearing": "supports"},
+        {"member": "ticketscan",  "declaration": "ticketscan",  "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["dockingevent", "ticketscan"],
+      "relation": "distinct",
+      "rationale": "DockingEvent denotes one ferry arrival at the destination terminal. TicketScan denotes one scan of one passenger ticket. The TicketScan description confirms a many-to-one relationship with arrivals, establishing these as different kinds.",
+      "evidence": [
+        {"member": "dockingevent", "declaration": "dockingevent", "bearing": "supports"},
+        {"member": "ticketscan",   "declaration": "ticketscan",   "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["landing", "ticketscan"],
+      "relation": "distinct",
+      "rationale": "Landing denotes one arrival of a ferry at its destination terminal. TicketScan denotes one scan of one passenger ticket. The TicketScan description states that several ticket scans associate with the same arrival, confirming these are different kinds.",
+      "evidence": [
+        {"member": "landing",    "declaration": "landing",    "bearing": "supports"},
+        {"member": "ticketscan", "declaration": "ticketscan", "bearing": "supports"}
+      ]
+    }
+  ]
+}

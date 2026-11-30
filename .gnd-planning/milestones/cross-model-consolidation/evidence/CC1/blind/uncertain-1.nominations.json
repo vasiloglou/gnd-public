@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": [
+        "intakeitem",
+        "registryunit"
+      ],
+      "relation": "uncertain",
+      "rationale": "Both entities carry a single unary assigned-author role and their readings are identical. The shared structure raises a correspondence question, but the evidence is insufficient to resolve it. The description for IntakeItem explicitly notes no membership definition is recorded; the description for RegistryUnit explicitly leaves its correspondence to any other registry unspecified. The names denote distinct domain contexts\u2014intake suggests an ingestion or processing pipeline, registry suggests a catalogue or ledger\u2014and each entity uses a separate key type (Key0 vs Key1). A shared attribute alone does not establish equivalence or a subtype direction, and no supporting documents are present to supply the missing membership conditions.",
+      "evidence": [
+        {
+          "member": "intakeitem",
+          "declaration": "claim_intakeitem",
+          "bearing": "supports"
+        },
+        {
+          "member": "registryunit",
+          "declaration": "claim_registryunit",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

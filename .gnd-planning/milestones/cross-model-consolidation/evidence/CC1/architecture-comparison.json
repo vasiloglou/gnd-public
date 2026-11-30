@@ -1,0 +1,117 @@
+{
+  "baseline": "bee0334e57ee2210c82d4cc86feeaa19e3d63891",
+  "test": "tests/test_rf1_layering.py::test_package_initialization_core_ratchet",
+  "comparison": {
+    "baseline": {
+      "core_cycles_outside_pin": [
+        [
+          "gnd.model",
+          "gnd.model._includes",
+          "gnd.model._operations",
+          "gnd.model._parsing",
+          "gnd.model._validation"
+        ]
+      ],
+      "parent_initialization_sccs": [
+        [
+          "gnd.assurance",
+          "gnd.assurance.core"
+        ],
+        [
+          "gnd.checker",
+          "gnd.checker._composed",
+          "gnd.checker._core",
+          "gnd.compiled_obligations"
+        ],
+        [
+          "gnd.evolve",
+          "gnd.evolve._includes",
+          "gnd.evolve.outcomes",
+          "gnd.evolve.policy",
+          "gnd.evolve.population_check",
+          "gnd.evolve.service",
+          "gnd.evolve.shapes"
+        ],
+        [
+          "gnd.model",
+          "gnd.model._includes",
+          "gnd.model._operations",
+          "gnd.model._parsing",
+          "gnd.model._validation"
+        ],
+        [
+          "gnd.recovery",
+          "gnd.recovery.inventory",
+          "gnd.recovery.verify"
+        ],
+        [
+          "gnd.review",
+          "gnd.review.report",
+          "gnd.review.runner"
+        ],
+        [
+          "gnd.synth.oracle",
+          "gnd.synth.oracle.mutations",
+          "gnd.synth.oracle.state"
+        ]
+      ],
+      "new_wrong_way_pairs": []
+    },
+    "topic": {
+      "core_cycles_outside_pin": [
+        [
+          "gnd.model",
+          "gnd.model._includes",
+          "gnd.model._operations",
+          "gnd.model._parsing",
+          "gnd.model._validation"
+        ]
+      ],
+      "parent_initialization_sccs": [
+        [
+          "gnd.assurance",
+          "gnd.assurance.core"
+        ],
+        [
+          "gnd.checker",
+          "gnd.checker._composed",
+          "gnd.checker._core",
+          "gnd.compiled_obligations"
+        ],
+        [
+          "gnd.evolve",
+          "gnd.evolve._includes",
+          "gnd.evolve.outcomes",
+          "gnd.evolve.policy",
+          "gnd.evolve.population_check",
+          "gnd.evolve.service",
+          "gnd.evolve.shapes"
+        ],
+        [
+          "gnd.model",
+          "gnd.model._includes",
+          "gnd.model._operations",
+          "gnd.model._parsing",
+          "gnd.model._validation"
+        ],
+        [
+          "gnd.recovery",
+          "gnd.recovery.inventory",
+          "gnd.recovery.verify"
+        ],
+        [
+          "gnd.review",
+          "gnd.review.report",
+          "gnd.review.runner"
+        ],
+        [
+          "gnd.synth.oracle",
+          "gnd.synth.oracle.mutations",
+          "gnd.synth.oracle.state"
+        ]
+      ],
+      "new_wrong_way_pairs": []
+    }
+  },
+  "owner_disposition": "undecided at measurement"
+}

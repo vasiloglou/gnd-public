@@ -1,0 +1,51 @@
+## Analysis
+
+**Eligible members** (from `eligible_nomination_members`): `certifiedwelder` and `overnightinspector`. Both are root-owned entities. `localmark0` and `localmark1` are value types and belong only in the ordinary review queue — they cannot appear in a nominations file.
+
+**Comparison: certifiedwelder vs overnightinspector**
+
+| Signal | Observation |
+|---|---|
+| Shared supertype | Both denote staff members |
+| CertifiedWelder description | "Some perform night inspections, while **others work exclusively on the day shift**" — a subset exists outside OvernightInspector |
+| OvernightInspector description | "Some are certified welders, and **others are certified only for optical inspection**" — a subset exists outside CertifiedWelder |
+| Reference schemes | CertifiedWelder keys on `LocalMark1`; OvernightInspector keys on `LocalMark0` — separate identifier spaces |
+
+Conclusion: each population has members excluded from the other, yet both descriptions explicitly acknowledge a non-empty intersection. This rules out equivalence, either subtype direction, and distinct. The correct relation is **overlap**.
+
+---
+
+```json
+{
+  "version": 1,
+  "model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+  "groups": [
+    {
+      "members": ["certifiedwelder", "overnightinspector"],
+      "relation": "overlap",
+      "rationale": "Both denote staff members, but each set contains members excluded from the other. The CertifiedWelder description states that some perform night inspections (the intersection) while others work exclusively on the day shift (CertifiedWelder-only members). The OvernightInspector description states that some are certified welders (the intersection) while others hold only optical-inspection certification (OvernightInspector-only members). Neither is a subset of the other, so a subtype link in either direction is unsupported. The reference schemes differ — CertifiedWelder keys on LocalMark1 and OvernightInspector keys on LocalMark0 — consistent with two separately maintained populations that share individuals holding both roles.",
+      "evidence": [
+        {
+          "member": "certifiedwelder",
+          "declaration": "certifiedwelder",
+          "bearing": "supports"
+        },
+        {
+          "member": "overnightinspector",
+          "declaration": "overnightinspector",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Pre-submission checks:**
+- Both `certifiedwelder` and `overnightinspector` appear in `eligible_nomination_members.root` ✓
+- At least one root member per group ✓ (both are root-owned)
+- No value types (`localmark0`, `localmark1`) included in members ✓
+- Each member has at least one citation; each citation's `member` belongs to the group ✓
+- `relation` is a valid binary relation ✓
+- `rationale` is nonempty ✓
+- `model_sha256` matches the inventory exactly ✓

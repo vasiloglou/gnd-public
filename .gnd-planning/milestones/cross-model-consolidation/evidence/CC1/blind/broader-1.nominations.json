@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "model_sha256": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+  "groups": [
+    {
+      "members": [
+        "researchpaper",
+        "cataloguedwork"
+      ],
+      "relation": "subtype",
+      "rationale": "The researchpaper description states explicitly 'Every such paper is a catalogued work in this collection.' This is a direct universal membership assertion, making researchpaper a strict subtype of cataloguedwork. The narrower member is listed first.",
+      "evidence": [
+        {
+          "member": "researchpaper",
+          "declaration": "claim_researchpaper",
+          "bearing": "supports"
+        },
+        {
+          "member": "cataloguedwork",
+          "declaration": "claim_cataloguedwork",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "bookvolume",
+        "cataloguedwork"
+      ],
+      "relation": "subtype",
+      "rationale": "The cataloguedwork description states it denotes 'an intellectual work in the collection, including a book or scholarly paper', explicitly including books as instances. BookVolume is described as 'A book in the collection', placing every book volume within the cataloguedwork population. The narrower member (bookvolume) is listed first.",
+      "evidence": [
+        {
+          "member": "bookvolume",
+          "declaration": "claim_bookvolume",
+          "bearing": "supports"
+        },
+        {
+          "member": "cataloguedwork",
+          "declaration": "claim_cataloguedwork",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "bookvolume",
+        "researchpaper"
+      ],
+      "relation": "distinct",
+      "rationale": "The bookvolume description notes it 'may have an author even if no scholarly paper was produced', explicitly contrasting books with scholarly research papers and implying a book volume is not a research paper. ResearchPaper denotes a scholarly research paper; BookVolume denotes a book that is not a scholarly paper. Both are subtypes of CataloguedWork but denote disjoint populations.",
+      "evidence": [
+        {
+          "member": "bookvolume",
+          "declaration": "claim_bookvolume",
+          "bearing": "supports"
+        },
+        {
+          "member": "researchpaper",
+          "declaration": "claim_researchpaper",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

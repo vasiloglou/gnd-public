@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "model_sha256": "3906566129119b39d1cfc31530fa9ae18ae09c952b1d475fa5df8bd903d91b77",
+  "groups": [
+    {
+      "members": [
+        "entryepisode",
+        "inboundvisit",
+        "portcall"
+      ],
+      "relation": "equivalent",
+      "rationale": "All three descriptions define one vessel arrival event recorded by Harbor Control that is not multiplied by berth changes. EntryEpisode states 'berth shifts do not create additional episodes'; InboundVisit states 'independently of how many berths it uses'; PortCall states 'counted exactly once when Harbor Control records the arrival.' The semantic content is indistinguishable across all three: each is a single arrival, each is Harbor Control-recorded, and each explicitly excludes berth-level multiplication. The different key types (Key0, Key1, Key2) indicate separate declarations but carry no semantic distinction visible in this inventory.",
+      "evidence": [
+        {
+          "member": "entryepisode",
+          "declaration": "claim_entryepisode",
+          "bearing": "supports"
+        },
+        {
+          "member": "inboundvisit",
+          "declaration": "claim_inboundvisit",
+          "bearing": "supports"
+        },
+        {
+          "member": "portcall",
+          "declaration": "claim_portcall",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "mooring",
+        "portcall"
+      ],
+      "relation": "distinct",
+      "rationale": "Mooring is a berth-level record ('one stay at a specific berth; a single arrival may give rise to multiple berth stays'), while PortCall is an arrival-level record ('one vessel arrival event, counted exactly once'). The Mooring description explicitly asserts that a single arrival produces multiple moorings, confirming these denote different granularities of the same event. They are related by a one-to-many association, not identity or overlap.",
+      "evidence": [
+        {
+          "member": "mooring",
+          "declaration": "claim_mooring",
+          "bearing": "supports"
+        },
+        {
+          "member": "portcall",
+          "declaration": "claim_portcall",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_0",
+      "name": "Key0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "portcall",
+      "name": "PortCall",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_0"
+      },
+      "description": {
+        "summary": "One vessel arrival event, counted exactly once when Harbor Control records the arrival."
+      }
+    },
+    {
+      "id": "local_key_1",
+      "name": "Key1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "inboundvisit",
+      "name": "InboundVisit",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_1"
+      },
+      "description": {
+        "summary": "One arrival of a vessel recorded by Harbor Control, independently of how many berths it uses."
+      }
+    },
+    {
+      "id": "local_key_2",
+      "name": "Key2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "entryepisode",
+      "name": "EntryEpisode",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_2"
+      },
+      "description": {
+        "summary": "A single Harbor Control arrival event for a vessel. Berth shifts do not create additional episodes."
+      }
+    },
+    {
+      "id": "local_key_3",
+      "name": "Key3",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "mooring",
+      "name": "Mooring",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_3"
+      },
+      "description": {
+        "summary": "One stay at a specific berth. A single arrival may give rise to multiple berth stays."
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_portcall",
+      "reading": "{PortCall} is recorded",
+      "roles": [
+        {
+          "object_type": "portcall",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_inboundvisit",
+      "reading": "{InboundVisit} is recorded",
+      "roles": [
+        {
+          "object_type": "inboundvisit",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_entryepisode",
+      "reading": "{EntryEpisode} is recorded",
+      "roles": [
+        {
+          "object_type": "entryepisode",
+          "role_name": "subject"
+        }
+      ]
+    },
+    {
+      "id": "claim_mooring",
+      "reading": "{Mooring} is recorded",
+      "roles": [
+        {
+          "object_type": "mooring",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "model_sha256": "20017ba9c7501b3af73cb7abb599da4a6eb5ee7e3eb9baed4f8762f64a1a795b",
+  "groups": [
+    {
+      "members": ["paper", "publication", "work"],
+      "relation": "equivalent",
+      "rationale": "The source text explicitly states that a single intellectual research contribution is called a work by the archive, a publication by the university, and a paper by the library. All three entity descriptions define the same catalogued research contribution; the difference is only in the recording system's terminology.",
+      "evidence": [
+        {
+          "member": "paper",
+          "declaration": "claim_paper",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "publication",
+          "declaration": "claim_publication",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "work",
+          "declaration": "claim_work",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        }
+      ]
+    },
+    {
+      "members": ["edition", "paper"],
+      "relation": "distinct",
+      "rationale": "Edition is a particular printed instantiation of a contribution issued on a date, while paper is the intellectual research contribution itself catalogued by the library. The source text states that one contribution may appear in several distinct printed editions, establishing that an edition is a physical form derived from a paper, not the paper itself.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "paper",
+          "declaration": "claim_paper",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        }
+      ]
+    },
+    {
+      "members": ["edition", "publication"],
+      "relation": "distinct",
+      "rationale": "Edition is a particular printed instantiation of a contribution issued on a date, while publication is the intellectual contribution in the university research index. The source text states that one contribution may appear in several distinct printed editions, establishing that an edition is a physical form derived from a publication, not the publication itself.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "publication",
+          "declaration": "claim_publication",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        }
+      ]
+    },
+    {
+      "members": ["edition", "work"],
+      "relation": "distinct",
+      "rationale": "Edition is a particular printed instantiation of a contribution issued on a date, while work is the intellectual research contribution indexed by the archive. The source text states that one contribution may appear in several distinct printed editions, establishing that an edition is a physical form derived from a work, not the work itself.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        },
+        {
+          "member": "work",
+          "declaration": "claim_work",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225,
+            "excerpt_sha256": "5ff29c5e3eefe1547a64d65ad1f99f135fbf736861325ceac0843a2cdff553f3"
+          }
+        }
+      ]
+    }
+  ]
+}

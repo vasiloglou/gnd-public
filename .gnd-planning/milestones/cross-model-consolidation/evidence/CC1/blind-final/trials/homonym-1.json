@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "model_sha256": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+  "groups": [
+    {
+      "members": ["localmark0", "localmark1"],
+      "relation": "uncertain",
+      "rationale": "Both are String primitives with near-identical names (LocalMark0 and LocalMark1), producing a near-name signal. However, localmark0 keys pressmachine (a clay-compacting machine) and localmark1 keys pressbusiness (a publishing firm). The numeric suffix and their assignment to entities in wholly different domains suggest intentional separation. Similar spelling and an identical primitive alone are weak evidence of identity; without source documents establishing shared identifier semantics across those domains, neither equivalence nor distinctness can be determined.",
+      "evidence": [
+        {"member": "localmark0", "declaration": "localmark0", "bearing": "supports"},
+        {"member": "localmark1", "declaration": "localmark1", "bearing": "supports"},
+        {"member": "localmark0", "declaration": "pressmachine", "bearing": "conflicts"},
+        {"member": "localmark1", "declaration": "pressbusiness", "bearing": "conflicts"}
+      ]
+    },
+    {
+      "members": ["pressbusiness", "pressmachine"],
+      "relation": "distinct",
+      "rationale": "Both entity names share the word 'press', but 'press' is a homonym. PressBusiness denotes one publishing firm identified by its own registry number; the description explicitly names it a business in the publishing directory. PressMachine denotes one installed machine that compacts clay; the description places it in a maintenance register as industrial equipment. The descriptions assign these entities to wholly different domains with no shared membership definition. Their distinct reference value types (localmark1 versus localmark0) confirm they were modeled with separate identifier spaces. No reading, role, or cross-domain fact supports equivalence, overlap, or a subtype relationship.",
+      "evidence": [
+        {"member": "pressbusiness", "declaration": "pressbusiness", "bearing": "supports"},
+        {"member": "pressmachine", "declaration": "pressmachine", "bearing": "supports"}
+      ]
+    }
+  ]
+}

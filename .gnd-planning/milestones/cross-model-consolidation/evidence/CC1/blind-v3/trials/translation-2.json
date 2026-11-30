@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "model_sha256": "e2f0eecffb506e740d9268a54ad16ce52d85d6959c37e65b25803523a39c9da1",
+  "groups": [
+    {
+      "members": [
+        "conversionpass",
+        "renderingrun",
+        "translationjob"
+      ],
+      "relation": "equivalent",
+      "rationale": "All three descriptions share the same identity criterion: one execution of a translator for a single input manuscript, with identity bounded by a single start event and a single finish event, and exactly one entry in the respective register per execution. The register names (job register, run log, implicit pass counter) are local recording details and do not introduce additional identity conditions. The asymmetric mention in conversionpass that multiple output paragraphs belong to that same event is contextual elaboration, not a narrowing of the identity criterion. Different reference value types (catalogindex0, catalogindex1, catalogindex2) are all unadorned String primitives; different local key names do not by themselves distinguish individuals.",
+      "evidence": [
+        {
+          "member": "conversionpass",
+          "declaration": "entry2",
+          "bearing": "supports"
+        },
+        {
+          "member": "renderingrun",
+          "declaration": "entry1",
+          "bearing": "supports"
+        },
+        {
+          "member": "translationjob",
+          "declaration": "entry0",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "conversionpass",
+        "outputparagraph"
+      ],
+      "relation": "distinct",
+      "rationale": "A conversionpass is one execution of a translator; an outputparagraph is one emitted paragraph. The conversionpass description explicitly states that multiple output paragraphs belong to that same event, establishing a one-to-many relationship between the two kinds and confirming they denote categorically different individuals.",
+      "evidence": [
+        {
+          "member": "conversionpass",
+          "declaration": "entry2",
+          "bearing": "supports"
+        },
+        {
+          "member": "outputparagraph",
+          "declaration": "entry3",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "outputparagraph",
+        "renderingrun"
+      ],
+      "relation": "distinct",
+      "rationale": "A renderingrun is one execution of a translator for a single input manuscript; an outputparagraph is one emitted paragraph. A single execution produces several separately identified paragraphs (as stated in the outputparagraph description), so the two kinds cannot denote the same individual.",
+      "evidence": [
+        {
+          "member": "outputparagraph",
+          "declaration": "entry3",
+          "bearing": "supports"
+        },
+        {
+          "member": "renderingrun",
+          "declaration": "entry1",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "outputparagraph",
+        "translationjob"
+      ],
+      "relation": "distinct",
+      "rationale": "A translationjob is one execution of a translator for a single input manuscript; an outputparagraph is one emitted paragraph. The outputparagraph description states that the same translator execution emits several separately identified paragraphs, confirming the two are different kinds of individual.",
+      "evidence": [
+        {
+          "member": "outputparagraph",
+          "declaration": "entry3",
+          "bearing": "supports"
+        },
+        {
+          "member": "translationjob",
+          "declaration": "entry0",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

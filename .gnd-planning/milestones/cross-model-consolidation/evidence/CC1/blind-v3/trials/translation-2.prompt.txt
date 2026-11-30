@@ -1,0 +1,108 @@
+Read the installed skill and format reference below. Apply its discovery procedure to every plausible entity correspondence in the supplied inventory. Return the complete nomination JSON file for submission to the official finder and driver. Use the supplied structured-output schema for the final artifact. You have no filesystem tools.
+
+---
+name: gnd-consolidate
+description: Review one grown ORM model for consolidation candidates, prepare a located group decision, and resume the reviewed evolution until the selected budget or threshold is reached.
+---
+
+# Consolidate a grown model
+
+## Discover correspondences
+
+Start with the model and any supporting documents the caller supplies. Run `gnd consolidate candidates MODEL --inventory`. Examine the full declaration inventory, including entities outside the finder’s existing groups. Compare writable root entities with other root entities and with entities from verified, pinned includes. Record comparisons between two included entities in open questions. Value types may explain a key and cannot be selected as entity members. For each entity determine what one individual denotes, its key and supertypes, and what its roles assert. Compare the source definitions, related readings and located examples. Different spellings can denote the same kind. Shared key encodings or a similar spelling alone give little evidence of identity.
+
+Build the comparison list exclusively from the IDs under `eligible_nomination_members.root` and `eligible_nomination_members.read_only`. The built-in groups can also contain value types and fact types. Keep those groups in the ordinary review queue. Only entities belong in a nominations file, for every relation including distinct and uncertain.
+
+For each plausible match assess equivalence, a directed subtype, overlap, distinct meanings or uncertainty. Check every member of an equivalence group against its shared meaning and seek contrary evidence. In a subtype claim put the narrower member first and cite evidence for the direction. If the evidence establishes only a shared attribute, preserve uncertainty. Definitions can establish equivalence without a document when they give the same identity criterion in both directions. Different local key names or additional attributes do not by themselves distinguish individuals. Overlap, distinctness, uncertainty and subtype each require exactly two members. A chain of similar meanings cannot establish that its endpoints are equivalent.
+
+Write the model-bound assessment file using the [nomination format](references/nominations.md). A saved file permits exact replay. The skill prepares this file when the caller starts with the model alone. Run the finder and decision driver with `--nominations nominations.json`. Supply each cited document using a separate `--document FILE`. Cite each member’s own declaration, a direct subtype edge, or a fact in which it plays or inherits a role. Include the physical locator when relying on a located passage. When documents are unavailable, use only independently sufficient declaration evidence or record uncertainty. Before submitting, check each group against the inventory. Every string in `members` must occur in the eligible lists and at least one must occur in the root list. Check that each citation's `member` belongs to that group, and copy exactly the three input fields from a located passage: `document_sha256`, `start`, and `end`. The finder supplies `excerpt_sha256` in the verified output. For a structured-output host use the schema in the nomination reference. Submit the produced file to the actual finder. If it refuses the file, correct the reported representation error and submit again before presenting a result. Remove ineligible proposals from the nominations file and leave them visible in the original inventory. Show the supporting citations, conflicts and proposed relation to the reviewer. Use a reviewed merge for equivalence or a directed subtype link for specialization. A pinned type can be the surviving member of a merge or the broader member of a subtype link. Every change must belong to the writable root. Any claim can be left separate. A previous leave remains visible as contrary evidence, including when its source is unavailable. For a contrary mutation, inspect the cited decisions and supply their IDs in `supersedes` with a nonempty `supersession_reason`. Preserve each step’s nominations, preview and decision for a multi-step replay, and rebind remaining assessments to the new model bytes after a mutation. A scan with incomplete coverage requires more budget before a decision.
+
+## Review a group
+
+Use a terminal in the model's workspace. Run `gnd consolidate candidates MODEL` to inspect all six signals and their evidence. Use `python -m gnd.evolve.consolidation MODEL --minimum-score 85 --max-decisions 20` to get the next eligible group. Keep the score threshold across the run. Discovery defaults to 20,000,000 charged items and 1,000,000 distinct name pairs. A complete search exits 0 even if it finds no groups. Exit 19 means discovery stopped at its item or pair budget. Read the JSON reason and the warning on stderr. Partial groups are sorted by score and group ID, and unseen groups can rank higher. The decision driver selects a group only after a complete search. Its partial report gives the configured limits, work charged to completed decisions and the allowance available when the current scan started. Increase the limiting option and repeat the command to continue. For each member, search the authored model for role and constraint references, then read the cited documents at their normalized character offsets and verify their excerpt digests.
+
+When the answer is `needs-decision`, copy the exact `model_sha256`, `group.group_id` and `group.evidence_sha256` into a JSON decision with a named `actor`. Choose one action.
+
+- `leave` records the reviewed evidence. It becomes eligible again if its evidence changes.
+- `merge` removes a duplicate and keeps a selected survivor. Repoint all referencing roles and rewrite their readings. When merging reference value types, redirect each dependent entity’s `reference.value_type` to a surviving group member. Preserve every other field of each dependent entity. For each removed fact, append its observations to the surviving fact with their original spans, remapping row indices. Include every required operation in one proposal.
+- `demote-to-row` replaces a type with a located observation in a surviving fact. Preserve its original support and review the references and constraints affected by the removal.
+- `link-subtype` adds a subtype relationship between selected members. Supply the model's inheritance declaration and check both reference schemes.
+
+For a mutation, prepare one proposal and run the ordinary evolution preview. Inspect the complete candidate, verbalization and blast radius. Include the reviewed preview object in the decision's `preview` field. For a breaking change it must contain acceptance of the exact blast-radius digest. The proposal's audit actor must match the decision. For each deleted sampled fact add a `moves` entry with `source`, `target` and a total `roles` mapping from each old role name to its surviving role. The transfer check compares typed rows and their original spans as multisets.
+
+The terminal can create the accepted preview with the installed Python API. After inspecting the preview, provide its exact report digest in `accepted_digest`. Use the same workspace, model and linked-project paths used to produce the reviewed preview.
+
+```python
+from gnd.evolve import EvolutionService, read_evolution_proposal_document
+
+proposal = read_evolution_proposal_document(proposal_json)
+service = EvolutionService(model_path=model_path, evidence_root=records_dir, allowed_project_root=workspace)
+reviewed = service.preview(proposal, accepted_blast_radius_sha256=accepted_digest)
+decision["preview"] = reviewed.model_dump(mode="json")
+```
+
+Run `python -m gnd.evolve.consolidation MODEL --decision decision.json` with the same budget options. On `completed`, check the conformance exit and load the next group. At 550,000 charged items per scan, 20,000,000 items cover about 36 such decisions. Use the reported counts for the actual model. The model directory holds the durable journal under `.gnd-consolidation`. Keep it together with the model. After interruption rerun the command without a decision to finish the pending action. Repeating the same completed decision returns its ID. Stop on `decision-limit`, `items-limit`, `pairs-limit`, `no-eligible-group`, a refusal, or a group for which the reviewer needs more evidence. The workflow never touches git.
+
+## Installed example
+
+Save the following model as `codes.json` in an empty directory.
+
+```json
+{"version":1,"object_types":[{"id":"code","kind":"value","primitive":"Integer"}],"fact_types":[{"id":"shown","reading":"{Code} is visible","roles":[{"object_type":"code","role_name":"code"}]},{"id":"listed","reading":"{Code} is visible","roles":[{"object_type":"code","role_name":"code"}]}]}
+```
+
+Run the following in that directory. It reviews one group and records a leave. The final command asks for a different unresolved group.
+
+```sh
+python -m gnd.evolve.consolidation codes.json > next.json
+python -c 'import json; r=json.load(open("next.json")); g=r["group"]; print(json.dumps(dict(actor="example-reviewer",action="leave",model_sha256=r["model_sha256"],group_id=g["group_id"],evidence_sha256=g["evidence_sha256"])))' > decision.json
+python -m gnd.evolve.consolidation codes.json --decision decision.json
+python -m gnd.evolve.consolidation codes.json
+```
+
+The journal writer uses a POSIX directory lock and descriptor-relative publication. A model edited before its pending proposal was staged retires that intent with `superseded-before-publication`. Inspect the new model and request a fresh decision. If evolution had already staged evidence before a divergent edit, reconcile its immutable proposal and pending state before proceeding. Preserve each removed declaration's source spans and every citation for each moved row. A changed predicate requires separate review; consolidation preserves existing constraints.
+
+Each discovery call enforces its item and pair limits. The journal accumulates work for completed decisions. Repeated read-only probes each do work and leave the durable counter unchanged. A decision may modify selected declarations, references to a removed object as described under `merge`, and declared row-transfer destinations. Put unrelated edits in a separate evolution proposal.
+
+
+# Entity nominations
+
+An assessment file is a JSON object with `version` equal to 1, `model_sha256` over the exact authored bytes, and a `groups` array. For an empty list the ordinary discovery work and groups are unchanged. Unrecognized fields, stale model digests, invalid citations, repeated members and repeated member sets refuse the file. Choose every member from the finder’s `eligible_nomination_members` lists. Each group needs at least one root-owned entity. Verified pinned entities may participate as read-only members.
+
+Each group supplies `members`, `relation`, a nonempty `rationale`, and `evidence`. An `equivalent` group has two or more distinct members. A `subtype` pair lists the narrower type first. The remaining binary relations are `overlap`, `distinct` and `uncertain`. Overlapping groups must give a consistent interpretation to each shared pair.
+
+Each evidence entry supplies `member`, `declaration` and `bearing` (`supports` or `conflicts`). Cite at least one declaration for every member. A citation may select a located declaration span or sample span using `span` with `document_sha256`, `start` and `end`. Offsets are half-open. The finder resolves the locator against the model and binds its excerpt digest. Pass each cited file with `--document FILE` at discovery and decision time. The reader verifies the raw document digest, NFC text offsets, excerpt digest and attached distinct sample bindings. Each citation needs a structural connection to its member through identity, a direct subtype edge, or a fact role played or inherited by the member. Unrelated observations leave the claim’s evidence digest unchanged.
+
+For example, two systems may use Fleet and Convoy for a group of vehicles, but only one may require a shared journey. Compare the membership definitions and cite the source of the journey condition before proposing a subtype. If the model records only the presence of vehicles, the interpretation is uncertain.
+
+Write the assessment as follows, using actual IDs and the digest from the model being reviewed.
+
+```json
+{
+  "version": 1,
+  "model_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "groups": [{
+    "members": ["convoy", "fleet"],
+    "relation": "uncertain",
+    "rationale": "The readings establish vehicle membership. Neither reading states whether the vehicles travel together.",
+    "evidence": [
+      {"member": "convoy", "declaration": "vehicle_in_convoy", "bearing": "supports"},
+      {"member": "fleet", "declaration": "fleet_has_vehicle", "bearing": "supports"}
+    ]
+  }]
+}
+```
+
+A host with structured responses can generate the input schema from the same inventory it supplied for discovery. Save the finder’s `--inventory` output as `inventory.json` and run the following command. The schema constrains member IDs and binds the model digest. The finder verifies the meaning and ownership of each citation. When the evidence is a text passage, supply exactly the three locator fields in the schema.
+
+```sh
+python -c 'import json; from gnd.evolve.nominations import nomination_schema; print(json.dumps(nomination_schema(json.load(open("inventory.json")))))' > schema.json
+```
+
+The nominated signal has priority 90. Group identity uses sorted members. Reviewed evidence includes the relation, direction, citations and resolved model evidence. The journal also retains the explanation. A reworded explanation alone leaves an unchanged claim suppressed. A fresh citation or interpretation reopens it. The existing preview and acceptance process applies to every mutation.
+
+
+Finder inventory
+{"complete": true, "eligible_nomination_members": {"read_only": [], "root": ["conversionpass", "outputparagraph", "renderingrun", "translationjob"]}, "global_constraints": [], "groups": [{"evidence": [{"id": "catalogindex0", "name": "CatalogIndex0", "primitive": "String", "spans": []}, {"id": "catalogindex1", "name": "CatalogIndex1", "primitive": "String", "spans": []}], "evidence_sha256": "88c8c1bd99e969dfd9144dc63564ffd3111e2d8c073498f49f4bc77a1562f7ae", "group_id": "3eb0ff323353e793beb231a92c9b49bd25735239df703516ab4850551dac116b", "kind": "object", "members": ["catalogindex0", "catalogindex1"], "score": 91, "signal": "near-name"}, {"evidence": [{"id": "catalogindex1", "name": "CatalogIndex1", "primitive": "String", "spans": []}, {"id": "catalogindex3", "name": "CatalogIndex3", "primitive": "String", "spans": []}], "evidence_sha256": "47ab2004dbea1604a2cf1a2a978459a3102ae875ef76c4d6b5a55f6ef82fcc3b", "group_id": "5676c709f1fa88017e45c12e428055e8183b5e4a4ea33f5d64fd5ab5e9eb8aae", "kind": "object", "members": ["catalogindex1", "catalogindex3"], "score": 91, "signal": "near-name"}, {"evidence": [{"id": "catalogindex2", "name": "CatalogIndex2", "primitive": "String", "spans": []}, {"id": "catalogindex3", "name": "CatalogIndex3", "primitive": "String", "spans": []}], "evidence_sha256": "d72080c89953fd4489f13e3cfb87373f406b922ef06d98f70f0e4a0136ccbbfc", "group_id": "5b377a9444d7b97c9439d348abce02f0a93ca638ea1ed817025aff6e069cece3", "kind": "object", "members": ["catalogindex2", "catalogindex3"], "score": 91, "signal": "near-name"}, {"evidence": [{"id": "catalogindex0", "name": "CatalogIndex0", "primitive": "String", "spans": []}, {"id": "catalogindex2", "name": "CatalogIndex2", "primitive": "String", "spans": []}], "evidence_sha256": "3877ac310254f4d476ad4e2475ff9d4f31d4a15127ddca6338354f68a0a94dc1", "group_id": "af8e64a88018af4998fe79b94bac29db4559d5e9547701ce0ffce630179b6b33", "kind": "object", "members": ["catalogindex0", "catalogindex2"], "score": 91, "signal": "near-name"}, {"evidence": [{"id": "catalogindex1", "name": "CatalogIndex1", "primitive": "String", "spans": []}, {"id": "catalogindex2", "name": "CatalogIndex2", "primitive": "String", "spans": []}], "evidence_sha256": "175951ebe09748289866b2dacd44e57218a7d14b97df9b9f6e4c0b8f63c9c16f", "group_id": "c6e130e350d83344319823a4f851f6a775f116d80dda1c52e24280c70d056ea9", "kind": "object", "members": ["catalogindex1", "catalogindex2"], "score": 91, "signal": "near-name"}, {"evidence": [{"id": "catalogindex0", "name": "CatalogIndex0", "primitive": "String", "spans": []}, {"id": "catalogindex3", "name": "CatalogIndex3", "primitive": "String", "spans": []}], "evidence_sha256": "5fd7774834d1529f2d6d0d61198fac890892c9d294831520b3a7fe06fc2a326d", "group_id": "f843a7309030b874d29e14f5377895b0f3bc292c899d336f4022f6c1a8924c63", "kind": "object", "members": ["catalogindex0", "catalogindex3"], "score": 91, "signal": "near-name"}], "inventory": [{"id": "catalogindex0", "kind": "value", "name": "CatalogIndex0", "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "catalogindex1", "kind": "value", "name": "CatalogIndex1", "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "catalogindex2", "kind": "value", "name": "CatalogIndex2", "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "catalogindex3", "kind": "value", "name": "CatalogIndex3", "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "One execution of a translator for a single input manuscript, counted once between translator start and finish. Multiple output paragraphs belong to that same event."}, "id": "conversionpass", "kind": "entity", "name": "ConversionPass", "reference": {"mode": "popular", "value_type": "catalogindex2"}, "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "One emitted paragraph. The same translator execution emits several separately identified paragraphs."}, "id": "outputparagraph", "kind": "entity", "name": "OutputParagraph", "reference": {"mode": "popular", "value_type": "catalogindex3"}, "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "One execution of a translator for a single input manuscript. The run log assigns exactly one entry at translator start and closes it when that execution finishes."}, "id": "renderingrun", "kind": "entity", "name": "RenderingRun", "reference": {"mode": "popular", "value_type": "catalogindex1"}, "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "One execution of a translator for a single input manuscript. Identity begins once at translator start and ends once when processing finishes. The job register has exactly one entry per such execution."}, "id": "translationjob", "kind": "entity", "name": "TranslationJob", "reference": {"mode": "popular", "value_type": "catalogindex0"}, "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "entry0", "kind": "fact", "reading": "{TranslationJob} is registered", "roles": [{"object_type": "translationjob", "role_name": "entry"}], "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "entry1", "kind": "fact", "reading": "{RenderingRun} is registered", "roles": [{"object_type": "renderingrun", "role_name": "entry"}], "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "entry2", "kind": "fact", "reading": "{ConversionPass} is registered", "roles": [{"object_type": "conversionpass", "role_name": "entry"}], "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "entry3", "kind": "fact", "reading": "{OutputParagraph} is registered", "roles": [{"object_type": "outputparagraph", "role_name": "entry"}], "root_owned": true, "sample_spans": {}, "spans": []}], "model_sha256": "e2f0eecffb506e740d9268a54ad16ce52d85d6959c37e65b25803523a39c9da1", "reason": "complete", "schema_version": 1, "work": {"items": 499, "pairs": 17}}
+
+Supplied source text

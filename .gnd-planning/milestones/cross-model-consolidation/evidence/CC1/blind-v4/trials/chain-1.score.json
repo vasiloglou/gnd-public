@@ -1,0 +1,116 @@
+{
+  "case": "chain",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "8b762499cdbcb890d6ef95311a2ff015c6721e72d57bf6723ba7496b26b66b55",
+  "input_model_sha256": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c",
+  "response_text_sha256": "8869feddc7b02ff8ee8aeb4b2c250bfd13dff436b4807b6454b163d2185ae5b6",
+  "cost_usd": 0.099771,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "overlap",
+      [
+        "lowerplot",
+        "middleplot"
+      ]
+    ],
+    [
+      "overlap",
+      [
+        "middleplot",
+        "upperplot"
+      ]
+    ],
+    [
+      "distinct",
+      [
+        "lowerplot",
+        "upperplot"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 215,
+    "pairs": 6
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.099771,
+      "duration_ms": 37516,
+      "is_error": false,
+      "raw_response_sha256": "5a54d41b7ac93bd03fdad63c5bf50f75a5f567bf9297eac305c8ace007f4ce56",
+      "finder_exit": 0,
+      "error": ""
+    }
+  ],
+  "final_replay": {
+    "finder_exit": 0,
+    "complete": true,
+    "finder_sha256": "a4ae5e43d19ed9f9e33a9993037398f017c0abc08914d32ef3e250b81aa9f9df",
+    "work": {
+      "items": 215,
+      "pairs": 6
+    },
+    "driver_reason": "needs-decision",
+    "leave": {
+      "decision": {
+        "action": "leave",
+        "actor": "CC1 acceptance fixture",
+        "after": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c",
+        "assessment": {
+          "evidence": [
+            {
+              "bearing": "supports",
+              "connection": {
+                "self": "lowerplot"
+              },
+              "declaration": "lowerplot",
+              "declaration_sha256": "224bced9dc813615f64515175b15b4e952032f6edf3ad8ce8ad77562f48dbd17",
+              "member": "lowerplot",
+              "member_schema_sha256": "224bced9dc813615f64515175b15b4e952032f6edf3ad8ce8ad77562f48dbd17"
+            },
+            {
+              "bearing": "supports",
+              "connection": {
+                "self": "middleplot"
+              },
+              "declaration": "middleplot",
+              "declaration_sha256": "4163e4bdc5f92535d003566e0df73200a8c43e1767fe7c4d254a86e19b8d2966",
+              "member": "middleplot",
+              "member_schema_sha256": "4163e4bdc5f92535d003566e0df73200a8c43e1767fe7c4d254a86e19b8d2966"
+            }
+          ],
+          "members": [
+            "lowerplot",
+            "middleplot"
+          ],
+          "rationale": "LowerPlot is defined as elevation 0–900 m and MiddlePlot as 600–1400 m. A surveyed plot at 600–900 m satisfies both definitions simultaneously, so the two sets overlap. Neither range contains the other, ruling out equivalence or a subtype relationship.",
+          "relation": "overlap"
+        },
+        "evidence_sha256": "d0b0e084cd126a46029e327e17af6ee252a039db03c4e1fdad7e32062ac2e35b",
+        "group_id": "9b62f4e0ab2a6a4b1cc8724e1a464cbe93d603009e48d18715698d8402edb3be",
+        "id": "216e5a0fbf8d7611f7fa35f9a7ca8f64ae78f0cffd17297ddf18cc188ad7b56c",
+        "model_sha256": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c",
+        "work": {
+          "items": 215,
+          "pairs": 6
+        }
+      },
+      "reason": "completed"
+    }
+  }
+}

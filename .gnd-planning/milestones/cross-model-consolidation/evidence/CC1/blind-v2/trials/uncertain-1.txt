@@ -1,0 +1,44 @@
+Reviewing the inventory: two root entities (`intakeitem`, `registryunit`), each with a structurally identical unary fact asserting an assigned author, and distinct key value types. No documents were supplied; only declaration evidence is available.
+
+**Assessment:**
+
+| Signal | Finding |
+|---|---|
+| Names | Different contexts: intake vs. registry |
+| Descriptions | Both sparse; RegistryUnit's explicitly notes correspondence is unspecified |
+| Key schemes | Separate value types (`local_key_0`, `local_key_1`) — no shared identity encoding |
+| Role facts | Identical structure (`has an assigned author`) — shared attribute only |
+| Supertypes | None declared for either |
+| Contrary evidence | Distinct key types; different administrative semantics |
+
+A shared "assigned author" pattern alone cannot establish equivalence, subtype, or overlap per the skill's rule: *"If the evidence establishes only a shared attribute, preserve uncertainty."* The relation is `uncertain`.
+
+---
+
+```json
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": ["intakeitem", "registryunit"],
+      "relation": "uncertain",
+      "rationale": "Both entities carry a single unary fact asserting an assigned author, making their observed role structures identical. However, their names suggest different administrative contexts (intake processing vs. a registry), each holds a distinct key value type with no shared identity encoding, and RegistryUnit's description explicitly states that its correspondence to any other registry is unspecified. A shared authored-item attribute alone is insufficient to establish equivalence, a subtype direction, or overlap; no supplied documents or additional role evidence resolve the ambiguity.",
+      "evidence": [
+        {
+          "member": "intakeitem",
+          "declaration": "claim_intakeitem",
+          "bearing": "supports"
+        },
+        {
+          "member": "registryunit",
+          "declaration": "claim_registryunit",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}
+```
+
+One group nominated as `uncertain`. Both members are root-owned; each is cited through a fact in which it plays the subject role. No spans are included because no source documents were supplied.

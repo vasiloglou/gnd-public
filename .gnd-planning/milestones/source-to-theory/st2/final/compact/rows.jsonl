@@ -1,0 +1,24 @@
+{"fact_ref":{"fact_type":"endorsed","index":1},"sentence":"'Ash' is endorsed."}
+{"fact_ref":{"fact_type":"endorsed","index":0},"sentence":"'Elm' is endorsed."}
+{"fact_ref":{"fact_type":"endorsed","index":2},"sentence":"'Yew' is endorsed."}
+{"fact_ref":{"fact_type":"filed","index":0},"sentence":"'Elm' is filed."}
+{"fact_ref":{"fact_type":"filed","index":1},"sentence":"'Rue' is filed."}
+{"fact_ref":{"fact_type":"filed","index":2},"sentence":"'Yew' is filed."}
+{"fact_ref":{"fact_type":"invited","index":0},"sentence":"'Iris' is invited."}
+{"fact_ref":{"fact_type":"invited","index":1},"sentence":"'Yew' is invited."}
+{"fact_ref":{"fact_type":"known_unscheduled","index":0},"sentence":"'Ash' is known to be unscheduled from its exclusive status."}
+{"fact_ref":{"fact_type":"known_unscheduled","index":1},"sentence":"'Rue' is known to be unscheduled from its exclusive status."}
+{"fact_ref":{"fact_type":"no_invitation","index":0},"sentence":"'Elm' has no invitation."}
+{"fact_ref":{"fact_type":"note_identity","index":1},"sentence":"'Ash' is a note."}
+{"fact_ref":{"fact_type":"note_identity","index":0},"sentence":"'Elm' is a note."}
+{"fact_ref":{"fact_type":"note_identity","index":2},"sentence":"'Rue' is a note."}
+{"fact_ref":{"fact_type":"only_endorsed","index":0},"sentence":"'Ash' is only endorsed."}
+{"fact_ref":{"fact_type":"only_filed","index":0},"sentence":"'Rue' is only filed."}
+{"fact_ref":{"fact_type":"poster_identity","index":0},"sentence":"'Iris' is a poster."}
+{"fact_ref":{"fact_type":"poster_identity","index":1},"sentence":"'Yew' is a poster."}
+{"fact_ref":{"fact_type":"scheduled","index":0},"sentence":"'Elm' is scheduled."}
+{"fact_ref":{"fact_type":"scheduled","index":1},"sentence":"'Iris' is scheduled."}
+{"fact_ref":{"fact_type":"scheduled","index":2},"sentence":"'Yew' is scheduled."}
+{"fact_ref":{"fact_type":"submission_venue","index":0},"sentence":"'Elm' is shown at 'Hall'."}
+{"fact_ref":{"fact_type":"submission_venue","index":1},"sentence":"'Iris' is shown at 'Hall'."}
+{"fact_ref":{"fact_type":"submission_venue","index":2},"sentence":"'Yew' is shown at 'Loft'."}

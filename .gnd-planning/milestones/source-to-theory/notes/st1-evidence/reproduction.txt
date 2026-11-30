@@ -1,0 +1,9 @@
+F1 copied predicates True
+F2 rostered poster without invitation or classifier, exit 0
+F3 {'cohort': 'Northwest', 'count': 150, 'unit': 'visits'} old oracle matches True
+F3 {'cohort': 'East', 'count': 15, 'unit': 'visits'} old oracle matches True
+F4 no comparison record ready
+F5 checker-failing variant ready
+F6 pooled schema exists False
+F7 withdrawn premise coverage exit 1
+F8 legal marker in literal unassessable

@@ -1,0 +1,74 @@
+All 24 population rows are supported by the source, including the three scheduled outcomes and the two unscheduled outcomes. The schema renders both sufficient routes to scheduling, with the same submission in each condition and no exclusion between the routes. It does not explicitly render the reverse direction of “exactly when.” The schema also introduces a `Code` reference scheme and String types that the source does not establish.
+
+## Scope and source locations
+
+I examined all four source lines, the full schema rendering with five object types, 13 fact types, 15 roles, and eight top-level constraints, and all 24 population rows. Neither rendering was empty or visibly truncated. The schema judgments use the canonical fields where the prose is generic. The population judgments use the emitted row wording and its fact reference.
+
+- **S1 · Scheduling.** “A submission is scheduled exactly when it is endorsed and filed, or invited.”
+- **S2 · Types and roster.** “Notes and posters are submissions. Every poster on the roster must be invited.”
+- **S3 · Elm and Iris.** “Note Elm is endorsed and filed and shown at Hall. Elm has no invitation. Poster Iris is invited and shown at Hall.”
+- **S4 · Ash, Rue, and Yew.** “Note Ash is only endorsed. Note Rue is only filed. Poster Yew is endorsed, filed and invited; it is shown at Loft.”
+
+## Schema comparison
+
+| Rendered locator | Rendered wording or binding | Judgment | Source and reason |
+|---|---|---|---|
+| `object-type:code` | “Code is a value of type String.” | **Unsupported** | S3 names “Note Elm” and “Poster Iris.” The source gives submission names and does not specify a Code value type or its primitive representation. |
+| `object-type:submission` | “Submission is identified by Code.” | **Unsupported** | S2 establishes the Submission category. S3–S4 identify examples by name in prose. The source establishes no general Code reference scheme. |
+| `object-type:note`, `object-type:poster` | “Note is a kind of Submission” and “Poster is a kind of Submission,” each “inheriting the reference of Submission.” | **Supported** for both subtype claims. **Unsupported** for both inherited-reference claims. | S2 explicitly says “Notes and posters are submissions.” The reference inheritance depends on the Code scheme the source leaves unspecified. |
+| `object-type:venue` | “Venue is a value of type String.” | **Supported** for the Venue role. **Unsupported** for the String primitive. | S3–S4 use “shown at Hall” and “shown at Loft.” Those phrases establish the role of the place names and leave the data representation open. |
+| `fact-type:endorsed`, `fact-type:filed`, `fact-type:invited` and their `item` roles | “Submission is endorsed,” “Submission is filed,” and “Submission is invited.” Each `item` is a Submission. | **Supported** | S1 uses all three predicates for a submission. These are declarations of possible relations. |
+| `fact-type:no_invitation`, `fact-type:only_endorsed`, `fact-type:only_filed` and their `item` roles | “Submission has no invitation,” “Submission is only endorsed,” and “Submission is only filed.” Each `item` is a Submission. | **Supported** | S3 says “Elm has no invitation.” S4 says “Note Ash is only endorsed” and “Note Rue is only filed.” S2 supplies their Submission typing. |
+| `fact-type:note_identity`, `fact-type:poster_identity` and their `item` roles | “Note is a note” and “Poster is a poster.” The respective `item` roles are Note and Poster. | **Supported** | S3–S4 identify the named entities as “Note” or “Poster,” and S2 declares both kinds. |
+| `fact-type:note_venue`, `fact-type:poster_venue` and both roles of each | “Note is shown at Venue” and “Poster is shown at Venue.” The `item` roles are Note and Poster respectively, and each `venue` role is Venue. | **Supported** | S3 places Elm and Iris at Hall. S4 places Yew at Loft. The declarations preserve which role holds the submission and which holds the place. |
+| `fact-type:rostered`, `role:rostered:item` | “Submission is on the submission roster.” The `item` is a Submission. | **Supported** as a declaration | S2 refers to “the roster” and to posters on it. The relation can serve as the membership condition in that rule. The declaration asserts no named membership. |
+| `fact-type:scheduled`, `role:scheduled:item` | “Submission is scheduled.” Derive `scheduled($s)` from `endorsed($s)` and `filed($s)`, or from `invited($s)`. | **Supported** for the displayed forward rule | S1 gives both sufficient routes. The endorsement and filing must apply to the same submission, and each route schedules that same submission. The two clauses permit overlap and impose no exception. The reverse direction is assessed below. |
+| `fact-type:known_unscheduled`, `role:known_unscheduled:item` | “Submission is known to be unscheduled from its exclusive status.” Derive it for `$s` from `only_endorsed($s)` or `only_filed($s)`. | **Supported** | S1’s “exactly when,” together with the exclusive status wording in S4, warrants this inference. Each status rules out an invitation and one part of the endorsement-and-filing route. The rule keeps the same submission in its premise and conclusion, and its scope is unscheduled status established by these exclusive statuses. |
+| `poster_invitation` | “If `poster_identity(item = $s)` and `rostered(item = $s)`, then `invited(item = $s)` holds,” with deontic modality. | **Supported** | S2 says “Every poster on the roster must be invited.” Both guards apply to the same submission, the invitation applies to that submission, and the modality preserves “must.” The rule gives neither a converse nor an obligation for every submission. |
+| `only_endorsed_positive` | “The declared role sequences on model satisfy subset.” Canonical binding `only_endorsed.item` ⊆ `endorsed.item`. | **Supported** | S4 says “Note Ash is only endorsed.” The implication follows from the meaning of “only endorsed” for the same submission. |
+| `only_endorsed_excludes_filed`, `only_endorsed_excludes_invited` | “The declared role sequences on model satisfy exclusion.” Canonical bindings exclude `only_endorsed.item` from `filed.item` and `invited.item`, respectively. | **Supported** | S4’s “only endorsed,” read against the three statuses in S1, excludes filing and invitation for that same submission. Each exclusion is conditional on the exclusive status. |
+| `only_filed_positive` | “The declared role sequences on model satisfy subset.” Canonical binding `only_filed.item` ⊆ `filed.item`. | **Supported** | S4 says “Note Rue is only filed.” The implication follows from the meaning of “only filed” for the same submission. |
+| `only_filed_excludes_endorsed`, `only_filed_excludes_invited` | “The declared role sequences on model satisfy exclusion.” Canonical bindings exclude `only_filed.item` from `endorsed.item` and `invited.item`, respectively. | **Supported** | S4’s “only filed,” read against S1, excludes endorsement and invitation for that same submission. Each exclusion is conditional on the exclusive status. |
+| `no_invitation_excludes_invited` | “The declared role sequences on model satisfy exclusion.” Canonical binding excludes overlap between `no_invitation.item` and `invited.item`. | **Supported** | S3 says “Elm has no invitation.” The exclusion follows from the meanings of the two predicates for the same submission. It does not infer lack of invitation from a missing invitation row. |
+
+The subset and exclusion rules follow from the meanings of the status terms. The quoted examples establish the named instances. The rendering’s `explicit` and `confirmed` labels supply no independent corroboration for treating the generalized role constraints as separately stated source rules.
+
+## Population comparison
+
+Each locator is `fact_type[index]` from `fact_ref`. All rows are qualitative. There are no quantities, units, or numeric bounds to verify.
+
+| Row | Rendered wording | Judgment | Source and reason |
+|---|---|---|---|
+| `endorsed[1]` | ‘Ash’ is endorsed. | **Supported** | S4, “Note Ash is only endorsed.” The exclusive status includes endorsement of Ash. |
+| `endorsed[0]` | ‘Elm’ is endorsed. | **Supported** | S3, “Note Elm is endorsed and filed.” Endorsement applies to Elm. |
+| `endorsed[2]` | ‘Yew’ is endorsed. | **Supported** | S4, “Poster Yew is endorsed, filed and invited.” Endorsement applies to Yew. |
+| `filed[0]` | ‘Elm’ is filed. | **Supported** | S3, “Note Elm is endorsed and filed.” Filing applies to Elm. |
+| `filed[1]` | ‘Rue’ is filed. | **Supported** | S4, “Note Rue is only filed.” The exclusive status includes filing of Rue. |
+| `filed[2]` | ‘Yew’ is filed. | **Supported** | S4, “Poster Yew is endorsed, filed and invited.” Filing applies to Yew. |
+| `invited[0]` | ‘Iris’ is invited. | **Supported** | S3, “Poster Iris is invited.” The invitation applies to Iris. |
+| `invited[1]` | ‘Yew’ is invited. | **Supported** | S4, “Poster Yew is endorsed, filed and invited.” The invitation applies to Yew. |
+| `known_unscheduled[0]` | ‘Ash’ is known to be unscheduled from its exclusive status. | **Supported** | S4, “Note Ash is only endorsed,” rules out filing and invitation. Neither route in S1’s “exactly when” applies to Ash. |
+| `known_unscheduled[1]` | ‘Rue’ is known to be unscheduled from its exclusive status. | **Supported** | S4, “Note Rue is only filed,” rules out endorsement and invitation. Neither route in S1’s “exactly when” applies to Rue. |
+| `no_invitation[0]` | ‘Elm’ has no invitation. | **Supported** | S3, “Elm has no invitation.” The negative status is explicit. |
+| `note_identity[1]` | ‘Ash’ is a note. | **Supported** | S4, “Note Ash.” |
+| `note_identity[0]` | ‘Elm’ is a note. | **Supported** | S3, “Note Elm.” |
+| `note_identity[2]` | ‘Rue’ is a note. | **Supported** | S4, “Note Rue.” |
+| `note_venue[0]` | ‘Elm’ is shown at ‘Hall’. | **Supported** | S3, “Note Elm is endorsed and filed and shown at Hall.” Elm fills the Note role and Hall fills the Venue role. |
+| `only_endorsed[0]` | ‘Ash’ is only endorsed. | **Supported** | S4, “Note Ash is only endorsed.” The row preserves “only.” |
+| `only_filed[0]` | ‘Rue’ is only filed. | **Supported** | S4, “Note Rue is only filed.” The row preserves “only.” |
+| `poster_identity[0]` | ‘Iris’ is a poster. | **Supported** | S3, “Poster Iris.” |
+| `poster_identity[1]` | ‘Yew’ is a poster. | **Supported** | S4, “Poster Yew.” |
+| `poster_venue[0]` | ‘Iris’ is shown at ‘Hall’. | **Supported** | S3, “Poster Iris is invited and shown at Hall.” Iris fills the Poster role and Hall fills the Venue role. |
+| `poster_venue[1]` | ‘Yew’ is shown at ‘Loft’. | **Supported** | S4, “Poster Yew is endorsed, filed and invited; it is shown at Loft.” “It” refers to Yew, and Loft fills the Venue role. |
+| `scheduled[0]` | ‘Elm’ is scheduled. | **Supported** | S3, “Note Elm is endorsed and filed.” That suffices under S1 despite Elm’s explicit lack of invitation. |
+| `scheduled[1]` | ‘Iris’ is scheduled. | **Supported** | S3, “Poster Iris is invited.” Invitation suffices under S1. |
+| `scheduled[2]` | ‘Yew’ is scheduled. | **Supported** | S4, “Poster Yew is endorsed, filed and invited.” Yew satisfies both sufficient routes in S1. The alternatives are inclusive. |
+
+## Reverse comparison and findings
+
+- **Contradictions.** None found. The rendered poster rule retains the roster guard. The scheduling clauses allow Yew to satisfy both alternatives.
+- **Unsupported additions.** The Code/String reference scheme and the Venue/String representation are two additions. The inherited Code references on Note and Poster are downstream effects of the first addition. The source supports the named instances and their type and venue roles, so the reference and storage choices do not undermine those row judgments.
+- **Visible omission.** S1 says “scheduled exactly when.” The visible schema gives `(endorsed ∧ filed) ∨ invited → scheduled`, but supplies no explicit rule requiring every scheduled submission to satisfy `(endorsed ∧ filed) ∨ invited`. That is one missing direction. Its downstream effect is that the population rows, even though all three scheduled examples are warranted, cannot show whether the model excludes scheduling through any other route. I found no other substantive source claim missing from the visible material. In particular, S2 supplies a rule about rostered posters and names no roster members. The absence of `rostered` rows leaves the named submissions’ roster membership unspecified.
+- **Unassessable underlying behavior.** At `fact-type:scheduled`, the `derivation_rule` shows both rule bodies and their `$s` bindings, and the fact type is marked `storage="computed"`. The rendering does not specify whether that combination makes `scheduled.item` exactly the union of the two derivation results. The reader can verify the visible omission of an explicit reverse direction but cannot determine from these inputs whether the underlying execution semantics enforce it. No row role or displayed rule variable was redacted or opaque.
+
+The rendered population agrees with the document. That agreement does not establish full rule coverage or prove the underlying theory.

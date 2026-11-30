@@ -1,0 +1,20 @@
+version: 2
+model_id: urn:st1:c
+source: {kind: text-conversation, mode: one-shot, confidence: standard}
+object_types:
+- {id: cohort, name: Cohort, kind: value, primitive: String}
+- {id: unit, name: Unit, kind: value, primitive: String}
+- {id: finding, name: Finding, kind: value, primitive: String}
+- {id: count, name: Count, kind: value, primitive: Integer}
+fact_types:
+- id: exact
+  reading: '{Cohort} recorded exactly {Count} {Unit}'
+  roles:
+  - {object_type: cohort, role_name: cohort}
+  - {object_type: count, role_name: count}
+  - {object_type: unit, role_name: unit}
+- id: report
+  reading: The authors report {Finding} in {Cohort}
+  roles:
+  - {object_type: finding, role_name: finding}
+  - {object_type: cohort, role_name: cohort}

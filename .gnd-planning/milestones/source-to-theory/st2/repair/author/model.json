@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "model_id": "leaflet_desk_evening_proof_notes",
+  "source": {
+    "kind": "prose",
+    "mode": "unattended",
+    "reviewer": "none",
+    "documents": [
+      {
+        "label": "source.txt",
+        "sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5"
+      }
+    ]
+  },
+  "object_types": [
+    {
+      "id": "proof",
+      "name": "Proof",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "proof_name"
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 153,
+            "end": 236,
+            "excerpt_sha256": "1c32fc6f0879e9e0b66f56c0fe5937d9beb0765b6c945f4957afc23b3695f108"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof_name",
+      "name": "ProofName",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 153,
+            "end": 236,
+            "excerpt_sha256": "1c32fc6f0879e9e0b66f56c0fe5937d9beb0765b6c945f4957afc23b3695f108"
+          }
+        ]
+      }
+    },
+    {
+      "id": "color_pass_received",
+      "name": "ColorPassReceived",
+      "kind": "value",
+      "primitive": "Boolean",
+      "description": {
+        "summary": "Whether the proof received a color pass in the episode described by the notes."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 153,
+            "end": 236,
+            "excerpt_sha256": "1c32fc6f0879e9e0b66f56c0fe5937d9beb0765b6c945f4957afc23b3695f108"
+          }
+        ]
+      }
+    },
+    {
+      "id": "press_name",
+      "name": "PressName",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 237,
+            "end": 434,
+            "excerpt_sha256": "16d512bbc124b62e05c4bb2cfb64aad734389002c6e00cab4a8b1af401accebb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock_finish",
+      "name": "StockFinish",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 237,
+            "end": 434,
+            "excerpt_sha256": "16d512bbc124b62e05c4bb2cfb64aad734389002c6e00cab4a8b1af401accebb"
+          },
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 435,
+            "end": 553,
+            "excerpt_sha256": "c4be4254e7f9a72a794a375b2318d9b90e867356d380b74497274be0d5ef1519"
+          }
+        ]
+      }
+    },
+    {
+      "id": "margin_position",
+      "name": "MarginPosition",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 237,
+            "end": 434,
+            "excerpt_sha256": "16d512bbc124b62e05c4bb2cfb64aad734389002c6e00cab4a8b1af401accebb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "margin_millimeters",
+      "name": "MarginMillimeters",
+      "kind": "value",
+      "primitive": "Number",
+      "description": {
+        "summary": "A measured margin width in millimeters."
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 237,
+            "end": 434,
+            "excerpt_sha256": "16d512bbc124b62e05c4bb2cfb64aad734389002c6e00cab4a8b1af401accebb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reader_designation",
+      "name": "ReaderDesignation",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 435,
+            "end": 553,
+            "excerpt_sha256": "c4be4254e7f9a72a794a375b2318d9b90e867356d380b74497274be0d5ef1519"
+          }
+        ]
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "proof_received_legibility_pass",
+      "reading": "{Proof} received a legibility pass",
+      "roles": [
+        {
+          "object_type": "proof",
+          "role_name": "proof"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 35,
+            "end": 152,
+            "excerpt_sha256": "ea3bd8ef7300098fadeeed7f679930175999ff33e88e5ba5cecac93f6e9522ab"
+          },
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 153,
+            "end": 236,
+            "excerpt_sha256": "1c32fc6f0879e9e0b66f56c0fe5937d9beb0765b6c945f4957afc23b3695f108"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof_color_pass_receipt",
+      "reading": "For {Proof}, receipt of a color pass is {ColorPassReceived}",
+      "roles": [
+        {
+          "object_type": "proof",
+          "role_name": "proof"
+        },
+        {
+          "object_type": "color_pass_received",
+          "role_name": "received"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 35,
+            "end": 152,
+            "excerpt_sha256": "ea3bd8ef7300098fadeeed7f679930175999ff33e88e5ba5cecac93f6e9522ab"
+          },
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 153,
+            "end": 236,
+            "excerpt_sha256": "1c32fc6f0879e9e0b66f56c0fe5937d9beb0765b6c945f4957afc23b3695f108"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof_meets_display_queue_two_pass_condition",
+      "reading": "{Proof} meets the leaflet desk's two-pass condition for qualifying for the display queue",
+      "roles": [
+        {
+          "object_type": "proof",
+          "role_name": "proof"
+        }
+      ],
+      "derivation": "derived",
+      "storage": "computed",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "proof_received_legibility_pass",
+            "bind": {
+              "proof": "$p"
+            }
+          },
+          {
+            "fact_type": "proof_color_pass_receipt",
+            "bind": {
+              "proof": "$p",
+              "received": true
+            }
+          }
+        ],
+        "head": {
+          "proof": "$p"
+        }
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 35,
+            "end": 152,
+            "excerpt_sha256": "ea3bd8ef7300098fadeeed7f679930175999ff33e88e5ba5cecac93f6e9522ab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof_margin_measurement",
+      "reading": "For {Proof} on the {PressName} press using {StockFinish} stock, the leaflet desk measured the {MarginPosition} margin at {MarginMillimeters} mm",
+      "roles": [
+        {
+          "object_type": "proof",
+          "role_name": "proof"
+        },
+        {
+          "object_type": "press_name",
+          "role_name": "press"
+        },
+        {
+          "object_type": "stock_finish",
+          "role_name": "stock"
+        },
+        {
+          "object_type": "margin_position",
+          "role_name": "position"
+        },
+        {
+          "object_type": "margin_millimeters",
+          "role_name": "margin_mm"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 237,
+            "end": 434,
+            "excerpt_sha256": "16d512bbc124b62e05c4bb2cfb64aad734389002c6e00cab4a8b1af401accebb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reader_reported_caption_easier_to_read",
+      "reading": "The {ReaderDesignation} reported that the caption of {Proof} was easier to read on the {StockFinish:easier_stock} sheet than on the {StockFinish:comparison_stock} sheet",
+      "roles": [
+        {
+          "object_type": "reader_designation",
+          "role_name": "reader"
+        },
+        {
+          "object_type": "proof",
+          "role_name": "proof"
+        },
+        {
+          "object_type": "stock_finish",
+          "role_name": "easier_stock"
+        },
+        {
+          "object_type": "stock_finish",
+          "role_name": "comparison_stock"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+            "start": 435,
+            "end": 553,
+            "excerpt_sha256": "c4be4254e7f9a72a794a375b2318d9b90e867356d380b74497274be0d5ef1519"
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": []
+}

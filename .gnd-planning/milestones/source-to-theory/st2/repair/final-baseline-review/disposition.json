@@ -1,0 +1,12 @@
+{
+  "allow_compression": true,
+  "reason": "All 24 domain rows and both result sets supported. The reviewer flags the visible wording of exactly when. The computed extension and exhaustive checker table enforce both directions. String/Code are implementation choices. Retain these qualifications in both arms.",
+  "digests": {
+    "source.txt": "512a9d7e7afe6e886b4fe0399ab4bfe1b0186a8bcedaf105a6878beccd797ddf",
+    "model.json": "7fbd893a313a0f2de32309258afe7cc99643f31b5c0217fd1e7ae95dddc810b0",
+    "population.json": "d92b02861946f810e3d9efab46de78d0ec313500723d7895d47a94e039243cc6",
+    "schema.txt": "b9492bad7fddcb47ec816cf4b5eee43ad0ce02ff6dc62e644a25e87ce9b3f371",
+    "rows.jsonl": "f2c6ce0764a249e578d7ec93ad1df56dbeb3e5cdc1671270de0b22456f5b2395"
+  },
+  "response_sha256": "e6a09a6ff7722b2bd3ee9a09f163ef207b38d902c72a76974080ccd6fab13506"
+}

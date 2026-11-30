@@ -1,0 +1,6 @@
+FAILED tests/test_rule_verbalization.py::test_t2_corpus_floors - gnd.model_ve...
+FAILED tests/test_rule_verbalization.py::test_t3_parity_and_t3b_mutation_control
+FAILED tests/test_public_packaged_invocation_guards.py::test_no_skill_document_instructs_the_module_invocation[gnd-consolidate/SKILL.md]
+FAILED tests/test_rf6_query_policy.py::test_dynamic_candidate_inventory_is_complete_and_live
+FAILED tests/test_rf6_query_policy.py::test_dynamic_duplicate_inventory_row_is_refused
+5 failed, 1255 passed, 2 deselected in 197.94s (0:03:17)

@@ -1,0 +1,91 @@
+version: 2
+model_id: urn:st1:a
+source: {kind: text-conversation, mode: one-shot, confidence: standard}
+object_types:
+- {id: code, name: Code, kind: value, primitive: String}
+- {id: venue, name: Venue, kind: value, primitive: String}
+- id: submission
+  name: Submission
+  kind: entity
+  reference: {mode: popular, value_type: code}
+- id: note
+  name: Note
+  kind: entity
+  subtype_of: [submission]
+  inherits_reference: true
+- id: poster
+  name: Poster
+  kind: entity
+  subtype_of: [submission]
+  inherits_reference: true
+fact_types:
+- id: endorsed
+  reading: '{Submission} is endorsed'
+  roles:
+  - {object_type: submission, role_name: item}
+- id: filed
+  reading: '{Submission} is filed'
+  roles:
+  - {object_type: submission, role_name: item}
+- id: invited
+  reading: '{Submission} is invited'
+  roles:
+  - {object_type: submission, role_name: item}
+- id: scheduled
+  reading: '{Submission} is scheduled'
+  roles:
+  - {object_type: submission, role_name: item}
+  derivation: derived
+  storage: computed
+  derivation_rule:
+    head: {item: $s}
+    clauses:
+    - body:
+      - fact_type: endorsed
+        bind: {item: $s}
+      - fact_type: filed
+        bind: {item: $s}
+    - body:
+      - fact_type: invited
+        bind: {item: $s}
+- id: note_venue
+  reading: '{Note} is shown at {Venue}'
+  roles:
+  - {object_type: note, role_name: item}
+  - {object_type: venue, role_name: venue}
+- id: poster_venue
+  reading: '{Poster} is shown at {Venue}'
+  roles:
+  - {object_type: poster, role_name: item}
+  - {object_type: venue, role_name: venue}
+- id: poster_identity
+  reading: '{Poster} is a poster'
+  roles:
+  - {object_type: poster, role_name: item}
+  constraints:
+  - type: mandatory
+    role: item
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "Notes and posters are submissions."}
+- id: rostered
+  reading: '{Submission} is on the submission roster'
+  roles:
+  - {object_type: submission, role_name: item}
+constraints:
+- id: poster_invitation
+  type: guarded
+  modality: alethic
+  source: explicit
+  status: confirmed
+  antecedent:
+  - fact_type: poster_identity
+    bind: {item: $s}
+  - fact_type: rostered
+    bind: {item: $s}
+  consequent:
+    atom:
+      fact_type: invited
+      bind: {item: $s}
+  provenance: {user_quote: Every poster on the roster must be invited.}

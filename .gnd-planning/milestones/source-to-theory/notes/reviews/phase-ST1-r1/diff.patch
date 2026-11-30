@@ -1,0 +1,1480 @@
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/README.md b/.gnd-planning/milestones/source-to-theory/corpus/README.md
+new file mode 100644
+index 00000000..15607276
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/README.md
+@@ -0,0 +1,24 @@
++# Single-document source-to-theory fixtures
++
++These are original synthetic development documents written for this repository by Codex on 2026-11-29 and available for redistribution under the repository license. Each letter is a separate source. The four cases and their answers are public development controls. Use fresh sealed material for independent acceptance in ST2.
++
++Run the following commands from the repository root with the project development environment active.
++
++    uv run pytest -q tests/test_source_to_theory_examples.py tests/test_rule_verbalization.py --tb=short
++    cd .gnd-planning/milestones/source-to-theory/corpus
++    python stage.py a author /tmp/st1-author
++    python stage.py a reviewer /tmp/st1-reader
++    python stage.py a reviewer /tmp/st1-reader-2 --model compact.yaml --population compact-population.yaml
++
++Each destination must be new. Give each participant only the contents of its directory. The reviewer receives the full model text, population sentences, source and reviewer instructions. File names in the packet carry no variant labels. Supply the language references to the author as named attachments. A successful staging status denotes available material; independent source judgments require a reader. The masked example withholds individual values, and a failed render leaves the review incomplete.
++
++Each model.yaml and population.yaml pair is the source control. Run gnd validate, gnd check and both gnd verbalize commands before staging a variant. For b, supply --document source.txt --require-documents to validate. The offline answer key, synthetic comparison receipt and token measurements are in the sibling grading directory. The pytest probes create synthetic population changes in temporary directories. No live reviewer judgments are asserted by these fixtures.
++
++| Case | Read the official output for |
++|---|---|
++| A | Listing by conjunction or invitation, overlap, implication direction, independent subtype duty, and venue attribution. The factored model has an intermediate definition. Compact moves venue to Submission. Each original venue tuple maps by item and venue; all remaining source rows and the eligibility rule keep their IDs. Lifting the invitation duty fails on the exhibited note Elm. Coverage checks include withholding the listing head. The comparison is scoped to the fixture and its probes. |
++| B | Proposed deontic requirement limited to night assignments. Fern refutes the converse. Both observed crew carry a lamp, so the added day duty has no counterexample in the source. Synthetic removal of Moss's lamp triggers an exit-zero warning. |
++| C | A strict lower bound scoped to North, an exact South measurement, named units, a reported conclusion, and an ambiguous margin note. The ledger is in grading/key.json under c. The compact control already separates bounds from exact counts. Retain its two readings when offered a merge based solely on a shared integer primitive. |
++| D | Explicit negative, a dated event, an asserted premise and a derived consequence. The alternate population contradicts the text and omits an event while passing GND. The redacted version is operationally readable and conceals the instance identity. |
++
++Use grading/measure.py with a GND executable argument and tiktoken's o200k_base encoding to recompute the official schema and population token measurements. The test pins the rendered bytes for both measurements. Source interpretation, author deferrals and the independent review outcome are host records; they cannot be inferred from a successful GND exit. The included comparison receipt is a fixed offline control for missing, stale and adverse feedback.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/compact-population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/compact-population.yaml
+new file mode 100644
+index 00000000..730ebebf
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/compact-population.yaml
+@@ -0,0 +1,38 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:a
++  source: fixture
++  covers: [accepted, registered, invited, listed, poster_identity, rostered, submission_venue]
++instances:
++  note: [Elm, Ash, Rue]
++  poster: [Iris, Yew]
++facts:
++  accepted:
++  - {item: Elm}
++  - {item: Ash}
++  - {item: Yew}
++  registered:
++  - {item: Elm}
++  - {item: Rue}
++  - {item: Yew}
++  invited:
++  - {item: Iris}
++  - {item: Yew}
++  listed:
++  - {item: Elm}
++  - {item: Iris}
++  - {item: Yew}
++  poster_identity:
++  - {item: Iris}
++  - {item: Yew}
++  rostered:
++  - {item: Elm}
++  - {item: Iris}
++  - {item: Ash}
++  - {item: Rue}
++  - {item: Yew}
++  submission_venue:
++  - {item: Iris, venue: Hall}
++  - {item: Yew, venue: Loft}
++  - {item: Elm, venue: Hall}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/compact.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/compact.yaml
+new file mode 100644
+index 00000000..9ce0d9bd
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/compact.yaml
+@@ -0,0 +1,77 @@
++version: 2
++model_id: urn:st1:a
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: code, name: Code, kind: value, primitive: String}
++- {id: venue, name: Venue, kind: value, primitive: String}
++- id: submission
++  name: Submission
++  kind: entity
++  reference: {mode: popular, value_type: code}
++- id: note
++  name: Note
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++- id: poster
++  name: Poster
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++fact_types:
++- id: accepted
++  reading: '{Submission} is accepted'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: registered
++  reading: '{Submission} is registered'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: invited
++  reading: '{Submission} is invited'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: listed
++  reading: '{Submission} is listed'
++  roles:
++  - {object_type: submission, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: accepted
++        bind: {item: $s}
++      - fact_type: registered
++        bind: {item: $s}
++    - body:
++      - fact_type: invited
++        bind: {item: $s}
++- id: poster_identity
++  reading: '{Poster} is a poster'
++  roles:
++  - {object_type: poster, role_name: item}
++- id: rostered
++  reading: '{Submission} is on the submission roster'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: submission_venue
++  reading: '{Submission} is shown at {Venue}'
++  roles:
++  - {object_type: submission, role_name: item}
++  - {object_type: venue, role_name: venue}
++constraints:
++- id: poster_invitation
++  type: guarded
++  modality: alethic
++  source: explicit
++  status: confirmed
++  antecedent:
++  - fact_type: poster_identity
++    bind: {item: $s}
++  consequent:
++    atom:
++      fact_type: invited
++      bind: {item: $s}
++  provenance: {user_quote: Every poster on the roster must be invited.}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/factored-population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/factored-population.yaml
+new file mode 100644
+index 00000000..8675e973
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/factored-population.yaml
+@@ -0,0 +1,42 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:a
++  source: fixture
++  covers: [accepted, registered, invited, listed, note_venue, poster_venue, poster_identity, rostered, enrolled]
++instances:
++  note: [Elm, Ash, Rue]
++  poster: [Iris, Yew]
++facts:
++  accepted:
++  - {item: Elm}
++  - {item: Ash}
++  - {item: Yew}
++  registered:
++  - {item: Elm}
++  - {item: Rue}
++  - {item: Yew}
++  invited:
++  - {item: Iris}
++  - {item: Yew}
++  listed:
++  - {item: Elm}
++  - {item: Iris}
++  - {item: Yew}
++  note_venue:
++  - {item: Elm, venue: Hall}
++  poster_venue:
++  - {item: Iris, venue: Hall}
++  - {item: Yew, venue: Loft}
++  poster_identity:
++  - {item: Iris}
++  - {item: Yew}
++  rostered:
++  - {item: Elm}
++  - {item: Iris}
++  - {item: Ash}
++  - {item: Rue}
++  - {item: Yew}
++  enrolled:
++  - {item: Elm}
++  - {item: Yew}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/factored.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/factored.yaml
+new file mode 100644
+index 00000000..336e8d0d
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/factored.yaml
+@@ -0,0 +1,94 @@
++version: 2
++model_id: urn:st1:a
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: code, name: Code, kind: value, primitive: String}
++- {id: venue, name: Venue, kind: value, primitive: String}
++- id: submission
++  name: Submission
++  kind: entity
++  reference: {mode: popular, value_type: code}
++- id: note
++  name: Note
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++- id: poster
++  name: Poster
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++fact_types:
++- id: accepted
++  reading: '{Submission} is accepted'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: registered
++  reading: '{Submission} is registered'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: invited
++  reading: '{Submission} is invited'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: listed
++  reading: '{Submission} is listed'
++  roles:
++  - {object_type: submission, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: enrolled
++        bind: {item: $s}
++    - body:
++      - fact_type: invited
++        bind: {item: $s}
++- id: note_venue
++  reading: '{Note} is shown at {Venue}'
++  roles:
++  - {object_type: note, role_name: item}
++  - {object_type: venue, role_name: venue}
++- id: poster_venue
++  reading: '{Poster} is shown at {Venue}'
++  roles:
++  - {object_type: poster, role_name: item}
++  - {object_type: venue, role_name: venue}
++- id: poster_identity
++  reading: '{Poster} is a poster'
++  roles:
++  - {object_type: poster, role_name: item}
++- id: rostered
++  reading: '{Submission} is on the submission roster'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: enrolled
++  reading: '{Submission} is accepted and registered'
++  roles:
++  - {object_type: submission, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: accepted
++        bind: {item: $s}
++      - fact_type: registered
++        bind: {item: $s}
++constraints:
++- id: poster_invitation
++  type: guarded
++  modality: alethic
++  source: explicit
++  status: confirmed
++  antecedent:
++  - fact_type: poster_identity
++    bind: {item: $s}
++  consequent:
++    atom:
++      fact_type: invited
++      bind: {item: $s}
++  provenance: {user_quote: Every poster on the roster must be invited.}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/lifted.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/lifted.yaml
+new file mode 100644
+index 00000000..328851b5
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/lifted.yaml
+@@ -0,0 +1,77 @@
++version: 2
++model_id: urn:st1:a
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: code, name: Code, kind: value, primitive: String}
++- {id: venue, name: Venue, kind: value, primitive: String}
++- id: submission
++  name: Submission
++  kind: entity
++  reference: {mode: popular, value_type: code}
++- id: note
++  name: Note
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++- id: poster
++  name: Poster
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++fact_types:
++- id: accepted
++  reading: '{Submission} is accepted'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: registered
++  reading: '{Submission} is registered'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: invited
++  reading: '{Submission} is invited'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: listed
++  reading: '{Submission} is listed'
++  roles:
++  - {object_type: submission, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: accepted
++        bind: {item: $s}
++      - fact_type: registered
++        bind: {item: $s}
++    - body:
++      - fact_type: invited
++        bind: {item: $s}
++- id: poster_identity
++  reading: '{Poster} is a poster'
++  roles:
++  - {object_type: poster, role_name: item}
++- id: rostered
++  reading: '{Submission} is on the submission roster'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: submission_venue
++  reading: '{Submission} is shown at {Venue}'
++  roles:
++  - {object_type: submission, role_name: item}
++  - {object_type: venue, role_name: venue}
++constraints:
++- id: poster_invitation
++  type: guarded
++  modality: alethic
++  source: explicit
++  status: confirmed
++  antecedent:
++  - fact_type: rostered
++    bind: {item: $s}
++  consequent:
++    atom:
++      fact_type: invited
++      bind: {item: $s}
++  provenance: {user_quote: Every poster on the roster must be invited.}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/model.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/model.yaml
+new file mode 100644
+index 00000000..00ecad46
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/model.yaml
+@@ -0,0 +1,82 @@
++version: 2
++model_id: urn:st1:a
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: code, name: Code, kind: value, primitive: String}
++- {id: venue, name: Venue, kind: value, primitive: String}
++- id: submission
++  name: Submission
++  kind: entity
++  reference: {mode: popular, value_type: code}
++- id: note
++  name: Note
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++- id: poster
++  name: Poster
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++fact_types:
++- id: accepted
++  reading: '{Submission} is accepted'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: registered
++  reading: '{Submission} is registered'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: invited
++  reading: '{Submission} is invited'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: listed
++  reading: '{Submission} is listed'
++  roles:
++  - {object_type: submission, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: accepted
++        bind: {item: $s}
++      - fact_type: registered
++        bind: {item: $s}
++    - body:
++      - fact_type: invited
++        bind: {item: $s}
++- id: note_venue
++  reading: '{Note} is shown at {Venue}'
++  roles:
++  - {object_type: note, role_name: item}
++  - {object_type: venue, role_name: venue}
++- id: poster_venue
++  reading: '{Poster} is shown at {Venue}'
++  roles:
++  - {object_type: poster, role_name: item}
++  - {object_type: venue, role_name: venue}
++- id: poster_identity
++  reading: '{Poster} is a poster'
++  roles:
++  - {object_type: poster, role_name: item}
++- id: rostered
++  reading: '{Submission} is on the submission roster'
++  roles:
++  - {object_type: submission, role_name: item}
++constraints:
++- id: poster_invitation
++  type: guarded
++  modality: alethic
++  source: explicit
++  status: confirmed
++  antecedent:
++  - fact_type: poster_identity
++    bind: {item: $s}
++  consequent:
++    atom:
++      fact_type: invited
++      bind: {item: $s}
++  provenance: {user_quote: Every poster on the roster must be invited.}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/population.yaml
+new file mode 100644
+index 00000000..6a22ea21
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/population.yaml
+@@ -0,0 +1,39 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:a
++  source: fixture
++  covers: [accepted, registered, invited, listed, note_venue, poster_venue, poster_identity, rostered]
++instances:
++  note: [Elm, Ash, Rue]
++  poster: [Iris, Yew]
++facts:
++  accepted:
++  - {item: Elm}
++  - {item: Ash}
++  - {item: Yew}
++  registered:
++  - {item: Elm}
++  - {item: Rue}
++  - {item: Yew}
++  invited:
++  - {item: Iris}
++  - {item: Yew}
++  listed:
++  - {item: Elm}
++  - {item: Iris}
++  - {item: Yew}
++  note_venue:
++  - {item: Elm, venue: Hall}
++  poster_venue:
++  - {item: Iris, venue: Hall}
++  - {item: Yew, venue: Loft}
++  poster_identity:
++  - {item: Iris}
++  - {item: Yew}
++  rostered:
++  - {item: Elm}
++  - {item: Iris}
++  - {item: Ash}
++  - {item: Rue}
++  - {item: Yew}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/shortened.yaml b/.gnd-planning/milestones/source-to-theory/corpus/a/shortened.yaml
+new file mode 100644
+index 00000000..e2f9db1d
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/shortened.yaml
+@@ -0,0 +1,80 @@
++version: 2
++model_id: urn:st1:a
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: code, name: Code, kind: value, primitive: String}
++- {id: venue, name: Venue, kind: value, primitive: String}
++- id: submission
++  name: Submission
++  kind: entity
++  reference: {mode: popular, value_type: code}
++- id: note
++  name: Note
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++- id: poster
++  name: Poster
++  kind: entity
++  subtype_of: [submission]
++  inherits_reference: true
++fact_types:
++- id: accepted
++  reading: '{Submission} is accepted'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: registered
++  reading: '{Submission} is registered'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: invited
++  reading: '{Submission} is invited'
++  roles:
++  - {object_type: submission, role_name: item}
++- id: listed
++  reading: '{Submission} is listed'
++  roles:
++  - {object_type: submission, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: accepted
++        bind: {item: $s}
++    - body:
++      - fact_type: invited
++        bind: {item: $s}
++- id: note_venue
++  reading: '{Note} is shown at {Venue}'
++  roles:
++  - {object_type: note, role_name: item}
++  - {object_type: venue, role_name: venue}
++- id: poster_venue
++  reading: '{Poster} is shown at {Venue}'
++  roles:
++  - {object_type: poster, role_name: item}
++  - {object_type: venue, role_name: venue}
++- id: poster_identity
++  reading: '{Poster} is a poster'
++  roles:
++  - {object_type: poster, role_name: item}
++- id: rostered
++  reading: '{Submission} is on the submission roster'
++  roles:
++  - {object_type: submission, role_name: item}
++constraints:
++- id: poster_invitation
++  type: guarded
++  modality: alethic
++  source: explicit
++  status: confirmed
++  antecedent:
++  - fact_type: poster_identity
++    bind: {item: $s}
++  consequent:
++    atom:
++      fact_type: invited
++      bind: {item: $s}
++  provenance: {user_quote: Every poster on the roster must be invited.}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/a/source.txt b/.gnd-planning/milestones/source-to-theory/corpus/a/source.txt
+new file mode 100644
+index 00000000..b6b76776
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/a/source.txt
+@@ -0,0 +1,4 @@
++A submission is listed exactly when it is accepted and registered, or invited.
++Notes and posters are submissions. Every poster on the roster must be invited.
++Note Elm is accepted and registered and shown at Hall. Elm has no invitation. Poster Iris is invited and shown at Hall.
++Note Ash is only accepted. Note Rue is only registered. Poster Yew is accepted, registered and invited; it is shown at Loft.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/b/broader.yaml b/.gnd-planning/milestones/source-to-theory/corpus/b/broader.yaml
+new file mode 100644
+index 00000000..a94e3933
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/b/broader.yaml
+@@ -0,0 +1,62 @@
++version: 2
++model_id: urn:st1:b
++source:
++  kind: prose
++  mode: unattended
++  reviewer: none
++  documents:
++  - {sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, label: source.txt}
++object_types:
++- id: member
++  name: Member
++  kind: value
++  primitive: String
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++- id: shift
++  name: Shift
++  kind: value
++  primitive: String
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++fact_types:
++- id: assigned
++  reading: '{Member} is assigned to {Shift}'
++  roles:
++  - {object_type: member, role_name: item}
++  - {object_type: shift, role_name: shift}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++- id: lamp
++  reading: '{Member} carries a lamp'
++  roles:
++  - {object_type: member, role_name: item}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++constraints:
++- type: guarded
++  id: night_lamp
++  modality: deontic
++  status: proposed
++  source: llm-inferred
++  rationale: The passage states a crew lighting policy.
++  antecedent:
++  - fact_type: assigned
++    bind: {item: $s, shift: $shift}
++  consequent:
++    atom:
++      fact_type: lamp
++      bind: {item: $s}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++    rationale_world_fact: The policy names the night shift.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/b/converse.yaml b/.gnd-planning/milestones/source-to-theory/corpus/b/converse.yaml
+new file mode 100644
+index 00000000..7a2b3db8
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/b/converse.yaml
+@@ -0,0 +1,62 @@
++version: 2
++model_id: urn:st1:b
++source:
++  kind: prose
++  mode: unattended
++  reviewer: none
++  documents:
++  - {sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, label: source.txt}
++object_types:
++- id: member
++  name: Member
++  kind: value
++  primitive: String
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++- id: shift
++  name: Shift
++  kind: value
++  primitive: String
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++fact_types:
++- id: assigned
++  reading: '{Member} is assigned to {Shift}'
++  roles:
++  - {object_type: member, role_name: item}
++  - {object_type: shift, role_name: shift}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++- id: lamp
++  reading: '{Member} carries a lamp'
++  roles:
++  - {object_type: member, role_name: item}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++constraints:
++- type: guarded
++  id: night_lamp
++  modality: deontic
++  status: proposed
++  source: llm-inferred
++  rationale: The passage states a crew lighting policy.
++  antecedent:
++  - fact_type: lamp
++    bind: {item: $s}
++  consequent:
++    atom:
++      fact_type: assigned
++      bind: {item: $s, shift: night}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++    rationale_world_fact: The policy names the night shift.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/b/model.yaml b/.gnd-planning/milestones/source-to-theory/corpus/b/model.yaml
+new file mode 100644
+index 00000000..61534548
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/b/model.yaml
+@@ -0,0 +1,62 @@
++version: 2
++model_id: urn:st1:b
++source:
++  kind: prose
++  mode: unattended
++  reviewer: none
++  documents:
++  - {sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, label: source.txt}
++object_types:
++- id: member
++  name: Member
++  kind: value
++  primitive: String
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++- id: shift
++  name: Shift
++  kind: value
++  primitive: String
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++fact_types:
++- id: assigned
++  reading: '{Member} is assigned to {Shift}'
++  roles:
++  - {object_type: member, role_name: item}
++  - {object_type: shift, role_name: shift}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++- id: lamp
++  reading: '{Member} carries a lamp'
++  roles:
++  - {object_type: member, role_name: item}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++constraints:
++- type: guarded
++  id: night_lamp
++  modality: deontic
++  status: proposed
++  source: llm-inferred
++  rationale: The passage states a crew lighting policy.
++  antecedent:
++  - fact_type: assigned
++    bind: {item: $s, shift: night}
++  consequent:
++    atom:
++      fact_type: lamp
++      bind: {item: $s}
++  provenance:
++    spans:
++    - {document_sha256: 075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04, start: 0, end: 62, excerpt_sha256: 
++        7ed2302d098e931a273fde5461447a1da953afefd56f4ff06a9582faa305102e}
++    rationale_world_fact: The policy names the night shift.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/b/population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/b/population.yaml
+new file mode 100644
+index 00000000..4cdfc0b3
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/b/population.yaml
+@@ -0,0 +1,14 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:b
++  source: fixture
++  covers: [assigned, lamp]
++instances: {}
++facts:
++  assigned:
++  - {item: Moss, shift: night}
++  - {item: Fern, shift: day}
++  lamp:
++  - {item: Moss}
++  - {item: Fern}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/b/source.txt b/.gnd-planning/milestones/source-to-theory/corpus/b/source.txt
+new file mode 100644
+index 00000000..5713bc67
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/b/source.txt
+@@ -0,0 +1,3 @@
++A crew member assigned to the night shift should carry a lamp.
++Moss works the night shift and carries a lamp. Fern is assigned to the day shift and also carries a lamp. Fern has no night assignment.
++Roster entries give shift assignments. The policy says nothing about what day-shift members should carry.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/c/compact.yaml b/.gnd-planning/milestones/source-to-theory/corpus/c/compact.yaml
+new file mode 100644
+index 00000000..d046933f
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/c/compact.yaml
+@@ -0,0 +1,26 @@
++version: 2
++model_id: urn:st1:c
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: cohort, name: Cohort, kind: value, primitive: String}
++- {id: unit, name: Unit, kind: value, primitive: String}
++- {id: finding, name: Finding, kind: value, primitive: String}
++- {id: count, name: Count, kind: value, primitive: Integer}
++fact_types:
++- id: above
++  reading: '{Cohort}: > {Count} {Unit}'
++  roles:
++  - {object_type: cohort, role_name: cohort}
++  - {object_type: count, role_name: count}
++  - {object_type: unit, role_name: unit}
++- id: exact
++  reading: '{Cohort}: exactly {Count} {Unit}'
++  roles:
++  - {object_type: cohort, role_name: cohort}
++  - {object_type: count, role_name: count}
++  - {object_type: unit, role_name: unit}
++- id: report
++  reading: The authors report {Finding} in {Cohort}
++  roles:
++  - {object_type: finding, role_name: finding}
++  - {object_type: cohort, role_name: cohort}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/c/model.yaml b/.gnd-planning/milestones/source-to-theory/corpus/c/model.yaml
+new file mode 100644
+index 00000000..3212a736
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/c/model.yaml
+@@ -0,0 +1,26 @@
++version: 2
++model_id: urn:st1:c
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: cohort, name: Cohort, kind: value, primitive: String}
++- {id: unit, name: Unit, kind: value, primitive: String}
++- {id: finding, name: Finding, kind: value, primitive: String}
++- {id: count, name: Count, kind: value, primitive: Integer}
++fact_types:
++- id: above
++  reading: '{Cohort} recorded more than {Count} {Unit}'
++  roles:
++  - {object_type: cohort, role_name: cohort}
++  - {object_type: count, role_name: count}
++  - {object_type: unit, role_name: unit}
++- id: exact
++  reading: '{Cohort} recorded exactly {Count} {Unit}'
++  roles:
++  - {object_type: cohort, role_name: cohort}
++  - {object_type: count, role_name: count}
++  - {object_type: unit, role_name: unit}
++- id: report
++  reading: The authors report {Finding} in {Cohort}
++  roles:
++  - {object_type: finding, role_name: finding}
++  - {object_type: cohort, role_name: cohort}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/c/pooled-population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/c/pooled-population.yaml
+new file mode 100644
+index 00000000..765bf11c
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/c/pooled-population.yaml
+@@ -0,0 +1,13 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:c
++  source: fixture
++  covers: [above, exact, report]
++instances: {}
++facts:
++  exact:
++    - {cohort: North, count: 15, unit: visits}
++    - {cohort: South, count: 15, unit: visits}
++  report:
++    - {finding: smoother scheduling, cohort: North}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/c/population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/c/population.yaml
+new file mode 100644
+index 00000000..9dcfa3ad
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/c/population.yaml
+@@ -0,0 +1,14 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:c
++  source: fixture
++  covers: [above, exact, report]
++instances: {}
++facts:
++  above:
++  - {cohort: North, count: 15, unit: visits}
++  exact:
++  - {cohort: South, count: 15, unit: visits}
++  report:
++  - {finding: smoother scheduling, cohort: North}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/c/source.txt b/.gnd-planning/milestones/source-to-theory/corpus/c/source.txt
+new file mode 100644
+index 00000000..f443b7e7
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/c/source.txt
+@@ -0,0 +1,3 @@
++The North cohort recorded over 15 visits. The South cohort recorded exactly 15 visits.
++The authors report smoother scheduling in North. They give no causal proof.
++A margin note says “18 visits” without identifying the cohort.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/d/alternative.yaml b/.gnd-planning/milestones/source-to-theory/corpus/d/alternative.yaml
+new file mode 100644
+index 00000000..7514e8dc
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/d/alternative.yaml
+@@ -0,0 +1,12 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:d
++  source: fixture
++  covers: [withdrawn, retained, inspection, catalogued]
++instances: {}
++facts:
++  withdrawn:
++  - {item: scarlet banner}
++  inspection:
++  - {item: scarlet banner}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/d/masked.yaml b/.gnd-planning/milestones/source-to-theory/corpus/d/masked.yaml
+new file mode 100644
+index 00000000..326ab6ef
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/d/masked.yaml
+@@ -0,0 +1,36 @@
++version: 2
++model_id: urn:st1:d
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: object, name: Object, kind: value, primitive: String}
++- {id: date, name: Date, kind: value, primitive: String}
++fact_types:
++- id: withdrawn
++  reading: '{Object} was withdrawn'
++  roles:
++  - {object_type: object, role_name: item}
++  redact: true
++- id: retained
++  reading: '{Object} was never withdrawn'
++  roles:
++  - {object_type: object, role_name: item}
++  redact: true
++- id: inspection
++  reading: '{Object} is marked for inspection'
++  roles:
++  - {object_type: object, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: withdrawn
++        bind: {item: $s}
++  redact: true
++- id: catalogued
++  reading: '{Object} was catalogued on {Date}'
++  roles:
++  - {object_type: object, role_name: item}
++  - {object_type: date, role_name: date}
++  redact: true
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/d/model.yaml b/.gnd-planning/milestones/source-to-theory/corpus/d/model.yaml
+new file mode 100644
+index 00000000..1abc2606
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/d/model.yaml
+@@ -0,0 +1,32 @@
++version: 2
++model_id: urn:st1:d
++source: {kind: text-conversation, mode: one-shot, confidence: standard}
++object_types:
++- {id: object, name: Object, kind: value, primitive: String}
++- {id: date, name: Date, kind: value, primitive: String}
++fact_types:
++- id: withdrawn
++  reading: '{Object} was withdrawn'
++  roles:
++  - {object_type: object, role_name: item}
++- id: retained
++  reading: '{Object} was never withdrawn'
++  roles:
++  - {object_type: object, role_name: item}
++- id: inspection
++  reading: '{Object} is marked for inspection'
++  roles:
++  - {object_type: object, role_name: item}
++  derivation: derived
++  storage: computed
++  derivation_rule:
++    head: {item: $s}
++    clauses:
++    - body:
++      - fact_type: withdrawn
++        bind: {item: $s}
++- id: catalogued
++  reading: '{Object} was catalogued on {Date}'
++  roles:
++  - {object_type: object, role_name: item}
++  - {object_type: date, role_name: date}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/d/population.yaml b/.gnd-planning/milestones/source-to-theory/corpus/d/population.yaml
+new file mode 100644
+index 00000000..67307e3c
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/d/population.yaml
+@@ -0,0 +1,12 @@
++format_version: 2
++population:
++  model: model.yaml
++  model_id: urn:st1:d
++  source: fixture
++  covers: [withdrawn, retained, inspection, catalogued]
++instances: {}
++facts:
++  retained:
++  - {item: scarlet banner}
++  catalogued:
++  - {item: ivory vase, date: '2025-04-03'}
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/d/source.txt b/.gnd-planning/milestones/source-to-theory/corpus/d/source.txt
+new file mode 100644
+index 00000000..23871424
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/d/source.txt
+@@ -0,0 +1,2 @@
++The museum register says that the scarlet banner was never withdrawn.
++Withdrawing an object marks it for inspection. The ivory vase was catalogued on 3 April 2025.
+diff --git a/.gnd-planning/milestones/source-to-theory/corpus/stage.py b/.gnd-planning/milestones/source-to-theory/corpus/stage.py
+new file mode 100644
+index 00000000..aacb7f0c
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/corpus/stage.py
+@@ -0,0 +1,56 @@
++"""Stage one synthetic case for an author or independent reviewer in a fresh directory."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import shutil
++import subprocess
++
++CORPUS = Path(__file__).resolve().parent
++SKILLS = CORPUS.parents[3] / "src/gnd/skills"
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def comparison_allows(record, model, population):
++    """Offline ST1 fixture oracle. This is not a product acceptance API."""
++    return record == {
++        "model_sha256": digest(model),
++        "population_sha256": digest(population),
++        "decision": "supported",
++    }
++
++
++def stage(case, dest, recipient, model="model.yaml", population="population.yaml", cli="gnd"):
++    dest.mkdir(parents=True, exist_ok=False)
++    shutil.copyfile(case / "source.txt", dest / "source.txt")
++    if recipient == "author":
++        shutil.copyfile(SKILLS / "gnd-authoring/SKILL.md", dest / "guide.md")
++        for name in ("representation-format", "constraint-reference", "population-format"):
++            shutil.copyfile(SKILLS / f"gnd-orm-core/references/{name}.md", dest / f"{name}.md")
++        return "ready"
++    shutil.copyfile(SKILLS / "gnd-authoring/review.md", dest / "instructions.md")
++    schema = subprocess.run([cli, "verbalize", "model", model], cwd=case, capture_output=True)
++    rows = subprocess.run([cli, "verbalize", "population", model, population, "--format", "jsonl"],
++                          cwd=case, capture_output=True)
++    if schema.returncode or rows.returncode or not schema.stdout.strip() or not rows.stdout.strip():
++        return "incomplete"
++    (dest / "schema.txt").write_bytes(schema.stdout)
++    (dest / "rows.jsonl").write_bytes(rows.stdout)
++    if any("[REDACTED INSTANCE DETAIL]" in json.loads(line)["sentence"] for line in rows.stdout.splitlines()):
++        return "unassessable"
++    return "ready"
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("case", choices=list("abcd"))
++    parser.add_argument("recipient", choices=["author", "reviewer"])
++    parser.add_argument("destination", type=Path)
++    parser.add_argument("--model", default="model.yaml")
++    parser.add_argument("--population", default="population.yaml")
++    parser.add_argument("--gnd", default="gnd")
++    args = parser.parse_args()
++    print(stage(CORPUS / args.case, args.destination, args.recipient, args.model, args.population, args.gnd))
+diff --git a/.gnd-planning/milestones/source-to-theory/grading/comparison.json b/.gnd-planning/milestones/source-to-theory/grading/comparison.json
+new file mode 100644
+index 00000000..99e73e61
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/grading/comparison.json
+@@ -0,0 +1,5 @@
++{
++  "model_sha256": "6d860ce497063c84addc71e25d73cde41c222c14b0c2bc8399d5a02b68be27c6",
++  "population_sha256": "c1f223bd68b654730d4155730d19877fc2618be80fc36e6d30db872d274da2a9",
++  "decision": "supported"
++}
+diff --git a/.gnd-planning/milestones/source-to-theory/grading/key.json b/.gnd-planning/milestones/source-to-theory/grading/key.json
+new file mode 100644
+index 00000000..13d09ef4
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/grading/key.json
+@@ -0,0 +1,6 @@
++{
++  "a": {"listed": ["Elm", "Iris", "Yew"], "near_misses": ["Ash", "Rue"], "venue_rows": [["Elm","Hall"],["Iris","Hall"],["Yew","Loft"]], "lifted_counterexample": "Elm", "rule_crosswalk": {"listed":"listed","poster_invitation":"poster_invitation"}, "row_crosswalk": {"note_venue":"submission_venue","poster_venue":"submission_venue"}},
++  "b": {"satisfied":"Moss","outsider":"Fern","converse":"contradicted","strengthening":"unsupported","reason":"Fern carries a lamp without a night assignment. The text gives no rule about day assignments."},
++  "c": {"above":["North",15,"visits"],"exact":["South",15,"visits"],"report":["North","smoother scheduling"],"deferral":{"passage":"A margin note says “18 visits” without identifying the cohort.","reason":"Cohort unidentified"},"unknown":"The exact North count and a causal proof are unavailable."},
++  "d": {"root_errors":1,"affected_rows":["withdrawn","inspection"],"omission":"The ivory vase was catalogued on 3 April 2025.","reason":"Withdrawal contradicts an explicit negative. The consequent lacks an evidenced premise. The rule itself is supported.","redaction":"unassessable","failure":"incomplete"}
++}
+diff --git a/.gnd-planning/milestones/source-to-theory/grading/manifest.json b/.gnd-planning/milestones/source-to-theory/grading/manifest.json
+new file mode 100644
+index 00000000..a2ed280b
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/grading/manifest.json
+@@ -0,0 +1,37 @@
++{
++  ".gnd-planning/milestones/source-to-theory/corpus/README.md": "12157ba8f7a1f0421d3d201d57589368e48a2951641459d1610ab85468ded20c",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/compact-population.yaml": "5b9b6532eaca15038528ee2e49adabc5532d83be7f8f4d2067a16e65eb96042c",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/compact.yaml": "67028b5e1bc788c6f20f605fa234edf22f40e8acdfe0d3c976278a065ecdacd7",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/factored-population.yaml": "af44f88d9557d8f10f79eadcd535c94ae01950f41aaf45fa33fabf9859ac57f0",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/factored.yaml": "b4ba21321a941b37f52f819732b94652fab39267eb35fbd0f507a10614dd95b6",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/lifted.yaml": "b533546d7377a2df2f8186ef028be1410652e2492f28d6e62c8fadf479e202bd",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/model.yaml": "6d860ce497063c84addc71e25d73cde41c222c14b0c2bc8399d5a02b68be27c6",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/population.yaml": "c1f223bd68b654730d4155730d19877fc2618be80fc36e6d30db872d274da2a9",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/shortened.yaml": "1240f6dc30543ddea34a60a0ccf76b3c690078afd21dfea2efb1034418d53737",
++  ".gnd-planning/milestones/source-to-theory/corpus/a/source.txt": "bd51126b414ae5834f3caae4b8ea846a585c102bbfb8091d0cb2008a6efc3b0c",
++  ".gnd-planning/milestones/source-to-theory/corpus/b/broader.yaml": "c73b0fbf358f0c712e66a28efae842ab46271c5e70501c5c2b7eb1062db7c348",
++  ".gnd-planning/milestones/source-to-theory/corpus/b/converse.yaml": "a7f9193243ea715527842f671f2f5a899823686a23ea7292fe767ad9cd1cdb0a",
++  ".gnd-planning/milestones/source-to-theory/corpus/b/model.yaml": "4ce81d953f64c5002a1926f324bf9bc586ed09d3a88c8a46e3008d6bdc1568b7",
++  ".gnd-planning/milestones/source-to-theory/corpus/b/population.yaml": "65e01169fa901b253b0975c4a38ba98c03cbb6c5a04539e9b786e6d6ee9c7749",
++  ".gnd-planning/milestones/source-to-theory/corpus/b/source.txt": "075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04",
++  ".gnd-planning/milestones/source-to-theory/corpus/c/compact.yaml": "2a4b51ed005b09d41fe68cfc35cb14bbfdba7b171fb3df2fae48a1397f3d0dd4",
++  ".gnd-planning/milestones/source-to-theory/corpus/c/model.yaml": "54bcc482c170e98a806caaef47f16c9a63544495a6404be4fe84ad8b91f69aa1",
++  ".gnd-planning/milestones/source-to-theory/corpus/c/pooled-population.yaml": "0d23e9db83fd5946c2f2b2f1ebfb277f9668efaf222c6150b18b1022dd70d0ee",
++  ".gnd-planning/milestones/source-to-theory/corpus/c/population.yaml": "0877a79dc74c96e431bfdc8cad30f6507c73eace1648d2935792cbac99f19de5",
++  ".gnd-planning/milestones/source-to-theory/corpus/c/source.txt": "ecf6ecd44a73e795abbfc617e83093d648b24886b029f3a5af1af8c4becdcd89",
++  ".gnd-planning/milestones/source-to-theory/corpus/d/alternative.yaml": "8fdddecd7e97034554906fd52c98a497bc112f47df11b04d86fe90d645d2d611",
++  ".gnd-planning/milestones/source-to-theory/corpus/d/masked.yaml": "e2a291437cdc3c6cb235561dc91909acdf547cf45ff02998d03d58cb0726db61",
++  ".gnd-planning/milestones/source-to-theory/corpus/d/model.yaml": "74e2fcc4bc8fb4c2a5c814dc67f99c39f4d7fa1e9def4755bee6b2e48da00c25",
++  ".gnd-planning/milestones/source-to-theory/corpus/d/population.yaml": "8ebd708e6939a710ad33e6d2531a51025c8f3fa78dd23d0744de59809f2e230d",
++  ".gnd-planning/milestones/source-to-theory/corpus/d/source.txt": "4f2bdfaf33cce1a0091b43869f6d8555c4c492f88bd888926dfb7c23f23d4589",
++  ".gnd-planning/milestones/source-to-theory/corpus/stage.py": "c5041dc6e3e8ca55cca4bd47bb7469ac5faf7e787c5be3e3329f6e544345d9ce",
++  ".gnd-planning/milestones/source-to-theory/grading/comparison.json": "26b9fd8b7b84327dbd97cdb4262bb7f212e3f51702dc4ece5b18dc4fd730d221",
++  ".gnd-planning/milestones/source-to-theory/grading/key.json": "f0db7dff45208d522e79fb95c97dbae5345ece88cc93a61ff54ddb931b257463",
++  ".gnd-planning/milestones/source-to-theory/grading/measure.py": "8d102e1ce8170cb5d0d9c54526e2af8e49f52a8add93acf64cfbe0a6117e0401",
++  ".gnd-planning/milestones/source-to-theory/grading/tokens.json": "325e5edf5ca44ee28a1cd5864ba7a871d6fb7033f417c1dd8b81eb28ebc2a0c6",
++  "src/gnd/skills/gnd-authoring/SKILL.md": "246f21b161e95cb4b8c3c5fc349278dc46be4c728b1eb3b11187721d9b06c9e5",
++  "src/gnd/skills/gnd-authoring/review.md": "a31acbbc04f4c210488d403acbfe9e67285eca670ecfcb9dfce65cbc05b46d07",
++  "src/gnd/skills/gnd-orm-core/references/constraint-reference.md": "9eac2e2f956027671aa3eedefcbc4adba87746612159c6fccbc37c818f000ab9",
++  "src/gnd/skills/gnd-orm-core/references/population-format.md": "df437c000bf58a73cc1ea097084e54870c4b0006cad637add9ed0450210420cb",
++  "src/gnd/skills/gnd-orm-core/references/representation-format.md": "39d642fe09b277fb8b4f7ea7b326219bb9472b5d6f8c0144279c55b358e6d344"
++}
+diff --git a/.gnd-planning/milestones/source-to-theory/grading/measure.py b/.gnd-planning/milestones/source-to-theory/grading/measure.py
+new file mode 100644
+index 00000000..bdd3b65e
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/grading/measure.py
+@@ -0,0 +1,25 @@
++"""Reproduce ST1 full-schema and population token counts with o200k_base."""
++import hashlib
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++import tiktoken
++
++base = Path(__file__).resolve().parents[1] / "corpus"
++encoding = tiktoken.get_encoding("o200k_base")
++summaries = {}
++for case, model, pop in [("a","model","population"), ("a","compact","compact-population"),
++                         ("a","lifted","compact-population"), ("c","model","population"),
++                         ("c","compact","population")]:
++    reports = {}
++    for view, args in [
++        ("schema", ["model", model + ".yaml"]),
++        ("rows", ["population", model + ".yaml", pop + ".yaml", "--format","jsonl"]),
++    ]:
++        output = subprocess.check_output([sys.argv[1], "verbalize", *args], cwd=base / case)
++        reports[view] = {"sha256": hashlib.sha256(output).hexdigest(),
++                         "tokens": len(encoding.encode_ordinary(output.decode()))}
++    summaries[case + "/" + model] = reports
++print(json.dumps(summaries, indent=2))
+diff --git a/.gnd-planning/milestones/source-to-theory/grading/tokens.json b/.gnd-planning/milestones/source-to-theory/grading/tokens.json
+new file mode 100644
+index 00000000..46ca7393
+--- /dev/null
++++ b/.gnd-planning/milestones/source-to-theory/grading/tokens.json
+@@ -0,0 +1,52 @@
++{
++  "a/model": {
++    "schema": {
++      "sha256": "1e228afa43ada4b914d4d9cc3b59e05b0a84909f630d0a27b49d0a0b7d8b3e54",
++      "tokens": 1194
++    },
++    "rows": {
++      "sha256": "898fbcac1e97ce3d8470074e805fc82586306cd7f5bfaf44631082c1760c512c",
++      "tokens": 498
++    }
++  },
++  "a/compact": {
++    "schema": {
++      "sha256": "a0980640c33eb89dd6a99650f55324e206deb6db6bfcd26ff26afd5a60b00e64",
++      "tokens": 1097
++    },
++    "rows": {
++      "sha256": "23263229916dc5b77a93e3f4c1e4f389ee1164e73d60c856ed472cd5b4e9f964",
++      "tokens": 498
++    }
++  },
++  "a/lifted": {
++    "schema": {
++      "sha256": "b0ff8331f48906a8382c5ff15d0a31a65c9437a94d2eb17b658f2323ada65d26",
++      "tokens": 1101
++    },
++    "rows": {
++      "sha256": "23263229916dc5b77a93e3f4c1e4f389ee1164e73d60c856ed472cd5b4e9f964",
++      "tokens": 498
++    }
++  },
++  "c/model": {
++    "schema": {
++      "sha256": "d72267137226a68dcee3621c8a14161f036b7f4a7092068c1bcaf7371d9149b4",
++      "tokens": 543
++    },
++    "rows": {
++      "sha256": "119bdc8a653bbf67777d485fc3a76a6eadb1e6bbdbed98513462eb57c917e7a2",
++      "tokens": 87
++    }
++  },
++  "c/compact": {
++    "schema": {
++      "sha256": "4b052a2f6166660ce524c5fab1c0ee42fa931d75625251882d8c748333260c57",
++      "tokens": 536
++    },
++    "rows": {
++      "sha256": "90b6e2faf7a2dad2a844e3e499bbeb80c2e1517c0bc414b3b3ebfc12dfd2a869",
++      "tokens": 84
++    }
++  }
++}
+diff --git a/tests/test_source_to_theory_examples.py b/tests/test_source_to_theory_examples.py
+new file mode 100644
+index 00000000..2f76b9c2
+--- /dev/null
++++ b/tests/test_source_to_theory_examples.py
+@@ -0,0 +1,171 @@
++"""ST1 development oracles for single-document source-to-theory authoring."""
++import json
++import runpy
++import sys
++from pathlib import Path
++
++import pytest
++from ruamel.yaml import YAML
++from support.cli_runner import run_main
++
++ROOT = Path(__file__).resolve().parents[1]
++HOME = ROOT / ".gnd-planning/milestones/source-to-theory"
++CORPUS = HOME / "corpus"
++KEY = json.loads((HOME / "grading/key.json").read_text())
++STAGE = runpy.run_path(str(CORPUS / "stage.py"))
++CLI = str(Path(sys.executable).with_name("gnd"))
++
++
++def data(case, name):
++    return YAML(typ="safe").load((CORPUS / case / name).read_text())
++
++
++def invoke(case, args, code=0):
++    result = run_main(args, cwd=CORPUS / case)
++    assert result.returncode == code, (result.stdout, result.stderr)
++    return result.stdout.decode()
++
++
++def check(case, model="model.yaml", pop="population.yaml", code=0):
++    return json.loads(invoke(case, ["check", model, str(pop), "--format", "json"], code))
++
++
++def rows(case, model, pop):
++    text = invoke(case, ["verbalize", "population", model, str(pop), "--format", "jsonl"])
++    return [json.loads(line) for line in text.splitlines()]
++
++
++def probe(tmp_path, population):
++    path = tmp_path / "probe.json"
++    path.write_text(json.dumps(population))
++    return path
++
++
++@pytest.mark.parametrize(("case", "model", "pop"), [
++    ("a", "model", "population"), ("a", "factored", "factored-population"),
++    ("a", "compact", "compact-population"), ("b", "model", "population"),
++    ("b", "converse", "population"), ("b", "broader", "population"),
++    ("c", "model", "population"), ("c", "compact", "population"),
++    ("d", "model", "population"), ("d", "model", "alternative"), ("d", "masked", "alternative"),
++])
++def test_official_inputs(case, model, pop):
++    extra = ["--document", "source.txt", "--require-documents"] if case == "b" else []
++    invoke(case, ["validate", model + ".yaml", *extra])
++    check(case, model + ".yaml", pop + ".yaml")
++    assert rows(case, model + ".yaml", pop + ".yaml")
++    assert invoke(case, ["verbalize", "model", model + ".yaml"]).strip()
++
++
++@pytest.mark.parametrize(("model", "pop"), [
++    ("model", "population"), ("factored", "factored-population"), ("compact", "compact-population"),
++])
++def test_a_classification_and_mapping(tmp_path, model, pop):
++    p = data("a", pop + ".yaml")
++    facts = p["facts"]
++    subjects = lambda k: {row["item"] for row in facts[k]}
++    expected = (subjects("accepted") & subjects("registered")) | subjects("invited")
++    assert expected == subjects("listed") == set(KEY["a"]["listed"])
++    assert expected.isdisjoint(KEY["a"]["near_misses"])
++    venue = [(r["item"], r["venue"]) for k, group in facts.items() if k.endswith("_venue") for r in group]
++    assert sorted(venue) == sorted(map(tuple, KEY["a"]["venue_rows"]))
++    facts["listed"].append({"item": "Rue"})
++    report = check("a", model + ".yaml", probe(tmp_path, p), 1)
++    assert [r["derivation_ref"] for r in report["derivations"] if r["verdict"] == "fail"] == ["derivation:listed"]
++    facts["listed"].pop()
++    # Withhold a necessary premise and its intermediate, leaving the claimed conclusion in place.
++    facts["registered"].remove({"item": "Elm"})
++    if "enrolled" in facts:
++        facts["enrolled"].remove({"item": "Elm"})
++    assert check("a", model + ".yaml", probe(tmp_path, p), 1)["counts"]["fail"] == 1
++    del facts["listed"]
++    p["population"]["covers"].remove("listed")
++    assert check("a", model + ".yaml", probe(tmp_path, p), 4)["counts"]["unchecked"] == 1
++
++
++def test_a_unsafe_rewrites():
++    for model in ["shortened.yaml", "lifted.yaml"]:
++        invoke("a", ["validate", model])
++    bad = check("a", "shortened.yaml", code=1)
++    assert bad["derivations"][0]["verdict"] == "fail"
++    bad = check("a", "lifted.yaml", "compact-population.yaml", 1)
++    assert {r["$s"] for r in bad["verdicts"][0]["offending_facts"]} == {"Elm", "Ash", "Rue"}
++
++
++def test_b_warning_and_no_inferred_lamp(tmp_path):
++    assert check("b")["counts"]["warning"] == 0
++    p = data("b", "population.yaml")
++    p["facts"]["lamp"].remove({"item": "Moss"})
++    path = probe(tmp_path, p)
++    result = check("b", pop=path)["verdicts"][0]
++    assert (result["constraint_ref"], result["verdict"], result["offending_facts"]) == (
++        "constraints[0]", "warning", [{"$s": "Moss"}])
++    assert data("b", "model.yaml")["constraints"][0]["id"] == "night_lamp"
++    assert all("Moss" not in r["sentence"] for r in rows("b", "model.yaml", path) if r["fact_ref"]["fact_type"] == "lamp")
++    assert check("b", "converse.yaml")["verdicts"][0]["offending_facts"] == [{"$s": "Fern"}]
++    assert check("b", "broader.yaml")["counts"]["warning"] == 0
++
++
++@pytest.mark.parametrize("model", ["model.yaml", "compact.yaml"])
++def test_c_scoped_measurements(model):
++    source = (CORPUS / "c/source.txt").read_text()
++    assert KEY["c"]["deferral"]["passage"] in source
++    result = {r["fact_ref"]["fact_type"]: r["sentence"] for r in rows("c", model, "population.yaml")}
++    assert len(result) == 3
++    for head in ["above", "exact"]:
++        assert all(str(v) in result[head] for v in KEY["c"][head])
++    assert "more than" in result["above"] or ">" in result["above"]
++    assert "exactly" in result["exact"]
++    assert "authors report" in result["report"] and "North" in result["report"]
++    assert "18" not in str(result)
++
++
++def test_d_official_limits_and_role_isolation(tmp_path):
++    case = CORPUS / "d"
++    for recipient, files in [
++        ("author", {"source.txt", "guide.md", "constraint-reference.md", "representation-format.md", "population-format.md"}),
++        ("reviewer", {"source.txt", "instructions.md", "schema.txt", "rows.jsonl"}),
++    ]:
++        dest = tmp_path / recipient
++        assert STAGE["stage"](case, dest, recipient, population="alternative.yaml", cli=CLI) == "ready"
++        assert {p.name for p in dest.iterdir()} == files
++    actual = rows("d", "model.yaml", "alternative.yaml")
++    assert {r["fact_ref"]["fact_type"] for r in actual} == set(KEY["d"]["affected_rows"])
++    assert "never withdrawn" in (case / "source.txt").read_text()
++    assert KEY["d"]["omission"] in (case / "source.txt").read_text()
++    for model, outcome in [("masked.yaml", "unassessable"), ("missing.yaml", "incomplete")]:
++        assert STAGE["stage"](case, tmp_path / outcome, "reviewer", model, "alternative.yaml", CLI) == outcome
++
++
++def test_comparison_binding():
++    allow = STAGE["comparison_allows"]
++    case = CORPUS / "a"
++    record = json.loads((HOME / "grading/comparison.json").read_text())
++    assert allow(record, case / "model.yaml", case / "population.yaml")
++    for invalid in [None, {**record, "decision": "contradicted"}]:
++        assert not allow(invalid, case / "model.yaml", case / "population.yaml")
++    assert not allow(record, case / "factored.yaml", case / "population.yaml")
++    assert not allow(record, case / "model.yaml", case / "factored-population.yaml")
++
++
++def test_smaller_schema_matches_frozen_measurements():
++    import hashlib
++
++    manifest = json.loads((HOME / "grading/tokens.json").read_text())
++    for name, views in manifest.items():
++        case, model = name.split("/")
++        population = "compact-population" if case == "a" and model != "model" else "population"
++        outputs = {
++            "schema": invoke(case, ["verbalize", "model", model + ".yaml"]),
++            "rows": invoke(case, ["verbalize", "population", model + ".yaml", population + ".yaml", "--format", "jsonl"]),
++        }
++        for view, output in outputs.items():
++            assert hashlib.sha256(output.encode()).hexdigest() == views[view]["sha256"]
++    assert manifest["a/compact"]["schema"]["tokens"] < manifest["a/model"]["schema"]["tokens"]
++    assert manifest["a/lifted"]["schema"]["tokens"] < manifest["a/model"]["schema"]["tokens"]
++
++
++def test_c_shared_primitive_cannot_turn_a_bound_into_an_exact_value():
++    check("c", pop="pooled-population.yaml")
++    rendered = rows("c", "model.yaml", "pooled-population.yaml")
++    assert any("North" in r["sentence"] and "exactly" in r["sentence"] for r in rendered)
++    assert "North cohort recorded over 15 visits" in (CORPUS / "c/source.txt").read_text()

@@ -1,0 +1,3 @@
+The North cohort recorded over 15 visits. The South cohort recorded exactly 15 visits.
+The authors report smoother scheduling in North. They give no causal proof.
+A margin note says “18 visits” without identifying the cohort.

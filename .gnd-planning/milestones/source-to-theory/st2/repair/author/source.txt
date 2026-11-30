@@ -1,0 +1,5 @@
+Leaflet desk | evening proof notes
+[W1] At the leaflet desk a proof qualifies for the display queue when it has both a legibility pass and a color pass.
+[W2] Proof Juniper received both passes. Proof Elm received a legibility pass only.
+[W3] For Juniper on the amber press using matte stock, the desk measured a top margin of 8 mm and a bottom margin of 11 mm. On the same press using gloss stock, Juniper's top margin measured 10 mm.
+[W4] The evening reader reported that Juniper's caption was easier to read on the matte sheet than on the gloss sheet.

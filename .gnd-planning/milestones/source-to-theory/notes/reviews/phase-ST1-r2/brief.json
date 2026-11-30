@@ -1,0 +1,152 @@
+{
+  "base": "5bc9e014",
+  "claims": [],
+  "created": "2026-11-30T03:46:25.213808+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/notes/reviews/phase-ST1-r2/diff.patch",
+      "sha256": "67073ab4b511db53a20013a82bd9c1875e91081a22170b9f745c43f2d9869f33"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/README.md",
+      "sha256": "12157ba8f7a1f0421d3d201d57589368e48a2951641459d1610ab85468ded20c"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/compact-population.yaml",
+      "sha256": "5b9b6532eaca15038528ee2e49adabc5532d83be7f8f4d2067a16e65eb96042c"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/compact.yaml",
+      "sha256": "67028b5e1bc788c6f20f605fa234edf22f40e8acdfe0d3c976278a065ecdacd7"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/factored-population.yaml",
+      "sha256": "af44f88d9557d8f10f79eadcd535c94ae01950f41aaf45fa33fabf9859ac57f0"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/factored.yaml",
+      "sha256": "b4ba21321a941b37f52f819732b94652fab39267eb35fbd0f507a10614dd95b6"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/lifted.yaml",
+      "sha256": "b533546d7377a2df2f8186ef028be1410652e2492f28d6e62c8fadf479e202bd"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/model.yaml",
+      "sha256": "6d860ce497063c84addc71e25d73cde41c222c14b0c2bc8399d5a02b68be27c6"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/population.yaml",
+      "sha256": "c1f223bd68b654730d4155730d19877fc2618be80fc36e6d30db872d274da2a9"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/shortened.yaml",
+      "sha256": "1240f6dc30543ddea34a60a0ccf76b3c690078afd21dfea2efb1034418d53737"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/a/source.txt",
+      "sha256": "bd51126b414ae5834f3caae4b8ea846a585c102bbfb8091d0cb2008a6efc3b0c"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/b/broader.yaml",
+      "sha256": "5ab5d9b7f80e97ca391ab4ce313693190a2d093b2a858f6beebf0957563050bf"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/b/converse.yaml",
+      "sha256": "cebc7a58cfcf25193e42253298dce48248dc694538e214d36a2042602704638f"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/b/model.yaml",
+      "sha256": "433c2c314a784b05d95ca1cefa141d0d9275acadfdf77d30daa1e482760b5f80"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/b/population.yaml",
+      "sha256": "65e01169fa901b253b0975c4a38ba98c03cbb6c5a04539e9b786e6d6ee9c7749"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/b/source.txt",
+      "sha256": "075d579668c33ac1fecebbf451f53a962920cbeec2e37004d363e06060c41e04"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/c/compact.yaml",
+      "sha256": "2a4b51ed005b09d41fe68cfc35cb14bbfdba7b171fb3df2fae48a1397f3d0dd4"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/c/model.yaml",
+      "sha256": "54bcc482c170e98a806caaef47f16c9a63544495a6404be4fe84ad8b91f69aa1"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/c/pooled-population.yaml",
+      "sha256": "0d23e9db83fd5946c2f2b2f1ebfb277f9668efaf222c6150b18b1022dd70d0ee"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/c/population.yaml",
+      "sha256": "0877a79dc74c96e431bfdc8cad30f6507c73eace1648d2935792cbac99f19de5"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/c/source.txt",
+      "sha256": "ecf6ecd44a73e795abbfc617e83093d648b24886b029f3a5af1af8c4becdcd89"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/d/alternative.yaml",
+      "sha256": "8fdddecd7e97034554906fd52c98a497bc112f47df11b04d86fe90d645d2d611"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/d/masked.yaml",
+      "sha256": "e2a291437cdc3c6cb235561dc91909acdf547cf45ff02998d03d58cb0726db61"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/d/model.yaml",
+      "sha256": "74e2fcc4bc8fb4c2a5c814dc67f99c39f4d7fa1e9def4755bee6b2e48da00c25"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/d/population.yaml",
+      "sha256": "8ebd708e6939a710ad33e6d2531a51025c8f3fa78dd23d0744de59809f2e230d"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/d/source.txt",
+      "sha256": "4f2bdfaf33cce1a0091b43869f6d8555c4c492f88bd888926dfb7c23f23d4589"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/corpus/stage.py",
+      "sha256": "c5041dc6e3e8ca55cca4bd47bb7469ac5faf7e787c5be3e3329f6e544345d9ce"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/grading/comparison.json",
+      "sha256": "26b9fd8b7b84327dbd97cdb4262bb7f212e3f51702dc4ece5b18dc4fd730d221"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/grading/key.json",
+      "sha256": "f0db7dff45208d522e79fb95c97dbae5345ece88cc93a61ff54ddb931b257463"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/grading/manifest.json",
+      "sha256": "1133abe49343fb82c4a8727adbe190fe5da041f6840bea8794ae82d8fddfdcee"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/grading/measure.py",
+      "sha256": "8d102e1ce8170cb5d0d9c54526e2af8e49f52a8add93acf64cfbe0a6117e0401"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/grading/tokens.json",
+      "sha256": "325e5edf5ca44ee28a1cd5864ba7a871d6fb7033f417c1dd8b81eb28ebc2a0c6"
+    },
+    {
+      "path": "tests/test_source_to_theory_examples.py",
+      "sha256": "b07dc78fb62ca7afc090f6788874ca10f25728d467e97b933016ac688beb1ac6"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/notes/phase-ST1-spec.md",
+      "sha256": "70e6b0570219f89b368b9f586914f32e2a73cef0c08f20aaeb1b23ea8ab5e808"
+    }
+  ],
+  "head": "5bc9e0141c413f020bfa26eba0a17473bf9b0be4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the ST1 synthetic corpus against the spec, including grading independence, public GND oracles, partial coverage and compression. Identify concrete counterexamples.",
+  "subject": "phase",
+  "version": 1
+}

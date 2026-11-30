@@ -1,0 +1,144 @@
+[
+  {
+    "passage": "source.txt [W1]",
+    "status": "definition",
+    "claim": "Receiving both a legibility pass and a color pass is sufficient to qualify for the leaflet desk's display queue.",
+    "model_ids": [
+      "proof_received_legibility_pass",
+      "proof_color_pass_receipt",
+      "proof_qualifies_for_display_queue_by_both_passes"
+    ],
+    "rule": "proof_qualifies_for_display_queue_by_both_passes.derivation_rule",
+    "scope": "The computed predicate covers qualification through the stated two-pass condition."
+  },
+  {
+    "passage": "source.txt [W2]",
+    "status": "observation",
+    "claim": "Juniper received both named passes.",
+    "rows": [
+      {
+        "fact_type": "proof_received_legibility_pass",
+        "bind": {
+          "proof": "Juniper"
+        }
+      },
+      {
+        "fact_type": "proof_color_pass_receipt",
+        "bind": {
+          "proof": "Juniper",
+          "received": true
+        }
+      }
+    ]
+  },
+  {
+    "passage": "source.txt [W2]",
+    "status": "observation",
+    "claim": "Elm received only the legibility pass among the two named passes.",
+    "rows": [
+      {
+        "fact_type": "proof_received_legibility_pass",
+        "bind": {
+          "proof": "Elm"
+        }
+      },
+      {
+        "fact_type": "proof_color_pass_receipt",
+        "bind": {
+          "proof": "Elm",
+          "received": false
+        }
+      }
+    ]
+  },
+  {
+    "passage": "source.txt [W1] and [W2]",
+    "status": "deduction",
+    "claim": "Juniper qualifies for the display queue through the two-pass condition.",
+    "rule": "proof_qualifies_for_display_queue_by_both_passes.derivation_rule",
+    "premises": [
+      {
+        "fact_type": "proof_received_legibility_pass",
+        "bind": {
+          "proof": "Juniper"
+        }
+      },
+      {
+        "fact_type": "proof_color_pass_receipt",
+        "bind": {
+          "proof": "Juniper",
+          "received": true
+        }
+      }
+    ],
+    "rows": [
+      {
+        "fact_type": "proof_qualifies_for_display_queue_by_both_passes",
+        "bind": {
+          "proof": "Juniper"
+        }
+      }
+    ]
+  },
+  {
+    "passage": "source.txt [W3], first sentence",
+    "status": "observation",
+    "claim": "For Juniper on the amber press using matte stock, the desk measured an 8 mm top margin and an 11 mm bottom margin.",
+    "rows": [
+      {
+        "fact_type": "desk_measured_proof_margin",
+        "bind": {
+          "proof": "Juniper",
+          "press": "amber press",
+          "stock": "matte",
+          "edge": "top",
+          "millimeters": 8
+        }
+      },
+      {
+        "fact_type": "desk_measured_proof_margin",
+        "bind": {
+          "proof": "Juniper",
+          "press": "amber press",
+          "stock": "matte",
+          "edge": "bottom",
+          "millimeters": 11
+        }
+      }
+    ]
+  },
+  {
+    "passage": "source.txt [W3], second sentence",
+    "status": "observation",
+    "claim": "For Juniper on the same amber press using gloss stock, the desk measured a 10 mm top margin.",
+    "rows": [
+      {
+        "fact_type": "desk_measured_proof_margin",
+        "bind": {
+          "proof": "Juniper",
+          "press": "amber press",
+          "stock": "gloss",
+          "edge": "top",
+          "millimeters": 10
+        }
+      }
+    ],
+    "unreported": "The bottom margin for Juniper on the amber press using gloss stock is unreported."
+  },
+  {
+    "passage": "source.txt [W4]",
+    "status": "attributed finding",
+    "claim": "The evening reader reported that Juniper's caption was easier to read on the matte sheet than on the gloss sheet.",
+    "rows": [
+      {
+        "fact_type": "reader_reported_caption_easier_to_read",
+        "bind": {
+          "reader": "evening reader",
+          "proof": "Juniper",
+          "easier_stock": "matte",
+          "comparison_stock": "gloss"
+        }
+      }
+    ]
+  }
+]

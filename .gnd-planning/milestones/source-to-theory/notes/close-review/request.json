@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/source-to-theory/notes/source-to-theory-plan.md",
+    "sha256": "fe6f2473edb4bd467e974c62f2cf5a5a61099b8090757265afee430a1b795a05",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": "closure-results.md",
+    "sha256": "8ecdb322cf8b78164c491f9008ee6cbcbbf80618c4892220a074800e8fc52450",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": "closure-delta.md",
+    "sha256": "d11dc82a350badab3f0b94a026e5025de7da723dbf44dc4cb1fc7a4c66260c19",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Single-document authoring milestone close",
+    "criteria": [
+      "Which approved single-document phase predicates are supported or still open? Distinguish historical failures from the final repaired evidence.",
+      "What material behavior, packaging, provenance or independence gaps would change the close decision? Distinguish bounded fixture results from general quality claims."
+    ]
+  }
+}

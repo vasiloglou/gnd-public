@@ -1,0 +1,14 @@
+format_version: 2
+population:
+  model: model.yaml
+  model_id: urn:st1:b
+  source: fixture
+  covers: [assigned, lamp]
+instances: {}
+facts:
+  assigned:
+  - {item: Moss, shift: night}
+  - {item: Fern, shift: day}
+  lamp:
+  - {item: Moss}
+  - {item: Fern}

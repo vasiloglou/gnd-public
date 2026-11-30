@@ -1,0 +1,58 @@
+[
+  {
+    "endorsed": false,
+    "filed": false,
+    "invited": false,
+    "claim_absent": "pass",
+    "claim_present": "fail"
+  },
+  {
+    "endorsed": false,
+    "filed": false,
+    "invited": true,
+    "claim_absent": "fail",
+    "claim_present": "pass"
+  },
+  {
+    "endorsed": false,
+    "filed": true,
+    "invited": false,
+    "claim_absent": "pass",
+    "claim_present": "fail"
+  },
+  {
+    "endorsed": false,
+    "filed": true,
+    "invited": true,
+    "claim_absent": "fail",
+    "claim_present": "pass"
+  },
+  {
+    "endorsed": true,
+    "filed": false,
+    "invited": false,
+    "claim_absent": "pass",
+    "claim_present": "fail"
+  },
+  {
+    "endorsed": true,
+    "filed": false,
+    "invited": true,
+    "claim_absent": "fail",
+    "claim_present": "pass"
+  },
+  {
+    "endorsed": true,
+    "filed": true,
+    "invited": false,
+    "claim_absent": "fail",
+    "claim_present": "pass"
+  },
+  {
+    "endorsed": true,
+    "filed": true,
+    "invited": true,
+    "claim_absent": "fail",
+    "claim_present": "pass"
+  }
+]

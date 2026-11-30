@@ -1,0 +1,67 @@
+{
+  "source": {
+    "exit": 0,
+    "counts": {
+      "pass": 1,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "computed": [
+      "pass"
+    ]
+  },
+  "withhold-pass": {
+    "exit": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "computed": [
+      "fail"
+    ]
+  },
+  "recompute": {
+    "exit": 0,
+    "counts": {
+      "pass": 1,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "computed": [
+      "pass"
+    ]
+  },
+  "wrong-proof": {
+    "exit": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 1,
+      "warning": 0,
+      "unchecked": 0,
+      "vacuous": 0
+    },
+    "computed": [
+      "fail"
+    ]
+  },
+  "partial": {
+    "exit": 4,
+    "counts": {
+      "pass": 0,
+      "fail": 0,
+      "warning": 0,
+      "unchecked": 1,
+      "vacuous": 0
+    },
+    "computed": [
+      "unchecked"
+    ]
+  }
+}

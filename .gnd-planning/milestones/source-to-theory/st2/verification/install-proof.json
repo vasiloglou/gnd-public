@@ -1,0 +1,11 @@
+{
+  "wheel": "get_nick_done-0.6.0-py3-none-any.whl",
+  "wheel_sha256": "5dd1c6306a452460ea87d7d0ccb9fc8a89b078d791fc574a983b898a22418cb5",
+  "runtime": "gnd 0.6.0",
+  "checked_in_both_roots": {
+    "gnd-authoring/SKILL.md": "2872b58f5c10bf2073ba0add8d621be985b2d9cadb5402d817f3abafa43d3644",
+    "gnd-authoring/review.md": "fb5f711500a30f96f150964aa0c70fb01fac07088ee7799b3611fd91d3a4481d",
+    "gnd-model-from-text/SKILL.md": "1c1efc59b29572d7adc0ad753f23024100e779d65530afd2b4d804c0f7293ec8",
+    "gnd-orm-core/SKILL.md": "e2bc88099a5c32e1af1814a0a21a027dc8c22a1faafc2a1678a476819f5e888b"
+  }
+}

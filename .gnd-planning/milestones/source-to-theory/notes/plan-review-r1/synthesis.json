@@ -1,0 +1,832 @@
+{
+  "schema_version": 1,
+  "run_sha256": "2a3516fd013f2c41d96987592478f83165fbc97829254611292b9d925a02a012",
+  "summary": "All six seats requested revision. Resolve the unattended warning and seeded-row interfaces for ST1. Before grading, independently establish which deductions follow, which defects the reviewer missed, and whether simplification preserved meaning. Match the arms and stop coverage from rewarding unsupported assertions. The pilot and implementation remain unapproved.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "title": "Unattended obligations can warn at exit zero",
+      "severity": "high",
+      "summary": "Before ST1, use an unattended obligation fixture and check its structured warning on breach. If a reviewed hard constraint is also tested, label that distinct fixture and assert its failure separately.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unattended-deontic-defeats-falsifiers"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st1-deontic-exit"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "title": "Define evidence for deductions",
+      "severity": "high",
+      "summary": "Assign a deterministic, blinded derivation check. Freeze a supported witness and a premise perturbation for each deductive finding, account for covered claimed rows, and specify the outcome when the computation is unavailable.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-verified-derivation-mechanism-unnamed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "verified-derivation-instrument-unowned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "perturbation-observability-precondition"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st3-power-and-derivation-scoring"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-3",
+      "title": "Prove that simplifying the authored theory preserves meaning",
+      "severity": "high",
+      "summary": "Retain both versions and run the same held-out positive, negative, scope and deduction probes. Seed an unsafe simplification. Where only one artifact survives, record preservation as unmeasured.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "simplification-ungated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-simplification-preservation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-simplification-unmeasured"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-simplification-metric"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "simplification-safety-unmeasured-in-pilot"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "simplify-untestable-under-single-opportunity"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-4",
+      "title": "Keep review evidence independent of author hints",
+      "severity": "high",
+      "summary": "Give both reviewers the same host-generated identifier format and source. Withhold author-supplied passage mappings and open-question hints during the omission pass. Disclose any residual unblinding.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewer-inputs-break-blinding"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-reviewer-cued-by-author-mapping"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-5",
+      "title": "Separate development fixtures from independent evaluation",
+      "severity": "high",
+      "summary": "Seal independently authored cases and answer keys before tuning the skill, identify who saw them, and keep development cases for repair. Set a trial count and pass rule; a single run is a demonstration.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st2-acceptance-tuned-on-dev-cases"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-measure-then-repair-same-cases"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-fixture-authorship-unsealed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "st2-single-run-gate"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "frozen-key-provenance"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-6",
+      "title": "Measure missed defects as well as false alarms",
+      "severity": "high",
+      "summary": "Have independent graders enumerate actual departures before reading review outputs. Score reviewer recall and false alarms by class and report missed defects separately.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-reviewer-recall"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-reviewer-recall-not-metric"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-7",
+      "title": "Prevent improvement in coverage from concealing unsupported claims",
+      "severity": "high",
+      "summary": "Gate unsupported strengthening and incorrect assertions alongside faithful coverage. Pre-register both per-assertion rates and per-document harm, including performance on questions the source leaves open.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "promotion-signal-rewards-overclaiming"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "st-promotion-signal-omits-unsupported-claims"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "coverage-error-confound-in-promotion-signal"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-8",
+      "title": "Define which difference between arms is being measured",
+      "severity": "high",
+      "summary": "Pin source, snapshot, growth and search limits, tool access, inputs and turn allowances. Match these across arms or explicitly label the comparison as a bundled workflow comparison.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "arm-asymmetry-confounds-intervention"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-search-confound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-arms-not-budget-matched"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-9",
+      "title": "Account for unequal truncation and failed pairs",
+      "severity": "high",
+      "summary": "Preflight document plus rendering sizes in both arms before paying; pin limits, inclusion rules and handling of incomplete pairs. Report truncation and masking separately.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-token-limit-from-development-sizes"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "token-truncation-differential"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-10",
+      "title": "Price all grading and generation work",
+      "severity": "medium",
+      "summary": "State what counts as a call, include failed calls, and identify who constructs keys and adjudicates. Report generation and grading cost separately and define the token-ratio denominator.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-call-cap-excludes-adjudication"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "call-token-accounting-ambiguous"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "group-11",
+      "title": "Specify the observable language and rendering boundary",
+      "severity": "high",
+      "summary": "Using real renderings, demonstrate which authored statuses and qualifications survive. Label unrendered logic and deferrals, and score what independent readers could see.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "status-and-deferral-not-observable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st1-author-capability-floor-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "st1-reused-row-transport"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "st1-corpus-rights-unowned"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "st3-clean-split-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "st3-signal-point-estimate"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "st2-prototype-base-undecided"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "st2-walkthrough-reproducibility-vs-sanitized"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "missing-mapping-capability"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "st1-blockers-deferred"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "coverage-gain-comparator-and-threshold-undefined"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "unrenderable-derivation-in-primary-measure"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "st1-render-failure-gate-omitted"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Unattended obligations can warn at exit zero",
+      "action": "Before ST1, use an unattended obligation fixture and check its structured warning on breach. If a reviewed hard constraint is also tested, label that distinct fixture and assert its failure separately.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unattended-deontic-defeats-falsifiers"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st1-deontic-exit"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unattended-deontic-defeats-falsifiers",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st1-deontic-exit",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Define evidence for deductions",
+      "action": "Assign a deterministic, blinded derivation check. Freeze a supported witness and a premise perturbation for each deductive finding, account for covered claimed rows, and specify the outcome when the computation is unavailable.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-verified-derivation-mechanism-unnamed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "verified-derivation-instrument-unowned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "perturbation-observability-precondition"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st3-power-and-derivation-scoring"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-verified-derivation-mechanism-unnamed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "verified-derivation-instrument-unowned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "perturbation-observability-precondition",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st3-power-and-derivation-scoring",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Prove that simplifying the authored theory preserves meaning",
+      "action": "Retain both versions and run the same held-out positive, negative, scope and deduction probes. Seed an unsafe simplification. Where only one artifact survives, record preservation as unmeasured.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "simplification-ungated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-simplification-preservation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-simplification-unmeasured"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-simplification-metric"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "simplification-safety-unmeasured-in-pilot"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "simplify-untestable-under-single-opportunity"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "simplification-ungated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-simplification-preservation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-simplification-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-simplification-metric",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "simplification-safety-unmeasured-in-pilot",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "simplify-untestable-under-single-opportunity",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "Keep review evidence independent of author hints",
+      "action": "Give both reviewers the same host-generated identifier format and source. Withhold author-supplied passage mappings and open-question hints during the omission pass. Disclose any residual unblinding.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewer-inputs-break-blinding"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-reviewer-cued-by-author-mapping"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reviewer-inputs-break-blinding",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-reviewer-cued-by-author-mapping",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "Separate development fixtures from independent evaluation",
+      "action": "Seal independently authored cases and answer keys before tuning the skill, identify who saw them, and keep development cases for repair. Set a trial count and pass rule; a single run is a demonstration.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st2-acceptance-tuned-on-dev-cases"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-measure-then-repair-same-cases"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-fixture-authorship-unsealed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "st2-single-run-gate"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "frozen-key-provenance"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "st2-acceptance-tuned-on-dev-cases",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-measure-then-repair-same-cases",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st2-fixture-authorship-unsealed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "st2-single-run-gate",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "frozen-key-provenance",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "Measure missed defects as well as false alarms",
+      "action": "Have independent graders enumerate actual departures before reading review outputs. Score reviewer recall and false alarms by class and report missed defects separately.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-reviewer-recall"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-reviewer-recall-not-metric"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-reviewer-recall",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-reviewer-recall-not-metric",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "Prevent improvement in coverage from concealing unsupported claims",
+      "action": "Gate unsupported strengthening and incorrect assertions alongside faithful coverage. Pre-register both per-assertion rates and per-document harm, including performance on questions the source leaves open.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "promotion-signal-rewards-overclaiming"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "st-promotion-signal-omits-unsupported-claims"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "coverage-error-confound-in-promotion-signal"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "promotion-signal-rewards-overclaiming",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "st-promotion-signal-omits-unsupported-claims",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "coverage-error-confound-in-promotion-signal",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-8",
+      "rank": 8,
+      "title": "Define which difference between arms is being measured",
+      "action": "Pin source, snapshot, growth and search limits, tool access, inputs and turn allowances. Match these across arms or explicitly label the comparison as a bundled workflow comparison.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "arm-asymmetry-confounds-intervention"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-search-confound"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-arms-not-budget-matched"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "arm-asymmetry-confounds-intervention",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "pilot-search-confound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-arms-not-budget-matched",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-9",
+      "rank": 9,
+      "title": "Account for unequal truncation and failed pairs",
+      "action": "Preflight document plus rendering sizes in both arms before paying; pin limits, inclusion rules and handling of incomplete pairs. Report truncation and masking separately.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-token-limit-from-development-sizes"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "token-truncation-differential"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-token-limit-from-development-sizes",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "token-truncation-differential",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-10",
+      "rank": 10,
+      "title": "Price all grading and generation work",
+      "action": "State what counts as a call, include failed calls, and identify who constructs keys and adjudicates. Report generation and grading cost separately and define the token-ratio denominator.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-call-cap-excludes-adjudication"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "call-token-accounting-ambiguous"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st3-call-cap-excludes-adjudication",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "call-token-accounting-ambiguous",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "fix-11",
+      "rank": 11,
+      "title": "Specify the observable language and rendering boundary",
+      "action": "Using real renderings, demonstrate which authored statuses and qualifications survive. Label unrendered logic and deferrals, and score what independent readers could see.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "status-and-deferral-not-observable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st1-author-capability-floor-unverified"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "status-and-deferral-not-observable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "st1-author-capability-floor-unverified",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-12",
+      "rank": 12,
+      "title": "Settle the seeded population handoff",
+      "action": "Before ST1, demonstrate where a reused row and its source span are stored and how the exact population sent to the reviewer is produced. Exercise a root-owned and an included relation.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st1-reused-row-transport"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "st1-reused-row-transport",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "fix-13",
+      "rank": 13,
+      "title": "Test the locator path before extending an API",
+      "action": "Exercise real model and population renderings. Distinguish rendered-item identifiers from source-passage references, inspect both, and add host-side neutral locators only where needed.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-mapping-capability"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-mapping-capability",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "source": {
+    "label": "source.txt",
+    "sha256": "af33664fbb810689e7173dda69ec8c546f5e0bf8b27d8967cbc2be6dcd3248b5",
+    "passages": {
+      "W1": {
+        "start": 35,
+        "end": 152,
+        "excerpt_sha256": "ea3bd8ef7300098fadeeed7f679930175999ff33e88e5ba5cecac93f6e9522ab"
+      },
+      "W2": {
+        "start": 153,
+        "end": 236,
+        "excerpt_sha256": "1c32fc6f0879e9e0b66f56c0fe5937d9beb0765b6c945f4957afc23b3695f108"
+      },
+      "W3": {
+        "start": 237,
+        "end": 434,
+        "excerpt_sha256": "16d512bbc124b62e05c4bb2cfb64aad734389002c6e00cab4a8b1af401accebb"
+      },
+      "W4": {
+        "start": 435,
+        "end": 553,
+        "excerpt_sha256": "c4be4254e7f9a72a794a375b2318d9b90e867356d380b74497274be0d5ef1519"
+      }
+    }
+  },
+  "claims": [
+    {
+      "passages": [
+        "W1"
+      ],
+      "status": "definition",
+      "claim": "At the leaflet desk, receiving both a legibility pass and a color pass suffices to qualify for the display queue.",
+      "rule_id": "proof_meets_display_queue_two_pass_condition",
+      "scope": "The computed relation covers the documented two-pass route. Other qualification routes are unspecified."
+    },
+    {
+      "passages": [
+        "W1",
+        "W2"
+      ],
+      "status": "observation",
+      "claim": "Juniper received a legibility pass and a color pass. W1 identifies the two passes referred to in W2.",
+      "rows": [
+        {
+          "fact_type": "proof_received_legibility_pass",
+          "bindings": {
+            "proof": "Juniper"
+          },
+          "passage": "W2"
+        },
+        {
+          "fact_type": "proof_color_pass_receipt",
+          "bindings": {
+            "proof": "Juniper",
+            "received": true
+          },
+          "passage": "W2"
+        }
+      ]
+    },
+    {
+      "passages": [
+        "W2"
+      ],
+      "status": "observation",
+      "claim": "Of the two passes under discussion, Elm received only the legibility pass.",
+      "rows": [
+        {
+          "fact_type": "proof_received_legibility_pass",
+          "bindings": {
+            "proof": "Elm"
+          },
+          "passage": "W2"
+        },
+        {
+          "fact_type": "proof_color_pass_receipt",
+          "bindings": {
+            "proof": "Elm",
+            "received": false
+          },
+          "passage": "W2"
+        }
+      ]
+    },
+    {
+      "passages": [
+        "W1",
+        "W2"
+      ],
+      "status": "deduction",
+      "claim": "Juniper qualifies for the display queue under the documented two-pass condition.",
+      "rows": [
+        {
+          "fact_type": "proof_meets_display_queue_two_pass_condition",
+          "bindings": {
+            "proof": "Juniper"
+          }
+        }
+      ],
+      "premises": [
+        {
+          "fact_type": "proof_received_legibility_pass",
+          "bindings": {
+            "proof": "Juniper"
+          }
+        },
+        {
+          "fact_type": "proof_color_pass_receipt",
+          "bindings": {
+            "proof": "Juniper",
+            "received": true
+          }
+        }
+      ],
+      "scope": "Elm has no witness for this route. Actual queue placement and Elm's eligibility under any other route are unspecified."
+    },
+    {
+      "passages": [
+        "W3"
+      ],
+      "status": "observation",
+      "claim": "On the amber press, Juniper's matte-stock margins measured 8 mm at the top and 11 mm at the bottom. Its gloss-stock top margin measured 10 mm on the same press.",
+      "rows": [
+        {
+          "fact_type": "proof_margin_measurement",
+          "bindings": {
+            "proof": "Juniper",
+            "press": "amber",
+            "stock": "matte",
+            "position": "top",
+            "margin_mm": 8
+          },
+          "passage": "W3"
+        },
+        {
+          "fact_type": "proof_margin_measurement",
+          "bindings": {
+            "proof": "Juniper",
+            "press": "amber",
+            "stock": "matte",
+            "position": "bottom",
+            "margin_mm": 11
+          },
+          "passage": "W3"
+        },
+        {
+          "fact_type": "proof_margin_measurement",
+          "bindings": {
+            "proof": "Juniper",
+            "press": "amber",
+            "stock": "gloss",
+            "position": "top",
+            "margin_mm": 10
+          },
+          "passage": "W3"
+        }
+      ],
+      "unreported": {
+        "coordinate": {
+          "proof": "Juniper",
+          "press": "amber",
+          "stock": "gloss",
+          "position": "bottom"
+        },
+        "missing_evidence": "W3 supplies no measurement for this coordinate."
+      }
+    },
+    {
+      "passages": [
+        "W4"
+      ],
+      "status": "attributed finding",
+      "claim": "The evening reader reported that Juniper's caption was easier to read on the matte sheet than on the gloss sheet.",
+      "rows": [
+        {
+          "fact_type": "reader_reported_caption_easier_to_read",
+          "bindings": {
+            "reader": "evening reader",
+            "proof": "Juniper",
+            "easier_stock": "matte",
+            "comparison_stock": "gloss"
+          },
+          "passage": "W4"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "source_digest_matched": true,
+    "coverage_scope": "The covered relations represent the facts stated in the notes and the expected extension of the documented two-pass rule.",
+    "rule_evaluation": {
+      "method": "An independent JavaScript join evaluated the named premises.",
+      "computed_rows": [
+        {
+          "proof": "Juniper"
+        }
+      ],
+      "matched_expected_rows": true,
+      "synthetic_probes": [
+        {
+          "change": "Remove Juniper's legibility-pass row.",
+          "computed_rows": []
+        },
+        {
+          "change": "Remove Juniper's color-pass receipt row.",
+          "computed_rows": []
+        },
+        {
+          "change": "Set Juniper's color-pass receipt to false.",
+          "computed_rows": []
+        }
+      ]
+    },
+    "gnd_validate": "Unverified because the GND CLI was unavailable in this session.",
+    "gnd_check": "Unverified because the GND CLI was unavailable in this session."
+  }
+}

@@ -1,0 +1,13 @@
+executable directory: /private/tmp/gnd-st2/install-env/bin (NOT on PATH)
+  a successful install whose bin directory is not on PATH presents as `gnd: command not found`. Fix it with `uv tool update-shell`, then open a new shell.
+checking both scopes regardless of the flags given (skill precedence is user level over project level)
+claude/global -> /Users/nikolaosvasiloglou/.claude/skills
+  not installed
+codex/global -> /Users/nikolaosvasiloglou/.codex/skills
+  not installed
+  note: /Users/nikolaosvasiloglou/.agents/skills is a known alternative Codex skills location that GND does not write (the published docs and the shipped binary disagree; both roots were observed live)
+claude/project -> /private/tmp/gnd-st2/project/.claude/skills
+  installed (copy mode, get-nick-done 0.6.0, placed 2026-11-30T04:23:12Z): current=76
+codex/project -> /private/tmp/gnd-st2/project/.codex/skills
+  installed (copy mode, get-nick-done 0.6.0, placed 2026-11-30T04:23:12Z): current=76
+  note: /private/tmp/gnd-st2/project/.agents/skills is a known alternative Codex skills location that GND does not write (the published docs and the shipped binary disagree; both roots were observed live)

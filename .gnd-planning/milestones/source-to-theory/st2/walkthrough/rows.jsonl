@@ -1,0 +1,9 @@
+{"fact_ref":{"fact_type":"desk_measured_proof_margin","index":2},"sentence":"For 'Juniper' on 'amber press' using 'gloss' stock, the leaflet desk measured the 'top' margin at '10' mm."}
+{"fact_ref":{"fact_type":"desk_measured_proof_margin","index":1},"sentence":"For 'Juniper' on 'amber press' using 'matte' stock, the leaflet desk measured the 'bottom' margin at '11' mm."}
+{"fact_ref":{"fact_type":"desk_measured_proof_margin","index":0},"sentence":"For 'Juniper' on 'amber press' using 'matte' stock, the leaflet desk measured the 'top' margin at '8' mm."}
+{"fact_ref":{"fact_type":"proof_color_pass_receipt","index":1},"sentence":"Whether 'Elm' received a color pass is 'False'."}
+{"fact_ref":{"fact_type":"proof_color_pass_receipt","index":0},"sentence":"Whether 'Juniper' received a color pass is 'True'."}
+{"fact_ref":{"fact_type":"proof_qualifies_for_display_queue_by_both_passes","index":0},"sentence":"'Juniper' qualifies for the leaflet desk's display queue by receiving both passes."}
+{"fact_ref":{"fact_type":"proof_received_legibility_pass","index":1},"sentence":"'Elm' received a legibility pass."}
+{"fact_ref":{"fact_type":"proof_received_legibility_pass","index":0},"sentence":"'Juniper' received a legibility pass."}
+{"fact_ref":{"fact_type":"reader_reported_caption_easier_to_read","index":0},"sentence":"'evening reader' reported that 'Juniper''s caption was easier to read on the 'matte' sheet than on the 'gloss' sheet."}

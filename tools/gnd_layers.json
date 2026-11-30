@@ -351,6 +351,14 @@
       "lane": "discover",
       "layer": "lanes"
     },
+    "gnd.discover.numeric_join": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
+    "gnd.discover.numeric_search": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
     "gnd.discover.support": {
       "lane": "discover",
       "layer": "lanes"

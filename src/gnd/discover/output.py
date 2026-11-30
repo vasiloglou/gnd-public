@@ -184,6 +184,10 @@ def render_text(report: dict[str, Any]) -> str:
         lines.append(f"FACT TYPES {len(family['proposed'])}")
         lines.extend(f"  {row['fact_type']} support={row['support']['numerator']}" for row in family["proposed"])
         lines.extend(f"  shape of {row['existing']}" for row in family["shape_matches"])
+    if "numeric_join" in report:
+        numeric = report["numeric_join"]
+        detail = numeric.get("reason") or f"support={numeric['support']} templates={len(numeric['templates'])}"
+        lines.append(f"NUMERIC JOIN {numeric['status']} {detail}")
     if "joined_rules" in report:
         joined = report["joined_rules"]
         lines.append(f"GUARDED JOIN {joined['reason'] or 'compared=' + str(joined['compared'])}")

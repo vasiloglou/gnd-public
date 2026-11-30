@@ -280,7 +280,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/discover/support.py
 - uses: check.universe, model.document, model.population_loading, model.query_index, semantics.snapshot_adapter, semantics.snapshot_ir
-- used_by: discover.candidates, discover.fact_types, discover.joined, discover.service, discover.type_evidence, export.ilp_service
+- used_by: discover.candidates, discover.fact_types, discover.joined, discover.numeric_join, discover.service, discover.type_evidence, export.ilp_service
 - tests: tests/test_discover.py, tests/test_discover_fact_type_family.py, tests/test_discover_type_evidence.py
 - notes: The same typed identity and view are reused by ILP import orchestration.
 
@@ -293,7 +293,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/discover/candidates.py
 - uses: check.universe, discover.population_view, model.query_index
-- used_by: discover.joined, discover.output, discover.service
+- used_by: discover.joined, discover.numeric_join, discover.output, discover.service
 - tests: tests/test_discover.py
 
 
@@ -308,6 +308,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: discover.service
 - tests: tests/test_discover_guarded_join.py
 
+
+### discover.numeric_join
+- does: Discover checked integer comparisons and sparse equalities across a keyed join and generate conditional fee templates.
+- verbs: numeric join, sparse equality, row reduction, conditional fee, numeric rule discovery
+- status: canonical
+- modules: src/gnd/discover/numeric_join.py, src/gnd/discover/numeric_search.py
+- uses: discover.candidates, discover.population_view
+- used_by: discover.service
+- tests: tests/test_discover_numeric_join.py, tests/test_numeric_join_baseline.py
 
 ### discover.output
 - does: Build induced constraint envelopes and replayable evolution proposals with deterministic reports [proposal, add_operations].
@@ -381,7 +390,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: Discovery report/build inputs or command outputs and exit code
 - status: canonical
 - modules: src/gnd/discover/__init__.py, src/gnd/discover/service.py
-- uses: checker.evaluate, discover.candidates, discover.fact_types, discover.joined, discover.output, discover.population_view, discover.type_evidence, discover.type_judgements, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.version, model.loading, model.population_loading, model.query_index, model.reference_binding
+- uses: checker.evaluate, discover.candidates, discover.fact_types, discover.joined, discover.numeric_join, discover.output, discover.population_view, discover.type_evidence, discover.type_judgements, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.version, model.loading, model.population_loading, model.query_index, model.reference_binding
 - used_by: cli.discover_command
 - tests: tests/test_discover.py, tests/test_discover_fact_type_family.py, tests/test_discover_type_evidence.py, tests/test_discover_type_judgements.py
 - notes: Rooted composition supplies semantic checks while candidate/proposal output retains the captured authored includer. Include-free byte loading keeps its resolver variant. Discovery proposes additions; it does not publish changes to the source model.

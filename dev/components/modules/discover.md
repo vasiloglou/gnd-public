@@ -48,6 +48,31 @@ GO3 (#227): the part of a proposal no gate refused, as a new proposal.
 | --- | --- | --- | --- |
 | `narrow_proposal(proposal, outcomes) -> tuple[EvolutionProposal \| None, tuple[str, ...]]` | function | 28 | Keep the operations GO2 did not refuse; return the narrowed proposal, or |
 
+## gnd.discover.numeric_join — `src/gnd/discover/numeric_join.py`
+Components: discover.numeric_join
+Discover checked numeric comparisons on one declared, integer-valued equijoin.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `NumericRefusal` | class(ValueError) | 15 | The selected population cannot support this family. |
+| `Selection` | class | 20 | (no docstring) |
+| `Result` | class | 31 | (no docstring) |
+| `discover_numeric(view, s, *, eligible, redacted, method, max_rows, max_candidates)` | function | 83 | Discover on the same covered, disclosure-filtered inputs as the other families. |
+| `comparison_rules(s, result)` | function | 163 | Structured guarded comparisons. Share the simple direct/sparse equality. |
+| `templates(selection, result, *, show_values)` | function | 198 | Keep open choices separate from the production fit and from any expected answer. |
+| `rule_key(rule)` | function | 253 | Identify linear guarded comparisons modulo variable, atom and term order. |
+| `candidates_for(view, selection, result)` | function | 283 | (no docstring) |
+| `generate(view, selection, *, eligible, redacted, show_values)` | function | 297 | (no docstring) |
+
+## gnd.discover.numeric_search — `src/gnd/discover/numeric_search.py`
+Components: discover.numeric_join
+Exact bounded sparse equalities on aligned, varying integer predictors.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Search` | class | 11 | (no docstring) |
+| `search(rows, *, method, max_candidates)` | function | 156 | Rows are predictor integers followed by target, as produced by numeric_join. |
+
 ## gnd.discover.output — `src/gnd/discover/output.py`
 Components: discover.output
 The two outputs of ``gnd discover``: the evolve proposal and the report (IK4 §6).

@@ -21,7 +21,7 @@ from gnd import input_policy as _rf7_input
 from gnd import resolve_version
 from gnd.artifacts import ArtifactError
 from gnd.checker import check
-from gnd.discover import joined, output, types
+from gnd.discover import joined, numeric_join, output, types
 from gnd.discover import type_evidence as evidence
 from gnd.discover import type_judgements as judgements
 from gnd.discover.candidates import (
@@ -206,9 +206,12 @@ def discover(
     show_values: bool = False,
     show_digests: bool = True,
     joined_settings: joined.Settings | None = None,
+    numeric_selection: numeric_join.Selection | None = None,
 ) -> dict[str, Any]:
     """Run discovery; return the report fields plus private build inputs."""
     joined.require_family(families, joined_settings)
+    if (numeric_join.FAMILY in families) != (numeric_selection is not None):
+        raise ValueError("numeric-join requires both role selections")
     model_bytes = _read_capped(model_path, MAX_MODEL_BYTES, ModelLoadError, "model")
     population_bytes = _read_capped(
         population_path, MAX_POPULATION_BYTES, PopulationLoadError, "population"
@@ -253,6 +256,20 @@ def discover(
             joined_report["reason"] = "rule-id-collision"
         else:
             generated.candidates.extend(joined_candidates)
+    numeric_report = None
+    declared_numeric = set()
+    if numeric_selection is not None:
+        numeric_candidates, numeric_report, numeric_checker_count = numeric_join.generate(
+            view, numeric_selection, eligible=eligible, redacted=redacted, show_values=show_values
+        )
+        declarations = [c for _, c, _ in ModelIndex.for_model(model).iter_constraints_shared()]
+        declared_numeric = {k for c in declarations if (k := numeric_join.rule_key(c)) is not None}
+        declared_ids = {c.get("id") for c in declarations}
+        if any(c.core["id"] in declared_ids and numeric_join.rule_key(c.core) not in declared_numeric
+               for c in numeric_candidates):
+            numeric_report = {"status": "refused", "reason": "rule-id-collision", "templates": []}
+        else:
+            generated.candidates.extend(numeric_candidates)
     catalogue = Catalogue(view, model)
     suppressed = dict.fromkeys(CATALOGUE + REDUNDANCY, 0)
     suppressed["redundant-frequency"] = generated.redundant_frequency
@@ -261,6 +278,8 @@ def discover(
     for candidate in generated.candidates:
         if candidate.family == joined.FAMILY:
             rule = "declared" if joined.guard_key(candidate.core) in declared_guards else None
+        elif candidate.family == numeric_join.FAMILY:
+            rule = "declared" if numeric_join.rule_key(candidate.core) in declared_numeric else None
         else:
             rule = catalogue.rule(candidate)
         if rule is not None:
@@ -307,6 +326,10 @@ def discover(
             observed = verdicts.get(ref)
             verdict = None if observed is None else observed.verdict
             subjects = candidate.subjects
+            if candidate.family == numeric_join.FAMILY and (
+                observed is None or observed.binding_count != numeric_checker_count or verdict != "pass"
+            ):
+                raise DiscoveryDefect(f"{ref} disagrees with numeric discovery support or verdict")
             if candidate.family == joined.FAMILY and (
                 observed is None or observed.binding_count != subjects.count
                 or len(observed.offending_facts) != subjects.violations
@@ -355,6 +378,8 @@ def discover(
         }
         type_proposals = types.propose(**type_arguments)
     fields_extra = {} if type_proposals is None else {"fact_type_proposals": type_proposals.report}
+    if numeric_report is not None:
+        fields_extra["numeric_join"] = numeric_report
     if joined_report is not None:
         fields_extra["joined_rules"] = joined_report
     return {
@@ -374,7 +399,7 @@ def discover(
             "model": {"path": str(model_path), "sha256": hashlib.sha256(model_bytes).hexdigest()},
             "population": {"path": str(population_path), "sha256": digest},
             "bounds": {
-                "families": [f for f in (*FAMILIES, types.FAMILY, joined.FAMILY) if f in families],
+                "families": [f for f in (*FAMILIES, types.FAMILY, joined.FAMILY, numeric_join.FAMILY) if f in families],
                 "max_values": max_values,
                 "max_pairs": max_pairs,
                 "max_key_arity": 4,
@@ -483,6 +508,7 @@ def _cmd_discover(
     duplicate_judgements: str | None = None,
     shape_judgements: str | None = None,
     joined_settings: joined.Settings | None = None,
+    numeric_selection: numeric_join.Selection | None = None,
 ) -> int:
     try:
         joined.require_family(families, joined_settings)
@@ -564,6 +590,7 @@ def _cmd_discover(
             families=families, max_values=max_values, max_pairs=max_pairs,
             min_support=min_support, show_values=show_values, show_digests=show_digests,
             joined_settings=joined_settings,
+            **({"numeric_selection": numeric_selection} if numeric_selection is not None else {}),
         )
         loaded = result["view"].model
         if loaded.includes:

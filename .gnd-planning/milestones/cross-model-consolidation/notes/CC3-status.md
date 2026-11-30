@@ -9,3 +9,7 @@ Fable 5.2 high requested changes to the initial phase diff. Implementation commi
 ## Separate reviewed-type case
 
 The additional case resolves both named questions for the corrected fixture. Work, Publication and Paper have a single reviewed destination type. A and B keep their respective comparison signatures. A fresh reader supported both decisions and all seven observations. No contribution instances occur. The broader measurement role, value-type choices and provenance findings remain relevant to whole-schema fidelity. The corrected-prose review above retains its original scope and verdict. [Case, independent findings and disposition](../evidence/CC3/reviewed-types/README.md).
+
+## Separate reviewed measurement and provenance case
+
+A fresh reader received the full measurement signature submission, destination approval and receipt. It supported the source-specific measurement roles, shared Benchmark and Percentage types, all seven original observations, all nine direct membership rows and the proposed note rule. It found zero contradictions and zero unsupported additions. The Benchmark definition has no independent roster constraint, and subtype disjointness for Alpha and Theta remains unspecified. This is a result for the separately frozen case. The earlier fixtures and verdicts retain their own scope. [Measurement case and review](../evidence/CC3/reviewed-measurements/README.md).

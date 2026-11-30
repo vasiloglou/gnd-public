@@ -1,80 +1,54 @@
-# Source to theory with GND
+# Single-document GND authoring
 
-**Status, 2026-11-29.** Revised for owner approval after the [light-panel review](plan-review-r1/OUTCOME.md) of commit `014efa45`. All six seats requested revisions. The [finding dispositions](review-dispositions.md) identify the changed gates. Their opinions apply to the previous bytes. The plan and ST1 have no owner ruling yet. PR #366 at `8fa20db3` is a prototype and supplies development examples. The owner asked to keep it unmerged during planning.
+**Scope decision, 2026-11-29.** The owner selected one document per invocation and assigned cross-document growth to the existing skills. This revision and its [ST1 specification](phase-ST1-spec.md) are ready for the owner gate. [Previous proposal](source-to-theory-plan-before-scope.md) and [light-panel dispositions](review-dispositions.md) preserve the earlier plan and review history.
 
-**Goal.** Given a document, produce a GND program that preserves its substantive claims, then independently check GND's own account of what that program says. Success requires evidence for three distinct claims: that the program executes as intended, that an independent reader detects departures from the source, and that the method works on previously unseen conference documents. A negative pilot result is a valid research outcome.
+## 0. Goal
 
-### 0. Binding design rules
+Produce a standalone, executable GND model, source-backed population and claim ledger from one complete document. Preserve the difference between an observation, an attributed finding and a conclusion a program actually derives. The author can begin without questions from the user.
 
-The author receives the source and optionally an existing model. It needs no user questionnaire. The host supplies GND's language guide, runs the existing toolchain, and starts a fresh comparison call. Preserve observations, reported results, definitions, requirements, conjectures and deductions with their appropriate status. A proof requires premises independent of its conclusion. Seek coverage before simplifying. Preserve answers and counterexamples when reusing types or factoring rules. Use stable IDs for locating errors and accept equivalent formal representations when scoring meaning.
+## 1. Ownership
 
-### 1. Scope, sources and obligations
+The authoring guide and its independent reviewer prompt live in src/gnd/skills/gnd-authoring. GND's existing validators, checker, renderers and ORM grammar own language behavior. An existing ontology plus a new document belongs to gnd-model-from-text's unattended growth workflow. gnd-model-evolve owns application of explicit model changes. Selection of either workflow is a separate user action.
 
-| Evidence or obligation | Source and authority | Owner and gate |
-|---|---|---|
-| Formalize text richly, including implications, conjunctions, alternatives and findings. Test the actual verbalization in a different call. | Owner's design request, 2026-11-29. Proposed realization in [the prototype](https://github.com/vasiloglou/gnd-public/pull/366). | ST1 executable examples, ST2 independent review |
-| Respect rule semantics, evidence and unattended growth limits. | [ORM representation](../../../../src/gnd/skills/gnd-orm-core/references/representation-format.md), sections “Guarded constraints” and “ORM++ — derived fact types”; [unattended contract](../../../../src/gnd/skills/gnd-model-from-text/references/unattended-growth.md), “Ground rules” and “The reply shape”; [unattended milestone close](../../unattended-model-growth/007-close.md). | ST1 validates both new and seeded authoring examples. ST2 reports gaps. |
-| Keep autonomous schema search and additive evolution available; use the full rendering for comparison. | [Compact growth plan](../../compact-growth-context/notes/compact-growth-context-plan.md), sections 2 and 9, and [its close](../../compact-growth-context/004-milestone-close.md). That milestone already shipped. | ST1 seeded case, ST2 full-render case |
-| Reuse existing model and population tooling. | [Public API](../../../../src/gnd/api.py), functions validate, check, verbalize_model and verbalize. Component entries model.validation, model.verbalization, model.population_sentences, cli.api and install.skill_lifecycle. | ST1 executes, ST2 packages and installs |
-| Evaluate source fidelity and usefulness independently of exact fact IDs. | Owner's #295 research question. Historical ten replay rounds were selected and inspected during development. | ST3 paired pilot with frozen claims and held-out questions |
-| Approval, verification, packaging and close. | [Project workflow](../../../../.codex/skills/process-phase/references/project.md), sections on plan review, test gates and record. | Each phase owns its diff and record; milestone close reconciles all gates. |
+## 2. Deliverable
 
-### 2. Product contract
+1. The author works from the whole document and the language references. Map substantive claims, tables and qualifications to source locations and modeled statements or explicit gaps. Include the population and executable rules when warranted.
+2. Validate and check the candidate, with source-backed rows and separate synthetic witnesses. For computed claims include a positive witness and a near miss or premise perturbation. Track findings, unchecked coverage and unrenderable material.
+3. A fresh reader compares the original source with the full official schema and row verbalizations in both directions. Withhold the author's ledger and reasoning. Cite contradictions, unsupported statements, substantive omissions and unavailable evidence. Repair material discrepancies and review the new bytes.
+4. After comparison, freeze the reviewed candidate and try compressing this document's program. Examine type hierarchy, ORM relations, identity, units and coverage. Record the rewrite and mapping or why the original is preferable. With a fixed renderer and tokenizer measure schema and row tokens separately. Check the same positive, negative and partial populations and independently compare the new verbalization with the document. Keep the reviewed original when a smaller rewrite loses meaning or changes observable checks.
 
-**Author.** Produce a loadable model, source-backed population and a mapping from important passages to the statements that express them or a named gap. For an existing model use the growth contract, preserve accepted rows and search for equivalent facts before proposing additions. Record whether a conclusion was reported, computed or left unresolved. For a computed conclusion, run a positive case and perturb a necessary premise. Keep synthetic probes separate from source-backed populations.
+## 3. Dependencies
 
-**Compare.** Give a fresh reviewer the original source, the actual model verbalization and the population verbalization, with scope and locators. Withhold the author's conversation, claims checklist, answer key and test probes. Judge supported, contradicted, unsupported and unassessable statements, then independently find substantive omissions in the reverse direction. Cite the text and the rendered item when available. A structurally valid model can contradict the source. An empty or redacted rendering cannot earn a clean bill of health.
+ST1 supplies reproducible single-document examples. ST2 graduates prototype 8fa20db3 using the ST1 controls, packages the guide and records a walkthrough. The prior light panel reviewed a different draft. The OMoE-LoRA single-document experiment provides development evidence for this contract. It recovered 64/64 keyed claims and 241/241 cells and exercised 21 computed heads. Only the compatible rewrite preserved separate coverage checks while saving 993 full-verbalization tokens. This is one development case.
 
-**Simplify.** After a faithful representation exists, try reusing an existing relation or factoring a definition through a subtype or a value type when warranted. Compare the answers, derivations, counterexamples and qualifications before and after. Measure new types, facts and rules individually. Small size alone cannot justify changing a finding.
+## 4. Phases
 
-### 3. Dependencies and homes
+| Phase | Acceptance evidence |
+|---|---|
+| ST1 | See the [single-document fixture spec](phase-ST1-spec.md). Reproduce positive and near-miss derivations, exit-zero obligation warnings, scoped measurement rows, a source-inconsistent but check-valid candidate, omitted content and incomplete renderings. Exercise safe and unsafe compression. |
+| ST2 | Package and install the skill, verify resource discovery and sibling routing, and run an uncued fresh-author and fresh-reader walkthrough. Use independently sealed synthetic source variants, two fresh reviewer trials per variant, with the same contradiction, unsupported-strengthening, omission, abstention and faithful-control checks as the earlier ST2 proposal. Verify safe and unsafe compression and preserve hashes and reproducible sanitized evidence. |
+| ST3 (retired from proposed scope) | The paired conference replay compared authoring against incremental ontology growth. No enrollment, paid replay, or transfer-performance claim is needed to deliver this skill. |
 
-ST1 creates a small executable, shareable source corpus and separate answer key. ST2 builds on ST1 to graduate or revise the two files under `src/gnd/skills/gnd-authoring/`. ST3 uses the ST2 candidate pinned by digest. Put phase evidence under this milestone. Keep restricted corpus bytes in the authorized corpus workspace; retain only suitable hashes and aggregate results in the public project. The host owns model calls. Existing tools own parsing, checking, rendering and evolution. An experiment-claim census cannot establish source fidelity or whether a particular program derives a conclusion.
+## 5. Compatibility
 
-### 4. Phases and completion predicates
+Keep the public CLI, GND language and sibling workflows compatible. The authoring workflow works on a single document with a fresh model. Changes to its reviewer evaluate the complete document and the complete candidate.
 
-| Phase | Deliverable | Completion predicate |
-|---|---|---|
-| ST1 · Define what faithful formalization means | Executable examples and adversarial variants, with separate author inputs, reviewer inputs and grader key. [Draft spec](phase-ST1-spec.md) | Each reference program validates; positive and near-miss results match the frozen answers. At least one source-inconsistent candidate passes GND checking. A breached unattended obligation produces an attributable warning. A seeded row reaches the rendered population. Missing or obscured output is marked incomplete. Each promised construct has a rendered example or an explicit capability gap. |
-| ST2 · Graduate the two-call skill | Installed authoring skill, reviewer prompt, one reproducible host walkthrough and its independent review record. | A fresh author produces a runnable candidate from an uncued fixture. A fresh reviewer sees the original source and actual renderings. On controlled variants it locates the seeded contradiction, unsupported strengthening and omission, abstains on unavailable evidence and raises zero contradictions on the faithful control. Before tuning, an independent fixture author seals new synthetic variants and keys by digest. Run two fresh trials per sealed variant, including an unsafe simplification. Both must satisfy the stated predicates; a miss fails this gate. Repairs use development cases and any subsequent acceptance attempt needs fresh sealed variants. Record exact input hashes, reconstruction steps and renderer version alongside sanitized transcripts. |
-| ST3 · Test transfer to #295 | Paired, frozen conference pilot and cost report. | Every enrolled document gets a paired outcome or a recorded failure. Report absolute numerators, denominators, reversals, uncertainty, and the adoption decision under section 9. |
+## 6. Verification risks
 
-### 5. Documentation and compatibility
+Check formal behavior and source fidelity independently. Keep paper conclusions separate from synthetic proof inputs. Preserve the passage's cohort, direction, bounds and units. Count root errors and affected statements separately. Missing or redacted material leaves the relevant review incomplete.
 
-ST1 owns the fixture reader guide. ST2 owns skill discovery, wheel resources, sibling routing, author/reviewer instructions and the walkthrough. Retain ordinary interactive modeling and public command behavior. A text walkthrough with the two call inputs is sufficient. ST3 owns the experiment report and a runnable scoring recipe. An unattended-compatible feature absent from the current reply format is a recorded limitation unless its own language change is separately scoped.
+## 7. Scope boundaries
 
-### 6. Risks and controls
+Cross-document search, replay, retry, merging and ontology evolution remain with the existing workflows. The two-paper experiment informs that boundary. A new theorem prover, runtime changes and release publishing are separate work.
 
-Keep the author, reviewer and grader contexts separate. Pin source, model, population, prompts, renderings and scorer revisions. For inherited vocabulary, mark the changed elements and retain definitions needed to interpret them. Require a source quotation for a contradiction and distinguish insufficient evidence. Record truncation, masked content and renderer refusals. Disallow a proof obtained by seeding its conclusion. For aggregate claims test unit, cohort and bound. For a sampled-paper result preserve scope rather than elevating it to a universal rule.
+## 8. Review and closure
 
-### 7. Outside this milestone
+Use the project phase protocol with auto=false. Record plan/spec rulings, independent phase diff reviews, affected checks and the independent close review. A prior panel opinion is bound to its reviewed bytes. The experimental results and prototype PR do not establish that the phase gates have passed.
 
-New GND syntax, a general theorem prover, autonomous scientific discovery, a new graph backend, a mandatory user questionnaire and release publishing are outside this proposal. The pilot can identify missing language constructs or hypotheses for subsequent work.
+## 9. Exit checks
 
-### 8. Execution and review
+ST1 uses its specified GND commands and control expectations. ST2 verifies packaged files, clean install, reviewer performance on the frozen fixtures, source regrade, derivation and partial-coverage preservation, and measured compression or documented retention. Report the existing gnd-consolidate baseline failure separately if reproduced. At close record each phase, exact evidence and remaining limitations.
 
-Default auto=false. Record the previous light-panel digest, findings, this revision’s digest and the owner’s eventual ruling separately. Before each numbered phase, obtain approval on its concrete spec, implement on a topic branch, run direct and affected-consumer checks, obtain independent diff review, perform refactoring review and record actual outcomes. Apply the project lint and structure/inventory gate whenever the phase touches product files. Keep the existing gnd-consolidate invocation failure visible by comparison with the pinned base; require explicit disposition if it persists. Close through the project's maintained-panel bar and owner decision. The reviewer judging text in the product is separate from the developer reviewing the diff. Earlier #295 delegation applied to its named milestone. Merge, model-provider spend and publication have their own authority.
+## 10. Decisions and readiness
 
-### 9. Verification and proposed pilot decision
-
-ST1 runs the model and population commands in the draft spec. ST2 verifies wheel bytes, installer discovery and rendering from a clean install; retain sanitized transcripts from its controlled author/reviewer exercise. The existing prototype passed one synthetic and/or example. Its independent reviewer found two contradictory rows caused by one bad input and a missing withdrawal. Count by independent error as well as by affected row. The prototype's 431 passing packaging and installer checks and one pre-existing failure measure packaging, not extraction quality.
-
-For ST3, propose 12 fresh documents, balanced between early and late model snapshots and covering at least two document types. Keep related papers, talks and transcripts together. Exclude the ten diagnostic rounds, their near duplicates and any examples used for tuning. If no clean split can be verified, stop before scoring. Freeze sources, starting models, overlap audit, supported findings, held-out questions, admissible equivalent answers and unknown-answer cases before either arm runs. Grade the baseline starting model to distinguish inherited answers from new information. Randomize anonymous arm order for grading. Neither arm nor its source reviewer sees the key.
-
-An independent corpus steward documents fixture authorship, source rights, document hashes and related-event identifiers, compares titles and passage overlap against the full development inventory, and adjudicates near matches before enrollment. Freshness refers to developer exposure; provider training exposure is unknown. Independent graders working from source and the pinned starting model freeze keys without either arm's outputs. Require at least one novel answerable finding per enrolled document and include unknown-answer and deductive cases across the split.
-
-**Paired inputs and cost.** Pin current unattended growth and ST2 authoring. Match source, snapshot, candidate schema view, allowed additive changes, tool/search access, model, settings, effective document budget and turn limit. Log queries and actual tokens. Only the author instructions and requested outputs differ. This estimates the whole authoring workflow under a single-turn budget. Each arm gets one author call and one fresh reviewer call per document, 48 calls total. No repair calls. Human adjudication and deterministic local grading use zero provider calls; report labor separately. Before enrollment size limits against the longest eligible source plus each arm’s instructions and expected full rendering. Set a monetary ceiling before running. Retain all enrolled pairs, charge failed calls, and count missing or truncated outputs as zero on unverified findings. Report affected pairs and masking by arm. Total token ratio divides all author and reviewer input/output tokens in ST2 by the same total in baseline.
-
-**Semantic evidence.** Within its author opportunity ST2 returns the first candidate and its simplified candidate, or explicitly identifies an unchanged candidate. Grade the final candidate. On every changed pair the independent grader runs the same frozen queries, witnesses, scope tests and near misses before and after. Report changed, unchanged, unassessable and regressed cases separately; a missing intermediate artifact earns no preservation claim. A deductive finding needs a local witness grounded in premises and a perturbation that removes a necessary premise with alternative paths controlled. A claimed row needed for a covered consistency check cannot supply the witness. Keep an unverified deduction in the denominator with zero proof credit, and report computational and rendering limitations separately.
-
-**Independent review.** Use host-derived item identifiers and identical packaging for both arms. Keep author mappings, deferrals and grader hints outside the review context. Audit both actual renderings for cue leakage; flag any residual unblinding. A host-only deferral can explain an author decision to a grader but cannot earn rendered coverage. Independent adjudicators enumerate departures from source before seeing reviewer flags, then match flags by meaning. For contradictions, unsupported assertions and omissions report detected/actual, missed/actual and false flags/all flags. A zero denominator is unmeasured. Report primary errors and downstream effects separately.
-
-**Decision proposed for freeze.** Compute faithful novel findings divided by frozen novel answerable findings per document, then average paired ST2-minus-baseline differences with equal document weight. Strengthening a claim loses credit. Report early and late strata, absolute counts, supported off-key claims, duplicate additions and net vocabulary change. Promotion to a larger replication requires a gain of at least 10 percentage points on the point estimate, no increase in total contradictory claims or unsupported/wrong assertions per asserted claim, no drop in unknown-answer accuracy, no observed simplification regressions and a token ratio at most 1.5. Report absolute unsupported counts too. An undefined gating rate makes the result inconclusive. Report a 95% paired bootstrap interval resampling related-document groups (10,000 draws, seed 295) and recompute the decision leaving each document and each group out. Mark a signal that reverses as fragile. A positive signal warrants replication only.
-
-### 10. Decisions for the owner
-
-1. Light panel selected and completed on the earlier draft. Decide whether to approve this revision and the ST1 spec.
-2. Proposed ST2 base: retain prototype commit `8fa20db3` as input on the topic branch and graduate it through phase review. Pin the actual base before ST2. Merging PR #366 is a separate decision.
-3. Before ST3, rule on the proposed split, decision thresholds, provider, permitted data, token limits and spend. The plan can be reviewed without those credentials or corpus files.
-
-The component index review listed 102 descriptions older than their code. Relevant entry points were checked directly. A separate index review is available if the owner wants it; it is independent of this milestone.
+The single-document boundary is settled. ST1 awaits the owner's ruling on this concrete plan and spec. ST2 follows the ST1 record and its own spec gate. The earlier 12-document pilot and its provider, spend and split decisions retire with ST3. No phase or close acceptance is recorded yet.

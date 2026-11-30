@@ -1,9 +1,11 @@
 ---
 name: gnd-model-from-text
-description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a natural-language domain description by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
+description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a domain description in a stakeholder dialogue by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
 ---
 
 # GND Model From Text
+
+For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
 
 ## Summary
 
@@ -111,8 +113,6 @@ Before eliciting examples, ask the user:
 > *Which would you prefer?*
 
 If no answer: default to **MVP-fast** when the stated goal is a prototype or an MVP slice, and to **Guided** otherwise. Record the choice in `source.mode` of the YAML.
-
-For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
 
 #### Unattended mode — no human in the loop
 

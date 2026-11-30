@@ -10,6 +10,8 @@ For the measurements the author kept proof, press, stock finish, margin edge, nu
 
 ## Reproduction
 
+The offline token measurement script requires Python with `tiktoken` and the `o200k_base` encoding. Live reader replay requires an authenticated Codex CLI with access to the configured model (`gpt-6.2-sol` in the saved run) and a GND executable. These tools belong to the experiment environment.
+
 Use the exact wheel built from the candidate skill sources, or build it with `uv build --wheel` and install it into a fresh environment. In a new directory run `gnd install --project` and `gnd doctor --project`. The original wheel digest and the byte hashes of both installed skill trees are in verification/install-proof.json. In the walkthrough directory run:
 
     gnd validate model.json

@@ -55,7 +55,7 @@ def run_session(instructions, attachments, destination):
         result = subprocess.run(
             cmd, input=prompt, text=True, capture_output=True, cwd=empty, check=False
         )
-    events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
+    events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
     items = [e.get("item", {}).get("type") for e in events if "item" in e]
     trace = {
         "cli_version": cli_version,
@@ -66,13 +66,23 @@ def run_session(instructions, attachments, destination):
         "items": items,
     }
     (destination / "receipt.json").write_text(json.dumps(trace, indent=2) + "\n")
-    if result.returncode or not (destination / "response.txt").is_file():
-        raise RuntimeError(
-            result.stderr[-1000:]
-            + str([e for e in events if e.get("type") in {"error", "turn.failed"}])[-600:]
-        )
+    failure_events = [e for e in events if e.get("type") in {"error", "turn.failed"}]
+    if result.returncode or failure_events:
+        raise RuntimeError(result.stderr[-1000:] + str(failure_events)[-600:])
     if set(items) - {"agent_message", "reasoning", "plan_update"}:
         raise RuntimeError("unexpected tool use in reader trace")
+    response = destination / "response.txt"
+    if (
+        not events
+        or events[-1].get("type") != "turn.completed"
+        or not any(
+            e.get("type") == "item.completed" and e.get("item", {}).get("type") == "agent_message"
+            for e in events
+        )
+        or not response.is_file()
+        or not response.read_text().strip()
+    ):
+        raise RuntimeError("incomplete reader response or event trace")
 
 
 def fingerprints(files):

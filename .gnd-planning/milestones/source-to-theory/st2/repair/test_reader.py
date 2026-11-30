@@ -56,3 +56,42 @@ def test_packet_with_other_case_rendering(staged, tmp_path):
     (other / "source.txt").write_text("A different document.")
     with pytest.raises(ValueError, match="stale"):
         host["checked_packet"](other, packet)
+
+
+@pytest.mark.parametrize(
+    ("trace", "answer", "error"),
+    [
+        ('{"type":"turn.completed"}', "", "incomplete"),
+        ('{"type":"item.completed","item":{"type":"agent_message"}}', "partial", "incomplete"),
+        (
+            (
+                ' {"type":"item.completed","item":{"type":"command_execution"}}\n'
+                '{"type":"item.completed","item":{"type":"agent_message"}}\n'
+                '{"type":"turn.completed"}'
+            ),
+            "answer",
+            "tool use",
+        ),
+        (
+            ' {"type":"item.completed","item":{"type":"agent_message"}}\n{"type":"turn.completed"}',
+            "answer",
+            None,
+        ),
+    ],
+)
+def test_live_reader_requires_a_complete_tool_free_trace(
+    tmp_path, monkeypatch, trace, answer, error
+):
+    destination = tmp_path / "review"
+    monkeypatch.setattr(subprocess, "check_output", lambda *args, **kwargs: "test CLI")
+
+    def run(cmd, **kwargs):
+        (destination / "response.txt").write_text(answer)
+        return subprocess.CompletedProcess(cmd, 0, trace, "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    if error:
+        with pytest.raises(RuntimeError, match=error):
+            host["run_session"]("review", {}, destination)
+    else:
+        host["run_session"]("review", {}, destination)

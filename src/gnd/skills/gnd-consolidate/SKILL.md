@@ -10,7 +10,7 @@ Use a terminal in the model's workspace. Run `gnd consolidate candidates MODEL` 
 When the answer is `needs-decision`, copy the exact `model_sha256`, `group.group_id` and `group.evidence_sha256` into a JSON decision with a named `actor`. Choose one action.
 
 - `leave` records the reviewed evidence. It becomes eligible again if its evidence changes.
-- `merge` removes a duplicate and keeps a selected survivor. Repoint all referencing roles and rewrite their readings. For each removed fact, append its observations to the surviving fact with their original spans, remapping row indices. Include every required operation in one proposal.
+- `merge` removes a duplicate and keeps a selected survivor. Repoint all referencing roles and rewrite their readings. When merging reference value types, redirect each dependent entity’s `reference.value_type` to a surviving group member. Preserve every other field of each dependent entity. For each removed fact, append its observations to the surviving fact with their original spans, remapping row indices. Include every required operation in one proposal.
 - `demote-to-row` replaces a type with a located observation in a surviving fact. Preserve its original support and review the references and constraints affected by the removal.
 - `link-subtype` adds a subtype relationship between selected members. Supply the model's inheritance declaration and check both reference schemes.
 
@@ -48,4 +48,4 @@ python -m gnd.evolve.consolidation codes.json
 
 The journal writer uses a POSIX directory lock and descriptor-relative publication. A model edited before its pending proposal was staged retires that intent with `superseded-before-publication`. Inspect the new model and request a fresh decision. If evolution had already staged evidence before a divergent edit, reconcile its immutable proposal and pending state before proceeding. Preserve each removed declaration's source spans and every citation for each moved row. A changed predicate requires separate review; consolidation preserves existing constraints.
 
-Each discovery call enforces its item and pair limits. The journal accumulates work for completed decisions. Repeated read-only probes each do work and leave the durable counter unchanged. A decision may modify selected declarations, facts that reference a removed object, and declared row-transfer destinations. Put unrelated edits in a separate evolution proposal.
+Each discovery call enforces its item and pair limits. The journal accumulates work for completed decisions. Repeated read-only probes each do work and leave the durable counter unchanged. A decision may modify selected declarations, references to a removed object as described under `merge`, and declared row-transfer destinations. Put unrelated edits in a separate evolution proposal.

@@ -1048,7 +1048,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - reread: 2026-11-26, beside the diff of its modules since 2dea8a8 (code at a223ac7); still accurate.
 
 ### evolve.consolidation
-- does: Restrict decisions to selected declarations and related facts, check located transfers, resume interrupted consolidation transactions and select the next review group [step].
+- does: Restrict decisions to selected declarations, dependent entity reference redirects and related facts, check located transfers, resume interrupted consolidation transactions and select the next review group [step].
 - verbs: consolidate model, review consolidation group, transfer sample rows, resume consolidation
 - in: A model, optional reviewed decision and discovery limits.
 - out: Next group, bounded stop reason or one completed decision with publication evidence.

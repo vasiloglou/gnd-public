@@ -1,0 +1,62 @@
+{
+  "projected": [
+    {
+      "source": "K",
+      "roles": {
+        "method": "Alpha",
+        "value": 90,
+        "metric": "Recall",
+        "benchmark": "Bench2",
+        "setting": "zero-shot"
+      },
+      "span": {
+        "document_sha256": "66388f2dc54b82dd2304311366d60bb2bfafb3dce42367ec6fe2dc84c78c739f",
+        "start": 151,
+        "end": 210,
+        "excerpt_sha256": "b4e2c0944ddc00eb52bea25f634f810c92784ce1736ef89b63b5f032c6a2e766"
+      }
+    },
+    {
+      "source": "L",
+      "roles": {
+        "method": "Alpha",
+        "value": 90,
+        "metric": "Recall",
+        "benchmark": "Bench2",
+        "setting": "few-shot"
+      },
+      "span": {
+        "document_sha256": "d9c004e9e039541e67e8d45a71c51003b4d1f5d70c78e780919333df22834ffb",
+        "start": 151,
+        "end": 209,
+        "excerpt_sha256": "d992eef94e8151440828a839b858dc0e507aa57e0cc77acb0fcff7426ed19de2"
+      }
+    },
+    {
+      "source": "M",
+      "roles": {
+        "method": "Alpha",
+        "value": 90,
+        "metric": "Recall",
+        "benchmark": "Bench2"
+      },
+      "span": {
+        "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+        "start": 105,
+        "end": 148,
+        "excerpt_sha256": "938b167f77dd3d7cdc1658bc499d7789f251805317aa86f47027de5070be8263"
+      }
+    }
+  ],
+  "distinct_result_count": 3,
+  "occurrences": 3,
+  "setting_by_source": {
+    "K": [
+      "zero-shot"
+    ],
+    "L": [
+      "few-shot"
+    ],
+    "M": []
+  }
+}

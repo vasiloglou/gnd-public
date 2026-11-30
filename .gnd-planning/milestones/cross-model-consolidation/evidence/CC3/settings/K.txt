@@ -1,0 +1,5 @@
+A percentage is an integer.
+A metric names the reported measure.
+A benchmark names the evaluation suite.
+A setting describes the evaluation condition.
+Alpha achieves 90 percent Recall on Bench2 under zero-shot.

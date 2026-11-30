@@ -1,0 +1,38 @@
+{
+  "projected": [
+    {
+      "source": "P",
+      "roles": {
+        "method": "Alpha",
+        "value": 90,
+        "metric": "Accuracy",
+        "benchmark": "Bench1",
+        "setting": "zero-shot"
+      },
+      "span": {
+        "document_sha256": "90da7a34e5fdba5f298bc291f5171bd06a7f308aa5968a120fa3f344c8e11e3a",
+        "start": 151,
+        "end": 212,
+        "excerpt_sha256": "38abc8897a952759ecbc553d48d62ce98f6890ecb179b86f37e8ebc2fa7a10d4"
+      }
+    },
+    {
+      "source": "Q",
+      "roles": {
+        "method": "Alpha",
+        "value": 90,
+        "metric": "Recall",
+        "benchmark": "Bench2"
+      },
+      "span": {
+        "document_sha256": "d474a287fac6d231dc929912805cf08bdf520b9dfc4050f670121df1d30e9e72",
+        "start": 105,
+        "end": 148,
+        "excerpt_sha256": "938b167f77dd3d7cdc1658bc499d7789f251805317aa86f47027de5070be8263"
+      }
+    }
+  ],
+  "distinct_result_count": 2,
+  "occurrences": 2,
+  "zero_shot_recall_on_Bench2": []
+}

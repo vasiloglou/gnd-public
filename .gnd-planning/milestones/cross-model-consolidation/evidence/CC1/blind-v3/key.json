@@ -1,0 +1,12 @@
+{
+  "translation": {
+    "equivalent": [
+      "translationjob",
+      "renderingrun",
+      "conversionpass"
+    ],
+    "excluded": [
+      "outputparagraph"
+    ]
+  }
+}

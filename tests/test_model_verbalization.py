@@ -91,6 +91,36 @@ def test_full_vocabulary_rendering_is_byte_stable_and_has_one_terminal_newline()
     assert not first.endswith("\n\n")
 
 
+def test_subtypes_verbalize_their_own_reference_schemes(tmp_path: Path) -> None:
+    from gnd.model_verbalization import render_model_verbalization
+
+    doc = load_model(str(FULL_VOCABULARY)).model_dump(exclude={"warnings"}, exclude_unset=True)
+    doc["object_types"].append(
+        {
+            "id": "entry",
+            "name": "Entry",
+            "kind": "entity",
+            "reference": {"mode": "popular", "value_type": "employee_name"},
+        }
+    )
+    expected = {
+        "department": "Department is a kind of Entry, identified by DepartmentCode.",
+        "project": "Project is a kind of Entry, identified by ProjectName.",
+        "salary": "Salary is a kind of Entry, identified by a value in USD (Money).",
+        "assignment": "Assignment is a kind of Entry, identified by the combination of "
+        "employee in assignment_of_employee and project in assignment_on_project.",
+    }
+    for item in doc["object_types"]:
+        if item["id"] in expected:
+            item.update(subtype_of=["entry"], inherits_reference=False)
+    path = tmp_path / "subtypes.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    rendered = render_model_verbalization(load_model(str(path)))
+    for oid, sentence in expected.items():
+        assert f"[object-type:{oid}] {sentence}" in rendered
+    assert "PermanentEmployee is a kind of Employee, inheriting the reference of Employee." in rendered
+
+
 def test_full_vocabulary_coverage_is_derived_from_the_loaded_model() -> None:
     from gnd.model_verbalization import render_model_verbalization
 

@@ -101,3 +101,7 @@ Document the substitution denominator and limits beside the single-model candida
 | D4 | Approve the worked examples, thresholds, public states and T1–T8 as the fixture specification. Freeze executable inputs and independent expected answers before implementation; retain the normal independent diff review after verification. |
 
 **Approval requested for D1–D4 and T1–T8.** GF3 implementation begins after the owner's decision.
+
+## Delegated ruling (2026-12-01)
+
+Delegated approval (auto=true) under the owner’s explicit extraction-growth-feedback milestone invocation. Approved D1–D4 and T1–T8 over SHA-256 e8db0f7db514eeff40ac165569c14b5d425bf77d109c904ada0d567167f98adc. Freeze the credential-free corpus before runtime edits, keep the existing item/pair and kind meters, and use independent phase diff review. Instrument selection for external review is scoped separately.

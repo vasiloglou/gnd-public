@@ -1,0 +1,54 @@
+{
+  "substitution": [
+    {
+      "members": [
+        "framework",
+        "method"
+      ],
+      "fact_pairs": [
+        [
+          "fm",
+          "mm"
+        ],
+        [
+          "pf",
+          "pm"
+        ]
+      ],
+      "slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "members": [
+        "benchmark",
+        "dataset"
+      ],
+      "fact_pairs": [
+        [
+          "fb",
+          "fd"
+        ]
+      ],
+      "slots": [
+        1
+      ]
+    }
+  ],
+  "seed_reuse": [
+    {
+      "seed_kind": "work",
+      "grown_kind": "researchpaper",
+      "seed_fact_ids": [
+        "work_title"
+      ],
+      "grown_fact_ids": [
+        "cites",
+        "evaluates",
+        "introduces",
+        "reports"
+      ]
+    }
+  ]
+}

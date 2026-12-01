@@ -584,7 +584,14 @@ def extraction_line(extraction: Any) -> str:
     """``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line."""
     block = extraction if isinstance(extraction, Mapping) else {}
     reason = _text(block.get("reason"))
-    return f"EXTRACTION: state={_text(block.get('state'))}" + (f" ({reason})" if reason else "")
+    line = f"EXTRACTION: state={_text(block.get('state'))}" + (f" ({reason})" if reason else "")
+    feedback = block.get("feedback")
+    if isinstance(feedback, Mapping):
+        if feedback.get("status") == "recorded":
+            return (f"{line} feedback: {feedback.get('unplaced_claims')} unplaced claims, "
+                    f"{feedback.get('stretched_rows')} stretched rows")
+        return f"{line} feedback: unknown"
+    return line
 
 
 def _projected_verify_lines(payload: Mapping[str, Any]) -> list[str]:

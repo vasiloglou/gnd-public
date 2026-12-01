@@ -716,6 +716,10 @@
       "lane": "extract",
       "layer": "lanes"
     },
+    "gnd.extract.feedback": {
+      "lane": "extract",
+      "layer": "lanes"
+    },
     "gnd.extract.flatten_service": {
       "lane": "extract",
       "layer": "lanes"

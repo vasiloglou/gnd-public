@@ -516,6 +516,23 @@ def _cmd_verify(
                 warnings=[*model.warnings, *population.warnings],
             )
 
+        from gnd.extract.feedback import binding_issue
+        from gnd.extract.manifest import ExtractionSidecarV2
+
+        summary = {"status": "unknown", "unplaced_claims": None, "stretched_rows": None}
+        if isinstance(sidecar, ExtractionSidecarV2):
+            issue = binding_issue(
+                sidecar.feedback, model=model, population_bytes=verified_population_bytes,
+                document_bytes=verified_document_bytes, document_sha256=sidecar.document_sha256,
+            )
+            if issue:
+                extraction.update(state="failed", reason=issue.message)
+                if output_format != "json" and not active_redaction():
+                    _print_issues([issue])
+                return emit(3, issues=[issue])
+            summary = {"status": "recorded", "unplaced_claims": len(sidecar.feedback.unplaced),
+                       "stretched_rows": len(sidecar.feedback.stretched)}
+
     try:
         with capture_branches() as semantic_trace:
             from gnd.extract.anchors import (
@@ -551,6 +568,8 @@ def _cmd_verify(
 
     # One band decision, delegated to the ONE owner — never re-derived here.
     warnings = [*model.warnings, *population.warnings]
+    if extraction["state"] == "ran":
+        extraction["feedback"] = summary
 
     if output_format != "json" and not active_redaction():
         for warning in warnings:

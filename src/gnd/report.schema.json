@@ -1234,6 +1234,9 @@
       "type": "object",
       "additionalProperties": false,
       "description": "The extractor half of `gnd verify` (R-03''/PANEL-3): its fidelity record, kept SEPARATE from the checker's verdicts so the full verifier's two error sources are never blended. Present as {} on every `check`/`validate` payload \u2014 populated only by `gnd verify` (whose builder and tests enforce populated-ness on that path); deliberately NO required list here so the empty object validates.",
+      "dependentSchemas": {
+        "feedback": {"required": ["state"], "properties": {"state": {"const": "ran"}}}
+      },
       "properties": {
         "state": {
           "enum": [
@@ -1301,6 +1304,20 @@
             "string",
             "null"
           ]
+        },
+        "feedback": {
+          "type": "object",
+          "description": "Aggregate authenticated observation counts. Legacy sidecars have unknown collection status.",
+          "additionalProperties": false,
+          "required": ["status", "unplaced_claims", "stretched_rows"],
+          "properties": {
+            "status": {"enum": ["unknown", "recorded"]},
+            "unplaced_claims": {"type": ["integer", "null"], "minimum": 0},
+            "stretched_rows": {"type": ["integer", "null"], "minimum": 0}
+          },
+          "if": {"properties": {"status": {"const": "unknown"}}},
+          "then": {"properties": {"unplaced_claims": {"type": "null"}, "stretched_rows": {"type": "null"}}},
+          "else": {"properties": {"unplaced_claims": {"type": "integer"}, "stretched_rows": {"type": "integer"}}}
         },
         "executing_model": {
           "type": [

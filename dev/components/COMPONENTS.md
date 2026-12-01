@@ -47,11 +47,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Green is structural only; extension files are reported as unexamined.
 
 ### subsystem.extract
-- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
+- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations. Read source-bound extraction feedback for the next growth round.
 - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
 - status: canonical
 - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
-- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +11 more (graph.md)
+- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +12 more (graph.md)
 - notes: Three entry points share the manifest and bundle helpers: extract writes artifacts, fidelity matches extracted facts to source facts, doccheck validates rendered documents.
 
 ### subsystem.measure
@@ -455,16 +455,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.manifest
-- does: Load document manifests, extraction sidecars with vocabulary disclosure, and skip markers with safe relative-path access [read_extraction_sidecar].
+- does: Read versioned extraction sidecars, document manifests and skip markers with safe relative-path access. Validate feedback spans and stretched-row references against authenticated bytes [read_extraction_sidecar].
 - verbs: document manifest, extraction sidecar, skip marker, read_document_manifest, read_extraction_sidecar, read_extraction_skip_marker, closed metadata, required digests, distractor kinds, relative paths, open_manifest_relative_path, symlink refusal
 - in: Manifest/sidecar JSON files and manifest-relative path strings
 - out: Validated records or ManifestError with ValidationIssue records
 - status: canonical
-- modules: src/gnd/extract/manifest.py
-- uses: infra.errors, infra.input_policy, infra.safe_filesystem
+- modules: src/gnd/extract/manifest.py, src/gnd/extract/feedback.py
+- uses: infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.anchors, model.query_index
 - used_by: codegen.manifest, conformance.integrity, exp.candidate_patch, exp.evidence_paths, exp.schema, exp.service, export.verification, fidelity.doccheck, fidelity.service
 - part_of: subsystem.extract
-- tests: tests/test_extract_manifest.py, tests/test_exp_paths.py, tests/test_rf1_helper_pins.py
+- tests: tests/test_extract_manifest.py, tests/test_exp_paths.py, tests/test_rf1_helper_pins.py, tests/test_extraction_feedback.py
 - notes: This module also owns contained descriptor-based opening of regular files named by handoff metadata.
 
 
@@ -1914,15 +1914,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.verification
-- does: Verify extraction sidecar and include-backed bundle bindings before population checking, preserving extraction state and redacted provenance [_cmd_verify].
-- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
+- does: Verify extraction sidecar, feedback, and include-backed bundle bindings before population checking and report the recorded observation counts [_cmd_verify].
+- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, feedback counts, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
 - in: Model and pre-extracted population paths, optional sidecar/artifact/output paths and extraction/disclosure options.
 - out: Verify report and exit band with extraction ran/skipped/failed metadata, checker evidence and assurance receipt.
 - status: canonical
 - modules: src/gnd/export/verification_service.py
 - uses: assurance.transport, check.branches, checker.evaluate, extract.manifest, extract.service, extract.source_anchors, infra.exit_codes, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.text_output, model.loading, model.population_loading, semantics.transitions, synth.paths
 - used_by: cli.dispatch, cli.verify_command
-- tests: tests/test_verify_cli.py, tests/test_public_derivation_evaluation_complete.py
+- tests: tests/test_verify_cli.py, tests/test_public_derivation_evaluation_complete.py, tests/test_extraction_feedback.py, tests/test_extraction_feedback_growth.py
 - notes: This module implements gnd verify rather than a foreign export; the export-area id follows its current folder ownership. The CLI compatibility function qualification is gnd.cli; extraction faithfulness is not inferred from a checker pass.
 
 
@@ -2108,7 +2108,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +84 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +85 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2171,7 +2171,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/anchors.py
 - uses: infra.artifacts, infra.input_policy, model.anchor_identity
-- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +7 more (graph.md)
+- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +8 more (graph.md)
 - tests: tests/test_anchor_sidecar_v2.py, tests/test_composition.py
 - notes: This root module owns the anchor implementation; extraction compatibility spellings should join this entry if their reader confirms pure re-exports.
 - reread: 2026-11-26, beside the diff of its modules since 07a2bb0 (code at a223ac7); still accurate.
@@ -2686,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +51 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +52 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
@@ -2827,13 +2827,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### infra.text_output
-- does: Print validation issues, snapshot verdicts, transition traces and projected report text; render check, validate, walk and verify text from a payload's rows, plain or projected.
+- does: Print validation issues, snapshot verdicts, transition traces and projected report text. Render check, validate, walk and verify text from payload rows, including extraction feedback collection status and counts.
 - verbs: text report, projected check text, row renderer, issue lines, print issues, print verdict, blocking findings, advisory warnings, counts line, coverage display, transition trace, derivation changes, redaction header, admission output, canonical payload, finite JSON numbers only, live assurance, vacuous acceptance line, print_vacuous_acceptance, walk renderer, render_transition_rows, projected walk text, extraction line, projected verify text, model identity output
 - status: canonical
 - modules: src/gnd/output.py
 - uses: assurance.transport, check.service, checker.evaluate, infra.report_payloads, infra.report_redaction, infra.verdict_prose, model.loading, model.scalar_identity, semantics.transitions
 - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
-- tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py
+- tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
 - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
 - reread: 2026-11-26, beside the diff of its modules since 3b0dbcc (code at a223ac7); still accurate.
 

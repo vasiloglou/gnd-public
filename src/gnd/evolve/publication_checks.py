@@ -8,10 +8,11 @@ from tempfile import TemporaryDirectory
 from gnd import input_policy
 from gnd.address import positional_constraint_ref
 from gnd.artifacts import canonical_json_bytes
-from gnd.checker import check
+from gnd.checker import check, structured_extension_view
 from gnd.evolve.consolidation_inputs import digest
 from gnd.evolve.nominations import read_input
-from gnd.evolve.publication_rules import widened_population_scopes
+from gnd.evolve.population_check import _sample_identity
+from gnd.evolve.publication_rules import translate_carried_derivation, widened_population_scopes
 from gnd.model import (
     _composed_view,
     bind_population,
@@ -74,8 +75,6 @@ def _destination_coverage(builder, facts):
 
 
 def _measure(model, population, builder):
-    if model.reference_populations:
-        population = bind_population(model, population, references=model._references).combined
     report = check(model, population)
     verdicts = [v.model_dump(mode="json") for v in report.verdicts]
     index = ModelIndex.for_model(model)
@@ -364,6 +363,48 @@ def _published_schema(builder, source, model, document, files, attributions, dir
     return render_model_verbalization(model).encode()
 
 
+def _verify_carried_derivations(builder, files, index, model, population):
+    aliases = input_policy.loads(files["origin-table.json"])["aliases"]
+    extension = None
+    for source in builder.bundle.sources:
+        owned = {
+            local: aliases[alias]
+            for local, alias in source.aliases.items()
+            if alias in builder.wholly_carried
+        }
+        inverse = {target: local for local, target in owned.items()}
+        for original in source.index.iter_fact_types_shared():
+            local = original["id"]
+            rule = original.get("derivation_rule")
+            if rule is None or local not in owned:
+                continue
+            target = owned[local]
+            published = index.fact_type(target)
+            try:
+                recovered = translate_carried_derivation(
+                    published["derivation_rule"], inverse.__getitem__
+                )
+                deps = [inverse[dep] for dep in published.get("depends_on", [])]
+            except (KeyError, TypeError, AttributeError) as exc:
+                raise ValueError(f"cannot recover derived fact {local} from {target}") from exc
+            if digest(recovered) != digest(rule) or deps != original.get("depends_on", []):
+                raise ValueError(f"recovered derivation differs for {local} in {target}")
+            samples = source.samples(original)
+            if samples:
+                if extension is None:
+                    extension = structured_extension_view(model, population)
+                if unavailable := extension.unavailable.get(target):
+                    raise ValueError(
+                        f"cannot verify derived sample for {local} in {target}: "
+                        f"relation unavailable ({unavailable.reason})"
+                    )
+                expected = {_sample_identity(row) for row in extension.facts.get(target, ())}
+                if any(_sample_identity(row) not in expected for row in samples):
+                    raise ValueError(
+                        f"derived sample for {local} lacks a computed answer in {target}"
+                    )
+
+
 def validate_destination(builder, files, document_paths, directory):
     raw = files["model.orm.json"]
     doc = input_policy.loads(raw)
@@ -399,14 +440,20 @@ def validate_destination(builder, files, document_paths, directory):
         if "sample_population" in f
     }
     population, raw_pop = _population(model, facts, covers=_destination_coverage(builder, facts))
-    results = _measure(model, population, builder)
+    bound = (
+        bind_population(model, population, references=model._references)
+        if model.reference_populations
+        else None
+    )
+    effective = bound.combined if bound else population
+    _verify_carried_derivations(builder, files, index, model, effective)
+    results = _measure(model, effective, builder)
     files["population.json"] = raw_pop
     files["constraints.json"] = canonical_json_bytes(results, exact_numbers=True)
     files["verbalization/model.txt"] = render_model_verbalization(model).encode()
     rendered = list(verbalize_population(model, population, unredacted=True))
     target_rows = population.facts
-    if model.reference_populations:
-        bound = bind_population(model, population, references=model._references)
+    if bound:
         target_rows = bound.combined.facts
         for fact, owner in bound.references._owners:
             for i, row in enumerate(target_rows.get(fact, [])):

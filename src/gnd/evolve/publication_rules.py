@@ -4,9 +4,20 @@ from copy import deepcopy
 
 from gnd.address import positional_constraint_ref
 from gnd.evolve.consolidation_inputs import digest
+from gnd.model import _derivation_atoms
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 from gnd.universe import constraint_role_refs, universe_types
+
+
+def translate_carried_derivation(rule, resolve_fact):
+    """Rewrite authored atom coordinates without expanding shared clauses or rewriting terms."""
+    translated = deepcopy(rule)
+    # The root owns an optional aggregate domain even for a union of clauses.
+    for clause in (translated, *translated.get("clauses", ())):
+        for _, atom, _ in _derivation_atoms(clause):
+            atom["fact_type"] = resolve_fact(atom["fact_type"])
+    return translated
 
 
 def translate_rule(rule, source, names, *, references_used=None):

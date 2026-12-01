@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "reason": "Resolve and recover each structured fact dependency in its source-owned relation, and verify derived samples against the emitted model.",
+  "predecessor": ".gnd-planning/milestones/authored-model-consolidation/evidence/AC2/dynamic-query-successor.json",
+  "predecessor_sha256": "eb7e153a07e35d2ce5d1fadbfdec6ed1c9ba9957eb98d39365a65aad91d277df",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_verify_carried_derivations",
+      "aliases[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_verify_carried_derivations",
+      "extension.facts.get(target, ())",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_verify_carried_derivations",
+      "extension.unavailable.get(target)",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_verify_carried_derivations",
+      "inverse[dep]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_verify_carried_derivations",
+      "owned[local]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "resolve",
+      "self.names[coordinate]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "resolve",
+      "source.aliases.get(dependency)",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9120,
+  "result_occurrences": 11254
+}

@@ -155,6 +155,7 @@ def test_long_readings_are_charged_per_emitted_mapping():
             meter,
         )
     assert report["fact_matches"]
+    assert all(row["reading"] == base["reading"] for row in report["fact_matches"])
     assert len(json.dumps(report).encode()) < 4 * 1024 * 1024
 
 

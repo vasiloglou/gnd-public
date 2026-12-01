@@ -13,6 +13,7 @@ from gnd.checker import check
 from gnd.evolve.consolidation_inputs import load_bundle
 from gnd.evolve.publication_model import Destination
 from gnd.model import load_model
+from gnd.model_index import ModelIndex
 
 
 def roots(tmp_path, *, change=None):
@@ -113,12 +114,18 @@ def test_preserves_scoped_warnings(tmp_path, capsys):
 
 
 @pytest.mark.parametrize(
-    "mutation", ["domain", "alethic", "multi_fact_key", "disconnected_guard", "mapped_consequent"]
+    "mutation",
+    ["indirect_domain", "alethic", "multi_fact_key", "disconnected_guard", "mapped_consequent"],
 )
 def test_refuses_unsafe_scope(tmp_path, capsys, mutation):
     def change(doc):
-        if mutation == "domain":
+        if mutation == "indirect_domain":
             del doc["constraints"][1]["role_ref"]
+            # A denoted entity also supplies instances, outside the scalar's direct roles.
+            entity = deepcopy(next(obj for obj in doc["object_types"] if obj["id"] == "work_type"))
+            entity.update(id="score_entity", name="ScoreEntity")
+            entity["reference"]["value_type"] = "percent_type"
+            doc["object_types"].append(entity)
         if mutation == "alethic":
             doc["constraints"][0]["modality"] = "alethic"
         if mutation == "multi_fact_key":
@@ -230,3 +237,73 @@ def test_guard_cannot_acquire_an_included_witness_relation(tmp_path, capsys):
         yaml.dump(model, path)
     opts, _, _ = route(tmp_path / "case", capsys, ["percent"], fixture=fixture)
     assert "constrained source fact" in driver(capsys, *opts, "--preview", expected=3)
+
+
+@pytest.mark.parametrize("merge_value", [False, True])
+@pytest.mark.parametrize("predicate", ["range", "allowed"])
+def test_typewide_value_rules_keep_source_scope(tmp_path, capsys, merge_value, predicate):
+    fixture = tmp_path / "roots"
+    shutil.copytree(FIXTURE, fixture)
+    yaml = YAML()
+    for label, player in (("A", "percent_type"), ("C", "percentage_type")):
+        path = fixture / f"{label}.yaml"
+        doc = yaml.load(path)
+        measurement = next(f for f in doc["fact_types"] if f["id"] == "measurement")
+        rule = deepcopy(measurement["constraints"][0])
+        del rule["roles"]
+        rule.update(type="value", modality="deontic", object_type=player)
+        if predicate == "range":
+            rule["range"] = {"min": 0, "max": 100}
+        else:
+            rule["id"] = "source_values"
+            rule["allowed"] = [7] if label == "A" else [9, 101]
+        # Include two roles of the same type and a foreign occurrence of the
+        # offending scalar in an unrelated role. Only the original witness counts.
+        extra = deepcopy(measurement)
+        extra["id"] = "additional_measurement"
+        extra.pop("constraints")
+        if label == "A":
+            extra["roles"][2]["object_type"] = player
+            extra["reading"] = "{Work:work} compares {Percent:numerator} with {Percent:denominator}"
+            extra["sample_population"][0].update(numerator=7, denominator=7)
+        else:
+            extra["sample_population"][0]["denominator"] = 6
+        doc["fact_types"].append(extra)
+        doc.setdefault("constraints", []).append(rule)
+        yaml.dump(doc, path)
+
+    selected = ["work", "percent"] if merge_value else ["work"]
+    opts, coords, _ = route(tmp_path / "case", capsys, selected, fixture=fixture)
+    dest = publish(tmp_path / "case", capsys, opts)
+    model = load_model(dest / "model.orm.json")
+    aliases = read(dest, "origin-table.json")["aliases"]
+    facts = read(dest, "population.json")["facts"]
+    rules = [r for r in model.constraints if r["type"] == "value"]
+    assert rules and all(("role_ref" in r) == merge_value for r in rules)
+    if predicate == "allowed":
+        warnings = [
+            v
+            for v in read(dest, "constraints.json")
+            if v["constraint_type"] == "value" and v["verdict"] == "warning"
+        ]
+        assert len(warnings) == 1
+        assert {(w["origin"], w["fact"]) for w in warnings[0]["source_witnesses"]} == {
+            (hashlib.sha256((fixture / "A.yaml").read_bytes()).hexdigest(), "measurement")
+        }
+    by_ref = {ref: rule for ref, rule, _ in ModelIndex.for_model(model).iter_constraints_shared()}
+    for label in ("A", "C"):
+        fact = aliases[coords[label, "measurement"]]
+        modified = deepcopy(facts)
+        modified[aliases[coords["A", "measurement"]]][0]["numerator"] = 7
+        modified[fact][0]["numerator"] = 101
+        verdicts = check(model, population(model, modified)).verdicts
+        warnings = [v for v in verdicts if v.constraint_type == "value" and v.verdict == "warning"]
+        assert len(warnings) == (0 if label == "C" and predicate == "allowed" else 1)
+        for warning in warnings:
+            rule = by_ref[warning.constraint_ref]
+            assert (
+                rule["object_type"]
+                == aliases[coords[label, "percent_type" if label == "A" else "percentage_type"]]
+            )
+            if merge_value:
+                assert rule["role_ref"] == {"fact_type": fact, "role": "numerator"}

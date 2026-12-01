@@ -18,7 +18,7 @@ from gnd.evolve.publication_rules import (
 from gnd.model import _iter_guarded_atoms, body_components
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
-from gnd.universe import _constraint_role_refs, _scope_fact_types, is_implemented
+from gnd.universe import _constraint_role_refs, _scope_fact_types, is_implemented, universe_types
 
 
 def _ordered_spans(spans):
@@ -54,6 +54,7 @@ class Destination:
         self.membership_facts = {}
         self.protected = defaultdict(set)
         self.equivalence_blockers = defaultdict(set)
+        self.value_projections = {}
         self.domain_references = defaultdict(set)
         self.must_carry = set()
         equivalent_players = {alias for group in equivalents for alias in group["members"]}
@@ -68,7 +69,7 @@ class Destination:
                 if local_players
                 else set()
             )
-            for _, rule, host in source.index.iter_constraints_shared():
+            for ref, rule, host in source.index.iter_constraints_shared():
                 scoped = set(_scope_fact_types(rule, rule["type"], source.model, host))
                 refs = list(_constraint_role_refs(rule))
                 scoped.update(r["fact_type"] for r in refs if "fact_type" in r)
@@ -78,13 +79,34 @@ class Destination:
                 if not equivalents:
                     continue
                 local_rule = self._is_source_local_rule(source, rule, host, scoped, mapped)
+                if (
+                    host is None
+                    and rule["type"] == "value"
+                    and rule.get("modality") == "deontic"
+                    and not rule.get("role_ref")
+                    and is_implemented(rule, host)
+                ):
+                    player = rule["object_type"]
+                    if player not in local_players:
+                        # Carry the original rule. The destination widening check still
+                        # verifies its universe, including subtypes and reference schemes.
+                        local_rule = True
+                    else:
+                        roles = self._source_value_roles(source, player, mapped)
+                        if roles:
+                            self.value_projections[source.sha256, ref] = roles
+                            local_rule = True
                 if local_rule and not scoped.isdisjoint(affected_facts):
                     self.must_carry.update(source.aliases[fact] for fact in scoped)
                 references = set()
                 translate_rule(rule, source, unchanged, references_used=references)
                 # On a role-restricted value check, object_type types the bounds.
                 # Only the referenced role supplies values to check.
-                if local_rule and rule["type"] == "value":
+                if (
+                    local_rule
+                    and rule["type"] == "value"
+                    and (rule.get("role_ref") or (source.sha256, ref) in self.value_projections)
+                ):
                     references.discard(source.aliases[rule["object_type"]])
                 self.domain_references[source.sha256].update(references)
                 if local_rule or self._is_carried_internal_key(source, rule, host, refs, mapped):
@@ -131,6 +153,25 @@ class Destination:
         self._copy_objects()
         for group in equivalents:
             self._merge_equivalent(group)
+
+    def _source_value_roles(self, source, player, mapped):
+        """Project a scalar domain only when its occurrences come from carried roles."""
+        if (
+            source.index.kind(player) != "value"
+            or universe_types(player, source.model) != {player}
+            or source.population.instances.get(player)
+        ):
+            return []
+        roles = []
+        for fact in source.index.iter_fact_types_shared():
+            for role in ordered_declared_roles(fact):
+                if role["object_type"] != player:
+                    continue
+                alias = source.aliases[fact["id"]]
+                if alias in mapped or self.coords[alias]["origin"] != source.sha256:
+                    return []
+                roles.append((fact["id"], role["role_name"]))
+        return roles
 
     def _is_source_local_rule(self, source, rule, host, scoped, mapped):
         if rule.get("modality") != "deontic" or not scoped:
@@ -188,10 +229,15 @@ class Destination:
     def generated(self, kind, *parts):
         return self.allocate("gnd_" + digest([kind, *parts]))
 
-    def _rule(self, rule, source, names, host, position):
+    def _rule(self, rule, source, names, host, position, *, source_role=None):
         result = translate_rule(rule, source, names)
+        if source_role:
+            fact, role = source_role
+            result["role_ref"] = {"fact_type": names[source.aliases[fact]], "role": role}
         if rule.get("id"):
             coord = source.sha256, rule["id"]
+            if source_role:
+                coord += source_role
             if coord not in self.rule_names:
                 self.rule_names[coord] = self.generated("constraint", *coord)
             result["id"] = self.rule_names[coord]
@@ -904,9 +950,13 @@ class Destination:
             for i, rule in enumerate(s.model.constraints):
                 owner = original.get(f"$.constraints[{i}]", "model")
                 if owner == "model":
-                    self.constraints.append(
-                        self._rule(rule, s, scoped_names, None, len(self.constraints))
-                    )
+                    ref = positional_constraint_ref(None, i)
+                    for role in self.value_projections.get((s.sha256, ref), (None,)):
+                        self.constraints.append(
+                            self._rule(
+                                rule, s, scoped_names, None, len(self.constraints), source_role=role
+                            )
+                        )
                 else:
                     self.rule_origins.append(
                         {

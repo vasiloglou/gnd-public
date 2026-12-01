@@ -209,6 +209,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1/dynamic-query-successor.json',
     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1/publication-query-reconciliation.json',
     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1-review/dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1-subtypes/dynamic-query-successor.json',
 ]
 
 

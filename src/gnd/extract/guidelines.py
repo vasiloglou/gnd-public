@@ -100,7 +100,13 @@ def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
             values[target].intersection_update(strings)
         else:
             values[target] = strings
-    return {target: tuple(sorted(codes)) for target, codes in sorted(values.items()) if target in declared}
+    # Only directly declared vocabularies are disclosed. Supertype constraints
+    # can narrow them because the checker counts values on descendant roles.
+    for parent, allowed_codes in values.items():
+        for child in index.descendants(parent) & declared:
+            if child != parent:
+                values[child].intersection_update(allowed_codes)
+    return {target: tuple(sorted(values[target])) for target in sorted(declared)}
 
 
 def code_dictionary(code_lists: dict[str, tuple[str, ...]]) -> str:

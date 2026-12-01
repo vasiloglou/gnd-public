@@ -148,3 +148,16 @@ def test_disclosed_case_cannot_be_scored_using_rebuilt_blind_bundle(tmp_path):
     bundle(model, out)
     result = run_main(["fidelity", str(model), "--cases", str(root), "--artifacts", str(out)])
     assert result.returncode == 3 and b"disclosed extraction" in result.stdout
+
+
+def test_ancestor_list_narrows_declared_subtype_vocabulary(tmp_path):
+    doc = YAML(typ="safe").load(MODEL.read_text())
+    doc["object_types"].append({"id": "strong", "kind": "value", "name": "Strong", "primitive": "String",
+                                "subtype_of": ["polarity"], "inherits_reference": True})
+    doc["constraints"].append(dict(doc["constraints"][0], id="strong_codes", object_type="strong",
+                                   allowed=["asserted", "emphatic"]))
+    path = tmp_path / "subtype.orm.json"
+    path.write_text(json.dumps(doc))
+    bundle(path, tmp_path / "out", "--value-lists")
+    prose = next((tmp_path / "out").glob("*.verbalization.txt")).read_text()
+    assert 'String codes for "strong": ["asserted"]' in prose.splitlines()

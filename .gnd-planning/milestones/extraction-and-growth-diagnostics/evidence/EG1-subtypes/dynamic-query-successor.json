@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "reason": "EG1-subtypes reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1-review/dynamic-query-successor.json",
+  "predecessor_sha256": "c77ae5480c2b92c76255b614758cfc73db65fe7d22e5f31e613d52f119021147",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "values[child]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "values[target]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9142,
+  "result_occurrences": 11280
+}

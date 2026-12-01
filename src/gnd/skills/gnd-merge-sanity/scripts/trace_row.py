@@ -18,6 +18,17 @@ from gnd.model_queries import reference_fact_ids
 from gnd.values import identity_key
 
 
+def _wire_key(value):
+    """Compare JSON numbers by the decimal value carried across publication."""
+    if isinstance(value, (float, Decimal)):
+        return ("number", Decimal(str(value)))
+    if isinstance(value, dict):
+        return ("record", tuple((key, _wire_key(item)) for key, item in sorted(value.items())))
+    if isinstance(value, list):
+        return ("array", tuple(map(_wire_key, value)))
+    return identity_key(value)
+
+
 def trace(args):
     values_allowed(True, "merge sanity row evidence")
 
@@ -104,17 +115,19 @@ def trace(args):
             for b in entry["bindings"]:
                 dest = row(b["target_fact"], b["target_row"])
                 value = dest[b["target_role"]]
-                if b.get("result_role") and dest[b["result_role"]] != entry["result"]:
+                if b.get("result_role") and _wire_key(dest[b["result_role"]]) != _wire_key(
+                    entry["result"]
+                ):
                     raise ValueError("Binding points to a different result.")
-                if (membership := b.get("source_membership")) and identity_key(
+                if (membership := b.get("source_membership")) and _wire_key(
                     row(membership["fact"], membership["row"])["member"]
-                ) != identity_key(value):
+                ) != _wire_key(value):
                     raise ValueError("Source membership and target role disagree.")
                 if b.get("identity"):
                     ident = artifact("identities.json")[b["identity"]]
-                    if ident["origin"] != origin or identity_key(
-                        ident["target_value"]
-                    ) != identity_key(value):
+                    if ident["origin"] != origin or _wire_key(ident["target_value"]) != _wire_key(
+                        value
+                    ):
                         raise ValueError("Identity record and target binding disagree.")
                     value = ident["source_value"]
                 restored[b["source_role"]] = value
@@ -143,8 +156,7 @@ def trace(args):
             original = source.samples(declaration)[number]
             item["original"] = original
             if restored.keys() != original.keys() - dropped or any(
-                identity_key(value) != identity_key(original[key])
-                for key, value in restored.items()
+                _wire_key(value) != _wire_key(original[key]) for key, value in restored.items()
             ):
                 exceptions.append(
                     {

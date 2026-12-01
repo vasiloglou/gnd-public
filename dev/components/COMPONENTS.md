@@ -3668,7 +3668,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### skills.merge_sanity
-- does: Trace a published consolidated row to its original typed observations and cited passages.
+- does: Trace a published consolidated row to its cited passages and typed observations, comparing numeric roles by exact wire value.
 - verbs: trace merged row, check source roles, verify source passage
 - in: Published destination, fact and row coordinate, optional receipt digest, original models and documents.
 - out: Paged JSON witnesses and source discrepancies with exit 2 for contradictions or 3 for unresolved lineage.

@@ -3,11 +3,21 @@
 import hashlib
 import json
 import os
+import runpy
+import shutil
 import subprocess
 import sys
+from decimal import Decimal
 from importlib.resources import files
 
-from test_consolidation_publication import FIXTURE, approve_and_publish, issue_review, json_file
+import pytest
+from test_consolidation_publication import (
+    FIXTURE,
+    approve_and_publish,
+    issue_review,
+    json_file,
+    scenario,
+)
 
 
 def trace(dest, binding, *options, customer=False):
@@ -127,3 +137,49 @@ def test_trace_follows_all_pages_and_verifies_original_citation(tmp_path, capsys
     receipt_path.write_text(json.dumps(receipt))
     code, invalid = trace(dest, shared, *options)
     assert code == 3 and "original row locator" in invalid["reason"]
+
+
+def test_trace_published_fractional_measurement(tmp_path, capsys):
+    fixture = FIXTURE.parents[1] / "CC3/equal-percentage"
+    shutil.copy(fixture / "seed.json", tmp_path)
+    inputs = []
+    for name in ("P.json", "Q.json"):
+        source = json_file(fixture / name)
+        percentage = next(obj for obj in source["object_types"] if obj["id"] == "percentage")
+        percentage["primitive"] = "Float"
+        source["fact_types"][0]["sample_population"][0]["value"] = 82.78
+        path = tmp_path / name
+        path.write_text(json.dumps(source))
+        inputs.append(path)
+    args, choices, _ = scenario(tmp_path, capsys, "equal-percentage", use_inputs=inputs)
+    keyfile = tmp_path / "keys.json"
+    keyfile.write_text(json.dumps(choices))
+    dest = tmp_path / "published"
+    approve_and_publish(capsys, [*args, "--publication-choices", keyfile], dest, tmp_path)
+    binding = next(
+        binding
+        for entry in json_file(dest / "occurrences.json")
+        for binding in entry["bindings"]
+        if binding["source_role"] == "value"
+    )
+    code, result = trace(dest, binding, "--source", inputs[0], "--source", inputs[1])
+    assert code == 0, result
+    assert all(w["original"]["value"] == 82.78 for w in result["evidence"])
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "equal"),
+    [
+        (Decimal("60.00"), 60, True),
+        (Decimal("1e-5"), 0.00001, True),
+        (Decimal("82.78000000000000000000000000001"), 82.78, False),
+        (Decimal("9007199254740993.0"), 9007199254740992, False),
+        (Decimal("1.0"), True, False),
+        (Decimal("1.0"), "1.0", False),
+        ({"parts": [Decimal("0.1")]}, {"parts": [0.1]}, True),
+    ],
+)
+def test_trace_wire_value_identity(left, right, equal):
+    script = files("gnd").joinpath("skills/gnd-merge-sanity/scripts/trace_row.py")
+    key = runpy.run_path(str(script))["_wire_key"]
+    assert (key(left) == key(right)) == equal

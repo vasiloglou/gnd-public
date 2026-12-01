@@ -55,7 +55,7 @@ Every extraction reads a per-model bundle emitted **offline** by deterministic c
 gnd extract MODEL --out DIR --value-lists
 ```
 
-Use this mode for ordinary assisted extraction. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
+Use this mode for ordinary assisted extraction. Read each proposed or deontic list as guidance at its labelled status and modality. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
 
 That writes four files named after the model's stem, and a fifth with `--guidelines`:
 

@@ -238,15 +238,17 @@ def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False, val
         f"{stem}.applicable.json": canonical(applicable_set(model)),
     }
     code_lists = None
+    labelled_lines = ()
     if value_lists:
-        from gnd.extract.guidelines import code_dictionary, string_code_lists
+        from gnd.extract.guidelines import code_dictionary, labelled_code_lines, string_code_lists
 
         code_lists = string_code_lists(model)
-        artifacts[f"{stem}.verbalization.txt"] += "\n" + code_dictionary(code_lists)
+        labelled_lines = labelled_code_lines(model)
+        artifacts[f"{stem}.verbalization.txt"] += "\n" + code_dictionary(code_lists, labelled_lines=labelled_lines)
     if guidelines:
         from gnd.extract.guidelines import GUIDELINES_SUFFIX, render_guidelines
 
-        artifacts[f"{stem}{GUIDELINES_SUFFIX}"] = render_guidelines(model, code_lists=code_lists)
+        artifacts[f"{stem}{GUIDELINES_SUFFIX}"] = render_guidelines(model, code_lists=code_lists, labelled_lines=labelled_lines)
 
     out_root = Path(out_dir)
     index_rel = f"{stem}.artifacts.json"

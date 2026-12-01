@@ -41,7 +41,7 @@ def _register_extract(subparsers):
 
     extract_parser.add_argument(
         "--value-lists", action="store_true",
-        help="include confirmed type-wide String codes in indexed extractor prose",
+        help="show type-wide String codes and label each all-string proposed or deontic list",
     )
 
     return {'extract_parser': extract_parser}

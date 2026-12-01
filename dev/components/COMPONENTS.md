@@ -47,7 +47,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Green is structural only; extension files are reported as unexamined.
 
 ### subsystem.extract
-- does: Produce blind or disclosed extraction prose with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
+- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
 - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
 - status: canonical
 - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
@@ -442,7 +442,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.guidelines
-- does: Render role guidance and the optional typed String dictionary from confirmed enumerations [render_guidelines].
+- does: Render role guidance and the optional typed String dictionary with strict intersections and individually labelled proposed or deontic declarations [render_guidelines].
 - verbs: extraction guidelines, render_guidelines, fact readings, inverse reading, role players, same shape, object description, reference mode, printable identity, primitive shape, derived marker, constraint blind
 - in: Loaded ORM model
 - out: Deterministic guidelines Markdown text
@@ -469,7 +469,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.service
-- does: Write blind or value-list extraction bundles and bind the disclosure mode to the projection digest and authenticate indexed artifacts and include provenance [_cmd_extract].
+- does: Write blind or value-list bundles, share labelled declarations across indexed prose, and authenticate disclosure mode, artifacts and include provenance [_cmd_extract].
 - verbs: extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
 - in: Model path, output directory and optional guidelines and value-list flags
 - out: Extraction files, artifact index, command exit or consumer index issue
@@ -684,7 +684,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### cli.extract_command
-- does: Register offline extraction flags including value-list disclosure and dispatch artifact generation [add_parsers; handle].
+- does: Register offline extraction flags, describe strict and labelled code disclosure, and dispatch artifact generation [add_parsers; handle].
 - verbs: extract command, extraction bundle, projection schema, applicable set, verbalization seed, extraction guidelines, artifact output, register parser, dispatch handler, parse flags
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code

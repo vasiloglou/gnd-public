@@ -39,9 +39,10 @@ The optional extraction guideline file of ``gnd extract --guidelines`` (MG4).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 78 | Intersect confirmed type-wide String enumerations on each declared target. |
-| `code_dictionary(code_lists) -> str` | function | 112 | (no docstring) |
-| `render_guidelines(model, *, code_lists) -> str` | function | 119 | The guideline file for one loaded model; deterministic bytes. |
+| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 93 | Intersect confirmed type-wide String enumerations on each declared target. |
+| `labelled_code_lines(model) -> tuple[str, ...]` | function | 117 | Render each directly declared proposed or deontic String list independently. |
+| `code_dictionary(code_lists, *, labelled_lines) -> str` | function | 136 | (no docstring) |
+| `render_guidelines(model, *, code_lists, labelled_lines) -> str` | function | 144 | The guideline file for one loaded model; deterministic bytes. |
 
 ## gnd.extract.identity — `src/gnd/extract/identity.py`
 Components: extract.scalar_identity

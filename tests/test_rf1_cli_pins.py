@@ -202,7 +202,7 @@ def _extract_value_lists_successor():
     parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
     _restore_frozen(parser, base)
     parser.add_argument("--value-lists", action="store_true",
-                        help="include confirmed type-wide String codes in indexed extractor prose")
+                        help="show type-wide String codes and label each all-string proposed or deontic list")
     tree = _walk(parser, ("gnd", "extract"), {})
     tree["listed_help"] = base["listed_help"]
     return tree, parser

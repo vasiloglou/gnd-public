@@ -375,6 +375,15 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
                 print(f"  population: {claim.population_check.sha256}")
                 for row in claim.population_check.admitted:
                     print(f"  population-admitted: {row.operation_index} {row.reference}")
+        if claim.kind_report is not None:
+            report = claim.kind_report
+            print(f"  kind-report complete={report.complete} work={report.work.model_dump()} limit={report.limit}")
+            for entity in report.entities:
+                print(f"  {entity.id}: {entity.evidence_grade}, {entity.distinct_references} distinct"
+                      f" ({entity.sample_source}), reference={entity.singleton_reference!r},"
+                      f" added supertypes={','.join(entity.new_supertypes)}")
+            for alt in report.alternatives:
+                print(f"  {alt.added} resembles {alt.existing}: {', '.join(alt.signals)}")
         for collision in claim.reading_collisions or ():
             print(f"  identical reading: {', '.join(collision.members)}")
         for group in claim.shape_matches or ():
@@ -645,6 +654,7 @@ def _cmd_evolve_preview(
     policy: str | None = None,
     populated: list[str] | None = None,
     shape_report: bool = False,
+    kind_report: bool = False,
     check_population: str | None = None,
     sample_documents: tuple[str, ...] = (),
     previous_include: list[str] | None = None,
@@ -696,7 +706,7 @@ def _cmd_evolve_preview(
         history = _evolve_previous_includes(workspace, model, _model_relative, proposal, previous_include)
         try:
             preview = service.preview(
-                proposal, policy=policy, populated=populated or (), shape_report=shape_report,
+                proposal, policy=policy, populated=populated or (), shape_report=shape_report, kind_report=kind_report,
                 check_population=population_relative, previous_includes=history,
                 operation_outcomes=operation_outcomes,
             )
@@ -905,6 +915,8 @@ def _cmd_evolve_apply(
         # The shape report is advice with no apply option (MG3 D6): the fresh
         # preview carries it exactly when the reviewed one does, so the
         # equality below still binds every reviewed byte.
+        kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit}
+                        if reviewed.kind_report is not None else {})
         shape_report = reviewed.shape_matches is not None
         from gnd.evolve._includes import historical_bytes
         from gnd.evolve.service import _include_input
@@ -915,7 +927,7 @@ def _cmd_evolve_apply(
             proposal,
             policy=policy,
             populated=populated_args,
-            shape_report=shape_report,
+            shape_report=shape_report, **kind_options,
             report_collisions=reviewed.reading_collisions is not None,
             check_population=population_relative,
             expected_population_sha256=_reviewed_population_sha256(reviewed),
@@ -944,7 +956,7 @@ def _cmd_evolve_apply(
                 accepted_blast_radius_sha256=accepted_digest,
                 policy=policy,
                 populated=populated_args,
-                shape_report=shape_report,
+                shape_report=shape_report, **kind_options,
                 report_collisions=reviewed.reading_collisions is not None,
                 check_population=population_relative,
                 expected_population_sha256=_reviewed_population_sha256(reviewed),

@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "reason": "EG3 reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2-review/dynamic-query-successor.json",
+  "predecessor_sha256": "2cca4b270fe74040b6ccf13fc55136080a8b18bd96233647e327b80f1be19415",
+  "removed": [
+    [
+      "src/gnd/evolve/candidates.py",
+      "discover_candidates",
+      "tokens[:noun]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "discover_candidates",
+      "tokens[noun + 1:]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "discover_candidates",
+      "tokens[noun]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "name_entry",
+      "label[i:i + 3]",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/evolve/candidates.py",
+      "counted_noun",
+      "tokens[:noun]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "counted_noun",
+      "tokens[noun + 1:]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "counted_noun",
+      "tokens[noun]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "name_grams",
+      "label[i:i + 3]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_sample_grade",
+      "left[-len(right):]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_sample_grade",
+      "left[:len(right)]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_signals",
+      "tokens[-len(other):]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "current[i]",
+      2
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "identity.get(i)",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "identity[i]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "observations[i]",
+      2
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "observations[row['id']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "old.get(i, {})",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "profiles[j]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "sample.get(role['role_name'])",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindAlternative",
+      "Literal['near-name', 'whole-token-suffix', 'unit', 'counted-noun']",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindAlternative",
+      "tuple[Literal['near-name', 'whole-token-suffix', 'unit', 'counted-noun'], ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindEntity",
+      "Literal['incomplete', 'insufficient', 'multiple', 'singleton', 'exact', 'modifier']",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindEntity",
+      "Literal['proposed', 'candidate-including-retained']",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindEntity",
+      "tuple[StableId, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindReport",
+      "tuple[KindAlternative, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindReport",
+      "tuple[KindEntity, ...]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9169,
+  "result_occurrences": 11312
+}

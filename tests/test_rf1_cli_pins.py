@@ -476,6 +476,9 @@ def _sample_document_successor(command):
     _restore_frozen(parser, base)
     added = parser.add_argument("--sample-document", action="append", metavar="FILE",
                                 help="verify newly appended sample rows against this workspace document; repeatable")
+    if command == "preview":
+        parser.add_argument("--kind-report", action="store_true",
+                            help="report sample references and alternative existing kinds")
     if command == "apply":
         for actions in (parser._actions, parser._optionals._group_actions):
             actions.remove(added)

@@ -492,3 +492,5 @@ non-additive proposal (`gnd evolve preview` without `--policy`).
 
 ---
 *Checks adapted from the rai-agent-skills ORM skills (branch an-orm-skill) and `rai-ontology-design`.*
+
+During preview, add `--kind-report` to inspect sample scope and candidate existing kinds. If CoffeeBench is the one observed reference and the source describes an individual benchmark, record CoffeeBench as a row of Benchmark and cite the passage. Keep a legitimate subtype such as ClinicalBenchmark when the source declares a distinct eligibility rule and provides several separate benchmark references. Record the passage and reason beside the decision. A shared suffix or a singleton in a small sample alone cannot settle that choice.

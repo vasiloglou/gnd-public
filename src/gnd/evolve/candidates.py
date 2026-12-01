@@ -94,6 +94,19 @@ _UNITS = frozenset(
 )
 
 
+def name_grams(label):
+    return {label[i : i + 3] for i in range(max(1, len(label) - 2))} if label else set()
+
+
+def counted_noun(tokens):
+    for marker in ("count", "counts"):
+        if marker in tokens and len(tokens) > 1:
+            position = tokens.index(marker)
+            noun = position - 1 if position else len(tokens) - 1
+            return tuple(tokens[:noun] + ["{}"] + tokens[noun + 1 :]), tokens[noun]
+    return None
+
+
 class _Limit(Exception):
     """A discovery ceiling has been reached."""
 
@@ -185,7 +198,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         if not label:
             return
         charge("items", len(label))
-        grams = {label[i : i + 3] for i in range(max(1, len(label) - 2))}
+        grams = name_grams(label)
         labels[kind, identifier] = grams
         for gram in sorted(grams):
             charge("items")
@@ -273,14 +286,10 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                             buckets["unit", kind, (primitive, tuple(tokens[:-1]))].append(
                                 identifier
                             )
-                        for marker in ("count", "counts"):
-                            if marker in tokens and len(tokens) > 1:
-                                position = tokens.index(marker)
-                                noun = position - 1 if position else len(tokens) - 1
-                                item["counted_noun"] = tokens[noun]
-                                frame = tuple(tokens[:noun] + ["{}"] + tokens[noun + 1 :])
-                                buckets["counted-noun", kind, (primitive, frame)].append(identifier)
-                                break
+                        counted = counted_noun(tokens)
+                        if counted is not None:
+                            frame, item["counted_noun"] = counted
+                            buckets["counted-noun", kind, (primitive, frame)].append(identifier)
                     continue
                 roles = role_maps[identifier]
                 players = tuple(roles.values())

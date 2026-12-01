@@ -39,6 +39,7 @@ from gnd.safefs import (
 )
 
 from . import outcomes as _outcomes
+from .kinds import DEFAULT_KIND_LIMIT, kind_evidence
 from .models import (
     EVOLUTION_READ_ONLY_PENDING,
     EVOLUTION_SCHEMA_VERSION,
@@ -1665,6 +1666,8 @@ class EvolutionService:
         policy: str | None = None,
         populated: Sequence[str] = (),
         shape_report: bool = False,
+        kind_report: bool = False,
+        kind_limit: int = DEFAULT_KIND_LIMIT,
         report_collisions: bool = True,
         check_population: str | None = None,
         expected_population_sha256: str | None = None,
@@ -1817,6 +1820,8 @@ class EvolutionService:
             if shape_report
             else {}
         )
+        if kind_report:
+            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, limit=kind_limit)
         if report_collisions:
             from gnd.vocabulary import reading_collisions
 

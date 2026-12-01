@@ -8,8 +8,9 @@ from gnd.refscheme import role_player_signature
 from .models import ElementLocator, EvolutionOperationKind
 
 
-def _surviving_additions(proposal, meter):
+def _fact_lineage(base_facts, proposal, meter):
     added = set()
+    origins = {i: i for i, _ in base_facts}
     for op in proposal.operations:
         meter.charge("substitutions")
         loc = op.locator
@@ -17,11 +18,16 @@ def _surviving_additions(proposal, meter):
             continue
         if op.kind is EvolutionOperationKind.ADD:
             added.add(loc.element_id)
-        elif loc.element_id in added and op.kind in (EvolutionOperationKind.RENAME, EvolutionOperationKind.DELETE):
-            added.remove(loc.element_id)
+        elif op.kind in (EvolutionOperationKind.RENAME, EvolutionOperationKind.DELETE):
+            original = origins.pop(loc.element_id, None)
+            was_added = loc.element_id in added
+            added.discard(loc.element_id)
             if op.kind is EvolutionOperationKind.RENAME:
-                added.add(op.after["id"])
-    return added
+                if was_added:
+                    added.add(op.after["id"])
+                elif original is not None:
+                    origins[op.after["id"]] = original
+    return added, {original: current for current, original in origins.items()}
 
 
 def _signature(fact, meter):
@@ -57,7 +63,7 @@ def _assignments(variables, choices, counts, remaining, meter):
 def fact_witnesses(base_facts, final_facts, proposal, origins, report, meter):
     if proposal is None:
         return
-    added = _surviving_additions(proposal, meter)
+    added, survivors = _fact_lineage(base_facts, proposal, meter)
     if not added or not report["alternatives"]:
         return
     new_entities = {row["id"] for row in report["entities"] if row["added"]}
@@ -67,12 +73,22 @@ def fact_witnesses(base_facts, final_facts, proposal, origins, report, meter):
         choices[row["added"]].append(row["existing"])
     # Search in final ID space. Retired base entity IDs cannot fill an extant role.
     current_ids = {old: current for current, old in origins.items()}
+    final = dict(final_facts)
     targets = defaultdict(lambda: defaultdict(list))
     for fact_id, fact in base_facts:
         signature = _signature(fact, meter)
         if all(p in current_ids for p in signature):
             target = tuple(sorted(current_ids[p] for p in signature))
-            targets[len(signature)][target].append((fact_id, fact))
+            current_id = survivors.get(fact_id)
+            current = final.get(current_id)
+            if current is None:
+                current_id = None
+            agrees = (
+                current is not None
+                and current["reading"] == fact["reading"]
+                and _signature(current, meter) == target
+            )
+            targets[len(signature)][target].append((fact_id, fact["reading"], current_id, agrees))
     for fact_id, fact in final_facts:
         if fact_id not in added:
             continue
@@ -89,9 +105,23 @@ def fact_witnesses(base_facts, final_facts, proposal, origins, report, meter):
                 continue
             remaining.subtract(fixed)
             for mapping in _assignments(variables, choices, counts, remaining, meter):
-                for existing, member in members:
-                    meter.charge("substitutions", 1 + len(mapping))
-                    report["fact_matches"].append({
-                        "added": fact_id, "existing": existing, "reading": member["reading"],
-                        "substitutions": dict(mapping),
-                    })
+                mapping_size = sum(len(k) + len(v) for k, v in mapping.items())
+                for existing, reading, current_id, agrees in members:
+                    chars = (
+                        len(fact_id)
+                        + len(existing)
+                        + len(current_id or "")
+                        + len(reading)
+                        + mapping_size
+                    )
+                    meter.charge("substitutions", 1 + len(mapping) + (chars + 7) // 8)
+                    report["fact_matches"].append(
+                        {
+                            "added": fact_id,
+                            "existing": existing,
+                            "reading": reading,
+                            "candidate_fact": current_id,
+                            "candidate_reading_and_players_match": agrees,
+                            "substitutions": dict(mapping),
+                        }
+                    )

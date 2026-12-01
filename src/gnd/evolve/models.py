@@ -1168,6 +1168,8 @@ class SubstitutionWork(KindWork):
 
 
 class FactMatch(_ClosedFrozenModel):
+    candidate_fact: StableId | None
+    candidate_reading_and_players_match: bool
     added: StableId
     existing: StableId
     reading: str

@@ -385,7 +385,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
             for alt in report.alternatives:
                 print(f"  {alt.added} resembles {alt.existing}: {', '.join(alt.signals)}")
             for match in getattr(report, "fact_matches", ()):
-                print(f"  {match.added} matches {match.existing} {match.reading!r} via {dict(match.substitutions)}")
+                print(f"  {match.added} matches base {match.existing} {match.reading!r} via {dict(match.substitutions)}"
+                      f" (candidate={match.candidate_fact}, same reading and players={match.candidate_reading_and_players_match})")
         for collision in claim.reading_collisions or ():
             print(f"  identical reading: {', '.join(collision.members)}")
         for group in claim.shape_matches or ():

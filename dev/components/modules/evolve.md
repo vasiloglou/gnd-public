@@ -179,26 +179,26 @@ Closed evidence models for staged ORM evolution.
 | `KindReport` | class(_ClosedFrozenModel) | 1157 | (no docstring) |
 | `SubstitutionWork` | class(KindWork) | 1166 | (no docstring) |
 | `FactMatch` | class(_ClosedFrozenModel) | 1170 | (no docstring) |
-| `KindReportV2` | class(KindReport) | 1182 | (no docstring) |
-| `EvolutionPreview` | class(_ClosedFrozenModel) | 1204 | (no docstring) |
-| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1230 | (no docstring) |
-| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1248 | (no docstring) |
-| `EvolutionIntent` | class(_ClosedFrozenModel) | 1385 | Normalized staged intent selected by its enclosing schema version. |
-| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1405 | (no docstring) |
-| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1421 | (no docstring) |
-| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1448 | Durable identity required to finish exact post-CAS leaves. |
-| `CASEvidence` | class(_ClosedFrozenModel) | 1493 | (no docstring) |
-| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1562 | Normalized conformance leaf; its caller owns the wire-version choice. |
-| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1589 | (no docstring) |
-| `EvolutionRecord` | class(_EvolutionRecordBase) | 1656 | (no docstring) |
-| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1661 | (no docstring) |
-| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1679 | (no docstring) |
-| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1717 | Read one proposal after selecting its closed wire graph by envelope version. |
-| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1723 | Read one preview after selecting its closed wire graph by envelope version. |
-| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1729 | Read one staged intent through its explicit enclosing version. |
-| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1735 | Read one pending-finalization claim through its closed envelope. |
-| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1751 | Read one record after selecting its nested conformance graph by version. |
-| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1757 | Read a standalone leaf using only its caller-supplied envelope version. |
+| `KindReportV2` | class(KindReport) | 1184 | (no docstring) |
+| `EvolutionPreview` | class(_ClosedFrozenModel) | 1206 | (no docstring) |
+| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1232 | (no docstring) |
+| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1250 | (no docstring) |
+| `EvolutionIntent` | class(_ClosedFrozenModel) | 1387 | Normalized staged intent selected by its enclosing schema version. |
+| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1407 | (no docstring) |
+| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1423 | (no docstring) |
+| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1450 | Durable identity required to finish exact post-CAS leaves. |
+| `CASEvidence` | class(_ClosedFrozenModel) | 1495 | (no docstring) |
+| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1564 | Normalized conformance leaf; its caller owns the wire-version choice. |
+| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1591 | (no docstring) |
+| `EvolutionRecord` | class(_EvolutionRecordBase) | 1658 | (no docstring) |
+| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1663 | (no docstring) |
+| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1681 | (no docstring) |
+| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1719 | Read one proposal after selecting its closed wire graph by envelope version. |
+| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1725 | Read one preview after selecting its closed wire graph by envelope version. |
+| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1731 | Read one staged intent through its explicit enclosing version. |
+| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1737 | Read one pending-finalization claim through its closed envelope. |
+| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1753 | Read one record after selecting its nested conformance graph by version. |
+| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1759 | Read a standalone leaf using only its caller-supplied envelope version. |
 
 ## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
 Components: evolve.candidates
@@ -353,7 +353,7 @@ Bounded witnesses for existing fact readings under candidate kind replacements.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `fact_witnesses(base_facts, final_facts, proposal, origins, report, meter)` | function | 57 | (no docstring) |
+| `fact_witnesses(base_facts, final_facts, proposal, origins, report, meter)` | function | 63 | (no docstring) |
 
 ## gnd.evolve.summary — `src/gnd/evolve/summary.py`
 Components: evolve.round_summary

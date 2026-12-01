@@ -393,7 +393,9 @@ def test_score_and_positive_decision_boundaries(tmp_path):
     first = step(path)
     score = first["group"]["score"]
     assert step(path, minimum_score=score)["group"] == first["group"]
-    assert step(path, minimum_score=score + 1)["reason"] == "no-eligible-group"
+    assert score == 100
+    with pytest.raises(ValueError, match="invalid consolidation limits"):
+        step(path, minimum_score=score + 1)
     step(path, decision=decision(first, "leave"), max_decisions=1)
     assert step(path, max_decisions=1) == {"reason": "decision-limit", "completed": 1}
     assert step(path, max_decisions=2)["reason"] == "needs-decision"
@@ -566,3 +568,11 @@ def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path, resolution)
     with refused:
         step(path, decision=choice)
     assert path.read_text() == original
+
+def test_threshold_above_loose_match(tmp_path):
+    path, doc = workspace(tmp_path)
+    doc["fact_types"][1]["reading"] = "{Code} was archived"
+    path.write_text(json.dumps(doc))
+    score = step(path)["group"]["score"]
+    assert score < 100
+    assert step(path, minimum_score=score + 1)["reason"] == "no-eligible-group"

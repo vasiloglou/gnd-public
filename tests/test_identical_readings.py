@@ -83,3 +83,39 @@ def test_historical_preview_without_advisory_applies(tmp_path):
     assert run_main(_preview_argv(paths)).returncode == 0
     _rewrite(paths, lambda payload: payload.pop("reading_collisions"))
     assert run_main(_apply_argv(paths)).returncode == 0
+
+
+def test_frozen_legacy_preview_refuses_new_field():
+    import pytest
+    from pydantic import ValidationError
+    from test_public_evolution_legacy_readers import _ROOT
+
+    from gnd.evolve.models import EvolutionPreview, canonical_sha256
+
+    document = json.loads((_ROOT / "legacy-preview.json").read_bytes())
+    document["reading_collisions"] = []
+    document["preview_sha256"] = canonical_sha256({k: v for k, v in document.items() if k != "preview_sha256"})
+    with pytest.raises(ValidationError, match="reading_collisions"):
+        EvolutionPreview.model_validate(document)
+
+def test_identity_and_customer_validate():
+    identity = run_main(["validate", str(MODEL), "--identity"])
+    assert identity.returncode == 0
+    header, document = identity.stdout.splitlines()
+    assert header.startswith(b"MODEL IDENTITY sha256:")
+    assert "warnings" not in json.loads(document)
+    result = run_main(["--disclosure", "customer", "validate", str(MODEL), "--format", "json"])
+    assert result.returncode == 0
+    assert [w["rule_id"] for w in json.loads(result.stdout)["warnings"]] == ["fact:identical-reading"]
+
+
+def test_rename_preserves_existing_collision(tmp_path):
+    doc = _doc()
+    fact = _fact(doc, "order_has_memo")
+    twin = dict(deepcopy(fact), id="existing_twin")
+    doc["fact_types"].append(twin)
+    operation = _op("rename", "fact_types", twin["id"], before=twin, after=dict(twin, id="renamed_twin"))
+    paths = _cli_workspace(tmp_path, (operation,), before_text=json.dumps(doc))
+    result = run_main(_preview_argv(paths))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "reading_collisions" not in json.loads(paths["preview"].read_bytes())

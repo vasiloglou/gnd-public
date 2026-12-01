@@ -43,11 +43,14 @@ def exact_reading_key(fact: dict[str, Any]) -> tuple[str, tuple[str, ...]]:
     )
 
 
-def reading_collisions(model, *, before=None):
+def reading_collisions(model, *, before=None, renames=()):
     """Group distinct IDs by exact reading and partition members by prior key."""
     old_keys = {} if before is None else {
         fact["id"]: exact_reading_key(fact) for fact in ModelIndex.for_model(before).iter_fact_types_shared()
     }
+    for original, replacement in renames:
+        if original in old_keys:
+            old_keys[replacement] = old_keys.pop(original)
     buckets = {}
     for fact in ModelIndex.for_model(model).iter_fact_types_shared():
         buckets.setdefault(exact_reading_key(fact), []).append(fact["id"])

@@ -840,7 +840,6 @@ class _EvolutionPreviewV1(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
-    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport
@@ -856,7 +855,6 @@ class _EvolutionPreviewV2(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
-    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport
@@ -1134,6 +1132,7 @@ def _check_shape_matches(groups: tuple[ShapeGroup, ...], proposal: EvolutionProp
 
 
 class _EvolutionPreviewV3(_EvolutionPreviewV2):
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
     proposal: _EvolutionProposalV3
     policy: Literal["additive"] | None = None

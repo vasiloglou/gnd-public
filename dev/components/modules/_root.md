@@ -1529,8 +1529,8 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | --- | --- | --- | --- |
 | `reading_text(reading) -> str` | function | 19 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
 | `exact_reading_key(fact) -> tuple[str, tuple[str, ...]]` | function | 39 | The published forward reading and its ordered role-player IDs. |
-| `reading_collisions(model, *, before)` | function | 46 | Group distinct IDs by exact reading and partition members by prior key. |
-| `render_verbalization(model) -> str` | function | 131 | The constraint-blind verbalization document for ``model``. |
+| `reading_collisions(model, *, before, renames)` | function | 46 | Group distinct IDs by exact reading and partition members by prior key. |
+| `render_verbalization(model) -> str` | function | 134 | The constraint-blind verbalization document for ``model``. |
 
 ## gnd.yaml_comments — `src/gnd/yaml_comments.py`
 Components: infra.yaml_comments

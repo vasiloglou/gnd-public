@@ -1820,7 +1820,14 @@ class EvolutionService:
         if report_collisions:
             from gnd.vocabulary import reading_collisions
 
-            collisions = reading_collisions(candidate_model, before=before_loaded_model)
+            renames = (
+                (operation.locator.element_id, operation.after["id"])
+                for operation in proposal.operations
+                if isinstance(operation.locator, ElementLocator)
+                and operation.locator.collection == "fact_types"
+                and operation.kind is EvolutionOperationKind.RENAME
+            )
+            collisions = reading_collisions(candidate_model, before=before_loaded_model, renames=renames)
             if collisions:
                 shape_values["reading_collisions"] = collisions
         # GO2: read by nothing below; a policy issue is its operation's refusal.

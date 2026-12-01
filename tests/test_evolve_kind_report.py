@@ -189,3 +189,31 @@ def test_rename_keeps_retained_samples_and_edges(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(paths["preview"].read_bytes())["kind_report"]
     assert report["entities"] == [] and report["alternatives"] == []
+
+
+def test_parallel_signal_controls():
+    base = _doc()
+    def measured(identifier, name, unit, measure):
+        obj = entity(identifier, name)
+        obj["reference"] = {"mode": "unit-based", "unit": unit, "measure_type": measure}
+        return obj
+
+    base["object_types"].extend([
+        entity("archive", "ExperimentalMeasurementArchive"),
+        entity("dataset", "Dataset"),
+        measured("items", "ItemCount", "seconds", "duration"),
+    ])
+    final = deepcopy(base)
+    final["object_types"].extend([
+        entity("archives", "ExperimentalMeasurementArchives"),
+        entity("cultural", "CulturalDataset"),
+        entity("unrelated", "Datasetting"),
+        measured("events", "EventCount", "minutes", "duration"),
+        measured("mass", "TotalWeight", "kg", "mass"),
+    ])
+    pairs = {(r["added"], r["existing"]): r["signals"] for r in report(base, final)["alternatives"]}
+    assert pairs["archives", "archive"] == ["near-name"]
+    assert pairs["cultural", "dataset"] == ["whole-token-suffix"]
+    assert pairs["events", "items"] == ["counted-noun", "unit"]
+    assert ("mass", "items") not in pairs
+    assert not any(new == "unrelated" for new, _ in pairs)

@@ -119,3 +119,20 @@ def test_rename_preserves_existing_collision(tmp_path):
     result = run_main(_preview_argv(paths))
     assert result.returncode == 0, result.stdout + result.stderr
     assert "reading_collisions" not in json.loads(paths["preview"].read_bytes())
+
+
+def test_large_loose_group_does_not_hide_exact_members(tmp_path):
+    doc = load_model(MODEL).model_dump(exclude_none=True)
+    exact_ids = sorted(f["id"] for f in doc["fact_types"])
+    seed = doc["fact_types"][0]
+    for i in range(40):
+        doc["fact_types"].append(dict(deepcopy(seed), id=f"additional_{i}", reading=seed["reading"] + f" in study {i}"))
+    from gnd.evolve.candidates import discover_candidates
+
+    model = Model.model_validate(doc)
+    all_groups = discover_candidates(model)
+    facts = [g for g in all_groups["groups"] if g["kind"] == "fact"]
+    assert facts[0]["signal"] == "identical" and facts[0]["members"] == exact_ids
+    assert any(g["signal"] == "role-players" and len(g["members"]) == 42 for g in facts)
+    partial = discover_candidates(model, max_items=1)
+    assert not partial["complete"] and not partial["groups"]

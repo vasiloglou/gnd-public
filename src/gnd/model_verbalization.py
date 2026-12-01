@@ -64,14 +64,13 @@ def _object_type_cnl(
     identifier = str(item["id"])
     name = str(item.get("name") or identifier)
     parents = item.get("subtype_of") or []
-    if parents:
-        parent_names = " and ".join(_display(object_types, parent) for parent in parents)
-        if item.get("inherits_reference") is True:
-            sentence = (
-                f"{name} is a kind of {parent_names}, inheriting the reference of {parent_names}."
-            )
-        else:
-            sentence = f"{name} is a kind of {parent_names}."
+    reference = item.get("reference") or {}
+    parent_names = " and ".join(_display(object_types, parent) for parent in parents)
+    subject = f"{name} is a kind of {parent_names}" if parents else name
+    if parents and item.get("inherits_reference") is True:
+        sentence = f"{subject}, inheriting the reference of {parent_names}."
+    elif parents and not reference:
+        sentence = f"{subject}."
     elif item.get("kind") == "value":
         primitive = resolve_primitive(identifier, model)
         sentence = (
@@ -80,16 +79,13 @@ def _object_type_cnl(
             else f"{name} is a value type."
         )
     else:
-        reference = item.get("reference") or {}
+        identified = f"{subject}, identified by" if parents else f"{name} is identified by"
         mode = reference.get("mode")
         if mode in {"popular", "general"}:
-            sentence = (
-                f"{name} is identified by {_display(object_types, reference.get('value_type'))}."
-            )
+            sentence = f"{identified} {_display(object_types, reference.get('value_type'))}."
         elif mode == "unit-based":
             sentence = (
-                f"{name} is identified by a value in {reference.get('unit')} "
-                f"({reference.get('measure_type')})."
+                f"{identified} a value in {reference.get('unit')} ({reference.get('measure_type')})."
             )
         elif mode == "external":
             kind, payload = reference_identity(identifier, model)
@@ -97,7 +93,9 @@ def _object_type_cnl(
                 roles = " and ".join(
                     f"{entry['role']} in {entry['fact_type']}" for entry in payload
                 )
-                sentence = f"{name} is identified by the combination of {roles}."
+                sentence = f"{identified} the combination of {roles}."
+            elif parents:
+                sentence = f"{subject} with an external reference scheme."
             else:
                 sentence = f"{name} has an external reference scheme."
         else:

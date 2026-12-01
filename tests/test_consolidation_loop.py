@@ -6,6 +6,7 @@ from hashlib import sha256
 
 import pytest
 import test_evolve_additive_policy as policy
+from ruamel.yaml import YAML
 
 from gnd.evolve import EvolutionService
 from gnd.evolve.consolidation import step
@@ -80,6 +81,24 @@ def test_leave_merge_and_recover(tmp_path, monkeypatch, interrupt):
     assert len(final) == 1 and len(final[0]["sample_population"]) == 2
     assert {s["span"]["document_sha256"] for s in final[0]["provenance"]["sample_spans"]} == {
         f["provenance"]["spans"][0]["document_sha256"] for f in doc["fact_types"]}
+
+
+def test_yaml_merge_preserves_sample_row_citations(tmp_path):
+    json_path, doc = workspace(tmp_path)
+    path = json_path.with_suffix(".yaml")
+    writer = YAML()
+    writer.representer.ignore_aliases = lambda data: True
+    writer.dump(doc, path)
+    info = step(path)
+    step(path, decision=decision(info, "leave"))
+    proposal = decision(step(path), "merge", **merge(path, doc))
+    assert step(path, decision=proposal)["reason"] == "completed"
+    merged, = YAML(typ="safe").load(path)["fact_types"]
+    source, target = doc["fact_types"]
+    assert merged["provenance"]["sample_spans"] == [
+        {"row": i, "span": fact["provenance"]["sample_spans"][0]["span"]}
+        for i, fact in enumerate((target, source))
+    ]
 
 
 def test_stale_or_incomplete_transfer_leaves_both_facts(tmp_path):

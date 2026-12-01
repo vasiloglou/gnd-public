@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "reason": "Track the exact source ownership and protected-fact lookups used to preserve internal uniqueness during reviewed type equivalence.",
+  "predecessor": "tests/fixtures/consolidation/merge-sanity-query-successor.json",
+  "predecessor_sha256": "9fd4738ebdda14062c7b31b910107fcb51ffc34ea877768749d8e27fcfd8575e",
+  "removed": [
+    [
+      "src/gnd/evolve/publication_model.py",
+      "__init__",
+      "self.protected[source.sha256]",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/evolve/publication_model.py",
+      "__init__",
+      "self.equivalence_blockers[source.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_is_carried_internal_key",
+      "self.coords[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_is_carried_internal_key",
+      "source.aliases[host['id']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_merge_equivalent",
+      "self.equivalence_blockers[source.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_merge_equivalent",
+      "source.aliases[fact_id]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9113,
+  "result_occurrences": 11247
+}

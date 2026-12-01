@@ -1,0 +1,12 @@
+gnd consolidate candidates a/derived.json b/derived.json --document doc.txt --inventory => 0 JSON response
+gnd.evolve.consolidation a/derived.json b/derived.json --review-dir derived --document doc.txt => 0 JSON response
+gnd.evolve.consolidation a/derived.json b/derived.json --review-dir derived --document doc.txt --destination without-decisions --preview => 3 consolidation refused: publication needs reviewed source role correspondences or type equivalences
+gnd consolidate candidates a/derived.json b/derived.json --document doc.txt --nominations nom.json => 0 JSON response
+gnd.evolve.consolidation a/derived.json b/derived.json --review-dir derived --document doc.txt --nominations nom.json --group-id f02f9a33a0dc3bb0167e66e0a227d7551d4cabbcf008877b1912c60bdbf9ce6c => 0 JSON response
+gnd.evolve.consolidation a/derived.json b/derived.json --review-dir derived --document doc.txt --nominations nom.json --decision decision.json => 0 JSON response
+gnd.evolve.consolidation a/derived.json b/derived.json --review-dir derived --document doc.txt --nominations nom.json --publication-choices choices.json --destination out-derived --preview => 3 consolidation refused: unrepresented carried fact derivation or objectification
+gnd consolidate candidates a/uniqueness.json b/uniqueness.json --document doc.txt --inventory => 0 JSON response
+gnd consolidate candidates a/uniqueness.json b/uniqueness.json --document doc.txt --nominations nom.json => 0 JSON response
+gnd.evolve.consolidation a/uniqueness.json b/uniqueness.json --review-dir uniqueness --document doc.txt --nominations nom.json --group-id 376e4a76f25ace1bca64bacde7910f31e8618e8a59a3546f63ab332ae91e683b => 0 JSON response
+gnd.evolve.consolidation a/uniqueness.json b/uniqueness.json --review-dir uniqueness --document doc.txt --nominations nom.json --decision decision.json => 0 JSON response
+gnd.evolve.consolidation a/uniqueness.json b/uniqueness.json --review-dir uniqueness --document doc.txt --nominations nom.json --publication-choices choices.json --destination out-uniqueness --preview => 3 consolidation refused: equivalence would change the player of a constrained source fact

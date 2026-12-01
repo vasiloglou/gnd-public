@@ -48,7 +48,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### subsystem.extract
 - does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations. Read source-bound extraction feedback for the next growth round.
-- verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest, digest-based extraction bundle selection
+- verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest, digest-based extraction bundle selection, authenticate renamed roots under loader rules
 - status: canonical
 - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
 - members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +12 more (graph.md)
@@ -65,7 +65,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### subsystem.evolve
 - does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
-- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text
+- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
 - members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, … +13 more (graph.md)
@@ -470,7 +470,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### extract.service
 - does: Write blind or value-list bundles, share labelled declarations across indexed prose, and authenticate disclosure mode, artifacts and include provenance [_cmd_extract].
-- verbs: locate bundle index by original model digest, extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
+- verbs: locate bundle index by original model digest, extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency, retain model loader policy during digest selection
 - in: Model path, output directory and optional guidelines and value-list flags
 - out: Extraction files, artifact index, command exit or consumer index issue
 - status: canonical
@@ -1005,7 +1005,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.service
 - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal
+- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal, bind requested outcomes to no-change refusals
 - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
 - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
 - status: canonical
@@ -1020,7 +1020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.schema
 - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse
+- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse, name the no-change outcome refusal gate
 - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
 - out: Closed frozen Pydantic evidence records and canonical identity digests.
 - status: canonical

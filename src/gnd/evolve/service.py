@@ -1832,8 +1832,24 @@ class EvolutionService:
                 expected_population_sha256,
             ),
         )
+        # Bind policy verdicts for either the preview or a whole-proposal refusal.
+        outcome_values = (
+            {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
+                issue.operation_index: ("refused-by-policy", issue.cell)
+                for issue in policy_values.get("policy_issues") or ()})}
+            if operation_outcomes
+            else {}
+        )
+
         if canonical_sha256(before_document) == canonical_sha256(candidate_document):
-            raise EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
+            error = EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
+            if operation_outcomes:
+                error.outcome_refusal = OutcomeRefusalPending(
+                    gate="no-change", operation_outcomes=outcome_values["operation_outcomes"],
+                    before_model=CommittedText.from_text(before_text, media_type="application/yaml"),
+                    proposal=proposal,
+                )
+            raise error
         # After the policy and every refusal, and read by nothing below: the
         # report is advice (MG-R4), so it can neither pre-empt nor change one.
         shape_values = (
@@ -1856,15 +1872,6 @@ class EvolutionService:
             collisions = reading_collisions(candidate_model, before=before_loaded_model, renames=renames)
             if collisions:
                 shape_values["reading_collisions"] = collisions
-        # GO2: read by nothing below; a policy issue is its operation's refusal.
-        outcome_values = (
-            {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
-                issue.operation_index: ("refused-by-policy", issue.cell)
-                for issue in policy_values.get("policy_issues") or ()})}
-            if operation_outcomes
-            else {}
-        )
-
         verbalization_text = render_model_verbalization(candidate_model)
         before_verbalization_text = render_model_verbalization(before_loaded_model)
         before_blob = CommittedText.from_text(before_text, media_type="application/yaml")

@@ -339,12 +339,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
 | `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
 | `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
 | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2263 | Report one staged pending finalization that has no completed record. |
-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2317 | Refuse to start a *new* evolution over an incomplete published one. |
-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2339 | Stage immutable evidence and publish only the candidate model CAS. |
-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2600 | (no docstring) |
-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2606 | (no docstring) |
-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2610 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2270 | Report one staged pending finalization that has no completed record. |
+| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2324 | Refuse to start a *new* evolution over an incomplete published one. |
+| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2346 | Stage immutable evidence and publish only the candidate model CAS. |
+| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2607 | (no docstring) |
+| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2613 | (no docstring) |
+| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2617 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
 
 ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
 Components: evolve.shape_matches

@@ -4,7 +4,7 @@ This reference defines the public request, evidence, command, path, and exit con
 [`../SKILL.md`](../SKILL.md). Read the shared [`../../gnd-orm-core/SKILL.md`](../../gnd-orm-core/SKILL.md)
 for ORM-YAML and population syntax; this file does not restate that schema.
 
-A valid proposal whose operations leave the authored model unchanged is refused at preview with exit 3 and reason `evolve:no-change`. This includes cancelling operations and changes in serialization alone. The host can discard the proposal. The command writes no successful preview for this case.
+A valid proposal whose operations leave the authored model unchanged is refused at preview with exit 3 and reason `evolve:no-change`. This includes cancelling operations and changes in serialization alone. The host can discard the proposal. When the host requests operation outcomes, the refusal report names the no-change gate and retains each operation’s individual verdict.
 
 ## Contents
 

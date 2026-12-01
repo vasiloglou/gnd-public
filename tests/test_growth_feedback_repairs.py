@@ -118,3 +118,33 @@ def test_refuse_invalid_bindings(handoff, mutation):
     assert result["extraction"]["state"] == "failed"
     if mutation == "ambiguous":
         assert "ambiguous" in result["extraction"]["reason"]
+
+
+def test_no_change_emits_requested_outcomes(tmp_path):
+    doc = four_types()
+    coffee = doc["object_types"][1]
+    paths = _cli_workspace(tmp_path, (_op("modify", "object_types", coffee["id"], before=coffee, after=coffee),),
+                           before_text=json.dumps(doc))
+    report = paths["workspace"] / "outcomes.json"
+    result = run_main(_preview_argv(paths, "--operation-outcomes", "--outcome-report", str(report)))
+    assert result.returncode == 3 and not paths["preview"].exists()
+    payload = json.loads(report.read_bytes())
+    assert payload["refusal"]["gate"] == "no-change"
+    assert payload["refusal"]["exit"] == 3 and "evolve:no-change" in payload["refusal"]["message"]
+    assert [row["verdict"] for row in payload["operation_outcomes"]] == ["admitted"]
+
+
+def test_unrelated_sibling_entries(handoff):
+    Path("bundle/other.artifacts.json").write_text("[]")
+    Path("bundle/directory.artifacts.json").mkdir()
+    assert verify("model.orm.yaml")["extraction"]["state"] == "ran"
+
+
+def test_named_bundle_allows_contained_artifact_link(handoff):
+    from gnd.extract.service import _artifact_index_issue
+
+    leaf = next(Path("bundle").glob("*.applicable.json"))
+    target = leaf.with_name("saved-applicable.json")
+    leaf.rename(target)
+    leaf.symlink_to(target.name)
+    assert _artifact_index_issue("model.orm.yaml", "bundle", (leaf.name,)) is None

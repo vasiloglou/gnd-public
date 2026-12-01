@@ -984,7 +984,7 @@ class OutcomeRefusal(_ClosedFrozenModel):
     """The refusal that stopped a preview (GO2): its gate, its exit and its
     message exactly as `gnd evolve preview` printed it."""
 
-    gate: OutcomeGate
+    gate: OutcomeGate | Literal["no-change"]
     exit: int = Field(ge=1, le=255)
     message: NonEmptyString
 

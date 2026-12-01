@@ -69,28 +69,31 @@ def _bounded_bytes(path: Path, *, cap: int) -> bytes:
     return wire.read_regular_file_bytes(resolved.parent, resolved.name, label=str(path), max_bytes=cap)
 
 
-def _index_for_digest(root, digest):
+def _index_for_digest(root, digest, expected_name):
     names = []
     with os.scandir(root) as entries:
         for position, entry in enumerate(entries):
             if position >= 4096:
                 raise ExtractionBundleError("extraction bundle directory exceeds the selection limit")
-            if entry.name.endswith(".artifacts.json"):
+            if entry.name.endswith(".artifacts.json") and not entry.is_dir(follow_symlinks=False):
                 names.append(entry.name)
                 if len(names) > 256:
                     raise ExtractionBundleError("too many extraction indexes for digest selection")
     match = None
     for name in sorted(names):
         raw, _ = wire.read_regular_bounded(root, name, max_bytes=1024 * 1024)
-        index = _rf7_input.loads(raw)
+        try:
+            index = _rf7_input.loads(raw)
+        except ValueError:
+            continue
         if not isinstance(index, dict) or not isinstance(index.get("model"), dict):
-            raise ExtractionBundleError("invalid extraction bundle model binding")
+            continue
         if index["model"].get("sha256") == digest:
             if match is not None:
                 raise ExtractionBundleError("ambiguous extraction bundle indexes for the same model sha256")
             match = name.removesuffix(".artifacts.json"), index
     if match is None:
-        raise ExtractionBundleError("no extraction bundle index matches the root model sha256")
+        raise ExtractionBundleError(f"no extraction bundle index matches the root model sha256 (expected {expected_name} or a digest-matching alias)")
     return match
 
 
@@ -108,12 +111,13 @@ def _verify_artifact_index(
         root_bytes = _bounded_bytes(Path(model_path), cap=MAX_MODEL_BYTES)
         model_actual = wire.sha256_hex(root_bytes)
         if verify_projection:
-            stem, index = _index_for_digest(root, model_actual)
+            stem, index = _index_for_digest(root, model_actual, index_path.name)
             required_artifacts = (f"{stem}.projection.schema.json",)
         else:
             if not index_path.is_file():
                 raise ExtractionBundleError(f"the extraction bundle index at {index_path} does not exist", EXIT_NO_INPUT)
-            raw_index, _ = wire.read_regular_bounded(root, index_path.name, max_bytes=1024 * 1024)
+            index_rel = index_path.resolve(strict=True).relative_to(root.resolve(strict=True))
+            raw_index, _ = wire.read_regular_bounded(root, index_rel.as_posix(), max_bytes=1024 * 1024)
             index = _rf7_input.loads(raw_index)
         if not isinstance(index, dict):
             raise ExtractionBundleError("the extraction bundle index must be an object")
@@ -142,9 +146,7 @@ def _verify_artifact_index(
             names = _flattening_names(stem)
             if index["flattening"] != names:
                 raise ExtractionBundleError("invalid flattening artifact names")
-            from gnd.model import load_model_bytes_composed
-
-            model = load_model_bytes_composed(root_bytes, source=model_path, root=Path(model_path).parent)
+            model = load_model(model_path)
             if model._authored_sha256 != model_actual:
                 raise ExtractionBundleError("the root model does not match the resolved include snapshot")
             flat = flatten_model(model)
@@ -154,9 +156,13 @@ def _verify_artifact_index(
 
             guard_bytes(root_bytes, source=model_path, route="extraction bundle without a flattening binding")
             if verify_projection:
-                from gnd.model import load_model_bytes_composed
+                from gnd.model import load_model_bytes
 
-                model = load_model_bytes_composed(root_bytes, source=model_path, root=Path(model_path).parent)
+                model = load_model_bytes(root_bytes, source=model_path)
+                if model.reference_populations:
+                    model = load_model(model_path)
+                    if model._authored_sha256 != model_actual:
+                        raise ExtractionBundleError("the root model does not match the resolved reference snapshot")
 
         digests = {}
         for rel in (*expected, *required_artifacts):
@@ -175,7 +181,10 @@ def _verify_artifact_index(
                     raise ExtractionBundleError(
                         f"the indexed extraction artifact at {artifact_path} is missing", EXIT_NO_INPUT
                     )
-                raw, _ = wire.read_regular_bounded(root, rel, max_bytes=MAX_MODEL_BYTES)
+                read_rel = rel
+                if not verify_projection and model is None:
+                    read_rel = artifact_path.resolve(strict=True).relative_to(root.resolve(strict=True)).as_posix()
+                raw, _ = wire.read_regular_bounded(root, read_rel, max_bytes=MAX_MODEL_BYTES)
                 recorded = str(index["artifacts"][rel]["sha256"])
             actual = wire.sha256_hex(raw)
             if actual != recorded:

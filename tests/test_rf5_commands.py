@@ -79,6 +79,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
         ('extraction-growth-feedback/evidence/GF3', 'GF3 public diagnostics'),
         ('extraction-growth-feedback/evidence/GF4', 'GF4 public diagnostics'),
         ('extraction-growth-feedback/evidence/GF3-review', 'GF3-review public diagnostics'),
+        ('extraction-growth-feedback/evidence/GF4-review', 'GF4-review public diagnostics'),
     ):
         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
         if not intake:

@@ -1,0 +1,211 @@
+version: 5
+model_id: C
+source:
+  kind: prose
+  mode: unattended
+  reviewer: none
+  documents:
+  - {label: C.txt, sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254}
+includes:
+- {id: shared, path: seed.yaml, sha256: dbf26bf4dc4586256bd0c7a9715343625a7ab313f92616b91ffb69239a3d73e0}
+object_types:
+- id: paper_type
+  name: Paper
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256:
+        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
+  kind: entity
+  reference: {mode: popular, value_type: key}
+- id: percentage_type
+  name: Percentage
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256:
+        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
+  kind: value
+  primitive: Integer
+  reference: {mode: unit-based, unit: percent, measure_type: percentage}
+- id: itemcount_type
+  name: ItemCount
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256:
+        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
+  kind: value
+  primitive: Integer
+  reference: {mode: unit-based, unit: items, measure_type: count}
+- id: modelname_type
+  name: ModelName
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256:
+        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
+  kind: value
+  primitive: String
+- id: methodname_type
+  name: MethodName
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256:
+        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
+  kind: value
+  primitive: String
+- id: rate_type
+  name: Rate
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256:
+        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
+  kind: value
+  primitive: Float
+fact_types:
+- id: measurement
+  reading: '{Paper:work} relates {Percentage:numerator} relates {ItemCount:denominator}'
+  roles:
+  - {role_name: work, object_type: paper_type}
+  - {role_name: numerator, object_type: percentage_type}
+  - {role_name: denominator, object_type: itemcount_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 111, end: 148, excerpt_sha256:
+        e8298b136a7db11cca2a451d73daa6ff7416b88c6f3182624d67c69648acb33b}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 111, end: 148, excerpt_sha256:
+          e8298b136a7db11cca2a451d73daa6ff7416b88c6f3182624d67c69648acb33b}
+  sample_population:
+  - {work: W1, numerator: 9, denominator: 3}
+  constraints:
+  - type: uniqueness
+    roles: [work]
+    modality: alethic
+    status: proposed
+    source: imported
+    provenance:
+      spans:
+      - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 72, end: 110, excerpt_sha256:
+          72f48b9fee329d27bd97db87fc7a525cdc1495fe4fe77910dd64162cf8c46e0b}
+      framework: AC4 fixture
+      artifact: C.txt
+      commit: 0ca3215984b59ed3f4853fb79692bd5e0e082dea
+      sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254
+      anchor: Each work has exactly one measurement.
+- id: rate
+  reading: '{Paper:work} relates {Rate:value}'
+  roles:
+  - {role_name: work, object_type: paper_type}
+  - {role_name: value, object_type: rate_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 149, end: 209, excerpt_sha256:
+        c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 149, end: 209, excerpt_sha256:
+          c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
+  derivation: derived
+  derivation_rule:
+    body:
+    - fact_type: measurement
+      bind: {work: $w, numerator: $n, denominator: $d}
+    head:
+      work: $w
+      value:
+        fn: round
+        args:
+        - fn: div
+          args: [$n, $d]
+        - 2
+  sample_population:
+  - {work: W1, value: 3}
+- id: qualifies
+  reading: '{Paper:work}'
+  roles:
+  - {role_name: work, object_type: paper_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 210, end: 251, excerpt_sha256:
+        7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 210, end: 251, excerpt_sha256:
+          7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
+  derivation: derived
+  derivation_rule:
+    body:
+    - fact_type: rate
+      bind: {work: $w, value: $v}
+    where:
+    - {operator: '>', left: $v, right: 2}
+    head: {work: $w}
+  sample_population:
+  - {work: W1}
+- id: backend_name
+  reading: '{ModelName:name}'
+  roles:
+  - {role_name: name, object_type: modelname_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 252, end: 281, excerpt_sha256:
+        f56ac00c2655f6bb2da377c773e82b79a43a7a272ab69e37b81a383b1928740b}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 252, end: 281, excerpt_sha256:
+          f56ac00c2655f6bb2da377c773e82b79a43a7a272ab69e37b81a383b1928740b}
+  sample_population:
+  - {name: engine-C}
+- id: method_name
+  reading: '{MethodName:name}'
+  roles:
+  - {role_name: name, object_type: methodname_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 282, end: 310, excerpt_sha256:
+        53c7ef364ebf8b71092e35e3537e35629d6c07c87b1970ee2378fe49f3ea86da}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 282, end: 310, excerpt_sha256:
+          53c7ef364ebf8b71092e35e3537e35629d6c07c87b1970ee2378fe49f3ea86da}
+  sample_population:
+  - {name: method-C}
+- id: reported_backend_name
+  reading: '{ModelName:name}'
+  roles:
+  - {role_name: name, object_type: modelname_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 311, end: 365, excerpt_sha256:
+        be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 311, end: 365, excerpt_sha256:
+          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
+  derivation: derived
+  derivation_rule:
+    head: {name: $v}
+    body:
+    - fact_type: backend_name
+      bind: {name: $v}
+  sample_population:
+  - {name: engine-C}
+- id: reported_method_name
+  reading: '{MethodName:name}'
+  roles:
+  - {role_name: name, object_type: methodname_type}
+  provenance:
+    spans:
+    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 366, end: 418, excerpt_sha256:
+        9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 366, end: 418, excerpt_sha256:
+          9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0}
+  derivation: derived
+  derivation_rule:
+    head: {name: $v}
+    body:
+    - fact_type: method_name
+      bind: {name: $v}
+  sample_population:
+  - {name: method-C}

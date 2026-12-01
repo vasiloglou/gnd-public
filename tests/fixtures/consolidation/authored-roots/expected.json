@@ -1,0 +1,205 @@
+{
+  "groups": {
+    "work": {
+      "A": "Work",
+      "B": "Publication",
+      "C": "Paper"
+    },
+    "backend": {
+      "A": "LlmBackend",
+      "B": "LanguageModel"
+    },
+    "claim": {
+      "A": "Claim",
+      "B": "Claim"
+    },
+    "percent": {
+      "A": "Percent",
+      "C": "Percentage"
+    },
+    "count": {
+      "A": "Count",
+      "C": "ItemCount"
+    },
+    "backend-name": {
+      "A": "LlmBackendName",
+      "B": "ModelName",
+      "C": "ModelName"
+    },
+    "method-name": {
+      "B": "MethodName",
+      "C": "MethodName"
+    }
+  },
+  "rows": {
+    "A": {
+      "measurement": [
+        {
+          "work": "W1",
+          "numerator": 6,
+          "denominator": 2
+        }
+      ],
+      "rate": [
+        {
+          "work": "W1",
+          "value": 3
+        }
+      ],
+      "qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "backend_name": [
+        {
+          "name": "engine-A"
+        },
+        {
+          "name": "alternate-A"
+        }
+      ],
+      "supports": [
+        {
+          "backend": "B-A",
+          "claim": "C-A"
+        }
+      ],
+      "listed": [
+        {
+          "entry": "shared"
+        }
+      ],
+      "reported_backend_name": [
+        {
+          "name": "engine-A"
+        },
+        {
+          "name": "alternate-A"
+        }
+      ],
+      "unqualified": [],
+      "measurement_count": [
+        {
+          "work": "W1",
+          "total": 1
+        }
+      ],
+      "measured_work": [
+        {
+          "work": "W1"
+        }
+      ]
+    },
+    "B": {
+      "measurement": [
+        {
+          "work": "W1",
+          "numerator": 8,
+          "denominator": 4
+        }
+      ],
+      "rate": [
+        {
+          "work": "W1",
+          "value": 2
+        }
+      ],
+      "qualifies": [],
+      "backend_name": [
+        {
+          "name": "engine-B"
+        }
+      ],
+      "supports": [
+        {
+          "backend": "B-B",
+          "claim": "C-B"
+        }
+      ],
+      "method_name": [
+        {
+          "name": "method-B"
+        }
+      ],
+      "listed": [
+        {
+          "entry": "shared"
+        }
+      ],
+      "reported_backend_name": [
+        {
+          "name": "engine-B"
+        }
+      ],
+      "reported_method_name": [
+        {
+          "name": "method-B"
+        }
+      ]
+    },
+    "C": {
+      "measurement": [
+        {
+          "work": "W1",
+          "numerator": 9,
+          "denominator": 3
+        }
+      ],
+      "rate": [
+        {
+          "work": "W1",
+          "value": 3
+        }
+      ],
+      "qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "backend_name": [
+        {
+          "name": "engine-C"
+        }
+      ],
+      "method_name": [
+        {
+          "name": "method-C"
+        }
+      ],
+      "reported_backend_name": [
+        {
+          "name": "engine-C"
+        }
+      ],
+      "reported_method_name": [
+        {
+          "name": "method-C"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "A": {
+      "measurement": [
+        "pass"
+      ],
+      "supports": [
+        "pass"
+      ]
+    },
+    "B": {
+      "measurement": [
+        "pass"
+      ],
+      "supports": [
+        "pass"
+      ]
+    },
+    "C": {
+      "measurement": [
+        "pass"
+      ]
+    }
+  }
+}

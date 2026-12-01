@@ -1,0 +1,4 @@
+version: 1
+object_types:
+- {id: key, name: Key, kind: value, primitive: String}
+fact_types: []

@@ -1593,3 +1593,47 @@ def test_carried_key_with_reviewed_mapping(tmp_path, capsys, restricted, on_mapp
         assert not out.exists()
     else:
         approve_and_publish(capsys, args, out, tmp_path)
+
+
+@pytest.mark.parametrize("include_seed", [False, True])
+def test_publication_keeps_review_notes_in_source_views(tmp_path, capsys, include_seed):
+    inputs = carried_key_sources(tmp_path, "json")
+    shared = {"text": "Check units.", "rationale": "Quoted in the seed."}
+    pin = tmp_path / "seed.json"
+    pin.write_text(
+        json.dumps({"version": 1, "object_types": [], "fact_types": [], "deontic_notes": [shared]})
+    )
+    pin_sha = hashlib.sha256(pin.read_bytes()).hexdigest()
+    expected = {}
+    for path in inputs:
+        root = json_file(path)
+        own = [{"text": path.stem}, shared, shared] if path == inputs[0] else []
+        root["deontic_notes"] = own
+        if include_seed:
+            root.update(version=5, includes=[{"id": "base", "path": pin.name, "sha256": pin_sha}])
+        path.write_text(json.dumps(root))
+        origin = hashlib.sha256(path.read_bytes()).hexdigest()
+        expected[origin] = [
+            {"owner_sha256": origin, "address": f"$.deontic_notes[{i}]", "note": note}
+            for i, note in enumerate(own)
+        ]
+        if include_seed:
+            expected[origin].append(
+                {"owner_sha256": pin_sha, "address": "$.deontic_notes[0]", "note": shared}
+            )
+    args = reviewed_key_args(tmp_path, capsys, inputs, ("code", "item"))
+    out = tmp_path / "out"
+    preview = approve_and_publish(capsys, args, out, tmp_path)
+    assert "deontic_notes" not in json_file(out / "model.orm.json")
+    receipt = json_file(out / "receipt.json")
+    for origin, notes in expected.items():
+        name = f"views/{origin}/deontic-notes.json"
+        if not notes:
+            assert name not in preview["files"]
+            continue
+        assert json_file(out / name) == notes
+        assert preview["files"][name] == receipt["files"][name]
+    driver(capsys, *args, "--destination", out, "--recover")
+    first_origin = next(iter(expected))
+    (out / "views" / first_origin / "deontic-notes.json").write_text("[]")
+    assert "differs" in driver(capsys, *args, "--destination", out, "--recover", expected=3)

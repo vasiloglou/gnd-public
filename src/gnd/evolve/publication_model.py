@@ -841,9 +841,9 @@ class Destination:
         for s in self.bundle.sources:
             for entry in (s.model.source or {}).get("documents", []):
                 docs[entry["sha256"]] = entry
-            if s.model.operations or s.model.deontic_notes or s.model.rejected_proposals:
+            if s.model.operations or s.model.rejected_proposals:
                 raise ValueError(
-                    f"source {s.sha256} needs a scoped translation of its operations or review notes"
+                    f"source {s.sha256} needs a scoped translation of its operations or rejected proposals"
                 )
             original = {o.composed_address: o.origin for o in s.model._provenance}
             scoped_names = {

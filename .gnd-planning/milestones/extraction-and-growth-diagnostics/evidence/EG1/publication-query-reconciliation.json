@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "reason": "Reconcile exact source-scoped ownership, binding and row reads in publication_checks and publication_model inherited from c866dbb0.",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1/dynamic-query-successor.json",
+  "predecessor_sha256": "148e1261371c2f0d4538e3465b065b88958438b2eb2a3217e0f4a16b1243469a",
+  "removed": [
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.names[alias]",
+      2
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.rows[self.names[alias]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "self.rows[self.names[alias]][key]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "mapped",
+      "source.samples(original)[i]",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "builder.row_origins[fact, number]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "builder.rows.get(fact, {})",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "row[role]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_render_publication_model",
+      "builder.coords[definition['alias']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_views",
+      "origins.get(address)",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_views",
+      "owners[entry.origin]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "__init__",
+      "self.domain_references[source.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "__init__",
+      "source.aliases[fact]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "__init__",
+      "source.aliases[rule['object_type']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_is_source_local_rule",
+      "self.coords[source.aliases[fact]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_is_source_local_rule",
+      "source.aliases[fact]",
+      2
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_merge_equivalent",
+      "self.domain_references[source.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_rule",
+      "names[source.aliases[fact]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_rule",
+      "source.aliases[fact]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_source_value_roles",
+      "self.coords[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_source_value_roles",
+      "source.aliases[fact['id']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "_source_value_roles",
+      "source.population.instances.get(player)",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "build",
+      "self.value_projections.get((s.sha256, ref), (None,))",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9141,
+  "result_occurrences": 11277
+}

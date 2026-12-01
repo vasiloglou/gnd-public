@@ -39,7 +39,9 @@ The optional extraction guideline file of ``gnd extract --guidelines`` (MG4).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `render_guidelines(model) -> str` | function | 77 | The guideline file for one loaded model; deterministic bytes. |
+| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 78 | Intersect confirmed type-wide String enumerations on each declared target. |
+| `code_dictionary(code_lists) -> str` | function | 112 | (no docstring) |
+| `render_guidelines(model, *, code_lists) -> str` | function | 119 | The guideline file for one loaded model; deterministic bytes. |
 
 ## gnd.extract.identity — `src/gnd/extract/identity.py`
 Components: extract.scalar_identity
@@ -58,12 +60,12 @@ The two skill-to-code handoff contracts: document manifest + extraction sidecar
 | `Distractor` | class(BaseModel) | 98 | One planted distractor (R-05). ``fact_type``/``roles`` are REQUIRED when |
 | `DocumentManifest` | class(BaseModel) | 121 | What ``gnd-render-doc`` emitted, bound by digest to everything it |
 | `ExtractionSidecar` | class(BaseModel) | 151 | What ``gnd-extract`` emitted beside its population |
-| `ExtractionSkipMarker` | class(BaseModel) | 178 | The intentional fidelity opt-out marker; malformed means failed. |
-| `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 199 | Resolve a manifest-relative path without following symlink components. |
-| `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 268 | Open a contained manifest-relative regular file without following links. |
-| `read_document_manifest(path) -> DocumentManifest` | function | 383 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
-| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 394 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
-| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 405 | Load a byte-capped, closed intentional-opt-out marker. |
+| `ExtractionSkipMarker` | class(BaseModel) | 179 | The intentional fidelity opt-out marker; malformed means failed. |
+| `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 200 | Resolve a manifest-relative path without following symlink components. |
+| `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 269 | Open a contained manifest-relative regular file without following links. |
+| `read_document_manifest(path) -> DocumentManifest` | function | 384 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
+| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 395 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
+| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 406 | Load a byte-capped, closed intentional-opt-out marker. |
 
 ## gnd.extract.projection — `src/gnd/extract/projection.py`
 Components: extract.projection

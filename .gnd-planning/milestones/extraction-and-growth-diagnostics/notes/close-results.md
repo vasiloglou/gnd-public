@@ -1,0 +1,27 @@
+# Milestone acceptance results
+
+Proposed ruling for the independent close panel. The four implementation phases have completed their local gates on the topic branch. Merge, publication and certification require separate decisions. The tests below use public fixtures. They measure the CLI and stored data contracts.
+
+| Phase and record | Pytest result | Record SHA-256 |
+| --- | --- | --- |
+| [phase-EG1](../002-phase-EG1.md) | 1074 passed, 2 deselected in 166.04s (0:02:46) | ebaf2f294d1497a24524e15607d81867200251c4abe050a3525927cb4156f2dd |
+| [phase-EG2](../003-phase-EG2.md) | 1143 passed, 2 deselected in 162.00s (0:02:42) | 44cee4b10f68ba11b1e2330c187bd0fb8273696da5b7dc3705ee20432b3553fc |
+| [phase-EG3](../004-phase-EG3.md) | 1123 passed, 2 deselected in 146.26s (0:02:26) | 313266e100a7e17e553e6d4c00167a1ed5c0e87da61d9ee05e2758317bc53cb1 |
+| [phase-EG4](../005-phase-EG4.md) | 1505 passed, 2 deselected in 182.93s (0:03:02) | 0e737877a342062b708f5cd056614da85df5efb6294e48bc56841a3424919fa9 |
+
+The last row is the combined set of direct consumers and repository guards from all four phases, deduplicated by test file and run after the EG4 review repairs. The complete commands and exit codes are in the linked records. Two pytest cases were deselected by the repository configuration. Each phase ran repository-wide Ruff and compared its diagnostic JSON against the approved 14-finding baseline. Each comparison was identical. The component index strict check returned 0 and a source-level scan added no layer waivers.
+
+## Public reproductions
+
+1. The issue 395 model's blind extraction produced five byte-identical files compared with the retained blind bundle. With --value-lists and --guidelines, both indexed prose files contained the single Polarity dictionary with asserted, negated and speculated. The scope tests cover type-level intersections and subtypes. A disclosed case supplied with a rebuilt blind index is refused by fidelity. Verification preserves a document's out-of-list literal.
+2. The issue 397 fixture returned exit 0 and one fact:identical-reading warning naming research_paper_introduces_framework and research_paper_introduces_shopgym. Their identical group scored 100, with reading-shape and role-players groups at 90. A one-decision run on the listed/archived control returned the identical group first. Two exact groups in a separate tie control were returned in group-ID order. Unchanged and pure-rename groups gave no preview advisory. A third ID joining an existing pair and an existing ID changing reading both produced a compact preview delta. Role repetitions and ordering remain significant.
+3. CoffeeBench with repeated “Coffee-Bench” observations produced one reference and exact. PAINTMethod with “PAINT” produced modifier. MIRAGE had no reference, BAO and Qϕ had no inferred aliases, and three distinct LargeAudioLanguageModel references produced multiple. CulturalDataset, SWMBenchmark and LabelNoiseModel returned their respective pre-existing alternatives, including both Model and NoiseModel where applicable. Existing subtype edits retained candidate-sample provenance. Mixed or unresolved bindings withhold lexical conclusions. Limits ending in the binding scan and the comparison scan produced different, tested completeness states.
+4. The public all-new-player preview and apply both returned 0. Substituting gold_customer→customer and large_order→order into customer_collects_order returned the existing customer_prepares_order, its original reading, its current ID and a true current-agreement flag. The measured work was 27 declarations, six bindings, four object comparisons and 70 substitution units. Cartesian-product controls exercised many-to-one, inconsistent repeat, ambiguity, fixed role, empty mapping and mismatched arity. Every partial output in a complete small-budget sweep was a prefix of the full output. A version 1 kind preview without fact witnesses still applied. A long-reading regression demonstrates output-sensitive truncation.
+
+## Authority and review evidence
+
+The owner explicitly selected auto=true for this milestone, the light panel for plan and close, and Claude Code Opus for all four phase diffs. The owner requested repair of the historical inventories and reference guard and accepted exactly the existing 14 lint findings. DVT attribution checks passed for the recorded changes. The CLI update kept Codex at 0.172.0 and updated Claude Code from 2.1.322 to 2.1.333.
+
+The [plan panel](plan-review-r1.md) reached four valid seats. The original EG1 Opus command failed to launch a usable review. A corrected invocation supplied the independent review. Phase review findings were reproduced, dispositioned and repaired as named in each phase record. Opus tested 3,000 randomized substitution cases on its reviewed revision and reported zero mismatches. Final setting, inventory, lineage and text-accounting changes are covered by subsequent local tests. Each independent opinion applies to the bytes listed in its brief. The combined suites overlap, so the table counts are not additive.
+
+Historical corpus counts in issue 396 motivate the work. The project did not rerun that private corpus, measure downstream extraction accuracy, or run the optional historical census. The unrelated standalone PyRel output byte pin reproduces on the untouched baseline and remains with its export owner. The proposed ruling accepts the specified public diagnostics and retains these limits.

@@ -1,0 +1,30 @@
+{
+  "base": null,
+  "claims": [
+    "Consolidation includes matching pinned and root facts and preserves pinned ownership.",
+    "Blind and disclosed projections enforce identical schemas and bind newly generated extraction sidecars to their disclosure mode.",
+    "Blind bundle bytes remain compatible and reviewed v1 reports replay."
+  ],
+  "created": "2026-12-01T18:34:27.073463+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/pr-399-r2/diff.patch",
+      "sha256": "f6038a89be3206d3ea86567223a25cc9d640dedef663a68b98095f9a798ba88a"
+    }
+  ],
+  "head": "e78f4bbac5113e947c2ec5e36453f46ce0adab2b",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "c866dbb0aa521731faf42a634ad305e017a3db47",
+    "head": "e78f4bbac5113e947c2ec5e36453f46ce0adab2b",
+    "number": 399,
+    "title": "Extraction vocabulary and growth diagnostics",
+    "url": "https://github.com/vasiloglou/gnd-public/pull/399"
+  },
+  "question": "How do the reviewed changes behave at include ownership and extraction disclosure boundaries, and which release-blocking defects can be demonstrated?",
+  "subject": "pr",
+  "version": 1
+}

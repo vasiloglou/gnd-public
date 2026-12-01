@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "reason": "EG2-review reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/dynamic-query-successor.json",
+  "predecessor_sha256": "6755ed15896ed5bcab34f0c402faaf22d64a5b34b76e16494a3a9b21536e4864",
+  "removed": [
+    [
+      "src/gnd/evolve/models.py",
+      "_EvolutionPreviewV1",
+      "tuple[ReadingCollision, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "_EvolutionPreviewV2",
+      "tuple[ReadingCollision, ...]",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/evolve/models.py",
+      "_EvolutionPreviewV3",
+      "tuple[ReadingCollision, ...]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9151,
+  "result_occurrences": 11292
+}

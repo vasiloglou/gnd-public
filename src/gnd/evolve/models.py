@@ -822,6 +822,14 @@ class BlastRadiusReport(_ClosedFrozenModel):
         return self
 
 
+class ReadingCollision(_ClosedFrozenModel):
+    reading: str
+    players: tuple[StableId, ...]
+    members: tuple[StableId, ...]
+    added: tuple[StableId, ...]
+    prior_groups: tuple[tuple[StableId, ...], ...]
+
+
 class _EvolutionPreviewV1(_ClosedFrozenModel):
     schema_version: Literal[LEGACY_EVOLUTION_SCHEMA_VERSION] = (
         LEGACY_EVOLUTION_SCHEMA_VERSION
@@ -885,7 +893,7 @@ _POLICY_FIELDS = ("policy", "populated_args", "populated", "policy_issues")
 #: Every optional preview field omitted when unset: the policy's four, the
 #: shape report's one (MG3) and the population check's one (UG2), under the
 #: same rule.
-_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "shape_matches", "population_check",
+_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "kind_report", "reading_collisions", "shape_matches", "population_check",
                             "before_includes", "candidate_includes", "operation_outcomes")
 
 
@@ -1123,7 +1131,65 @@ def _check_shape_matches(groups: tuple[ShapeGroup, ...], proposal: EvolutionProp
         raise ValueError("shape_matches names an operation that adds no fact type")
 
 
+class KindWork(_ClosedFrozenModel):
+    declarations: int = Field(ge=0)
+    bindings: int = Field(ge=0)
+    comparisons: int = Field(ge=0)
+
+
+class KindEntity(_ClosedFrozenModel):
+    id: StableId
+    added: bool
+    new_supertypes: tuple[StableId, ...]
+    sample_source: Literal["proposed", "candidate-including-retained"]
+    distinct_references: int = Field(ge=0)
+    unresolved_bindings: int = Field(ge=0)
+    evidence_grade: Literal["incomplete", "insufficient", "unresolved", "multiple", "singleton", "exact", "modifier"]
+    singleton_reference: str | None
+
+
+class KindAlternative(_ClosedFrozenModel):
+    added: StableId
+    existing: StableId
+    signals: tuple[Literal["near-name", "whole-token-suffix", "unit", "counted-noun"], ...]
+
+
+class KindReport(_ClosedFrozenModel):
+    version: Literal[1]
+    complete: bool
+    limit: int = Field(ge=0)
+    work: KindWork
+    entities: tuple[KindEntity, ...]
+    alternatives: tuple[KindAlternative, ...]
+
+
+class SubstitutionWork(KindWork):
+    substitutions: int = Field(ge=0)
+
+
+class FactMatch(_ClosedFrozenModel):
+    candidate_fact: StableId | None
+    candidate_reading_and_players_match: bool
+    added: StableId
+    existing: StableId
+    reading: str
+    substitutions: dict[StableId, StableId]
+
+    @field_validator("substitutions")
+    @classmethod
+    def _freeze_substitutions(cls, value):
+        return _freeze_json(value)
+
+
+class KindReportV2(KindReport):
+    version: Literal[2]
+    work: SubstitutionWork
+    fact_matches: tuple[FactMatch, ...]
+
+
 class _EvolutionPreviewV3(_EvolutionPreviewV2):
+    kind_report: KindReportV2 | KindReport | None = None
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
     proposal: _EvolutionProposalV3
     policy: Literal["additive"] | None = None
@@ -1145,6 +1211,8 @@ class EvolutionPreview(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
+    kind_report: KindReportV2 | KindReport | None = None
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport

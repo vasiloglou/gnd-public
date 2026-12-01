@@ -197,6 +197,17 @@ def _restore_frozen(parser, node, *, types=None):
     return children
 
 
+def _extract_value_lists_successor():
+    base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["extract"]
+    parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+    _restore_frozen(parser, base)
+    parser.add_argument("--value-lists", action="store_true",
+                        help="include confirmed type-wide String codes in indexed extractor prose")
+    tree = _walk(parser, ("gnd", "extract"), {})
+    tree["listed_help"] = base["listed_help"]
+    return tree, parser
+
+
 def _ordered_why_not_successor():
     base = json.loads(golden_path("cli", "tree").read_text())["subcommands"]["why-not"]
     parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
@@ -465,6 +476,9 @@ def _sample_document_successor(command):
     _restore_frozen(parser, base)
     added = parser.add_argument("--sample-document", action="append", metavar="FILE",
                                 help="verify newly appended sample rows against this workspace document; repeatable")
+    if command == "preview":
+        parser.add_argument("--kind-report", action="store_true",
+                            help="report sample references and alternative existing kinds")
     if command == "apply":
         for actions in (parser._actions, parser._optionals._group_actions):
             actions.remove(added)
@@ -724,6 +738,7 @@ def test_cli_tree(tree):
         expected["subcommands"][command] = _ossie_successor(command)["tree"]
     for command in ("witness", "replay"):
         expected["subcommands"][command] = _witness_projection_successor(command)[0]
+    expected["subcommands"]["extract"] = _extract_value_lists_successor()[0]
     expected["subcommands"]["why-not"] = _ordered_why_not_successor()[0]
     flattened = _flatten_successor()["tree"]
     expected["actions"] = flattened["actions"]
@@ -740,9 +755,10 @@ def test_cli_help(tree, path):
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
                           {"path": path, "help": parser.format_help()})
         return
-    if path == "gnd why-not":
+    if path in {"gnd why-not", "gnd extract"}:
+        reference = _extract_value_lists_successor if path == "gnd extract" else _ordered_why_not_successor
         _assert_successor("cli-help", path, {"path": path, "help": tree[2][path]},
-                          {"path": path, "help": _ordered_why_not_successor()[1].format_help()})
+                          {"path": path, "help": reference()[1].format_help()})
         return
     if path in ROUND_SUMMARY_PATHS:
         parser = _round_summary_successor(json.loads(golden_path("cli", "tree").read_text()))[path]
@@ -814,10 +830,11 @@ def test_cli_exit_probe(path, monkeypatch):
         }
         _assert_successor("cli-exit", path, observed, _guarded_successor_probe(_experiment_registry_successor()[1][path]))
         return
-    if path == "gnd why-not":
+    if path in {"gnd why-not", "gnd extract"}:
+        reference = _extract_value_lists_successor if path == "gnd extract" else _ordered_why_not_successor
         observed = {"help": {"exit": shown.returncode, "stdout": shown.stdout.decode(), "stderr": shown.stderr.decode()},
                     "unknown_flag": {"exit": refused.returncode, "stdout": refused.stdout.decode(), "stderr": refused.stderr.decode()}}
-        _assert_successor("cli-exit", path, observed, _guarded_successor_probe(_ordered_why_not_successor()[1]))
+        _assert_successor("cli-exit", path, observed, _guarded_successor_probe(reference()[1]))
         return
     if path in ROUND_SUMMARY_PATHS:
         observed = {

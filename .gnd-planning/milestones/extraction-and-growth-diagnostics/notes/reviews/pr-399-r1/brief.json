@@ -1,0 +1,31 @@
+{
+  "base": null,
+  "claims": [
+    "Blind bundles retain their historical bytes and fidelity detects disclosed cases.",
+    "Validate, evolution preview and consolidation report identical rendered readings with the same ordered players.",
+    "Fact witnesses identify base readings, consistent substitutions and the surviving candidate fact when applicable.",
+    "Reviewed version 1 kind reports still replay."
+  ],
+  "created": "2026-12-01T18:24:07.677153+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/pr-399-r1/diff.patch",
+      "sha256": "5dae8b4a6b7f8066209248cf3ef0b60fc459cf8202d5b98e100e8b834d85c18e"
+    }
+  ],
+  "head": "6dbeca3edfe4de9d155ff6d914db94c48cffcba0",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "c866dbb0aa521731faf42a634ad305e017a3db47",
+    "head": "6dbeca3edfe4de9d155ff6d914db94c48cffcba0",
+    "number": 399,
+    "title": "Extraction vocabulary and growth diagnostics",
+    "url": "https://github.com/vasiloglou/gnd-public/pull/399"
+  },
+  "question": "Does the change deliver the advertised extraction and growth diagnostics, and what correctness or compatibility issues can be demonstrated on this head?",
+  "subject": "pr",
+  "version": 1
+}

@@ -183,7 +183,11 @@ def test_included_candidates_are_read_only_context(tmp_path):
     root = {"version": 5, "source": {"kind": "fixture"}, "includes": [
         {"id": "library", "path": library.name, "sha256": sha256(library.read_bytes()).hexdigest()}],
         "fact_types": [], "object_types": []}
-    assert run(tmp_path, root)["groups"] == []
+    groups = run(tmp_path, root)["groups"]
+    assert groups
+    for group in groups:
+        assert group["signal"] == "identical" and group["allowed_actions"] == ["leave"]
+        assert all(item["root_owned"] is False for item in group["evidence"])
 
 
 def test_completed_empty_and_zero_budget_searches(tmp_path):
@@ -328,3 +332,30 @@ def test_invalid_unattended_sample_locator_refuses_inventory(tmp_path, change):
     assert result.returncode == 3, result.stderr
     assert not result.stdout
     assert list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("both_pinned", [False, True])
+def test_identical_reading_spans_include_boundary(tmp_path, both_pinned):
+    from test_mc1_model_includes import write_case
+
+    from gnd.evolve.candidates import discover_candidates
+    from gnd.model import load_model
+
+    fixture = Path(__file__).parent / "fixtures/mc1-includes/vocabulary.orm.yaml"
+    included = YAML(typ="safe").load(fixture)
+    first = included["fact_types"][0]
+    duplicate = {"id": "second_fact", "reading": first["reading"], "roles": first["roles"]}
+    if both_pinned:
+        included["fact_types"].append(duplicate)
+    path, root, _ = write_case(tmp_path, included)
+    if not both_pinned:
+        root["fact_types"] = [duplicate]
+        path.write_text(json.dumps(root))
+    groups = discover_candidates(load_model(path))["groups"]
+    group, = [g for g in groups if g["signal"] == "identical"]
+    assert group["members"] == sorted([first["id"], duplicate["id"]])
+    assert {e["id"] for e in group["evidence"] if e.get("root_owned") is False} == (
+        set(group["members"]) if both_pinned else {first["id"]}
+    )
+    if both_pinned:
+        assert group["allowed_actions"] == ["leave"]

@@ -11,6 +11,7 @@ from gnd.model._validation import _PLACEHOLDER
 from gnd.model_index import ModelIndex
 from gnd.refscheme import role_player_signature
 from gnd.values import identity_key
+from gnd.vocabulary import exact_reading_key
 
 DEFAULT_MAX_ITEMS = 20_000_000
 DEFAULT_MAX_PAIRS = 1_000_000
@@ -93,6 +94,19 @@ _UNITS = frozenset(
 )
 
 
+def name_grams(label):
+    return {label[i : i + 3] for i in range(max(1, len(label) - 2))} if label else set()
+
+
+def counted_noun(tokens):
+    for marker in ("count", "counts"):
+        if marker in tokens and len(tokens) > 1:
+            position = tokens.index(marker)
+            noun = position - 1 if position else len(tokens) - 1
+            return tuple(tokens[:noun] + ["{}"] + tokens[noun + 1 :]), tokens[noun]
+    return None
+
+
 class _Limit(Exception):
     """A discovery ceiling has been reached."""
 
@@ -135,6 +149,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
     observed = defaultdict(set)
     observations = defaultdict(list)
     buckets = defaultdict(list)
+    exact = defaultdict(list)
     name_index = defaultdict(list)
     labels = {}
 
@@ -183,7 +198,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         if not label:
             return
         charge("items", len(label))
-        grams = {label[i : i + 3] for i in range(max(1, len(label) - 2))}
+        grams = name_grams(label)
         labels[kind, identifier] = grams
         for gram in sorted(grams):
             charge("items")
@@ -243,7 +258,14 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                         **({"sample_locators": [{"row": row, "span": span} for row, span in located_rows]}
                            if len(located_rows) > len(sample_spans) else {}),
                     })
+                if kind == "fact":
+                    exact[exact_reading_key(element)].append(identifier)
                 if identifier in foreign:
+                    if kind == "fact":
+                        evidence[kind, identifier] = {
+                            "id": identifier, "reading": element["reading"], "spans": spans,
+                            "role_players": tuple(roles.values()), "root_owned": False,
+                        }
                     if kind == "object" and identifier in nominated_ids:
                         evidence[kind, identifier] = {"id": identifier, "name": element.get("name") or identifier,
                                                       "spans": spans, "root_owned": False}
@@ -271,14 +293,10 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                             buckets["unit", kind, (primitive, tuple(tokens[:-1]))].append(
                                 identifier
                             )
-                        for marker in ("count", "counts"):
-                            if marker in tokens and len(tokens) > 1:
-                                position = tokens.index(marker)
-                                noun = position - 1 if position else len(tokens) - 1
-                                item["counted_noun"] = tokens[noun]
-                                frame = tuple(tokens[:noun] + ["{}"] + tokens[noun + 1 :])
-                                buckets["counted-noun", kind, (primitive, frame)].append(identifier)
-                                break
+                        counted = counted_noun(tokens)
+                        if counted is not None:
+                            frame, item["counted_noun"] = counted
+                            buckets["counted-noun", kind, (primitive, frame)].append(identifier)
                     continue
                 roles = role_maps[identifier]
                 players = tuple(roles.values())
@@ -299,6 +317,12 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 charge("items")
                 if host is None:
                     global_constraints.append({"ref": ref, "constraint": constraint})
+        for members in exact.values():
+            if len(members) > 1:
+                emit("identical", "fact", members, 100)
+                if all(member in foreign for member in members):
+                    groups[-1]["allowed_actions"] = ["leave"]
+                    groups[-1]["leave_reason"] = "all identical facts belong to pinned includes"
         for identifier, values in sorted(observed.items()):
             if len(values) == 1 and identifier not in foreign and ("object", identifier) in evidence:
                 evidence["object", identifier]["observations"] = sorted(

@@ -82,6 +82,12 @@ OS_HOME = Path('.gnd-planning/milestones/ossie-interchange')
 AC_HOME = Path('.gnd-planning/milestones/authored-model-consolidation')
 AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
 RETAINED_DOCUMENT_ORIGINS = {
+    Path('.gnd-planning/milestones/source-to-theory/notes/close-review/closure-results.md'): (
+        Path('.gnd-planning/milestones/source-to-theory/002-phase-ST1.md'),
+        '8ecdb322cf8b78164c491f9008ee6cbcbbf80618c4892220a074800e8fc52450'),
+    Path('.gnd-planning/milestones/source-to-theory/notes/close-review/closure-delta.md'): (
+        Path('src/gnd/skills/gnd-authoring/SKILL.md'),
+        'd11dc82a350badab3f0b94a026e5025de7da723dbf44dc4cb1fc7a4c66260c19'),
     AC_HOME / 'evidence/plan-review-r1/reviewed-plan.md': (
         AC_PLAN, '41876e633b8fac3d3bd287c352398cc1f4bb5faef1733b05f34a43ff200cf717'),
     AC_HOME / 'evidence/plan-review-r2/reviewed-plan.md': (

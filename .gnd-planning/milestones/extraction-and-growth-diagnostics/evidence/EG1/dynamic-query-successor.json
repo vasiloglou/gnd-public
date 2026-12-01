@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "reason": "EG1 reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/authored-model-consolidation/evidence/AC3/dynamic-query-successor.json",
+  "predecessor_sha256": "a20b5434a846630735565a2b05d89c2d098921505e8a8208ec3a49300595ca6c",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/extract/guidelines.py",
+      "code_dictionary",
+      "dict[str, tuple[str, ...]]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "code_dictionary",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "render_guidelines",
+      "dict[str, tuple[str, ...]]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "render_guidelines",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "dict[str, set[str]]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "dict[str, tuple[str, ...]]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "set[str]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "string_code_lists",
+      "values[target]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9128,
+  "result_occurrences": 11263
+}

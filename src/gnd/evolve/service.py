@@ -39,6 +39,7 @@ from gnd.safefs import (
 )
 
 from . import outcomes as _outcomes
+from .kinds import DEFAULT_KIND_LIMIT, kind_evidence
 from .models import (
     EVOLUTION_READ_ONLY_PENDING,
     EVOLUTION_SCHEMA_VERSION,
@@ -1665,6 +1666,10 @@ class EvolutionService:
         policy: str | None = None,
         populated: Sequence[str] = (),
         shape_report: bool = False,
+        kind_report: bool = False,
+        kind_limit: int = DEFAULT_KIND_LIMIT,
+        kind_version: int = 2,
+        report_collisions: bool = True,
         check_population: str | None = None,
         expected_population_sha256: str | None = None,
         previous_includes=None,
@@ -1816,6 +1821,21 @@ class EvolutionService:
             if shape_report
             else {}
         )
+        if kind_report:
+            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version)
+        if report_collisions:
+            from gnd.vocabulary import reading_collisions
+
+            renames = (
+                (operation.locator.element_id, operation.after["id"])
+                for operation in proposal.operations
+                if isinstance(operation.locator, ElementLocator)
+                and operation.locator.collection == "fact_types"
+                and operation.kind is EvolutionOperationKind.RENAME
+            )
+            collisions = reading_collisions(candidate_model, before=before_loaded_model, renames=renames)
+            if collisions:
+                shape_values["reading_collisions"] = collisions
         # GO2: read by nothing below; a policy issue is its operation's refusal.
         outcome_values = (
             {"operation_outcomes": _outcomes.outcomes(proposal.operations, {

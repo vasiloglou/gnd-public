@@ -1,0 +1,118 @@
+{
+  "base": "d819a40a",
+  "claims": [
+    "Opt-in vocabulary preserves type scope, blind extraction and independent verification."
+  ],
+  "created": "2026-12-01T16:38:06.980798+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r2/diff.patch",
+      "sha256": "5df0bf5d4b8ebfcec712172044f2b3b1b139b5e3fb8f6f78aea44862ad0ef21e"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1/cli-successors.json",
+      "sha256": "df6c95f156d494886dda4efdb03ea348c5bc5e45cbe32af4749f53400ced24d6"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "53e53f3b838653c848c1a4f15f63def7c85227f80af33ba01db313c9d3095b93"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "2e293e127bb65f9301b2627fe6120f317f038c92df11e11e5c0ea47fa536ef55"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "1020312dd438ede5271defb174e3255f8b823325d626ec94b3a5bd8802105be7"
+    },
+    {
+      "path": "src/gnd/commands/extract.py",
+      "sha256": "6254613577961dcefea8fc890bdd9767e87e6903460f9fbaf40d0ecac24953c1"
+    },
+    {
+      "path": "src/gnd/extract/guidelines.py",
+      "sha256": "b9a5503e9534c4482d49b39aee0b9152e24b3031217cca32a6df5b9e22882bb1"
+    },
+    {
+      "path": "src/gnd/extract/service.py",
+      "sha256": "57c0e56ae885c38570c22703ee68093edf2a186a4fdafb42b561aaff4e0b2996"
+    },
+    {
+      "path": "src/gnd/fidelity/service.py",
+      "sha256": "e98e287c6a854d48b4b2725544776fcfd7a7daac7b4d4a7da91fc9750de9163b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/SKILL.md",
+      "sha256": "6e6e70e3816d17e50e10e12eae32f06d1220ab2fecf68d509812f6eb225389f5"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/references/extraction-contract.md",
+      "sha256": "97092a9d0419a6f54b97f824c210f80d98a617bb1eea31d9a02e81f5961f51f8"
+    },
+    {
+      "path": "tests/fixtures/models/polarity_codes.orm.yaml",
+      "sha256": "29345cbc0acf2220fff045b28257eed195cdc744092aeda41659c175afde314a"
+    },
+    {
+      "path": "tests/test_extract_value_lists.py",
+      "sha256": "637d57ac0b11920eae0215c14dab0ac520ebc3eec185459ddf351159824d4ebc"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "7c4eb863993fc00a8b2e446e8fc1c870dad974d3ad87c58ecceb83f5ec46e184"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "fe38e86a74119a0fb26f4ca982c8d3dcf659939e1b2f2afe29abd4fc311dd911"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/BRIEF.md",
+      "sha256": "a2888632f54725e0d62c70ae302d6bd3a9eebd0d0156e68eb2d77303d1191358"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/FINDINGS.md",
+      "sha256": "a94816605711d0e37b896d87a5829d3207a3a1aca0db238a7541b158986c73b1"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/brief.json",
+      "sha256": "fd5e392658fb5425725f8e9df801aa7ee951ab9d6c8203e1fa96c4a5f792fe98"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/diff.patch",
+      "sha256": "80459768a6036a0122608060a014534ec688d59e693678b1df0075aaf76aa494"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/review.log",
+      "sha256": "561f20baa4bde02e53c064791fffb662c00bc2e1e99e3c4df835e1d622b21667"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/review.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/run.json",
+      "sha256": "b7d8ce231009082f8f0cc6eb6b87f5ec98f0b151f1b89d3feed9f4a9ca88ecd3"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG1-spec.md",
+      "sha256": "b419d5a85bf81005603a51da9f8d6e090ff6d4899cb1e905f7fc2d249adb7484"
+    }
+  ],
+  "head": "d47ef76514fd1c9d1724ad71f0a7b19ce8ee3869",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/review.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Which legal inputs refute the String vocabulary selection, blind fidelity or compatibility claims?",
+  "subject": "phase",
+  "version": 1
+}

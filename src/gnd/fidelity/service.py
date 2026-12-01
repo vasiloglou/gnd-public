@@ -102,7 +102,7 @@ def _cmd_fidelity(
             if (include_reason(error) != "include:unsupported-route"
                     or not (artifacts_root / f"{stem}.artifacts.json").is_file()):
                 raise
-            bundle = _verify_artifact_index(model_path, artifacts_dir, required)
+            bundle = _verify_artifact_index(model_path, artifacts_dir, required, blind=True)
         model = bundle.model if bundle is not None else load_model(model_path)
         if model is None:
             raise ExtractionBundleError("the include root lacks an authenticated projection")
@@ -118,7 +118,7 @@ def _cmd_fidelity(
         print(f"ERROR: {error}")
         return 3
 
-    bundle_issue = _artifact_index_issue(model_path, artifacts_dir, required) if bundle is None else None
+    bundle_issue = _artifact_index_issue(model_path, artifacts_dir, required, blind=True) if bundle is None else None
     if bundle_issue is not None:
         code, message = bundle_issue
         print(f"VIOLATION artifact-index: {verbalize.line_text(message)}")
@@ -253,6 +253,10 @@ def _cmd_fidelity(
         except ManifestError as error:
             outcomes.append(CaseOutcome(name, "failed", reason=f"handoff file invalid: {error}"))
             continue
+
+        if sidecar.value_lists:
+            print(f"VIOLATION binding: {verbalize.path_segment(name)} is a disclosed extraction")
+            return 3
 
         claimed_digests.add(sidecar.model_sha256)
         claimed_digests.add(manifest.model_sha256)

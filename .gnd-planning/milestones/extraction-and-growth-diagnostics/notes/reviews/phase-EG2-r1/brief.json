@@ -1,0 +1,109 @@
+{
+  "base": "d862427e",
+  "claims": [
+    "Identical forward readings and ordered roles group deterministically and preserve admission outcomes and legacy previews."
+  ],
+  "created": "2026-12-01T16:58:02.376533+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG2-r1/diff.patch",
+      "sha256": "9b06d78b15975b16d50f64a9075465a36f1d6d20fd4343ce7752ab3bd2af9faa"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/cli-successors.json",
+      "sha256": "7c801a3a5040e54ff15585286505ce9c9032af25b8ddb79aa09bd4715ebc199d"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/dynamic-query-successor.json",
+      "sha256": "6755ed15896ed5bcab34f0c402faaf22d64a5b34b76e16494a3a9b21536e4864"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "13e124d18d422313a04541b95b1c74d7bcbb9d7c0b4a71e316fb5407068ca99d"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "1bfd90c931859b501798115683b0739192f53cea72b445674ed8ca4c6e7ab832"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "18fd202ffd09c3a83c3a6e6af554c09f42a3dff3ff114a9c89da693bb58bf6af"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "84263a208aee780d3781a6a20019e128b71ed4d9010e670963cbe773d89b53b3"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "42b51f744e87cee5c2372116b1d1c2f7f7d812f3a8b8b4a89329fa85e6768714"
+    },
+    {
+      "path": "src/gnd/evolve/candidates.py",
+      "sha256": "c7fd2080870b6bb8d1be5d876b0b12df38184c647f232d242a821425fb52556c"
+    },
+    {
+      "path": "src/gnd/evolve/cli_service.py",
+      "sha256": "9a25f06d42da6b1f0299a4936ad61c1f89c65a8db9a589a530b95710dae35db9"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "a953bbc48ed6c9c14d46e3146a7e769f120365390d03b8d122cd5ff6ec4d83df"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "044059e735073967bd38e2aee3a13926fd1008585a0fa0f72cd9b3877e01a787"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/SKILL.md",
+      "sha256": "0438e4685c279ad3d2198dd028260839d5e897afbe558b60d7dca794952374fc"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-evolve/references/evolution-contract.md",
+      "sha256": "490966258dd5b1b0132a95f1981aca937b17e29c6b9e1e65d644a9d2b3054c58"
+    },
+    {
+      "path": "src/gnd/vocabulary.py",
+      "sha256": "539372d1c9d551ee46edcca47249e7e5a86db47c73ccd15965310d39a73a97b2"
+    },
+    {
+      "path": "tests/fixtures/models/identical_readings.orm.yaml",
+      "sha256": "59ba1ce46461a88536478020085b42d08a5b046cb5e64a47ca99c392ded7bf94"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "33d81cc5e30280fec2203ddf843a5ee494a3c75ab9a62f8547b0dd7a39f76dd1"
+    },
+    {
+      "path": "tests/test_identical_readings.py",
+      "sha256": "6731ce35022aa7187954c1987c579aa8062537f35b44852ec44c7b81cba8edf7"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "df9b88dcbdf8e6add613229fad7baec2355626e2f3144d16e5cdb730d3b6a000"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG3-spec.md",
+      "sha256": "344af13488ec0c758edbf1b97cddedfa39a25af32c8e3b935eff8771c76cbbb3"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG4-spec.md",
+      "sha256": "cfc6eb1ab894b6b5d3da984624c013e8137fdbc83a6db673a43a69e2166452e6"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG2-spec.md",
+      "sha256": "4772df0c1fa4d5be264c396cee3c733bc5c2f127ad0863b592e1439af0e42b4e"
+    }
+  ],
+  "head": "32e2e564ad5d38abbcc1c63dfad623e19ae1bf0f",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG3-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG4-spec.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Can exact equality, preview membership deltas, bounded ranking or replay be refuted using legal models?",
+  "subject": "phase",
+  "version": 1
+}

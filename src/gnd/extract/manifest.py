@@ -165,6 +165,7 @@ class ExtractionSidecar(BaseModel):
     model: str
     model_sha256: str
     projection_sha256: str
+    value_lists: bool = Field(default=False, strict=True)
     #: Relative path to the document the extraction was read from.
     document: NonEmptyString
     document_sha256: str

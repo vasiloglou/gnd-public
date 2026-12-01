@@ -349,6 +349,11 @@ def _cmd_verify(
         # C6 binding (the measure precedent, T-02.1-10): recompute and compare
         # every digest the sidecar publishes against the actual bytes on disk.
         binding_issues: list[ValidationIssue] = []
+        if sidecar.value_lists != verified_bundle.value_lists:
+            binding_issues.append(ValidationIssue(
+                path="value_lists", message="sidecar disclosure differs from the extraction bundle",
+                rule_id="extraction:binding-mismatch",
+            ))
         digests: dict[str, str] = {}
         if verified_bundle.model is not None:
             digests["model_sha256"] = verified_bundle.root_sha256

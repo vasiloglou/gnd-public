@@ -333,13 +333,21 @@ def _run_validate_raw(
         )
 
     schema_version = report_module.payload_schema_version(model)
-    payload = build(0, warnings=model.warnings)
+    from gnd.vocabulary import reading_collisions
+
+    warnings = list(model.warnings)
+    for group in reading_collisions(model):
+        warnings.append(ValidationIssue(
+            path="fact_types", rule_id="fact:identical-reading", severity="warning",
+            message="Identical forward reading and ordered role players: " + ", ".join(group["members"]),
+        ))
+    payload = build(0, warnings=warnings)
     return _finalize(
         payload,
         exit_code=0,
         fallback=lambda failure: build(EXIT_INTERNAL, error=failure),
         model=model,
-        warnings=tuple(model.warnings),
+        warnings=tuple(warnings),
     )
 
 

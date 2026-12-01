@@ -135,9 +135,9 @@ def _contrary_evidence(group, groups, leaves, successors):
 
 def _check_assessed_mutation(decision, group, contrary, before, after):
     claim = group.get("assessment")
+    if "allowed_actions" in group and decision.action not in group["allowed_actions"]:
+        raise ValueError("action conflicts with entity assessment or pinned ownership")
     if claim:
-        if decision.action not in group["allowed_actions"]:
-            raise ValueError("action conflicts with entity assessment or pinned ownership")
         if decision.action == "link-subtype":
             narrow, broad = claim["members"]
             old = ModelIndex.for_model(before).object_type(narrow)

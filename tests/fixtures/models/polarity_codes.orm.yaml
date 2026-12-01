@@ -1,0 +1,22 @@
+version: 4
+model_id: urn:example:enum-repro@1
+source: {confidence: standard, kind: text-conversation, mode: one-shot}
+object_types:
+  - {id: assertion, kind: value, name: AssertionId, primitive: String}
+  - {id: polarity, kind: value, name: Polarity, primitive: String}
+fact_types:
+  - id: assertion_has_polarity
+    reading: '{AssertionId} is {Polarity}'
+    roles:
+      - {object_type: assertion, role_name: assertion}
+      - {object_type: polarity, role_name: polarity}
+constraints:
+  - id: known_polarities
+    type: value
+    object_type: polarity
+    allowed: [asserted, negated, speculated]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    rationale: "An assertion is asserted, negated or speculated."
+    provenance: {user_quote: "yes"}

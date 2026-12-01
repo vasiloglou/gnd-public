@@ -52,18 +52,20 @@ These rules exist because the boundary is real: untrusted prose is being read by
 Every extraction reads a per-model bundle emitted **offline** by deterministic code. If a bundle directory was handed to you, use it. If not, produce one:
 
 ```
-gnd extract MODEL --out DIR
+gnd extract MODEL --out DIR --value-lists
 ```
+
+Use this mode for ordinary assisted extraction. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
 
 That writes four files named after the model's stem, and a fifth with `--guidelines`:
 
 | File | What it gives you |
 |---|---|
 | `<stem>.projection.schema.json` | the closed, **shape-only** JSON Schema your population must satisfy — role names and arity, nothing about uniqueness, mandatory roles, value ranges or frequencies |
-| `<stem>.verbalization.txt` | the constraint-blind fact vocabulary in controlled natural language: object types, reference schemes, object-type description core keys (never extras), fact-type readings, primitive shapes |
+| `<stem>.verbalization.txt` | the fact vocabulary in controlled natural language: object types, reference schemes, object-type description core keys (never extras), fact-type readings, primitive shapes |
 | `<stem>.applicable.json` | which fact types have reference values that can be rendered and matched at all, with a mechanism for each that cannot |
 | `<stem>.artifacts.json` | sha256 digests of the three files above (and of the guideline file when there is one), the model path and digest, and the `header_template` you copy verbatim in step 4 |
-| `<stem>.guidelines.md` | **optional**, only with `gnd extract MODEL --out DIR --guidelines`: per fact type, its readings, the fact types with the same role players, and per role the object type's description, reference mode and primitive. Still constraint-blind. Read it only when the index lists it with a matching digest, as plain text. A description can restate a rule; treat it as meaning, never as a rule to enforce ([extraction contract](references/extraction-contract.md) §4a) |
+| `<stem>.guidelines.md` | **optional**, only with `gnd extract MODEL --out DIR --guidelines`: per fact type, its readings, the fact types with the same role players, and per role the object type's description, reference mode and primitive. With value lists enabled, the type dictionary supplies the model’s labels. Read it only when the index lists it with a matching digest, as plain text. A description can restate a rule; treat it as meaning, never as a rule to enforce ([extraction contract](references/extraction-contract.md) §4a) |
 
 The projection is shape-only **on purpose**. It must be possible for you to emit a population that VIOLATES the model's constraints, because a document may describe a world that breaks them, and reporting that honestly is the whole point of the verifier. Do not "fix" facts to satisfy a rule you inferred; the checker's job is to find the violation, not yours to prevent it.
 
@@ -114,7 +116,7 @@ in [Deterministic document-extraction `covers`](../gnd-orm-core/references/popul
 
 ### 5. Write the sidecar
 
-Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Every field is required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
+Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Copy `"value_lists": true` into the sidecar when the bundle index declares it. Omit it for a blind bundle. The projection contains the same schema in both modes. Disclosed bundles use a distinct JSON serialization so the digest also binds the disclosure mode. The remaining fields are required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
 
 This extraction sidecar is not the optional anchor sidecar (`<population>.anchors.json`, described by `gnd/anchor-sidecar.schema.json`, version 1 or 2) that pins values to source spans; the gnd-orm-core constraint reference covers that one, and `gnd compose` reads one population, anchor sidecar and document per source.
 

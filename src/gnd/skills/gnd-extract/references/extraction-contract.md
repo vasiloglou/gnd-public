@@ -48,6 +48,7 @@ Every field below is REQUIRED. The loader forbids unknown fields (an unexpected 
 | `population_sha256` | string | `shasum -a 256` of the population bytes |
 | `model` | string | the model reference as an opaque ID string — recorded, never dereferenced |
 | `model_sha256` | string | `shasum -a 256` of the model file |
+| `value_lists` | optional boolean | Copy true from a disclosed bundle index. Absence denotes a legacy or blind extraction. Verification rejects a sidecar whose disclosure flag disagrees with the supplied bundle. Disclosed bundles serialize the same projection schema as compact JSON, so the required projection digest binds the mode even if the sidecar omits the flag. Blind fidelity checks the sidecar, the supplied bundle and the recorded digest. For extractions generated before mode-specific digests, an omitted flag leaves the original disclosure mode unknown. |
 | `projection_sha256` | string | `shasum -a 256` of `<stem>.projection.schema.json`; also readable from `<stem>.artifacts.json` |
 | `document` | string | RELATIVE path to the document the facts were read from (typically `document.md`) |
 | `document_sha256` | string | `shasum -a 256` of the document bytes |
@@ -158,3 +159,10 @@ Exit 0 with state `ran` is **checker acceptance**, not proof of faithfulness. A 
 - **Calibration.** The round trip measures the round trip; recall is flattered because a renderer authored the ground truth. `gnd fidelity` reports `calibration.state: "uncalibrated"` and `publishable: false`, and emits no interval at all while that holds. Do not present a fidelity number as a quality claim.
 
 When explicitly selected, saved source opinions use the separate [judgment contract](../../gnd-dev-session/references/judgment-contract.md); source hashes do not establish truth or grant assurance.
+
+
+### String vocabulary disclosure
+
+Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. Only directly targeted, confirmed, alethic type-wide String enumerations contribute. Type-wide lists also apply when housed on a fact type. Once an all-string enumeration declares the vocabulary, other eligible lists, including mixed lists, narrow it to their common string members. Lists on supertypes narrow an already declared subtype vocabulary. An empty intersection is explicit. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
+
+The index records `"value_lists": true` when requested, including an empty dictionary. Absence means blind. During blind fidelity work omit the flag and reject any index declaring disclosure before reading prose. Consume only artifacts listed by the current index with matching digests, including when an output directory has been reused.

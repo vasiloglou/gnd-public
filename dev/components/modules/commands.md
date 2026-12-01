@@ -102,8 +102,8 @@ Components: cli.extract_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 45 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 56 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 50 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 61 | (no docstring) |
 
 ## gnd.commands.fidelity — `src/gnd/commands/fidelity.py`
 Components: cli.fidelity_command

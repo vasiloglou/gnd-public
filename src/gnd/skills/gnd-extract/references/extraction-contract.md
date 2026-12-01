@@ -158,3 +158,10 @@ Exit 0 with state `ran` is **checker acceptance**, not proof of faithfulness. A 
 - **Calibration.** The round trip measures the round trip; recall is flattered because a renderer authored the ground truth. `gnd fidelity` reports `calibration.state: "uncalibrated"` and `publishable: false`, and emits no interval at all while that holds. Do not present a fidelity number as a quality claim.
 
 When explicitly selected, saved source opinions use the separate [judgment contract](../../gnd-dev-session/references/judgment-contract.md); source hashes do not establish truth or grant assurance.
+
+
+### String vocabulary disclosure
+
+Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. Only directly targeted, confirmed, alethic type-wide String enumerations contribute. Multiple declarations intersect, including an explicitly empty result. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
+
+The index records `"value_lists": true` when requested, including an empty dictionary. Absence means blind. During blind fidelity work omit the flag and reject any index declaring disclosure before reading prose. Consume only artifacts listed by the current index with matching digests, including when an output directory has been reused.

@@ -442,7 +442,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.guidelines
-- does: Render extraction guidance from readings, role players, descriptions and reference identities [render_guidelines].
+- does: Render role guidance and the optional typed String dictionary from confirmed enumerations [render_guidelines].
 - verbs: extraction guidelines, render_guidelines, fact readings, inverse reading, role players, same shape, object description, reference mode, printable identity, primitive shape, derived marker, constraint blind
 - in: Loaded ORM model
 - out: Deterministic guidelines Markdown text
@@ -469,9 +469,9 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.service
-- does: Write offline extraction bundles and verify indexed artifacts and include-backed model provenance [_cmd_extract].
+- does: Write blind or value-list extraction bundles and authenticate indexed artifacts, mode and include provenance [_cmd_extract].
 - verbs: extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
-- in: Model path, output directory and optional guidelines flag
+- in: Model path, output directory and optional guidelines and value-list flags
 - out: Extraction files, artifact index, command exit or consumer index issue
 - status: canonical
 - modules: src/gnd/extract/__init__.py, src/gnd/extract/service.py
@@ -684,7 +684,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### cli.extract_command
-- does: Register offline extraction bundle flags and dispatch artifact generation [add_parsers; handle].
+- does: Register offline extraction flags including value-list disclosure and dispatch artifact generation [add_parsers; handle].
 - verbs: extract command, extraction bundle, projection schema, applicable set, verbalization seed, extraction guidelines, artifact output, register parser, dispatch handler, parse flags
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
@@ -975,7 +975,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### fidelity.service
-- does: Authenticate extraction bundles including rooted projections and orchestrate offline fidelity matching and schema checked reporting [_cmd_fidelity].
+- does: Require a blind extraction bundle and Authenticate extraction bundles including rooted projections and orchestrate offline fidelity matching and schema checked reporting [_cmd_fidelity].
 - verbs: extractor fidelity, case directories, digest binding, extraction handoff, skip marker, failed extraction, mixed models, applicable set, projection digest, _cmd_fidelity, offline metrics, report schema
 - in: model, case corpus, extraction bundle and output options
 - out: fidelity report plus command exit code

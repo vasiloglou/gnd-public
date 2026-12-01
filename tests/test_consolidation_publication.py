@@ -1076,6 +1076,8 @@ def test_mixed_source_provenance_refuses_a_uniform_destination(tmp_path):
 def test_reviewed_type_case_merges_only_contribution_types_and_preserves_comparison_roles(
     tmp_path, capsys
 ):
+    from pathlib import Path
+
     from gnd.model import load_model
     from gnd.model_index import ModelIndex
     from gnd.model_queries import ordered_declared_roles
@@ -1127,7 +1129,14 @@ def test_reviewed_type_case_merges_only_contribution_types_and_preserves_compari
         proofs.append(driver(capsys, *args, "--decision", decision)["decision"]["id"])
 
     preview = approve_and_publish(capsys, pub, output, tmp_path)
-    assert_reviewed_files(preview, json_file(case / "publication-receipt.json")["files"])
+    # The archived receipt predates the source-scoped equivalent-type descriptions.
+
+    updated = (
+        Path(__file__).parent / "fixtures/consolidation/reviewed-types-description-digests.json"
+    )
+    assert_reviewed_files(
+        preview, json_file(case / "publication-receipt.json")["files"] | json_file(updated)
+    )
     assert set(preview["approval_subject"]["decisions"]) == set(proofs)
     for i, route in enumerate(publication_routes(tmp_path, inputs)[1:]):
         other = approve_and_publish(

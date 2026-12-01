@@ -231,7 +231,6 @@ class Destination:
         target = self.names[members[0]]
         definitions = []
         structures = set()
-        summaries = []
         for alias in members:
             source = self.sources[self.coords[alias]["origin"]]
             obj = self.bundle.declarations[alias]
@@ -267,8 +266,6 @@ class Destination:
                     "description": obj.get("description", {}),
                 }
             )
-            if summary := obj.get("description", {}).get("summary"):
-                summaries.append(summary)
             for fact_id in self.protected[source.sha256]:
                 roles = ordered_declared_roles(source.index.fact_type(fact_id))
                 if any(source.aliases[r["object_type"]] == alias for r in roles):
@@ -287,8 +284,13 @@ class Destination:
         labels = [d["name"] for d in definitions]
         obj = self.objects[target]
         obj["name"] = labels[0]
+        summaries = {d["description"].get("summary", "").strip() for d in definitions}
+        if len(summaries) == 1:
+            summary = summaries.pop() or group["assessment"]["rationale"]
+        else:
+            summary = "See the source definitions in verbalization/model.txt for this shared type."
         obj["description"] = {
-            "summary": " ".join(dict.fromkeys(summaries)) or group["assessment"]["rationale"],
+            "summary": summary,
             "notes": "Reviewed equivalent source names: " + ", ".join(dict.fromkeys(labels)) + ".",
             "source_definitions": definitions,
         }

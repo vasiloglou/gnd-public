@@ -66,6 +66,13 @@ stated scope; handoffs between skills require an explicit user selection.
 
 For a reasoning request that relies on a published consolidation, use `gnd-merge-sanity` on the premises used by the answer. It also accepts an explicit sanity-check request. This is a read-only agent workflow. Publication itself does not invoke it.
 
+## Development test feedback
+
+Use `uv run python scripts/test_affected.py` and add regressions for indirect
+effects during development. The main push workflow owns the full default suite
+for the integrated commit. Run it locally when requested or needed to diagnose
+a suite-wide failure.
+
 ## Pull requests are required
 
 All contributors, including coding agents and administrators, work in a fork or

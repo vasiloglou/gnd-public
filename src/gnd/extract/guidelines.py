@@ -79,25 +79,28 @@ def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
     """Intersect confirmed type-wide String enumerations on each declared target."""
     index = ModelIndex.for_model(model)
     values: dict[str, set[str]] = {}
-    for _, rule, owner in index.iter_constraints_shared():
-        if owner is not None or rule.get("type") != "value" or "role_ref" in rule:
+    declared: set[str] = set()
+    for _, rule, _owner in index.iter_constraints_shared():
+        if rule.get("type") != "value" or "role_ref" in rule:
             continue
         target = rule.get("object_type")
         allowed = rule.get("allowed")
         if (not isinstance(target, str) or rule.get("status") != "confirmed"
                 or rule.get("modality", "alethic") != "alethic"
-                or not isinstance(allowed, list) or not allowed
-                or not all(isinstance(code, str) for code in allowed)):
+                or not isinstance(allowed, list) or not allowed):
             continue
         if (index.object_type(target) or {}).get("kind") != "value" or index.primitive(
             target, variant="truthy"
         ) != "String":
             continue
+        strings = {code for code in allowed if isinstance(code, str)}
+        if all(isinstance(code, str) for code in allowed):
+            declared.add(target)
         if target in values:
-            values[target].intersection_update(allowed)
+            values[target].intersection_update(strings)
         else:
-            values[target] = set(allowed)
-    return {target: tuple(sorted(codes)) for target, codes in sorted(values.items())}
+            values[target] = strings
+    return {target: tuple(sorted(codes)) for target, codes in sorted(values.items()) if target in declared}
 
 
 def code_dictionary(code_lists: dict[str, tuple[str, ...]]) -> str:

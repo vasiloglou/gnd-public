@@ -47,7 +47,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Green is structural only; extension files are reported as unexamined.
 
 ### subsystem.extract
-- does: Produce the offline extraction bundle for a model and measure extraction fidelity and renderer obligations.
+- does: Produce blind or disclosed extraction prose and measure blind extraction fidelity and renderer obligations.
 - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
 - status: canonical
 - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
@@ -455,7 +455,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.manifest
-- does: Load document manifests, extraction sidecars and skip markers with safe relative-path access [read_extraction_sidecar].
+- does: Load document manifests, extraction sidecars with vocabulary disclosure, and skip markers with safe relative-path access [read_extraction_sidecar].
 - verbs: document manifest, extraction sidecar, skip marker, read_document_manifest, read_extraction_sidecar, read_extraction_skip_marker, closed metadata, required digests, distractor kinds, relative paths, open_manifest_relative_path, symlink refusal
 - in: Manifest/sidecar JSON files and manifest-relative path strings
 - out: Validated records or ManifestError with ValidationIssue records
@@ -975,7 +975,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### fidelity.service
-- does: Require a blind extraction bundle and Authenticate extraction bundles including rooted projections and orchestrate offline fidelity matching and schema checked reporting [_cmd_fidelity].
+- does: Require a blind extraction bundle and authenticate extraction bundles including rooted projections and orchestrate offline fidelity matching and schema checked reporting [_cmd_fidelity].
 - verbs: extractor fidelity, case directories, digest binding, extraction handoff, skip marker, failed extraction, mixed models, applicable set, projection digest, _cmd_fidelity, offline metrics, report schema
 - in: model, case corpus, extraction bundle and output options
 - out: fidelity report plus command exit code

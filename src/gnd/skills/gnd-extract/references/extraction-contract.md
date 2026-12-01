@@ -48,6 +48,7 @@ Every field below is REQUIRED. The loader forbids unknown fields (an unexpected 
 | `population_sha256` | string | `shasum -a 256` of the population bytes |
 | `model` | string | the model reference as an opaque ID string — recorded, never dereferenced |
 | `model_sha256` | string | `shasum -a 256` of the model file |
+| `value_lists` | optional boolean | Copy true from a disclosed bundle index. Absence denotes a legacy or blind extraction. Blind fidelity checks both the sidecar and supplied bundle. |
 | `projection_sha256` | string | `shasum -a 256` of `<stem>.projection.schema.json`; also readable from `<stem>.artifacts.json` |
 | `document` | string | RELATIVE path to the document the facts were read from (typically `document.md`) |
 | `document_sha256` | string | `shasum -a 256` of the document bytes |
@@ -162,6 +163,6 @@ When explicitly selected, saved source opinions use the separate [judgment contr
 
 ### String vocabulary disclosure
 
-Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. Only directly targeted, confirmed, alethic type-wide String enumerations contribute. Multiple declarations intersect, including an explicitly empty result. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
+Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. Only directly targeted, confirmed, alethic type-wide String enumerations contribute. Type-wide lists also apply when housed on a fact type. Once an all-string enumeration declares the vocabulary, other eligible lists, including mixed lists, narrow it to their common string members. An empty intersection is explicit. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
 
 The index records `"value_lists": true` when requested, including an empty dictionary. Absence means blind. During blind fidelity work omit the flag and reject any index declaring disclosure before reading prose. Consume only artifacts listed by the current index with matching digests, including when an output directory has been reused.

@@ -113,5 +113,38 @@ def test_selector_targets_and_exclusions():
     doc["fact_types"][0]["constraints"] = [dict(rule, allowed=["local"])]
     assert string_code_lists(Model.model_validate(doc)) == {
         "assertion": ("B", "b"),
-        "polarity": ("asserted", "negated", "speculated"),
+        "polarity": (),
     }
+
+
+@pytest.mark.parametrize("inline", [True, False], ids=["inline-type-wide", "mixed-type-wide"])
+def test_visible_codes_respect_all_type_wide_intersections(tmp_path, inline):
+    doc = YAML(typ="safe").load(MODEL.read_text())
+    constraint = dict(doc["constraints"][0], id="restriction", allowed=["asserted", "negated"] if inline else ["asserted", 2])
+    owner = doc["fact_types"][0] if inline else doc
+    owner.setdefault("constraints", []).append(constraint)
+    path = tmp_path / "restricted.orm.json"
+    path.write_text(json.dumps(doc))
+    bundle(path, tmp_path / "out", "--value-lists")
+    prose = next((tmp_path / "out").glob("*.verbalization.txt")).read_text().splitlines()
+    assert json.loads(prose[-1].removeprefix('String codes for "polarity": ')) == (
+        ["asserted", "negated"] if inline else ["asserted"]
+    )
+
+
+def test_disclosed_case_cannot_be_scored_using_rebuilt_blind_bundle(tmp_path):
+    import shutil
+
+    fixtures = MODEL.parents[1]
+    model = fixtures / "checker/setfam.orm.yaml"
+    root = tmp_path / "cases"
+    shutil.copytree(fixtures / "roundtrip/faithful", root / "faithful")
+    out = tmp_path / "bundle"
+    _, index = bundle(model, out, "--value-lists")
+    sidecar = root / "faithful/extracted.population.extraction.json"
+    handoff = json.loads(sidecar.read_text())
+    handoff["value_lists"] = index["value_lists"]
+    sidecar.write_text(json.dumps(handoff))
+    bundle(model, out)
+    result = run_main(["fidelity", str(model), "--cases", str(root), "--artifacts", str(out)])
+    assert result.returncode == 3 and b"disclosed extraction" in result.stdout

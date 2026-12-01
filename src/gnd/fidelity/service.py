@@ -254,6 +254,10 @@ def _cmd_fidelity(
             outcomes.append(CaseOutcome(name, "failed", reason=f"handoff file invalid: {error}"))
             continue
 
+        if sidecar.value_lists:
+            print(f"VIOLATION binding: {verbalize.path_segment(name)} is a disclosed extraction")
+            return 3
+
         claimed_digests.add(sidecar.model_sha256)
         claimed_digests.add(manifest.model_sha256)
         candidates.append((case_dir, sidecar, manifest))

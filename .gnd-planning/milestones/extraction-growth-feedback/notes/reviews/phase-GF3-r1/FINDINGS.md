@@ -1,17 +1,10 @@
-# Findings ledger: phase-GF3-r1
-
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
-
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
-
-If the review returned no findings, replace the table with the line: No findings.
+# GF3 round 1 dispositions
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
+| F1 | Seeded Python call without a proposal raised AttributeError | yes | hardening | fixed | 6f337f37 | The non-CLI caller now gets a deliberate missing-candidate-snapshot error. |
+| F2 | Mixed include/root pair was leave-only | yes | blocking | fixed | 6f337f37 | The mixed pair offers merge and requires the pinned survivor. Two pinned members remain leave-only. |
+| F3 | Acceptance coverage gaps | yes | hardening | fixed | 6f337f37 | Added support ties, stale decisions, include ownership, seed repurposing, dereferenced citation fields, text and cross-model assertions. Existing duplicate-template and work-limit tests supply the repetition controls. |
+| F4 | Text omitted the reference part of the matching basis | yes | completeness | fixed | 6f337f37 | Text displays the reference mode and type. The new test failed before the repair. |
+
+The reviewer approved the original CLI behavior and measured 471 named-suite passes plus 916 affected passes. We addressed the four findings before closure.

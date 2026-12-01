@@ -1,0 +1,257 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3-review/cli-successors.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3-review/cli-successors.json
+new file mode 100644
+index 00000000..c2cc2a87
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3-review/cli-successors.json
+@@ -0,0 +1,7 @@
++{
++  "_evolve_emit_claim": {
++    "after": "d4dd80edbd5d4e8759ef2a00c34f43e47529acfa0d7d00a13cc9d9e421d4dd04",
++    "before": "560a6e8ea1e5b922f5b7faa8ba365fa3846d33b6b49e2bd712e9bd90abc7120d",
++    "home": "gnd.evolve.cli_service"
++  }
++}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index f5ceffce..4573e8e0 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -65,7 +65,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### subsystem.evolve
+ - does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
+-- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal
++- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text
+ - status: canonical
+ - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
+ - members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, … +13 more (graph.md)
+@@ -1049,7 +1049,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.consolidation
+ - does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step].
+-- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
++- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned merge survivor
+ - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
+ - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
+ - tests: tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
+@@ -1060,7 +1060,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.candidates
+ - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates].
+-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, ordered entity substitution witnesses, distinct template support, kind evidence report
++- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, ordered entity substitution witnesses, distinct template support, kind evidence report, distinguish one and two pinned substitution members
+ - in: A validated model and limits for indexed items and candidate pairs.
+ - out: Stable scored groups, evidence digests, consumed work and termination reason.
+ - status: canonical
+@@ -1084,7 +1084,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.shape_matches
+ - does: Group added fact types with existing fact types sharing role-player signatures for duplicate-shape advice [shape_matches].
+-- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, seed provenance and usage, kind evidence report, substituted fact readings
++- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, seed provenance and usage, kind evidence report, substituted fact readings, require a candidate snapshot for seed citations
+ - in: Before-model, candidate-model, and explicit EvolutionProposal.
+ - out: Ordered ShapeGroup tuples with added and existing readings and entity reference descriptions.
+ - status: canonical
+@@ -1128,7 +1128,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.command
+ - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
+-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons
++- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons, display the seed comparison reference type
+ - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
+ - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
+ - status: canonical
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index cc221855..f132dac5 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -116,7 +116,7 @@ Bounded evidence about entity additions and newly declared subtype links.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `object_origins(base_ids, proposal)` | function | 119 | Map surviving current entity IDs to the preimage IDs they represent. |
+-| `kind_evidence(before, candidate, proposal, *, limit, version, seed)` | function | 203 | (no docstring) |
++| `kind_evidence(before, candidate, proposal, *, limit, version, seed)` | function | 205 | (no docstring) |
+ 
+ ## gnd.evolve.models — `src/gnd/evolve/models.py`
+ Components: evolve.schema
+diff --git a/src/gnd/evolve/candidates.py b/src/gnd/evolve/candidates.py
+index 379efa22..5694204c 100644
+--- a/src/gnd/evolve/candidates.py
++++ b/src/gnd/evolve/candidates.py
+@@ -421,8 +421,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+                 group = groups[-1]
+                 group.update(distinct_templates=len(witnesses), witnesses=witnesses,
+                              evidence_sha256=_digest([group["evidence"], witnesses]))
+-                if foreign.intersection(members):
+-                    group["allowed_actions"] = ["leave"]
++                pinned = foreign.intersection(members)
++                if pinned:
++                    group["allowed_actions"] = ["leave", "merge"] if len(pinned) == 1 else ["leave"]
+     except _Limit as error:
+         reason = str(error) + "-limit"
+     else:
+diff --git a/src/gnd/evolve/cli_service.py b/src/gnd/evolve/cli_service.py
+index 14e1e0af..36c6ee1a 100644
+--- a/src/gnd/evolve/cli_service.py
++++ b/src/gnd/evolve/cli_service.py
+@@ -383,7 +383,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
+                 print(f"  seed reuse: {reuse.status} ({reuse.reason or 'authenticated seed'})")
+                 for finding in reuse.findings:
+                     print(f"  {finding.seed_kind} ({finding.seed_uses} facts) and {finding.grown_kind} "
+-                          f"({finding.grown_uses} facts): {finding.basis.row_meaning!r}")
++                          f"({finding.grown_uses} facts): {finding.basis.row_meaning!r} "
++                          f"({finding.basis.reference_mode} reference to {finding.basis.value_type})")
+             for entity in report.entities:
+                 print(f"  {entity.id}: {entity.evidence_grade}, {entity.distinct_references} distinct"
+                       f" ({entity.sample_source}), unresolved={entity.unresolved_bindings}, reference={entity.singleton_reference!r},"
+diff --git a/src/gnd/evolve/consolidation.py b/src/gnd/evolve/consolidation.py
+index c2e82f08..b4893efb 100644
+--- a/src/gnd/evolve/consolidation.py
++++ b/src/gnd/evolve/consolidation.py
+@@ -137,17 +137,17 @@ def _check_assessed_mutation(decision, group, contrary, before, after):
+     claim = group.get("assessment")
+     if "allowed_actions" in group and decision.action not in group["allowed_actions"]:
+         raise ValueError("action conflicts with entity assessment or pinned ownership")
+-    if claim:
+-        if decision.action == "link-subtype":
+-            narrow, broad = claim["members"]
+-            old = ModelIndex.for_model(before).object_type(narrow)
+-            new = ModelIndex.for_model(after).object_type(narrow)
+-            if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
+-                raise ValueError("subtype direction differs from assessment")
+-        if decision.action == "merge":
+-            pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
+-            surviving = set(claim["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()
+-            if pinned and surviving != pinned:
++    if claim and decision.action == "link-subtype":
++        narrow, broad = claim["members"]
++        old = ModelIndex.for_model(before).object_type(narrow)
++        new = ModelIndex.for_model(after).object_type(narrow)
++        if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
++            raise ValueError("subtype direction differs from assessment")
++    if decision.action == "merge":
++        pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
++        if pinned:
++            surviving = set(group["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()
++            if surviving != pinned:
+                 raise ValueError("the pinned member must be the unique survivor")
+     if before._included != after._included:
+         raise ValueError("mutation changed pinned includes")
+diff --git a/src/gnd/evolve/kinds.py b/src/gnd/evolve/kinds.py
+index e824c804..5f15048a 100644
+--- a/src/gnd/evolve/kinds.py
++++ b/src/gnd/evolve/kinds.py
+@@ -139,6 +139,8 @@ def _row_meaning(obj, meter):
+ 
+ 
+ def _seed_findings(snapshot, before, candidate, proposal, facts, meter, result):
++    if proposal is None:
++        raise ValueError("seed comparison requires a proposal with a bound candidate snapshot")
+     locator, seed = snapshot
+     meter.charge("declarations", ModelIndex.declaration_count(seed))
+     seed_objects, base_objects, grown = (
+diff --git a/tests/test_cross_model_consolidation.py b/tests/test_cross_model_consolidation.py
+index da04b8cc..21cbf297 100644
+--- a/tests/test_cross_model_consolidation.py
++++ b/tests/test_cross_model_consolidation.py
+@@ -33,6 +33,7 @@ def test_all_routes_preserve_source_coordinates_and_role_bindings(tmp_path):
+         reports.append(report)
+     assert all(report == reports[0] for report in reports)
+     report = reports[0]
++    assert all(g["signal"] != "reading-substitution" for g in report["groups"])
+     assert report["origin_table"] == json.loads((FIXTURE / "origin-table.json").read_bytes())
+     assert [len(report["origin_table"][k]) for k in ("declarations", "roles", "occurrences")] == [21, 16, 7]
+     group, = [g for g in report["groups"] if g["signal"] == "qualified-reading"]
+diff --git a/tests/test_kind_growth_feedback.py b/tests/test_kind_growth_feedback.py
+index fbf77457..e1b34fd9 100644
+--- a/tests/test_kind_growth_feedback.py
++++ b/tests/test_kind_growth_feedback.py
+@@ -224,3 +224,77 @@ def test_seed_with_inherited_reference(tmp_path):
+     (tmp_path / "seed.json").write_text(json.dumps(seed))
+     reuse = preview(paths, args(paths))
+     assert [(r["seed_kind"], r["grown_kind"]) for r in reuse["findings"]] == [("work", "researchpaper")]
++
++
++def test_seed_without_candidate_snapshot():
++    from gnd.evolve.kinds import kind_evidence
++    from gnd.evolve.models import SeedLocator
++    from gnd.model import load_model
++
++    grown = load_model(FIX / "grown.orm.json")
++    seed_path = FIX / "seed.orm.json"
++    locator = SeedLocator(path=seed_path.name, sha256=hashlib.sha256(seed_path.read_bytes()).hexdigest())
++    with pytest.raises(ValueError, match="candidate snapshot"):
++        kind_evidence(grown, grown, limit=10**6, seed=(locator, load_model(seed_path)))
++
++
++@pytest.mark.parametrize("included", [{"method"}, {"method", "framework"}])
++def test_substitution_pinned_ownership(tmp_path, included):
++    from test_mc1_model_includes import write_case
++
++    doc = fixture("grown")
++    ids = included | {"publication_id"}
++    path, root, _ = write_case(tmp_path, {
++        "version": 1, "object_types": [o for o in doc["object_types"] if o["id"] in ids],
++        "fact_types": [],
++    })
++    root.update(object_types=[o for o in doc["object_types"] if o["id"] not in ids], fact_types=doc["fact_types"])
++    path.write_text(json.dumps(root))
++    result = run_main(["consolidate", "candidates", str(path)])
++    assert result.returncode == 0, result.stderr
++    group = suggestions(json.loads(result.stdout))[0]
++    assert group["members"] == ["framework", "method"]
++    assert group["allowed_actions"] == (["leave", "merge"] if len(included) == 1 else ["leave"])
++
++
++def test_seed_text_cites_reference(workspace):
++    argv = _preview_argv(workspace, *args(workspace))
++    argv[argv.index("--format") + 1] = "text"
++    result = run_main(argv)
++    assert result.returncode == 0, result.stderr
++    assert "popular" in result.stdout.decode() and "publication_id" in result.stdout.decode()
++
++
++def test_equal_support_and_stale_decision(tmp_path):
++    from test_consolidation_loop import decision
++
++    from gnd.evolve.consolidation import step
++
++    doc = fixture("grown")
++    doc["fact_types"] = [f for f in doc["fact_types"] if f["id"] not in {"pf", "pm"}]
++    groups = suggestions(discover(tmp_path, doc))
++    assert [g["members"] for g in groups] == [["benchmark", "dataset"], ["framework", "method"]]
++    path = tmp_path / "grown.json"
++    current = step(path)
++    while current["group"]["signal"] != "reading-substitution":
++        step(path, decision=decision(current, "leave"))
++        current = step(path)
++    stale = decision(current, "leave", evidence_sha256="0" * 64)
++    with pytest.raises(ValueError, match="decision differs from the current model or selected group"):
++        step(path, decision=stale)
++
++
++def test_repurposed_seed_and_citation_fields(workspace):
++    seed_path = workspace["workspace"] / "seed.json"
++    seed = json.loads(seed_path.read_bytes())
++    finding, = preview(workspace, args(workspace))["findings"]
++    for citation, document in [(finding["seed_declaration"], seed), (finding["grown_declaration"], fixture("grown"))]:
++        obj = next(o for o in document["object_types"] if o["id"] == citation["object_id"])
++        assert citation["fields"] == ["description.row", "reference.mode", "reference.value_type"]
++        assert obj["description"]["row"].casefold() == finding["basis"]["row_meaning"]
++        assert obj["reference"]["value_type"] == finding["basis"]["value_type"]
++        assert obj["reference"]["mode"] == finding["basis"]["reference_mode"]
++    workspace["preview"].unlink()
++    next(o for o in seed["object_types"] if o["id"] == "work")["description"]["row"] = "One registered patent."
++    seed_path.write_text(json.dumps(seed))
++    assert preview(workspace, args(workspace))["reason"] == "seed-lineage-mismatch"
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index d77094c3..d1153208 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -78,6 +78,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('extraction-growth-feedback/evidence/GF2', 'authenticated extraction feedback summary'),
+         ('extraction-growth-feedback/evidence/GF3', 'GF3 public diagnostics'),
+         ('extraction-growth-feedback/evidence/GF4', 'GF4 public diagnostics'),
++        ('extraction-growth-feedback/evidence/GF3-review', 'GF3-review public diagnostics'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:

@@ -1,0 +1,324 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF4-review/cli-successors.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF4-review/cli-successors.json
+new file mode 100644
+index 00000000..0967ef42
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF4-review/cli-successors.json
+@@ -0,0 +1 @@
++{}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 4573e8e0..0456616e 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -48,7 +48,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### subsystem.extract
+ - does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations. Read source-bound extraction feedback for the next growth round.
+-- verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest, digest-based extraction bundle selection
++- verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest, digest-based extraction bundle selection, authenticate renamed roots under loader rules
+ - status: canonical
+ - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
+ - members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +12 more (graph.md)
+@@ -65,7 +65,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### subsystem.evolve
+ - does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
+-- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text
++- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
+ - status: canonical
+ - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
+ - members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, … +13 more (graph.md)
+@@ -470,7 +470,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### extract.service
+ - does: Write blind or value-list bundles, share labelled declarations across indexed prose, and authenticate disclosure mode, artifacts and include provenance [_cmd_extract].
+-- verbs: locate bundle index by original model digest, extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
++- verbs: locate bundle index by original model digest, extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency, retain model loader policy during digest selection
+ - in: Model path, output directory and optional guidelines and value-list flags
+ - out: Extraction files, artifact index, command exit or consumer index issue
+ - status: canonical
+@@ -1005,7 +1005,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.service
+ - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
+-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal
++- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal, bind requested outcomes to no-change refusals
+ - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
+ - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
+ - status: canonical
+@@ -1020,7 +1020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.schema
+ - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
+-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse
++- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse, name the no-change outcome refusal gate
+ - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
+ - out: Closed frozen Pydantic evidence records and canonical identity digests.
+ - status: canonical
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index f132dac5..093e8aad 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -339,12 +339,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
+ | `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
+ | `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
+ | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
+-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2263 | Report one staged pending finalization that has no completed record. |
+-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2317 | Refuse to start a *new* evolution over an incomplete published one. |
+-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2339 | Stage immutable evidence and publish only the candidate model CAS. |
+-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2600 | (no docstring) |
+-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2606 | (no docstring) |
+-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2610 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
++| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2270 | Report one staged pending finalization that has no completed record. |
++| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2324 | Refuse to start a *new* evolution over an incomplete published one. |
++| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2346 | Stage immutable evidence and publish only the candidate model CAS. |
++| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2607 | (no docstring) |
++| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2613 | (no docstring) |
++| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2617 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+ 
+ ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
+ Components: evolve.shape_matches
+diff --git a/src/gnd/evolve/models.py b/src/gnd/evolve/models.py
+index 91f7ae37..b6792efc 100644
+--- a/src/gnd/evolve/models.py
++++ b/src/gnd/evolve/models.py
+@@ -984,7 +984,7 @@ class OutcomeRefusal(_ClosedFrozenModel):
+     """The refusal that stopped a preview (GO2): its gate, its exit and its
+     message exactly as `gnd evolve preview` printed it."""
+ 
+-    gate: OutcomeGate
++    gate: OutcomeGate | Literal["no-change"]
+     exit: int = Field(ge=1, le=255)
+     message: NonEmptyString
+ 
+diff --git a/src/gnd/evolve/service.py b/src/gnd/evolve/service.py
+index b94abbe2..b6d8cb41 100644
+--- a/src/gnd/evolve/service.py
++++ b/src/gnd/evolve/service.py
+@@ -1832,8 +1832,24 @@ class EvolutionService:
+                 expected_population_sha256,
+             ),
+         )
++        # Bind policy verdicts for either the preview or a whole-proposal refusal.
++        outcome_values = (
++            {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
++                issue.operation_index: ("refused-by-policy", issue.cell)
++                for issue in policy_values.get("policy_issues") or ()})}
++            if operation_outcomes
++            else {}
++        )
++
+         if canonical_sha256(before_document) == canonical_sha256(candidate_document):
+-            raise EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
++            error = EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
++            if operation_outcomes:
++                error.outcome_refusal = OutcomeRefusalPending(
++                    gate="no-change", operation_outcomes=outcome_values["operation_outcomes"],
++                    before_model=CommittedText.from_text(before_text, media_type="application/yaml"),
++                    proposal=proposal,
++                )
++            raise error
+         # After the policy and every refusal, and read by nothing below: the
+         # report is advice (MG-R4), so it can neither pre-empt nor change one.
+         shape_values = (
+@@ -1856,15 +1872,6 @@ class EvolutionService:
+             collisions = reading_collisions(candidate_model, before=before_loaded_model, renames=renames)
+             if collisions:
+                 shape_values["reading_collisions"] = collisions
+-        # GO2: read by nothing below; a policy issue is its operation's refusal.
+-        outcome_values = (
+-            {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
+-                issue.operation_index: ("refused-by-policy", issue.cell)
+-                for issue in policy_values.get("policy_issues") or ()})}
+-            if operation_outcomes
+-            else {}
+-        )
+-
+         verbalization_text = render_model_verbalization(candidate_model)
+         before_verbalization_text = render_model_verbalization(before_loaded_model)
+         before_blob = CommittedText.from_text(before_text, media_type="application/yaml")
+diff --git a/src/gnd/extract/service.py b/src/gnd/extract/service.py
+index 2967e2ba..ff0d7bae 100644
+--- a/src/gnd/extract/service.py
++++ b/src/gnd/extract/service.py
+@@ -69,28 +69,31 @@ def _bounded_bytes(path: Path, *, cap: int) -> bytes:
+     return wire.read_regular_file_bytes(resolved.parent, resolved.name, label=str(path), max_bytes=cap)
+ 
+ 
+-def _index_for_digest(root, digest):
++def _index_for_digest(root, digest, expected_name):
+     names = []
+     with os.scandir(root) as entries:
+         for position, entry in enumerate(entries):
+             if position >= 4096:
+                 raise ExtractionBundleError("extraction bundle directory exceeds the selection limit")
+-            if entry.name.endswith(".artifacts.json"):
++            if entry.name.endswith(".artifacts.json") and not entry.is_dir(follow_symlinks=False):
+                 names.append(entry.name)
+                 if len(names) > 256:
+                     raise ExtractionBundleError("too many extraction indexes for digest selection")
+     match = None
+     for name in sorted(names):
+         raw, _ = wire.read_regular_bounded(root, name, max_bytes=1024 * 1024)
+-        index = _rf7_input.loads(raw)
++        try:
++            index = _rf7_input.loads(raw)
++        except ValueError:
++            continue
+         if not isinstance(index, dict) or not isinstance(index.get("model"), dict):
+-            raise ExtractionBundleError("invalid extraction bundle model binding")
++            continue
+         if index["model"].get("sha256") == digest:
+             if match is not None:
+                 raise ExtractionBundleError("ambiguous extraction bundle indexes for the same model sha256")
+             match = name.removesuffix(".artifacts.json"), index
+     if match is None:
+-        raise ExtractionBundleError("no extraction bundle index matches the root model sha256")
++        raise ExtractionBundleError(f"no extraction bundle index matches the root model sha256 (expected {expected_name} or a digest-matching alias)")
+     return match
+ 
+ 
+@@ -108,12 +111,13 @@ def _verify_artifact_index(
+         root_bytes = _bounded_bytes(Path(model_path), cap=MAX_MODEL_BYTES)
+         model_actual = wire.sha256_hex(root_bytes)
+         if verify_projection:
+-            stem, index = _index_for_digest(root, model_actual)
++            stem, index = _index_for_digest(root, model_actual, index_path.name)
+             required_artifacts = (f"{stem}.projection.schema.json",)
+         else:
+             if not index_path.is_file():
+                 raise ExtractionBundleError(f"the extraction bundle index at {index_path} does not exist", EXIT_NO_INPUT)
+-            raw_index, _ = wire.read_regular_bounded(root, index_path.name, max_bytes=1024 * 1024)
++            index_rel = index_path.resolve(strict=True).relative_to(root.resolve(strict=True))
++            raw_index, _ = wire.read_regular_bounded(root, index_rel.as_posix(), max_bytes=1024 * 1024)
+             index = _rf7_input.loads(raw_index)
+         if not isinstance(index, dict):
+             raise ExtractionBundleError("the extraction bundle index must be an object")
+@@ -142,9 +146,7 @@ def _verify_artifact_index(
+             names = _flattening_names(stem)
+             if index["flattening"] != names:
+                 raise ExtractionBundleError("invalid flattening artifact names")
+-            from gnd.model import load_model_bytes_composed
+-
+-            model = load_model_bytes_composed(root_bytes, source=model_path, root=Path(model_path).parent)
++            model = load_model(model_path)
+             if model._authored_sha256 != model_actual:
+                 raise ExtractionBundleError("the root model does not match the resolved include snapshot")
+             flat = flatten_model(model)
+@@ -154,9 +156,13 @@ def _verify_artifact_index(
+ 
+             guard_bytes(root_bytes, source=model_path, route="extraction bundle without a flattening binding")
+             if verify_projection:
+-                from gnd.model import load_model_bytes_composed
++                from gnd.model import load_model_bytes
+ 
+-                model = load_model_bytes_composed(root_bytes, source=model_path, root=Path(model_path).parent)
++                model = load_model_bytes(root_bytes, source=model_path)
++                if model.reference_populations:
++                    model = load_model(model_path)
++                    if model._authored_sha256 != model_actual:
++                        raise ExtractionBundleError("the root model does not match the resolved reference snapshot")
+ 
+         digests = {}
+         for rel in (*expected, *required_artifacts):
+@@ -175,7 +181,10 @@ def _verify_artifact_index(
+                     raise ExtractionBundleError(
+                         f"the indexed extraction artifact at {artifact_path} is missing", EXIT_NO_INPUT
+                     )
+-                raw, _ = wire.read_regular_bounded(root, rel, max_bytes=MAX_MODEL_BYTES)
++                read_rel = rel
++                if not verify_projection and model is None:
++                    read_rel = artifact_path.resolve(strict=True).relative_to(root.resolve(strict=True)).as_posix()
++                raw, _ = wire.read_regular_bounded(root, read_rel, max_bytes=MAX_MODEL_BYTES)
+                 recorded = str(index["artifacts"][rel]["sha256"])
+             actual = wire.sha256_hex(raw)
+             if actual != recorded:
+diff --git a/src/gnd/skills/gnd-extract/references/extraction-contract.md b/src/gnd/skills/gnd-extract/references/extraction-contract.md
+index 7223313e..f33a9295 100644
+--- a/src/gnd/skills/gnd-extract/references/extraction-contract.md
++++ b/src/gnd/skills/gnd-extract/references/extraction-contract.md
+@@ -11,7 +11,7 @@ Normative reference for [`../SKILL.md`](../SKILL.md). The verifier checks the si
+ 
+ The default sidecar location is the population path with its suffix replaced by `.extraction.json` — `extracted.population.json` → `extracted.population.extraction.json`. `gnd verify --sidecar PATH` overrides it.
+ 
+-Copy the bundle’s header template verbatim. Verify accepts another spelling or a renamed byte-identical copy of the model. It selects the unique bundle index with that model digest, checks the included bytes and projection, and validates the complete population header using the recorded extraction-time path. When more than one index matches, supply a bundle directory containing the intended index.
++Copy the bundle’s header template verbatim. Verify accepts another spelling or a renamed byte-identical copy of the model. It selects the unique bundle index with that model digest, checks the included bytes and projection, and validates the complete population header using the recorded extraction-time path. Roots that declare includes or reference populations retain the model loader’s safe-path rules. When more than one index matches, supply a bundle directory containing the intended index.
+ 
+ 
+ The population file itself carries **no** provenance. The interchange format is frozen; provenance lives in the sidecar, which is why the sidecar is mandatory rather than decorative.
+diff --git a/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md b/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
+index 0074a97b..bfddf164 100644
+--- a/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
++++ b/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
+@@ -4,7 +4,7 @@ This reference defines the public request, evidence, command, path, and exit con
+ [`../SKILL.md`](../SKILL.md). Read the shared [`../../gnd-orm-core/SKILL.md`](../../gnd-orm-core/SKILL.md)
+ for ORM-YAML and population syntax; this file does not restate that schema.
+ 
+-A valid proposal whose operations leave the authored model unchanged is refused at preview with exit 3 and reason `evolve:no-change`. This includes cancelling operations and changes in serialization alone. The host can discard the proposal. The command writes no successful preview for this case.
++A valid proposal whose operations leave the authored model unchanged is refused at preview with exit 3 and reason `evolve:no-change`. This includes cancelling operations and changes in serialization alone. The host can discard the proposal. When the host requests operation outcomes, the refusal report names the no-change gate and retains each operation’s individual verdict.
+ 
+ ## Contents
+ 
+diff --git a/tests/test_growth_feedback_repairs.py b/tests/test_growth_feedback_repairs.py
+index 5c5b74bd..5b5a3191 100644
+--- a/tests/test_growth_feedback_repairs.py
++++ b/tests/test_growth_feedback_repairs.py
+@@ -118,3 +118,33 @@ def test_refuse_invalid_bindings(handoff, mutation):
+     assert result["extraction"]["state"] == "failed"
+     if mutation == "ambiguous":
+         assert "ambiguous" in result["extraction"]["reason"]
++
++
++def test_no_change_emits_requested_outcomes(tmp_path):
++    doc = four_types()
++    coffee = doc["object_types"][1]
++    paths = _cli_workspace(tmp_path, (_op("modify", "object_types", coffee["id"], before=coffee, after=coffee),),
++                           before_text=json.dumps(doc))
++    report = paths["workspace"] / "outcomes.json"
++    result = run_main(_preview_argv(paths, "--operation-outcomes", "--outcome-report", str(report)))
++    assert result.returncode == 3 and not paths["preview"].exists()
++    payload = json.loads(report.read_bytes())
++    assert payload["refusal"]["gate"] == "no-change"
++    assert payload["refusal"]["exit"] == 3 and "evolve:no-change" in payload["refusal"]["message"]
++    assert [row["verdict"] for row in payload["operation_outcomes"]] == ["admitted"]
++
++
++def test_unrelated_sibling_entries(handoff):
++    Path("bundle/other.artifacts.json").write_text("[]")
++    Path("bundle/directory.artifacts.json").mkdir()
++    assert verify("model.orm.yaml")["extraction"]["state"] == "ran"
++
++
++def test_named_bundle_allows_contained_artifact_link(handoff):
++    from gnd.extract.service import _artifact_index_issue
++
++    leaf = next(Path("bundle").glob("*.applicable.json"))
++    target = leaf.with_name("saved-applicable.json")
++    leaf.rename(target)
++    leaf.symlink_to(target.name)
++    assert _artifact_index_issue("model.orm.yaml", "bundle", (leaf.name,)) is None
+diff --git a/tests/test_lx1_flattening.py b/tests/test_lx1_flattening.py
+index de338b54..5df3a793 100644
+--- a/tests/test_lx1_flattening.py
++++ b/tests/test_lx1_flattening.py
+@@ -335,6 +335,9 @@ def test_renamed_verify_root_binds_same_includes(handoff):
+     renamed = model.with_name("relocated.orm.json")
+     renamed.write_bytes(model.read_bytes())
+     assert verify((renamed, bundle, population)) == 0
++    alias = model.with_name("linked-root.json")
++    alias.symlink_to(renamed)
++    assert verify((alias, bundle, population)) == 3
+     child = model.parent / json.loads(model.read_bytes())["includes"][0]["path"]
+     child.write_bytes(child.read_bytes() + b" ")
+     assert verify((renamed, bundle, population)) == 3
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index d1153208..8802f5f6 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -79,6 +79,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('extraction-growth-feedback/evidence/GF3', 'GF3 public diagnostics'),
+         ('extraction-growth-feedback/evidence/GF4', 'GF4 public diagnostics'),
+         ('extraction-growth-feedback/evidence/GF3-review', 'GF3-review public diagnostics'),
++        ('extraction-growth-feedback/evidence/GF4-review', 'GF4-review public diagnostics'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:

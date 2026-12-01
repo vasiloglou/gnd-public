@@ -1,0 +1,70 @@
+{
+  "base": "6f337f37",
+  "claims": [
+    "Test the five GF4 repairs: missing-index diagnostics, requested refusal outcomes including policy verdicts, loader parity for authored roots, contained links on the named bundle route, and unrelated malformed siblings. Decide whether a remaining defect blocks phase close."
+  ],
+  "created": "2026-12-01T23:48:09.689762+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/reviews/phase-GF4-r2/diff.patch",
+      "sha256": "4cc41b0abaf484fe0b300d569a2dc6bea20ae566dbdc20ac68d589198e33196a"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF4-review/cli-successors.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "e143683c7b000adf22ada73feb3e5f79f23c8c67873ff13c83dab5fe14690689"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "cf448008b35a737a12c524a5c0043c3c713b0c8d5229c4599b8fa3ba1d9d1c6d"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "d452eee7efc59b400b2dc959f78617734959d2c5cd450308d9abd8d50618799b"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "bbad19dcf42e8765891af28c9e03839f3e543cddfa58e4b6fc2a8b1965e81b20"
+    },
+    {
+      "path": "src/gnd/extract/service.py",
+      "sha256": "61023c0ac9839dc222b814de4bf2a7abefe4dc87e140f7e61ffea5c348cf9b97"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/references/extraction-contract.md",
+      "sha256": "cf475e71bef9131cbbbf7b9b0542b6e3b34da39a0a4de04448c70467d37387e8"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-evolve/references/evolution-contract.md",
+      "sha256": "d13efabd83effb5a5fabb69bd6f2b07574907b20238f7fc0d136260439750bb5"
+    },
+    {
+      "path": "tests/test_growth_feedback_repairs.py",
+      "sha256": "92b0ff632d10adc5fda33f9767aba05177cd6e27b84a44ca63cf20105c07ca4b"
+    },
+    {
+      "path": "tests/test_lx1_flattening.py",
+      "sha256": "2a693df52ce68dd881e56061266d39b0a386b86ad0a7c9e15c10288c646ca108"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "506f471f745488b65709deaf0b0d38963cc93a51e5db56f7c5f584f25ae2b01e"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF4-spec.md",
+      "sha256": "8a542b5da38a4452489281b1e1eec4354321624cb31a443d3a42aadbbd875c24"
+    }
+  ],
+  "head": "00291b4c1d9c827c8a8c858cb9c237782f4d8477",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Test the five GF4 repairs: missing-index diagnostics, requested refusal outcomes including policy verdicts, loader parity for authored roots, contained links on the named bundle route, and unrelated malformed siblings. Decide whether a remaining defect blocks phase close.",
+  "subject": "phase",
+  "version": 1
+}

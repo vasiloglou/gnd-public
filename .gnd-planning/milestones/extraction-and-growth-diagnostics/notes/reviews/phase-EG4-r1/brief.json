@@ -1,0 +1,90 @@
+{
+  "base": "e9a8488d",
+  "claims": [
+    "All compatible player-multiset substitutions are returned on completion, earlier witnesses are preserved on exhaustion, and earlier kind-report previews still apply."
+  ],
+  "created": "2026-12-01T17:27:56.569857+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG4-r1/diff.patch",
+      "sha256": "41613b66d55a69384b8732ae06b930ae4eb0ae8e12029d9c0dff6fb28befb302"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/cli-successors.json",
+      "sha256": "9b7a090201e01dc3fe5f94d8034795f3e37a3212b132a8e782faa99d7413ea39"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json",
+      "sha256": "547b1fb1d2393744a19662dcebc5c91cc6a47636d97c735229ac7c3568d194eb"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "6e9ff67eed97d65d310f88e18657522c1d30111913c612cc60f1f1a8d6f36ec4"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "a499d5d7483d76dfa8aa1a66f435feedf3375d8371a6e3b11052af65083f43e6"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "8b8854ddf3199f9e98ecb2a09c01f70ef9e4bb86f6b4fc886c1cc3f387e23e6c"
+    },
+    {
+      "path": "src/gnd/evolve/cli_service.py",
+      "sha256": "4af6d32d19baff4e1d5c5ff3072313d698fdbd35891aa0b490d3c6bd0f2ad8f8"
+    },
+    {
+      "path": "src/gnd/evolve/kinds.py",
+      "sha256": "7dbf2084e99161e03e2ecb35c671d0671b063d048d466ffc54b0ea6cf656b613"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "8410e2865cb08f696188f0b54b4a46f958209bf59d0462803a316c48cdc220e5"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "f5d8d64936246dda4df5370b1d10b8a3dec36122485bb47219f637e62eded591"
+    },
+    {
+      "path": "src/gnd/evolve/substitutions.py",
+      "sha256": "9abbae7323c4ed9a7ce4cdbe84792b4417393fa05dc302752b10d0576fcc0297"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-evolve/references/evolution-contract.md",
+      "sha256": "4c06ef056f4401e25996abc3c1d274e90b6a910b00d0f9496b846837f969c24c"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/references/unattended-growth.md",
+      "sha256": "03aedee9a05d70a50864df2a98dc745f812be07bbc16ad3904f85276c587a0f9"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "a4632ffed92862e71420e0a975d64d720b82ada86ebd6d01eb4f9abc035a3d77"
+    },
+    {
+      "path": "tests/test_evolve_substitutions.py",
+      "sha256": "9d7968f596369e94b00aeac25e07b101d51ac9f08524c9826954670b3f16584b"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "4d32f777a57f23e7a87b4cde1a873db438728112eff3854ae73d4842045164e9"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "cc130c691874772f5ae416f560dccc613594ca180e88e14188d595401a7a6f01"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG4-spec.md",
+      "sha256": "001895d9676c95d7c1d0b916ef74d60d9c3b8a259e06ff4014fe7b2c2294633b"
+    }
+  ],
+  "head": "25bb39e1c6fc6299394c5c45a270836731bfcc3e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can legal models refute the reported fact witnesses, budget accounting, completeness or historical replay? Exercise an untested mapping and counterexample for new branches and iteration.",
+  "subject": "phase",
+  "version": 1
+}

@@ -758,3 +758,8 @@ destinations. This is single-leaf CAS, with no multi-file atomicity claim.
 Include-bearing linked-project evolution remains refused.
 
 Within a document, separate observations of the same typed tuple require disjoint citation intervals. Narrowing a previous citation adds no evidence.
+
+
+### Identical forward readings
+
+When a preview creates a new pair of indistinguishable fact IDs, the optional `reading_collisions` array gives the rendered forward reading, the ordered player IDs including repetitions, the sorted final members, the added IDs and the earlier groups of pre-existing members. Two old members in different prior groups now collide for the first time. Each new ID also collides with the other final members. An unchanged group produces no entry. Preview and apply still accept a deliberately shared reading. Ordinary `gnd validate` reports one `fact:identical-reading` warning for each current group, naming its fact IDs.

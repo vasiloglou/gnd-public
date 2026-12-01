@@ -375,6 +375,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
                 print(f"  population: {claim.population_check.sha256}")
                 for row in claim.population_check.admitted:
                     print(f"  population-admitted: {row.operation_index} {row.reference}")
+        for collision in claim.reading_collisions or ():
+            print(f"  identical reading: {', '.join(collision.members)}")
         for group in claim.shape_matches or ():
             added = ",".join(member.fact_type for member in group.added)
             existing = ",".join(member.fact_type for member in group.existing) or "-"
@@ -914,6 +916,7 @@ def _cmd_evolve_apply(
             policy=policy,
             populated=populated_args,
             shape_report=shape_report,
+            report_collisions=reviewed.reading_collisions is not None,
             check_population=population_relative,
             expected_population_sha256=_reviewed_population_sha256(reviewed),
             previous_includes=history,
@@ -942,6 +945,7 @@ def _cmd_evolve_apply(
                 policy=policy,
                 populated=populated_args,
                 shape_report=shape_report,
+                report_collisions=reviewed.reading_collisions is not None,
                 check_population=population_relative,
                 expected_population_sha256=_reviewed_population_sha256(reviewed),
             previous_includes=history,

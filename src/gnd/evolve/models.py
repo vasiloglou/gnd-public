@@ -822,6 +822,14 @@ class BlastRadiusReport(_ClosedFrozenModel):
         return self
 
 
+class ReadingCollision(_ClosedFrozenModel):
+    reading: str
+    players: tuple[StableId, ...]
+    members: tuple[StableId, ...]
+    added: tuple[StableId, ...]
+    prior_groups: tuple[tuple[StableId, ...], ...]
+
+
 class _EvolutionPreviewV1(_ClosedFrozenModel):
     schema_version: Literal[LEGACY_EVOLUTION_SCHEMA_VERSION] = (
         LEGACY_EVOLUTION_SCHEMA_VERSION
@@ -832,6 +840,7 @@ class _EvolutionPreviewV1(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport
@@ -847,6 +856,7 @@ class _EvolutionPreviewV2(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport
@@ -885,7 +895,7 @@ _POLICY_FIELDS = ("policy", "populated_args", "populated", "policy_issues")
 #: Every optional preview field omitted when unset: the policy's four, the
 #: shape report's one (MG3) and the population check's one (UG2), under the
 #: same rule.
-_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "shape_matches", "population_check",
+_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "reading_collisions", "shape_matches", "population_check",
                             "before_includes", "candidate_includes", "operation_outcomes")
 
 
@@ -1145,6 +1155,7 @@ class EvolutionPreview(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport

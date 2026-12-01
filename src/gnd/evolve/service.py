@@ -1665,6 +1665,7 @@ class EvolutionService:
         policy: str | None = None,
         populated: Sequence[str] = (),
         shape_report: bool = False,
+        report_collisions: bool = True,
         check_population: str | None = None,
         expected_population_sha256: str | None = None,
         previous_includes=None,
@@ -1816,6 +1817,12 @@ class EvolutionService:
             if shape_report
             else {}
         )
+        if report_collisions:
+            from gnd.vocabulary import reading_collisions
+
+            collisions = reading_collisions(candidate_model, before=before_loaded_model)
+            if collisions:
+                shape_values["reading_collisions"] = collisions
         # GO2: read by nothing below; a policy issue is its operation's refusal.
         outcome_values = (
             {"operation_outcomes": _outcomes.outcomes(proposal.operations, {

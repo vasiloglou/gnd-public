@@ -115,28 +115,28 @@ Stable in-process access to GND validation and checking reports.
 | `CheckReceipt` | class | 138 | Proof, held in this process only, that GND checked a population against a model. |
 | `ReceiptRefused` | class(ValueError) | 166 | A checked pre-state receipt cannot be reused for this transition. |
 | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 671 | Validate a model path or reuse a loaded model, returning its report. |
-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 683 | Check one population and return the same payload emitted by the CLI. |
-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 756 | Count bounded directed paths in explicitly covered asserted graph relations. |
-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 764 | Check supported constraints against an existing read-only local DuckDB snapshot. |
-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 772 | Check a snapshot and select bounded derived rows from that execution. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 837 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 892 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1079 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1107 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1168 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1190 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1233 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1262 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1379 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1403 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1418 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1426 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1436 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1445 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1457 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1460 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1463 | (no docstring) |
+| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 679 | Validate a model path or reuse a loaded model, returning its report. |
+| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 691 | Check one population and return the same payload emitted by the CLI. |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 764 | Count bounded directed paths in explicitly covered asserted graph relations. |
+| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 772 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 780 | Check a snapshot and select bounded derived rows from that execution. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1087 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1115 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1176 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1198 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1241 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1270 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1387 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1411 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1426 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1434 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1444 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1453 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1465 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1468 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1471 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -1528,7 +1528,9 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `reading_text(reading) -> str` | function | 19 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
-| `render_verbalization(model) -> str` | function | 97 | The constraint-blind verbalization document for ``model``. |
+| `exact_reading_key(fact) -> tuple[str, tuple[str, ...]]` | function | 39 | The published forward reading and its ordered role-player IDs. |
+| `reading_collisions(model, *, before)` | function | 46 | Group distinct IDs by exact reading and partition members by prior key. |
+| `render_verbalization(model) -> str` | function | 131 | The constraint-blind verbalization document for ``model``. |
 
 ## gnd.yaml_comments — `src/gnd/yaml_comments.py`
 Components: infra.yaml_comments

@@ -36,6 +36,40 @@ def reading_text(reading: Any) -> str:
     return _PLACEHOLDER.sub(replace, str(reading or ""))
 
 
+def exact_reading_key(fact: dict[str, Any]) -> tuple[str, tuple[str, ...]]:
+    """The published forward reading and its ordered role-player IDs."""
+    return reading_text(fact["reading"]), tuple(
+        role["object_type"] for role in ordered_declared_roles(fact)
+    )
+
+
+def reading_collisions(model, *, before=None):
+    """Group distinct IDs by exact reading and partition members by prior key."""
+    old_keys = {} if before is None else {
+        fact["id"]: exact_reading_key(fact) for fact in ModelIndex.for_model(before).iter_fact_types_shared()
+    }
+    buckets = {}
+    for fact in ModelIndex.for_model(model).iter_fact_types_shared():
+        buckets.setdefault(exact_reading_key(fact), []).append(fact["id"])
+    result = []
+    for (reading, players), members in sorted(buckets.items()):
+        if len(members) < 2:
+            continue
+        existing = {}
+        added = []
+        for member in sorted(members):
+            if member in old_keys:
+                existing.setdefault(old_keys[member], []).append(member)
+            else:
+                added.append(member)
+        if before is None or added or len(existing) > 1:
+            result.append({
+                "reading": reading, "players": players, "members": tuple(sorted(members)),
+                "added": tuple(added), "prior_groups": tuple(sorted(map(tuple, existing.values()))),
+            })
+    return result
+
+
 def _display(by_id: dict[str, dict[str, Any]], oid: Any) -> str:
     object_type = by_id.get(str(oid)) or {}
     return _neutralize(object_type.get("name") or oid)

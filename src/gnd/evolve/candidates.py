@@ -11,6 +11,7 @@ from gnd.model._validation import _PLACEHOLDER
 from gnd.model_index import ModelIndex
 from gnd.refscheme import role_player_signature
 from gnd.values import identity_key
+from gnd.vocabulary import exact_reading_key
 
 DEFAULT_MAX_ITEMS = 20_000_000
 DEFAULT_MAX_PAIRS = 1_000_000
@@ -135,6 +136,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
     observed = defaultdict(set)
     observations = defaultdict(list)
     buckets = defaultdict(list)
+    exact = defaultdict(list)
     name_index = defaultdict(list)
     labels = {}
 
@@ -290,6 +292,8 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                     player: object_locations.get(player, []) for player in sorted(set(players))
                 }
                 item["reading"] = element["reading"]
+                # The admitted fact and its roles were charged during the evidence scan.
+                exact[exact_reading_key(element)].append(identifier)
                 buckets["role-players", kind, role_player_signature(roles)].append(identifier)
                 shape = _reading_shape(element["reading"], players, spans_by_object)
                 buckets["reading-shape", kind, shape].append(identifier)
@@ -299,6 +303,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 charge("items")
                 if host is None:
                     global_constraints.append({"ref": ref, "constraint": constraint})
+        for members in exact.values():
+            if len(members) > 1:
+                emit("identical", "fact", members, 100)
         for identifier, values in sorted(observed.items()):
             if len(values) == 1 and identifier not in foreign and ("object", identifier) in evidence:
                 evidence["object", identifier]["observations"] = sorted(

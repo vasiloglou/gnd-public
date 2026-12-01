@@ -1187,8 +1187,56 @@ class KindReportV2(KindReport):
     fact_matches: tuple[FactMatch, ...]
 
 
+class SeedLocator(_ClosedFrozenModel):
+    path: NonEmptyString
+    sha256: Sha256String
+
+
+    @field_validator("path")
+    @classmethod
+    def _seed_relative(cls, value):
+        return _relative_posix(value, "seed model path")
+
+
+class KindCitation(_ClosedFrozenModel):
+    snapshot_sha256: Sha256String
+    object_id: StableId
+    origin: NonEmptyString
+    fields: tuple[str, ...]
+
+
+class KindPurpose(_ClosedFrozenModel):
+    reference_mode: Literal["popular"]
+    value_type: StableId
+    row_meaning: NonEmptyString
+
+
+class SeedFinding(_ClosedFrozenModel):
+    seed_kind: StableId
+    grown_kind: StableId
+    seed_uses: int = Field(ge=0)
+    grown_uses: int = Field(ge=0)
+    seed_fact_ids: tuple[StableId, ...]
+    grown_fact_ids: tuple[StableId, ...]
+    basis: KindPurpose
+    seed_declaration: KindCitation
+    grown_declaration: KindCitation
+
+
+class SeedReuse(_ClosedFrozenModel):
+    status: Literal["complete", "incomplete", "unavailable"]
+    reason: Literal["seed-not-supplied", "seed-lineage-mismatch", "kind-limit"] | None
+    seed: SeedLocator | None
+    findings: tuple[SeedFinding, ...]
+
+
+class KindReportV3(KindReportV2):
+    version: Literal[3]
+    seed_reuse: SeedReuse
+
+
 class _EvolutionPreviewV3(_EvolutionPreviewV2):
-    kind_report: KindReportV2 | KindReport | None = None
+    kind_report: KindReportV3 | KindReportV2 | KindReport | None = None
     reading_collisions: tuple[ReadingCollision, ...] | None = None
     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
     proposal: _EvolutionProposalV3
@@ -1211,7 +1259,7 @@ class EvolutionPreview(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
-    kind_report: KindReportV2 | KindReport | None = None
+    kind_report: KindReportV3 | KindReportV2 | KindReport | None = None
     reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool

@@ -76,6 +76,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
         ('extraction-and-growth-diagnostics/evidence/PR399', 'PR399 public diagnostic changes'),
         ('extraction-growth-feedback/evidence/GF1', 'per-declaration String vocabulary in extractor prose'),
         ('extraction-growth-feedback/evidence/GF2', 'authenticated extraction feedback summary'),
+        ('extraction-growth-feedback/evidence/GF3', 'GF3 public diagnostics'),
     ):
         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
         if not intake:

@@ -9,6 +9,7 @@ from gnd.artifacts import canonical_json_bytes, sha256_hex
 from gnd.evolve.nominations import located_spans, resolve_assessments
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_index import ModelIndex
+from gnd.model_queries import ordered_declared_roles
 from gnd.refscheme import role_player_signature
 from gnd.values import identity_key
 from gnd.vocabulary import exact_reading_key
@@ -16,7 +17,7 @@ from gnd.vocabulary import exact_reading_key
 DEFAULT_MAX_ITEMS = 20_000_000
 DEFAULT_MAX_PAIRS = 1_000_000
 ITEMS_HELP = "maximum charged work items (default %(default)s)"
-PAIRS_HELP = "maximum distinct name pairs compared (default %(default)s)"
+PAIRS_HELP = "maximum distinct candidate pairs compared (default %(default)s)"
 LIMIT_REASONS = frozenset({"items-limit", "pairs-limit"})
 
 
@@ -123,6 +124,49 @@ def _reading_shape(reading, players, spans_by_object):
     )
 
 
+def _substitution_pairs(facts, objects, charge, counted):
+    """Index single-slot holes in complete forward templates before pairing players."""
+    buckets = defaultdict(dict)
+    for fact_id, fact in facts:
+        reading = fact["reading"]
+        roles = ordered_declared_roles(fact)
+        charge("items", len(reading) + len(roles))
+        parts = []
+        end = 0
+        for match, role in zip(_PLACEHOLDER.finditer(reading), roles, strict=True):
+            parts.append(("literal", unicodedata.normalize("NFC", reading[end:match.start()])))
+            qualifier = match.group()[1:-1].partition(":")[2].strip()
+            parts.append(("player", role["object_type"], qualifier))
+            end = match.end()
+        parts.append(("literal", unicodedata.normalize("NFC", reading[end:])))
+        for slot, role in enumerate(roles):
+            player = role["object_type"]
+            if objects[player]["kind"] != "entity":
+                continue
+            charge("items", len(reading) + len(parts))
+            position = 2 * slot + 1
+            key = (*parts[:position], ("hole", parts[position][2]), *parts[position + 1:])
+            buckets[(key, slot)].setdefault(player, (fact_id, reading))
+    found = defaultdict(list)
+    for (key, slot), entries in sorted(buckets.items(), key=lambda row: canonical_json_bytes(row[0])):
+        for a, b in combinations(sorted(entries), 2):
+            charge("items", len(entries[a][1]) + len(entries[b][1]) + 1)
+            pair = ("object", a, b)
+            if pair not in counted:
+                charge("pairs")
+                counted.add(pair)
+            found[a, b].append({"slot": slot, "template": key, "left_fact": entries[a][0],
+                                "right_fact": entries[b][0], "left_reading": entries[a][1],
+                                "right_reading": entries[b][1]})
+    return found
+
+
+def _group_order(group):
+    if group["signal"] == "reading-substitution":
+        return -group["score"], 1, -group["distinct_templates"], group["members"]
+    return -group["score"], 0, group["group_id"]
+
+
 def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS,
                         nominations=(), inventory=False, document_paths=(), _compared=None):
     """Return deterministic groups, provenance and explicit charged work."""
@@ -152,6 +196,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
     exact = defaultdict(list)
     name_index = defaultdict(list)
     labels = {}
+    facts_by_arity = defaultdict(list)
 
     def emit(signal, kind, ids, score, assessment=None):
         members = sorted(ids)
@@ -260,13 +305,15 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                     })
                 if kind == "fact":
                     exact[exact_reading_key(element)].append(identifier)
+                    if _compared is None:
+                        facts_by_arity[len(roles)].append((identifier, element))
                 if identifier in foreign:
                     if kind == "fact":
                         evidence[kind, identifier] = {
                             "id": identifier, "reading": element["reading"], "spans": spans,
                             "role_players": tuple(roles.values()), "root_owned": False,
                         }
-                    if kind == "object" and identifier in nominated_ids:
+                    if kind == "object" and (identifier in nominated_ids or element.get("kind") == "entity"):
                         evidence[kind, identifier] = {"id": identifier, "name": element.get("name") or identifier,
                                                       "spans": spans, "root_owned": False}
                     continue
@@ -367,6 +414,15 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 if restrictions.setdefault((a, b), interpretation) != interpretation:
                     raise ValueError("conflicting assessments of the same entity pair")
             emit("nominated", "object", ordered, 90, (claim, rationale))
+        if _compared is None:  # Cross-model discovery owns its own mapping signals.
+            comparable = (row for rows in facts_by_arity.values() if len(rows) > 1 for row in rows)
+            for members, witnesses in _substitution_pairs(comparable, objects, charge, counted).items():
+                emit("reading-substitution", "object", members, 90)
+                group = groups[-1]
+                group.update(distinct_templates=len(witnesses), witnesses=witnesses,
+                             evidence_sha256=_digest([group["evidence"], witnesses]))
+                if foreign.intersection(members):
+                    group["allowed_actions"] = ["leave"]
     except _Limit as error:
         reason = str(error) + "-limit"
     else:
@@ -378,5 +434,5 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         "complete": reason == "complete",
         "reason": reason,
         "work": work,
-        "groups": sorted(groups, key=lambda g: (-g["score"], g["group_id"])),
+        "groups": sorted(groups, key=_group_order),
     }

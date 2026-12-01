@@ -479,6 +479,8 @@ def _sample_document_successor(command):
     if command == "preview":
         parser.add_argument("--kind-report", action="store_true",
                             help="report sample references and alternative existing kinds")
+        parser.add_argument("--seed-model", help="original seed model beneath the workspace")
+        parser.add_argument("--seed-sha256", help="expected digest of the original seed bytes")
     if command == "apply":
         for actions in (parser._actions, parser._optionals._group_actions):
             actions.remove(added)
@@ -669,7 +671,7 @@ def _count_cli_successor(base):
             leaf.add_argument("--nominations", help="review a model-bound entity assessment file")
             leaf.add_argument("--inventory", action="store_true", help="include the declaration inventory")
             leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")
-            leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct name pairs compared (default %(default)s)")
+            leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct candidate pairs compared (default %(default)s)")
         if name != "why-not":
             continue
         for count_name, help_text in additions.items():

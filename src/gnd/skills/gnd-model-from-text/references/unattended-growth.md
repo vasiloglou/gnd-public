@@ -495,6 +495,9 @@ non-additive proposal (`gnd evolve preview` without `--policy`).
 
 During preview, add `--kind-report` to inspect sample scope and candidate existing kinds. If CoffeeBench is the one observed reference and the source describes an individual benchmark, record CoffeeBench as a row of Benchmark and cite the passage. Keep a legitimate subtype such as ClinicalBenchmark when the source declares a distinct eligibility rule and provides several separate benchmark references. Record the passage and reason beside the decision. A shared suffix or a singleton in a small sample alone cannot settle that choice.
 
+For a seed-reuse comparison, add `--seed-model PATH --seed-sha256 HEX` to `--kind-report`. Keep the original seed and pinned includes available beneath the workspace for preview and apply. The report compares each seed entity used by zero or one candidate fact types against grown entities used by at least two. Each fact counts once per kind. Inspect the cited declarations for the same direct popular reference value type and matching normalized row description. The report marks missing or incompatible seed provenance unavailable and unfinished work incomplete. A match asks the grower to reconsider the next proposal.
+
+
 The kind report's fact matches show existing readings that would have the same role players after substituting candidate kinds. Compare the meanings in the source. A customer collecting an order and a customer preparing an order can justify two distinct relations with the same players. Retain both when the text supports the distinction. Record the evidence and inspect the report's completeness before treating the search as exhaustive.
 
 Check candidate_fact and candidate_reading_and_players_match before interpreting a base reading as a live alternative. A null candidate ID marks a removed preimage, including a deletion followed by reuse of its ID.

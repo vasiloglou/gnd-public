@@ -36,6 +36,15 @@ def decision(info, action, **more):
             "evidence_sha256": group["evidence_sha256"], "actor": "owner:fixture", "action": action, **more}
 
 
+def next_reference_group(path):
+    """Leave advisory reading groups before exercising reference-type mutation."""
+    info = step(path)
+    while info["group"]["signal"] == "reading-substitution":
+        assert step(path, decision=decision(info, "leave"))["reason"] == "completed"
+        info = step(path)
+    return info
+
+
 def merge(path, doc, *, preserve=True, extra=()):
     source, target = doc["fact_types"]
     after = deepcopy(target)
@@ -485,7 +494,7 @@ def test_merge_reference_value_types(tmp_path, change):
     original = json.dumps({"version": 1, "object_types": objects, "fact_types": facts})
     path.write_text(original)
     (tmp_path / "model.verbalization.txt").write_text("original")
-    info = step(path)
+    info = next_reference_group(path)
     assert set(info["group"]["members"]) == {removed["id"], survivor["id"]}
     service = EvolutionService(model_path=path, evidence_root=tmp_path)
     proposal = policy._proposal(original, tuple(operations))
@@ -548,7 +557,7 @@ def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path, resolution)
                            "fact_types": facts, "constraints": [rule] if resolution == "value-type" else []})
     path.write_text(original)
     (tmp_path / "model.verbalization.txt").write_text("original")
-    info = step(path)
+    info = next_reference_group(path)
     assert set(info["group"]["members"]) == {left["id"], right["id"]}
     after = deepcopy(parents[0])
     after["reference"]["value_type"] = right["id"]

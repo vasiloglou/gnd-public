@@ -75,8 +75,8 @@ Components: cli.evolve_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 200 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 212 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 202 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 214 | (no docstring) |
 
 ## gnd.commands.exp — `src/gnd/commands/exp.py`
 Components: cli.exp_command

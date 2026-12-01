@@ -1,0 +1,927 @@
+{
+  "A": {
+    "answers": {
+      "0/measurement_count": [
+        {
+          "total": 1,
+          "work": "W1"
+        }
+      ],
+      "0/qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "0/rate": [
+        {
+          "value": 3.0,
+          "work": "W1"
+        }
+      ],
+      "0/reported_backend_name": [
+        {
+          "name": "alternate-A"
+        },
+        {
+          "name": "engine-A"
+        }
+      ],
+      "0/unqualified": [],
+      "1/measurement_count": [
+        {
+          "total": 1,
+          "work": "W1"
+        }
+      ],
+      "1/qualifies": [],
+      "1/rate": [
+        {
+          "value": 1.0,
+          "work": "W1"
+        }
+      ],
+      "1/reported_backend_name": [
+        {
+          "name": "alternate-A"
+        },
+        {
+          "name": "engine-A"
+        }
+      ],
+      "1/unqualified": [
+        {
+          "work": "W1"
+        }
+      ]
+    },
+    "checks": {
+      "fact_types[measurement].constraints[0]": "pass",
+      "fact_types[supports].constraints[0]": "pass"
+    },
+    "projection": {
+      "backend_name": [
+        {
+          "name": "engine-A"
+        },
+        {
+          "name": "alternate-A"
+        }
+      ],
+      "listed": [
+        {
+          "entry": "shared"
+        }
+      ],
+      "measured_work": [
+        {
+          "work": "W1"
+        }
+      ],
+      "measurement": [
+        {
+          "denominator": 2,
+          "numerator": 6,
+          "work": "W1"
+        }
+      ],
+      "measurement_count": [
+        {
+          "total": 1,
+          "work": "W1"
+        }
+      ],
+      "qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "rate": [
+        {
+          "value": 3,
+          "work": "W1"
+        }
+      ],
+      "reported_backend_name": [
+        {
+          "name": "engine-A"
+        },
+        {
+          "name": "alternate-A"
+        }
+      ],
+      "supports": [
+        {
+          "backend": "B-A",
+          "claim": "C-A"
+        }
+      ]
+    },
+    "rules": {
+      "measurement_count": {
+        "depends_on": [
+          "measurement",
+          "measured_work"
+        ],
+        "rule": {
+          "aggregate": {
+            "as": "$total",
+            "domain": {
+              "bind": {
+                "work": "$w"
+              },
+              "fact_type": "measured_work"
+            },
+            "fn": "count",
+            "of": "$n",
+            "over": [
+              "$n",
+              "$d"
+            ]
+          },
+          "body": [
+            {
+              "bind": {
+                "denominator": "$d",
+                "numerator": "$n",
+                "work": "$w"
+              },
+              "fact_type": "measurement"
+            }
+          ],
+          "head": {
+            "total": "$total",
+            "work": "$w"
+          }
+        }
+      },
+      "qualifies": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "value": "$v",
+                "work": "$w"
+              },
+              "fact_type": "rate"
+            }
+          ],
+          "head": {
+            "work": "$w"
+          },
+          "where": [
+            {
+              "left": "$v",
+              "operator": ">",
+              "right": 2
+            }
+          ]
+        }
+      },
+      "rate": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "denominator": "$d",
+                "numerator": "$n",
+                "work": "$w"
+              },
+              "fact_type": "measurement"
+            }
+          ],
+          "head": {
+            "value": {
+              "args": [
+                {
+                  "args": [
+                    "$n",
+                    "$d"
+                  ],
+                  "fn": "div"
+                },
+                2
+              ],
+              "fn": "round"
+            },
+            "work": "$w"
+          }
+        }
+      },
+      "reported_backend_name": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "name": "$v"
+              },
+              "fact_type": "backend_name"
+            }
+          ],
+          "head": {
+            "name": "$v"
+          }
+        }
+      },
+      "unqualified": {
+        "depends_on": [
+          "rate",
+          "qualifies"
+        ],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "value": "$v",
+                "work": "$w"
+              },
+              "fact_type": "rate"
+            }
+          ],
+          "head": {
+            "work": "$w"
+          },
+          "negate": [
+            {
+              "bind": {
+                "work": "$w"
+              },
+              "fact_type": "qualifies"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "B": {
+    "answers": {
+      "0/qualifies": [],
+      "0/rate": [
+        {
+          "value": 2.0,
+          "work": "W1"
+        }
+      ],
+      "0/reported_backend_name": [
+        {
+          "name": "engine-B"
+        }
+      ],
+      "0/reported_method_name": [
+        {
+          "name": "method-B"
+        }
+      ],
+      "1/qualifies": [],
+      "1/rate": [
+        {
+          "value": 2.0,
+          "work": "W1"
+        }
+      ],
+      "1/reported_backend_name": [
+        {
+          "name": "engine-B"
+        }
+      ],
+      "1/reported_method_name": [
+        {
+          "name": "method-B"
+        }
+      ]
+    },
+    "checks": {
+      "fact_types[measurement].constraints[0]": "pass",
+      "fact_types[supports].constraints[0]": "pass"
+    },
+    "projection": {
+      "backend_name": [
+        {
+          "name": "engine-B"
+        }
+      ],
+      "listed": [
+        {
+          "entry": "shared"
+        }
+      ],
+      "measurement": [
+        {
+          "denominator": 4,
+          "numerator": 8,
+          "work": "W1"
+        }
+      ],
+      "method_name": [
+        {
+          "name": "method-B"
+        }
+      ],
+      "rate": [
+        {
+          "value": 2,
+          "work": "W1"
+        }
+      ],
+      "reported_backend_name": [
+        {
+          "name": "engine-B"
+        }
+      ],
+      "reported_method_name": [
+        {
+          "name": "method-B"
+        }
+      ],
+      "supports": [
+        {
+          "backend": "B-B",
+          "claim": "C-B"
+        }
+      ]
+    },
+    "rules": {
+      "qualifies": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "value": "$v",
+                "work": "$w"
+              },
+              "fact_type": "rate"
+            }
+          ],
+          "head": {
+            "work": "$w"
+          },
+          "where": [
+            {
+              "left": "$v",
+              "operator": ">",
+              "right": 2
+            }
+          ]
+        }
+      },
+      "rate": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "denominator": "$d",
+                "numerator": "$n",
+                "work": "$w"
+              },
+              "fact_type": "measurement"
+            }
+          ],
+          "head": {
+            "value": {
+              "args": [
+                {
+                  "args": [
+                    "$n",
+                    "$d"
+                  ],
+                  "fn": "div"
+                },
+                2
+              ],
+              "fn": "round"
+            },
+            "work": "$w"
+          }
+        }
+      },
+      "reported_backend_name": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "name": "$v"
+              },
+              "fact_type": "backend_name"
+            }
+          ],
+          "head": {
+            "name": "$v"
+          }
+        }
+      },
+      "reported_method_name": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "name": "$v"
+              },
+              "fact_type": "method_name"
+            }
+          ],
+          "head": {
+            "name": "$v"
+          }
+        }
+      }
+    }
+  },
+  "C": {
+    "answers": {
+      "0/qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "0/rate": [
+        {
+          "value": 3.0,
+          "work": "W1"
+        }
+      ],
+      "0/reported_backend_name": [
+        {
+          "name": "engine-C"
+        }
+      ],
+      "0/reported_method_name": [
+        {
+          "name": "method-C"
+        }
+      ],
+      "1/qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "1/rate": [
+        {
+          "value": 3.0,
+          "work": "W1"
+        }
+      ],
+      "1/reported_backend_name": [
+        {
+          "name": "engine-C"
+        }
+      ],
+      "1/reported_method_name": [
+        {
+          "name": "method-C"
+        }
+      ]
+    },
+    "checks": {
+      "fact_types[measurement].constraints[0]": "pass"
+    },
+    "projection": {
+      "backend_name": [
+        {
+          "name": "engine-C"
+        }
+      ],
+      "measurement": [
+        {
+          "denominator": 3,
+          "numerator": 9,
+          "work": "W1"
+        }
+      ],
+      "method_name": [
+        {
+          "name": "method-C"
+        }
+      ],
+      "qualifies": [
+        {
+          "work": "W1"
+        }
+      ],
+      "rate": [
+        {
+          "value": 3,
+          "work": "W1"
+        }
+      ],
+      "reported_backend_name": [
+        {
+          "name": "engine-C"
+        }
+      ],
+      "reported_method_name": [
+        {
+          "name": "method-C"
+        }
+      ]
+    },
+    "rules": {
+      "qualifies": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "value": "$v",
+                "work": "$w"
+              },
+              "fact_type": "rate"
+            }
+          ],
+          "head": {
+            "work": "$w"
+          },
+          "where": [
+            {
+              "left": "$v",
+              "operator": ">",
+              "right": 2
+            }
+          ]
+        }
+      },
+      "rate": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "denominator": "$d",
+                "numerator": "$n",
+                "work": "$w"
+              },
+              "fact_type": "measurement"
+            }
+          ],
+          "head": {
+            "value": {
+              "args": [
+                {
+                  "args": [
+                    "$n",
+                    "$d"
+                  ],
+                  "fn": "div"
+                },
+                2
+              ],
+              "fn": "round"
+            },
+            "work": "$w"
+          }
+        }
+      },
+      "reported_backend_name": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "name": "$v"
+              },
+              "fact_type": "backend_name"
+            }
+          ],
+          "head": {
+            "name": "$v"
+          }
+        }
+      },
+      "reported_method_name": {
+        "depends_on": [],
+        "rule": {
+          "body": [
+            {
+              "bind": {
+                "name": "$v"
+              },
+              "fact_type": "method_name"
+            }
+          ],
+          "head": {
+            "name": "$v"
+          }
+        }
+      }
+    }
+  },
+  "witnesses": [
+    [
+      "A",
+      "backend_name",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 285,
+        "excerpt_sha256": "6f8867b9372c47e045ccbf6e62c2929d688f879c159340477b3ddf9580a3dc69",
+        "start": 256
+      }
+    ],
+    [
+      "A",
+      "backend_name",
+      1,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 394,
+        "excerpt_sha256": "0dcf6159127761b986ace0789a44dc6593e0470e46ed53e1e5c193fe70dfc5c0",
+        "start": 356
+      }
+    ],
+    [
+      "A",
+      "listed",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 355,
+        "excerpt_sha256": "badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42",
+        "start": 318
+      }
+    ],
+    [
+      "A",
+      "measured_work",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 152,
+        "excerpt_sha256": "ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f",
+        "start": 115
+      }
+    ],
+    [
+      "A",
+      "measurement",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 152,
+        "excerpt_sha256": "ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f",
+        "start": 115
+      }
+    ],
+    [
+      "A",
+      "measurement_count",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 596,
+        "excerpt_sha256": "47058c9e41185048ae049997049f26d24c958ca1d9ab13149ecbdeed77f6fa9e",
+        "start": 553
+      }
+    ],
+    [
+      "A",
+      "qualifies",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 255,
+        "excerpt_sha256": "7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0",
+        "start": 214
+      }
+    ],
+    [
+      "A",
+      "rate",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 213,
+        "excerpt_sha256": "c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6",
+        "start": 153
+      }
+    ],
+    [
+      "A",
+      "reported_backend_name",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 490,
+        "excerpt_sha256": "be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840",
+        "start": 436
+      }
+    ],
+    [
+      "A",
+      "reported_backend_name",
+      1,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 490,
+        "excerpt_sha256": "be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840",
+        "start": 436
+      }
+    ],
+    [
+      "A",
+      "supports",
+      0,
+      0,
+      {
+        "document_sha256": "eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce",
+        "end": 317,
+        "excerpt_sha256": "aea3328c612397a8cda9d1430461b1fd9f5fb4fe870a9d082a6ca08ced54b6d9",
+        "start": 286
+      }
+    ],
+    [
+      "B",
+      "backend_name",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 313,
+        "excerpt_sha256": "3b62dd07cbab256ba3e71d538732bc079093c29e114976603061b744659c2422",
+        "start": 284
+      }
+    ],
+    [
+      "B",
+      "listed",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 412,
+        "excerpt_sha256": "badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42",
+        "start": 375
+      }
+    ],
+    [
+      "B",
+      "measurement",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 180,
+        "excerpt_sha256": "5d1ba48b53ff3357ea0783e820cb77635c4da2d3f07122c8524ddef29b4a23b5",
+        "start": 143
+      }
+    ],
+    [
+      "B",
+      "method_name",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 374,
+        "excerpt_sha256": "0a28d8343ce83a313acc450657c1b37c4a4c1a1fd69fa75f64fac25dfab71551",
+        "start": 346
+      }
+    ],
+    [
+      "B",
+      "rate",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 241,
+        "excerpt_sha256": "14617d087a4006216455ec014f6405393243cd4d1737da99df7feaf61a128b4c",
+        "start": 181
+      }
+    ],
+    [
+      "B",
+      "reported_backend_name",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 508,
+        "excerpt_sha256": "be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840",
+        "start": 454
+      }
+    ],
+    [
+      "B",
+      "reported_method_name",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 561,
+        "excerpt_sha256": "9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0",
+        "start": 509
+      }
+    ],
+    [
+      "B",
+      "supports",
+      0,
+      0,
+      {
+        "document_sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d",
+        "end": 345,
+        "excerpt_sha256": "5b59f5f10c55f413ac1dc3cb736d02cc8e4ce9bbeafd9261a545dae19de6c298",
+        "start": 314
+      }
+    ],
+    [
+      "C",
+      "backend_name",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 281,
+        "excerpt_sha256": "f56ac00c2655f6bb2da377c773e82b79a43a7a272ab69e37b81a383b1928740b",
+        "start": 252
+      }
+    ],
+    [
+      "C",
+      "measurement",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 148,
+        "excerpt_sha256": "e8298b136a7db11cca2a451d73daa6ff7416b88c6f3182624d67c69648acb33b",
+        "start": 111
+      }
+    ],
+    [
+      "C",
+      "method_name",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 310,
+        "excerpt_sha256": "53c7ef364ebf8b71092e35e3537e35629d6c07c87b1970ee2378fe49f3ea86da",
+        "start": 282
+      }
+    ],
+    [
+      "C",
+      "qualifies",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 251,
+        "excerpt_sha256": "7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0",
+        "start": 210
+      }
+    ],
+    [
+      "C",
+      "rate",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 209,
+        "excerpt_sha256": "c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6",
+        "start": 149
+      }
+    ],
+    [
+      "C",
+      "reported_backend_name",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 365,
+        "excerpt_sha256": "be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840",
+        "start": 311
+      }
+    ],
+    [
+      "C",
+      "reported_method_name",
+      0,
+      0,
+      {
+        "document_sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254",
+        "end": 418,
+        "excerpt_sha256": "9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0",
+        "start": 366
+      }
+    ]
+  ]
+}

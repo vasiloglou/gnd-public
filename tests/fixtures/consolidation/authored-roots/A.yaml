@@ -1,0 +1,300 @@
+version: 5
+model_id: A
+source:
+  kind: prose
+  mode: unattended
+  reviewer: none
+  documents:
+  - {label: A.txt, sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce}
+includes:
+- {id: shared, path: seed.yaml, sha256: dbf26bf4dc4586256bd0c7a9715343625a7ab313f92616b91ffb69239a3d73e0}
+object_types:
+- id: work_type
+  name: Work
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: entity
+  reference: {mode: popular, value_type: key}
+- id: llmbackend_type
+  name: LlmBackend
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: entity
+  reference: {mode: popular, value_type: key}
+- id: claim_type
+  name: Claim
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: entity
+  reference: {mode: popular, value_type: key}
+- id: percent_type
+  name: Percent
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: value
+  primitive: Integer
+  reference: {mode: unit-based, unit: percent, measure_type: percentage}
+- id: count_type
+  name: Count
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: value
+  primitive: Integer
+  reference: {mode: unit-based, unit: items, measure_type: count}
+- id: llmbackendname_type
+  name: LlmBackendName
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: value
+  primitive: String
+- id: rate_type
+  name: Rate
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 0, end: 75, excerpt_sha256:
+        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
+  kind: value
+  primitive: Float
+fact_types:
+- id: measurement
+  reading: '{Work:work} relates {Percent:numerator} relates {Count:denominator}'
+  roles:
+  - {role_name: work, object_type: work_type}
+  - {role_name: numerator, object_type: percent_type}
+  - {role_name: denominator, object_type: count_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 115, end: 152, excerpt_sha256:
+        ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 115, end: 152, excerpt_sha256:
+          ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f}
+  sample_population:
+  - {work: W1, numerator: 6, denominator: 2}
+  constraints:
+  - type: uniqueness
+    roles: [work]
+    modality: alethic
+    status: proposed
+    source: imported
+    provenance:
+      spans:
+      - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 76, end: 114, excerpt_sha256:
+          72f48b9fee329d27bd97db87fc7a525cdc1495fe4fe77910dd64162cf8c46e0b}
+      framework: AC4 fixture
+      artifact: A.txt
+      commit: 0ca3215984b59ed3f4853fb79692bd5e0e082dea
+      sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce
+      anchor: Each work has exactly one measurement.
+- id: rate
+  reading: '{Work:work} relates {Rate:value}'
+  roles:
+  - {role_name: work, object_type: work_type}
+  - {role_name: value, object_type: rate_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 153, end: 213, excerpt_sha256:
+        c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 153, end: 213, excerpt_sha256:
+          c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
+  derivation: derived
+  derivation_rule:
+    body:
+    - fact_type: measurement
+      bind: {work: $w, numerator: $n, denominator: $d}
+    head:
+      work: $w
+      value:
+        fn: round
+        args:
+        - fn: div
+          args: [$n, $d]
+        - 2
+  sample_population:
+  - {work: W1, value: 3}
+- id: qualifies
+  reading: '{Work:work}'
+  roles:
+  - {role_name: work, object_type: work_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 214, end: 255, excerpt_sha256:
+        7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 214, end: 255, excerpt_sha256:
+          7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
+  derivation: derived
+  derivation_rule:
+    body:
+    - fact_type: rate
+      bind: {work: $w, value: $v}
+    where:
+    - {operator: '>', left: $v, right: 2}
+    head: {work: $w}
+  sample_population:
+  - {work: W1}
+- id: backend_name
+  reading: '{LlmBackendName:name}'
+  roles:
+  - {role_name: name, object_type: llmbackendname_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 256, end: 285, excerpt_sha256:
+        6f8867b9372c47e045ccbf6e62c2929d688f879c159340477b3ddf9580a3dc69}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 256, end: 285, excerpt_sha256:
+          6f8867b9372c47e045ccbf6e62c2929d688f879c159340477b3ddf9580a3dc69}
+    - row: 1
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 356, end: 394, excerpt_sha256:
+          0dcf6159127761b986ace0789a44dc6593e0470e46ed53e1e5c193fe70dfc5c0}
+  sample_population:
+  - {name: engine-A}
+  - {name: alternate-A}
+- id: supports
+  reading: '{LlmBackend:backend} relates {Claim:claim}'
+  roles:
+  - {role_name: backend, object_type: llmbackend_type}
+  - {role_name: claim, object_type: claim_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 286, end: 317, excerpt_sha256:
+        aea3328c612397a8cda9d1430461b1fd9f5fb4fe870a9d082a6ca08ced54b6d9}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 286, end: 317, excerpt_sha256:
+          aea3328c612397a8cda9d1430461b1fd9f5fb4fe870a9d082a6ca08ced54b6d9}
+  sample_population:
+  - {backend: B-A, claim: C-A}
+  constraints:
+  - type: uniqueness
+    roles: [backend]
+    modality: alethic
+    status: proposed
+    source: imported
+    provenance:
+      spans:
+      - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 395, end: 435, excerpt_sha256:
+          832ba34b1854a3dec20d83608d96f8f45067b850cdcae62972246691e4dc823a}
+      framework: AC4 fixture
+      artifact: A.txt
+      commit: 0ca3215984b59ed3f4853fb79692bd5e0e082dea
+      sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce
+      anchor: Each backend supports at most one claim.
+- id: listed
+  reading: '{key:entry}'
+  roles:
+  - {role_name: entry, object_type: key}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 318, end: 355, excerpt_sha256:
+        badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 318, end: 355, excerpt_sha256:
+          badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42}
+  sample_population:
+  - {entry: shared}
+- id: reported_backend_name
+  reading: '{LlmBackendName:name}'
+  roles:
+  - {role_name: name, object_type: llmbackendname_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 436, end: 490, excerpt_sha256:
+        be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 436, end: 490, excerpt_sha256:
+          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
+    - row: 1
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 436, end: 490, excerpt_sha256:
+          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
+  derivation: derived
+  derivation_rule:
+    head: {name: $v}
+    body:
+    - fact_type: backend_name
+      bind: {name: $v}
+  sample_population:
+  - {name: engine-A}
+  - {name: alternate-A}
+- id: unqualified
+  depends_on: [rate, qualifies]
+  reading: '{Work:work}'
+  roles:
+  - {role_name: work, object_type: work_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 491, end: 552, excerpt_sha256:
+        be63130ded48ba5a4799114fa589419d088aca35919015a0de6ce024adb98f1e}
+  derivation: derived
+  derivation_rule:
+    body:
+    - fact_type: rate
+      bind: {work: $w, value: $v}
+    negate:
+    - fact_type: qualifies
+      bind: {work: $w}
+    head: {work: $w}
+  sample_population: []
+- id: measurement_count
+  depends_on: [measurement, measured_work]
+  reading: '{Work:work} relates {Count:total}'
+  roles:
+  - {role_name: work, object_type: work_type}
+  - {role_name: total, object_type: count_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 553, end: 596, excerpt_sha256:
+        47058c9e41185048ae049997049f26d24c958ca1d9ab13149ecbdeed77f6fa9e}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 553, end: 596, excerpt_sha256:
+          47058c9e41185048ae049997049f26d24c958ca1d9ab13149ecbdeed77f6fa9e}
+  derivation: derived
+  derivation_rule:
+    body:
+    - fact_type: measurement
+      bind: {work: $w, numerator: $n, denominator: $d}
+    aggregate:
+      fn: count
+      of: $n
+      over: [$n, $d]
+      domain:
+        fact_type: measured_work
+        bind: {work: $w}
+      as: $total
+    head: {work: $w, total: $total}
+  sample_population:
+  - {work: W1, total: 1}
+- id: measured_work
+  reading: '{Work:work} has a measurement'
+  roles:
+  - {role_name: work, object_type: work_type}
+  provenance:
+    spans:
+    - {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 115, end: 152, excerpt_sha256:
+        ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f}
+    sample_spans:
+    - row: 0
+      span: {document_sha256: eb62070f6af8bac2f5224bc0a9d8aba868051393c1f0e0be8eabd6ccc2d545ce, start: 115, end: 152, excerpt_sha256:
+          ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f}
+  sample_population:
+  - {work: W1}

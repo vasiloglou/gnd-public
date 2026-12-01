@@ -1,0 +1,13 @@
+Study A uses Work, LlmBackend, Claim, Percent, Count, LlmBackendName, Rate.
+Each work has exactly one measurement.
+W1 has numerator 6 and denominator 2.
+The rate is numerator divided by denominator. W1 has rate 3.
+A work qualifies when its rate exceeds 2.
+The backend name is engine-A.
+Backend B-A supports claim C-A.
+The shared catalogue entry is listed.
+The other backend name is alternate-A.
+Each backend supports at most one claim.
+Reported backend names are the observed backend names.
+An unqualified work has a measured rate and does not qualify.
+There is one measurement per measured work.

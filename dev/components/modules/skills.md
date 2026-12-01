@@ -21,8 +21,8 @@ Trace one published observation back to its source rows and located passages.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `trace(args)` | function | 21 | (no docstring) |
-| `main()` | function | 180 | (no docstring) |
+| `trace(args)` | function | 32 | (no docstring) |
+| `main()` | function | 192 | (no docstring) |
 
 ## gnd.skills.gnd-model-from-text.scripts.validate_model — `src/gnd/skills/gnd-model-from-text/scripts/validate_model.py`
 Components: skills.model_structure

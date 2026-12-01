@@ -1,0 +1,9 @@
+Study C uses Paper, Percentage, ItemCount, ModelName, MethodName, Rate.
+Each work has exactly one measurement.
+W1 has numerator 9 and denominator 3.
+The rate is numerator divided by denominator. W1 has rate 3.
+A work qualifies when its rate exceeds 2.
+The backend name is engine-C.
+The method name is method-C.
+Reported backend names are the observed backend names.
+Reported method names are the observed method names.

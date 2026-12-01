@@ -234,6 +234,22 @@ def _views(builder, model, files, facts):
         slot = "views/" + source.sha256 + "/"
         files[slot + "projections.json"] = canonical_json_bytes(projected, exact_numbers=True)
         files[slot + "model.txt"] = render_model_verbalization(source.model).encode()
+        if source.model.deontic_notes:
+            origins = {entry.composed_address: entry for entry in source.model._provenance}
+            owners = {f"includes[{pin.id}]": pin.sha256 for pin in source.model._included}
+            owners["model"] = source.sha256
+            notes = []
+            for i, note in enumerate(source.model.deontic_notes):
+                address = f"$.deontic_notes[{i}]"
+                entry = origins.get(address)
+                notes.append(
+                    {
+                        "owner_sha256": owners[entry.origin] if entry else source.sha256,
+                        "address": entry.original_address if entry else address,
+                        "note": note.model_dump(exclude_unset=True),
+                    }
+                )
+            files[slot + "deontic-notes.json"] = canonical_json_bytes(notes)
         losses = [o for o in builder.occurrences if o["origin"] == source.sha256 and o["drops"]]
         if losses:
             files[slot + "approved-losses.json"] = canonical_json_bytes(losses, exact_numbers=True)

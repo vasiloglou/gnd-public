@@ -3,11 +3,14 @@
 from collections import defaultdict
 from unicodedata import normalize
 
-from gnd.artifacts import canonical_json_bytes
 from gnd.model_index import ModelIndex
+from gnd.model_queries import CompositePrimitive
+from gnd.popvalidate import accepts_population_scalar
 from gnd.refscheme import entity_reference
+from gnd.values import Scalar, canonical_scalar
 
 from .candidates import _tokens, counted_noun, name_grams
+from .models import ElementLocator, EvolutionOperationKind
 
 DEFAULT_KIND_LIMIT = 100_000
 
@@ -31,7 +34,33 @@ class _Meter:
 
 
 def _label(name):
-    return _tokens(normalize("NFKC", name))
+    normalized = normalize("NFKC", name)
+    pieces = []
+    for index, char in enumerate(normalized):
+        if index and (
+            (char.isdigit() and normalized[index - 1].isalpha())
+            or (char.isalpha() and normalized[index - 1].isdigit())
+        ):
+            pieces.append(" ")
+        pieces.append(char)
+    return _tokens("".join(pieces))
+
+
+def _reference_key(primitive, value):
+    """Use the declared population type before comparing or displaying samples."""
+    if isinstance(primitive, CompositePrimitive):
+        if not isinstance(value, dict) or value.keys() != dict(primitive.fields).keys():
+            return None
+        parts = tuple(
+            _reference_key(field_type, value[name]) for name, field_type in primitive.fields
+        )
+        return ("record", parts) if None not in parts else None
+    if primitive is None or not accepts_population_scalar(primitive, value):
+        return None
+    cell = canonical_scalar(value, primitive)
+    if isinstance(cell, Scalar):
+        return primitive, cell.kind, cell.token
+    return None
 
 
 def _sample_grade(name, values):
@@ -86,7 +115,23 @@ def _signals(left, right):
     return sorted(signals)
 
 
-def kind_evidence(before, candidate, *, limit=DEFAULT_KIND_LIMIT):
+def object_origins(base_ids, proposal):
+    """Map surviving current entity IDs to the preimage IDs they represent."""
+    origins = {identifier: identifier for identifier in base_ids}
+    for operation in proposal.operations if proposal is not None else ():
+        loc = operation.locator
+        if (
+            isinstance(loc, ElementLocator)
+            and loc.collection == "object_types"
+            and operation.kind in (EvolutionOperationKind.DELETE, EvolutionOperationKind.RENAME)
+        ):
+            original = origins.pop(loc.element_id, None)
+            if operation.kind is EvolutionOperationKind.RENAME and original is not None:
+                origins[operation.after["id"]] = original
+    return origins
+
+
+def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT):
     meter = _Meter(limit)
     entities, alternatives = [], []
     result = {
@@ -105,10 +150,16 @@ def kind_evidence(before, candidate, *, limit=DEFAULT_KIND_LIMIT):
         objects, facts = final_index.sorted_vocabulary()
         old = {i: obj for i, obj in base_objects if obj.get("kind") == "entity"}
         current = {i: obj for i, obj in objects if obj.get("kind") == "entity"}
+        origins = {
+            i: original for i, original in object_origins(old, proposal).items() if i in current
+        }
         for i, obj in current.items():
-            added = i not in old
+            added = i not in origins
+            prior_edges = set(old.get(origins.get(i), {}).get("subtype_of") or ())
             edges = sorted(
-                set(obj.get("subtype_of") or ()) - set(old.get(i, {}).get("subtype_of") or ())
+                parent
+                for parent in set(obj.get("subtype_of") or ())
+                if origins.get(parent) not in prior_edges
             )
             if added or edges:
                 entities.append(
@@ -118,37 +169,53 @@ def kind_evidence(before, candidate, *, limit=DEFAULT_KIND_LIMIT):
                         "new_supertypes": edges,
                         "sample_source": "proposed" if added else "candidate-including-retained",
                         "distinct_references": 0,
+                        "unresolved_bindings": 0,
                         "evidence_grade": "incomplete",
                         "singleton_reference": None,
                     }
                 )
-        identity = {row["id"]: entity_reference(row["id"], candidate)[0] for row in entities}
+        rows_by_id = {row["id"]: row for row in entities}
+        primitives = {}
         if entities:
-            for _, fact in facts:
+            role_maps = final_index.role_object_types()
+            for fact_id, fact in facts:
                 for sample in fact.get("sample_population") or ():
-                    for role in fact["roles"]:
+                    for role_name, player in role_maps[fact_id].items():
                         meter.charge("bindings")
-                        i = role["object_type"]
-                        value = sample.get(role["role_name"])
-                        if value is None or identity.get(i) not in ("direct", "composite"):
+                        if player not in rows_by_id:
                             continue
-                        if (identity[i] == "composite") != isinstance(value, dict):
-                            continue
-                        observations[i][canonical_json_bytes(value, exact_numbers=True)] = value
+                        if player not in primitives:
+                            identity, value_type = entity_reference(player, candidate)
+                            primitives[player] = (
+                                final_index.primitive(value_type, variant="strict")
+                                if identity == "direct"
+                                else None
+                            )
+                        value = sample.get(role_name)
+                        key = _reference_key(primitives[player], value)
+                        if key is not None:
+                            observations[player][key] = value
+                        else:
+                            rows_by_id[player]["unresolved_bindings"] += 1
         for row in entities:
             i = row["id"]
+            if row["unresolved_bindings"]:
+                row["evidence_grade"] = "unresolved"
+                continue
             row["evidence_grade"], row["singleton_reference"] = _sample_grade(
                 current[i].get("name") or i, observations[i]
             )
         profiles = {}
+        candidates = sorted(origins)
         for row in entities:
             if row["added"]:
                 i = row["id"]
                 left = _profile(i, current[i], final_index)
-                for j, other in old.items():
+                for j in candidates:
                     meter.charge("comparisons")
                     if j not in profiles:
-                        profiles[j] = _profile(j, other, base_index)
+                        original = origins[j]
+                        profiles[j] = _profile(original, old[original], base_index)
                     signals = _signals(left, profiles[j])
                     if signals:
                         alternatives.append({"added": i, "existing": j, "signals": signals})

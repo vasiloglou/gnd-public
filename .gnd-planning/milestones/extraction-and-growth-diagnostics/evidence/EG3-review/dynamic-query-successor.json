@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "reason": "EG3-review reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3/dynamic-query-successor.json",
+  "predecessor_sha256": "65ae71914c5a10a2ebbdb74e40d5f047cbe1f872c4e0300e2d0482b2e89128f4",
+  "removed": [
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "identity.get(i)",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "identity[i]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "observations[i]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "old.get(i, {})",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "sample.get(role['role_name'])",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindEntity",
+      "Literal['incomplete', 'insufficient', 'multiple', 'singleton', 'exact', 'modifier']",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/evolve/kinds.py",
+      "_label",
+      "normalized[index - 1]",
+      2
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_reference_key",
+      "value[name]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "observations[player]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "old.get(origins.get(i), {})",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "old[original]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "origins.get(i)",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "origins.get(parent)",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "origins[j]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "primitives[player]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "role_maps[fact_id]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "rows_by_id[player]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "sample.get(role_name)",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindEntity",
+      "Literal['incomplete', 'insufficient', 'unresolved', 'multiple', 'singleton', 'exact', 'modifier']",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9177,
+  "result_occurrences": 11320
+}

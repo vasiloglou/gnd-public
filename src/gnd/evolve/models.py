@@ -1143,7 +1143,8 @@ class KindEntity(_ClosedFrozenModel):
     new_supertypes: tuple[StableId, ...]
     sample_source: Literal["proposed", "candidate-including-retained"]
     distinct_references: int = Field(ge=0)
-    evidence_grade: Literal["incomplete", "insufficient", "multiple", "singleton", "exact", "modifier"]
+    unresolved_bindings: int = Field(ge=0)
+    evidence_grade: Literal["incomplete", "insufficient", "unresolved", "multiple", "singleton", "exact", "modifier"]
     singleton_reference: str | None
 
 

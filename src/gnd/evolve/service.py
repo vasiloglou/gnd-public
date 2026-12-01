@@ -1821,7 +1821,7 @@ class EvolutionService:
             else {}
         )
         if kind_report:
-            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, limit=kind_limit)
+            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit)
         if report_collisions:
             from gnd.vocabulary import reading_collisions
 

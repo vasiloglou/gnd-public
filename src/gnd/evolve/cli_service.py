@@ -380,7 +380,7 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
             print(f"  kind-report complete={report.complete} work={report.work.model_dump()} limit={report.limit}")
             for entity in report.entities:
                 print(f"  {entity.id}: {entity.evidence_grade}, {entity.distinct_references} distinct"
-                      f" ({entity.sample_source}), reference={entity.singleton_reference!r},"
+                      f" ({entity.sample_source}), unresolved={entity.unresolved_bindings}, reference={entity.singleton_reference!r},"
                       f" added supertypes={','.join(entity.new_supertypes)}")
             for alt in report.alternatives:
                 print(f"  {alt.added} resembles {alt.existing}: {', '.join(alt.signals)}")

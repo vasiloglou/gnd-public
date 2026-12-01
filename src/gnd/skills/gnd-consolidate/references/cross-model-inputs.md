@@ -20,7 +20,7 @@ Pass a JSON file with `--mappings FILE`. Its top-level fields are `version` (2),
 | `qualifier` | Name the `target` qualifier attached to this source occurrence’s result. |
 | `drop` | Supply a `rationale` describing what the proposed change would lose. |
 
-An optional source `restriction` gives its local `role` and the qualified alias of a declared `subtype`. Read the proposed selected rows, residual rows, scope status, and carried facts before recording a choice. An empty checked extension preserves every row under the original fact. An unavailable predicate leaves the choice unresolved. Publication requires a separate reviewed destination preview.
+An optional source `restriction` gives its local `role` and the qualified alias of a declared `subtype`. Read the proposed selected rows, residual rows, scope status, and carried facts before recording a choice. Each carried source row keeps its own destination coordinate, including duplicate tuples in a protected copy or among the residual rows. An empty checked extension preserves every row under the original fact. An unavailable predicate leaves the choice unresolved. Publication requires a separate reviewed destination preview.
 
 ## Shared review directory
 

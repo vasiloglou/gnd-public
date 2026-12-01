@@ -490,7 +490,8 @@ def decide_mapping(capsys, inputs, opts, work):
             driver(capsys, *inputs, *opts, "--decision", decision)
 
 
-def test_restricted_authorship_recovers_broader_view(tmp_path, capsys):
+@pytest.mark.parametrize("protected", [False, True])
+def test_restricted_authorship_recovers_broader_view(tmp_path, capsys, protected):
     inputs = simple_sources(tmp_path)
     for p in inputs:
         doc = json_file(p)
@@ -499,6 +500,12 @@ def test_restricted_authorship_recovers_broader_view(tmp_path, capsys):
             for row in fact["sample_population"]:
                 for role in row:
                     row[role] = p.stem + "-" + row[role]
+        authored = doc["fact_types"][0]
+        essay, book = authored["sample_population"]
+        authored["sample_population"] = [essay, book, {**essay, "author": "coauthor"}, book.copy()]
+        if protected:
+            key = key_constraint(type="uniqueness", roles=["author", "work"])
+            authored["constraints"] = [{**key, "modality": "deontic"}]
         p.write_text(json.dumps(doc))
     path = make_mapping(tmp_path / "map.json", inputs, restriction="paper")
     opts = ["--review-dir", tmp_path / "review", "--mappings", path]
@@ -510,7 +517,28 @@ def test_restricted_authorship_recovers_broader_view(tmp_path, capsys):
         projection = json_file(dest / "views" / origin / "projections.json")
         assert projection == {f["id"]: f["sample_population"] for f in json_file(p)["fact_types"]}
     occurrences = json_file(dest / "occurrences.json")
-    assert len([o for o in occurrences if o["fact"] == "authored" and not o["result"]]) == 1
+    residuals = sorted(
+        (o for o in occurrences if o["fact"] == "authored" and not o["result"]),
+        key=lambda o: o["row"],
+    )
+    assert [o["row"] for o in residuals] == [1, 3]
+    expected_targets = [1, 3] if protected else [0, 1]
+    assert [{b["target_row"] for b in o["bindings"]} for o in residuals] == [
+        {i} for i in expected_targets
+    ]
+    target = residuals[0]["bindings"][0]["target_fact"]
+    attributions = json_file(dest / "verbalization/attributions.json")
+    for original, published in zip(residuals, expected_targets, strict=True):
+        (entry,) = [
+            a for a in attributions if a["target_fact"] == target and a["target_row"] == published
+        ]
+        assert [(o["origin"], o["row"]) for o in entry["source_occurrences"]] == [
+            (original["origin"], original["row"])
+        ]
+    checks = json_file(dest / "constraints.json")
+    assert [v["verdict"] for v in checks if v["constraint_type"] == "uniqueness"] == (
+        ["warning", "warning"] if protected else []
+    )
     assert (
         len({b["target_fact"] for o in occurrences if o["fact"] == "typed" for b in o["bindings"]})
         == 2

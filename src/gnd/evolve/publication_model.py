@@ -451,7 +451,7 @@ class Destination:
             for role in role_names
         }
 
-    def carried(self, source, alias, keep, *, witness=True, target=None):
+    def carried(self, source, alias, keep, *, witness_rows=None, target=None):
         original = source.index.fact_type(self.coords[alias]["local_id"])
         if original.get("objectified_as"):
             raise ValueError(f"carried fact {original['id']} requires objectification translation")
@@ -545,9 +545,9 @@ class Destination:
                 {k: v for k, (v, _) in translated.items()},
                 spans,
                 [(source.sha256, original["id"], i)],
-                source_row=i if alias in self.wholly_carried else None,
+                source_row=i,
             )
-            if witness:
+            if witness_rows is None or i in witness_rows:
                 bindings = [
                     self._binding(role, target, number, role, ident)
                     for role, (_, ident) in translated.items()
@@ -638,23 +638,7 @@ class Destination:
                     if protected
                     else entry["residual_rows"]
                 )
-                self.carried(source, alias, keep, witness=False)
-                for i in entry["residual_rows"]:
-                    row = source.samples(original)[i]
-                    translated = self._translated_roles(source, alias, i, row, row)
-                    key = digest({k: v for k, (v, _) in translated.items()})
-                    number = self.rows[self.names[alias]][key][0]
-                    self._witness(
-                        source,
-                        alias,
-                        i,
-                        None,
-                        [
-                            self._binding(k, self.names[alias], number, k, ident)
-                            for k, (_, ident) in translated.items()
-                        ],
-                        [],
-                    )
+                self.carried(source, alias, keep, witness_rows=frozenset(entry["residual_rows"]))
             for i in entry["selected_rows"]:
                 raw = source.samples(original)[i]
                 translated = self._translated_roles(source, alias, i, raw, raw)

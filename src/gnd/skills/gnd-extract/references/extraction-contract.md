@@ -48,7 +48,7 @@ Every field below is REQUIRED. The loader forbids unknown fields (an unexpected 
 | `population_sha256` | string | `shasum -a 256` of the population bytes |
 | `model` | string | the model reference as an opaque ID string — recorded, never dereferenced |
 | `model_sha256` | string | `shasum -a 256` of the model file |
-| `value_lists` | optional boolean | Copy true from a disclosed bundle index. Absence denotes a legacy or blind extraction. Blind fidelity checks both the sidecar and supplied bundle. |
+| `value_lists` | optional boolean | Copy true from a disclosed bundle index. Absence denotes a legacy or blind extraction. Verification rejects a sidecar whose disclosure flag disagrees with the supplied bundle. Disclosed bundles serialize the same projection schema as compact JSON, so the required projection digest binds the mode even if the sidecar omits the flag. Blind fidelity checks the sidecar, the supplied bundle and the recorded digest. For extractions generated before mode-specific digests, an omitted flag leaves the original disclosure mode unknown. |
 | `projection_sha256` | string | `shasum -a 256` of `<stem>.projection.schema.json`; also readable from `<stem>.artifacts.json` |
 | `document` | string | RELATIVE path to the document the facts were read from (typically `document.md`) |
 | `document_sha256` | string | `shasum -a 256` of the document bytes |

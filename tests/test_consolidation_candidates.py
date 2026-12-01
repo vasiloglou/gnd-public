@@ -183,7 +183,11 @@ def test_included_candidates_are_read_only_context(tmp_path):
     root = {"version": 5, "source": {"kind": "fixture"}, "includes": [
         {"id": "library", "path": library.name, "sha256": sha256(library.read_bytes()).hexdigest()}],
         "fact_types": [], "object_types": []}
-    assert run(tmp_path, root)["groups"] == []
+    groups = run(tmp_path, root)["groups"]
+    assert groups
+    for group in groups:
+        assert group["signal"] == "identical" and group["allowed_actions"] == ["leave"]
+        assert all(item["root_owned"] is False for item in group["evidence"])
 
 
 def test_completed_empty_and_zero_budget_searches(tmp_path):

@@ -1,0 +1,25 @@
+{
+  "population": {
+    "covers": [
+      "run_metric_value"
+    ],
+    "model": "model.orm.yaml",
+    "model_id": "urn:gf2:atlas",
+    "source": "agent-output"
+  },
+  "instances": {},
+  "facts": {
+    "run_metric_value": [
+      {
+        "run": "Atlas",
+        "metric": "MAE",
+        "value": 5
+      },
+      {
+        "run": "Atlas",
+        "metric": "MAE on Delta",
+        "value": 3
+      }
+    ]
+  }
+}

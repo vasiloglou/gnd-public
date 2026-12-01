@@ -1,0 +1,127 @@
+{
+  "version": 4,
+  "model_id": "urn:gf2:atlas",
+  "source": {
+    "kind": "prose",
+    "mode": "unattended",
+    "reviewer": "none",
+    "documents": [
+      {
+        "sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+        "label": "document.txt"
+      }
+    ]
+  },
+  "object_types": [
+    {
+      "id": "run",
+      "name": "Run",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+            "start": 0,
+            "end": 5,
+            "excerpt_sha256": "9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metric",
+      "name": "Metric",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+            "start": 15,
+            "end": 18,
+            "excerpt_sha256": "6a885ea3a468b7ccf4f4cdc0713cc9acd4e1330bc20e334ef87b52bf97c8d6fc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "value",
+      "name": "Value",
+      "kind": "value",
+      "primitive": "Integer",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+            "start": 19,
+            "end": 20,
+            "excerpt_sha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dataset",
+      "name": "Dataset",
+      "kind": "value",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+            "start": 46,
+            "end": 51,
+            "excerpt_sha256": "18833da39fb9b7f8c917fe0220daf9cf12e6524df8fb16e39f04dbe827e2d200"
+          }
+        ]
+      }
+    },
+    {
+      "id": "count",
+      "name": "Count",
+      "kind": "value",
+      "primitive": "Integer",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+            "start": 64,
+            "end": 65,
+            "excerpt_sha256": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3"
+          }
+        ]
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "run_metric_value",
+      "reading": "{Run} reported {Metric} with value {Value}",
+      "roles": [
+        {
+          "role_name": "run",
+          "object_type": "run"
+        },
+        {
+          "role_name": "metric",
+          "object_type": "metric"
+        },
+        {
+          "role_name": "value",
+          "object_type": "value"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+            "start": 0,
+            "end": 21,
+            "excerpt_sha256": "a35888dd8b6f4f9a9e8d09a0bb60086f20ff555fb8f931d56cd5fc0805f8e799"
+          }
+        ]
+      }
+    }
+  ]
+}

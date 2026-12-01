@@ -1,6 +1,6 @@
 # GF2 · Extraction feedback for the next growth round (#403)
 
-**Awaiting owner review.** Draft of December 1, 2026. Base commit `3bbdf651`. The [approved plan](extraction-growth-feedback-plan.md) assigns GF2 to owner priority 2. This draft has received no independent review.
+**Owner-decided (2026-12-01).** Draft of December 1, 2026. Base commit `3bbdf651`. The [approved plan](extraction-growth-feedback-plan.md) assigns GF2 to owner priority 2. This draft has received no independent review.
 
 ## Obligations
 
@@ -93,3 +93,7 @@ Reuse `extract.manifest` for closed version dispatch, `export.verification` for 
 | D4 | Use this spec, the worked wire example and the independently enumerated fixture outcomes above as the approval instrument. Freeze executable positive and negative fixtures before implementing the reader and verifier. |
 
 Approval is pending for D1–D4 and T1–T7. The proposed wire format, results and public diagnostics are design targets.
+
+## Owner gate
+
+The owner explicitly approved D1–D4 and T1–T7 in the draft at SHA-256 1df1265973863a3cb989cdfd293c6c25cc7cc496ae31269ce0c9011973f5712d (bc767685), authorized fixture freeze before implementation, verification, and independent review, and separately authorized the GF2 Opus review through the configured Anthropic account.

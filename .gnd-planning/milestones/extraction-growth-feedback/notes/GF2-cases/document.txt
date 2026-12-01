@@ -1,0 +1,4 @@
+Atlas reported MAE 5.
+Atlas reported MAE 3 on Delta.
+Atlas used 8 GPUs.
+Atlas used Adam.

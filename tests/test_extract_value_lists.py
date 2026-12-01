@@ -26,6 +26,7 @@ def bundle(model, out, *flags):
 def test_disclosure_modes_and_reuse(tmp_path, guidelines):
     flags = ["--guidelines"] if guidelines else []
     blind, before = bundle(MODEL, tmp_path, *flags)
+    blind_schema = json.loads(next(tmp_path.glob("*.projection.schema.json")).read_bytes())
     first, after = bundle(MODEL, tmp_path, *flags, "--value-lists")
     assert "value_lists" not in before and after["value_lists"] is True
     assert before["header_template"] == after["header_template"]
@@ -35,6 +36,9 @@ def test_disclosure_modes_and_reuse(tmp_path, guidelines):
         if name.endswith((".txt", ".md")):
             assert (tmp_path / name).read_text().count(
                 'String codes for "polarity": ["asserted", "negated", "speculated"]') == 1
+        elif name.endswith(".projection.schema.json"):
+            assert json.loads((tmp_path / name).read_bytes()) == blind_schema
+            assert before["artifacts"][name] != after["artifacts"][name]
         else:
             assert before["artifacts"][name] == after["artifacts"][name]
     assert first == bundle(MODEL, tmp_path, *flags, "--value-lists")[0]
@@ -74,9 +78,16 @@ def test_verify_preserves_out_of_list_literal_in_either_mode(tmp_path):
             jsonschema.validate(data, schema)
             path = tmp_path / "population.json"
             path.write_text(json.dumps(data))
-            _write_sidecar(path, MODEL)
+            digest = index["artifacts"][next(out.glob("*.projection.schema.json")).name]["sha256"]
+            sidecar = _write_sidecar(path, MODEL, projection_sha256=digest)
+            if flags:
+                mismatch = run_main(["verify", str(MODEL), str(path), "--artifacts", str(out), "--format", "json"])
+                assert mismatch.returncode == 3 and b"sidecar disclosure differs" in mismatch.stdout
+                sidecar.write_text(json.dumps(json.loads(sidecar.read_bytes()) | {"value_lists": True}))
             result = run_main(["verify", str(MODEL), str(path), "--artifacts", str(out), "--format", "json"])
-            responses.append((result.returncode, result.stdout))
+            report = json.loads(result.stdout)
+            assert report["extraction"].pop("projection_sha256") == digest
+            responses.append((result.returncode, json.dumps(report).encode()))
             assert json.loads(path.read_bytes()) == data
         outcomes.append(responses)
     assert outcomes[0] == outcomes[1]
@@ -132,7 +143,8 @@ def test_visible_codes_respect_all_type_wide_intersections(tmp_path, inline):
     )
 
 
-def test_disclosed_case_cannot_be_scored_using_rebuilt_blind_bundle(tmp_path):
+@pytest.mark.parametrize("declared", [True, False])
+def test_disclosed_case_cannot_be_scored_using_rebuilt_blind_bundle(tmp_path, declared):
     import shutil
 
     fixtures = MODEL.parents[1]
@@ -143,11 +155,15 @@ def test_disclosed_case_cannot_be_scored_using_rebuilt_blind_bundle(tmp_path):
     _, index = bundle(model, out, "--value-lists")
     sidecar = root / "faithful/extracted.population.extraction.json"
     handoff = json.loads(sidecar.read_text())
-    handoff["value_lists"] = index["value_lists"]
+    projection = next(out.glob("*.projection.schema.json"))
+    handoff["projection_sha256"] = index["artifacts"][projection.name]["sha256"]
+    if declared:
+        handoff["value_lists"] = True
     sidecar.write_text(json.dumps(handoff))
     bundle(model, out)
     result = run_main(["fidelity", str(model), "--cases", str(root), "--artifacts", str(out)])
-    assert result.returncode == 3 and b"disclosed extraction" in result.stdout
+    assert result.returncode == 3
+    assert (b"disclosed extraction" if declared else b"projection_sha256") in result.stdout
 
 
 def test_ancestor_list_narrows_declared_subtype_vocabulary(tmp_path):

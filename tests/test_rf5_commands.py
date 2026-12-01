@@ -73,6 +73,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
         ('extraction-and-growth-diagnostics/evidence/EG3-review', 'EG3-review public diagnostic changes'),
         ('extraction-and-growth-diagnostics/evidence/EG4', 'EG4 public diagnostic changes'),
         ('extraction-and-growth-diagnostics/evidence/EG4-review', 'EG4-review public diagnostic changes'),
+        ('extraction-and-growth-diagnostics/evidence/PR399', 'PR399 public diagnostic changes'),
     ):
         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
         if not intake:

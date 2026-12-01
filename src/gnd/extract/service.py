@@ -58,6 +58,7 @@ class _VerifiedBundle:
     model: Model | None
     root_sha256: str
     artifact_digests: dict[str, str]
+    value_lists: bool
 
 
 def _bounded_bytes(path: Path, *, cap: int) -> bytes:
@@ -82,7 +83,10 @@ def _verify_artifact_index(
         index = _rf7_input.loads(_bounded_bytes(index_path, cap=1024 * 1024))
         if not isinstance(index, dict):
             raise ExtractionBundleError("the extraction bundle index must be an object")
-        if blind and index.get("value_lists", False) is not False:
+        value_lists = index.get("value_lists", False)
+        if type(value_lists) is not bool:
+            raise ExtractionBundleError("value_lists must be a boolean")
+        if blind and value_lists:
             raise ExtractionBundleError("blind fidelity requires a bundle generated without --value-lists")
         root_bytes = _bounded_bytes(Path(model_path), cap=MAX_MODEL_BYTES)
         model_actual = wire.sha256_hex(root_bytes)
@@ -151,7 +155,7 @@ def _verify_artifact_index(
     except (OSError, wire.ArtifactError, ValueError, KeyError, TypeError, RuntimeError,
             ModelLoadError, ModelValidationError) as error:
         raise ExtractionBundleError(f"the extraction bundle index is not verifiable ({error})") from error
-    return _VerifiedBundle(model, model_actual, digests)
+    return _VerifiedBundle(model, model_actual, digests, value_lists)
 
 
 def _artifact_index_issue(
@@ -227,7 +231,9 @@ def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False, val
         )
 
     artifacts: dict[str, str] = {
-        f"{stem}.projection.schema.json": canonical(projection),
+        # Bind disclosure to the sidecar projection digest without changing its schema.
+        f"{stem}.projection.schema.json": (wire.canonical_json_bytes(projection).decode("utf-8")
+                                          if value_lists else canonical(projection)),
         f"{stem}.verbalization.txt": render_verbalization(model),
         f"{stem}.applicable.json": canonical(applicable_set(model)),
     }

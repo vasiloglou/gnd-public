@@ -1,0 +1,12 @@
+{
+  "_cmd_extract": {
+    "home": "gnd.extract.service",
+    "before": "1c91fe14fe5a630fc0f0287a383c5449abc11f81eaf69168c89e370c796e5f28",
+    "after": "19d06564e6f2aaa9970fc24c1e95ece839cd515be24f06102e67d753f2b46117"
+  },
+  "_cmd_verify": {
+    "home": "gnd.export.verification_service",
+    "before": "01029413a8f2e19ac207d9755919e09be2fda8ee090cf60f59268408abb9e8be",
+    "after": "456f104d5c66c60ee7799ffb873d3896334c9bf62c070466362a499cec131052"
+  }
+}

@@ -47,7 +47,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Green is structural only; extension files are reported as unexamined.
 
 ### subsystem.extract
-- does: Produce blind or disclosed extraction prose and measure blind extraction fidelity and renderer obligations.
+- does: Produce blind or disclosed extraction prose with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
 - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
 - status: canonical
 - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
@@ -469,7 +469,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.service
-- does: Write blind or value-list extraction bundles and authenticate indexed artifacts, mode and include provenance [_cmd_extract].
+- does: Write blind or value-list extraction bundles and bind the disclosure mode to the projection digest and authenticate indexed artifacts and include provenance [_cmd_extract].
 - verbs: extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
 - in: Model path, output directory and optional guidelines and value-list flags
 - out: Extraction files, artifact index, command exit or consumer index issue
@@ -1049,7 +1049,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.consolidation
 - does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step].
-- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
+- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
 - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
 - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
 - tests: tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
@@ -1060,7 +1060,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.candidates
 - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates].
-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, exact-reading candidate ranking, kind evidence report
+- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, kind evidence report
 - in: A validated model and limits for indexed items and candidate pairs.
 - out: Stable scored groups, evidence digests, consumed work and termination reason.
 - status: canonical
@@ -1915,7 +1915,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### export.verification
 - does: Verify extraction sidecar and include-backed bundle bindings before population checking, preserving extraction state and redacted provenance [_cmd_verify].
-- verbs: verify population, extraction handoff, sidecar binding, projection digest, document digest, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
+- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
 - in: Model and pre-extracted population paths, optional sidecar/artifact/output paths and extraction/disclosure options.
 - out: Verify report and exit band with extraction ran/skipped/failed metadata, checker evidence and assurance receipt.
 - status: canonical
@@ -3978,7 +3978,6 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - shape matches: evolve.round_summary, evolve.shape_matches
 - shape report: cli.evolve_command, evolve.shape_matches
 - sidecar: export.ossie, synth.provenance
-- sidecar binding: export.verification, measure.service
 - skip marker: extract.manifest, fidelity.service
 - skip station: agent.solve, cli.solve_command
 - souffle export: cli.export_command, export.souffle_lowering

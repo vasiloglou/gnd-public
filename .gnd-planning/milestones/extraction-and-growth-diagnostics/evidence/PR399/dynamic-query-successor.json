@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "PR399 reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4-review/dynamic-query-successor.json",
+  "predecessor_sha256": "c4236a316ac9de15d4f0481908994e850bcf27c2604352e90364d7557cf9ed48",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/candidates.py",
+      "discover_candidates",
+      "groups[-1]",
+      2
+    ]
+  ],
+  "result_distinct_rows": 9194,
+  "result_occurrences": 11341
+}

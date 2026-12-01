@@ -258,7 +258,14 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                         **({"sample_locators": [{"row": row, "span": span} for row, span in located_rows]}
                            if len(located_rows) > len(sample_spans) else {}),
                     })
+                if kind == "fact":
+                    exact[exact_reading_key(element)].append(identifier)
                 if identifier in foreign:
+                    if kind == "fact":
+                        evidence[kind, identifier] = {
+                            "id": identifier, "reading": element["reading"], "spans": spans,
+                            "role_players": tuple(roles.values()), "root_owned": False,
+                        }
                     if kind == "object" and identifier in nominated_ids:
                         evidence[kind, identifier] = {"id": identifier, "name": element.get("name") or identifier,
                                                       "spans": spans, "root_owned": False}
@@ -301,8 +308,6 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                     player: object_locations.get(player, []) for player in sorted(set(players))
                 }
                 item["reading"] = element["reading"]
-                # The admitted fact and its roles were charged during the evidence scan.
-                exact[exact_reading_key(element)].append(identifier)
                 buckets["role-players", kind, role_player_signature(roles)].append(identifier)
                 shape = _reading_shape(element["reading"], players, spans_by_object)
                 buckets["reading-shape", kind, shape].append(identifier)
@@ -315,6 +320,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         for members in exact.values():
             if len(members) > 1:
                 emit("identical", "fact", members, 100)
+                if all(member in foreign for member in members):
+                    groups[-1]["allowed_actions"] = ["leave"]
+                    groups[-1]["leave_reason"] = "all identical facts belong to pinned includes"
         for identifier, values in sorted(observed.items()):
             if len(values) == 1 and identifier not in foreign and ("object", identifier) in evidence:
                 evidence["object", identifier]["observations"] = sorted(

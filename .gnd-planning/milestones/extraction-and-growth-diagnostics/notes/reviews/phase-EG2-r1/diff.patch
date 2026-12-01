@@ -1,0 +1,836 @@
+diff --git a/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/cli-successors.json b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/cli-successors.json
+new file mode 100644
+index 00000000..415bc007
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/cli-successors.json
+@@ -0,0 +1,12 @@
++{
++  "_cmd_evolve_apply": {
++    "home": "gnd.evolve.cli_service",
++    "before": "c3df909af1a8064c24a4d13f64b66b3a86a1286d20b15c2bac9a7cad083fdf3f",
++    "after": "d52ee860e1faa5f658eb7a3c8ddb23417a0682558d8fadccc1488bda7f864f90"
++  },
++  "_evolve_emit_claim": {
++    "home": "gnd.evolve.cli_service",
++    "before": "5d01fd5e33cc95eeb4b3ecf9f1921c56915046ca3bf25513eb170849e2245644",
++    "after": "60398eb2848a1b14844bb6f5cd99d11e0bde5e6ff70e490fa494d4836b6d88b5"
++  }
++}
+diff --git a/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/dynamic-query-successor.json b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/dynamic-query-successor.json
+new file mode 100644
+index 00000000..bb0cf08a
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/dynamic-query-successor.json
+@@ -0,0 +1,71 @@
++{
++  "schema_version": 1,
++  "reason": "EG2 reviewed typed collections and runtime lookup changes",
++  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1-subtypes/dynamic-query-successor.json",
++  "predecessor_sha256": "f63e1db4061b059738c88f921763e65e74f048154a70442c077ebb0a60e87c92",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/evolve/candidates.py",
++      "discover_candidates",
++      "exact[exact_reading_key(element)]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "EvolutionPreview",
++      "tuple[ReadingCollision, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "ReadingCollision",
++      "tuple[StableId, ...]",
++      4
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "ReadingCollision",
++      "tuple[tuple[StableId, ...], ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "_EvolutionPreviewV1",
++      "tuple[ReadingCollision, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "_EvolutionPreviewV2",
++      "tuple[ReadingCollision, ...]",
++      1
++    ],
++    [
++      "src/gnd/vocabulary.py",
++      "exact_reading_key",
++      "dict[str, Any]",
++      1
++    ],
++    [
++      "src/gnd/vocabulary.py",
++      "exact_reading_key",
++      "tuple[str, ...]",
++      1
++    ],
++    [
++      "src/gnd/vocabulary.py",
++      "exact_reading_key",
++      "tuple[str, tuple[str, ...]]",
++      1
++    ],
++    [
++      "src/gnd/vocabulary.py",
++      "reading_collisions",
++      "old_keys[member]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 9152,
++  "result_occurrences": 11293
++}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index ba2d7199..c98ce66e 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -15,7 +15,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - reread: 2026-11-29, RI2 at 100c9841 removes 17 checker re-exports. The evaluation and reporting flow is unchanged.
+ - status: canonical
+ - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports
+-- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +84 more (graph.md)
++- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +85 more (graph.md)
+ - flow: cli.dispatch -> cli.checking_command -> cli.api -> check.service -> model.loading -> model.population_loading -> checker.evaluate -> check.admission -> checker.reports
+ - notes: Extension calculation, semantic snapshot adapters and redaction branch inside check.service and checker.evaluate. Anchored and composed checks add anchor binding before evaluation. Under `--rule-ids` (report version 15) the service adds declared rule identity, remedies and acyclic extents; `--baseline` checks the base population too and compares the two in check.baseline, and the exit band then comes from `band(report, comparison, allow_vacuous=)`.
+ 
+@@ -68,7 +68,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report
+ - status: canonical
+ - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
+-- members_uses: checker.evaluate, cli.arguments, conformance.report, conformance.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, … +10 more (graph.md)
++- members_uses: checker.evaluate, cli.arguments, conformance.report, conformance.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, … +11 more (graph.md)
+ - flow: cli.evolve_command -> evolve.command -> evolve.service -> model.loading -> evolve.population_check -> evolve.policy -> evolve.shape_matches -> evolve.operation_outcomes -> evolve.schema
+ - notes: Apply writes staged evidence before one model compare-and-swap. Finalize reruns conformance on linked projects.
+ 
+@@ -1005,12 +1005,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.service
+ - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
+-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin
++- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings
+ - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
+ - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
+ - status: canonical
+ - modules: src/gnd/evolve/service.py, src/gnd/evolve/__init__.py, src/gnd/evolve/_includes.py
+-- uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
++- uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
+ - used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
+ - part_of: subsystem.evolve
+ - tests: tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
+@@ -1020,7 +1020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.schema
+ - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
+-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError
++- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims
+ - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
+ - out: Closed frozen Pydantic evidence records and canonical identity digests.
+ - status: canonical
+@@ -1060,12 +1060,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.candidates
+ - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates].
+-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents
++- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, exact-reading candidate ranking
+ - in: A validated model and limits for indexed items and candidate pairs.
+ - out: Stable scored groups, evidence digests, consumed work and termination reason.
+ - status: canonical
+ - modules: src/gnd/evolve/candidates.py, src/gnd/evolve/nominations.py, src/gnd/evolve/consolidation_inputs.py, src/gnd/evolve/cross_candidates.py, src/gnd/evolve/cross_mappings.py
+-- uses: check.universe, evolve.population_check, infra.artifacts, infra.input_policy, model.anchors, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation
++- uses: check.universe, evolve.population_check, infra.artifacts, infra.input_policy, model.anchors, model.document, model.extraction_vocabulary, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation
+ - used_by: discover.service, evolve.consolidation, skills.merge_sanity
+ 
+ ### evolve.population_check
+@@ -1128,7 +1128,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.command
+ - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
+-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option
++- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions
+ - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
+ - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
+ - status: canonical
+@@ -2277,12 +2277,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### cli.api
+ - does: Expose complete review or compact growth-prompt text and in-process checking reports with receipts and reusable evaluation sessions.
+-- verbs: validate, validate with source documents, check, snapshot_verdict, check_with_extensions, transition, diff, verbalize, verbalize_rules, verbalize_model, compose, judgments, check_with_receipt, CheckReceipt, ReceiptRefused, EvaluationSession, witness, replay, why_not, check_with_feedback, observe, in process API
++- verbs: validate, validate with source documents, check, snapshot_verdict, check_with_extensions, transition, diff, verbalize, verbalize_rules, verbalize_model, compose, judgments, check_with_receipt, CheckReceipt, ReceiptRefused, EvaluationSession, witness, replay, why_not, check_with_feedback, observe, in process API, identical-reading validation warnings
+ - in: paths or loaded GND objects; per-operation options
+ - out: report dictionaries or complete model review text; optional in-process receipt or session feedback
+ - status: canonical
+ - modules: src/gnd/api.py
+-- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
++- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ - part_of: subsystem.check
+ - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py
+@@ -3090,13 +3090,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### model.extraction_vocabulary
+ - does: Render extraction vocabulary from object references, fact readings and operation parameters [render_verbalization].
+-- verbs: extraction vocabulary, constraint blind, rendering seed, reference scheme prose, object type sentence, fact readings, reading placeholders, role qualifier, primitive shapes, operation parameters, description prose, render_verbalization, reading_text, instantiate reading
++- verbs: extraction vocabulary, constraint blind, rendering seed, reference scheme prose, object type sentence, fact readings, reading placeholders, role qualifier, primitive shapes, operation parameters, description prose, render_verbalization, reading_text, instantiate reading, ordered exact-reading keys and collision classes
+ - in: Model-like object with object types, fact types and optional operations.
+ - out: Deterministic vocabulary text ending in one newline; reading_text substitutes placeholder type names and role qualifiers.
+ - status: canonical
+ - modules: src/gnd/vocabulary.py
+ - uses: check.universe, infra.verdict_prose, model.query_index, model.reference_resolution, model.reference_schemes
+-- used_by: export.ilp_prompt, extract.vocabulary, model.verbalization
++- used_by: cli.api, evolve.candidates, evolve.service, export.ilp_prompt, extract.vocabulary, model.verbalization
+ - tests: tests/test_extract_vocabulary.py, tests/test_object_type_description.py
+ - notes: Withholds constraint prose, modalities, provenance and operation obligations; composite identification still reads external reference identity. The pure re-export shim src/gnd/extract/vocabulary.py should be merged into this entry by the writer handling that module.
+ - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 1590309e..6ec20149 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -724,7 +724,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/checker/_reports.py -> src/gnd/proof_kernel.py`
+ 
+ ### cli.api
+-- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
++- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ 
+ #### cli.api -> api.graph_paths
+@@ -795,6 +795,9 @@ Generated by `scripts/components_index.py`.
+ #### cli.api -> model.diff
+ - `src/gnd/api.py -> src/gnd/diff.py`
+ 
++#### cli.api -> model.extraction_vocabulary
++- `src/gnd/api.py -> src/gnd/vocabulary.py`
++
+ #### cli.api -> model.loading
+ - `src/gnd/api.py -> src/gnd/model/__init__.py`
+ - `src/gnd/api.py -> src/gnd/model/_includes.py`
+@@ -1873,7 +1876,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/discover/type_judgements.py -> src/gnd/input_policy.py`
+ 
+ ### evolve.candidates
+-- uses: check.universe, evolve.population_check, infra.artifacts, infra.input_policy, model.anchors, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation
++- uses: check.universe, evolve.population_check, infra.artifacts, infra.input_policy, model.anchors, model.document, model.extraction_vocabulary, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation
+ - used_by: discover.service, evolve.consolidation, skills.merge_sanity
+ 
+ #### evolve.candidates -> check.universe
+@@ -1900,6 +1903,9 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/evolve/consolidation_inputs.py -> src/gnd/documents.py`
+ - `src/gnd/evolve/cross_candidates.py -> src/gnd/documents.py`
+ 
++#### evolve.candidates -> model.extraction_vocabulary
++- `src/gnd/evolve/candidates.py -> src/gnd/vocabulary.py`
++
+ #### evolve.candidates -> model.loading
+ - `src/gnd/evolve/consolidation_inputs.py -> src/gnd/model/__init__.py`
+ - `src/gnd/evolve/consolidation_inputs.py -> src/gnd/model/_includes.py`
+@@ -2141,7 +2147,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/evolve/models.py -> src/gnd/model/_includes.py`
+ 
+ ### evolve.service
+-- uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
++- uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
+ - used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
+ 
+ #### evolve.service -> conformance.report
+@@ -2185,6 +2191,9 @@ Generated by `scripts/components_index.py`.
+ #### evolve.service -> model.document
+ - `src/gnd/evolve/_includes.py -> src/gnd/documents.py`
+ 
++#### evolve.service -> model.extraction_vocabulary
++- `src/gnd/evolve/service.py -> src/gnd/vocabulary.py`
++
+ #### evolve.service -> model.loading
+ - `src/gnd/evolve/_includes.py -> src/gnd/model/_includes.py`
+ - `src/gnd/evolve/service.py -> src/gnd/model/__init__.py`
+@@ -4482,7 +4491,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.extraction_vocabulary
+ - uses: check.universe, infra.verdict_prose, model.query_index, model.reference_resolution, model.reference_schemes
+-- used_by: export.ilp_prompt, extract.vocabulary, model.verbalization
++- used_by: cli.api, evolve.candidates, evolve.service, export.ilp_prompt, extract.vocabulary, model.verbalization
+ 
+ #### model.extraction_vocabulary -> check.universe
+ - `src/gnd/vocabulary.py -> src/gnd/universe.py`
+@@ -5392,7 +5401,7 @@ Generated by `scripts/components_index.py`.
+ - used_by: (none)
+ 
+ ### subsystem.check
+-- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
++- members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.snapshot_decision, check.universe, cli.arguments, cli.codegen_command, cli.conformance_command, cli.discover_command, cli.doccheck_command, cli.evolve_command, cli.exp_command, cli.export_command, cli.extract_command, cli.fidelity_command, cli.flatten_command, cli.judgments_command, cli.lifecycle_command, cli.measure_command, cli.recovery_command, cli.review_command, cli.solve_command, cli.synth_command, cli.verify_command, cli.witness_command, codegen.service, conformance.command, evolve.command, exp.command, export.ilp_service, export.service, export.verification, extract.service, extract.source_anchors, fidelity.doccheck, fidelity.service, infra.artifacts, infra.bounded_json, infra.disclosure, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, infra.yaml_comments, install.skill_lifecycle, measure.service, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.composition, model.diff, model.document, model.extraction_vocabulary, model.json_document, model.operation_obligations, model.ossie_import, model.population_sentences, model.population_shape, model.query_index, model.rai_import, model.reference_binding, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, recovery.command, review.command, review.service, semantics.extensions, semantics.phase1_slice, semantics.saved_judgments, semantics.snapshot_adapter, semantics.snapshot_ir, semantics.transitions, synth.corpus, synth.service, witness.service
+ 
+ ### subsystem.codegen
+ - members_uses: check.population_structure, exp.frontmatter, extract.bundle, extract.manifest, extract.projection, extract.reference_schemes, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, synth.paths
+@@ -5401,7 +5410,7 @@ Generated by `scripts/components_index.py`.
+ - members_uses: cli.arguments, codegen.emit, codegen.identifiers, extract.bundle, extract.manifest, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.version, model.architecture, model.document, model.json_document, model.operation_obligations, model.population_loading, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation
+ 
+ ### subsystem.evolve
+-- members_uses: checker.evaluate, cli.arguments, conformance.report, conformance.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.reference_binding, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
++- members_uses: checker.evaluate, cli.arguments, conformance.report, conformance.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.document, model.extraction_vocabulary, model.json_document, model.operation_obligations, model.population_loading, model.query_index, model.reference_binding, model.reference_resolution, model.reference_schemes, model.scalar_identity, model.validation, model.verbalization
+ 
+ ### subsystem.experiment
+ - members_uses: agent.invocation, assurance.evidence, assurance.policy, assurance.transport, check.branches, checker.evaluate, cli.arguments, conformance.integrity, conformance.report, conformance.service, exp.conclusions, exp.evidence_paths, exp.expectation_author, exp.frontmatter, exp.session_evidence, exp.session_profile, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, exp.verifier_environment, extract.manifest, infra.artifacts, infra.bounded_json, infra.bounded_process, infra.disclosure, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.text_output, model.loading, model.query_index, model.scalar_terms, semantics.transitions, synth.paths
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 9c1a2a49..ca0402b5 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -115,28 +115,28 @@ Stable in-process access to GND validation and checking reports.
+ | `CheckReceipt` | class | 138 | Proof, held in this process only, that GND checked a population against a model. |
+ | `ReceiptRefused` | class(ValueError) | 166 | A checked pre-state receipt cannot be reused for this transition. |
+ | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
+-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 671 | Validate a model path or reuse a loaded model, returning its report. |
+-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 683 | Check one population and return the same payload emitted by the CLI. |
+-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 756 | Count bounded directed paths in explicitly covered asserted graph relations. |
+-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 764 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 772 | Check a snapshot and select bounded derived rows from that execution. |
+-| `snapshot_verdict(report) -> dict[str, Any]` | function | 837 | Interpret an existing versioned check report without evaluating a population. |
+-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 892 | Read two models and optionally one directory of population documents. |
+-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1079 | Public population sentence view; applied redaction is the default. |
+-| `compose(model, directory) -> dict[str, Any]` | function | 1107 | Compose a composition directory's sources into one population (CT2). |
+-| `verbalize_model(model, *, for_growth) -> str` | function | 1168 | Render the complete model for review, or its canonical growth-prompt inventory. |
+-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1190 | Render derived fact types' rules in GND's controlled language. |
+-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1233 | Audit a declared post, or compute it when ``post`` is omitted. |
+-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1262 | Evaluate saved opinions without obtaining any external judgment. |
+-| `EvaluationSession` | class | 1379 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1403 | (no docstring) |
+-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1418 | (no docstring) |
+-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1426 | (no docstring) |
+-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1436 | Validate whole ordered relation replacements between evaluations. |
+-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1445 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+-| `EvaluationSession.reset(self) -> None` | method | 1457 | (no docstring) |
+-| `EvaluationSession.close(self) -> None` | method | 1460 | (no docstring) |
+-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1463 | (no docstring) |
++| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 679 | Validate a model path or reuse a loaded model, returning its report. |
++| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 691 | Check one population and return the same payload emitted by the CLI. |
++| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 764 | Count bounded directed paths in explicitly covered asserted graph relations. |
++| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 772 | Check supported constraints against an existing read-only local DuckDB snapshot. |
++| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 780 | Check a snapshot and select bounded derived rows from that execution. |
++| `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
++| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
++| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1087 | Public population sentence view; applied redaction is the default. |
++| `compose(model, directory) -> dict[str, Any]` | function | 1115 | Compose a composition directory's sources into one population (CT2). |
++| `verbalize_model(model, *, for_growth) -> str` | function | 1176 | Render the complete model for review, or its canonical growth-prompt inventory. |
++| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1198 | Render derived fact types' rules in GND's controlled language. |
++| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1241 | Audit a declared post, or compute it when ``post`` is omitted. |
++| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1270 | Evaluate saved opinions without obtaining any external judgment. |
++| `EvaluationSession` | class | 1387 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
++| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1411 | (no docstring) |
++| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1426 | (no docstring) |
++| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1434 | (no docstring) |
++| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1444 | Validate whole ordered relation replacements between evaluations. |
++| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1453 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
++| `EvaluationSession.reset(self) -> None` | method | 1465 | (no docstring) |
++| `EvaluationSession.close(self) -> None` | method | 1468 | (no docstring) |
++| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1471 | (no docstring) |
+ 
+ ## gnd.applicability — `src/gnd/applicability.py`
+ Components: check.applicability
+@@ -1528,7 +1528,9 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `reading_text(reading) -> str` | function | 19 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
+-| `render_verbalization(model) -> str` | function | 97 | The constraint-blind verbalization document for ``model``. |
++| `exact_reading_key(fact) -> tuple[str, tuple[str, ...]]` | function | 39 | The published forward reading and its ordered role-player IDs. |
++| `reading_collisions(model, *, before)` | function | 46 | Group distinct IDs by exact reading and partition members by prior key. |
++| `render_verbalization(model) -> str` | function | 131 | The constraint-blind verbalization document for ``model``. |
+ 
+ ## gnd.yaml_comments — `src/gnd/yaml_comments.py`
+ Components: infra.yaml_comments
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index 8af3c166..6482bcc5 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -36,8 +36,8 @@ Read-only consolidation signals for one validated conceptual model.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `partial_warning(reason, work)` | function | 22 | (no docstring) |
+-| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 112 | Return deterministic groups, provenance and explicit charged work. |
++| `partial_warning(reason, work)` | function | 23 | (no docstring) |
++| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 113 | Return deterministic groups, provenance and explicit charged work. |
+ 
+ ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
+ Components: evolve.command
+@@ -149,37 +149,38 @@ Closed evidence models for staged ORM evolution.
+ | `ValidationEvidence` | class(_ClosedFrozenModel) | 745 | (no docstring) |
+ | `BlastRadiusEntry` | class(_ClosedFrozenModel) | 751 | (no docstring) |
+ | `BlastRadiusReport` | class(_ClosedFrozenModel) | 803 | (no docstring) |
+-| `EvolutionPolicyGapError` | class(Exception) | 892 | A locator kind the additive policy has no rule for (UG3, exit 3 by type). |
+-| `PolicyIssue` | class(_ClosedFrozenModel) | 904 | One operation the additive policy refused, by index, locator and cell. |
+-| `OperationOutcome` | class(_ClosedFrozenModel) | 942 | One operation's outcome (GO2). ``detail`` names ids, rule ids and verdict |
+-| `OutcomeRefusal` | class(_ClosedFrozenModel) | 975 | The refusal that stopped a preview (GO2): its gate, its exit and its |
+-| `EvolutionOutcomeReport` | class(_ClosedFrozenModel) | 984 | GO2: the outcome of every operation of a proposal no preview was written |
+-| `read_evolution_outcome_report_document(document) -> EvolutionOutcomeReport` | function | 1002 | The closed reader of an outcome report: any other JSON is a named refusal. |
+-| `PopulationAdmission` | class(_ClosedFrozenModel) | 1024 | One populated-constraint operation the supplied population cleared (UG2). |
+-| `PopulationCheckRecord` | class(_ClosedFrozenModel) | 1032 | What a `--check-population` admission rested on: digests and ids only (UG2). |
+-| `ShapeMember` | class(_ClosedFrozenModel) | 1050 | One fact type in a shape group: its id and readings (MG3). |
+-| `ShapeAdded` | class(ShapeMember) | 1058 | A fact type the proposal adds, with the operation that adds it. |
+-| `ShapeReference` | class(_ClosedFrozenModel) | 1064 | How one entity role player is identified, from ``reference_identity``. |
+-| `ShapeGroup` | class(_ClosedFrozenModel) | 1078 | Every fact type sharing one role-player signature with an added one. |
+-| `EvolutionPreview` | class(_ClosedFrozenModel) | 1140 | (no docstring) |
+-| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1164 | (no docstring) |
+-| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1182 | (no docstring) |
+-| `EvolutionIntent` | class(_ClosedFrozenModel) | 1319 | Normalized staged intent selected by its enclosing schema version. |
+-| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1339 | (no docstring) |
+-| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1355 | (no docstring) |
+-| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1382 | Durable identity required to finish exact post-CAS leaves. |
+-| `CASEvidence` | class(_ClosedFrozenModel) | 1427 | (no docstring) |
+-| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1496 | Normalized conformance leaf; its caller owns the wire-version choice. |
+-| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1523 | (no docstring) |
+-| `EvolutionRecord` | class(_EvolutionRecordBase) | 1590 | (no docstring) |
+-| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1595 | (no docstring) |
+-| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1613 | (no docstring) |
+-| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1651 | Read one proposal after selecting its closed wire graph by envelope version. |
+-| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1657 | Read one preview after selecting its closed wire graph by envelope version. |
+-| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1663 | Read one staged intent through its explicit enclosing version. |
+-| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1669 | Read one pending-finalization claim through its closed envelope. |
+-| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1685 | Read one record after selecting its nested conformance graph by version. |
+-| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1691 | Read a standalone leaf using only its caller-supplied envelope version. |
++| `ReadingCollision` | class(_ClosedFrozenModel) | 825 | (no docstring) |
++| `EvolutionPolicyGapError` | class(Exception) | 902 | A locator kind the additive policy has no rule for (UG3, exit 3 by type). |
++| `PolicyIssue` | class(_ClosedFrozenModel) | 914 | One operation the additive policy refused, by index, locator and cell. |
++| `OperationOutcome` | class(_ClosedFrozenModel) | 952 | One operation's outcome (GO2). ``detail`` names ids, rule ids and verdict |
++| `OutcomeRefusal` | class(_ClosedFrozenModel) | 985 | The refusal that stopped a preview (GO2): its gate, its exit and its |
++| `EvolutionOutcomeReport` | class(_ClosedFrozenModel) | 994 | GO2: the outcome of every operation of a proposal no preview was written |
++| `read_evolution_outcome_report_document(document) -> EvolutionOutcomeReport` | function | 1012 | The closed reader of an outcome report: any other JSON is a named refusal. |
++| `PopulationAdmission` | class(_ClosedFrozenModel) | 1034 | One populated-constraint operation the supplied population cleared (UG2). |
++| `PopulationCheckRecord` | class(_ClosedFrozenModel) | 1042 | What a `--check-population` admission rested on: digests and ids only (UG2). |
++| `ShapeMember` | class(_ClosedFrozenModel) | 1060 | One fact type in a shape group: its id and readings (MG3). |
++| `ShapeAdded` | class(ShapeMember) | 1068 | A fact type the proposal adds, with the operation that adds it. |
++| `ShapeReference` | class(_ClosedFrozenModel) | 1074 | How one entity role player is identified, from ``reference_identity``. |
++| `ShapeGroup` | class(_ClosedFrozenModel) | 1088 | Every fact type sharing one role-player signature with an added one. |
++| `EvolutionPreview` | class(_ClosedFrozenModel) | 1150 | (no docstring) |
++| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1175 | (no docstring) |
++| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1193 | (no docstring) |
++| `EvolutionIntent` | class(_ClosedFrozenModel) | 1330 | Normalized staged intent selected by its enclosing schema version. |
++| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1350 | (no docstring) |
++| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1366 | (no docstring) |
++| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1393 | Durable identity required to finish exact post-CAS leaves. |
++| `CASEvidence` | class(_ClosedFrozenModel) | 1438 | (no docstring) |
++| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1507 | Normalized conformance leaf; its caller owns the wire-version choice. |
++| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1534 | (no docstring) |
++| `EvolutionRecord` | class(_EvolutionRecordBase) | 1601 | (no docstring) |
++| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1606 | (no docstring) |
++| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1624 | (no docstring) |
++| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1662 | Read one proposal after selecting its closed wire graph by envelope version. |
++| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1668 | Read one preview after selecting its closed wire graph by envelope version. |
++| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1674 | Read one staged intent through its explicit enclosing version. |
++| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1680 | Read one pending-finalization claim through its closed envelope. |
++| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1696 | Read one record after selecting its nested conformance graph by version. |
++| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1702 | Read a standalone leaf using only its caller-supplied envelope version. |
+ 
+ ## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
+ Components: evolve.candidates
+@@ -313,12 +314,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
+ | `read_linked_project_conformance(path, *, envelope_version, anchor, relative) -> LinkedProjectConfor…` | function | 1529 | Read one bounded standalone conformance leaf for an explicit envelope. |
+ | `EvolutionService` | class | 1550 | Preview, apply, and finalize one explicit model evolution proposal. |
+ | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1660 | Validate and bind a proposal without changing any publication leaf. |
+-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2223 | Report one staged pending finalization that has no completed record. |
+-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2277 | Refuse to start a *new* evolution over an incomplete published one. |
+-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2299 | Stage immutable evidence and publish only the candidate model CAS. |
+-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2557 | (no docstring) |
+-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2563 | (no docstring) |
+-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2567 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
++| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2230 | Report one staged pending finalization that has no completed record. |
++| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2284 | Refuse to start a *new* evolution over an incomplete published one. |
++| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2306 | Stage immutable evidence and publish only the candidate model CAS. |
++| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2564 | (no docstring) |
++| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2570 | (no docstring) |
++| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2574 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+ 
+ ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
+ Components: evolve.shape_matches
+diff --git a/src/gnd/api.py b/src/gnd/api.py
+index d80d4ecb..8e32cb22 100644
+--- a/src/gnd/api.py
++++ b/src/gnd/api.py
+@@ -333,13 +333,21 @@ def _run_validate_raw(
+         )
+ 
+     schema_version = report_module.payload_schema_version(model)
+-    payload = build(0, warnings=model.warnings)
++    from gnd.vocabulary import reading_collisions
++
++    warnings = list(model.warnings)
++    for group in reading_collisions(model):
++        warnings.append(ValidationIssue(
++            path="fact_types", rule_id="fact:identical-reading", severity="warning",
++            message="Identical forward reading and ordered role players: " + ", ".join(group["members"]),
++        ))
++    payload = build(0, warnings=warnings)
+     return _finalize(
+         payload,
+         exit_code=0,
+         fallback=lambda failure: build(EXIT_INTERNAL, error=failure),
+         model=model,
+-        warnings=tuple(model.warnings),
++        warnings=tuple(warnings),
+     )
+ 
+ 
+diff --git a/src/gnd/evolve/candidates.py b/src/gnd/evolve/candidates.py
+index 62d8c8aa..ab8726c2 100644
+--- a/src/gnd/evolve/candidates.py
++++ b/src/gnd/evolve/candidates.py
+@@ -11,6 +11,7 @@ from gnd.model._validation import _PLACEHOLDER
+ from gnd.model_index import ModelIndex
+ from gnd.refscheme import role_player_signature
+ from gnd.values import identity_key
++from gnd.vocabulary import exact_reading_key
+ 
+ DEFAULT_MAX_ITEMS = 20_000_000
+ DEFAULT_MAX_PAIRS = 1_000_000
+@@ -135,6 +136,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+     observed = defaultdict(set)
+     observations = defaultdict(list)
+     buckets = defaultdict(list)
++    exact = defaultdict(list)
+     name_index = defaultdict(list)
+     labels = {}
+ 
+@@ -290,6 +292,8 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+                     player: object_locations.get(player, []) for player in sorted(set(players))
+                 }
+                 item["reading"] = element["reading"]
++                # The admitted fact and its roles were charged during the evidence scan.
++                exact[exact_reading_key(element)].append(identifier)
+                 buckets["role-players", kind, role_player_signature(roles)].append(identifier)
+                 shape = _reading_shape(element["reading"], players, spans_by_object)
+                 buckets["reading-shape", kind, shape].append(identifier)
+@@ -299,6 +303,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+                 charge("items")
+                 if host is None:
+                     global_constraints.append({"ref": ref, "constraint": constraint})
++        for members in exact.values():
++            if len(members) > 1:
++                emit("identical", "fact", members, 100)
+         for identifier, values in sorted(observed.items()):
+             if len(values) == 1 and identifier not in foreign and ("object", identifier) in evidence:
+                 evidence["object", identifier]["observations"] = sorted(
+diff --git a/src/gnd/evolve/cli_service.py b/src/gnd/evolve/cli_service.py
+index 4ffe748d..7a68a475 100644
+--- a/src/gnd/evolve/cli_service.py
++++ b/src/gnd/evolve/cli_service.py
+@@ -375,6 +375,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
+                 print(f"  population: {claim.population_check.sha256}")
+                 for row in claim.population_check.admitted:
+                     print(f"  population-admitted: {row.operation_index} {row.reference}")
++        for collision in claim.reading_collisions or ():
++            print(f"  identical reading: {', '.join(collision.members)}")
+         for group in claim.shape_matches or ():
+             added = ",".join(member.fact_type for member in group.added)
+             existing = ",".join(member.fact_type for member in group.existing) or "-"
+@@ -914,6 +916,7 @@ def _cmd_evolve_apply(
+             policy=policy,
+             populated=populated_args,
+             shape_report=shape_report,
++            report_collisions=reviewed.reading_collisions is not None,
+             check_population=population_relative,
+             expected_population_sha256=_reviewed_population_sha256(reviewed),
+             previous_includes=history,
+@@ -942,6 +945,7 @@ def _cmd_evolve_apply(
+                 policy=policy,
+                 populated=populated_args,
+                 shape_report=shape_report,
++                report_collisions=reviewed.reading_collisions is not None,
+                 check_population=population_relative,
+                 expected_population_sha256=_reviewed_population_sha256(reviewed),
+             previous_includes=history,
+diff --git a/src/gnd/evolve/models.py b/src/gnd/evolve/models.py
+index 82e67d4c..137a6057 100644
+--- a/src/gnd/evolve/models.py
++++ b/src/gnd/evolve/models.py
+@@ -822,6 +822,14 @@ class BlastRadiusReport(_ClosedFrozenModel):
+         return self
+ 
+ 
++class ReadingCollision(_ClosedFrozenModel):
++    reading: str
++    players: tuple[StableId, ...]
++    members: tuple[StableId, ...]
++    added: tuple[StableId, ...]
++    prior_groups: tuple[tuple[StableId, ...], ...]
++
++
+ class _EvolutionPreviewV1(_ClosedFrozenModel):
+     schema_version: Literal[LEGACY_EVOLUTION_SCHEMA_VERSION] = (
+         LEGACY_EVOLUTION_SCHEMA_VERSION
+@@ -832,6 +840,7 @@ class _EvolutionPreviewV1(_ClosedFrozenModel):
+     candidate_model: CommittedText
+     verbalization: CommittedText
+     validation: ValidationEvidence
++    reading_collisions: tuple[ReadingCollision, ...] | None = None
+     affected_references: tuple[NonEmptyString, ...]
+     breaking: bool
+     blast_radius: BlastRadiusReport
+@@ -847,6 +856,7 @@ class _EvolutionPreviewV2(_ClosedFrozenModel):
+     candidate_model: CommittedText
+     verbalization: CommittedText
+     validation: ValidationEvidence
++    reading_collisions: tuple[ReadingCollision, ...] | None = None
+     affected_references: tuple[NonEmptyString, ...]
+     breaking: bool
+     blast_radius: BlastRadiusReport
+@@ -885,7 +895,7 @@ _POLICY_FIELDS = ("policy", "populated_args", "populated", "policy_issues")
+ #: Every optional preview field omitted when unset: the policy's four, the
+ #: shape report's one (MG3) and the population check's one (UG2), under the
+ #: same rule.
+-_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "shape_matches", "population_check",
++_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "reading_collisions", "shape_matches", "population_check",
+                             "before_includes", "candidate_includes", "operation_outcomes")
+ 
+ 
+@@ -1145,6 +1155,7 @@ class EvolutionPreview(_ClosedFrozenModel):
+     candidate_model: CommittedText
+     verbalization: CommittedText
+     validation: ValidationEvidence
++    reading_collisions: tuple[ReadingCollision, ...] | None = None
+     affected_references: tuple[NonEmptyString, ...]
+     breaking: bool
+     blast_radius: BlastRadiusReport
+diff --git a/src/gnd/evolve/service.py b/src/gnd/evolve/service.py
+index 46ceab65..d0fcf9e6 100644
+--- a/src/gnd/evolve/service.py
++++ b/src/gnd/evolve/service.py
+@@ -1665,6 +1665,7 @@ class EvolutionService:
+         policy: str | None = None,
+         populated: Sequence[str] = (),
+         shape_report: bool = False,
++        report_collisions: bool = True,
+         check_population: str | None = None,
+         expected_population_sha256: str | None = None,
+         previous_includes=None,
+@@ -1816,6 +1817,12 @@ class EvolutionService:
+             if shape_report
+             else {}
+         )
++        if report_collisions:
++            from gnd.vocabulary import reading_collisions
++
++            collisions = reading_collisions(candidate_model, before=before_loaded_model)
++            if collisions:
++                shape_values["reading_collisions"] = collisions
+         # GO2: read by nothing below; a policy issue is its operation's refusal.
+         outcome_values = (
+             {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
+diff --git a/src/gnd/skills/gnd-consolidate/SKILL.md b/src/gnd/skills/gnd-consolidate/SKILL.md
+index 2fa21513..c2d5dc57 100644
+--- a/src/gnd/skills/gnd-consolidate/SKILL.md
++++ b/src/gnd/skills/gnd-consolidate/SKILL.md
+@@ -65,3 +65,6 @@ python -m gnd.evolve.consolidation codes.json
+ The journal writer uses a POSIX directory lock and descriptor-relative publication. A model edited before its pending proposal was staged retires that intent with `superseded-before-publication`. Inspect the new model and request a fresh decision. If evolution had already staged evidence before a divergent edit, reconcile its immutable proposal and pending state before proceeding. Preserve each removed declaration's source spans and every citation for each moved row. A changed predicate requires separate review; consolidation preserves existing constraints.
+ 
+ Each discovery call enforces its item and pair limits. The journal accumulates work for completed decisions. Repeated read-only probes each do work and leave the durable counter unchanged. A decision may modify selected declarations, references to a removed object as described under `merge`, and declared row-transfer destinations. Put unrelated edits in a separate evolution proposal.
++
++
++The `identical` fact signal scores 100 when the instantiated forward reading and ordered role players match exactly. Loose reading-shape and role-player groups score 90 and retain their existing IDs. A partial discovery run can leave higher-ranked candidates unseen. Inspect the readings and intended relations before choosing an action.
+diff --git a/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md b/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
+index f16bb5b0..78753620 100644
+--- a/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
++++ b/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
+@@ -758,3 +758,8 @@ destinations. This is single-leaf CAS, with no multi-file atomicity claim.
+ Include-bearing linked-project evolution remains refused.
+ 
+ Within a document, separate observations of the same typed tuple require disjoint citation intervals. Narrowing a previous citation adds no evidence.
++
++
++### Identical forward readings
++
++When a preview creates a new pair of indistinguishable fact IDs, the optional `reading_collisions` array gives the rendered forward reading, the ordered player IDs including repetitions, the sorted final members, the added IDs and the earlier groups of pre-existing members. Two old members in different prior groups now collide for the first time. Each new ID also collides with the other final members. An unchanged group produces no entry. Preview and apply still accept a deliberately shared reading. Ordinary `gnd validate` reports one `fact:identical-reading` warning for each current group, naming its fact IDs.
+diff --git a/src/gnd/vocabulary.py b/src/gnd/vocabulary.py
+index d97ce007..edf03cdb 100644
+--- a/src/gnd/vocabulary.py
++++ b/src/gnd/vocabulary.py
+@@ -36,6 +36,40 @@ def reading_text(reading: Any) -> str:
+     return _PLACEHOLDER.sub(replace, str(reading or ""))
+ 
+ 
++def exact_reading_key(fact: dict[str, Any]) -> tuple[str, tuple[str, ...]]:
++    """The published forward reading and its ordered role-player IDs."""
++    return reading_text(fact["reading"]), tuple(
++        role["object_type"] for role in ordered_declared_roles(fact)
++    )
++
++
++def reading_collisions(model, *, before=None):
++    """Group distinct IDs by exact reading and partition members by prior key."""
++    old_keys = {} if before is None else {
++        fact["id"]: exact_reading_key(fact) for fact in ModelIndex.for_model(before).iter_fact_types_shared()
++    }
++    buckets = {}
++    for fact in ModelIndex.for_model(model).iter_fact_types_shared():
++        buckets.setdefault(exact_reading_key(fact), []).append(fact["id"])
++    result = []
++    for (reading, players), members in sorted(buckets.items()):
++        if len(members) < 2:
++            continue
++        existing = {}
++        added = []
++        for member in sorted(members):
++            if member in old_keys:
++                existing.setdefault(old_keys[member], []).append(member)
++            else:
++                added.append(member)
++        if before is None or added or len(existing) > 1:
++            result.append({
++                "reading": reading, "players": players, "members": tuple(sorted(members)),
++                "added": tuple(added), "prior_groups": tuple(sorted(map(tuple, existing.values()))),
++            })
++    return result
++
++
+ def _display(by_id: dict[str, dict[str, Any]], oid: Any) -> str:
+     object_type = by_id.get(str(oid)) or {}
+     return _neutralize(object_type.get("name") or oid)
+diff --git a/tests/fixtures/models/identical_readings.orm.yaml b/tests/fixtures/models/identical_readings.orm.yaml
+new file mode 100644
+index 00000000..d208dcce
+--- /dev/null
++++ b/tests/fixtures/models/identical_readings.orm.yaml
+@@ -0,0 +1,19 @@
++version: 4
++model_id: urn:example:dup-reading-repro@1
++source: {confidence: standard, kind: text-conversation, mode: one-shot}
++object_types:
++  - {id: paper, kind: entity, name: ResearchPaper, reference: {mode: popular, value_type: paper_title}}
++  - {id: paper_title, kind: value, name: PaperTitle, primitive: String}
++  - {id: framework, kind: entity, name: Framework, reference: {mode: popular, value_type: framework_name}}
++  - {id: framework_name, kind: value, name: FrameworkName, primitive: String}
++fact_types:
++  - id: research_paper_introduces_framework
++    reading: '{ResearchPaper} introduces {Framework}'
++    roles:
++      - {object_type: paper, role_name: paper}
++      - {object_type: framework, role_name: framework}
++  - id: research_paper_introduces_shopgym
++    reading: '{ResearchPaper} introduces {Framework}'
++    roles:
++      - {object_type: paper, role_name: paper}
++      - {object_type: framework, role_name: framework}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 65cf9165..1d4a7296 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -210,6 +210,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1/publication-query-reconciliation.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1-review/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG1-subtypes/dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_identical_readings.py b/tests/test_identical_readings.py
+new file mode 100644
+index 00000000..268dd2cb
+--- /dev/null
++++ b/tests/test_identical_readings.py
+@@ -0,0 +1,85 @@
++import json
++from copy import deepcopy
++from pathlib import Path
++
++from support.cli_runner import run_main
++from test_evolve_shape_matches import _apply_argv, _cli_workspace, _doc, _fact, _op, _preview_argv
++
++from gnd.documents import Model
++from gnd.model import load_model
++from gnd.vocabulary import reading_collisions
++
++MODEL = Path(__file__).parent / "fixtures/models/identical_readings.orm.yaml"
++
++
++def test_validate_and_rank_distinct_ids():
++    ids = [fact["id"] for fact in load_model(MODEL).fact_types]
++    for flags in ([], ["--format", "json"]):
++        result = run_main(["validate", str(MODEL), *flags])
++        assert result.returncode == 0 and b"fact:identical-reading" in result.stdout
++        assert all(identifier.encode() in result.stdout for identifier in ids)
++    scan = run_main(["consolidate", "candidates", str(MODEL)])
++    assert scan.returncode == 0
++    facts = [g for g in json.loads(scan.stdout)["groups"] if g["kind"] == "fact"]
++    assert facts[0]["signal"] == "identical" and facts[0]["members"] == ids
++    assert all(g["score"] < facts[0]["score"] for g in facts[1:])
++    limited = run_main(["consolidate", "candidates", str(MODEL), "--max-items", "0"])
++    assert limited.returncode == 19 and not json.loads(limited.stdout)["complete"]
++
++
++def test_groups_use_ordered_roles_and_partition_prior_keys():
++    doc = load_model(MODEL).model_dump()
++    base = deepcopy(doc["fact_types"][0])
++    second = dict(deepcopy(base), id="b", reading=base["reading"] + ".")
++    twin = dict(deepcopy(second), id="c")
++    doc["fact_types"] += [second, twin]
++    before = Model.model_validate(doc)
++    assert reading_collisions(before, before=before) == []
++    for fact in doc["fact_types"]:
++        fact["reading"] = base["reading"]
++    doc["fact_types"].extend([
++        dict(base, id="new"), dict(base, id="reordered", roles=list(reversed(base["roles"]))),
++        dict(base, id="repeat", roles=[base["roles"][0], base["roles"][0]]),
++        dict(base, id="near", reading=base["reading"].upper()),
++    ])
++    group, = reading_collisions(Model.model_validate(doc), before=before)
++    assert group["added"] == ("new",)
++    assert ("b", "c") in group["prior_groups"] and len(group["prior_groups"]) == 2
++    assert set(group["members"]) == {"b", "c", "new", *(f["id"] for f in before.fact_types)}
++
++
++def test_preview_and_apply_new_collision(tmp_path):
++    fact = _fact(_doc(), "order_has_memo")
++    twin = dict(deepcopy(fact), id="other_memo")
++    paths = _cli_workspace(tmp_path, (_op("add", "fact_types", twin["id"], after=twin),))
++    result = run_main(_preview_argv(paths))
++    assert result.returncode == 0, result.stdout + result.stderr
++    collision, = json.loads(paths["preview"].read_bytes())["reading_collisions"]
++    assert collision["added"] == ["other_memo"] and collision["prior_groups"] == [["order_has_memo"]]
++    assert run_main(_apply_argv(paths)).returncode == 0
++
++
++def test_edit_joins_existing_pair_without_quadratic_pairs(tmp_path):
++    doc = _doc()
++    fact = _fact(doc, "order_has_memo")
++    doc["fact_types"].extend(dict(deepcopy(fact), id=f"memo_{i}") for i in range(30))
++    before = dict(deepcopy(fact), id="changed", reading="{Order} received {Memo}")
++    doc["fact_types"].append(before)
++    operation = _op("modify", "fact_types", "changed", before=before, after=dict(before, reading=fact["reading"]))
++    paths = _cli_workspace(tmp_path, (operation,), before_text=json.dumps(doc))
++    result = run_main(_preview_argv(paths))
++    assert result.returncode == 0, result.stdout + result.stderr
++    group, = json.loads(paths["preview"].read_bytes())["reading_collisions"]
++    assert len(group["members"]) == 32
++    assert sorted(map(len, group["prior_groups"])) == [1, 31] and not group["added"]
++
++
++def test_historical_preview_without_advisory_applies(tmp_path):
++    from test_evolve_shape_matches import _rewrite
++
++    fact = _fact(_doc(), "order_has_memo")
++    twin = dict(deepcopy(fact), id="other_memo")
++    paths = _cli_workspace(tmp_path, (_op("add", "fact_types", twin["id"], after=twin),))
++    assert run_main(_preview_argv(paths)).returncode == 0
++    _rewrite(paths, lambda payload: payload.pop("reading_collisions"))
++    assert run_main(_apply_argv(paths)).returncode == 0
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index 15f9bf8e..16b5100e 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -68,6 +68,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('model-query-migration/evidence/MQ2', 'ordered fact-role declarations'),
+         (ROOT / 'tests/fixtures/experiment-registry', 'experiment registration and shared close inspection'),
+         ('extraction-and-growth-diagnostics/evidence/EG1', 'opt-in extractor labels and blind fidelity'),
++        ('extraction-and-growth-diagnostics/evidence/EG2', 'EG2 public diagnostic changes'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:

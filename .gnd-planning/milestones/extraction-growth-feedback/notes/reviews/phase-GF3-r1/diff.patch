@@ -1,0 +1,1791 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/cli-successors.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/cli-successors.json
+new file mode 100644
+index 00000000..8ec3fe50
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/cli-successors.json
+@@ -0,0 +1,17 @@
++{
++  "_cmd_evolve_apply": {
++    "after": "ec65dcfb7aad5b5636c0de98c9ef094951df07cd66c8a2cb5730d4e19d166f59",
++    "before": "db7dc3b2abb5099932ac65038bd925bbf2b81adf59f17ed8d24a0c4f90f96df0",
++    "home": "gnd.evolve.cli_service"
++  },
++  "_cmd_evolve_preview": {
++    "after": "d69af10c276d81800523171d634277801d8a83ea020a438ee23e0cbd2e5cc8a5",
++    "before": "162a9d8f8aa855ebbe5ae1b59dc5fa4da42204bc56214c85db1c6ab8877658be",
++    "home": "gnd.evolve.cli_service"
++  },
++  "_evolve_emit_claim": {
++    "after": "560a6e8ea1e5b922f5b7faa8ba365fa3846d33b6b49e2bd712e9bd90abc7120d",
++    "before": "71140e09f8087c52d47e3677a886ecae49a8f41945b65bbbd1c2a0a71bb2e926",
++    "home": "gnd.evolve.cli_service"
++  }
++}
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/dynamic-query-successor.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/dynamic-query-successor.json
+new file mode 100644
+index 00000000..64927b0a
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/dynamic-query-successor.json
+@@ -0,0 +1,161 @@
++{
++  "schema_version": 1,
++  "reason": "GF3 public diagnostics",
++  "predecessor": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json",
++  "predecessor_sha256": "7aaa346cef7fc92194293e278749a0c3cd471b16f1680b231ce648b8b44d85fe",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "buckets[key, slot]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "entries[a]",
++      3
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "entries[b]",
++      3
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "found[a, b]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "match.group()[1:-1]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "objects[player]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "parts[:position]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "parts[position + 1:]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "parts[position]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "reading[end:]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "_substitution_pairs",
++      "reading[end:match.start()]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "discover_candidates",
++      "facts_by_arity[len(roles)]",
++      1
++    ],
++    [
++      "src/gnd/evolve/candidates.py",
++      "discover_candidates",
++      "groups[-1]",
++      1
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "_seed_findings",
++      "additions.get(key, ())",
++      1
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "_seed_findings",
++      "additions[key]",
++      1
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "_seed_findings",
++      "declarations.get(i)",
++      1
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "_seed_findings",
++      "uses[i]",
++      5
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "_seed_findings",
++      "uses[j]",
++      3
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "_seed_findings",
++      "uses[player]",
++      1
++    ],
++    [
++      "src/gnd/evolve/kinds.py",
++      "cite",
++      "mapping.get(i, 'model')",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "KindCitation",
++      "tuple[str, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "SeedFinding",
++      "tuple[StableId, ...]",
++      2
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "SeedReuse",
++      "Literal['complete', 'incomplete', 'unavailable']",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "SeedReuse",
++      "Literal['seed-not-supplied', 'seed-lineage-mismatch', 'kind-limit']",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "SeedReuse",
++      "tuple[SeedFinding, ...]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 9232,
++  "result_occurrences": 11393
++}
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF3-spec.md b/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF3-spec.md
+index c7011d2d..0b7c277d 100644
+--- a/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF3-spec.md
++++ b/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF3-spec.md
+@@ -101,3 +101,7 @@ Document the substitution denominator and limits beside the single-model candida
+ | D4 | Approve the worked examples, thresholds, public states and T1–T8 as the fixture specification. Freeze executable inputs and independent expected answers before implementation; retain the normal independent diff review after verification. |
+ 
+ **Approval requested for D1–D4 and T1–T8.** GF3 implementation begins after the owner's decision.
++
++## Delegated ruling (2026-12-01)
++
++Delegated approval (auto=true) under the owner’s explicit extraction-growth-feedback milestone invocation. Approved D1–D4 and T1–T8 over SHA-256 e8db0f7db514eeff40ac165569c14b5d425bf77d109c904ada0d567167f98adc. Freeze the credential-free corpus before runtime edits, keep the existing item/pair and kind meters, and use independent phase diff review. Instrument selection for external review is scoped separately.
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 3cfbf0fb..02dc7de7 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -65,7 +65,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### subsystem.evolve
+ - does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
+-- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report
++- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse
+ - status: canonical
+ - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
+ - members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, … +13 more (graph.md)
+@@ -645,7 +645,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### cli.evolve_command
+ - does: Register preview, apply and finalize arguments for model evolution [add_parsers; handle].
+-- verbs: evolve command, preview model, apply proposal, finalize evolution, evolve summary, round summary, operation outcomes, outcome report, reviewed preview, workspace root, evidence records, additive policy, populated fact types, shape report, check population, parse flags, dispatch handler, kind evidence report
++- verbs: evolve command, preview model, apply proposal, finalize evolution, evolve summary, round summary, operation outcomes, outcome report, reviewed preview, workspace root, evidence records, additive policy, populated fact types, shape report, check population, parse flags, dispatch handler, kind evidence report, seed model and digest flags
+ - in: argparse subparsers or a parsed command namespace
+ - out: registered parsers or the selected command exit code
+ - status: canonical
+@@ -1005,7 +1005,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.service
+ - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
+-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings
++- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply
+ - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
+ - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
+ - status: canonical
+@@ -1020,13 +1020,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.schema
+ - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
+-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings
++- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse
+ - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
+ - out: Closed frozen Pydantic evidence records and canonical identity digests.
+ - status: canonical
+ - modules: src/gnd/evolve/models.py
+ - uses: infra.errors, infra.input_policy, model.loading
+-- used_by: discover.fact_types, discover.output, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
++- used_by: discover.fact_types, discover.output, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
+ - part_of: subsystem.evolve
+ - tests: tests/test_model_evolution.py, tests/test_public_evolution_version_graph.py, tests/test_public_evolution_legacy_readers.py, tests/test_evolve_shape_matches.py, tests/test_evolve_additive_policy.py
+ - checked: partial
+@@ -1060,7 +1060,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.candidates
+ - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates].
+-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, kind evidence report
++- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, ordered entity substitution witnesses, distinct template support, kind evidence report
+ - in: A validated model and limits for indexed items and candidate pairs.
+ - out: Stable scored groups, evidence digests, consumed work and termination reason.
+ - status: canonical
+@@ -1084,7 +1084,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.shape_matches
+ - does: Group added fact types with existing fact types sharing role-player signatures for duplicate-shape advice [shape_matches].
+-- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, kind evidence report, substituted fact readings
++- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, seed provenance and usage, kind evidence report, substituted fact readings
+ - in: Before-model, candidate-model, and explicit EvolutionProposal.
+ - out: Ordered ShapeGroup tuples with added and existing readings and entity reference descriptions.
+ - status: canonical
+@@ -1092,7 +1092,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - uses: check.population_structure, evolve.candidates, evolve.schema, model.document, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity
+ - used_by: evolve.service
+ - part_of: subsystem.evolve
+-- tests: tests/test_evolve_shape_matches.py
++- tests: tests/test_evolve_shape_matches.py, tests/test_kind_growth_feedback.py
+ - notes: This is structural advice; the evolution service does not use it to decide policy refusal, breaking status, or blast radius.
+ 
+ 
+@@ -1128,12 +1128,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.command
+ - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
+-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings
++- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons
+ - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
+ - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
+ - status: canonical
+ - modules: src/gnd/evolve/cli_service.py
+-- uses: evolve.population_check, evolve.round_summary, evolve.service, infra.artifacts, infra.exit_codes, infra.safe_filesystem, infra.verdict_prose, model.loading, model.validation
++- uses: evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.exit_codes, infra.safe_filesystem, infra.verdict_prose, model.loading, model.validation
+ - used_by: cli.dispatch, cli.evolve_command, recovery.command
+ - part_of: subsystem.evolve
+ - tests: tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_additive_policy.py, tests/test_evolve_shape_matches.py
+@@ -2732,7 +2732,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - modules: src/gnd/refscheme.py
+ - uses: check.universe, model.extraction_scope, model.query_index, model.reference_resolution, model.relational_mapping
+ - used_by: discover.fact_types, discover.type_evidence, evolve.candidates, evolve.shape_matches, extract.guidelines, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, model.verbalization
+-- tests: tests/test_evolve_shape_matches.py
++- tests: tests/test_evolve_shape_matches.py, tests/test_kind_growth_feedback.py
+ - checked: partial
+ - notes: Also owns role-player multiset signatures used by discovery and evolution; equal primitives do not collapse distinct object-type ids.
+ - reread: 2026-11-26, beside the diff of its modules since bedba9a (code at c304885); still accurate.
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index a9e76d39..ce278980 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -1920,9 +1920,9 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/evolve/nominations.py -> src/gnd/model_index.py`
+ 
+ #### evolve.candidates -> model.reference_resolution
++- `src/gnd/evolve/candidates.py -> src/gnd/model_queries.py`
+ - `src/gnd/evolve/consolidation_inputs.py -> src/gnd/model_queries.py`
+ - `src/gnd/evolve/cross_candidates.py -> src/gnd/model_queries.py`
+-- `src/gnd/evolve/cross_mappings.py -> src/gnd/model_queries.py`
+ 
+ #### evolve.candidates -> model.reference_schemes
+ - `src/gnd/evolve/candidates.py -> src/gnd/refscheme.py`
+@@ -1938,7 +1938,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/evolve/cross_candidates.py -> src/gnd/model/_validation.py`
+ 
+ ### evolve.command
+-- uses: evolve.population_check, evolve.round_summary, evolve.service, infra.artifacts, infra.exit_codes, infra.safe_filesystem, infra.verdict_prose, model.loading, model.validation
++- uses: evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.exit_codes, infra.safe_filesystem, infra.verdict_prose, model.loading, model.validation
+ - used_by: cli.dispatch, cli.evolve_command, recovery.command
+ 
+ #### evolve.command -> evolve.population_check
+@@ -1947,6 +1947,9 @@ Generated by `scripts/components_index.py`.
+ #### evolve.command -> evolve.round_summary
+ - `src/gnd/evolve/cli_service.py -> src/gnd/evolve/summary.py`
+ 
++#### evolve.command -> evolve.schema
++- `src/gnd/evolve/cli_service.py -> src/gnd/evolve/models.py`
++
+ #### evolve.command -> evolve.service
+ - `src/gnd/evolve/cli_service.py -> src/gnd/evolve/__init__.py`
+ - `src/gnd/evolve/cli_service.py -> src/gnd/evolve/_includes.py`
+@@ -2134,7 +2137,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### evolve.schema
+ - uses: infra.errors, infra.input_policy, model.loading
+-- used_by: discover.fact_types, discover.output, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
++- used_by: discover.fact_types, discover.output, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
+ 
+ #### evolve.schema -> infra.errors
+ - `src/gnd/evolve/models.py -> src/gnd/errors.py`
+diff --git a/dev/components/modules/commands.md b/dev/components/modules/commands.md
+index a6f0c753..40c43fe2 100644
+--- a/dev/components/modules/commands.md
++++ b/dev/components/modules/commands.md
+@@ -75,8 +75,8 @@ Components: cli.evolve_command
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `add_parsers(subparsers, *, command)` | function | 200 | (no docstring) |
+-| `handle(args, parsers) -> int` | function | 212 | (no docstring) |
++| `add_parsers(subparsers, *, command)` | function | 202 | (no docstring) |
++| `handle(args, parsers) -> int` | function | 214 | (no docstring) |
+ 
+ ## gnd.commands.exp — `src/gnd/commands/exp.py`
+ Components: cli.exp_command
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index dc3ae043..092eb1e4 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -36,10 +36,10 @@ Read-only consolidation signals for one validated conceptual model.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `partial_warning(reason, work)` | function | 23 | (no docstring) |
+-| `name_grams(label)` | function | 97 | (no docstring) |
+-| `counted_noun(tokens)` | function | 101 | (no docstring) |
+-| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 126 | Return deterministic groups, provenance and explicit charged work. |
++| `partial_warning(reason, work)` | function | 24 | (no docstring) |
++| `name_grams(label)` | function | 98 | (no docstring) |
++| `counted_noun(tokens)` | function | 102 | (no docstring) |
++| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 170 | Return deterministic groups, provenance and explicit charged work. |
+ 
+ ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
+ Components: evolve.command
+@@ -116,7 +116,7 @@ Bounded evidence about entity additions and newly declared subtype links.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `object_origins(base_ids, proposal)` | function | 119 | Map surviving current entity IDs to the preimage IDs they represent. |
+-| `kind_evidence(before, candidate, proposal, *, limit, version)` | function | 135 | (no docstring) |
++| `kind_evidence(before, candidate, proposal, *, limit, version, seed)` | function | 203 | (no docstring) |
+ 
+ ## gnd.evolve.models — `src/gnd/evolve/models.py`
+ Components: evolve.schema
+@@ -180,25 +180,31 @@ Closed evidence models for staged ORM evolution.
+ | `SubstitutionWork` | class(KindWork) | 1166 | (no docstring) |
+ | `FactMatch` | class(_ClosedFrozenModel) | 1170 | (no docstring) |
+ | `KindReportV2` | class(KindReport) | 1184 | (no docstring) |
+-| `EvolutionPreview` | class(_ClosedFrozenModel) | 1206 | (no docstring) |
+-| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1232 | (no docstring) |
+-| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1250 | (no docstring) |
+-| `EvolutionIntent` | class(_ClosedFrozenModel) | 1387 | Normalized staged intent selected by its enclosing schema version. |
+-| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1407 | (no docstring) |
+-| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1423 | (no docstring) |
+-| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1450 | Durable identity required to finish exact post-CAS leaves. |
+-| `CASEvidence` | class(_ClosedFrozenModel) | 1495 | (no docstring) |
+-| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1564 | Normalized conformance leaf; its caller owns the wire-version choice. |
+-| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1591 | (no docstring) |
+-| `EvolutionRecord` | class(_EvolutionRecordBase) | 1658 | (no docstring) |
+-| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1663 | (no docstring) |
+-| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1681 | (no docstring) |
+-| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1719 | Read one proposal after selecting its closed wire graph by envelope version. |
+-| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1725 | Read one preview after selecting its closed wire graph by envelope version. |
+-| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1731 | Read one staged intent through its explicit enclosing version. |
+-| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1737 | Read one pending-finalization claim through its closed envelope. |
+-| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1753 | Read one record after selecting its nested conformance graph by version. |
+-| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1759 | Read a standalone leaf using only its caller-supplied envelope version. |
++| `SeedLocator` | class(_ClosedFrozenModel) | 1190 | (no docstring) |
++| `KindCitation` | class(_ClosedFrozenModel) | 1201 | (no docstring) |
++| `KindPurpose` | class(_ClosedFrozenModel) | 1208 | (no docstring) |
++| `SeedFinding` | class(_ClosedFrozenModel) | 1214 | (no docstring) |
++| `SeedReuse` | class(_ClosedFrozenModel) | 1226 | (no docstring) |
++| `KindReportV3` | class(KindReportV2) | 1233 | (no docstring) |
++| `EvolutionPreview` | class(_ClosedFrozenModel) | 1254 | (no docstring) |
++| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1280 | (no docstring) |
++| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1298 | (no docstring) |
++| `EvolutionIntent` | class(_ClosedFrozenModel) | 1435 | Normalized staged intent selected by its enclosing schema version. |
++| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1455 | (no docstring) |
++| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1471 | (no docstring) |
++| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1498 | Durable identity required to finish exact post-CAS leaves. |
++| `CASEvidence` | class(_ClosedFrozenModel) | 1543 | (no docstring) |
++| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1612 | Normalized conformance leaf; its caller owns the wire-version choice. |
++| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1639 | (no docstring) |
++| `EvolutionRecord` | class(_EvolutionRecordBase) | 1706 | (no docstring) |
++| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1711 | (no docstring) |
++| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1729 | (no docstring) |
++| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1767 | Read one proposal after selecting its closed wire graph by envelope version. |
++| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1773 | Read one preview after selecting its closed wire graph by envelope version. |
++| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1779 | Read one staged intent through its explicit enclosing version. |
++| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1785 | Read one pending-finalization claim through its closed envelope. |
++| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1801 | Read one record after selecting its nested conformance graph by version. |
++| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1807 | Read a standalone leaf using only its caller-supplied envelope version. |
+ 
+ ## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
+ Components: evolve.candidates
+@@ -315,29 +321,30 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `EvolutionError` | class(Exception) | 114 | A proposal, stage, CAS, or immutable evidence write was refused. |
+-| `EvolutionIncludeError` | class(EvolutionError) | 118 | An include input was refused, independent of user-supplied message text. |
+-| `EvolutionIncludeAnalysis` | class(EvolutionIncludeError) | 127 | (no docstring) |
+-| `EvolutionReadOnlyCompatibilityError` | class(EvolutionError) | 147 | An old evidence document that may be READ but cannot be finished. |
+-| `EvolutionOperationsGatedError` | class(EvolutionError) | 159 | An ORM+ v2 operation delta this tool deliberately does not own. |
+-| `EvolutionPolicyRefusedError` | class(EvolutionError) | 169 | The additive policy refused an operation at apply (MG2, exit 3). |
+-| `OutcomeRefusalPending` | class | 411 | What a refused preview knows about each operation (GO2), carried on the |
+-| `OutcomeRefusalPending.report(self, *, exit_code, message) -> EvolutionOutcomeReport` | method | 423 | (no docstring) |
+-| `read_evolution_proposal(path, *, anchor, relative) -> EvolutionProposal` | function | 1428 | Read one bounded, closed JSON evolution proposal. |
+-| `read_evolution_preview(path, *, anchor, relative) -> EvolutionPreview` | function | 1445 | Read one bounded, version-selected preview claim. |
+-| `read_evolution_outcome_report(path, *, anchor, relative) -> EvolutionOutcomeReport` | function | 1462 | Read one bounded outcome report (GO2); any other document is refused. |
+-| `read_evolution_intent(path, *, anchor, relative) -> EvolutionIntent` | function | 1479 | Read one bounded, version-selected staged intent. |
+-| `read_evolution_finalization_state(path, *, anchor, relative) -> EvolutionFinalizationState` | function | 1496 | Read one bounded pending-finalization claim. |
+-| `read_evolution_record(path, *, anchor, relative) -> EvolutionRecord` | function | 1513 | Read one bounded, version-selected immutable record. |
+-| `read_linked_project_conformance(path, *, envelope_version, anchor, relative) -> LinkedProjectConfor…` | function | 1530 | Read one bounded standalone conformance leaf for an explicit envelope. |
+-| `EvolutionService` | class | 1551 | Preview, apply, and finalize one explicit model evolution proposal. |
+-| `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1661 | Validate and bind a proposal without changing any publication leaf. |
+-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2243 | Report one staged pending finalization that has no completed record. |
+-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2297 | Refuse to start a *new* evolution over an incomplete published one. |
+-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2319 | Stage immutable evidence and publish only the candidate model CAS. |
+-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2577 | (no docstring) |
+-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2583 | (no docstring) |
+-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2587 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
++| `EvolutionError` | class(Exception) | 115 | A proposal, stage, CAS, or immutable evidence write was refused. |
++| `EvolutionIncludeError` | class(EvolutionError) | 119 | An include input was refused, independent of user-supplied message text. |
++| `EvolutionIncludeAnalysis` | class(EvolutionIncludeError) | 128 | (no docstring) |
++| `EvolutionReadOnlyCompatibilityError` | class(EvolutionError) | 148 | An old evidence document that may be READ but cannot be finished. |
++| `EvolutionOperationsGatedError` | class(EvolutionError) | 160 | An ORM+ v2 operation delta this tool deliberately does not own. |
++| `EvolutionPolicyRefusedError` | class(EvolutionError) | 170 | The additive policy refused an operation at apply (MG2, exit 3). |
++| `OutcomeRefusalPending` | class | 412 | What a refused preview knows about each operation (GO2), carried on the |
++| `OutcomeRefusalPending.report(self, *, exit_code, message) -> EvolutionOutcomeReport` | method | 424 | (no docstring) |
++| `read_evolution_proposal(path, *, anchor, relative) -> EvolutionProposal` | function | 1429 | Read one bounded, closed JSON evolution proposal. |
++| `read_evolution_preview(path, *, anchor, relative) -> EvolutionPreview` | function | 1446 | Read one bounded, version-selected preview claim. |
++| `read_evolution_outcome_report(path, *, anchor, relative) -> EvolutionOutcomeReport` | function | 1463 | Read one bounded outcome report (GO2); any other document is refused. |
++| `read_evolution_intent(path, *, anchor, relative) -> EvolutionIntent` | function | 1480 | Read one bounded, version-selected staged intent. |
++| `read_evolution_finalization_state(path, *, anchor, relative) -> EvolutionFinalizationState` | function | 1497 | Read one bounded pending-finalization claim. |
++| `read_evolution_record(path, *, anchor, relative) -> EvolutionRecord` | function | 1514 | Read one bounded, version-selected immutable record. |
++| `read_linked_project_conformance(path, *, envelope_version, anchor, relative) -> LinkedProjectConfor…` | function | 1531 | Read one bounded standalone conformance leaf for an explicit envelope. |
++| `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
++| `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
++| `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
++| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2261 | Report one staged pending finalization that has no completed record. |
++| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2315 | Refuse to start a *new* evolution over an incomplete published one. |
++| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2337 | Stage immutable evidence and publish only the candidate model CAS. |
++| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2598 | (no docstring) |
++| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2604 | (no docstring) |
++| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2608 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+ 
+ ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
+ Components: evolve.shape_matches
+diff --git a/src/gnd/commands/evolve.py b/src/gnd/commands/evolve.py
+index 525be585..20d7764c 100644
+--- a/src/gnd/commands/evolve.py
++++ b/src/gnd/commands/evolve.py
+@@ -145,6 +145,8 @@ def _register_evolve(subparsers):
+                             help="verify newly appended sample rows against this workspace document; repeatable")
+     evolve_preview_parser.add_argument("--kind-report", action="store_true",
+                                       help="report sample references and alternative existing kinds")
++    evolve_preview_parser.add_argument("--seed-model", help="original seed model beneath the workspace")
++    evolve_preview_parser.add_argument("--seed-sha256", help="expected digest of the original seed bytes")
+     _add_format_argument(evolve_apply_parser)
+ 
+     evolve_finalize_parser = evolve_subparsers.add_parser(
+@@ -223,6 +225,7 @@ def handle(args, parsers) -> int:
+                 populated=args.populated,
+                 shape_report=args.shape_report,
+                 kind_report=args.kind_report,
++                seed_model=args.seed_model, seed_sha256=args.seed_sha256,
+                 check_population=args.check_population,
+                 sample_documents=args.sample_document or (),
+                 previous_include=args.previous_include,
+diff --git a/src/gnd/evolve/candidates.py b/src/gnd/evolve/candidates.py
+index 0e411518..379efa22 100644
+--- a/src/gnd/evolve/candidates.py
++++ b/src/gnd/evolve/candidates.py
+@@ -9,6 +9,7 @@ from gnd.artifacts import canonical_json_bytes, sha256_hex
+ from gnd.evolve.nominations import located_spans, resolve_assessments
+ from gnd.model._validation import _PLACEHOLDER
+ from gnd.model_index import ModelIndex
++from gnd.model_queries import ordered_declared_roles
+ from gnd.refscheme import role_player_signature
+ from gnd.values import identity_key
+ from gnd.vocabulary import exact_reading_key
+@@ -16,7 +17,7 @@ from gnd.vocabulary import exact_reading_key
+ DEFAULT_MAX_ITEMS = 20_000_000
+ DEFAULT_MAX_PAIRS = 1_000_000
+ ITEMS_HELP = "maximum charged work items (default %(default)s)"
+-PAIRS_HELP = "maximum distinct name pairs compared (default %(default)s)"
++PAIRS_HELP = "maximum distinct candidate pairs compared (default %(default)s)"
+ LIMIT_REASONS = frozenset({"items-limit", "pairs-limit"})
+ 
+ 
+@@ -123,6 +124,49 @@ def _reading_shape(reading, players, spans_by_object):
+     )
+ 
+ 
++def _substitution_pairs(facts, objects, charge, counted):
++    """Index single-slot holes in complete forward templates before pairing players."""
++    buckets = defaultdict(dict)
++    for fact_id, fact in facts:
++        reading = fact["reading"]
++        roles = ordered_declared_roles(fact)
++        charge("items", len(reading) + len(roles))
++        parts = []
++        end = 0
++        for match, role in zip(_PLACEHOLDER.finditer(reading), roles, strict=True):
++            parts.append(("literal", unicodedata.normalize("NFC", reading[end:match.start()])))
++            qualifier = match.group()[1:-1].partition(":")[2].strip()
++            parts.append(("player", role["object_type"], qualifier))
++            end = match.end()
++        parts.append(("literal", unicodedata.normalize("NFC", reading[end:])))
++        for slot, role in enumerate(roles):
++            player = role["object_type"]
++            if objects[player]["kind"] != "entity":
++                continue
++            charge("items", len(reading) + len(parts))
++            position = 2 * slot + 1
++            key = (*parts[:position], ("hole", parts[position][2]), *parts[position + 1:])
++            buckets[(key, slot)].setdefault(player, (fact_id, reading))
++    found = defaultdict(list)
++    for (key, slot), entries in sorted(buckets.items(), key=lambda row: canonical_json_bytes(row[0])):
++        for a, b in combinations(sorted(entries), 2):
++            charge("items", len(entries[a][1]) + len(entries[b][1]) + 1)
++            pair = ("object", a, b)
++            if pair not in counted:
++                charge("pairs")
++                counted.add(pair)
++            found[a, b].append({"slot": slot, "template": key, "left_fact": entries[a][0],
++                                "right_fact": entries[b][0], "left_reading": entries[a][1],
++                                "right_reading": entries[b][1]})
++    return found
++
++
++def _group_order(group):
++    if group["signal"] == "reading-substitution":
++        return -group["score"], 1, -group["distinct_templates"], group["members"]
++    return -group["score"], 0, group["group_id"]
++
++
+ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS,
+                         nominations=(), inventory=False, document_paths=(), _compared=None):
+     """Return deterministic groups, provenance and explicit charged work."""
+@@ -152,6 +196,7 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+     exact = defaultdict(list)
+     name_index = defaultdict(list)
+     labels = {}
++    facts_by_arity = defaultdict(list)
+ 
+     def emit(signal, kind, ids, score, assessment=None):
+         members = sorted(ids)
+@@ -260,13 +305,15 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+                     })
+                 if kind == "fact":
+                     exact[exact_reading_key(element)].append(identifier)
++                    if _compared is None:
++                        facts_by_arity[len(roles)].append((identifier, element))
+                 if identifier in foreign:
+                     if kind == "fact":
+                         evidence[kind, identifier] = {
+                             "id": identifier, "reading": element["reading"], "spans": spans,
+                             "role_players": tuple(roles.values()), "root_owned": False,
+                         }
+-                    if kind == "object" and identifier in nominated_ids:
++                    if kind == "object" and (identifier in nominated_ids or element.get("kind") == "entity"):
+                         evidence[kind, identifier] = {"id": identifier, "name": element.get("name") or identifier,
+                                                       "spans": spans, "root_owned": False}
+                     continue
+@@ -367,6 +414,15 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+                 if restrictions.setdefault((a, b), interpretation) != interpretation:
+                     raise ValueError("conflicting assessments of the same entity pair")
+             emit("nominated", "object", ordered, 90, (claim, rationale))
++        if _compared is None:  # Cross-model discovery owns its own mapping signals.
++            comparable = (row for rows in facts_by_arity.values() if len(rows) > 1 for row in rows)
++            for members, witnesses in _substitution_pairs(comparable, objects, charge, counted).items():
++                emit("reading-substitution", "object", members, 90)
++                group = groups[-1]
++                group.update(distinct_templates=len(witnesses), witnesses=witnesses,
++                             evidence_sha256=_digest([group["evidence"], witnesses]))
++                if foreign.intersection(members):
++                    group["allowed_actions"] = ["leave"]
+     except _Limit as error:
+         reason = str(error) + "-limit"
+     else:
+@@ -378,5 +434,5 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
+         "complete": reason == "complete",
+         "reason": reason,
+         "work": work,
+-        "groups": sorted(groups, key=lambda g: (-g["score"], g["group_id"])),
++        "groups": sorted(groups, key=_group_order),
+     }
+diff --git a/src/gnd/evolve/cli_service.py b/src/gnd/evolve/cli_service.py
+index 0bad2b13..14e1e0af 100644
+--- a/src/gnd/evolve/cli_service.py
++++ b/src/gnd/evolve/cli_service.py
+@@ -378,6 +378,12 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
+         if claim.kind_report is not None:
+             report = claim.kind_report
+             print(f"  kind-report complete={report.complete} work={report.work.model_dump()} limit={report.limit}")
++            reuse = getattr(report, "seed_reuse", None)
++            if reuse:
++                print(f"  seed reuse: {reuse.status} ({reuse.reason or 'authenticated seed'})")
++                for finding in reuse.findings:
++                    print(f"  {finding.seed_kind} ({finding.seed_uses} facts) and {finding.grown_kind} "
++                          f"({finding.grown_uses} facts): {finding.basis.row_meaning!r}")
+             for entity in report.entities:
+                 print(f"  {entity.id}: {entity.evidence_grade}, {entity.distinct_references} distinct"
+                       f" ({entity.sample_source}), unresolved={entity.unresolved_bindings}, reference={entity.singleton_reference!r},"
+@@ -658,6 +664,8 @@ def _cmd_evolve_preview(
+     populated: list[str] | None = None,
+     shape_report: bool = False,
+     kind_report: bool = False,
++    seed_model: str | None = None,
++    seed_sha256: str | None = None,
+     check_population: str | None = None,
+     sample_documents: tuple[str, ...] = (),
+     previous_include: list[str] | None = None,
+@@ -706,10 +714,23 @@ def _cmd_evolve_preview(
+             allowed_project_root=workspace,
+             sample_documents=tuple(os.path.abspath(path) for path in sample_documents),
+         )
++        seed = None
++        if seed_model is not None or seed_sha256 is not None:
++            if not kind_report or seed_model is None or seed_sha256 is None:
++                raise _EvolutionCLIError(64, "--seed-model and --seed-sha256 require each other and --kind-report")
++            from gnd.artifacts import is_sha256_hex
++            from gnd.evolve.models import SeedLocator
++
++            if not is_sha256_hex(seed_sha256):
++                raise _EvolutionCLIError(3, "invalid seed model digest")
++            _, relative = _evolve_workspace_path(workspace, str(workspace / seed_model),
++                                                  label="seed model", required=True)
++            outputs = (model, preview_file) if report_target is None else (model, preview_file, report_target[1])
++            seed = service.seed_snapshot(SeedLocator(path=relative, sha256=seed_sha256), outputs)
+         history = _evolve_previous_includes(workspace, model, _model_relative, proposal, previous_include)
+         try:
+             preview = service.preview(
+-                proposal, policy=policy, populated=populated or (), shape_report=shape_report, kind_report=kind_report,
++                proposal, policy=policy, populated=populated or (), shape_report=shape_report, kind_report=kind_report, seed=seed,
+                 check_population=population_relative, previous_includes=history,
+                 operation_outcomes=operation_outcomes,
+             )
+@@ -921,6 +942,9 @@ def _cmd_evolve_apply(
+         kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit,
+                          "kind_version": reviewed.kind_report.version}
+                         if reviewed.kind_report is not None else {})
++        reuse = getattr(reviewed.kind_report, "seed_reuse", None)
++        if reuse and reuse.seed:
++            kind_options["seed"] = service.seed_snapshot(reuse.seed, (model,))
+         shape_report = reviewed.shape_matches is not None
+         from gnd.evolve._includes import historical_bytes
+         from gnd.evolve.service import _include_input
+diff --git a/src/gnd/evolve/kinds.py b/src/gnd/evolve/kinds.py
+index e55e21bd..e824c804 100644
+--- a/src/gnd/evolve/kinds.py
++++ b/src/gnd/evolve/kinds.py
+@@ -4,7 +4,7 @@ from collections import defaultdict
+ from unicodedata import normalize
+ 
+ from gnd.model_index import ModelIndex
+-from gnd.model_queries import CompositePrimitive
++from gnd.model_queries import CompositePrimitive, ordered_declared_roles
+ from gnd.popvalidate import accepts_population_scalar
+ from gnd.refscheme import entity_reference
+ from gnd.values import Scalar, canonical_scalar
+@@ -132,7 +132,75 @@ def object_origins(base_ids, proposal):
+     return origins
+ 
+ 
+-def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT, version=2):
++def _row_meaning(obj, meter):
++    row = (obj.get("description") or {}).get("row", "")
++    meter.charge("comparisons", 1 + len(row))
++    return " ".join(normalize("NFC", row).casefold().split())
++
++
++def _seed_findings(snapshot, before, candidate, proposal, facts, meter, result):
++    locator, seed = snapshot
++    meter.charge("declarations", ModelIndex.declaration_count(seed))
++    seed_objects, base_objects, grown = (
++        ModelIndex.for_model(model).object_types_by_id() for model in (seed, before, candidate)
++    )
++    seeds = {i: obj for i, obj in seed_objects.items() if obj["kind"] == "entity"}
++    if seed.model_id and (seed.model_id != before.model_id or seed.model_id != candidate.model_id):
++        result.update(status="unavailable", reason="seed-lineage-mismatch")
++        return
++    for i, obj in seeds.items():
++        meaning = _row_meaning(obj, meter)
++        for declarations in (base_objects, grown):
++            current = declarations.get(i)
++            if (not current or current["kind"] != "entity" or obj.get("reference") != current.get("reference")
++                    or meaning != _row_meaning(current, meter)):
++                result.update(status="unavailable", reason="seed-lineage-mismatch")
++                return
++
++    uses = defaultdict(list)
++    for fid, fact in facts:
++        roles = ordered_declared_roles(fact)
++        meter.charge("bindings", len(roles))
++        for player in {role["object_type"] for role in roles}:
++            uses[player].append(fid)
++    def purpose(obj):
++        ref = obj.get("reference") or {}
++        meaning = _row_meaning(obj, meter)
++        if meaning and ref.get("mode") == "popular" and ref.get("value_type"):
++            return ref["value_type"], meaning
++        return None
++
++    def origins(model):
++        meter.charge("declarations", len(model._provenance))
++        return {row.element_id: row.origin for row in model._provenance
++                if row.composed_address.startswith("$.object_types[") and row.element_id}
++
++    source, target = origins(seed), origins(candidate)
++    def cite(i, digest, mapping):
++        return {"snapshot_sha256": digest, "object_id": i, "origin": mapping.get(i, "model"),
++                "fields": ["description.row", "reference.mode", "reference.value_type"]}
++
++    additions = defaultdict(list)
++    for i, obj in grown.items():
++        if i not in seed_objects and obj["kind"] == "entity" and len(uses[i]) >= 2 and (key := purpose(obj)):
++            additions[key].append(i)
++    found = []
++    for i, obj in seeds.items():
++        if len(uses[i]) > 1:
++            continue
++        key = purpose(obj)
++        for j in additions.get(key, ()):
++            meter.charge("comparisons", 1 + len(uses[i]) + len(uses[j]) + len(key[1]))
++            found.append({"seed_kind": i, "grown_kind": j, "seed_uses": len(uses[i]), "grown_uses": len(uses[j]),
++                              "seed_fact_ids": uses[i], "grown_fact_ids": uses[j],
++                              "basis": {"reference_mode": "popular", "value_type": key[0], "row_meaning": key[1]},
++                              "seed_declaration": cite(i, locator.sha256, source),
++                              "grown_declaration": cite(j, proposal.candidate_model.sha256, target)})
++    result.update(status="complete", reason=None, findings=sorted(
++        found, key=lambda row: (row["seed_uses"]-row["grown_uses"], row["seed_kind"], row["grown_kind"])))
++
++
++def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT, version=3, seed=None):
+     meter = _Meter(limit)
+     entities, alternatives = [], []
+     result = {
+@@ -143,11 +211,15 @@ def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT,
+         "entities": entities,
+         "alternatives": alternatives,
+     }
+-    if version == 2:
++    if version in (2, 3):
+         result["fact_matches"] = []
+         meter.work["substitutions"] = 0
+     elif version != 1:
+         raise ValueError("unsupported kind report version")
++    if version == 3:
++        result["seed_reuse"] = {"seed": seed[0].model_dump() if seed else None,
++                                "status": "incomplete" if seed else "unavailable",
++                                "reason": "kind-limit" if seed else "seed-not-supplied", "findings": []}
+     observations = defaultdict(dict)
+     try:
+         meter.charge("declarations", sum(map(ModelIndex.declaration_count, (before, candidate))))
+@@ -225,11 +297,13 @@ def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT,
+                     signals = _signals(left, profiles[j])
+                     if signals:
+                         alternatives.append({"added": i, "existing": j, "signals": signals})
+-        if version == 2:
++        if version in (2, 3):
+             meter.charge("substitutions", len(proposal.operations) if proposal is not None else 0)
+             all_origins = object_origins((i for i, _ in base_objects), proposal)
+             surviving = {i: all_origins[i] for i, _ in objects if i in all_origins}
+             fact_witnesses(base_facts, facts, proposal, surviving, result, meter)
++        if seed is not None and version == 3:
++            _seed_findings(seed, before, candidate, proposal, facts, meter, result["seed_reuse"])
+     except _Exhausted:
+         pass
+     else:
+diff --git a/src/gnd/evolve/models.py b/src/gnd/evolve/models.py
+index 9ef87286..91f7ae37 100644
+--- a/src/gnd/evolve/models.py
++++ b/src/gnd/evolve/models.py
+@@ -1187,8 +1187,56 @@ class KindReportV2(KindReport):
+     fact_matches: tuple[FactMatch, ...]
+ 
+ 
++class SeedLocator(_ClosedFrozenModel):
++    path: NonEmptyString
++    sha256: Sha256String
++
++
++    @field_validator("path")
++    @classmethod
++    def _seed_relative(cls, value):
++        return _relative_posix(value, "seed model path")
++
++
++class KindCitation(_ClosedFrozenModel):
++    snapshot_sha256: Sha256String
++    object_id: StableId
++    origin: NonEmptyString
++    fields: tuple[str, ...]
++
++
++class KindPurpose(_ClosedFrozenModel):
++    reference_mode: Literal["popular"]
++    value_type: StableId
++    row_meaning: NonEmptyString
++
++
++class SeedFinding(_ClosedFrozenModel):
++    seed_kind: StableId
++    grown_kind: StableId
++    seed_uses: int = Field(ge=0)
++    grown_uses: int = Field(ge=0)
++    seed_fact_ids: tuple[StableId, ...]
++    grown_fact_ids: tuple[StableId, ...]
++    basis: KindPurpose
++    seed_declaration: KindCitation
++    grown_declaration: KindCitation
++
++
++class SeedReuse(_ClosedFrozenModel):
++    status: Literal["complete", "incomplete", "unavailable"]
++    reason: Literal["seed-not-supplied", "seed-lineage-mismatch", "kind-limit"] | None
++    seed: SeedLocator | None
++    findings: tuple[SeedFinding, ...]
++
++
++class KindReportV3(KindReportV2):
++    version: Literal[3]
++    seed_reuse: SeedReuse
++
++
+ class _EvolutionPreviewV3(_EvolutionPreviewV2):
+-    kind_report: KindReportV2 | KindReport | None = None
++    kind_report: KindReportV3 | KindReportV2 | KindReport | None = None
+     reading_collisions: tuple[ReadingCollision, ...] | None = None
+     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
+     proposal: _EvolutionProposalV3
+@@ -1211,7 +1259,7 @@ class EvolutionPreview(_ClosedFrozenModel):
+     candidate_model: CommittedText
+     verbalization: CommittedText
+     validation: ValidationEvidence
+-    kind_report: KindReportV2 | KindReport | None = None
++    kind_report: KindReportV3 | KindReportV2 | KindReport | None = None
+     reading_collisions: tuple[ReadingCollision, ...] | None = None
+     affected_references: tuple[NonEmptyString, ...]
+     breaking: bool
+diff --git a/src/gnd/evolve/service.py b/src/gnd/evolve/service.py
+index aaa3669c..2e869029 100644
+--- a/src/gnd/evolve/service.py
++++ b/src/gnd/evolve/service.py
+@@ -68,6 +68,7 @@ from .models import (
+     PopulationCheckRecord,
+     ProjectLocator,
+     RoleLocator,
++    SeedLocator,
+     SourceDocumentLocator,
+     ValidationEvidence,
+     ValidationFinding,
+@@ -1657,6 +1658,22 @@ class EvolutionService:
+         )
+         return model, document, _validation_for(model, candidate)
+ 
++    def seed_snapshot(self, locator, outputs=()):
++        from gnd.model import load_model_bytes_composed
++
++        from ._includes import exclude_input_outputs
++
++        path = self.allowed_project_root / locator.path
++        relative = workspace_relative(self.allowed_project_root, path, label="seed model")
++        raw = _regular_bytes(self.allowed_project_root, relative, label="seed model")
++        if sha256_hex(raw) != locator.sha256:
++            raise EvolutionError("invalid seed model digest")
++        model = _include_input(load_model_bytes_composed, raw, source=path, root=path.parent)
++        # The root and every authenticated include must survive publication.
++        root_leaf = SeedLocator(path=path.name, sha256=locator.sha256)
++        _include_input(exclude_input_outputs, path, (root_leaf, *model._included), outputs)
++        return locator, model
++
+     @parse_scoped  # GO1: re-entrant, so the command line opens one scope
+     def preview(
+         self,
+@@ -1668,7 +1685,8 @@ class EvolutionService:
+         shape_report: bool = False,
+         kind_report: bool = False,
+         kind_limit: int = DEFAULT_KIND_LIMIT,
+-        kind_version: int = 2,
++        kind_version: int = 3,
++        seed=None,
+         report_collisions: bool = True,
+         check_population: str | None = None,
+         expected_population_sha256: str | None = None,
+@@ -1822,7 +1840,7 @@ class EvolutionService:
+             else {}
+         )
+         if kind_report:
+-            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version)
++            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version, seed=seed)
+         if report_collisions:
+             from gnd.vocabulary import reading_collisions
+ 
+@@ -2346,6 +2364,9 @@ class EvolutionService:
+             raise EvolutionError(
+                 "invalid request: --check-population differs from the reviewed preview"
+             )
++        reuse = getattr(preview.kind_report, "seed_reuse", None)
++        if reuse and reuse.seed:
++            self.seed_snapshot(reuse.seed, (self.model_path,))
+         proposal = preview.proposal
+         proposal_id = proposal.proposal_id
+         # Re-run the gate here rather than trusting the preview that carried it:
+diff --git a/src/gnd/skills/gnd-consolidate/SKILL.md b/src/gnd/skills/gnd-consolidate/SKILL.md
+index c2d5dc57..c64c93ac 100644
+--- a/src/gnd/skills/gnd-consolidate/SKILL.md
++++ b/src/gnd/skills/gnd-consolidate/SKILL.md
+@@ -19,6 +19,8 @@ For each plausible match assess equivalence, a directed subtype, overlap, distin
+ 
+ Write the model-bound assessment file using the [nomination format](references/nominations.md). A saved file permits exact replay. The skill prepares this file when the caller starts with the model alone. Run the finder and decision driver with `--nominations nominations.json`. Supply each cited document using a separate `--document FILE`. Cite each member’s own declaration, a direct subtype edge, or a fact in which it plays or inherits a role. Include the physical locator when relying on a located passage. When documents are unavailable, use only independently sufficient declaration evidence or record uncertainty. Before submitting, check each group against the inventory. Every string in `members` must occur in the eligible lists and at least one must occur in the root list. Check that each citation's `member` belongs to that group, and copy exactly the three input fields from a located passage: `document_sha256`, `start`, and `end`. The finder supplies `excerpt_sha256` in the verified output. For a structured-output host use the schema in the nomination reference. Submit the produced file to the actual finder. If it refuses the file, correct the reported representation error and submit again before presenting a result. Remove ineligible proposals from the nominations file and leave them visible in the original inventory. Show the supporting citations, conflicts and proposed relation to the reviewer. Use a reviewed merge for equivalence or a directed subtype link for specialization. A pinned type can be the surviving member of a merge or the broader member of a subtype link. Every change must belong to the writable root. Any claim can be left separate. A previous leave remains visible as contrary evidence, including when its source is unavailable. For a contrary mutation, inspect the cited decisions and supply their IDs in `supersedes` with a nonempty `supersession_reason`. Preserve each step’s nominations, preview and decision for a multi-step replay, and rebind remaining assessments to the new model bytes after a mutation. A scan with incomplete coverage requires more budget before a decision.
+ 
++A single-model `reading-substitution` group identifies two entity kinds in the same slot of otherwise identical forward readings. Its support counts distinct ordered templates with one player replaced. Each witness names the two facts and the slot. Repeating a generic reading contributes one vote. Inspect the passages and fixed players before proposing a merge. A partial scan exits 19 and reports the item or pair limit; rerun with sufficient budget before deciding.
++
+ ## Review a group
+ 
+ Use a terminal in the model's workspace. Run `gnd consolidate candidates MODEL` to inspect all six signals and their evidence. Use `python -m gnd.evolve.consolidation MODEL --minimum-score 85 --max-decisions 20` to get the next eligible group. Keep the score threshold across the run. Discovery defaults to 20,000,000 charged items and 1,000,000 distinct name pairs. A complete search exits 0 even if it finds no groups. Exit 19 means discovery stopped at its item or pair budget. Read the JSON reason and the warning on stderr. Partial groups are sorted by score and group ID, and unseen groups can rank higher. The decision driver selects a group only after a complete search. Its partial report gives the configured limits, work charged to completed decisions and the allowance available when the current scan started. Increase the limiting option and repeat the command to continue. For each member, search the authored model for role and constraint references, then read the cited documents at their normalized character offsets and verify their excerpt digests.
+diff --git a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+index a17e780b..10410182 100644
+--- a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
++++ b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+@@ -495,6 +495,9 @@ non-additive proposal (`gnd evolve preview` without `--policy`).
+ 
+ During preview, add `--kind-report` to inspect sample scope and candidate existing kinds. If CoffeeBench is the one observed reference and the source describes an individual benchmark, record CoffeeBench as a row of Benchmark and cite the passage. Keep a legitimate subtype such as ClinicalBenchmark when the source declares a distinct eligibility rule and provides several separate benchmark references. Record the passage and reason beside the decision. A shared suffix or a singleton in a small sample alone cannot settle that choice.
+ 
++For a seed-reuse comparison, add `--seed-model PATH --seed-sha256 HEX` to `--kind-report`. Keep the original seed and pinned includes available beneath the workspace for preview and apply. The report compares each seed entity used by zero or one candidate fact types against grown entities used by at least two. Each fact counts once per kind. Inspect the cited declarations for the same direct popular reference value type and matching normalized row description. The report marks missing or incompatible seed provenance unavailable and unfinished work incomplete. A match asks the grower to reconsider the next proposal.
++
++
+ The kind report's fact matches show existing readings that would have the same role players after substituting candidate kinds. Compare the meanings in the source. A customer collecting an order and a customer preparing an order can justify two distinct relations with the same players. Retain both when the text supports the distinction. Record the evidence and inspect the report's completeness before treating the search as exhaustive.
+ 
+ Check candidate_fact and candidate_reading_and_players_match before interpreting a base reading as a live alternative. A null candidate ID marks a removed preimage, including a deletion followed by reuse of its ID.
+diff --git a/tests/fixtures/kind-growth-feedback/expected.json b/tests/fixtures/kind-growth-feedback/expected.json
+new file mode 100644
+index 00000000..ef512588
+--- /dev/null
++++ b/tests/fixtures/kind-growth-feedback/expected.json
+@@ -0,0 +1,54 @@
++{
++  "substitution": [
++    {
++      "members": [
++        "framework",
++        "method"
++      ],
++      "fact_pairs": [
++        [
++          "fm",
++          "mm"
++        ],
++        [
++          "pf",
++          "pm"
++        ]
++      ],
++      "slots": [
++        0,
++        1
++      ]
++    },
++    {
++      "members": [
++        "benchmark",
++        "dataset"
++      ],
++      "fact_pairs": [
++        [
++          "fb",
++          "fd"
++        ]
++      ],
++      "slots": [
++        1
++      ]
++    }
++  ],
++  "seed_reuse": [
++    {
++      "seed_kind": "work",
++      "grown_kind": "researchpaper",
++      "seed_fact_ids": [
++        "work_title"
++      ],
++      "grown_fact_ids": [
++        "cites",
++        "evaluates",
++        "introduces",
++        "reports"
++      ]
++    }
++  ]
++}
+diff --git a/tests/fixtures/kind-growth-feedback/grown.orm.json b/tests/fixtures/kind-growth-feedback/grown.orm.json
+new file mode 100644
+index 00000000..d320b601
+--- /dev/null
++++ b/tests/fixtures/kind-growth-feedback/grown.orm.json
+@@ -0,0 +1,316 @@
++{
++  "version": 1,
++  "object_types": [
++    {
++      "id": "publication_id",
++      "name": "PublicationId",
++      "kind": "value",
++      "primitive": "String"
++    },
++    {
++      "id": "work",
++      "name": "Work",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      },
++      "description": {
++        "summary": "Work",
++        "row": "One published research paper."
++      }
++    },
++    {
++      "id": "archive",
++      "name": "Archive",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      },
++      "description": {
++        "summary": "Archive",
++        "row": "One archive holding a paper."
++      }
++    },
++    {
++      "id": "title",
++      "name": "Title",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    },
++    {
++      "id": "framework",
++      "name": "Framework",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    },
++    {
++      "id": "method",
++      "name": "Method",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    },
++    {
++      "id": "benchmark",
++      "name": "Benchmark",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    },
++    {
++      "id": "dataset",
++      "name": "Dataset",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    },
++    {
++      "id": "paper",
++      "name": "Paper",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    },
++    {
++      "id": "researchpaper",
++      "name": "ResearchPaper",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      },
++      "description": {
++        "summary": "ResearchPaper",
++        "row": "One published research paper."
++      }
++    },
++    {
++      "id": "index",
++      "name": "Index",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      },
++      "description": {
++        "summary": "Index",
++        "row": "One index."
++      }
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "work_title",
++      "reading": "{Work} has {Title}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "work"
++        },
++        {
++          "role_name": "target",
++          "object_type": "title"
++        }
++      ]
++    },
++    {
++      "id": "archive_title",
++      "reading": "{Archive} stores {Title}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "archive"
++        },
++        {
++          "role_name": "target",
++          "object_type": "title"
++        }
++      ]
++    },
++    {
++      "id": "fm",
++      "reading": "{Framework} uses {Method}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "framework"
++        },
++        {
++          "role_name": "target",
++          "object_type": "method"
++        }
++      ]
++    },
++    {
++      "id": "mm",
++      "reading": "{Method} uses {Method}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "method"
++        },
++        {
++          "role_name": "target",
++          "object_type": "method"
++        }
++      ]
++    },
++    {
++      "id": "pf",
++      "reading": "{Paper} implements {Framework}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "paper"
++        },
++        {
++          "role_name": "target",
++          "object_type": "framework"
++        }
++      ]
++    },
++    {
++      "id": "pm",
++      "reading": "{Paper} implements {Method}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "paper"
++        },
++        {
++          "role_name": "target",
++          "object_type": "method"
++        }
++      ]
++    },
++    {
++      "id": "fb",
++      "reading": "{Framework} is evaluated on {Benchmark}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "framework"
++        },
++        {
++          "role_name": "target",
++          "object_type": "benchmark"
++        }
++      ]
++    },
++    {
++      "id": "fd",
++      "reading": "{Framework} is evaluated on {Dataset}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "framework"
++        },
++        {
++          "role_name": "target",
++          "object_type": "dataset"
++        }
++      ]
++    },
++    {
++      "id": "introduces",
++      "reading": "{ResearchPaper} introduces {Framework}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "researchpaper"
++        },
++        {
++          "role_name": "target",
++          "object_type": "framework"
++        }
++      ]
++    },
++    {
++      "id": "evaluates",
++      "reading": "{ResearchPaper} evaluates {Dataset}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "researchpaper"
++        },
++        {
++          "role_name": "target",
++          "object_type": "dataset"
++        }
++      ]
++    },
++    {
++      "id": "cites",
++      "reading": "{ResearchPaper} cites {ResearchPaper}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "researchpaper"
++        },
++        {
++          "role_name": "target",
++          "object_type": "researchpaper"
++        }
++      ]
++    },
++    {
++      "id": "reports",
++      "reading": "{ResearchPaper} reports {Benchmark}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "researchpaper"
++        },
++        {
++          "role_name": "target",
++          "object_type": "benchmark"
++        }
++      ]
++    },
++    {
++      "id": "lists",
++      "reading": "{Index} lists {Benchmark}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "index"
++        },
++        {
++          "role_name": "target",
++          "object_type": "benchmark"
++        }
++      ]
++    },
++    {
++      "id": "indexes",
++      "reading": "{Index} indexes {Paper}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "index"
++        },
++        {
++          "role_name": "target",
++          "object_type": "paper"
++        }
++      ]
++    }
++  ],
++  "constraints": []
++}
+diff --git a/tests/fixtures/kind-growth-feedback/seed.orm.json b/tests/fixtures/kind-growth-feedback/seed.orm.json
+new file mode 100644
+index 00000000..3d68bea1
+--- /dev/null
++++ b/tests/fixtures/kind-growth-feedback/seed.orm.json
+@@ -0,0 +1,77 @@
++{
++  "version": 1,
++  "object_types": [
++    {
++      "id": "publication_id",
++      "name": "PublicationId",
++      "kind": "value",
++      "primitive": "String"
++    },
++    {
++      "id": "work",
++      "name": "Work",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      },
++      "description": {
++        "summary": "Work",
++        "row": "One published research paper."
++      }
++    },
++    {
++      "id": "archive",
++      "name": "Archive",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      },
++      "description": {
++        "summary": "Archive",
++        "row": "One archive holding a paper."
++      }
++    },
++    {
++      "id": "title",
++      "name": "Title",
++      "kind": "entity",
++      "reference": {
++        "mode": "popular",
++        "value_type": "publication_id"
++      }
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "work_title",
++      "reading": "{Work} has {Title}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "work"
++        },
++        {
++          "role_name": "target",
++          "object_type": "title"
++        }
++      ]
++    },
++    {
++      "id": "archive_title",
++      "reading": "{Archive} stores {Title}",
++      "roles": [
++        {
++          "role_name": "subject",
++          "object_type": "archive"
++        },
++        {
++          "role_name": "target",
++          "object_type": "title"
++        }
++      ]
++    }
++  ],
++  "constraints": []
++}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index d3b1f4b9..366be707 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -219,6 +219,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/PR399/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_consolidation_loop.py b/tests/test_consolidation_loop.py
+index 53b52533..11f02fd6 100644
+--- a/tests/test_consolidation_loop.py
++++ b/tests/test_consolidation_loop.py
+@@ -36,6 +36,15 @@ def decision(info, action, **more):
+             "evidence_sha256": group["evidence_sha256"], "actor": "owner:fixture", "action": action, **more}
+ 
+ 
++def next_reference_group(path):
++    """Leave advisory reading groups before exercising reference-type mutation."""
++    info = step(path)
++    while info["group"]["signal"] == "reading-substitution":
++        assert step(path, decision=decision(info, "leave"))["reason"] == "completed"
++        info = step(path)
++    return info
++
++
+ def merge(path, doc, *, preserve=True, extra=()):
+     source, target = doc["fact_types"]
+     after = deepcopy(target)
+@@ -485,7 +494,7 @@ def test_merge_reference_value_types(tmp_path, change):
+     original = json.dumps({"version": 1, "object_types": objects, "fact_types": facts})
+     path.write_text(original)
+     (tmp_path / "model.verbalization.txt").write_text("original")
+-    info = step(path)
++    info = next_reference_group(path)
+     assert set(info["group"]["members"]) == {removed["id"], survivor["id"]}
+     service = EvolutionService(model_path=path, evidence_root=tmp_path)
+     proposal = policy._proposal(original, tuple(operations))
+@@ -548,7 +557,7 @@ def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path, resolution)
+                            "fact_types": facts, "constraints": [rule] if resolution == "value-type" else []})
+     path.write_text(original)
+     (tmp_path / "model.verbalization.txt").write_text("original")
+-    info = step(path)
++    info = next_reference_group(path)
+     assert set(info["group"]["members"]) == {left["id"], right["id"]}
+     after = deepcopy(parents[0])
+     after["reference"]["value_type"] = right["id"]
+diff --git a/tests/test_evolve_substitutions.py b/tests/test_evolve_substitutions.py
+index 584dbbe6..bf465659 100644
+--- a/tests/test_evolve_substitutions.py
++++ b/tests/test_evolve_substitutions.py
+@@ -110,7 +110,7 @@ def test_public_substitution_and_historical_apply(tmp_path, version):
+     result = run_main(_preview_argv(paths, "--shape-report", "--kind-report"))
+     assert result.returncode == 0, result.stdout + result.stderr
+     report = json.loads(paths["preview"].read_bytes())["kind_report"]
+-    assert report["version"] == 2 and report["complete"]
++    assert report["version"] == 3 and report["complete"]
+     (match,) = report["fact_matches"]
+     assert match == {
+         "candidate_fact": existing["id"],
+@@ -120,14 +120,14 @@ def test_public_substitution_and_historical_apply(tmp_path, version):
+         "reading": existing["reading"],
+         "substitutions": {c["id"]: "customer", o["id"]: "order"},
+     }
+-    if version == 1:
+-
+-        def downgrade(doc):
+-            kind = doc["kind_report"]
+-            kind["version"] = 1
++    def downgrade(doc):
++        kind = doc["kind_report"]
++        del kind["seed_reuse"]
++        kind["version"] = version
++        if version == 1:
+             del kind["fact_matches"], kind["work"]["substitutions"]
+ 
+-        _rewrite(paths, downgrade)
++    _rewrite(paths, downgrade)
+     result = run_main(_apply_argv(paths))
+     assert result.returncode == 0, result.stdout + result.stderr
+ 
+diff --git a/tests/test_kind_growth_feedback.py b/tests/test_kind_growth_feedback.py
+new file mode 100644
+index 00000000..fbf77457
+--- /dev/null
++++ b/tests/test_kind_growth_feedback.py
+@@ -0,0 +1,226 @@
++"""GF3 public growth and single-model consolidation acceptance cases."""
++import hashlib
++import json
++from copy import deepcopy
++from pathlib import Path
++
++import pytest
++from support.cli_runner import run_main
++from test_evolve_shape_matches import _apply_argv, _cli_workspace, _op, _preview_argv
++
++FIX = Path(__file__).parent / "fixtures/kind-growth-feedback"
++EXPECTED = json.loads((FIX / "expected.json").read_bytes())
++
++
++def fixture(name):
++    return json.loads((FIX / (name + ".orm.json")).read_bytes())
++
++
++def discover(tmp, doc, *flags, code=0):
++    path = tmp / "grown.json"
++    raw = json.dumps(doc).encode()
++    path.write_bytes(raw)
++    r = run_main(["consolidate", "candidates", str(path), *flags])
++    assert r.returncode == code, r.stderr
++    assert path.read_bytes() == raw
++    return json.loads(r.stdout)
++
++
++def suggestions(report):
++    return [g for g in report["groups"] if g["signal"] == "reading-substitution"]
++
++
++def test_rank_distinct_templates(tmp_path):
++    doc = fixture("grown")
++    expected = EXPECTED["substitution"]
++    groups = suggestions(discover(tmp_path, doc))
++    assert [g["members"] for g in groups] == [e["members"] for e in expected]
++    for group, exp in zip(groups, expected, strict=True):
++        assert group["distinct_templates"] == len(exp["fact_pairs"])
++        assert [[w["left_fact"], w["right_fact"]] for w in group["witnesses"]] == exp["fact_pairs"]
++        assert [w["slot"] for w in group["witnesses"]] == exp["slots"]
++    original = next(f for f in doc["fact_types"] if f["id"] == "fd")
++    for i in range(10):
++        doc["fact_types"].append(dict(original, id=f"repeat_{i}"))
++    doc["fact_types"].reverse()
++    assert suggestions(discover(tmp_path, doc)) == groups
++    doc["fact_types"].append(dict(original, id="aaa"))
++    revised = suggestions(discover(tmp_path, doc))
++    assert revised[1]["distinct_templates"] == 1
++    assert revised[1]["evidence_sha256"] != groups[1]["evidence_sha256"]
++
++
++def test_partial(tmp_path):
++    doc = fixture("grown")
++    full = discover(tmp_path, doc)
++    for field in ("items", "pairs"):
++        flags = (f"--max-{field}", str(full["work"][field] - 1))
++        part = discover(tmp_path, doc, *flags, code=19)
++        assert not part["complete"] and part["reason"] == field + "-limit"
++        assert part == discover(tmp_path, doc, *flags, code=19)
++
++
++@pytest.fixture
++def workspace(tmp_path):
++    before = fixture("grown")
++    added = next(f for f in before["fact_types"] if f["id"] == "reports")
++    before["fact_types"].remove(added)
++    paths = _cli_workspace(tmp_path, (_op("add", "fact_types", "reports", after=added),),
++                           before_text=json.dumps(before))
++    (tmp_path / "seed.json").write_bytes((FIX / "seed.orm.json").read_bytes())
++    return paths
++
++
++def args(paths):
++    digest = hashlib.sha256((paths["workspace"] / "seed.json").read_bytes()).hexdigest()
++    return ["--kind-report", "--seed-model", "seed.json", "--seed-sha256", digest]
++
++
++def preview(paths, flags, code=0):
++    r = run_main(_preview_argv(paths, *flags))
++    assert r.returncode == code, (r.stderr, r.stdout)
++    if code == 0:
++        result = json.loads(r.stdout)
++        return result["kind_report"]["seed_reuse"]
++
++
++def test_seed_and_replay(workspace):
++    report = preview(workspace, args(workspace))
++    assert report["status"] == "complete"
++    finding, = report["findings"]
++    for k, value in EXPECTED["seed_reuse"][0].items():
++        assert finding[k] == value
++    assert (finding["seed_uses"], finding["grown_uses"]) == (1, 4)
++    assert finding["seed_declaration"]["snapshot_sha256"] == report["seed"]["sha256"]
++    claim = json.loads(workspace["preview"].read_bytes())
++    assert finding["grown_declaration"]["snapshot_sha256"] == claim["candidate_model"]["sha256"]
++    path = workspace["workspace"] / "seed.json"
++    raw = path.read_bytes()
++    path.write_bytes(raw + b" ")
++    assert run_main(_apply_argv(workspace)).returncode == 3
++    path.write_bytes(raw)
++    result = run_main(_apply_argv(workspace))
++    assert result.returncode == 0, result.stderr
++
++
++def test_seed_states(workspace):
++    assert preview(workspace, ["--kind-report"])["reason"] == "seed-not-supplied"
++    workspace["preview"].unlink()
++    flags = args(workspace)
++    preview(workspace, flags[1:], 64)
++    preview(workspace, flags[:3], 64)
++    preview(workspace, [*flags[:-1], "0"*64], 3)
++    preview(workspace, [*flags[:2], "missing", *flags[3:]], 66)
++    preview(workspace, [*flags[:2], "../seed.json", *flags[3:]], 74)
++    path = workspace["workspace"] / "seed.json"
++    seed = fixture("seed")
++    seed["object_types"].append(dict(deepcopy(seed["object_types"][1]), id="missing", name="Missing"))
++    path.write_text(json.dumps(seed))
++    assert preview(workspace, args(workspace))["reason"] == "seed-lineage-mismatch"
++    path.write_text("this is invalid")
++    preview(workspace, args(workspace), 3)
++
++
++@pytest.mark.parametrize("change,match", [
++    ("different-fixed", False), ("shifted", False), ("literal-case", False),
++    ("punctuation", False), ("whitespace", False), ("qualified", False),
++    ("nfc", True), ("value", False), ("inverse-only", False),
++])
++def test_forward_slot_identity(tmp_path, change, match):
++    doc = fixture("grown")
++    left, right = [deepcopy(f) for f in doc["fact_types"] if f["id"] in ("pf", "pm")]
++    doc["fact_types"] = [left, right]
++    if change in ("different-fixed", "value"):
++        pos, player = (0, "Archive") if change == "different-fixed" else (1, "PublicationId")
++        right["reading"] = right["reading"].replace("{Paper}" if pos == 0 else "{Method}", "{"+player+"}")
++        right["roles"][pos]["object_type"] = "archive" if pos == 0 else "publication_id"
++    elif change == "shifted":
++        right["roles"].reverse()
++        right["reading"] = "{Method} implements {Paper}"
++    elif change == "nfc":
++        left["reading"] = left["reading"].replace("implements", "é")
++        right["reading"] = right["reading"].replace("implements", "e\u0301")
++    elif change == "qualified":
++        right["reading"] = right["reading"].replace("{Method}", "{Method:target}")
++    else:
++        right["reading"] = right["reading"].replace("implements", {
++            "literal-case": "Implements", "punctuation": "implements:", "whitespace": "implements ",
++            "inverse-only": "tests",
++        }[change])
++        if change == "inverse-only":
++            left["inverse_reading"] = right["inverse_reading"] = "is implemented by"
++    assert bool(suggestions(discover(tmp_path, doc))) == match
++
++
++@pytest.mark.parametrize("change,expected", [
++    ("seed-zero", True), ("seed-two", False), ("grown-one", False), ("grown-two", True),
++    ("missing-row", False), ("different-wording", False), ("changed-reference", False),
++])
++def test_seed_thresholds_and_purpose(tmp_path, change, expected):
++    grown = fixture("grown")
++    paper = next(o for o in grown["object_types"] if o["id"] == "researchpaper")
++    if change == "seed-zero":
++        grown["fact_types"] = [f for f in grown["fact_types"] if f["id"] != "work_title"]
++    elif change == "seed-two":
++        grown["fact_types"].append(dict(grown["fact_types"][0], id="also_work"))
++    elif change.startswith("grown-"):
++        drop = {"introduces", "evaluates"} | ({"cites"} if change == "grown-one" else set())
++        grown["fact_types"] = [f for f in grown["fact_types"] if f["id"] not in drop]
++    elif change == "missing-row":
++        del paper["description"]["row"]
++    elif change == "different-wording":
++        paper["description"]["row"] = "One research index."
++    else:
++        grown["object_types"].append(dict(grown["object_types"][0], id="other_id", name="OtherId"))
++        paper["reference"]["value_type"] = "other_id"
++    fact = next(f for f in grown["fact_types"] if f["id"] == "reports")
++    grown["fact_types"].remove(fact)
++    paths = _cli_workspace(tmp_path, (_op("add", "fact_types", "reports", after=fact),),
++                           before_text=json.dumps(grown))
++    (tmp_path / "seed.json").write_bytes((FIX / "seed.orm.json").read_bytes())
++    reuse = preview(paths, args(paths))
++    assert reuse["status"] == "complete" and bool(reuse["findings"]) == expected
++
++
++def test_seed_include_change_refuses_replay(workspace):
++    from test_mc1_model_includes import write_case
++
++    root = workspace["workspace"]
++    original = fixture("seed")
++    _, declaration, child = write_case(root, original)
++    (root / "seed.json").write_text(json.dumps(declaration))
++    reuse = preview(workspace, args(workspace))
++    finding, = reuse["findings"]
++    assert finding["seed_declaration"]["origin"] == "includes[vocab]"
++    before = workspace["model"].read_bytes()
++    child.write_bytes(child.read_bytes() + b" ")
++    assert run_main(_apply_argv(workspace)).returncode == 3
++    assert workspace["model"].read_bytes() == before
++
++
++def test_seed_budget_is_incomplete(workspace):
++    from gnd.evolve.kinds import kind_evidence
++    from gnd.evolve.models import SeedLocator
++    from gnd.model import load_model
++
++    grown = load_model(FIX / "grown.orm.json")
++    seed_path = FIX / "seed.orm.json"
++    locator = SeedLocator(path=seed_path.name, sha256=hashlib.sha256(seed_path.read_bytes()).hexdigest())
++    seed = locator, load_model(seed_path)
++    evidence = kind_evidence(grown, grown, limit=1, seed=seed)
++    assert not evidence["complete"]
++    assert evidence["seed_reuse"]["reason"] == "kind-limit" and evidence["seed_reuse"]["findings"] == []
++
++
++def test_seed_with_inherited_reference(tmp_path):
++    seed, grown = fixture("seed"), fixture("grown")
++    child = {"id": "archival_work", "kind": "entity", "name": "ArchivalWork",
++             "subtype_of": ["work"], "derivation": "asserted", "inherits_reference": True}
++    seed["object_types"].append(child)
++    grown["object_types"].append(child)
++    added = grown["fact_types"].pop()
++    paths = _cli_workspace(tmp_path, (_op("add", "fact_types", added["id"], after=added),),
++                           before_text=json.dumps(grown))
++    (tmp_path / "seed.json").write_text(json.dumps(seed))
++    reuse = preview(paths, args(paths))
++    assert [(r["seed_kind"], r["grown_kind"]) for r in reuse["findings"]] == [("work", "researchpaper")]
+diff --git a/tests/test_rf1_cli_pins.py b/tests/test_rf1_cli_pins.py
+index f6b36ce7..97ad6a67 100644
+--- a/tests/test_rf1_cli_pins.py
++++ b/tests/test_rf1_cli_pins.py
+@@ -479,6 +479,8 @@ def _sample_document_successor(command):
+     if command == "preview":
+         parser.add_argument("--kind-report", action="store_true",
+                             help="report sample references and alternative existing kinds")
++        parser.add_argument("--seed-model", help="original seed model beneath the workspace")
++        parser.add_argument("--seed-sha256", help="expected digest of the original seed bytes")
+     if command == "apply":
+         for actions in (parser._actions, parser._optionals._group_actions):
+             actions.remove(added)
+@@ -669,7 +671,7 @@ def _count_cli_successor(base):
+             leaf.add_argument("--nominations", help="review a model-bound entity assessment file")
+             leaf.add_argument("--inventory", action="store_true", help="include the declaration inventory")
+             leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")
+-            leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct name pairs compared (default %(default)s)")
++            leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct candidate pairs compared (default %(default)s)")
+         if name != "why-not":
+             continue
+         for count_name, help_text in additions.items():
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index aa2cfce5..2fc5bf66 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -76,6 +76,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('extraction-and-growth-diagnostics/evidence/PR399', 'PR399 public diagnostic changes'),
+         ('extraction-growth-feedback/evidence/GF1', 'per-declaration String vocabulary in extractor prose'),
+         ('extraction-growth-feedback/evidence/GF2', 'authenticated extraction feedback summary'),
++        ('extraction-growth-feedback/evidence/GF3', 'GF3 public diagnostics'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:

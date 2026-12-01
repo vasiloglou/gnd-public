@@ -1,6 +1,6 @@
 # GF1 · Vocabulary disclosure in unattended extraction
 
-Awaiting owner review.
+Owner-decided (2026-12-01).
 
 ## Provenance
 
@@ -44,7 +44,7 @@ The normative documentation home is src/gnd/skills/gnd-extract/references/extrac
 | ID | State | Ruling or proposal |
 |---|---|---|
 | D1 | Approved at plan gate | Labelled opt-in disclosure is owner priority 1. |
-| D2 | For GF1 approval | One line per declaration carries its target, ID or positional reference, status, modality and exact code strings. This preserves attribution for conflicting declarations and supports valid models with unnamed constraints. |
+| D2 | Owner approved (2026-12-01) | One line per declaration carries its target, ID or positional reference, status, modality and exact code strings. This preserves attribution for conflicting declarations and supports valid models with unnamed constraints. |
 
 ## Tests and verification ledger
 
@@ -69,4 +69,8 @@ Estimated 45–90 production lines, 60–120 test lines, and localized extractio
 
 ## Approval instrument
 
-Proposed instrument: this prose and its T1–T4 expected outcomes. The phase extends indexed guidance within an existing bundle format. The owner may amend D2 or request fixture-first review. The process-phase owner gate precedes implementation.
+Approved instrument (2026-12-01): this prose and its T1–T4 expected outcomes. The phase extends indexed guidance within an existing bundle format. The owner may amend D2 or request fixture-first review. The process-phase owner gate precedes implementation.
+
+## Owner ruling
+
+On December 1, 2026 the owner approved the prose spec at afac72416c7af4793e9d9e2bd6de886af039376ebe51c1a9035a4e483d07e246 in commit b89afca1. The owner wrote, “I approve GF1 as specified, including the per-declaration format and tests T1–T4. Record the approval and proceed with GF1 implementation, verification, and review.”

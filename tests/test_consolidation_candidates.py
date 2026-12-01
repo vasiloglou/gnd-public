@@ -1,5 +1,6 @@
 """Public single-model consolidation candidate discovery."""
 
+import hashlib
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -258,3 +259,72 @@ def test_insufficient_declaration_budget_skips_model_index(monkeypatch, count):
         report = discover_candidates(model, max_items=limit)
         assert report["reason"] == "items-limit" and not report["groups"]
         assert report["work"] == {"items": 1, "pairs": 0}
+
+
+UNATTENDED = Path(__file__).parent / "fixtures/unattended"
+
+
+@pytest.mark.parametrize("formats", [("yaml", "yaml"), ("json", "json"), ("yaml", "json")])
+def test_cross_model_sample_locator_inventory(tmp_path, formats):
+    original = YAML(typ="safe").load(UNATTENDED / "conforming.orm.yaml")
+    first_doc = UNATTENDED / "source.txt"
+    second_doc = tmp_path / "second.txt"
+    first_sample = original["fact_types"][0]["provenance"]["sample_spans"][0]["span"]
+    excerpt = first_doc.read_text()[first_sample["start"]:first_sample["end"]]
+    second_doc.write_text(excerpt + "\n")
+    second_hash = hashlib.sha256(second_doc.read_bytes()).hexdigest()
+    docs = ["--document", str(first_doc), "--document", str(second_doc)]
+    paths = []
+    expected = []
+    for label, suffix in zip(("A", "B"), formats, strict=True):
+        model = deepcopy(original)
+        model["model_id"] += label
+        model["fact_types"] = model["fact_types"][:1]
+        fact = model["fact_types"][0]
+        locators = fact["provenance"]["sample_spans"]
+        if label == "A":
+            model["source"]["documents"].append({"label": second_doc.name, "sha256": second_hash})
+            locators[0]["span"].update(document_sha256=second_hash, start=0, end=len(excerpt))
+        path = tmp_path / f"{label}.{suffix}"
+        if suffix == "json":
+            path.write_text(json.dumps(model))
+        else:
+            YAML().dump(model, path)
+        paths.append(str(path))
+        validation_docs = docs if label == "A" else ["--document", str(first_doc)]
+        validation = run_main(["validate", str(path), *validation_docs])
+        assert validation.returncode == 0, validation.stderr
+        origin = hashlib.sha256(path.read_bytes()).hexdigest()
+        for i, locator in enumerate(locators):
+            expected.append({"origin": origin, "fact": fact["id"], "row": i,
+                             "span_index": 0, "span": locator["span"]})
+    result = run_main(["consolidate", "candidates", *paths, *docs, "--inventory"])
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["complete"]
+    assert report["origin_table"]["occurrences"] == sorted(
+        expected, key=lambda item: (item["origin"], item["row"])
+    )
+    reading_group, = (group for group in report["groups"] if group["signal"] == "qualified-reading")
+    assert reading_group["evidence"]["document_count"] == 2
+
+
+@pytest.mark.parametrize("change", ["missing", True, False, "0", 0.5, -1, 2, "bad-span", "repeat"])
+def test_invalid_unattended_sample_locator_refuses_inventory(tmp_path, change):
+    valid = UNATTENDED / "conforming.orm.yaml"
+    model = YAML(typ="safe").load(valid)
+    locators = model["fact_types"][0]["provenance"]["sample_spans"]
+    if change == "missing":
+        del locators[0]["row"]
+    elif change == "bad-span":
+        locators[0]["span"] = "invalid"
+    elif change == "repeat":
+        locators[1]["row"] = 0
+    else:
+        locators[0]["row"] = change
+    path = tmp_path / "invalid.yaml"
+    YAML().dump(model, path)
+    result = run_main(["consolidate", "candidates", str(path), str(valid), "--inventory"], cwd=tmp_path)
+    assert result.returncode == 3, result.stderr
+    assert not result.stdout
+    assert list(tmp_path.iterdir()) == [path]

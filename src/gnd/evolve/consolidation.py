@@ -25,6 +25,7 @@ from gnd.errors import (
 )
 from gnd.exits import EXIT_CONSOLIDATION_PARTIAL
 from gnd.model import load_model_bytes_composed
+from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
 from gnd.values import identity_key
 
@@ -79,7 +80,7 @@ def _payload(decision, *, exclude=()):
 def _located_rows(fact, mapping):
     spans = defaultdict(list)
     for entry in (fact.get("provenance") or {}).get("sample_spans", []):
-        if not isinstance(entry, dict) or type(entry.get("row")) is not int or "span" not in entry:
+        if not isinstance(entry, dict) or not _is_int(entry.get("row")) or "span" not in entry:
             raise ValueError("invalid source span entry")
         spans[entry["row"]].append(canonical_json_bytes(entry["span"]))
     result = Counter()

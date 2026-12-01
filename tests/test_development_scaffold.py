@@ -79,7 +79,13 @@ IE_HOME = Path('.gnd-planning/milestones/incremental-evaluation')
 IK_HOME = Path('.gnd-planning/milestones/induced-knowledge')
 MC_HOME = Path('.gnd-planning/milestones/model-composition')
 OS_HOME = Path('.gnd-planning/milestones/ossie-interchange')
+AC_HOME = Path('.gnd-planning/milestones/authored-model-consolidation')
+AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
 RETAINED_DOCUMENT_ORIGINS = {
+    AC_HOME / 'evidence/plan-review-r1/reviewed-plan.md': (
+        AC_PLAN, '41876e633b8fac3d3bd287c352398cc1f4bb5faef1733b05f34a43ff200cf717'),
+    AC_HOME / 'evidence/plan-review-r2/reviewed-plan.md': (
+        AC_PLAN, 'a75eabc9ed0d1fbf171ef910f0b05d618bb1512920dd53b713ee93195c9bb709'),
     # release-0.3.0 RN1: two ossie-interchange spec snapshots, pinned by their phase records.
     OS_HOME / 'evidence/OS1/spec-r1.md': (
         OS_HOME / 'notes/phase-OS1-spec.md',

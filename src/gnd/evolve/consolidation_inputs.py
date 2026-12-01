@@ -25,6 +25,7 @@ from gnd.evolve.population_check import _sample_identity
 from gnd.model import _composed_view, bind_population, load_model_bytes, parse_model_document
 from gnd.model._includes import declares_includes, parse_declarations
 from gnd.model._paths import _relative, retained_root
+from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.population import load_population_bytes
@@ -297,7 +298,7 @@ def load_bundle(paths, envelope=None):
                     locators = {}
                     provenance = declaration.get("provenance") or {}
                     for entry in provenance.get("sample_spans") or ():
-                        if not isinstance(entry, dict) or type(entry.get("row")) is not int or not isinstance(entry.get("span"), dict):
+                        if not isinstance(entry, dict) or not _is_int(entry.get("row")) or not isinstance(entry.get("span"), dict):
                             raise ValueError("invalid source sample locator")
                         locators.setdefault(entry["row"], []).append(entry["span"])
                     samples = source.samples(declaration)

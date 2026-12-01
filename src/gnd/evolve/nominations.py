@@ -16,6 +16,7 @@ from gnd.artifacts import (
     read_regular_bounded,
     sha256_hex,
 )
+from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
 from gnd.universe import _scope_fact_types
 
@@ -93,14 +94,14 @@ def located_spans(provenance, charge=None):
         keys = ("document_sha256", "start", "end", "excerpt_sha256")
         if (isinstance(span, dict) and is_sha256_hex(span.get("document_sha256"))
                 and is_sha256_hex(span.get("excerpt_sha256"))
-                and type(span.get("start")) is int and type(span.get("end")) is int
+                and _is_int(span.get("start")) and _is_int(span.get("end"))
                 and 0 <= span["start"] < span["end"]):
             return {key: span[key] for key in keys}
         return None
 
     return (sorted((s for v in spans if (s := located(v))), key=canonical_json_bytes),
             [(entry["row"], s) for entry in rows if isinstance(entry, dict)
-             and type(entry.get("row")) is int and (s := located(entry.get("span")))])
+             and _is_int(entry.get("row")) and (s := located(entry.get("span")))])
 
 
 def _locators(declaration):

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/authored-model-consolidation/notes/authored-model-consolidation-plan.md",
+    "sha256": "a75eabc9ed0d1fbf171ef910f0b05d618bb1512920dd53b713ee93195c9bb709",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Second review of repaired blockers and regressions",
+    "criteria": [
+      "Focus on unresolved material defects and regressions in the revised plan. Cite verbatim plan text and locations.",
+      "Test whether issue 378 and 379 acceptance criteria are feasible and falsifiable, especially source isolation, comparison and rate rules, and recovery.",
+      "Assess whether the design generalizes to legal inputs beyond the fixtures. Distinguish blockers from optional refinements."
+    ]
+  }
+}

@@ -52,10 +52,10 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 52 | (no docstring) |
-| `Decision` | class(BaseModel) | 59 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 346 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `main(argv)` | function | 556 | (no docstring) |
+| `Move` | class(BaseModel) | 53 | (no docstring) |
+| `Decision` | class(BaseModel) | 60 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 347 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `main(argv)` | function | 557 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -63,17 +63,17 @@ Authenticate separate ORM roots and their lossless union transport before discov
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `TransportSizeError` | class(ValueError) | 60 | A single input exceeds even the union transport ceiling. |
-| `envelope_at(path)` | function | 64 | Called after the ordinary ORM reader refuses a single input. |
-| `UnionTransport` | class | 83 | (no docstring) |
-| `Source` | class | 102 | (no docstring) |
-| `Source.index(self)` | method | 109 | (no docstring) |
-| `Source.reference_owners(self)` | method | 113 | (no docstring) |
-| `Source.population(self)` | method | 117 | (no docstring) |
-| `Source.samples(self, fact)` | method | 134 | (no docstring) |
-| `Bundle` | class | 141 | (no docstring) |
-| `Bundle.identity(self)` | method | 150 | (no docstring) |
-| `load_bundle(paths, envelope)` | function | 209 | (no docstring) |
+| `TransportSizeError` | class(ValueError) | 61 | A single input exceeds even the union transport ceiling. |
+| `envelope_at(path)` | function | 65 | Called after the ordinary ORM reader refuses a single input. |
+| `UnionTransport` | class | 84 | (no docstring) |
+| `Source` | class | 103 | (no docstring) |
+| `Source.index(self)` | method | 110 | (no docstring) |
+| `Source.reference_owners(self)` | method | 114 | (no docstring) |
+| `Source.population(self)` | method | 118 | (no docstring) |
+| `Source.samples(self, fact)` | method | 135 | (no docstring) |
+| `Bundle` | class | 142 | (no docstring) |
+| `Bundle.identity(self)` | method | 151 | (no docstring) |
+| `load_bundle(paths, envelope)` | function | 210 | (no docstring) |
 
 ## gnd.evolve.cross_candidates — `src/gnd/evolve/cross_candidates.py`
 Components: evolve.candidates
@@ -187,16 +187,16 @@ Model-bound entity assessments shared by the candidate finder and decision drive
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Span` | class(_Record) | 31 | (no docstring) |
-| `Citation` | class(_Record) | 37 | (no docstring) |
-| `Assessment` | class(_Record) | 44 | (no docstring) |
-| `read_input(path, max_bytes)` | function | 55 | (no docstring) |
-| `read_nominations(path, model_sha256)` | function | 67 | (no docstring) |
-| `located_spans(provenance, charge)` | function | 81 | Read model locators without assuming arbitrary authored metadata is well formed. |
-| `citation_resolver(model, required, allowance)` | function | 195 | Bind individual citations to this verified source and share its declaration indexes. |
-| `resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence)` | function | 255 | (no docstring) |
-| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 296 | Check all member and locator structure before reading the cited documents. |
-| `nomination_schema(inventory)` | function | 310 | Build a host-side output schema from the public finder inventory and v1 input types. |
+| `Span` | class(_Record) | 32 | (no docstring) |
+| `Citation` | class(_Record) | 38 | (no docstring) |
+| `Assessment` | class(_Record) | 45 | (no docstring) |
+| `read_input(path, max_bytes)` | function | 56 | (no docstring) |
+| `read_nominations(path, model_sha256)` | function | 68 | (no docstring) |
+| `located_spans(provenance, charge)` | function | 82 | Read model locators without assuming arbitrary authored metadata is well formed. |
+| `citation_resolver(model, required, allowance)` | function | 196 | Bind individual citations to this verified source and share its declaration indexes. |
+| `resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence)` | function | 256 | (no docstring) |
+| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 297 | Check all member and locator structure before reading the cited documents. |
+| `nomination_schema(inventory)` | function | 311 | Build a host-side output schema from the public finder inventory and v1 input types. |
 
 ## gnd.evolve.outcomes — `src/gnd/evolve/outcomes.py`
 Components: evolve.operation_outcomes

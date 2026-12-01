@@ -1,0 +1,62 @@
+{
+  "base": "ec8bf7bc",
+  "claims": [
+    "Exercise a legal locator input absent from the fixtures and check retained citation evidence and public refusal behavior."
+  ],
+  "created": "2026-12-01T02:23:24.208791+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/notes/reviews/phase-AC1-r1/diff.patch",
+      "sha256": "28d8e0cb4a02a89dd12dc5efe771f0b984f9ec28cafe06c081a7c355e70fba98"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "a0c596c4eefe89cd54d28a96230eb10886f2a61de1e815d0f1027c6b862d9ef4"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "70e8620c649cb0831eeaa6961d89e835cc7f2f9f27bba7cf7254f4f21ba0b9d9"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "e790a1390c24466906d0fabc6d026e2e90323326a5698f288daae379a6694e59"
+    },
+    {
+      "path": "src/gnd/evolve/consolidation.py",
+      "sha256": "9ccac119e7f5553bd25ead9c3377a1c84e5a1b44f978a2d0d1ee0be7fd29e922"
+    },
+    {
+      "path": "src/gnd/evolve/consolidation_inputs.py",
+      "sha256": "6e41fcff4dd52498ed238ac0e724d3bd51273ad63922e6b9d68fba191429c24b"
+    },
+    {
+      "path": "src/gnd/evolve/nominations.py",
+      "sha256": "da05b02dc12299b5acddc757f298bf9e5e0b7dc7af6dedff61800ed403baa10a"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md",
+      "sha256": "22e711b552283ed82f7317818f9acd5530b045d1588ab995c357443dbf1fb956"
+    },
+    {
+      "path": "tests/test_consolidation_candidates.py",
+      "sha256": "e8369920fd98c2ee342e8f590560cfede6fe54adb00b7ea821d314823943597d"
+    },
+    {
+      "path": "tests/test_consolidation_loop.py",
+      "sha256": "739f72ea4f10d42b2ad2f2fc7be4a13daffad952418a764279a5b033236875bf"
+    },
+    {
+      "path": "tests/test_development_scaffold.py",
+      "sha256": "f32554e79adad3d3efba0e384cee3ab1aeaa3b76ca4fb32536ebe0b3de51241c"
+    }
+  ],
+  "head": "ec8bf7bce5beeb67986855a57ae39ef84f71e446",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the public workflow preserve valid source locator coordinates, citations and evidence across model encodings and reject invalid inputs?",
+  "subject": "phase",
+  "version": 1
+}

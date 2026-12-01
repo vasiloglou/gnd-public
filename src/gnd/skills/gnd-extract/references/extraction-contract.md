@@ -11,6 +11,9 @@ Normative reference for [`../SKILL.md`](../SKILL.md). The verifier checks the si
 
 The default sidecar location is the population path with its suffix replaced by `.extraction.json` — `extracted.population.json` → `extracted.population.extraction.json`. `gnd verify --sidecar PATH` overrides it.
 
+Copy the bundle’s header template verbatim. Verify accepts another spelling or a renamed byte-identical copy of the model. It selects the unique bundle index with that model digest, checks the included bytes and projection, and validates the complete population header using the recorded extraction-time path. When more than one index matches, supply a bundle directory containing the intended index.
+
+
 The population file itself carries **no** provenance. The interchange format is frozen; provenance lives in the sidecar, which is why the sidecar is mandatory rather than decorative.
 
 ## 2. Raw JSON, written by a file-writing tool

@@ -1832,6 +1832,8 @@ class EvolutionService:
                 expected_population_sha256,
             ),
         )
+        if canonical_sha256(before_document) == canonical_sha256(candidate_document):
+            raise EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
         # After the policy and every refusal, and read by nothing below: the
         # report is advice (MG-R4), so it can neither pre-empt nor change one.
         shape_values = (

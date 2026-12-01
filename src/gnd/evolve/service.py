@@ -1668,6 +1668,7 @@ class EvolutionService:
         shape_report: bool = False,
         kind_report: bool = False,
         kind_limit: int = DEFAULT_KIND_LIMIT,
+        kind_version: int = 2,
         report_collisions: bool = True,
         check_population: str | None = None,
         expected_population_sha256: str | None = None,
@@ -1821,7 +1822,7 @@ class EvolutionService:
             else {}
         )
         if kind_report:
-            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit)
+            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version)
         if report_collisions:
             from gnd.vocabulary import reading_collisions
 

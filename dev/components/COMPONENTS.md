@@ -1005,7 +1005,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.service
 - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report
+- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings
 - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
 - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
 - status: canonical
@@ -1020,7 +1020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.schema
 - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report
+- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings
 - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
 - out: Closed frozen Pydantic evidence records and canonical identity digests.
 - status: canonical
@@ -1084,11 +1084,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.shape_matches
 - does: Group added fact types with existing fact types sharing role-player signatures for duplicate-shape advice [shape_matches].
-- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, kind evidence report
+- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, kind evidence report, substituted fact readings
 - in: Before-model, candidate-model, and explicit EvolutionProposal.
 - out: Ordered ShapeGroup tuples with added and existing readings and entity reference descriptions.
 - status: canonical
-- modules: src/gnd/evolve/kinds.py, src/gnd/evolve/shapes.py
+- modules: src/gnd/evolve/kinds.py, src/gnd/evolve/shapes.py, src/gnd/evolve/substitutions.py
 - uses: check.population_structure, evolve.candidates, evolve.schema, model.document, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity
 - used_by: evolve.service
 - part_of: subsystem.evolve
@@ -1128,7 +1128,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.command
 - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report
+- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings
 - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
 - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
 - status: canonical
@@ -3996,6 +3996,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - structural check: cli.conformance_command, conformance.service
 - structural validation: model.validation, skills.model_structure
 - structured derivation: model.verbalization, semantics.snapshot_ir
+- substituted fact readings: evolve.command, evolve.schema, evolve.service, evolve.shape_matches
 - subtype partition: semantics.snapshot_spec, synth.prediction
 - success marker: assurance.claim_graph, assurance.claims
 - symlink refusal: assurance.evidence, exp.junit, extract.manifest, measure.labels

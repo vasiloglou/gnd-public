@@ -1163,8 +1163,30 @@ class KindReport(_ClosedFrozenModel):
     alternatives: tuple[KindAlternative, ...]
 
 
+class SubstitutionWork(KindWork):
+    substitutions: int = Field(ge=0)
+
+
+class FactMatch(_ClosedFrozenModel):
+    added: StableId
+    existing: StableId
+    reading: str
+    substitutions: dict[StableId, StableId]
+
+    @field_validator("substitutions")
+    @classmethod
+    def _freeze_substitutions(cls, value):
+        return _freeze_json(value)
+
+
+class KindReportV2(KindReport):
+    version: Literal[2]
+    work: SubstitutionWork
+    fact_matches: tuple[FactMatch, ...]
+
+
 class _EvolutionPreviewV3(_EvolutionPreviewV2):
-    kind_report: KindReport | None = None
+    kind_report: KindReportV2 | KindReport | None = None
     reading_collisions: tuple[ReadingCollision, ...] | None = None
     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
     proposal: _EvolutionProposalV3
@@ -1187,7 +1209,7 @@ class EvolutionPreview(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
-    kind_report: KindReport | None = None
+    kind_report: KindReportV2 | KindReport | None = None
     reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool

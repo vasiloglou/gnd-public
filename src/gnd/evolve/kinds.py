@@ -11,6 +11,7 @@ from gnd.values import Scalar, canonical_scalar
 
 from .candidates import _tokens, counted_noun, name_grams
 from .models import ElementLocator, EvolutionOperationKind
+from .substitutions import fact_witnesses
 
 DEFAULT_KIND_LIMIT = 100_000
 
@@ -131,22 +132,27 @@ def object_origins(base_ids, proposal):
     return origins
 
 
-def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT):
+def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT, version=2):
     meter = _Meter(limit)
     entities, alternatives = [], []
     result = {
-        "version": 1,
+        "version": version,
         "complete": False,
         "limit": limit,
         "work": meter.work,
         "entities": entities,
         "alternatives": alternatives,
     }
+    if version == 2:
+        result["fact_matches"] = []
+        meter.work["substitutions"] = 0
+    elif version != 1:
+        raise ValueError("unsupported kind report version")
     observations = defaultdict(dict)
     try:
         meter.charge("declarations", sum(map(ModelIndex.declaration_count, (before, candidate))))
         base_index, final_index = map(ModelIndex.for_model, (before, candidate))
-        base_objects, _ = base_index.sorted_vocabulary()
+        base_objects, base_facts = base_index.sorted_vocabulary()
         objects, facts = final_index.sorted_vocabulary()
         old = {i: obj for i, obj in base_objects if obj.get("kind") == "entity"}
         current = {i: obj for i, obj in objects if obj.get("kind") == "entity"}
@@ -219,6 +225,11 @@ def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT)
                     signals = _signals(left, profiles[j])
                     if signals:
                         alternatives.append({"added": i, "existing": j, "signals": signals})
+        if version == 2:
+            meter.charge("substitutions", len(proposal.operations) if proposal is not None else 0)
+            all_origins = object_origins((i for i, _ in base_objects), proposal)
+            surviving = {i: all_origins[i] for i, _ in objects if i in all_origins}
+            fact_witnesses(base_facts, facts, proposal, surviving, result, meter)
     except _Exhausted:
         pass
     else:

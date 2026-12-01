@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "reason": "EG4 reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3-review/dynamic-query-successor.json",
+  "predecessor_sha256": "610ff99454702dd018b762024344c24218470286fd3e0b68587153f84ebb2b96",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/kinds.py",
+      "kind_evidence",
+      "all_origins[i]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "FactMatch",
+      "dict[StableId, StableId]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindReportV2",
+      "tuple[FactMatch, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "choices[variables[0]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "choices[variables[depth + 1]]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "counts[source]",
+      3
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "remaining[candidate]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "stack[-1]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "variables[depth + 1]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "_assignments",
+      "variables[depth]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "fact_witnesses",
+      "choices[row['added']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "fact_witnesses",
+      "current_ids[p]",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "fact_witnesses",
+      "targets[len(signature)]",
+      2
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "fact_witnesses",
+      "targets[len(signature)][target]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9191,
+  "result_occurrences": 11337
+}

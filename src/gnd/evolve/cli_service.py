@@ -384,6 +384,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
                       f" added supertypes={','.join(entity.new_supertypes)}")
             for alt in report.alternatives:
                 print(f"  {alt.added} resembles {alt.existing}: {', '.join(alt.signals)}")
+            for match in getattr(report, "fact_matches", ()):
+                print(f"  {match.added} matches {match.existing} {match.reading!r} via {dict(match.substitutions)}")
         for collision in claim.reading_collisions or ():
             print(f"  identical reading: {', '.join(collision.members)}")
         for group in claim.shape_matches or ():
@@ -915,7 +917,8 @@ def _cmd_evolve_apply(
         # The shape report is advice with no apply option (MG3 D6): the fresh
         # preview carries it exactly when the reviewed one does, so the
         # equality below still binds every reviewed byte.
-        kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit}
+        kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit,
+                         "kind_version": reviewed.kind_report.version}
                         if reviewed.kind_report is not None else {})
         shape_report = reviewed.shape_matches is not None
         from gnd.evolve._includes import historical_bytes

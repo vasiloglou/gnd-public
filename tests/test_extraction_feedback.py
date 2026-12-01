@@ -319,3 +319,29 @@ def test_sidecar_version_is_required_and_legacy_shape_stays_closed(side):
     side["schema_version"] = 1
     write(SIDE, side)
     assert_refused("extraction:sidecar-invalid", "feedback")
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_invalid_sidecar_reason_names_field_without_value(side, version):
+    side["schema_version"] = version
+    if version == 1:
+        del side["feedback"]
+    side["unexpected"] = "private observation"
+    write(SIDE, side)
+    payload = report(VERIFY, 3)
+    assert "unexpected" in payload["extraction"]["reason"]
+    assert "private observation" not in json.dumps(payload)
+
+
+def test_feedback_resolves_an_included_fact_type(side, tmp_path):
+    from test_mc1_model_includes import split_existing
+
+    _, root, included = split_existing(tmp_path, MODEL)
+    vocabulary = json.loads(included.read_bytes())
+    del vocabulary["source"]
+    write(included, vocabulary)
+    root["includes"][0]["sha256"] = digest(included.read_bytes())
+    assert "fact_types" not in root
+    rebind_model(side, root)
+    write(SIDE, side)
+    assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(2, 1)

@@ -376,9 +376,13 @@ def _load(
         loaded = model_cls.model_validate(document)
     except ValidationError as error:
         message = f"{file_path} is not a valid {model_cls.__name__}"
-        if model_cls not in (ExtractionSidecar, ExtractionSidecarV2):
+        issues = _validation_issues(error, rule_id)
+        if model_cls in (ExtractionSidecar, ExtractionSidecarV2):
+            # Pydantic's default rendering embeds rejected input values.
+            message += ": " + "; ".join(f"{issue.path}: {issue.message}" for issue in issues)
+        else:
             message += f":\n{error}"
-        raise ManifestError(message, _validation_issues(error, rule_id)) from error
+        raise ManifestError(message, issues) from error
     issues = [
         issue
         for field in path_fields

@@ -1,11 +1,20 @@
 # Release notes and milestones
 
 Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
-0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the [release
+0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.6.6 is a GitHub tag only and is
+not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased: targeted growth repairs and checker imports
+## 0.6.6 (tagged 2026-12-01, not published on PyPI)
+
+Install this tag with:
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.6.6"
+```
+
+Extraction can show the model’s allowed string codes with `--value-lists`. The projection digest records the disclosure mode so a disclosed extraction cannot be scored against a rebuilt blind bundle. Validation, evolution preview and consolidation now flag identical fact readings with matching ordered role players, including facts from pinned models. Evolution previews also report bounded substitution witnesses and can replay previously reviewed version 1 kind reports. [PR #399](https://github.com/vasiloglou/gnd-public/pull/399).
 
 Targeted repairs preserve previously accepted growth rows. [PR #361](https://github.com/vasiloglou/gnd-public/pull/361).
 

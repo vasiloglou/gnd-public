@@ -97,7 +97,7 @@ wheels = [
 
 [[package]]
 name = "get-nick-done"
-version = "0.6.0"
+version = "0.6.6"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },

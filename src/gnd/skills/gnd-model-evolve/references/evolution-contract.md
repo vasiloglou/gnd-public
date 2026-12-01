@@ -436,7 +436,7 @@ written, the refusal and its exit are exactly as without the option, and `--outc
 `proposal_sha256`, `before_model` (as the preview has it), `refusal` (`gate`, `exit`, `message`
 as printed) and `operation_outcomes`. A candidate-validation refusal is tied to operations through
 its issues' paths, and D-12 then runs over the parsed candidate too, so its refusals are named in
-the same report. An include-analysis refusal writes its radius to `--out` and the report too. Every other gate refuses the proposal whole: each operation is `unassessed`.
+the same report. An include-analysis refusal writes its radius to `--out` and the report too. The `no-change` gate runs after individual checks and retains their verdicts, including policy refusals. Earlier whole-proposal refusals mark each operation `unassessed`.
 `admitted` in a report means every gate ran; with no policy requested the policy is not counted.
 A refusal before the current model is read (a stale model identity, an incomplete evolution)
 writes no report.

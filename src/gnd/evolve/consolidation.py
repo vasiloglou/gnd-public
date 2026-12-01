@@ -143,7 +143,7 @@ def _check_assessed_mutation(decision, group, contrary, before, after):
         new = ModelIndex.for_model(after).object_type(narrow)
         if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
             raise ValueError("subtype direction differs from assessment")
-    if decision.action == "merge":
+    if decision.action == "merge" and group["kind"] == "object":
         pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
         if pinned:
             surviving = set(group["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()

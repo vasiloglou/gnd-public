@@ -207,7 +207,10 @@ def test_seed_budget_is_incomplete(workspace):
     seed_path = FIX / "seed.orm.json"
     locator = SeedLocator(path=seed_path.name, sha256=hashlib.sha256(seed_path.read_bytes()).hexdigest())
     seed = locator, load_model(seed_path)
-    evidence = kind_evidence(grown, grown, limit=1, seed=seed)
+    from gnd.evolve import EvolutionProposal
+
+    proposal = EvolutionProposal.model_validate_json(workspace["proposal"].read_bytes())
+    evidence = kind_evidence(grown, grown, proposal, limit=1, seed=seed)
     assert not evidence["complete"]
     assert evidence["seed_reuse"]["reason"] == "kind-limit" and evidence["seed_reuse"]["findings"] == []
 
@@ -226,7 +229,8 @@ def test_seed_with_inherited_reference(tmp_path):
     assert [(r["seed_kind"], r["grown_kind"]) for r in reuse["findings"]] == [("work", "researchpaper")]
 
 
-def test_seed_without_candidate_snapshot():
+@pytest.mark.parametrize("limit", [0, 10, 10**6])
+def test_seed_without_candidate_snapshot(limit):
     from gnd.evolve.kinds import kind_evidence
     from gnd.evolve.models import SeedLocator
     from gnd.model import load_model
@@ -235,7 +239,7 @@ def test_seed_without_candidate_snapshot():
     seed_path = FIX / "seed.orm.json"
     locator = SeedLocator(path=seed_path.name, sha256=hashlib.sha256(seed_path.read_bytes()).hexdigest())
     with pytest.raises(ValueError, match="candidate snapshot"):
-        kind_evidence(grown, grown, limit=10**6, seed=(locator, load_model(seed_path)))
+        kind_evidence(grown, grown, limit=limit, seed=(locator, load_model(seed_path)))
 
 
 @pytest.mark.parametrize("included", [{"method"}, {"method", "framework"}])
@@ -262,7 +266,8 @@ def test_seed_text_cites_reference(workspace):
     argv[argv.index("--format") + 1] = "text"
     result = run_main(argv)
     assert result.returncode == 0, result.stderr
-    assert "popular" in result.stdout.decode() and "publication_id" in result.stdout.decode()
+    line, = (line for line in result.stdout.decode().splitlines() if "researchpaper (4 facts)" in line)
+    assert "(popular reference to publication_id)" in line
 
 
 def test_equal_support_and_stale_decision(tmp_path):

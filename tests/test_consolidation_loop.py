@@ -585,3 +585,25 @@ def test_threshold_above_loose_match(tmp_path):
     score = step(path)["group"]["score"]
     assert score < 100
     assert step(path, minimum_score=score + 1)["reason"] == "no-eligible-group"
+
+
+def test_merge_root_fact_into_pinned_fact(tmp_path):
+    from test_mc1_model_includes import write_case
+
+    value = {"id": "code", "kind": "value", "primitive": "Integer", "name": "Code"}
+    pinned = {"id": "listed", "reading": "{Code} is listed", "roles": [{"role_name": "code", "object_type": "code"}]}
+    path, root, child = write_case(tmp_path, {"version": 1, "object_types": [value], "fact_types": [pinned]})
+    original_child = child.read_bytes()
+    root_fact = dict(pinned, id="archived")
+    root.update(object_types=[], fact_types=[root_fact])
+    path.write_text(json.dumps(root))
+    path.with_suffix("").with_suffix(".verbalization.txt").write_text("initial\n")
+    group = step(path)
+    assert group["group"]["kind"] == "fact" and group["group"]["signal"] == "identical"
+    op = policy._op("delete", policy._element("fact_types", "archived"), before=root_fact)
+    proposal = policy._proposal(path.read_text(), (op,))
+    service = EvolutionService(model_path=path, evidence_root=tmp_path, allowed_project_root=tmp_path)
+    preview = service.preview(proposal)
+    approved = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
+    result = step(path, decision=decision(group, "merge", preview=approved.model_dump(mode="json"), moves=[]))
+    assert result["reason"] == "completed" and child.read_bytes() == original_child

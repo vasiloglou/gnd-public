@@ -1049,13 +1049,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.consolidation
 - does: Publish reviewed entity and scalar equivalences across fully carried internally unique facts, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step].
-- verbs: consolidate model, publication_step, source-scoped identity, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
+- verbs: consolidate model, publication_step, source-scoped identity, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
 - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
 - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
 - tests: tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
 - status: canonical
 - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
-- uses: check.universe, checker.evaluate, evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, model.address, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.scalar_identity, model.validation, model.verbalization
+- uses: check.universe, checker.evaluate, evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.scalar_identity, model.validation, model.verbalization
 - used_by: (none)
 
 ### evolve.candidates
@@ -3068,7 +3068,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/verbalize.py
 - uses: (none)
-- used_by: check.population_structure, check.snapshot_decision, checker.evaluate, cli.checking_command, cli.dispatch, codegen.emit, conformance.report, evolve.command, evolve.service, extract.guidelines, fidelity.doccheck, fidelity.report, … +8 more (graph.md)
+- used_by: check.population_structure, check.snapshot_decision, checker.evaluate, cli.checking_command, cli.dispatch, codegen.emit, conformance.report, evolve.command, evolve.consolidation, evolve.service, extract.guidelines, fidelity.doccheck, … +9 more (graph.md)
 - tests: tests/test_checker_families.py, tests/test_object_type_description.py, tests/test_popvalidate.py
 - checked: partial
 - notes: _neutralize caps individual rendered values at 512 characters; neutralize_text escapes descriptions without that cap. line_text escapes line/control structure without applying value quotation rules to trusted sentence syntax.

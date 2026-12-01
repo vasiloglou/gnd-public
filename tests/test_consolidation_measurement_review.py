@@ -83,6 +83,13 @@ def test_reviewed_measurements_preserve_source_semantics_and_direct_provenance(t
         decisions[row["id"]] = row
     options += ["--publication-choices", CASE / "choices.json"]
     reviewed_files = json_file(CASE / "publication-receipt.json")["files"]
+    # These descriptions and their rendered views changed since the archived publication.
+    reviewed_files.update(
+        json_file(
+            Path(__file__).parent
+            / "fixtures/consolidation/reviewed-measurements-description-digests.json"
+        )
+    )
     route_inventories = []
     for i, route in enumerate(publication_routes(tmp_path, inputs)):
         out = tmp_path / str(i)

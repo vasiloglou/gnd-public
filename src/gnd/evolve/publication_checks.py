@@ -26,6 +26,7 @@ from gnd.model_verbalization import render_model_verbalization
 from gnd.population import load_population_bytes
 from gnd.universe import _scope_fact_types, constraint_role_refs, instances_of
 from gnd.values import identity_key
+from gnd.verbalize import description_lines, neutralize_text
 from gnd.verbalize_population import render_witness, verbalize_population
 
 
@@ -296,6 +297,29 @@ def _views(builder, model, files, facts):
         )
 
 
+def _render_publication_model(model, builder, source=None):
+    """Include reviewed definitions with their original source and declaration."""
+    lines = []
+    for group in builder.audit:
+        definitions = group.get("equivalent_source_types", [])
+        for definition in definitions:
+            coord = builder.coords[definition["alias"]]
+            if source is not None and coord["origin"] != source.sha256:
+                continue
+            fields = description_lines(definition["description"])
+            detail = " ".join(f"{label}: '{value}'." for label, value in fields)
+            name = neutralize_text(definition["name"])
+            target = neutralize_text(group["target"])
+            lines.append(
+                f"Shared type '{target}', source {coord['origin']}, declaration '{name}': "
+                + (detail or "No source description supplied.")
+            )
+    rendered = render_model_verbalization(model)
+    if lines:
+        rendered += "\nSource definitions\n" + "\n".join(lines) + "\n"
+    return rendered.encode()
+
+
 def _published_schema(builder, source, model, document, files, attributions, directory):
     """Render the destination vocabulary and observations attributable to one root."""
     view = deepcopy(document)
@@ -376,7 +400,7 @@ def _published_schema(builder, source, model, document, files, attributions, dir
         historical=pins or None,
         bind_references=False,
     )
-    return render_model_verbalization(model).encode()
+    return _render_publication_model(model, builder, source)
 
 
 def _verify_carried_derivations(builder, files, index, model, population):
@@ -466,7 +490,7 @@ def validate_destination(builder, files, document_paths, directory):
     results = _measure(model, effective, builder)
     files["population.json"] = raw_pop
     files["constraints.json"] = canonical_json_bytes(results, exact_numbers=True)
-    files["verbalization/model.txt"] = render_model_verbalization(model).encode()
+    files["verbalization/model.txt"] = _render_publication_model(model, builder)
     rendered = list(verbalize_population(model, population, unredacted=True))
     target_rows = population.facts
     if bound:

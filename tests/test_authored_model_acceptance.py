@@ -507,6 +507,8 @@ def test_source_cli(tmp_path, label):
 def test_equivalent_descriptions_keep_source_scope(tmp_path, capsys):
     import shutil
 
+    from ruamel.yaml.scalarstring import FoldedScalarString
+
     fixture = tmp_path / "roots"
     shutil.copytree(FIXTURE, fixture)
     yaml = YAML()
@@ -514,7 +516,9 @@ def test_equivalent_descriptions_keep_source_scope(tmp_path, capsys):
         "backend-name": {"A": "Name of an agent backend.", "B": "Name of a jailbreak target."},
         "method-name": {"B": "Name of a suffix generation method."},
         "work": dict.fromkeys("ABC", "A published research work."),
+        "count": {},
     }
+    summaries["work"]["B"] = FoldedScalarString("A published research work.\n")
     for label in "ABC":
         path = fixture / f"{label}.yaml"
         doc = yaml.load(path)
@@ -536,22 +540,30 @@ def test_equivalent_descriptions_keep_source_scope(tmp_path, capsys):
         for alias, label in zip(group_aliases, GROUPS[group], strict=True):
             definition = next(d for d in description["source_definitions"] if d["alias"] == alias)
             assert definition["description"].get("summary") == authored.get(label)
+        if group == "count":
+            assert description["summary"] == "Reviewed public analogue for count."
+            continue
         if group == "work":
             assert description["summary"] == authored["A"]
             assert authored["A"] in merged
             continue
         assert (
-            description["summary"] == "See the individual source definitions for this shared type."
+            description["summary"]
+            == "See the source definitions in verbalization/model.txt for this shared type."
         )
         headline = f"Description: '{description['summary']}'."
         assert headline in merged
         for label, summary in authored.items():
+            origin = digest(fixture / f"{label}.yaml")
+            name = GROUPS[group][label]
+            attributed = f"source {origin}, declaration '{name}': Description: '{summary}'."
+            assert attributed in merged
             assert summary not in description["summary"]
             own = dest / "views" / digest(fixture / f"{label}.yaml")
             assert f"Description: '{summary}'." in (own / "model.txt").read_text()
             for other in "ABC":
                 view = dest / "views" / digest(fixture / f"{other}.yaml")
                 published = (view / "published-model.txt").read_text()
-                assert f"Description: '{summary}'." not in published
+                assert (attributed in published) == (other == label)
                 if other in GROUPS[group]:
                     assert headline in published

@@ -233,11 +233,11 @@ class Destination:
         labels = [d["name"] for d in definitions]
         obj = self.objects[target]
         obj["name"] = labels[0]
-        summaries = {d["description"].get("summary") for d in definitions}
+        summaries = {d["description"].get("summary", "").strip() for d in definitions}
         if len(summaries) == 1:
             summary = summaries.pop() or group["assessment"]["rationale"]
         else:
-            summary = "See the individual source definitions for this shared type."
+            summary = "See the source definitions in verbalization/model.txt for this shared type."
         obj["description"] = {
             "summary": summary,
             "notes": "Reviewed equivalent source names: " + ", ".join(dict.fromkeys(labels)) + ".",

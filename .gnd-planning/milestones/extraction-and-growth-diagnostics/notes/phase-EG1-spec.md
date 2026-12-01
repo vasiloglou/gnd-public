@@ -74,3 +74,7 @@ Approximately 80–140 source lines across command dispatch, extraction service,
 ## 11. Approval instrument
 
 The owner gates this prose and D1–D3 after the milestone plan gate. No execution delegation has been given.
+
+## December 1 delegated specification amendment
+
+Adopt D1–D3 under the milestone's auto=true delegation. The plan review identified multiplicative output if many roles share a large vocabulary. Append one type-indexed dictionary to each requested prose surface and use each guideline role's existing object type ID as its reference. Case 1 checks that the dictionary is present exactly once on each enabled surface. The extraction skill authenticates indexed prose and checks the index mode when asked to work blind. Independent verification still reads the same projection. Use the existing truthy primitive resolver variant. Run the checks in §8 and the plan's focused consumer and guard budget.

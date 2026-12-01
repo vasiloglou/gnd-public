@@ -383,7 +383,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
                 print(f"  seed reuse: {reuse.status} ({reuse.reason or 'authenticated seed'})")
                 for finding in reuse.findings:
                     print(f"  {finding.seed_kind} ({finding.seed_uses} facts) and {finding.grown_kind} "
-                          f"({finding.grown_uses} facts): {finding.basis.row_meaning!r}")
+                          f"({finding.grown_uses} facts): {finding.basis.row_meaning!r} "
+                          f"({finding.basis.reference_mode} reference to {finding.basis.value_type})")
             for entity in report.entities:
                 print(f"  {entity.id}: {entity.evidence_grade}, {entity.distinct_references} distinct"
                       f" ({entity.sample_source}), unresolved={entity.unresolved_bindings}, reference={entity.singleton_reference!r},"

@@ -65,7 +65,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### subsystem.evolve
 - does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
-- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal
+- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
 - members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, … +13 more (graph.md)
@@ -1049,7 +1049,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.consolidation
 - does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step].
-- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
+- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned merge survivor
 - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
 - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
 - tests: tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
@@ -1060,7 +1060,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.candidates
 - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates].
-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, ordered entity substitution witnesses, distinct template support, kind evidence report
+- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, ordered entity substitution witnesses, distinct template support, kind evidence report, distinguish one and two pinned substitution members
 - in: A validated model and limits for indexed items and candidate pairs.
 - out: Stable scored groups, evidence digests, consumed work and termination reason.
 - status: canonical
@@ -1084,7 +1084,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.shape_matches
 - does: Group added fact types with existing fact types sharing role-player signatures for duplicate-shape advice [shape_matches].
-- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, seed provenance and usage, kind evidence report, substituted fact readings
+- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, seed provenance and usage, kind evidence report, substituted fact readings, require a candidate snapshot for seed citations
 - in: Before-model, candidate-model, and explicit EvolutionProposal.
 - out: Ordered ShapeGroup tuples with added and existing readings and entity reference descriptions.
 - status: canonical
@@ -1128,7 +1128,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.command
 - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons
+- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons, display the seed comparison reference type
 - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
 - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
 - status: canonical

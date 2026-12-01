@@ -224,3 +224,77 @@ def test_seed_with_inherited_reference(tmp_path):
     (tmp_path / "seed.json").write_text(json.dumps(seed))
     reuse = preview(paths, args(paths))
     assert [(r["seed_kind"], r["grown_kind"]) for r in reuse["findings"]] == [("work", "researchpaper")]
+
+
+def test_seed_without_candidate_snapshot():
+    from gnd.evolve.kinds import kind_evidence
+    from gnd.evolve.models import SeedLocator
+    from gnd.model import load_model
+
+    grown = load_model(FIX / "grown.orm.json")
+    seed_path = FIX / "seed.orm.json"
+    locator = SeedLocator(path=seed_path.name, sha256=hashlib.sha256(seed_path.read_bytes()).hexdigest())
+    with pytest.raises(ValueError, match="candidate snapshot"):
+        kind_evidence(grown, grown, limit=10**6, seed=(locator, load_model(seed_path)))
+
+
+@pytest.mark.parametrize("included", [{"method"}, {"method", "framework"}])
+def test_substitution_pinned_ownership(tmp_path, included):
+    from test_mc1_model_includes import write_case
+
+    doc = fixture("grown")
+    ids = included | {"publication_id"}
+    path, root, _ = write_case(tmp_path, {
+        "version": 1, "object_types": [o for o in doc["object_types"] if o["id"] in ids],
+        "fact_types": [],
+    })
+    root.update(object_types=[o for o in doc["object_types"] if o["id"] not in ids], fact_types=doc["fact_types"])
+    path.write_text(json.dumps(root))
+    result = run_main(["consolidate", "candidates", str(path)])
+    assert result.returncode == 0, result.stderr
+    group = suggestions(json.loads(result.stdout))[0]
+    assert group["members"] == ["framework", "method"]
+    assert group["allowed_actions"] == (["leave", "merge"] if len(included) == 1 else ["leave"])
+
+
+def test_seed_text_cites_reference(workspace):
+    argv = _preview_argv(workspace, *args(workspace))
+    argv[argv.index("--format") + 1] = "text"
+    result = run_main(argv)
+    assert result.returncode == 0, result.stderr
+    assert "popular" in result.stdout.decode() and "publication_id" in result.stdout.decode()
+
+
+def test_equal_support_and_stale_decision(tmp_path):
+    from test_consolidation_loop import decision
+
+    from gnd.evolve.consolidation import step
+
+    doc = fixture("grown")
+    doc["fact_types"] = [f for f in doc["fact_types"] if f["id"] not in {"pf", "pm"}]
+    groups = suggestions(discover(tmp_path, doc))
+    assert [g["members"] for g in groups] == [["benchmark", "dataset"], ["framework", "method"]]
+    path = tmp_path / "grown.json"
+    current = step(path)
+    while current["group"]["signal"] != "reading-substitution":
+        step(path, decision=decision(current, "leave"))
+        current = step(path)
+    stale = decision(current, "leave", evidence_sha256="0" * 64)
+    with pytest.raises(ValueError, match="decision differs from the current model or selected group"):
+        step(path, decision=stale)
+
+
+def test_repurposed_seed_and_citation_fields(workspace):
+    seed_path = workspace["workspace"] / "seed.json"
+    seed = json.loads(seed_path.read_bytes())
+    finding, = preview(workspace, args(workspace))["findings"]
+    for citation, document in [(finding["seed_declaration"], seed), (finding["grown_declaration"], fixture("grown"))]:
+        obj = next(o for o in document["object_types"] if o["id"] == citation["object_id"])
+        assert citation["fields"] == ["description.row", "reference.mode", "reference.value_type"]
+        assert obj["description"]["row"].casefold() == finding["basis"]["row_meaning"]
+        assert obj["reference"]["value_type"] == finding["basis"]["value_type"]
+        assert obj["reference"]["mode"] == finding["basis"]["reference_mode"]
+    workspace["preview"].unlink()
+    next(o for o in seed["object_types"] if o["id"] == "work")["description"]["row"] = "One registered patent."
+    seed_path.write_text(json.dumps(seed))
+    assert preview(workspace, args(workspace))["reason"] == "seed-lineage-mismatch"

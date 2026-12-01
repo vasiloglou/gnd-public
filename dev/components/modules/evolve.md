@@ -116,7 +116,7 @@ Bounded evidence about entity additions and newly declared subtype links.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `object_origins(base_ids, proposal)` | function | 119 | Map surviving current entity IDs to the preimage IDs they represent. |
-| `kind_evidence(before, candidate, proposal, *, limit, version, seed)` | function | 203 | (no docstring) |
+| `kind_evidence(before, candidate, proposal, *, limit, version, seed)` | function | 205 | (no docstring) |
 
 ## gnd.evolve.models — `src/gnd/evolve/models.py`
 Components: evolve.schema

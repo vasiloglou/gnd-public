@@ -421,8 +421,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 group = groups[-1]
                 group.update(distinct_templates=len(witnesses), witnesses=witnesses,
                              evidence_sha256=_digest([group["evidence"], witnesses]))
-                if foreign.intersection(members):
-                    group["allowed_actions"] = ["leave"]
+                pinned = foreign.intersection(members)
+                if pinned:
+                    group["allowed_actions"] = ["leave", "merge"] if len(pinned) == 1 else ["leave"]
     except _Limit as error:
         reason = str(error) + "-limit"
     else:

@@ -139,6 +139,8 @@ def _row_meaning(obj, meter):
 
 
 def _seed_findings(snapshot, before, candidate, proposal, facts, meter, result):
+    if proposal is None:
+        raise ValueError("seed comparison requires a proposal with a bound candidate snapshot")
     locator, seed = snapshot
     meter.charge("declarations", ModelIndex.declaration_count(seed))
     seed_objects, base_objects, grown = (

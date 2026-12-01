@@ -502,3 +502,68 @@ def test_source_cli(tmp_path, label):
     ):
         run = run_main(list(map(str, args)))
         assert run.returncode == 0, run.stderr or run.stdout
+
+
+def test_equivalent_descriptions_keep_source_scope(tmp_path, capsys):
+    import shutil
+
+    from ruamel.yaml.scalarstring import FoldedScalarString
+
+    fixture = tmp_path / "roots"
+    shutil.copytree(FIXTURE, fixture)
+    yaml = YAML()
+    summaries = {
+        "backend-name": {"A": "Name of an agent backend.", "B": "Name of a jailbreak target."},
+        "method-name": {"B": "Name of a suffix generation method."},
+        "work": dict.fromkeys("ABC", "A published research work."),
+        "count": {},
+    }
+    summaries["work"]["B"] = FoldedScalarString("A published research work.\n")
+    for label in "ABC":
+        path = fixture / f"{label}.yaml"
+        doc = yaml.load(path)
+        objects = {obj["name"]: obj for obj in doc["object_types"]}
+        for group, definitions in summaries.items():
+            if label in definitions:
+                objects[GROUPS[group][label]]["description"] = {"summary": definitions[label]}
+        yaml.dump(doc, path)
+
+    folder = tmp_path / "publication"
+    opts, _, members = route(folder, capsys, summaries, fixture=fixture)
+    dest = publish(folder, capsys, opts)
+    aliases = read(dest, "origin-table.json")["aliases"]
+    index = ModelIndex.for_model(load_model(dest / "model.orm.json"))
+    merged = (dest / "verbalization/model.txt").read_text()
+    for group, group_aliases in members.items():
+        description = index.object_type(aliases[group_aliases[0]])["description"]
+        authored = summaries[group]
+        for alias, label in zip(group_aliases, GROUPS[group], strict=True):
+            definition = next(d for d in description["source_definitions"] if d["alias"] == alias)
+            assert definition["description"].get("summary") == authored.get(label)
+        if group == "count":
+            assert description["summary"] == "Reviewed public analogue for count."
+            continue
+        if group == "work":
+            assert description["summary"] == authored["A"]
+            assert authored["A"] in merged
+            continue
+        assert (
+            description["summary"]
+            == "See the source definitions in verbalization/model.txt for this shared type."
+        )
+        headline = f"Description: '{description['summary']}'."
+        assert headline in merged
+        for label, summary in authored.items():
+            origin = digest(fixture / f"{label}.yaml")
+            name = GROUPS[group][label]
+            attributed = f"source {origin}, declaration '{name}': Description: '{summary}'."
+            assert attributed in merged
+            assert summary not in description["summary"]
+            own = dest / "views" / digest(fixture / f"{label}.yaml")
+            assert f"Description: '{summary}'." in (own / "model.txt").read_text()
+            for other in "ABC":
+                view = dest / "views" / digest(fixture / f"{other}.yaml")
+                published = (view / "published-model.txt").read_text()
+                assert (attributed in published) == (other == label)
+                if other in GROUPS[group]:
+                    assert headline in published

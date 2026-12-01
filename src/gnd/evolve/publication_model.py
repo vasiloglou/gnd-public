@@ -15,9 +15,10 @@ from gnd.evolve.publication_rules import (
     translate_carried_derivation,
     translate_rule,
 )
+from gnd.model import _iter_guarded_atoms, body_components
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
-from gnd.universe import _constraint_role_refs, _scope_fact_types
+from gnd.universe import _constraint_role_refs, _scope_fact_types, is_implemented
 
 
 def _ordered_spans(spans):
@@ -53,17 +54,40 @@ class Destination:
         self.membership_facts = {}
         self.protected = defaultdict(set)
         self.equivalence_blockers = defaultdict(set)
+        self.domain_references = defaultdict(set)
         self.must_carry = set()
+        equivalent_players = {alias for group in equivalents for alias in group["members"]}
         mapped = frozenset(mapped_fact_aliases)
+        unchanged = {alias: alias for alias in self.coords}
         for source in bundle.sources:
+            local_players = {
+                local for local, alias in source.aliases.items() if alias in equivalent_players
+            }
+            affected_facts = (
+                set(source.index.scope_facts(source.model, local_players))
+                if local_players
+                else set()
+            )
             for _, rule, host in source.index.iter_constraints_shared():
                 scoped = set(_scope_fact_types(rule, rule["type"], source.model, host))
                 refs = list(_constraint_role_refs(rule))
                 scoped.update(r["fact_type"] for r in refs if "fact_type" in r)
+                if rule["type"] == "guarded":
+                    scoped.update(atom["fact_type"] for _, atom in _iter_guarded_atoms(rule))
                 self.protected[source.sha256].update(scoped)
                 if not equivalents:
                     continue
-                if self._is_carried_internal_key(source, rule, host, refs, mapped):
+                local_rule = self._is_source_local_rule(source, rule, host, scoped, mapped)
+                if local_rule and not scoped.isdisjoint(affected_facts):
+                    self.must_carry.update(source.aliases[fact] for fact in scoped)
+                references = set()
+                translate_rule(rule, source, unchanged, references_used=references)
+                # On a role-restricted value check, object_type types the bounds.
+                # Only the referenced role supplies values to check.
+                if local_rule and rule["type"] == "value":
+                    references.discard(source.aliases[rule["object_type"]])
+                self.domain_references[source.sha256].update(references)
+                if local_rule or self._is_carried_internal_key(source, rule, host, refs, mapped):
                     continue
                 self.equivalence_blockers[source.sha256].update(scoped)
 
@@ -107,6 +131,36 @@ class Destination:
         self._copy_objects()
         for group in equivalents:
             self._merge_equivalent(group)
+
+    def _is_source_local_rule(self, source, rule, host, scoped, mapped):
+        if rule.get("modality") != "deontic" or not scoped:
+            return False
+        if any(
+            self.coords[source.aliases[fact]]["origin"] != source.sha256
+            or source.aliases[fact] in mapped
+            for fact in scoped
+        ):
+            return False
+        family = rule["type"]
+        if family == "uniqueness":
+            # A single-fact role sequence is projected in order. Multi-fact
+            # external keys infer join anchors from player types.
+            return host is None and len(scoped) == 1 and is_implemented(rule, host)
+        if family == "value":
+            ref = rule.get("role_ref")
+            return bool(
+                ref
+                and is_implemented(rule, host)
+                and source.index.role_object_type(ref["fact_type"], ref["role"])
+                == rule["object_type"]
+            )
+        if family == "ring":
+            return is_implemented(rule, host) and len(ordered_declared_roles(host)) == 2
+        if family == "guarded" and is_implemented(rule, host):
+            # Explicit shared variables connect a guarded join. A disconnected
+            # antecedent is outside the checker's implemented join fragment.
+            return len(body_components({"body": rule["antecedent"]})) == 1
+        return False
 
     def _is_carried_internal_key(self, source, rule, host, refs, mapped):
         if (
@@ -221,11 +275,8 @@ class Destination:
                         )
                     self.must_carry.add(source.aliases[fact_id])
             # A rule directly over one source type must not acquire the others' population.
-            for _, rule, _ in source.index.iter_constraints_shared():
-                references_used = set()
-                translate_rule(rule, source, self.names, references_used=references_used)
-                if alias in references_used:
-                    raise ValueError("equivalence would change the scope of a source constraint")
+            if alias in self.domain_references[source.sha256]:
+                raise ValueError("equivalence would change the scope of a source constraint")
         if len(structures) != 1:
             raise ValueError(
                 "equivalent types require matching reference and declaration semantics"
@@ -367,9 +418,11 @@ class Destination:
             **self._provenance(spans),
         }
 
-    def _add(self, fact, row, spans, origins):
+    def _add(self, fact, row, spans, origins, *, source_row=None):
         index = self.rows.setdefault(fact, {})
-        key = digest(row)
+        # A carried relation retains each ordered source occurrence, including
+        # identical tuples. Reviewed mapping outputs still group by value.
+        key = digest(row) if source_row is None else source_row
         if key not in index:
             index[key] = (len(index), row, [])
         number, _, observed = index[key]
@@ -400,7 +453,7 @@ class Destination:
             for role in role_names
         }
 
-    def carried(self, source, alias, keep, *, witness=True, target=None):
+    def carried(self, source, alias, keep, *, witness_rows=None, target=None):
         original = source.index.fact_type(self.coords[alias]["local_id"])
         if original.get("objectified_as"):
             raise ValueError(f"carried fact {original['id']} requires objectification translation")
@@ -494,8 +547,9 @@ class Destination:
                 {k: v for k, (v, _) in translated.items()},
                 spans,
                 [(source.sha256, original["id"], i)],
+                source_row=i,
             )
-            if witness:
+            if witness_rows is None or i in witness_rows:
                 bindings = [
                     self._binding(role, target, number, role, ident)
                     for role, (_, ident) in translated.items()
@@ -586,23 +640,7 @@ class Destination:
                     if protected
                     else entry["residual_rows"]
                 )
-                self.carried(source, alias, keep, witness=False)
-                for i in entry["residual_rows"]:
-                    row = source.samples(original)[i]
-                    translated = self._translated_roles(source, alias, i, row, row)
-                    key = digest({k: v for k, (v, _) in translated.items()})
-                    number = self.rows[self.names[alias]][key][0]
-                    self._witness(
-                        source,
-                        alias,
-                        i,
-                        None,
-                        [
-                            self._binding(k, self.names[alias], number, k, ident)
-                            for k, (_, ident) in translated.items()
-                        ],
-                        [],
-                    )
+                self.carried(source, alias, keep, witness_rows=frozenset(entry["residual_rows"]))
             for i in entry["selected_rows"]:
                 raw = source.samples(original)[i]
                 translated = self._translated_roles(source, alias, i, raw, raw)

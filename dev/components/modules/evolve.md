@@ -270,12 +270,12 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Destination` | class | 30 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 126 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 134 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness, target)` | method | 403 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 505 | (no docstring) |
-| `Destination.build(self, groups)` | method | 758 | (no docstring) |
+| `Destination` | class | 31 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 180 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 188 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 456 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 559 | (no docstring) |
+| `Destination.build(self, groups)` | method | 796 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation

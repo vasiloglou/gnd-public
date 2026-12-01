@@ -252,7 +252,7 @@ Validate and render a candidate, then recover each source through its target bin
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `validate_destination(builder, files, document_paths, directory)` | function | 448 | (no docstring) |
+| `validate_destination(builder, files, document_paths, directory)` | function | 465 | (no docstring) |
 
 ## gnd.evolve.publication_keys — `src/gnd/evolve/publication_keys.py`
 Components: evolve.consolidation
@@ -271,11 +271,11 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Destination` | class | 31 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 180 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 188 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 456 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 559 | (no docstring) |
-| `Destination.build(self, groups)` | method | 796 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 221 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 229 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 502 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 605 | (no docstring) |
+| `Destination.build(self, groups)` | method | 842 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation

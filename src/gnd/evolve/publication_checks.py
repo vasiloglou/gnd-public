@@ -24,7 +24,7 @@ from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.model_verbalization import render_model_verbalization
 from gnd.population import load_population_bytes
-from gnd.universe import _scope_fact_types, constraint_role_refs, instances_of
+from gnd.universe import _scope_fact_types, constraint_role_refs, instances_of, universe_types
 from gnd.values import identity_key
 from gnd.verbalize import description_lines, neutralize_text
 from gnd.verbalize_population import render_witness, verbalize_population
@@ -132,12 +132,29 @@ def _measure(model, population, builder):
             offending = {digest(row) for row in verdict.get("offending_facts", [])}
             missing = {identity_key(v) for v in verdict.get("witness", [])}
             coords = set()
-            for fact, entries in builder.rows.items():
-                for number, row, _ in entries.values():
-                    if (fact in scoped and digest(row) in offending) or (
-                        missing and any(identity_key(v) in missing for v in row.values())
-                    ):
-                        coords.update(builder.row_origins[fact, number])
+            if rule["type"] == "value":
+                if ref := rule.get("role_ref"):
+                    roles = [(ref["fact_type"], ref["role"])]
+                else:
+                    types = universe_types(rule["object_type"], model)
+                    roles = [
+                        (fact["id"], role["role_name"])
+                        for fact in index.iter_fact_types_shared()
+                        for role in ordered_declared_roles(fact)
+                        if role["object_type"] in types
+                    ]
+                values = {identity_key(v) for v in verdict["offending_facts"]}
+                for fact, role in roles:
+                    for number, row, _ in builder.rows.get(fact, {}).values():
+                        if role in row and identity_key(row[role]) in values:
+                            coords.update(builder.row_origins[fact, number])
+            else:
+                for fact, entries in builder.rows.items():
+                    for number, row, _ in entries.values():
+                        if (fact in scoped and digest(row) in offending) or (
+                            missing and any(identity_key(v) in missing for v in row.values())
+                        ):
+                            coords.update(builder.row_origins[fact, number])
             verdict["source_witnesses"] = [
                 o for coord in sorted(coords) for o in builder.locations[coord]
             ]

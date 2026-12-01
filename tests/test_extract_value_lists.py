@@ -67,11 +67,15 @@ def test_include_intersection_and_escaping(tmp_path, overlap):
             ) == 1
 
 
-def test_unnamed_included_declaration_uses_composed_location(tmp_path):
+@pytest.mark.parametrize("fact_local", [False, True])
+def test_unnamed_included_declaration_uses_composed_location(tmp_path, fact_local):
     doc = YAML(typ="safe").load(MODEL.read_text())
     unnamed = dict(doc["constraints"][0], modality="deontic", allowed=["included"])
     del unnamed["id"]
-    doc["constraints"].append(unnamed)
+    if fact_local:
+        doc["fact_types"][0]["constraints"] = [unnamed]
+    else:
+        doc["constraints"].append(unnamed)
     path, root, _ = write_case(tmp_path, doc)
     root["constraints"] = [dict(unnamed, allowed=["local"])]
     path.write_text(json.dumps(root))
@@ -80,11 +84,20 @@ def test_unnamed_included_declaration_uses_composed_location(tmp_path):
     flat = json.loads(next(out.glob("*.flat.orm.json")).read_bytes())
     origins = json.loads(next(out.glob("*.flattening.json")).read_bytes())["origins"]
     prose = next(out.glob("*.verbalization.txt")).read_text().splitlines()
-    assert flat["constraints"][2]["allowed"] == ["included"]
-    assert ('String vocabulary for "polarity" (location "constraints[2]", status confirmed, '
+    if fact_local:
+        fact_id = "assertion_has_polarity"
+        position = next(i for i, fact in enumerate(flat["fact_types"]) if fact["id"] == fact_id)
+        assert flat["fact_types"][position]["constraints"][0]["allowed"] == ["included"]
+        location = f"fact_types[{fact_id}].constraints[0]"
+        composed = f"$.fact_types[{position}].constraints[0]"
+        original = "$.fact_types[0].constraints[0]"
+    else:
+        assert flat["constraints"][2]["allowed"] == ["included"]
+        location, composed, original = "constraints[2]", "$.constraints[2]", "$.constraints[1]"
+    assert (f'String vocabulary for "polarity" (location "{location}", status confirmed, '
             'modality deontic): ["included"]') in prose
-    origin = next(entry for entry in origins if entry["composed_address"] == "$.constraints[2]")
-    assert (origin["origin"], origin["original_address"]) == ("includes[vocab]", "$.constraints[1]")
+    origin = next(entry for entry in origins if entry["composed_address"] == composed)
+    assert (origin["origin"], origin["original_address"]) == ("includes[vocab]", original)
 
 
 @pytest.fixture

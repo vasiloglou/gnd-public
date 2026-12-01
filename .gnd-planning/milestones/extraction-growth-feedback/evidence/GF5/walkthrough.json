@@ -1,0 +1,92 @@
+{
+  "preview_sha256": "209440eb1242ac60771ef4051993d9c669495b29b5c54492c5c0a4adc27768b1",
+  "shape_matches": [
+    {
+      "added": [
+        {
+          "fact_type": "reports",
+          "inverse_reading": null,
+          "operation_index": 0,
+          "reading": "{ResearchPaper} reports {Benchmark}"
+        }
+      ],
+      "existing": [],
+      "references": [
+        {
+          "identity": "direct",
+          "object_type": "benchmark",
+          "value_type": "publication_id"
+        },
+        {
+          "identity": "direct",
+          "object_type": "researchpaper",
+          "value_type": "publication_id"
+        }
+      ],
+      "signature": [
+        "benchmark",
+        "researchpaper"
+      ]
+    }
+  ],
+  "seed_reuse": {
+    "findings": [
+      {
+        "basis": {
+          "reference_mode": "popular",
+          "row_meaning": "one published research paper.",
+          "value_type": "publication_id"
+        },
+        "grown_declaration": {
+          "fields": [
+            "description.row",
+            "reference.mode",
+            "reference.value_type"
+          ],
+          "object_id": "researchpaper",
+          "origin": "model",
+          "snapshot_sha256": "4d4b119699aa6c5426d88b953c1049fdd994be63180bb2056c84bb735ceef6b5"
+        },
+        "grown_fact_ids": [
+          "cites",
+          "evaluates",
+          "introduces",
+          "reports"
+        ],
+        "grown_kind": "researchpaper",
+        "grown_uses": 4,
+        "seed_declaration": {
+          "fields": [
+            "description.row",
+            "reference.mode",
+            "reference.value_type"
+          ],
+          "object_id": "work",
+          "origin": "model",
+          "snapshot_sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
+        },
+        "seed_fact_ids": [
+          "work_title"
+        ],
+        "seed_kind": "work",
+        "seed_uses": 1
+      }
+    ],
+    "reason": null,
+    "seed": {
+      "path": "seed.json",
+      "sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
+    },
+    "status": "complete"
+  },
+  "consolidation_point": "Host default around ten documents or earlier on either trigger",
+  "consolidation_expected": "tests/fixtures/kind-growth-feedback/expected.json",
+  "extraction_fixture": "tests/fixtures/extraction-feedback",
+  "population": "extracted.population.json",
+  "sidecar": "extracted.population.extraction.json",
+  "sidecar_sha256": "c3c4bef3e5d93a49ba90c1833f2667eded557f0334b313d1199d70c0555ffd8d",
+  "operations": [
+    "add-run-gpu-count",
+    "add-run-dataset-metric-value"
+  ]
+}

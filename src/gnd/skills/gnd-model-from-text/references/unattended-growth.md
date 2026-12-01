@@ -350,11 +350,7 @@ as written, with `gnd validate --document` as the gate. Rejected proposals go to
 
 ## The consolidation round
 
-Per-round growth cannot see across documents, so a model grown by rounds alone drifts toward
-many types that are kinds of one another. Run a consolidation round over the **whole** model
-periodically. Every ten documents is a reasonable default, and sooner when the shape report
-flags several fact types over the same role players or an entity type count outgrows the
-fact type count. The cadence is the host's.
+After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host sets the consolidation interval. Review the whole model about every ten documents, or sooner if the shape report flags several fact types with the same role players or the entity type count exceeds the fact type count. After consolidation, use `gnd-extract` to populate the consolidated model from the source documents. Select `--value-lists` when the extractor should see labelled vocabulary.
 
 When the owner selects consolidation, use the [consolidation skill](../../gnd-consolidate/SKILL.md).
 Both workflows use the declaration inventory and [nominations format](../../gnd-consolidate/references/nominations.md).

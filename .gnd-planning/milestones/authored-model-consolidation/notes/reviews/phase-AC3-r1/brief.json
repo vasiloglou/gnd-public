@@ -1,0 +1,85 @@
+{
+  "base": "08701c68",
+  "claims": [
+    "Challenge every admitted derivation reference position, including domain, negate and clauses, and the checker behavior for cited results, unknown inputs, recovery and shared sources."
+  ],
+  "created": "2026-12-01T03:07:58.218883+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/notes/reviews/phase-AC3-r1/diff.patch",
+      "sha256": "fbddf6ac64d72179af35f6c0835b90838a50535f0edb68a824fc7a94f11e139d"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "8a408820e71a8f9de5967f230becd422bf1c584d9fa1a793532c0e024c2e43c1"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "06683ed5cf9707a22421932bc6ce6c8755085f5ecb9765d26d1b8c598b662195"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "6378dceaeac577c8df8fe1c2614adab4ae34bd1abdcbe879d7502e995c84852d"
+    },
+    {
+      "path": "src/gnd/evolve/publication_checks.py",
+      "sha256": "eb8a6fcbaf96132c2c08f0ad666eaeef57f2eed7bebfc84eeec83c7664bc7898"
+    },
+    {
+      "path": "src/gnd/evolve/publication_model.py",
+      "sha256": "73c0115eb8293b4366b4c80334f81571ce564d1cec4739f6c889981fef9f6fcf"
+    },
+    {
+      "path": "src/gnd/evolve/publication_rules.py",
+      "sha256": "4c12d632b935b0194ec5373414670e92b2fdbc2c5c870cee0b7f1b95005b5919"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md",
+      "sha256": "2d7ad00583184beb015485eb3b87c229591ba6f952b5797edfb8006350fe3d4c"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "47cbe307d68c22219c412140d8981a2d928ff967d7f9ab92ad57d5926ef179f7"
+    },
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/evidence/AC3/dynamic-query-successor.json",
+      "sha256": "e5defe4e961c4b798f56288d0f8092ddc9032d585ec4a877f7f0bf2cd109b6e6"
+    },
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/evidence/AC3/rate.orm.yaml",
+      "sha256": "fbfdc74bf83736780412d1487e7ee508f0b1f3ace5873fc3938f4d5bd75fcdf7"
+    },
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/evidence/AC3/replay.py",
+      "sha256": "242eeed54c7020ff411f4ea6a845c0bc20ef5645fe08b1e5ddf9886f44de728d"
+    },
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/evidence/AC3/results.jsonl",
+      "sha256": "a1b852de3ea2392ef0664c4fa0cdbdc52fdfbb15bab65e81d786ab706abebd0f"
+    },
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/notes/phase-AC3-spec.md",
+      "sha256": "e645a17475b2401966cb6a0bb751c597be8c3ebb011308e33da4672e49abdf3d"
+    },
+    {
+      "path": "tests/test_carried_derivations.py",
+      "sha256": "3db34c071f7b3dbe2e0480456c5497913f7747567ec495123105a44dbb8bdfea"
+    }
+  ],
+  "head": "08701c68307e2a2ec453a5c40aad9a3e4d9c44cc",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/authored-model-consolidation/evidence/AC3/dynamic-query-successor.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/authored-model-consolidation/evidence/AC3/rate.orm.yaml (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/authored-model-consolidation/evidence/AC3/replay.py (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/authored-model-consolidation/evidence/AC3/results.jsonl (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/authored-model-consolidation/notes/phase-AC3-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/test_carried_derivations.py (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Does publication preserve each source rule, its answer and its source domain, including future populations and unsupported cases?",
+  "subject": "phase",
+  "version": 1
+}

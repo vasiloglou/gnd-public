@@ -12,6 +12,7 @@ from gnd.evolve.publication_rules import (
     lifted_rules,
     mandatory_lift_domains,
     scoped_mandatory_rules,
+    translate_carried_derivation,
     translate_rule,
 )
 from gnd.model._validation import _PLACEHOLDER
@@ -399,13 +400,32 @@ class Destination:
 
     def carried(self, source, alias, keep, *, witness=True, target=None):
         original = source.index.fact_type(self.coords[alias]["local_id"])
-        if original.get("derivation_rule") or original.get("objectified_as"):
-            raise ValueError("unrepresented carried fact derivation or objectification")
+        if original.get("objectified_as"):
+            raise ValueError(f"carried fact {original['id']} requires objectification translation")
         declared = ordered_declared_roles(original)
         target = target or self.names[alias]
         fact = deepcopy(original)
         fact["id"] = target
-        if fact.get("depends_on"):
+        rule = original.get("derivation_rule")
+        if rule is not None:
+            local = original["id"]
+            if not isinstance(rule, dict):
+                raise ValueError(f"carried fact {local} has an opaque derivation")
+            if alias not in self.wholly_carried:
+                raise ValueError(f"derived fact {local} is not carried in full by its source")
+
+            def resolve(dependency):
+                coordinate = source.aliases.get(dependency)
+                if coordinate not in self.wholly_carried:
+                    raise ValueError(
+                        f"derived fact {local} needs source-owned, wholly carried input {dependency}"
+                    )
+                return self.names[coordinate]
+
+            fact["derivation_rule"] = translate_carried_derivation(rule, resolve)
+            if "depends_on" in fact:
+                fact["depends_on"] = [resolve(dep) for dep in fact["depends_on"]]
+        elif fact.get("depends_on"):
             fact["depends_on"] = [self.names[source.aliases[name]] for name in fact["depends_on"]]
         fact["roles"] = [
             {**r, "object_type": self.names[source.aliases[r["object_type"]]]} for r in declared
@@ -735,6 +755,14 @@ class Destination:
 
     def build(self, groups):
         selected = {a for g in groups for a in g["members"]}
+        # Every derived declaration is checked, including intermediate rules in recursive strata.
+        self.wholly_carried = {
+            alias
+            for alias, coord in self.coords.items()
+            if coord["kind"] == "fact"
+            and coord["origin"] not in self.bundle.pins
+            and alias not in selected
+        }
         if self.must_carry.intersection(selected):
             raise ValueError("equivalence would change the player of a constrained source fact")
         self.identities = SourceIdentities(

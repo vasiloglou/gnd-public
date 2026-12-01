@@ -1,0 +1,1840 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/cli-successors.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/cli-successors.json
+new file mode 100644
+index 00000000..bdef0ad8
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/cli-successors.json
+@@ -0,0 +1,7 @@
++{
++  "_cmd_verify": {
++    "home": "gnd.export.verification_service",
++    "before": "456f104d5c66c60ee7799ffb873d3896334c9bf62c070466362a499cec131052",
++    "after": "b1e1bf9e9567e4a4efa97e0d911001d27939fd42563ee5d55a5d7996041f9d9d"
++  }
++}
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json
+new file mode 100644
+index 00000000..feb8168a
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json
+@@ -0,0 +1,65 @@
++{
++  "schema_version": 1,
++  "reason": "GF2 typed extraction feedback and authenticated row and passage lookups",
++  "predecessor": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json",
++  "predecessor_sha256": "790bc5b15f12d086c0fd5a70033f899de3647e2e987fb188fe918eeb7fdb75d9",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/extract/feedback.py",
++      "<module>",
++      "Annotated[int, Field(ge=0)]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "<module>",
++      "Annotated[str, StringConstraints(pattern='\\\\S')]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "<module>",
++      "Annotated[str, StringConstraints(pattern='^[0-9a-f]{64}$')]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "ExtractionFeedback",
++      "list[StretchedRow]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "ExtractionFeedback",
++      "list[UnplacedClaim]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "binding_issue",
++      "facts.get(entry.fact_type, [])",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "binding_issue",
++      "rows[entry.row_index]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "entries",
++      "Iterator[tuple[str, UnplacedClaim | StretchedRow]]",
++      1
++    ],
++    [
++      "src/gnd/extract/feedback.py",
++      "entries",
++      "tuple[str, UnplacedClaim | StretchedRow]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 9208,
++  "result_occurrences": 11357
++}
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/proposal.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/proposal.json
+new file mode 100644
+index 00000000..191a6909
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/proposal.json
+@@ -0,0 +1,137 @@
++{
++  "schema_version": 3,
++  "proposal_id": "atlas-growth",
++  "expected_model_sha256": "fbe603624bf50b7c713792da7a5d96066adee1ded1b5f73550844f89c47449e3",
++  "candidate_model": {
++    "media_type": "application/yaml",
++    "encoding": "utf-8",
++    "text": "{\"version\":4,\"model_id\":\"urn:gf2:atlas\",\"source\":{\"kind\":\"prose\",\"mode\":\"unattended\",\"reviewer\":\"none\",\"documents\":[{\"sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"label\":\"document.txt\"}]},\"object_types\":[{\"id\":\"run\",\"name\":\"Run\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":0,\"end\":5,\"excerpt_sha256\":\"9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4\"}]}},{\"id\":\"metric\",\"name\":\"Metric\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":15,\"end\":18,\"excerpt_sha256\":\"6a885ea3a468b7ccf4f4cdc0713cc9acd4e1330bc20e334ef87b52bf97c8d6fc\"}]}},{\"id\":\"value\",\"name\":\"Value\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":19,\"end\":20,\"excerpt_sha256\":\"ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d\"}]}},{\"id\":\"dataset\",\"name\":\"Dataset\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":46,\"end\":51,\"excerpt_sha256\":\"18833da39fb9b7f8c917fe0220daf9cf12e6524df8fb16e39f04dbe827e2d200\"}]}},{\"id\":\"count\",\"name\":\"Count\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":64,\"end\":65,\"excerpt_sha256\":\"2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3\"}]}}],\"fact_types\":[{\"id\":\"run_metric_value\",\"reading\":\"{Run} reported {Metric} with value {Value}\",\"roles\":[{\"role_name\":\"run\",\"object_type\":\"run\"},{\"role_name\":\"metric\",\"object_type\":\"metric\"},{\"role_name\":\"value\",\"object_type\":\"value\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":0,\"end\":21,\"excerpt_sha256\":\"a35888dd8b6f4f9a9e8d09a0bb60086f20ff555fb8f931d56cd5fc0805f8e799\"}]}},{\"id\":\"run_gpu_count\",\"reading\":\"{Run} used {Count} GPUs\",\"roles\":[{\"role_name\":\"run\",\"object_type\":\"run\"},{\"role_name\":\"count\",\"object_type\":\"count\"}],\"sample_population\":[{\"run\":\"Atlas\",\"count\":8}],\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":53,\"end\":71,\"excerpt_sha256\":\"fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":53,\"end\":71,\"excerpt_sha256\":\"fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0\"}}]}},{\"id\":\"run_dataset_metric_value\",\"reading\":\"{Run} reported {Metric} on {Dataset} with value {Value}\",\"roles\":[{\"role_name\":\"run\",\"object_type\":\"run\"},{\"role_name\":\"metric\",\"object_type\":\"metric\"},{\"role_name\":\"dataset\",\"object_type\":\"dataset\"},{\"role_name\":\"value\",\"object_type\":\"value\"}],\"sample_population\":[{\"run\":\"Atlas\",\"metric\":\"MAE\",\"dataset\":\"Delta\",\"value\":3}],\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":22,\"end\":52,\"excerpt_sha256\":\"480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":22,\"end\":52,\"excerpt_sha256\":\"480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a\"}}]}}]}\n",
++    "sha256": "cbacfd0b3dab650572c2547b70b4b28aa42991b6855ee3f5f94e93e19f35e76b"
++  },
++  "operations": [
++    {
++      "operation_id": "add-run-gpu-count",
++      "kind": "add",
++      "locator": {
++        "locator_kind": "element",
++        "collection": "fact_types",
++        "element_id": "run_gpu_count"
++      },
++      "before": null,
++      "after": {
++        "id": "run_gpu_count",
++        "reading": "{Run} used {Count} GPUs",
++        "roles": [
++          {
++            "role_name": "run",
++            "object_type": "run"
++          },
++          {
++            "role_name": "count",
++            "object_type": "count"
++          }
++        ],
++        "sample_population": [
++          {
++            "run": "Atlas",
++            "count": 8
++          }
++        ],
++        "provenance": {
++          "spans": [
++            {
++              "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++              "start": 53,
++              "end": 71,
++              "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
++            }
++          ],
++          "sample_spans": [
++            {
++              "row": 0,
++              "span": {
++                "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++                "start": 53,
++                "end": 71,
++                "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
++              }
++            }
++          ]
++        }
++      },
++      "before_sha256": null,
++      "after_sha256": "31c90cd552da32de68f099589fe2fc81ef52bbfa541d43fa8657abcc51606506"
++    },
++    {
++      "operation_id": "add-run-dataset-metric-value",
++      "kind": "add",
++      "locator": {
++        "locator_kind": "element",
++        "collection": "fact_types",
++        "element_id": "run_dataset_metric_value"
++      },
++      "before": null,
++      "after": {
++        "id": "run_dataset_metric_value",
++        "reading": "{Run} reported {Metric} on {Dataset} with value {Value}",
++        "roles": [
++          {
++            "role_name": "run",
++            "object_type": "run"
++          },
++          {
++            "role_name": "metric",
++            "object_type": "metric"
++          },
++          {
++            "role_name": "dataset",
++            "object_type": "dataset"
++          },
++          {
++            "role_name": "value",
++            "object_type": "value"
++          }
++        ],
++        "sample_population": [
++          {
++            "run": "Atlas",
++            "metric": "MAE",
++            "dataset": "Delta",
++            "value": 3
++          }
++        ],
++        "provenance": {
++          "spans": [
++            {
++              "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++              "start": 22,
++              "end": 52,
++              "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
++            }
++          ],
++          "sample_spans": [
++            {
++              "row": 0,
++              "span": {
++                "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++                "start": 22,
++                "end": 52,
++                "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
++              }
++            }
++          ]
++        }
++      },
++      "before_sha256": null,
++      "after_sha256": "022e88e68e98d3ff572c718d7b7676f62a0457a2ebcf1491c8ad688be04b122f"
++    }
++  ],
++  "rationale": "MG2 policy case.",
++  "audit": {
++    "actor_id": "owner:fixture",
++    "origin": "test_evolve_additive_policy",
++    "requested_at": "2026-11-04T12:00:00Z"
++  },
++  "linked_projects": [],
++  "artifacts": []
++}
+\ No newline at end of file
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/trace.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/trace.json
+new file mode 100644
+index 00000000..69f5316c
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/trace.json
+@@ -0,0 +1,47 @@
++{
++  "sidecar_sha256": "c3c4bef3e5d93a49ba90c1833f2667eded557f0334b313d1199d70c0555ffd8d",
++  "observations": [
++    {
++      "observation_id": "u-compute",
++      "span": {
++        "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++        "start": 53,
++        "end": 71,
++        "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
++      },
++      "operation_id": "add-run-gpu-count",
++      "fact_type": "run_gpu_count",
++      "after_sha256": "31c90cd552da32de68f099589fe2fc81ef52bbfa541d43fa8657abcc51606506"
++    },
++    {
++      "observation_id": "u-optimizer",
++      "span": {
++        "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++        "start": 72,
++        "end": 88,
++        "excerpt_sha256": "afff38c03ebd6bf69a9b33fb5af1328cdc68096200b9a6c33172fbaf9b6a0193"
++      },
++      "deferred": "Round scope is compute and measurement context."
++    },
++    {
++      "observation_id": "s-dataset",
++      "span": {
++        "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++        "start": 22,
++        "end": 52,
++        "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
++      },
++      "row": {
++        "fact_type": "run_metric_value",
++        "row_index": 1,
++        "row_sha256": "8a614bb5f0b54d3dacade431881dccd881f26482f19b31057f31a372bf2ebfd7",
++        "population_sha256": "b9fde280ea278a7b2f498921d620f65ca384f8fb6a529c00bf0b3d8a88df2afa"
++      },
++      "operation_id": "add-run-dataset-metric-value",
++      "fact_type": "run_dataset_metric_value",
++      "after_sha256": "022e88e68e98d3ff572c718d7b7676f62a0457a2ebcf1491c8ad688be04b122f"
++    }
++  ],
++  "proposal_id": "atlas-growth",
++  "proposal_file_sha256": "8b983407922092016a196d64e2a184d9e265233a0e451b975f54e5c5f05f7583"
++}
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF2-spec.md b/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF2-spec.md
+index 9bfa7a18..6cd333b1 100644
+--- a/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF2-spec.md
++++ b/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF2-spec.md
+@@ -1,6 +1,6 @@
+ # GF2 · Extraction feedback for the next growth round (#403)
+ 
+-**Awaiting owner review.** Draft of December 1, 2026. Base commit `3bbdf651`. The [approved plan](extraction-growth-feedback-plan.md) assigns GF2 to owner priority 2. This draft has received no independent review.
++**Owner-decided (2026-12-01).** Draft of December 1, 2026. Base commit `3bbdf651`. The [approved plan](extraction-growth-feedback-plan.md) assigns GF2 to owner priority 2. This draft has received no independent review.
+ 
+ ## Obligations
+ 
+@@ -93,3 +93,7 @@ Reuse `extract.manifest` for closed version dispatch, `export.verification` for
+ | D4 | Use this spec, the worked wire example and the independently enumerated fixture outcomes above as the approval instrument. Freeze executable positive and negative fixtures before implementing the reader and verifier. |
+ 
+ Approval is pending for D1–D4 and T1–T7. The proposed wire format, results and public diagnostics are design targets.
++
++## Owner gate
++
++The owner explicitly approved D1–D4 and T1–T7 in the draft at SHA-256 1df1265973863a3cb989cdfd293c6c25cc7cc496ae31269ce0c9011973f5712d (bc767685), authorized fixture freeze before implementation, verification, and independent review, and separately authorized the GF2 Opus review through the configured Anthropic account.
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 6ae8e9ec..3cfbf0fb 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -47,11 +47,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - notes: Green is structural only; extension files are reported as unexamined.
+ 
+ ### subsystem.extract
+-- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
++- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations. Read source-bound extraction feedback for the next growth round.
+ - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
+ - status: canonical
+ - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
+-- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +11 more (graph.md)
++- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +12 more (graph.md)
+ - notes: Three entry points share the manifest and bundle helpers: extract writes artifacts, fidelity matches extracted facts to source facts, doccheck validates rendered documents.
+ 
+ ### subsystem.measure
+@@ -455,16 +455,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### extract.manifest
+-- does: Load document manifests, extraction sidecars with vocabulary disclosure, and skip markers with safe relative-path access [read_extraction_sidecar].
++- does: Read versioned extraction sidecars, document manifests and skip markers with safe relative-path access. Validate feedback spans and stretched-row references against authenticated bytes [read_extraction_sidecar].
+ - verbs: document manifest, extraction sidecar, skip marker, read_document_manifest, read_extraction_sidecar, read_extraction_skip_marker, closed metadata, required digests, distractor kinds, relative paths, open_manifest_relative_path, symlink refusal
+ - in: Manifest/sidecar JSON files and manifest-relative path strings
+ - out: Validated records or ManifestError with ValidationIssue records
+ - status: canonical
+-- modules: src/gnd/extract/manifest.py
+-- uses: infra.errors, infra.input_policy, infra.safe_filesystem
++- modules: src/gnd/extract/manifest.py, src/gnd/extract/feedback.py
++- uses: infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.anchors, model.query_index
+ - used_by: codegen.manifest, conformance.integrity, exp.candidate_patch, exp.evidence_paths, exp.schema, exp.service, export.verification, fidelity.doccheck, fidelity.service
+ - part_of: subsystem.extract
+-- tests: tests/test_extract_manifest.py, tests/test_exp_paths.py, tests/test_rf1_helper_pins.py
++- tests: tests/test_extract_manifest.py, tests/test_exp_paths.py, tests/test_rf1_helper_pins.py, tests/test_extraction_feedback.py
+ - notes: This module also owns contained descriptor-based opening of regular files named by handoff metadata.
+ 
+ 
+@@ -1914,15 +1914,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### export.verification
+-- does: Verify extraction sidecar and include-backed bundle bindings before population checking, preserving extraction state and redacted provenance [_cmd_verify].
+-- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
++- does: Verify extraction sidecar, feedback, and include-backed bundle bindings before population checking and report the recorded observation counts [_cmd_verify].
++- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, feedback counts, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
+ - in: Model and pre-extracted population paths, optional sidecar/artifact/output paths and extraction/disclosure options.
+ - out: Verify report and exit band with extraction ran/skipped/failed metadata, checker evidence and assurance receipt.
+ - status: canonical
+ - modules: src/gnd/export/verification_service.py
+ - uses: assurance.transport, check.branches, checker.evaluate, extract.manifest, extract.service, extract.source_anchors, infra.exit_codes, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.text_output, model.loading, model.population_loading, semantics.transitions, synth.paths
+ - used_by: cli.dispatch, cli.verify_command
+-- tests: tests/test_verify_cli.py, tests/test_public_derivation_evaluation_complete.py
++- tests: tests/test_verify_cli.py, tests/test_public_derivation_evaluation_complete.py, tests/test_extraction_feedback.py, tests/test_extraction_feedback_growth.py
+ - notes: This module implements gnd verify rather than a foreign export; the export-area id follows its current folder ownership. The CLI compatibility function qualification is gnd.cli; extraction faithfulness is not inferred from a checker pass.
+ 
+ 
+@@ -2108,7 +2108,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/artifacts.py
+ - uses: (none)
+-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +84 more (graph.md)
++- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +85 more (graph.md)
+ - tests: tests/test_artifacts.py
+ - checked: partial
+ - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
+@@ -2171,7 +2171,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/anchors.py
+ - uses: infra.artifacts, infra.input_policy, model.anchor_identity
+-- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +7 more (graph.md)
++- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +8 more (graph.md)
+ - tests: tests/test_anchor_sidecar_v2.py, tests/test_composition.py
+ - notes: This root module owns the anchor implementation; extraction compatibility spellings should join this entry if their reader confirms pure re-exports.
+ - reread: 2026-11-26, beside the diff of its modules since 07a2bb0 (code at a223ac7); still accurate.
+@@ -2686,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/model_index.py
+ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
+-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +51 more (graph.md)
++- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +52 more (graph.md)
+ - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
+ - in: Loaded Model and query identifiers.
+ - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
+@@ -2827,13 +2827,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### infra.text_output
+-- does: Print validation issues, snapshot verdicts, transition traces and projected report text; render check, validate, walk and verify text from a payload's rows, plain or projected.
++- does: Print validation issues, snapshot verdicts, transition traces and projected report text. Render check, validate, walk and verify text from payload rows, including extraction feedback collection status and counts.
+ - verbs: text report, projected check text, row renderer, issue lines, print issues, print verdict, blocking findings, advisory warnings, counts line, coverage display, transition trace, derivation changes, redaction header, admission output, canonical payload, finite JSON numbers only, live assurance, vacuous acceptance line, print_vacuous_acceptance, walk renderer, render_transition_rows, projected walk text, extraction line, projected verify text, model identity output
+ - status: canonical
+ - modules: src/gnd/output.py
+ - uses: assurance.transport, check.service, checker.evaluate, infra.report_payloads, infra.report_redaction, infra.verdict_prose, model.loading, model.scalar_identity, semantics.transitions
+ - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
+-- tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py
++- tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
+ - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
+ - reread: 2026-11-26, beside the diff of its modules since 3b0dbcc (code at a223ac7); still accurate.
+ 
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 54204230..a9e76d39 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -3629,6 +3629,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/export/verification_service.py -> src/gnd/checker/__init__.py`
+ 
+ #### export.verification -> extract.manifest
++- `src/gnd/export/verification_service.py -> src/gnd/extract/feedback.py`
+ - `src/gnd/export/verification_service.py -> src/gnd/extract/manifest.py`
+ 
+ #### export.verification -> extract.service
+@@ -3723,19 +3724,30 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/extract/guidelines.py -> src/gnd/refscheme.py`
+ 
+ ### extract.manifest
+-- uses: infra.errors, infra.input_policy, infra.safe_filesystem
++- uses: infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.anchors, model.query_index
+ - used_by: codegen.manifest, conformance.integrity, exp.candidate_patch, exp.evidence_paths, exp.schema, exp.service, export.verification, fidelity.doccheck, fidelity.service
+ 
++#### extract.manifest -> infra.artifacts
++- `src/gnd/extract/feedback.py -> src/gnd/artifacts.py`
++
+ #### extract.manifest -> infra.errors
++- `src/gnd/extract/feedback.py -> src/gnd/errors.py`
+ - `src/gnd/extract/manifest.py -> src/gnd/errors.py`
+ 
+ #### extract.manifest -> infra.input_policy
++- `src/gnd/extract/feedback.py -> src/gnd/input_policy.py`
+ - `src/gnd/extract/manifest.py -> src/gnd/input_policy.py`
+ 
+ #### extract.manifest -> infra.safe_filesystem
+ - `src/gnd/extract/manifest.py -> src/gnd/manifest_paths.py`
+ - `src/gnd/extract/manifest.py -> src/gnd/safefs.py`
+ 
++#### extract.manifest -> model.anchors
++- `src/gnd/extract/feedback.py -> src/gnd/anchors.py`
++
++#### extract.manifest -> model.query_index
++- `src/gnd/extract/feedback.py -> src/gnd/model_index.py`
++
+ ### extract.projection
+ - uses: model.query_index, model.reference_resolution, model.scalar_terms
+ - used_by: codegen.emit, codegen.service, extract.service
+@@ -3971,7 +3983,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### infra.artifacts
+ - uses: (none)
+-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, cli.checking_command, cli.exp_command, cli.export_command, cli.judgments_command, cli.snapshot_worker, conformance.architecture, conformance.integrity, conformance.report, conformance.service, conformance.structural, discover.fact_types, discover.service, discover.type_evidence, evolve.candidates, evolve.command, evolve.consolidation, evolve.population_check, evolve.service, examples.expense_evolution, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, examples.literature_reading, examples.literature_reference_set, examples.literature_revision, examples.literature_verdict, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.schema, exp.session_evidence, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, export.lean_bundle, export.lean_compile, export.lean_lowering, export.ossie, export.ossie_relational, export.physical_binding, export.pyrel_rules, export.service, export.souffle_bundle, export.souffle_runtime, extract.flatten_service, extract.service, fidelity.report, fidelity.service, infra.report_redaction, infra.safe_filesystem, install.skill_lifecycle, measure.labels, model.anchors, model.architecture, model.composition, model.diff, model.loading, model.ossie_import, model.query_index, model.rai_import, model.scalar_identity, recovery.inventory, recovery.schema, recovery.verify, review.command, review.schema, review.service, semantics.saved_judgments, semantics.transitions, skills.merge_sanity, witness.command, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service, witness.why_not
++- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, cli.checking_command, cli.exp_command, cli.export_command, cli.judgments_command, cli.snapshot_worker, conformance.architecture, conformance.integrity, conformance.report, conformance.service, conformance.structural, discover.fact_types, discover.service, discover.type_evidence, evolve.candidates, evolve.command, evolve.consolidation, evolve.population_check, evolve.service, examples.expense_evolution, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, examples.literature_reading, examples.literature_reference_set, examples.literature_revision, examples.literature_verdict, exp.acceptance, exp.adapter_policy, exp.candidate_patch, exp.close, exp.command, exp.expectation_author, exp.schema, exp.session_evidence, exp.session_judgments, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, export.lean_bundle, export.lean_compile, export.lean_lowering, export.ossie, export.ossie_relational, export.physical_binding, export.pyrel_rules, export.service, export.souffle_bundle, export.souffle_runtime, extract.flatten_service, extract.manifest, extract.service, fidelity.report, fidelity.service, infra.report_redaction, infra.safe_filesystem, install.skill_lifecycle, measure.labels, model.anchors, model.architecture, model.composition, model.diff, model.loading, model.ossie_import, model.query_index, model.rai_import, model.scalar_identity, recovery.inventory, recovery.schema, recovery.verify, review.command, review.schema, review.service, semantics.saved_judgments, semantics.transitions, skills.merge_sanity, witness.command, witness.count_membership, witness.produce, witness.replay, witness.schema, witness.service, witness.why_not
+ 
+ ### infra.bounded_json
+ - uses: infra.input_policy
+@@ -4388,7 +4400,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.anchors
+ - uses: infra.artifacts, infra.input_policy, model.anchor_identity
+-- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, extract.source_anchors, model.composition, model.composition_resolution, model.population_sentences, model.validation, skills.merge_sanity, witness.service
++- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, extract.manifest, extract.source_anchors, model.composition, model.composition_resolution, model.population_sentences, model.validation, skills.merge_sanity, witness.service
+ 
+ #### model.anchors -> infra.artifacts
+ - `src/gnd/anchors.py -> src/gnd/artifacts.py`
+@@ -4711,7 +4723,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.query_index
+ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
+-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.service, discover.solver, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, extract.guidelines, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.growth_row_repair, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
++- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.service, discover.solver, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, extract.guidelines, extract.manifest, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.growth_row_repair, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
+ 
+ #### model.query_index -> infra.artifacts
+ - `src/gnd/model_index.py -> src/gnd/artifacts.py`
+@@ -5435,7 +5447,7 @@ Generated by `scripts/components_index.py`.
+ - members_uses: agent.invocation, assurance.evidence, assurance.policy, assurance.transport, check.branches, checker.evaluate, cli.arguments, conformance.integrity, conformance.report, conformance.service, exp.conclusions, exp.evidence_paths, exp.expectation_author, exp.frontmatter, exp.session_evidence, exp.session_profile, exp.session_replay, exp.session_runtime, exp.session_store, exp.tests_runner, exp.verifier_environment, extract.manifest, infra.artifacts, infra.bounded_json, infra.bounded_process, infra.disclosure, infra.exit_codes, infra.input_policy, infra.output, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.text_output, model.loading, model.query_index, model.scalar_terms, semantics.transitions, synth.paths
+ 
+ ### subsystem.extract
+-- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.document, model.extraction_scope, model.labels, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_terms, model.validation, synth.paths
++- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, model.anchors, model.document, model.extraction_scope, model.labels, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_terms, model.validation, synth.paths
+ 
+ ### subsystem.measure
+ - members_uses: check.population_structure, checker.evaluate, cli.arguments, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.verdict_prose, infra.version, model.address, model.document, model.json_document, model.labels, model.operation_obligations, model.population_loading, model.query_index, model.scalar_identity, model.scalar_terms, model.validation, synth.assemble, synth.boundary, synth.comparison, synth.corpus, synth.frontier, synth.paths, synth.pool, synth.provenance
+diff --git a/dev/components/modules/extract.md b/dev/components/modules/extract.md
+index 059d22ed..2a4bf25e 100644
+--- a/dev/components/modules/extract.md
++++ b/dev/components/modules/extract.md
+@@ -25,6 +25,21 @@ The ONE owner of the two per-model bundle conventions: the slugged stem and
+ | `bundle_stem(model_path) -> str` | function | 49 | The slugged filename stem the bundle's four files share. |
+ | `header_template(model_path, model) -> dict[str, Any]` | function | 64 | The one deterministic owner of the extraction population header. |
+ 
++## gnd.extract.feedback — `src/gnd/extract/feedback.py`
++Components: extract.manifest
++Closed extraction observations and their bindings to verified source bytes.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `SourceSpan` | class(_Closed) | 25 | (no docstring) |
++| `NearestFact` | class(_Closed) | 32 | (no docstring) |
++| `Observation` | class(_Closed) | 37 | (no docstring) |
++| `UnplacedClaim` | class(Observation) | 43 | (no docstring) |
++| `StretchedRow` | class(Observation) | 53 | (no docstring) |
++| `ExtractionFeedback` | class(_Closed) | 59 | (no docstring) |
++| `ExtractionFeedback.entries(self) -> Iterator[tuple[str, UnplacedClaim \| StretchedRow]]` | method | 78 | (no docstring) |
++| `binding_issue(feedback, *, model, population_bytes, document_bytes, document_sha256) -> ValidationI…` | function | 85 | Check the original row order and NFC code-point spans after outer binding. |
++
+ ## gnd.extract.flatten_service — `src/gnd/extract/flatten_service.py`
+ Components: extract.flatten_service
+ ``gnd flatten``: write an include root's flat model and its flattening record.
+@@ -57,16 +72,17 @@ The two skill-to-code handoff contracts: document manifest + extraction sidecar
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `ManifestError` | class(Exception) | 80 | A manifest/sidecar failed to read, parse, validate, or named an unsafe |
+-| `Distractor` | class(BaseModel) | 98 | One planted distractor (R-05). ``fact_type``/``roles`` are REQUIRED when |
+-| `DocumentManifest` | class(BaseModel) | 121 | What ``gnd-render-doc`` emitted, bound by digest to everything it |
+-| `ExtractionSidecar` | class(BaseModel) | 151 | What ``gnd-extract`` emitted beside its population |
+-| `ExtractionSkipMarker` | class(BaseModel) | 179 | The intentional fidelity opt-out marker; malformed means failed. |
+-| `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 200 | Resolve a manifest-relative path without following symlink components. |
+-| `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 269 | Open a contained manifest-relative regular file without following links. |
+-| `read_document_manifest(path) -> DocumentManifest` | function | 384 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
+-| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 395 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
+-| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 406 | Load a byte-capped, closed intentional-opt-out marker. |
++| `ManifestError` | class(Exception) | 81 | A manifest/sidecar failed to read, parse, validate, or named an unsafe |
++| `Distractor` | class(BaseModel) | 99 | One planted distractor (R-05). ``fact_type``/``roles`` are REQUIRED when |
++| `DocumentManifest` | class(BaseModel) | 122 | What ``gnd-render-doc`` emitted, bound by digest to everything it |
++| `ExtractionSidecar` | class(BaseModel) | 152 | What ``gnd-extract`` emitted beside its population |
++| `ExtractionSidecarV2` | class(ExtractionSidecar) | 180 | (no docstring) |
++| `ExtractionSkipMarker` | class(BaseModel) | 185 | The intentional fidelity opt-out marker; malformed means failed. |
++| `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 206 | Resolve a manifest-relative path without following symlink components. |
++| `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 275 | Open a contained manifest-relative regular file without following links. |
++| `read_document_manifest(path) -> DocumentManifest` | function | 397 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
++| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 408 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
++| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 419 | Load a byte-capped, closed intentional-opt-out marker. |
+ 
+ ## gnd.extract.projection — `src/gnd/extract/projection.py`
+ Components: extract.projection
+diff --git a/src/gnd/export/verification_service.py b/src/gnd/export/verification_service.py
+index 12a8cb88..2aa63eb2 100644
+--- a/src/gnd/export/verification_service.py
++++ b/src/gnd/export/verification_service.py
+@@ -516,6 +516,23 @@ def _cmd_verify(
+                 warnings=[*model.warnings, *population.warnings],
+             )
+ 
++        from gnd.extract.feedback import binding_issue
++        from gnd.extract.manifest import ExtractionSidecarV2
++
++        summary = {"status": "unknown", "unplaced_claims": None, "stretched_rows": None}
++        if isinstance(sidecar, ExtractionSidecarV2):
++            issue = binding_issue(
++                sidecar.feedback, model=model, population_bytes=verified_population_bytes,
++                document_bytes=verified_document_bytes, document_sha256=sidecar.document_sha256,
++            )
++            if issue:
++                extraction.update(state="failed", reason=issue.message)
++                if output_format != "json" and not active_redaction():
++                    _print_issues([issue])
++                return emit(3, issues=[issue])
++            summary = {"status": "recorded", "unplaced_claims": len(sidecar.feedback.unplaced),
++                       "stretched_rows": len(sidecar.feedback.stretched)}
++
+     try:
+         with capture_branches() as semantic_trace:
+             from gnd.extract.anchors import (
+@@ -551,6 +568,8 @@ def _cmd_verify(
+ 
+     # One band decision, delegated to the ONE owner — never re-derived here.
+     warnings = [*model.warnings, *population.warnings]
++    if extraction["state"] == "ran":
++        extraction["feedback"] = summary
+ 
+     if output_format != "json" and not active_redaction():
+         for warning in warnings:
+diff --git a/src/gnd/extract/feedback.py b/src/gnd/extract/feedback.py
+new file mode 100644
+index 00000000..3ce3c92b
+--- /dev/null
++++ b/src/gnd/extract/feedback.py
+@@ -0,0 +1,129 @@
++"""Closed extraction observations and their bindings to verified source bytes."""
++from __future__ import annotations
++
++from collections.abc import Iterator
++from decimal import Decimal
++from typing import Annotated
++
++from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
++
++from gnd import input_policy
++from gnd.anchors import AnchorError, canonical_document_text, excerpt_matches
++from gnd.artifacts import canonical_json_bytes, sha256_hex
++from gnd.errors import ValidationIssue
++from gnd.model_index import ModelIndex
++
++Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
++Text = Annotated[str, StringConstraints(pattern=r"\S")]
++Index = Annotated[int, Field(ge=0)]
++
++
++class _Closed(BaseModel):
++    model_config = ConfigDict(extra="forbid", strict=True)
++
++
++class SourceSpan(_Closed):
++    document_sha256: Digest
++    start: Index
++    end: Index
++    excerpt_sha256: Digest
++
++
++class NearestFact(_Closed):
++    fact_type: Text
++    reason: Text
++
++
++class Observation(_Closed):
++    id: Text
++    span: SourceSpan
++    note: Text
++
++
++class UnplacedClaim(Observation):
++    nearest: NearestFact | None = None
++
++    @model_validator(mode="after")
++    def _nearest_if_supplied(self):
++        if "nearest" in self.model_fields_set and self.nearest is None:
++            raise ValueError("nearest must be an object when present")
++        return self
++
++
++class StretchedRow(Observation):
++    fact_type: Text
++    row_index: Index
++    row_sha256: Digest
++
++
++class ExtractionFeedback(_Closed):
++    unplaced: list[UnplacedClaim]
++    stretched: list[StretchedRow]
++
++    @model_validator(mode="after")
++    def _unique_observations(self):
++        ids = set()
++        rows = set()
++        for path, item in self.entries():
++            if item.id in ids:
++                raise ValueError(f"{path}.id repeats an observation ID")
++            ids.add(item.id)
++            if isinstance(item, StretchedRow):
++                key = (item.fact_type, item.row_index)
++                if key in rows:
++                    raise ValueError(f"{path}.row_index repeats a marked row")
++                rows.add(key)
++        return self
++
++    def entries(self) -> Iterator[tuple[str, UnplacedClaim | StretchedRow]]:
++        for i, claim in enumerate(self.unplaced):
++            yield f"feedback.unplaced[{i}]", claim
++        for i, row in enumerate(self.stretched):
++            yield f"feedback.stretched[{i}]", row
++
++
++def binding_issue(feedback: ExtractionFeedback, *, model, population_bytes: bytes,
++                  document_bytes: bytes, document_sha256: str) -> ValidationIssue | None:
++    """Check the original row order and NFC code-point spans after outer binding."""
++    def invalid(path, message):
++        return ValidationIssue(path=path, message=message, rule_id="extraction:feedback-invalid")
++
++    if not (feedback.unplaced or feedback.stretched):
++        return None
++    try:
++        text = canonical_document_text(document_bytes)
++    except AnchorError:
++        return invalid("feedback", "source spans require a complete, bounded UTF-8 document")
++    facts = {}
++    if feedback.stretched:
++        try:
++            facts = input_policy.loads(population_bytes, parse_float=Decimal).get("facts", {})
++        except (ValueError, UnicodeError):
++            return invalid("feedback.stretched", "row references require the verified JSON population")
++    fact_ids = {fact["id"] for fact in ModelIndex.for_model(model).iter_fact_types_shared()}
++    checked_spans = set()
++    for path, entry in feedback.entries():
++        span = entry.span
++        if span.document_sha256 != document_sha256:
++            return invalid(path + ".span.document_sha256", "span selects a different document")
++        locator = (span.start, span.end, span.excerpt_sha256)
++        if locator not in checked_spans:
++            if not excerpt_matches(text, *locator):
++                return invalid(path + ".span", "span bounds or excerpt digest disagree with the source")
++            checked_spans.add(locator)
++        if isinstance(entry, UnplacedClaim):
++            if entry.nearest and entry.nearest.fact_type not in fact_ids:
++                return invalid(path + ".nearest.fact_type", "nearest fact type is absent")
++            continue
++        if entry.fact_type not in fact_ids:
++            return invalid(path + ".fact_type", "marked fact type is absent")
++        rows = facts.get(entry.fact_type, [])
++        if entry.row_index >= len(rows):
++            return invalid(path + ".row_index", "marked row is absent")
++        try:
++            digest = sha256_hex(canonical_json_bytes(rows[entry.row_index], exact_numbers=True))
++        except (ValueError, UnicodeError):
++            return invalid(path + ".row_sha256", "marked row has no canonical JSON digest")
++        if digest != entry.row_sha256:
++            return invalid(path + ".row_sha256", "marked row digest disagrees with the population")
++    return None
+diff --git a/src/gnd/extract/manifest.py b/src/gnd/extract/manifest.py
+index 213c8a4c..a5d4d65b 100644
+--- a/src/gnd/extract/manifest.py
++++ b/src/gnd/extract/manifest.py
+@@ -47,6 +47,7 @@ from pydantic import (
+ from gnd import input_policy as _rf7_input
+ from gnd.errors import ValidationIssue
+ from gnd.errors import issues_from_validation_error as _validation_issues
++from gnd.extract.feedback import ExtractionFeedback
+ from gnd.manifest_paths import manifest_path_issue
+ from gnd.safefs import read_utf8_bounded
+ 
+@@ -176,6 +177,11 @@ class ExtractionSidecar(BaseModel):
+     executing_model: NonEmptyString
+ 
+ 
++class ExtractionSidecarV2(ExtractionSidecar):
++    schema_version: Literal[2]
++    feedback: ExtractionFeedback
++
++
+ class ExtractionSkipMarker(BaseModel):
+     """The intentional fidelity opt-out marker; malformed means failed."""
+ 
+@@ -359,13 +365,20 @@ def _load(
+ ) -> Any:
+     file_path = Path(path)
+     document = _read_document(file_path, rule_id)
++    if model_cls is ExtractionSidecar and isinstance(document, dict):
++        version = document.get("schema_version")
++        if type(version) is not int or version not in (1, 2):
++            message = "unsupported or missing extraction sidecar schema version"
++            raise ManifestError(message, [ValidationIssue(path="schema_version", message=message, rule_id=rule_id)])
++        if version == 2:
++            model_cls = ExtractionSidecarV2
+     try:
+         loaded = model_cls.model_validate(document)
+     except ValidationError as error:
+-        raise ManifestError(
+-            f"{file_path} is not a valid {model_cls.__name__}:\n{error}",
+-            _validation_issues(error, rule_id),
+-        ) from error
++        message = f"{file_path} is not a valid {model_cls.__name__}"
++        if model_cls not in (ExtractionSidecar, ExtractionSidecarV2):
++            message += f":\n{error}"
++        raise ManifestError(message, _validation_issues(error, rule_id)) from error
+     issues = [
+         issue
+         for field in path_fields
+diff --git a/src/gnd/output.py b/src/gnd/output.py
+index 31b1ecee..8f95d67b 100644
+--- a/src/gnd/output.py
++++ b/src/gnd/output.py
+@@ -584,7 +584,14 @@ def extraction_line(extraction: Any) -> str:
+     """``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line."""
+     block = extraction if isinstance(extraction, Mapping) else {}
+     reason = _text(block.get("reason"))
+-    return f"EXTRACTION: state={_text(block.get('state'))}" + (f" ({reason})" if reason else "")
++    line = f"EXTRACTION: state={_text(block.get('state'))}" + (f" ({reason})" if reason else "")
++    feedback = block.get("feedback")
++    if isinstance(feedback, Mapping):
++        if feedback.get("status") == "recorded":
++            return (f"{line} feedback: {feedback.get('unplaced_claims')} unplaced claims, "
++                    f"{feedback.get('stretched_rows')} stretched rows")
++        return f"{line} feedback: unknown"
++    return line
+ 
+ 
+ def _projected_verify_lines(payload: Mapping[str, Any]) -> list[str]:
+diff --git a/src/gnd/report.schema.json b/src/gnd/report.schema.json
+index 09e28495..d5302722 100644
+--- a/src/gnd/report.schema.json
++++ b/src/gnd/report.schema.json
+@@ -1234,6 +1234,9 @@
+       "type": "object",
+       "additionalProperties": false,
+       "description": "The extractor half of `gnd verify` (R-03''/PANEL-3): its fidelity record, kept SEPARATE from the checker's verdicts so the full verifier's two error sources are never blended. Present as {} on every `check`/`validate` payload \u2014 populated only by `gnd verify` (whose builder and tests enforce populated-ness on that path); deliberately NO required list here so the empty object validates.",
++      "dependentSchemas": {
++        "feedback": {"required": ["state"], "properties": {"state": {"const": "ran"}}}
++      },
+       "properties": {
+         "state": {
+           "enum": [
+@@ -1302,6 +1305,20 @@
+             "null"
+           ]
+         },
++        "feedback": {
++          "type": "object",
++          "description": "Aggregate authenticated observation counts. Legacy sidecars have unknown collection status.",
++          "additionalProperties": false,
++          "required": ["status", "unplaced_claims", "stretched_rows"],
++          "properties": {
++            "status": {"enum": ["unknown", "recorded"]},
++            "unplaced_claims": {"type": ["integer", "null"], "minimum": 0},
++            "stretched_rows": {"type": ["integer", "null"], "minimum": 0}
++          },
++          "if": {"properties": {"status": {"const": "unknown"}}},
++          "then": {"properties": {"unplaced_claims": {"type": "null"}, "stretched_rows": {"type": "null"}}},
++          "else": {"properties": {"unplaced_claims": {"type": "integer"}, "stretched_rows": {"type": "integer"}}}
++        },
+         "executing_model": {
+           "type": [
+             "string",
+diff --git a/src/gnd/skills/gnd-extract/SKILL.md b/src/gnd/skills/gnd-extract/SKILL.md
+index 0706233f..2c3a3fb2 100644
+--- a/src/gnd/skills/gnd-extract/SKILL.md
++++ b/src/gnd/skills/gnd-extract/SKILL.md
+@@ -83,6 +83,8 @@ A population emitted as a fenced code block in your reply is not a population 
+ 
+ If the file you wrote does not parse: **re-extract honestly**. Do not hand-repair the emitted bytes, do not patch a trailing comma into place, do not paste a corrected fragment over the broken one. A parse failure means the emission went wrong, and the recovery is to emit again with the same discipline — the same posture the population loader takes with a malformed file. A partially-repaired population is an unrun extraction wearing a passing exit code.
+ 
++As you read, collect two kinds of feedback. For each relevant claim you cannot place, keep a stable document-local ID, its source span and a note about the missing fit. For each row you emit with a compromise, keep its own ID, source span and a note explaining what the row loses or conflates. Keep ordinary rows unmarked. For example, when the only available role is a metric string and the row packs a dataset into it, record that row as stretched. Preserve the emitted population and cite its final row position in step 5.
++
+ The document is the ONLY source of facts. Do not import facts from the verbalization, from the projection's role names, from the example values in this skill, or from your own knowledge of the domain. An entity the document never mentions has no place in the population.
+ 
+ ### 4. Copy the population header VERBATIM from `header_template`
+@@ -116,7 +118,7 @@ in [Deterministic document-extraction `covers`](../gnd-orm-core/references/popul
+ 
+ ### 5. Write the sidecar
+ 
+-Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Copy `"value_lists": true` into the sidecar when the bundle index declares it. Omit it for a blind bundle. The projection contains the same schema in both modes. Disclosed bundles use a distinct JSON serialization so the digest also binds the disclosure mode. The remaining fields are required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
++Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Write `schema_version: 2` as a JSON integer and include both `feedback.unplaced` and `feedback.stretched` arrays, including when empty. Give every observation its original document and excerpt digests. Bind a stretched observation to its fact type, zero-based row index and canonical row digest. Use the [field definitions and digest procedure](references/extraction-contract.md#3a-feedback-evidence). Copy `"value_lists": true` into the sidecar when the bundle index declares it. Omit it for a blind bundle. The projection contains the same schema in both modes. Disclosed bundles use a distinct JSON serialization so the digest also binds the disclosure mode. The remaining fields are required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
+ 
+ This extraction sidecar is not the optional anchor sidecar (`<population>.anchors.json`, described by `gnd/anchor-sidecar.schema.json`, version 1 or 2) that pins values to source spans; the gnd-orm-core constraint reference covers that one, and `gnd compose` reads one population, anchor sidecar and document per source.
+ 
+@@ -142,6 +144,8 @@ gnd verify MODEL extracted.population.json --artifacts DIR
+ 
+ The sidecar is found automatically beside the population (`<population stem>.extraction.json`); pass `--sidecar PATH` if you put it somewhere else. `--artifacts DIR` names the bundle whose projection digest is verified. Add `--format json --out report.json` when a machine-readable payload is wanted.
+ 
++For a subsequent growth round, pass the verified sidecar, original document and population alongside the report. The host follows each observation back to its passage or row and records an operation or a deferral in the round trace. Use the [next-round procedure](references/extraction-contract.md#7-next-growth-round).
++
+ Report the exit code and the command's output **verbatim**. Do not summarise a failure into a success, and do not translate a band into an adjective of your own.
+ 
+ | Exit | What it means for you |
+diff --git a/src/gnd/skills/gnd-extract/references/extraction-contract.md b/src/gnd/skills/gnd-extract/references/extraction-contract.md
+index d4682ab0..4285d91a 100644
+--- a/src/gnd/skills/gnd-extract/references/extraction-contract.md
++++ b/src/gnd/skills/gnd-extract/references/extraction-contract.md
+@@ -1,6 +1,6 @@
+ # The extraction contract
+ 
+-Normative reference for [`../SKILL.md`](../SKILL.md). Everything here is enforced by code — `gnd verify` loads the sidecar strictly and re-derives the header from the model — so this file restates the contract; it does not create it.
++Normative reference for [`../SKILL.md`](../SKILL.md). The verifier checks the sidecar, source bindings and population header. The extractor judges fit, and the host records its growth decisions.
+ 
+ ## 1. The two files you write
+ 
+@@ -39,11 +39,12 @@ The two fields answer different questions, and this is the distinction to branch
+ 
+ ## 3. Sidecar fields
+ 
+-Every field below is REQUIRED. The loader forbids unknown fields (an unexpected key is a rejection naming the key), requires every digest, and refuses any path that is absolute or contains `..` — under both POSIX and Windows path rules, because this file crosses machines.
++Fields are required unless marked optional. The loader forbids unknown fields (an unexpected key is a rejection naming the key), requires every digest, and refuses any path that is absolute or contains `..` — under both POSIX and Windows path rules, because this file crosses machines.
+ 
+ | Field | Type | Value |
+ |---|---|---|
+-| `schema_version` | integer | `1` |
++| `schema_version` | integer | Write `2`. Readers also accept closed v1 sidecars without feedback. |
++| `feedback` | object | Required in v2. Supply both arrays as described in §3a. |
+ | `population` | string | RELATIVE path to the population, resolved against the sidecar's own directory (typically `extracted.population.json`) |
+ | `population_sha256` | string | `shasum -a 256` of the population bytes |
+ | `model` | string | the model reference as an opaque ID string — recorded, never dereferenced |
+@@ -60,7 +61,8 @@ Shape:
+ 
+ ```json
+ {
+-  "schema_version": 1,
++  "schema_version": 2,
++  "feedback": {"unplaced": [], "stretched": []},
+   "population": "extracted.population.json",
+   "population_sha256": "…",
+   "model": "full_vocabulary.orm.yaml",
+@@ -78,6 +80,29 @@ Shape:
+ 
+ Digests are computed AFTER the last write to each file. Write the population, then digest it, then write the sidecar.
+ 
++## 3a. Feedback evidence
++
++Write one observation for each unplaced claim and one for each stretched row. Assign stable nonblank IDs unique across both arrays within the document. Keep an ID when other records are withheld. Include only the keys below.
++
++| Record | Fields |
++|---|---|
++| `feedback.unplaced[]` | `id`, `span`, and a nonblank `note` explaining what is missing. Optionally include `nearest` with an existing `fact_type` ID and a nonblank `reason` explaining why it fails to fit. |
++| `feedback.stretched[]` | `id`, `span`, nonblank `note` explaining the compromise, existing `fact_type`, zero-based integer `row_index`, and `row_sha256`. Mark each row at most once. |
++| `span` | `document_sha256` of the full original bytes, integer `start` and `end`, and `excerpt_sha256`. Decode strict UTF-8, normalize to NFC, select code points in the half-open interval, and hash the selected nonempty text encoded as UTF-8. |
++
++Use lowercase hexadecimal SHA-256 throughout. A span-bearing document must fit the 10 MiB anchor limit. Empty feedback requires no text decoding. For a stretched row, select `facts[fact_type][row_index]` in the original population order. Use GND's lossless JSON reader and canonical row encoding, which includes a trailing newline. For example, with the original population bytes in `raw`:
++
++```python
++from decimal import Decimal
++from gnd import input_policy
++from gnd.artifacts import canonical_json_bytes, sha256_hex
++
++row = input_policy.loads(raw, parse_float=Decimal)["facts"][fact_type][row_index]
++row_sha256 = sha256_hex(canonical_json_bytes(row, exact_numbers=True))
++```
++
++An empty collection is `{"unplaced":[],"stretched":[]}`. A verified v2 report gives `extraction.feedback.status` as `recorded`, with integer `unplaced_claims` and `stretched_rows`. A verified v1 report gives `unknown` with both counts null. Older v0.6.6 readers refuse v2. Counts describe what the extractor recorded. Establishing coverage of the document requires a separate inventory.
++
+ ## 4. The header comes from `header_template`
+ 
+ `<stem>.artifacts.json` carries a `header_template` object. Copy it into the population's `population` block verbatim:
+@@ -142,6 +167,7 @@ text and do not render it.
+ | The sidecar is absent | `extraction:sidecar-missing`, state `failed` | 3 | write it; absence is a FAILURE, never a skip |
+ | The sidecar has an unknown field, a missing digest, or an unsafe path | `extraction:sidecar-invalid`, state `failed` | 3 | fix the sidecar against §3 |
+ | A recorded digest does not match the file bytes | `extraction:binding-mismatch`, state `failed` | 3 | recompute digests after the last write and rewrite the sidecar |
++| An observation has an invalid source span, nearest fact, row locator or row digest | `extraction:feedback-invalid`, state `failed`, with the entry path | 3 | reopen the indicated passage or row and regenerate the sidecar against its bound inputs |
+ | The header disagrees with the model | `extraction:header-mismatch`, state `failed` | 3 | re-copy `header_template` verbatim (§4) |
+ | The checker found an alethic violation | verdicts on the checker channel, state `ran` | 1 | REPORT IT — the document describes a world that violates the model; to list the failing constraints and their rows, see [Reading a failed verification](https://vasiloglou.github.io/gnd-public/guides/documents/#reading-a-failed-verification) |
+ | The population is vacuous | state `ran` | 2 | report it; a document that supports no facts is a finding |
+@@ -166,3 +192,17 @@ When explicitly selected, saved source opinions use the separate [judgment contr
+ Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. The strict vocabulary intersects directly targeted, confirmed, alethic type-wide String enumerations. Type-wide lists also apply when housed on a fact type. Once an all-string enumeration declares the vocabulary, other eligible lists, including mixed lists, narrow it to their common string members. Lists on supertypes narrow an already declared subtype vocabulary. An empty intersection is explicit. Proposed and deontic all-string declarations each get their own line under the declared type, labelled with status, modality and constraint ID (or positional reference for an unnamed constraint). For a model with includes, the location addresses the resolved model in the indexed `*.flat.orm.json` file. For a top-level location, prefix `constraints[i]` with `$.` to find its `composed_address` in the indexed `*.flattening.json` file. For a fact-local location such as `fact_types[my_fact].constraints[i]`, find the fact with ID `my_fact` in the flat model's `fact_types` array. Use its zero-based position `j` to look up `$.fact_types[j].constraints[i]`. The matching `origins` entry gives the source and its original address. Conflicting declarations remain separate. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
+ 
+ The index records `"value_lists": true` when requested, including an empty dictionary. Absence means blind. During blind fidelity work omit the flag and reject any index declaring disclosure before reading prose. Consume only artifacts listed by the current index with matching digests, including when an output directory has been reused.
++
++## 7. Next growth round
++
++1. Run `gnd verify MODEL POPULATION --artifacts DIR --format json`. Read the validated v2 sidecar when the report gives recorded feedback. Preserve the checker verdict separately. Reopen the bound original document and population. For each ID, read its source passage using §3a. For a stretched observation also look up its exact emitted row and compare its role values to that passage.
++2. Decide separately for each observation. An unplaced accelerator-count claim might justify adding a run/count fact. A row that packs a dataset into a metric can justify adding a run/dataset/metric/value fact with distinct roles. Record a reason for each deferral so a later grower can reopen it by sidecar digest and observation ID.
++3. Use the normal growth proposal writer to build one EvolutionProposal containing a separate ADD operation for each selected observation. Give each new declaration a source-supported sample row. Put the observation span in `after.provenance.spans` and cite it for that sample in `after.provenance.sample_spans` as `{"row": 0, "span": …}`. If every observation is deferred, save the dispositions and end the handoff.
++4. Validate the proposal's exact candidate text against the source, then preview in the workspace containing the source. In this example the existing population has rows for `run_metric_value`. Supply `--populated` for each existing populated fact type.
++
++   ```sh
++   gnd validate candidate.orm.yaml --document document.txt
++   gnd evolve preview model.orm.yaml proposal.json --workspace . --records records --out preview.json --policy additive --populated run_metric_value --sample-document document.txt
++   ```
++
++5. Save a host-authored JSON trace beside the round evidence. Record `sidecar_sha256` and an `observations` array. Each entry carries its `observation_id`, original `span`, and either a `deferred` reason or the preview's `operation_id`, target `fact_type`, and operation `after_sha256`. For a stretched row add a `row` object with `population_sha256`, `fact_type`, `row_index` and `row_sha256`. For a nonempty proposal record its `proposal_id` and the digest of its exact file bytes as `proposal_file_sha256` at the top level. Recompute file digests at every replay. Join each operation back to the preview and candidate, checking that its target, declaration digest, declaration span and sample span identify the recorded change. This trace lives outside the proposal and the extraction sidecar.
+diff --git a/tests/fixtures/extraction-feedback/document.txt b/tests/fixtures/extraction-feedback/document.txt
+new file mode 100644
+index 00000000..67aebd8f
+--- /dev/null
++++ b/tests/fixtures/extraction-feedback/document.txt
+@@ -0,0 +1,4 @@
++Atlas reported MAE 5.
++Atlas reported MAE 3 on Delta.
++Atlas used 8 GPUs.
++Atlas used Adam.
+diff --git a/tests/fixtures/extraction-feedback/expected.json b/tests/fixtures/extraction-feedback/expected.json
+new file mode 100644
+index 00000000..7eead0d2
+--- /dev/null
++++ b/tests/fixtures/extraction-feedback/expected.json
+@@ -0,0 +1,60 @@
++{
++  "claims": {
++    "u-compute": "Atlas used 8 GPUs.",
++    "u-optimizer": "Atlas used Adam.",
++    "s-dataset": "Atlas reported MAE 3 on Delta."
++  },
++  "replays": [
++    {
++      "withhold": [],
++      "counts": [
++        2,
++        1
++      ],
++      "operations": [
++        "add-run-gpu-count",
++        "add-run-dataset-metric-value"
++      ]
++    },
++    {
++      "withhold": [
++        "u-compute"
++      ],
++      "counts": [
++        1,
++        1
++      ],
++      "operations": [
++        "add-run-dataset-metric-value"
++      ]
++    },
++    {
++      "withhold": [
++        "s-dataset"
++      ],
++      "counts": [
++        2,
++        0
++      ],
++      "operations": [
++        "add-run-gpu-count"
++      ]
++    },
++    {
++      "withhold": [
++        "u-compute",
++        "s-dataset"
++      ],
++      "counts": [
++        1,
++        0
++      ],
++      "operations": []
++    }
++  ],
++  "refusals": {
++    "duplicate-id": "extraction:sidecar-invalid",
++    "stale-row": "extraction:feedback-invalid",
++    "wrong-source": "extraction:binding-mismatch"
++  }
++}
+diff --git a/tests/fixtures/extraction-feedback/extracted.population.extraction.json b/tests/fixtures/extraction-feedback/extracted.population.extraction.json
+new file mode 100644
+index 00000000..77379c4c
+--- /dev/null
++++ b/tests/fixtures/extraction-feedback/extracted.population.extraction.json
+@@ -0,0 +1,52 @@
++{
++  "schema_version": 2,
++  "population": "extracted.population.json",
++  "population_sha256": "b9fde280ea278a7b2f498921d620f65ca384f8fb6a529c00bf0b3d8a88df2afa",
++  "model": "model.orm.yaml",
++  "model_sha256": "fbe603624bf50b7c713792da7a5d96066adee1ded1b5f73550844f89c47449e3",
++  "projection_sha256": "4203e86dde4116feb1c260bf90be6c9f68ca48eee288733590f5c11526f08b68",
++  "document": "document.txt",
++  "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++  "skill": "gnd-extract",
++  "skill_version": "fixture",
++  "executing_model": "host-replay",
++  "feedback": {
++    "unplaced": [
++      {
++        "id": "u-compute",
++        "span": {
++          "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++          "start": 53,
++          "end": 71,
++          "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
++        },
++        "note": "No fact type records accelerator count."
++      },
++      {
++        "id": "u-optimizer",
++        "span": {
++          "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++          "start": 72,
++          "end": 88,
++          "excerpt_sha256": "afff38c03ebd6bf69a9b33fb5af1328cdc68096200b9a6c33172fbaf9b6a0193"
++        },
++        "note": "No fact type records optimizer choice."
++      }
++    ],
++    "stretched": [
++      {
++        "id": "s-dataset",
++        "fact_type": "run_metric_value",
++        "row_index": 1,
++        "row_sha256": "8a614bb5f0b54d3dacade431881dccd881f26482f19b31057f31a372bf2ebfd7",
++        "span": {
++          "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++          "start": 22,
++          "end": 52,
++          "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
++        },
++        "note": "The metric text carries the dataset because the fact type has no dataset role."
++      }
++    ]
++  }
++}
+diff --git a/tests/fixtures/extraction-feedback/extracted.population.json b/tests/fixtures/extraction-feedback/extracted.population.json
+new file mode 100644
+index 00000000..e55762ae
+--- /dev/null
++++ b/tests/fixtures/extraction-feedback/extracted.population.json
+@@ -0,0 +1,25 @@
++{
++  "population": {
++    "covers": [
++      "run_metric_value"
++    ],
++    "model": "model.orm.yaml",
++    "model_id": "urn:gf2:atlas",
++    "source": "agent-output"
++  },
++  "instances": {},
++  "facts": {
++    "run_metric_value": [
++      {
++        "run": "Atlas",
++        "metric": "MAE",
++        "value": 5
++      },
++      {
++        "run": "Atlas",
++        "metric": "MAE on Delta",
++        "value": 3
++      }
++    ]
++  }
++}
+diff --git a/tests/fixtures/extraction-feedback/host-decisions.json b/tests/fixtures/extraction-feedback/host-decisions.json
+new file mode 100644
+index 00000000..59a099cd
+--- /dev/null
++++ b/tests/fixtures/extraction-feedback/host-decisions.json
+@@ -0,0 +1,61 @@
++{
++  "u-compute": {
++    "operation_id": "add-run-gpu-count",
++    "declaration": {
++      "id": "run_gpu_count",
++      "reading": "{Run} used {Count} GPUs",
++      "roles": [
++        {
++          "role_name": "run",
++          "object_type": "run"
++        },
++        {
++          "role_name": "count",
++          "object_type": "count"
++        }
++      ],
++      "sample_population": [
++        {
++          "run": "Atlas",
++          "count": 8
++        }
++      ]
++    }
++  },
++  "s-dataset": {
++    "operation_id": "add-run-dataset-metric-value",
++    "declaration": {
++      "id": "run_dataset_metric_value",
++      "reading": "{Run} reported {Metric} on {Dataset} with value {Value}",
++      "roles": [
++        {
++          "role_name": "run",
++          "object_type": "run"
++        },
++        {
++          "role_name": "metric",
++          "object_type": "metric"
++        },
++        {
++          "role_name": "dataset",
++          "object_type": "dataset"
++        },
++        {
++          "role_name": "value",
++          "object_type": "value"
++        }
++      ],
++      "sample_population": [
++        {
++          "run": "Atlas",
++          "metric": "MAE",
++          "dataset": "Delta",
++          "value": 3
++        }
++      ]
++    }
++  },
++  "u-optimizer": {
++    "deferred": "Round scope is compute and measurement context."
++  }
++}
+diff --git a/tests/fixtures/extraction-feedback/model.orm.yaml b/tests/fixtures/extraction-feedback/model.orm.yaml
+new file mode 100644
+index 00000000..9dee3e63
+--- /dev/null
++++ b/tests/fixtures/extraction-feedback/model.orm.yaml
+@@ -0,0 +1,127 @@
++{
++  "version": 4,
++  "model_id": "urn:gf2:atlas",
++  "source": {
++    "kind": "prose",
++    "mode": "unattended",
++    "reviewer": "none",
++    "documents": [
++      {
++        "sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++        "label": "document.txt"
++      }
++    ]
++  },
++  "object_types": [
++    {
++      "id": "run",
++      "name": "Run",
++      "kind": "value",
++      "primitive": "String",
++      "provenance": {
++        "spans": [
++          {
++            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++            "start": 0,
++            "end": 5,
++            "excerpt_sha256": "9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4"
++          }
++        ]
++      }
++    },
++    {
++      "id": "metric",
++      "name": "Metric",
++      "kind": "value",
++      "primitive": "String",
++      "provenance": {
++        "spans": [
++          {
++            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++            "start": 15,
++            "end": 18,
++            "excerpt_sha256": "6a885ea3a468b7ccf4f4cdc0713cc9acd4e1330bc20e334ef87b52bf97c8d6fc"
++          }
++        ]
++      }
++    },
++    {
++      "id": "value",
++      "name": "Value",
++      "kind": "value",
++      "primitive": "Integer",
++      "provenance": {
++        "spans": [
++          {
++            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++            "start": 19,
++            "end": 20,
++            "excerpt_sha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
++          }
++        ]
++      }
++    },
++    {
++      "id": "dataset",
++      "name": "Dataset",
++      "kind": "value",
++      "primitive": "String",
++      "provenance": {
++        "spans": [
++          {
++            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++            "start": 46,
++            "end": 51,
++            "excerpt_sha256": "18833da39fb9b7f8c917fe0220daf9cf12e6524df8fb16e39f04dbe827e2d200"
++          }
++        ]
++      }
++    },
++    {
++      "id": "count",
++      "name": "Count",
++      "kind": "value",
++      "primitive": "Integer",
++      "provenance": {
++        "spans": [
++          {
++            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++            "start": 64,
++            "end": 65,
++            "excerpt_sha256": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3"
++          }
++        ]
++      }
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "run_metric_value",
++      "reading": "{Run} reported {Metric} with value {Value}",
++      "roles": [
++        {
++          "role_name": "run",
++          "object_type": "run"
++        },
++        {
++          "role_name": "metric",
++          "object_type": "metric"
++        },
++        {
++          "role_name": "value",
++          "object_type": "value"
++        }
++      ],
++      "provenance": {
++        "spans": [
++          {
++            "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
++            "start": 0,
++            "end": 21,
++            "excerpt_sha256": "a35888dd8b6f4f9a9e8d09a0bb60086f20ff555fb8f931d56cd5fc0805f8e799"
++          }
++        ]
++      }
++    }
++  ]
++}
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index e693a389..d3b1f4b9 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -218,6 +218,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4-review/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/PR399/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_extraction_feedback.py b/tests/test_extraction_feedback.py
+new file mode 100644
+index 00000000..1ab7174a
+--- /dev/null
++++ b/tests/test_extraction_feedback.py
+@@ -0,0 +1,321 @@
++"""GF2 T1–T4 public verification and legacy fidelity controls."""
++from __future__ import annotations
++
++import hashlib
++import json
++import shutil
++from pathlib import Path
++
++import pytest
++from jsonschema import Draft202012Validator
++from support.cli_runner import run_main
++from test_extract_value_lists import MODEL as POLARITY_MODEL
++from test_verify_cli import _write_sidecar
++
++from gnd.anchors import MAX_DOCUMENT_BYTES
++from gnd.artifacts import canonical_json_bytes
++from gnd.report import load_report_schema
++
++FIXTURES = Path(__file__).resolve().parent / "fixtures"
++FROZEN = FIXTURES / "extraction-feedback"
++SIDE = Path("extracted.population.extraction.json")
++POP = Path("extracted.population.json")
++MODEL = Path("model.orm.yaml")
++DOC = Path("document.txt")
++EMPTY = {"unplaced": [], "stretched": []}
++UNKNOWN = {"status": "unknown", "unplaced_claims": None, "stretched_rows": None}
++EXPECTED = json.loads((FROZEN / "expected.json").read_bytes())
++REPORT_SCHEMA = Draft202012Validator(load_report_schema())
++VERIFY = ["verify", str(MODEL), str(POP), "--artifacts", "bundle"]
++
++
++def digest(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++def write(path, value):
++    path.write_text(json.dumps(value), encoding="utf-8")
++
++
++def report(args, code):
++    result = run_main([*args, "--format", "json"])
++    assert result.returncode == code, (result.stdout, result.stderr)
++    payload = json.loads(result.stdout)
++    if args[0] == "verify":
++        REPORT_SCHEMA.validate(payload)
++    return payload
++
++
++def recorded(unplaced, stretched):
++    return {"status": "recorded", "unplaced_claims": unplaced, "stretched_rows": stretched}
++
++
++@pytest.fixture
++def side(tmp_path, monkeypatch):
++    shutil.copytree(FROZEN, tmp_path, dirs_exist_ok=True)
++    monkeypatch.chdir(tmp_path)
++    assert run_main(["extract", str(MODEL), "--out", "bundle"]).returncode == 0
++    return json.loads(SIDE.read_bytes())
++
++
++def assert_refused(rule, location):
++    payload = report(VERIFY, 3)
++    block = payload["extraction"]
++    assert block["state"] == "failed" and "feedback" not in block
++    assert any(i["rule_id"] == rule and location in (i["path"] + " " + i["message"])
++               for i in payload["issues"]), payload["issues"]
++    assert "private observation" not in json.dumps(payload)
++
++
++def test_inventory_and_withholding(side):
++    def inventory():
++        text = DOC.read_text(encoding="utf-8")
++        return {entry["id"]: text[entry["span"]["start"]:entry["span"]["end"]]
++                for entries in side["feedback"].values() for entry in entries}
++
++    assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(2, 1)
++    assert inventory() == EXPECTED["claims"]
++    # Verify authenticates each remaining observation. The independent inventory
++    # alone can tell that an omitted claim should have been reported.
++    for entry in side["feedback"]["unplaced"].copy():
++        side["feedback"]["unplaced"].remove(entry)
++        write(SIDE, side)
++        assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(1, 1)
++        assert set(EXPECTED["claims"]) - set(inventory()) == {entry["id"]}
++        side["feedback"]["unplaced"].append(entry)
++    assert POP.read_bytes() == (FROZEN / POP).read_bytes()
++
++
++def test_ordinary_marked_and_legacy_parity(side):
++    first = json.loads(POP.read_bytes())["facts"]["run_metric_value"][0]
++    second_marker = dict(side["feedback"]["stretched"][0], id="also-mark-first", row_index=0,
++                         row_sha256=digest(canonical_json_bytes(first)))
++    side["feedback"]["stretched"].append(second_marker)
++    observations = [(side, recorded(2, 2), "2 stretched rows"),
++                    (side | {"feedback": EMPTY}, recorded(0, 0), "0 stretched rows"),
++                    ({k: v for k, v in side.items() if k != "feedback"} | {"schema_version": 1},
++                     UNKNOWN, "unknown")]
++    baseline = None
++    for data, counts, phrase in observations:
++        write(SIDE, data)
++        payload = report(VERIFY, 0)
++        assert payload["extraction"].pop("feedback") == counts
++        if baseline is None:
++            baseline = payload
++        assert payload == baseline
++        text = run_main(VERIFY)
++        assert text.returncode == 0
++        assert sum(phrase in line for line in text.stdout.decode().splitlines()) == 1
++        assert POP.read_bytes() == (FROZEN / POP).read_bytes()
++
++
++@pytest.mark.parametrize(("path", "value", "location"), [
++    (("schema_version",), 3, "schema_version"),
++    (("schema_version",), True, "schema_version"),
++    (("feedback",), {}, "feedback.unplaced"),
++    (("feedback", "unplaced", 0, "nearest"), {"fact_type": "run_metric_value", "reason": "  "}, "reason"),
++    (("feedback", "unplaced", 0, "span", "unexpected"), "private observation", "unexpected"),
++    (("feedback", "unplaced", 0, "note"), {"value": "private observation"}, "note"),
++    (("feedback", "stretched", 0, "row_index"), True, "row_index"),
++    (("feedback", "stretched", 0, "row_index"), -1, "row_index"),
++    (("feedback", "stretched", 0, "row_sha256"), "A" * 64, "row_sha256"),
++    (("feedback", "stretched", 0, "id"), "u-optimizer", "stretched[0].id"),
++])
++def test_closed_structure(side, path, value, location):
++    obj = side
++    for key in path[:-1]:
++        obj = obj[key]
++    obj[path[-1]] = value
++    write(SIDE, side)
++    assert_refused(EXPECTED["refusals"]["duplicate-id"], location)
++
++
++def test_duplicate_row_marker(side):
++    marked = side["feedback"]["stretched"]
++    marked.append(dict(marked[0], id="another"))
++    write(SIDE, side)
++    assert_refused("extraction:sidecar-invalid", "stretched[1].row_index")
++
++
++@pytest.mark.parametrize(("field", "value", "location"), [
++    ("fact_type", "missing", ".fact_type"),
++    ("row_index", 20, ".row_index"),
++    ("row_index", 0, ".row_sha256"),
++    ("row_sha256", "0" * 64, ".row_sha256"),
++    ("span.document_sha256", "0" * 64, ".span.document_sha256"),
++    ("span.excerpt_sha256", "0" * 64, ".span"),
++    ("span.start", 52, ".span"),
++    ("span.end", 10000, ".span"),
++])
++def test_authenticated_references(side, field, value, location):
++    marked = side["feedback"]["stretched"][0]
++    marked["note"] = "private observation"
++    if field.startswith("span."):
++        marked["span"][field.removeprefix("span.")] = value
++    else:
++        marked[field] = value
++    write(SIDE, side)
++    assert_refused(EXPECTED["refusals"]["stale-row"], "feedback.stretched[0]" + location)
++
++
++def test_nearest_fact(side):
++    claim = side["feedback"]["unplaced"][0]
++    claim["nearest"] = {"fact_type": "run_metric_value", "reason": "private observation"}
++    write(SIDE, side)
++    assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(2, 1)
++    claim["nearest"]["fact_type"] = "absent"
++    write(SIDE, side)
++    assert_refused("extraction:feedback-invalid", "feedback.unplaced[0].nearest.fact_type")
++
++
++@pytest.mark.parametrize("field", ["model_sha256", "population_sha256", "projection_sha256", "document_sha256"])
++def test_outer_digests_win_over_invalid_evidence(side, field):
++    side[field] = "f" * 64
++    side["feedback"]["stretched"][0]["row_sha256"] = "0" * 64
++    write(SIDE, side)
++    assert_refused(EXPECTED["refusals"]["wrong-source"], field)
++
++
++def test_reauthenticated_reordered_rows(side):
++    population = json.loads(POP.read_bytes())
++    population["facts"]["run_metric_value"].reverse()
++    write(POP, population)
++    side["population_sha256"] = digest(POP.read_bytes())
++    write(SIDE, side)
++    assert_refused("extraction:feedback-invalid", "feedback.stretched[0].row_sha256")
++
++
++def test_nfc_offsets_and_refreshed_source(side):
++    raw = "🦉e\u0301X".encode()
++    DOC.write_bytes(raw)
++    claim = side["feedback"]["unplaced"][0]
++    side["document_sha256"] = digest(raw)
++    side["feedback"] = {"unplaced": [claim], "stretched": []}
++    claim["span"] = {"document_sha256": digest(raw), "start": 1, "end": 2,
++                     "excerpt_sha256": digest("é".encode())}
++    write(SIDE, side)
++    assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(1, 0)
++    DOC.write_bytes("🦉XY".encode())
++    side["document_sha256"] = claim["span"]["document_sha256"] = digest(DOC.read_bytes())
++    write(SIDE, side)
++    assert_refused("extraction:feedback-invalid", "feedback.unplaced[0].span")
++
++
++@pytest.mark.parametrize("oversize", [False, True], ids=["malformed-utf8", "over-cap"])
++def test_only_span_bearing_sidecars_require_bounded_text(side, oversize):
++    raw = b"x" * (MAX_DOCUMENT_BYTES + 1) if oversize else b"\xff"
++    DOC.write_bytes(raw)
++    side["document_sha256"] = digest(raw)
++    for items in side["feedback"].values():
++        for item in items:
++            item["span"]["document_sha256"] = digest(raw)
++    write(SIDE, side)
++    assert_refused("extraction:feedback-invalid", "feedback")
++    side["feedback"] = EMPTY
++    write(SIDE, side)
++    assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(0, 0)
++    del side["feedback"]
++    side["schema_version"] = 1
++    write(SIDE, side)
++    assert report(VERIFY, 0)["extraction"]["feedback"] == UNKNOWN
++
++
++def test_skipped_and_missing(side):
++    SIDE.unlink()
++    assert_refused("extraction:sidecar-missing", "")
++    payload = report(["verify", str(MODEL), str(POP), "--no-extraction"], 0)
++    assert payload["extraction"]["state"] == "skipped" and "feedback" not in payload["extraction"]
++
++
++@pytest.mark.parametrize(("literal", "code"), [("asserted", 0), ("positive", 1)])
++def test_v066_extractor_checker_parity(tmp_path, literal, code):
++    bundle = tmp_path / "bundle"
++    assert run_main(["extract", str(POLARITY_MODEL), "--out", str(bundle)]).returncode == 0
++    header = json.loads(next(bundle.glob("*.artifacts.json")).read_bytes())["header_template"]
++    row = {"assertion": "a", "polarity": literal}
++    pop = tmp_path / "population.json"
++    write(pop, {"population": header, "instances": {}, "facts": {"assertion_has_polarity": [row]}})
++    path = _write_sidecar(pop, POLARITY_MODEL)
++    args = ["verify", str(POLARITY_MODEL), str(pop), "--artifacts", str(bundle)]
++    old = report(args, code)
++    assert old["extraction"].pop("feedback") == UNKNOWN
++    data = json.loads(path.read_bytes())
++    raw = (tmp_path / data["document"]).read_bytes()
++    span = {"document_sha256": digest(raw), "start": 0, "end": len(raw), "excerpt_sha256": digest(raw)}
++    marked = {"id": "s", "note": "private observation", "fact_type": "assertion_has_polarity",
++              "row_index": 0, "row_sha256": digest(canonical_json_bytes(row)), "span": span}
++    for stretched in ([], [marked]):
++        write(path, data | {"schema_version": 2, "feedback": {"stretched": stretched, "unplaced": []}})
++        new = report(args, code)
++        assert new["extraction"].pop("feedback") == recorded(0, len(stretched))
++        assert new == old
++
++
++def test_frozen_fidelity_case_reads_both_versions(tmp_path):
++    cases = tmp_path / "cases"
++    faithful = cases / "faithful"
++    shutil.copytree(FIXTURES / "roundtrip/faithful", faithful)
++    args = ["fidelity", str(FIXTURES / "checker/setfam.orm.yaml"), "--cases", str(cases),
++            "--artifacts", str(FIXTURES / "roundtrip/artifacts")]
++    old = report(args, 0)
++    assert old["cases"] == {"ran": 1, "skipped": 0, "failed": 0, "reasons": []}
++    path = faithful / SIDE
++    data = json.loads(path.read_bytes())
++    assert data["schema_version"] == 1
++    write(path, data | {"schema_version": 2, "feedback": EMPTY})
++    assert report(args, 0) == old
++
++
++def rebind_model(side, doc):
++    write(MODEL, doc)
++    result = run_main(["extract", str(MODEL), "--out", "bundle"])
++    assert result.returncode == 0, result.stdout
++    side["model_sha256"] = digest(MODEL.read_bytes())
++    side["projection_sha256"] = digest(next(Path("bundle").glob("*.projection.schema.json")).read_bytes())
++
++
++def test_number_spelling_binds_original_row_without_float_rounding(side):
++    from decimal import Decimal
++
++    doc = json.loads(MODEL.read_bytes())
++    value_type = next(obj for obj in doc["object_types"] if obj["id"] == "value")
++    value_type["primitive"] = "Number"
++    rebind_model(side, doc)
++    population = json.loads(POP.read_bytes())
++    row = population["facts"]["run_metric_value"][1]
++    row["value"] = Decimal("1.234567890123456789")
++    POP.write_bytes(canonical_json_bytes(population, exact_numbers=True))
++    side["population_sha256"] = digest(POP.read_bytes())
++    marker = side["feedback"]["stretched"][0]
++    marker["row_sha256"] = digest(canonical_json_bytes(row, exact_numbers=True))
++    write(SIDE, side)
++    assert report(VERIFY, 0)["extraction"]["feedback"] == recorded(2, 1)
++    row["value"] = float(row["value"])
++    marker["row_sha256"] = digest(canonical_json_bytes(row))
++    write(SIDE, side)
++    assert_refused("extraction:feedback-invalid", "feedback.stretched[0].row_sha256")
++
++
++def test_redacted_verification_omits_observation_content(side):
++    doc = json.loads(MODEL.read_bytes())
++    doc["fact_types"][0]["roles"][1]["redact"] = True
++    rebind_model(side, doc)
++    side["feedback"]["stretched"][0]["note"] = "private observation"
++    write(SIDE, side)
++    payload = report(VERIFY, 0)
++    assert payload["redaction"]["mode"] == "applied"
++    assert payload["extraction"]["feedback"] == recorded(2, 1)
++    for flags in ([], ["--format", "json"]):
++        result = run_main([*VERIFY, *flags])
++        assert result.returncode == 0
++        assert all(secret not in result.stdout + result.stderr
++                   for secret in (b"private observation", b"MAE on Delta", b"Atlas used 8 GPUs."))
++
++
++def test_sidecar_version_is_required_and_legacy_shape_stays_closed(side):
++    del side["schema_version"]
++    write(SIDE, side)
++    assert_refused("extraction:sidecar-invalid", "schema_version")
++    side["schema_version"] = 1
++    write(SIDE, side)
++    assert_refused("extraction:sidecar-invalid", "feedback")
+diff --git a/tests/test_extraction_feedback_growth.py b/tests/test_extraction_feedback_growth.py
+new file mode 100644
+index 00000000..43852a4b
+--- /dev/null
++++ b/tests/test_extraction_feedback_growth.py
+@@ -0,0 +1,167 @@
++"""Replay the next host round from verified extraction observations (GF2 T5)."""
++from __future__ import annotations
++
++import json
++import shutil
++from copy import deepcopy
++from pathlib import Path
++
++import pytest
++from ruamel.yaml import YAML
++from support.cli_runner import run_main
++from test_evolve_additive_policy import _element, _op, _proposal
++
++from gnd.anchors import canonical_document_text
++from gnd.artifacts import canonical_json_bytes, sha256_hex
++from gnd.evolve import canonical_sha256
++
++FIXTURE = Path(__file__).parent / "fixtures" / "extraction-feedback"
++MODEL = "model.orm.yaml"
++POPULATION = "extracted.population.json"
++SIDECAR = "extracted.population.extraction.json"
++EXPECTED = json.loads((FIXTURE / "expected.json").read_bytes())
++
++
++def _read(work, name):
++    return json.loads((work / name).read_bytes())
++
++
++def _digest(work, name):
++    return sha256_hex((work / name).read_bytes())
++
++
++def _run(work, *args):
++    result = run_main(args, cwd=work)
++    assert result.returncode == 0, (result.stderr, result.stdout)
++    return result.stdout
++
++
++def _host_handoff(work):
++    """Replay the frozen host's choices, considering only records actually received."""
++    sidecar = _read(work, SIDECAR)
++    decisions = _read(work, "host-decisions.json")
++    trace = {"sidecar_sha256": _digest(work, SIDECAR), "observations": []}
++    ops = []
++    for kind, entries in sidecar["feedback"].items():
++        for observation in entries:
++            key = observation["id"]
++            decision = decisions[key]
++            span = observation["span"]
++            entry = {"observation_id": key, "span": span}
++            trace["observations"].append(entry)
++            if kind == "stretched":
++                entry["row"] = {k: observation[k] for k in ("fact_type", "row_index", "row_sha256")}
++                entry["row"]["population_sha256"] = sidecar["population_sha256"]
++            if "deferred" in decision:
++                entry["deferred"] = decision["deferred"]
++                continue
++            after = dict(decision["declaration"], provenance={
++                "spans": [span], "sample_spans": [{"row": 0, "span": span}],
++            })
++            operation = _op("add", _element("fact_types", after["id"]), after=after,
++                            operation_id=decision["operation_id"])
++            ops.append(operation)
++            entry.update(operation_id=operation.operation_id, fact_type=after["id"],
++                         after_sha256=operation.after_sha256)
++    if ops:
++        proposal = _proposal((work / MODEL).read_text(), tuple(ops), proposal_id="atlas-growth")
++        (work / "proposal.json").write_text(proposal.model_dump_json(indent=2))
++        trace.update(proposal_id=proposal.proposal_id, proposal_file_sha256=_digest(work, "proposal.json"))
++        (work / "candidate.orm.yaml").write_text(proposal.candidate_model.text)
++        _run(work, "validate", "candidate.orm.yaml", "--document", "document.txt")
++        _run(work, "evolve", "preview", MODEL, "proposal.json", "--workspace", ".", "--records", "records",
++             "--out", "preview.json", "--policy", "additive", "--populated", "run_metric_value",
++             "--sample-document", "document.txt")
++    (work / "trace.json").write_text(json.dumps(trace))
++
++
++def _audit(work, trace, case):
++    sidecar = _read(work, SIDECAR)
++    assert trace["sidecar_sha256"] == _digest(work, SIDECAR)
++    observations = {o["id"]: o for group in sidecar["feedback"].values() for o in group}
++    source = (work / "document.txt").read_bytes()
++    text = canonical_document_text(source)
++    traced = trace["observations"]
++    assert {entry["observation_id"] for entry in traced} == observations.keys()
++    assert len(traced) == len(observations)
++    selected = [entry for entry in traced if "operation_id" in entry]
++    assert sorted(entry["operation_id"] for entry in selected) == sorted(case["operations"])
++    for entry in traced:
++        observation = observations[entry["observation_id"]]
++        span = entry["span"]
++        assert span == observation["span"]
++        assert span["document_sha256"] == sha256_hex(source)
++        excerpt = text[span["start"]:span["end"]]
++        assert excerpt == EXPECTED["claims"][observation["id"]]
++        assert sha256_hex(excerpt.encode()) == span["excerpt_sha256"]
++        if "row_index" in observation:
++            row = entry["row"]
++            assert row["population_sha256"] == _digest(work, POPULATION)
++            for key in ("fact_type", "row_index", "row_sha256"):
++                assert row[key] == observation[key]
++            original = _read(work, POPULATION)["facts"][row["fact_type"]][row["row_index"]]
++            assert original == {"run": "Atlas", "metric": "MAE on Delta", "value": 3}
++            assert sha256_hex(canonical_json_bytes(original, exact_numbers=True)) == row["row_sha256"]
++        else:
++            assert "row" not in entry
++    deferred = [entry for entry in traced if "deferred" in entry]
++    assert [entry["observation_id"] for entry in deferred] == ["u-optimizer"]
++    if not selected:
++        assert "proposal_id" not in trace
++        assert not (work / "proposal.json").exists() and not (work / "preview.json").exists()
++        return
++
++    preview = _read(work, "preview.json")
++    proposal = _read(work, "proposal.json")
++    assert preview["policy_issues"] == []
++    assert preview["proposal"] == proposal
++    assert trace["proposal_id"] == proposal["proposal_id"]
++    assert trace["proposal_file_sha256"] == _digest(work, "proposal.json")
++    assert preview["candidate_model"]["sha256"] == _digest(work, "candidate.orm.yaml")
++    candidate = YAML(typ="safe").load(preview["candidate_model"]["text"])
++    facts = {f["id"]: f for f in candidate["fact_types"]}
++    ops = {op["operation_id"]: op for op in proposal["operations"]}
++    assert list(ops) == case["operations"]
++    assert facts.keys() == {"run_metric_value", *(entry["fact_type"] for entry in selected)}
++    samples = {
++        "u-compute": {"run": "Atlas", "count": 8},
++        "s-dataset": {"run": "Atlas", "dataset": "Delta", "metric": "MAE", "value": 3},
++    }
++    for entry in selected:
++        op = ops[entry["operation_id"]]
++        after = op["after"]
++        assert op["kind"] == "add"
++        assert entry["fact_type"] == op["locator"]["element_id"]
++        assert facts[entry["fact_type"]] == after
++        assert entry["after_sha256"] == op["after_sha256"] == canonical_sha256(after)
++        assert after["provenance"]["spans"] == [entry["span"]], "wrong declaration span"
++        assert after["provenance"]["sample_spans"] == [{"row": 0, "span": entry["span"]}]
++        assert after["sample_population"] == [samples[entry["observation_id"]]]
++
++
++@pytest.mark.parametrize("case", EXPECTED["replays"], ids=["both", "without-compute", "without-stretched", "deferred-only"])
++def test_verified_feedback_drives_independent_additions(tmp_path, case):
++    shutil.copytree(FIXTURE, tmp_path, dirs_exist_ok=True)
++    sidecar = _read(tmp_path, SIDECAR)
++    for key, entries in sidecar["feedback"].items():
++        sidecar["feedback"][key] = [entry for entry in entries if entry["id"] not in case["withhold"]]
++    if case["withhold"]:
++        (tmp_path / SIDECAR).write_text(json.dumps(sidecar))
++    _run(tmp_path, "extract", MODEL, "--out", "bundle")
++    result = json.loads(_run(tmp_path, "verify", MODEL, POPULATION, "--artifacts", "bundle", "--format", "json"))
++    unplaced, stretched = case["counts"]
++    assert result["extraction"]["feedback"] == {
++        "status": "recorded", "unplaced_claims": unplaced, "stretched_rows": stretched,
++    }
++    _host_handoff(tmp_path)
++    trace = _read(tmp_path, "trace.json")
++    _audit(tmp_path, trace, case)
++    if not case["withhold"]:
++        swapped = deepcopy(trace)
++        selected = [entry for entry in swapped["observations"] if "operation_id" in entry]
++        for key in ("operation_id", "fact_type", "after_sha256"):
++            selected[0][key], selected[1][key] = selected[1][key], selected[0][key]
++        with pytest.raises(AssertionError, match="wrong declaration span"):
++            _audit(tmp_path, swapped, case)
++    for name in (MODEL, POPULATION, "document.txt"):
++        assert (tmp_path / name).read_bytes() == (FIXTURE / name).read_bytes()
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index 1e986d9d..aa2cfce5 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -75,6 +75,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('extraction-and-growth-diagnostics/evidence/EG4-review', 'EG4-review public diagnostic changes'),
+         ('extraction-and-growth-diagnostics/evidence/PR399', 'PR399 public diagnostic changes'),
+         ('extraction-growth-feedback/evidence/GF1', 'per-declaration String vocabulary in extractor prose'),
++        ('extraction-growth-feedback/evidence/GF2', 'authenticated extraction feedback summary'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index b11a491e..94f14661 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -716,6 +716,10 @@
+       "lane": "extract",
+       "layer": "lanes"
+     },
++    "gnd.extract.feedback": {
++      "lane": "extract",
++      "layer": "lanes"
++    },
+     "gnd.extract.flatten_service": {
+       "lane": "extract",
+       "layer": "lanes"

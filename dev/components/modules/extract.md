@@ -80,9 +80,9 @@ The two skill-to-code handoff contracts: document manifest + extraction sidecar
 | `ExtractionSkipMarker` | class(BaseModel) | 185 | The intentional fidelity opt-out marker; malformed means failed. |
 | `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 206 | Resolve a manifest-relative path without following symlink components. |
 | `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 275 | Open a contained manifest-relative regular file without following links. |
-| `read_document_manifest(path) -> DocumentManifest` | function | 397 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
-| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 408 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
-| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 419 | Load a byte-capped, closed intentional-opt-out marker. |
+| `read_document_manifest(path) -> DocumentManifest` | function | 401 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
+| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 412 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
+| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 423 | Load a byte-capped, closed intentional-opt-out marker. |
 
 ## gnd.extract.projection — `src/gnd/extract/projection.py`
 Components: extract.projection

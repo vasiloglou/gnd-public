@@ -245,7 +245,8 @@ def _prepare(paths, envelope, args, journal, destination, directory):
     )
     choices = _approval_choices(args.publication_choices, bundle.identity)
     groups, equivalents, retained, approvals = _accepted(report, journal, bundle, choices)
-    builder = Destination(bundle, choices, equivalents)
+    mapped = {alias for group in groups for alias in group["members"]}
+    builder = Destination(bundle, choices, equivalents, mapped_fact_aliases=mapped)
     files = builder.build(groups)
     verdicts = validate_destination(builder, files, args.document, directory)
     effects = {

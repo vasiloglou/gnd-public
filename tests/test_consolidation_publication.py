@@ -1314,3 +1314,282 @@ def test_publication_refuses_destination_with_linked_parent(tmp_path, capsys):
     link.symlink_to(parent, target_is_directory=True)
     error = driver(capsys, *args, "--destination", link / "out", "--preview", expected=3)
     assert error and not list(parent.iterdir())
+
+
+def carried_key_sources(tmp_path, suffix, *, entity=True, rules=(), root_rule=None):
+    from ruamel.yaml import YAML
+
+    inputs = []
+    for label in ("A", "B"):
+        objects = [{"id": "code", "kind": "value", "name": "Code", "primitive": "String"}]
+        player = "code"
+        if not entity:
+            objects[0]["reference"] = {
+                "mode": "unit-based",
+                "unit": "minutes",
+                "measure_type": "duration",
+            }
+        if entity:
+            objects.append(
+                {
+                    "id": "item",
+                    "kind": "entity",
+                    "name": "Item",
+                    "reference": {"mode": "popular", "value_type": "code"},
+                }
+            )
+            player = "item"
+        row = {"item": label, "category": "X", "value": "one"}
+        roles = [
+            {"role_name": key, "object_type": player if key == "item" else "code"} for key in row
+        ]
+        fact = {
+            "id": "assignment",
+            "roles": roles,
+            "reading": "{Item:item} has {Code:category} of {Code:value}"
+            if entity
+            else "{Code:item} has {Code:category} of {Code:value}",
+            "sample_population": [row],
+        }
+        model = {"version": 1, "model_id": label, "object_types": objects, "fact_types": [fact]}
+        if label == "A":
+            fact["constraints"] = list(rules)
+            if root_rule:
+                model["constraints"] = [root_rule]
+        path = tmp_path / f"{label}.{suffix}"
+        if suffix == "yaml":
+            YAML().dump(model, path)
+        else:
+            path.write_text(json.dumps(model))
+        inputs.append(path)
+    return inputs
+
+
+def key_constraint(**fields):
+    return dict(
+        modality="alethic",
+        status="confirmed",
+        source="explicit",
+        provenance={"user_quote": "The source states the rule."},
+        **fields,
+    )
+
+
+def reviewed_key_args(tmp_path, capsys, inputs, names, mapping=None):
+    report = json.loads(finder(*inputs, "--inventory").stdout)
+    declarations = report["origin_table"]["declarations"]
+    members = [[d["alias"] for d in declarations if d["local_id"] == name] for name in names]
+    nominations = tmp_path / "nom.json"
+    nominations.write_text(
+        json.dumps(
+            {
+                "version": 2,
+                "subject": report["subject"],
+                "groups": [
+                    {
+                        "relation": "equivalent",
+                        "members": pair,
+                        "rationale": "The two declarations agree.",
+                        "evidence": [
+                            {"member": a, "declaration": a, "bearing": "supports"} for a in pair
+                        ],
+                    }
+                    for pair in members
+                ],
+            }
+        )
+    )
+    opts = ["--nominations", nominations]
+    if mapping:
+        opts.extend(["--mappings", mapping])
+    groups = json.loads(finder(*inputs, *opts).stdout)["groups"]
+    args = [*inputs, "--review-dir", tmp_path / "review", *opts]
+    if mapping:
+        decide_mapping(capsys, inputs, args[len(inputs) :], tmp_path)
+    for group in groups:
+        if group["signal"] == "nominated":
+            offer = driver(capsys, *args, "--group-id", group["group_id"])
+            decision = submit(
+                tmp_path / "decision.json",
+                offer,
+                "accept-correspondence",
+                rationale="Reviewed matching source declarations.",
+            )
+            driver(capsys, *args, "--decision", decision)
+    choices = tmp_path / "choices.json"
+    choices.write_text(
+        json.dumps(
+            {
+                "version": 2,
+                "subject": report["subject"],
+                "identity_pairs": [],
+                "same_results": [],
+                "lift_constraints": [],
+                "retain_source_roles": [],
+                "equivalent_types": members,
+            }
+        )
+    )
+    return [*args, "--publication-choices", choices]
+
+
+@pytest.mark.parametrize(
+    ("suffix", "entity", "key"),
+    [
+        ("json", True, []),
+        ("json", True, ["item"]),
+        ("yaml", False, ["item", "category"]),
+    ],
+)
+def test_carried_key_after_reviewed_equivalence(tmp_path, capsys, suffix, entity, key):
+    from gnd.checker import check
+    from gnd.model import load_model
+    from gnd.population import load_population_bytes
+
+    rules = [key_constraint(type="uniqueness", roles=key)] if key else []
+    inputs = carried_key_sources(tmp_path, suffix, entity=entity, rules=rules)
+    args = reviewed_key_args(tmp_path, capsys, inputs, ("code", "item") if entity else ("code",))
+    out = tmp_path / "out"
+    approve_and_publish(capsys, args, out, tmp_path)
+    for path in inputs:
+        origin = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert json_file(out / "views" / origin / "projections.json")["assignment"] == [
+            {"item": path.stem, "category": "X", "value": "one"}
+        ]
+    if not key:
+        return
+    model = load_model(out / "model.orm.json")
+    population = json_file(out / "population.json")
+    (fact,) = (f for f in model.fact_types if f.get("constraints"))
+    assert fact["constraints"][0]["roles"] == key
+    rows = population["facts"][fact["id"]]
+
+    def verdict():
+        pop = load_population_bytes(json.dumps(population).encode(), source="pop.json", model=model)
+        (result,) = check(model, pop).verdicts
+        return result.verdict
+
+    assert verdict() == "pass"
+    if len(key) == 2:
+        rows.append(dict(rows[0], category="Y"))
+        assert verdict() == "pass"
+    rows.append(dict(rows[0], value="two"))
+    assert verdict() == "fail"
+
+
+@pytest.mark.parametrize(
+    "case", ["mandatory-first", "mandatory-last", "external", "range", "units", "collision"]
+)
+def test_carried_key_rejects_unsafe_equivalence(tmp_path, capsys, case):
+    unique = key_constraint(type="uniqueness", roles=["item"])
+    rules = [unique]
+    root_rule = None
+    refusal = "constrained source fact"
+    if case.startswith("mandatory-"):
+        mandatory = key_constraint(type="mandatory", role="item")
+        rules = [mandatory, unique] if case == "mandatory-first" else [unique, mandatory]
+    elif case == "external":
+        root_rule = key_constraint(
+            type="uniqueness",
+            scope="external",
+            role_refs=[{"fact_type": fact, "role": "item"} for fact in ("assignment", "other")],
+        )
+    elif case == "range":
+        root_rule = key_constraint(type="value", object_type="code", allowed=["A", "one", "X"])
+    entity = case not in {"range", "units"}
+    inputs = carried_key_sources(tmp_path, "json", entity=entity, rules=rules, root_rule=root_rule)
+    if case == "external":
+        model = json_file(inputs[0])
+        model["object_types"].append(
+            {"id": "score", "kind": "value", "primitive": "String", "name": "Score"}
+        )
+        model["fact_types"][0]["roles"][2]["object_type"] = "score"
+        model["fact_types"][0]["reading"] = "{Item:item} has {Code:category} of {Score:value}"
+        model["fact_types"].append(
+            {
+                "id": "other",
+                "reading": "{Item} qualifies",
+                "roles": [{"role_name": "item", "object_type": "item"}],
+            }
+        )
+        inputs[0].write_text(json.dumps(model))
+    if case in {"units", "collision"}:
+        model = json_file(inputs[1])
+        if case == "units":
+            model["object_types"][0]["reference"] = {
+                "mode": "unit-based",
+                "unit": "seconds",
+                "measure_type": "duration",
+            }
+            refusal = "matching reference and declaration semantics"
+        else:
+            model["fact_types"][0]["sample_population"][0]["item"] = "A"
+            refusal = "explicit identity approval"
+        inputs[1].write_text(json.dumps(model))
+    args = reviewed_key_args(tmp_path, capsys, inputs, ("code", "item") if entity else ("code",))
+    out = tmp_path / "out"
+    assert refusal in driver(capsys, *args, "--destination", out, "--preview", expected=3)
+    assert not out.exists()
+
+
+def test_carried_key_excludes_mapped_fact_even_if_mapping_is_selected_later(tmp_path):
+    from gnd.evolve.consolidation_inputs import load_bundle
+    from gnd.evolve.publication_model import Destination
+
+    inputs = carried_key_sources(
+        tmp_path, "json", entity=False, rules=[key_constraint(type="uniqueness", roles=["item"])]
+    )
+    bundle = load_bundle(inputs)
+    members = [s.aliases["code"] for s in bundle.sources]
+    group = {
+        "group_id": "reviewed-code",
+        "members": members,
+        "assessment": {"rationale": "Same code type."},
+    }
+    source_a = next(
+        s for s in bundle.sources if s.sha256 == hashlib.sha256(inputs[0].read_bytes()).hexdigest()
+    )
+    alias = source_a.aliases["assignment"]
+    with pytest.raises(ValueError, match="constrained source fact"):
+        Destination(bundle, {}, [group], mapped_fact_aliases=[alias])
+    dest = Destination(bundle, {}, [group])
+    with pytest.raises(ValueError, match="constrained source fact"):
+        dest.build([{"members": [alias]}])
+
+
+@pytest.mark.parametrize(("restricted", "on_mapping"), [(False, True), (True, True), (True, False)])
+def test_carried_key_with_reviewed_mapping(tmp_path, capsys, restricted, on_mapping):
+    inputs = simple_sources(tmp_path)
+    for path in inputs:
+        doc = json_file(path)
+        for fact in doc["fact_types"]:
+            for row in fact["sample_population"]:
+                for role in row:
+                    row[role] = path.stem + row[role]
+        if path == inputs[0]:
+            rule = key_constraint(type="uniqueness", roles=["work"])
+            if on_mapping:
+                doc["fact_types"][0]["constraints"] = [rule]
+            else:
+                doc["fact_types"].append(
+                    {
+                        "id": "catalog",
+                        "roles": [{"role_name": "work", "object_type": "name"}],
+                        "reading": "{Name} is catalogued",
+                        "constraints": [rule],
+                        "sample_population": [{"work": "catalogue entry"}],
+                    }
+                )
+        path.write_text(json.dumps(doc))
+    mapping = make_mapping(
+        tmp_path / "map.json", inputs, restriction="paper" if restricted else None
+    )
+    args = reviewed_key_args(tmp_path, capsys, inputs, ("name",), mapping=mapping)
+    out = tmp_path / "out"
+    if on_mapping:
+        assert "constrained source fact" in driver(
+            capsys, *args, "--destination", out, "--preview", expected=3
+        )
+        assert not out.exists()
+    else:
+        approve_and_publish(capsys, args, out, tmp_path)

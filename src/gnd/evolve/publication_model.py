@@ -27,7 +27,7 @@ def _ordered_spans(spans):
 
 
 class Destination:
-    def __init__(self, bundle, choices, equivalents=()):
+    def __init__(self, bundle, choices, equivalents=(), *, mapped_fact_aliases=()):
         self.bundle = bundle
         self.choices = choices
         self.sources = {s.sha256: s for s in bundle.sources}
@@ -51,14 +51,20 @@ class Destination:
         self.uncovered_rule_sources = {}
         self.membership_facts = {}
         self.protected = defaultdict(set)
+        self.equivalence_blockers = defaultdict(set)
+        self.must_carry = set()
+        mapped = frozenset(mapped_fact_aliases)
         for source in bundle.sources:
             for _, rule, host in source.index.iter_constraints_shared():
-                self.protected[source.sha256].update(
-                    _scope_fact_types(rule, rule["type"], source.model, host)
-                )
-                self.protected[source.sha256].update(
-                    r["fact_type"] for r in _constraint_role_refs(rule) if "fact_type" in r
-                )
+                scoped = set(_scope_fact_types(rule, rule["type"], source.model, host))
+                refs = list(_constraint_role_refs(rule))
+                scoped.update(r["fact_type"] for r in refs if "fact_type" in r)
+                self.protected[source.sha256].update(scoped)
+                if not equivalents:
+                    continue
+                if self._is_carried_internal_key(source, rule, host, refs, mapped):
+                    continue
+                self.equivalence_blockers[source.sha256].update(scoped)
 
         self.locations = defaultdict(list)
         for entry in bundle.table["occurrences"]:
@@ -100,6 +106,21 @@ class Destination:
         self._copy_objects()
         for group in equivalents:
             self._merge_equivalent(group)
+
+    def _is_carried_internal_key(self, source, rule, host, refs, mapped):
+        if (
+            host is None
+            or refs
+            or rule["type"] != "uniqueness"
+            or rule.get("scope", "internal") != "internal"
+        ):
+            return False
+        alias = source.aliases[host["id"]]
+        if self.coords[alias]["origin"] != source.sha256 or alias in mapped:
+            return False
+        key = source.index.constraint_roles(rule)
+        declared = {role["role_name"] for role in ordered_declared_roles(host)}
+        return bool(key) and set(key) <= declared
 
     def allocate(self, proposed):
         key, suffix = proposed, 0
@@ -169,13 +190,16 @@ class Destination:
                 for k, v in obj.items()
                 if k not in {"id", "name", "description", "provenance", "reference"}
             }
-            if obj["kind"] == "entity":
-                structure["reference"] = {
-                    **reference,
-                    "value_type": self.names[source.aliases[reference["value_type"]]],
-                }
-            elif not obj.get("primitive") or obj.get("components") or obj.get("subtype_of"):
+            if obj["kind"] == "value" and (
+                not obj.get("primitive") or obj.get("components") or obj.get("subtype_of")
+            ):
                 raise ValueError("value equivalence requires simple scalar declarations")
+            if reference:
+                structure["reference"] = dict(reference)
+                if reference.get("value_type"):
+                    structure["reference"]["value_type"] = self.names[
+                        source.aliases[reference["value_type"]]
+                    ]
 
             structure["provenance_metadata"] = {
                 k: v for k, v in obj.get("provenance", {}).items() if k != "spans"
@@ -190,12 +214,14 @@ class Destination:
             )
             if summary := obj.get("description", {}).get("summary"):
                 summaries.append(summary)
-            if any(
-                source.aliases[r["object_type"]] == alias
-                for fact_id in self.protected[source.sha256]
-                for r in ordered_declared_roles(source.index.fact_type(fact_id))
-            ):
-                raise ValueError("equivalence would change the player of a constrained source fact")
+            for fact_id in self.protected[source.sha256]:
+                roles = ordered_declared_roles(source.index.fact_type(fact_id))
+                if any(source.aliases[r["object_type"]] == alias for r in roles):
+                    if fact_id in self.equivalence_blockers[source.sha256]:
+                        raise ValueError(
+                            "equivalence would change the player of a constrained source fact"
+                        )
+                    self.must_carry.add(source.aliases[fact_id])
             # A rule directly over one source type must not acquire the others' population.
             for _, rule, _ in source.index.iter_constraints_shared():
                 references_used = set()
@@ -708,12 +734,14 @@ class Destination:
                 )
 
     def build(self, groups):
+        selected = {a for g in groups for a in g["members"]}
+        if self.must_carry.intersection(selected):
+            raise ValueError("equivalence would change the player of a constrained source fact")
         self.identities = SourceIdentities(
             self.bundle, self.choices["identity_pairs"], groups, self.equivalents
         )
         self.result_ids = {}
         self.mandatory_domains = mandatory_lift_domains(self, groups)
-        selected = {a for g in groups for a in g["members"]}
         if sum(len(g["members"]) for g in groups) != len(selected):
             raise ValueError("one source fact has competing selected mappings")
         allowed = {

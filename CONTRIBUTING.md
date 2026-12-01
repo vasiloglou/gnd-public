@@ -35,7 +35,19 @@ and [sample record](docs/development/examples/phase-record.md) are non-authorita
 exercises. Source-owned runtime units await explicit handoff; changes here do not
 silently transfer authority. Phase 3 final acceptance is pending.
 
-Run focused affected tests with the default lane exclusions. Historical broad,
+During development, run `uv run python scripts/test_affected.py` from your branch.
+It compares committed, staged, unstaged and untracked changes against the merge
+base with `origin/main`. It runs the smoke checks, changed test modules and the
+tests listed for changed components. Use `--list` to preview the selection.
+For shared fixtures, CLI behavior and other indirect effects, append relevant
+test paths or node IDs. The default pytest lane exclusions apply.
+
+Pull requests run the selector on Linux and macOS. Each push to main runs the
+full default suite once on Linux, with the platform-sensitive subset on macOS.
+Candidate installation checks run on both platforms. Use the focused command
+between edits and let the integrated workflow collect the full-suite result.
+
+Historical broad,
 provider/native and certification lanes require separate selection. Never source
 repository .env files; optional live review needs trusted credentials and explicit
 selection. [Bootstrap history](docs/development/bootstrap.md) is historical;

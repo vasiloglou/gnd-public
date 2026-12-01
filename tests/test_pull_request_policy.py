@@ -49,3 +49,19 @@ def test_installed_jobs_consume_same_candidate_without_rebuilding():
     assert any(step.get('with', {}).get('name') == 'candidate-${{ github.run_id }}'
                and step.get('uses', '').startswith('actions/download-artifact@')
                for step in installed['steps'])
+
+
+def test_affected_runner_selects_component_and_changed_tests(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(ROOT / 'scripts'))
+    import test_affected as runner
+
+    monkeypatch.setattr(runner, 'ROOT', tmp_path)
+    names = ['tests/test_new case.py', 'tests/fixtures/example/test_generated.py']
+    for name in names:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    components = [{'id': 'example', 'modules': 'src/example/', 'tests': 'tests/test_api.py'}]
+    changed = {'src/example/sub/module.py', 'tests/test_deleted.py', *names}
+    assert set(runner.selected_tests(changed, components)) == {
+        *runner.SMOKE, 'tests/test_new case.py', 'tests/test_api.py'}

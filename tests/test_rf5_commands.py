@@ -67,6 +67,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
         ('input-and-evidence-portability/evidence/EP3', 'portable prompt locator'),
         ('model-query-migration/evidence/MQ2', 'ordered fact-role declarations'),
         (ROOT / 'tests/fixtures/experiment-registry', 'experiment registration and shared close inspection'),
+        ('extraction-and-growth-diagnostics/evidence/EG1', 'opt-in extractor labels and blind fidelity'),
     ):
         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
         if not intake:

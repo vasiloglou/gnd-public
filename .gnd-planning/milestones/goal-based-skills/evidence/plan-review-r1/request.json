@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/goal-based-skills/notes/goal-based-skills-plan.md",
+    "sha256": "1378efc92b0fb3f75112ef447a35bf4509f91e77cc8e6f1ced70b8aa1276afa3",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Goal-based skill migration",
+    "criteria": [
+      "Assess F1\u2013F12 coverage, context-sensitive routes, handoffs and migration examples.",
+      "Assess compatibility of names, data, helper paths, discovery, upgrade receipts and public bookmarks.",
+      "Require measurable gates for ontology checkpoints, held-out verification, focused legacy behavior, distributions and docs.",
+      "Anchor each concern in the plan and distinguish blocking gaps from hardening."
+    ]
+  }
+}

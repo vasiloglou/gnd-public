@@ -1,6 +1,7 @@
 """Bounded controls for the P1 fixed scaffold, not a public evidence validator."""
 import collections
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -9,6 +10,7 @@ import stat
 from pathlib import Path
 
 import pytest
+from markdown import markdown
 from test_packaged_skills import EXPECTED_SKILL_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,7 +83,11 @@ MC_HOME = Path('.gnd-planning/milestones/model-composition')
 OS_HOME = Path('.gnd-planning/milestones/ossie-interchange')
 AC_HOME = Path('.gnd-planning/milestones/authored-model-consolidation')
 AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
+GR_HOME = Path('.gnd-planning/milestones/goal-based-skills')
 RETAINED_DOCUMENT_ORIGINS = {
+    GR_HOME / 'evidence/plan-review-r1/reviewed-plan.md': (
+        GR_HOME / 'notes/goal-based-skills-plan.md',
+        '1378efc92b0fb3f75112ef447a35bf4509f91e77cc8e6f1ced70b8aa1276afa3'),
     Path('.gnd-planning/milestones/source-to-theory/notes/close-review/closure-results.md'): (
         Path('.gnd-planning/milestones/source-to-theory/002-phase-ST1.md'),
         '8ecdb322cf8b78164c491f9008ee6cbcbbf80618c4892220a074800e8fc52450'),
@@ -168,6 +174,28 @@ RETAINED_DOCUMENT_ORIGINS = {
 }
 
 
+class DocumentLinks(HTMLParser):
+    def __init__(self, text):
+        super().__init__()
+        self.hrefs = []
+        self.markdown_block = False
+        self.feed(markdown(text, extensions=["fenced_code", "tables"]))
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "code":
+            self.markdown_block = "language-markdown" in dict(attrs).get("class", "").split()
+        if tag == "a" and (href := dict(attrs).get("href")):
+            self.hrefs.append(href)
+
+    def handle_endtag(self, tag):
+        if tag == "code":
+            self.markdown_block = False
+
+    def handle_data(self, data):
+        if self.markdown_block:
+            self.hrefs.extend(DocumentLinks(data).hrefs)
+
+
 def check_document_references(root, path):
     relative = path.relative_to(root)
     base = path.parent
@@ -175,7 +203,7 @@ def check_document_references(root, path):
         original, digest = RETAINED_DOCUMENT_ORIGINS[relative]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
         base = (root / original).parent
-    for href in re.findall(r'\]\(([^)]+)\)', path.read_text()):
+    for href in DocumentLinks(path.read_text()).hrefs:
         if '://' in href or href.startswith(('#', '<')):
             continue
         if href in RETAINED_EXTERNAL_REFERENCES.get(relative, ()):
@@ -267,7 +295,7 @@ def test_retained_document_origin_still_checks_bytes_and_targets(tmp_path, snaps
     path.write_bytes((ROOT / snapshot).read_bytes())
     original, _digest = RETAINED_DOCUMENT_ORIGINS[snapshot]
     targets = []
-    for href in re.findall(r'\]\(([^)]+)\)', path.read_text()):
+    for href in DocumentLinks(path.read_text()).hrefs:
         if '://' in href or href.startswith(('#', '<')):
             continue
         target = (tmp_path / original).parent / href.split('#')[0]

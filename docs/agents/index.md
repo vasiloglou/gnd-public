@@ -5,9 +5,11 @@ or Codex, what to produce. The Python runtime checks what it produced. Neither h
 trusts the other: a skill never declares its own work correct, and the checker never
 writes your model or your application.
 
-## The agent never delivers prose as the result
+<a id="the-agent-never-delivers-prose-as-the-result"></a>
 
-Every skill ends in a structured artifact that `gnd` can check:
+## What GND checks
+
+For workflows that produce artifacts, the runtime checks the result. The router and reference library answer questions directly. Choose a workflow in the [goal-based catalog and migration table](skill-migration.md).
 
 | Artifact | What it is | Checked by |
 |---|---|---|
@@ -25,7 +27,11 @@ and needs no database or service. For recursive analysis, proofs or relational q
 [Lean](../runtimes/lean.md) or [PyRel](../runtimes/pyrel.md). Exported PyRel programs run
 locally on DuckDB; Snowflake execution is not yet supported by gnd export.
 
-## Every skill, by outcome
+<a id="every-skill-by-outcome"></a>
+
+## Established workflows and their outputs
+
+For an existing repository moving to 0.7.0, start with `gnd-migrate`. The examples below use established names. Superseded skills display a warning when invoked directly. The [goal-based catalog](skill-migration.md) includes formalization, corpus growth and cross-root merges.
 
 | Ask your agent to… | Skill | It writes | Then GND runs | The exit that matters |
 |---|---|---|---|---|

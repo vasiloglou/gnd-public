@@ -62,7 +62,7 @@ def test_contributor_controls_reject(tmp_path, mutation):
     # Copy only this predicate's dependency boundary, preserving link values.
     for name in ['.codex/skills', '.claude/skills', 'src/gnd/skills', 'docs/development']:
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True)
-    for name in ['AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'tools/gnd_layers.json',
+    for name in ['AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'tools/gnd_layers.json', 'docs/agents/skill-migration.md',
                  '.gnd-planning/milestones/code-refactoring/notes/shim-inventory.md']:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, tmp_path / name)

@@ -1,0 +1,74 @@
+{
+  "case-01": {
+    "skill": "gnd-formalize",
+    "action": "Build a standalone ORM program and population from this one paper, then run the independent comparison against the source, and stop after the source review without optional compression unless requested."
+  },
+  "case-05": {
+    "skill": "gnd-ontology",
+    "action": "Start growing one shared ontology over the 200-paper corpus one document at a time with held-out verification, and stop at the first consolidation checkpoint for review."
+  },
+  "case-06": {
+    "skill": "gnd",
+    "action": "Ask one distinguishing question, whether to model by stakeholder dialogue (gnd-model-from-text) or grow one shared model from a document corpus (gnd-ontology), and stop without modeling."
+  },
+  "case-07": {
+    "skill": "gnd-ontology",
+    "action": "Run the within-model consolidation review of the repeated predicates in this one grown model, and stop at the proposed consolidation for review without merging independent roots."
+  },
+  "case-08": {
+    "skill": "gnd-merge",
+    "action": "Compare the two independently built models and produce a reviewable merge preview, and stop before any publication."
+  },
+  "case-09": {
+    "skill": "gnd-merge",
+    "action": "Inspect the single authenticated union envelope and report its two roots read-only, and stop without previewing changes or publishing."
+  },
+  "case-10": {
+    "skill": "gnd",
+    "action": "Ask one distinguishing question, whether the redundancy is inside one grown model (gnd-ontology) or across independently authored roots or a union envelope (gnd-merge), and stop without consolidating."
+  },
+  "case-11": {
+    "skill": "gnd-merge",
+    "action": "Produce the cross-model mapping preview only, and stop there without publishing, since publication was declined."
+  },
+  "case-12": {
+    "skill": "gnd-merge",
+    "action": "Verify the preview matches the approved one exactly, then publish it using only its recorded choices, and stop after the publication receipt is written."
+  },
+  "case-13": {
+    "skill": "gnd-merge",
+    "action": "Resume the interrupted publication with its original inputs, verifying they are unchanged, and stop once recovery completes or refuses on any mismatch."
+  },
+  "case-14": {
+    "skill": "gnd-ontology",
+    "action": "Treat the shared role players as an early consolidation checkpoint and review the candidate redundant readings within the grown model, and stop for review before ingesting the next paper."
+  },
+  "case-15": {
+    "skill": "gnd-ontology",
+    "action": "Treat the entity-over-fact-type count as an early consolidation checkpoint and review possible redundant or over-split entities in the grown model, and stop at the review findings before the next paper."
+  },
+  "case-16": {
+    "skill": "gnd-ontology",
+    "action": "Present the pending scheduled consolidation for review and resume the run from the host checkpoint only after it is resolved, and stop if review is not yet given."
+  },
+  "case-17": {
+    "skill": "gnd-populate",
+    "action": "Extract a population from the held-out paper into the fixed model with a digest-bound sidecar and verify it, and stop at the verification result without changing the model's vocabulary."
+  },
+  "case-18": {
+    "skill": "gnd-populate",
+    "action": "Use reverse rendering mode to render a document and manifest from the population for round-trip measurement, and stop after producing the rendered output."
+  },
+  "case-19": {
+    "skill": "gnd-merge",
+    "action": "Trace the premise read-only through the existing published receipt back to its original roots and passages, and stop after reporting the trace."
+  },
+  "case-30": {
+    "skill": "gnd",
+    "action": "Recommend gnd-populate in forward extraction mode as the destination for extracting facts from one article into a fixed model, and stop without executing it."
+  },
+  "case-32": {
+    "skill": "gnd",
+    "action": "Ask one distinguishing question about the intended software outcome before any station walk, and stop without executing gnd-solve stations."
+  }
+}

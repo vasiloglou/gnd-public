@@ -1,8 +1,10 @@
 # Grow a model by additions, with GND checking each round
 
+Use `gnd-ontology` to grow a shared vocabulary across documents. Review the whole model after ten completed documents by default, or sooner when readings share role players or entity types outnumber fact types. Resume after a reviewed keep or an authorized apply. Freeze the model before extracting and verifying a held-out document with `gnd-populate`.
+
 A model does not have to be written in one sitting. In this how-to a program
 grows a shop's model one document at a time. A short note arrives, the program
-(an LLM behind the `gnd-model-evolve` skill, or your own code) proposes what the
+(an agent following `gnd-ontology`, or your own code) proposes what the
 note adds, and GND checks the round before anything is published.
 
 The one rule of a growing model is that each round only **adds**. A rename, a
@@ -85,11 +87,11 @@ by. Order 10 arrived by courier and was returned in store; order 11 arrived
 by post and was returned by post.
 ```
 
-**You type.** With Claude Code and the `gnd-model-evolve` skill, the ask is a
+**You type.** With Claude Code and the `gnd-ontology` skill, the ask is a
 plain sentence:
 
 ```text
-Use gnd-model-evolve on growth/model.orm.yaml with the additive policy. Read
+Use gnd-ontology to continue growing growth/model.orm.yaml with the additive policy. Check whether a corpus checkpoint is due before the next round. Read
 growth/round-1.document.txt and propose only what it adds to the model. Preview
 the round with the shape report and show me what GND says before you apply it.
 ```
@@ -211,7 +213,7 @@ anonymous counter sales, so an order with no customer on it is a mistake.
 **You type.** The same ask as before, for the new note:
 
 ```text
-Use gnd-model-evolve on growth/model.orm.yaml with the additive policy. Read
+Use gnd-ontology to continue growing growth/model.orm.yaml with the additive policy. Check whether a corpus checkpoint is due before the next round. Read
 growth/round-2.document.txt and propose only what it adds. Preview the round
 and show me what GND says before you apply it.
 ```

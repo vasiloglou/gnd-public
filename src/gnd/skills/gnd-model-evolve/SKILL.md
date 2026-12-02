@@ -1,9 +1,13 @@
 ---
 name: gnd-model-evolve
-description: Safely evolves an existing valid GND ORM model through explicit add, modify, rename, delete, or include re-pin operations, complete digest-bound blast-radius review, model CAS publication, live linked-project conformance, and idempotent finalization. Use when asked to change or migrate model.orm.yaml, rename or remove model elements, review downstream impact before a breaking model edit, apply an approved evolution proposal, resume an interrupted post-CAS evolution, or finalize its D-13 evidence record. Not for greenfield model authoring, population checking, code generation, or automatic repair.
+description: Legacy model-evolve procedure for gnd-change.
 ---
 
 # GND Model Evolve
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-model-evolve. Use gnd-change for a targeted edit for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+Canonical entry point for this procedure is [gnd-change](../gnd-change/SKILL.md).
 
 ## Summary
 
@@ -366,8 +370,8 @@ Author guarded membership, antecedent filters and consequent alternatives by
 the [guarded constraint format](../gnd-orm-core/references/representation-format.md#guarded-constraints).
 Use the original business rule's ID when checking violation feedback.
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-Preserve declared typing and provenance. For recovery/adoption, retain ambiguous calendar evidence for owner review. Validation and ordinary checks/transitions support this fragment; consult that reference before choosing a downstream consumer.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+Include temporal declarations in the reviewed impact of the change.
 
 
 ## Fixed reference populations

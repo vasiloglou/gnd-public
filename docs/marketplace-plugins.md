@@ -1,6 +1,8 @@
 # Install GND as an agent plugin
 
-The GND plugin exposes the same 16 workflow skills as the Python package to
+Version 0.7.0 is prepared and not published. Use `gnd-migrate` to upgrade a repository’s existing plugin pins and skill invocations.
+
+The GND plugin exposes the same [goal-based catalog and compatibility entries](agents/skill-migration.md) as the Python package to
 Claude Code and Codex. Install the Python runtime first, then choose your agent's
 marketplace commands below. Python 3.11 or newer is required.
 See [installation from PyPI](installation.md#1-install-the-python-runtime-from-pypi)
@@ -27,9 +29,9 @@ Run these commands inside Claude Code:
 /plugin install gnd@gnd-marketplace
 ```
 
-Start a new session, then ask: "Use gnd-model-from-text to model our expense
+Start a new session, then ask: "Use gnd-model to model our expense
 approval policy, then validate it." Plugin skills are namespaced under `gnd`;
-use `/gnd:gnd-model-from-text` to invoke that workflow explicitly.
+use `/gnd:gnd-model` to invoke that workflow explicitly.
 
 ## Codex
 
@@ -42,7 +44,7 @@ codex plugin list --marketplace gnd-marketplace --json
 ```
 
 Start a new Codex chat so it picks up the installed skills. Ask it to use
-`gnd-model-from-text` for the same expense-policy prompt. In a desktop client
+`gnd-model` for the same expense-policy prompt. In a desktop client
 with marketplace support, select GND from the configured marketplace and install
 it there if that client does not share the CLI installation.
 

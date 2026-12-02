@@ -1,0 +1,52 @@
+{
+  "base": "4689199b",
+  "claims": [],
+  "created": "2026-12-02T01:48:19.589522+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/reviews/phase-GR1-r1/diff.patch",
+      "sha256": "d35aa054c28773ed5d5daa1fc12b718c15eab48c6e297d70fa0f1b28e268c910"
+    },
+    {
+      "path": "tests/fixtures/skill_migration/48a67056-bookmarks.json",
+      "sha256": "0cde5c1477ffcacb6136bec475b6959c6c6535ecd8178975564f893ba0889d03"
+    },
+    {
+      "path": "tests/fixtures/skill_migration/README.md",
+      "sha256": "852bb7a8930b4488e1970de474edfe2295839a87f0e715ea3a20b7d358b4ecc9"
+    },
+    {
+      "path": "tests/fixtures/skill_migration/answers.json",
+      "sha256": "b58407de4fab4afa5bb11865cb6b69d706a9382fda78b7e2516d1a8740220337"
+    },
+    {
+      "path": "tests/fixtures/skill_migration/package.json",
+      "sha256": "5924d3f94d8fafb44564898e1f4879f21be9153323cedd8f03e33947a7fbfa61"
+    },
+    {
+      "path": "tests/fixtures/skill_migration/prompts.json",
+      "sha256": "93123d571c6e6d3dc94494028109a28e6d13909f8dbed0e3f1a944478da46100"
+    },
+    {
+      "path": "tests/fixtures/skill_migration/v0.6.5-bookmarks.json",
+      "sha256": "5c5f9e35b9888cc12721a864740f08e596db8d1a28a93714193887d16d5f2d4c"
+    },
+    {
+      "path": "tests/test_skill_migration.py",
+      "sha256": "f260621f196f4bf107ba9384cb68c801bf35fff51635866746dbbb74d24c88f9"
+    },
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/phase-GR1-spec.md",
+      "sha256": "b81e2e7bd3846e99a574e7d641b4a45a6b03f3adc8cb11b3f88d650862144d5e"
+    }
+  ],
+  "head": "4689199b6e30c408bc93ceb50bf271ca4968590b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does GR1 capture a reproducible, discriminating compatibility baseline for both issue 398 revisions? Check coverage of split routes, helper contracts and documentation targets.",
+  "subject": "phase",
+  "version": 1
+}

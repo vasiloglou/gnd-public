@@ -8,6 +8,10 @@ not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## 0.7.0 (prepared, not published)
+
+Skill discovery now uses goal-based names. Repositories that hard-code skill names or rely on an exact catalog should migrate their prompts, dispatch tables and plugin pins. Run `gnd-migrate` in the consuming repository. All 22 prior names still resolve. The 20 superseded entries warn on direct invocation and continue their original procedures. Export and the ORM reference keep their current names. Follow the [0.7.0 repository upgrade guide](upgrades/0.7.0.md) and consult the [migration table and split-route examples](agents/skill-migration.md).
+
 ## 0.6.8 (tagged 2026-12-01, not published on PyPI)
 
 Install this tag with:
@@ -33,6 +37,8 @@ Extraction can show proposed and advisory code lists with their status and modal
 Single-model consolidation suggests kind merges from otherwise identical readings. A seeded growth preview can flag a rarely used seed kind and show the facts supporting the comparison. The unattended-growth guide explains when to return reports to the grower, consolidate, and populate the model.
 
 An unchanged evolution proposal now returns exit 3 and can write an operation outcome report. Extraction verification accepts renamed, byte-identical models while checking the projection and pinned dependencies. [PR #405](https://github.com/vasiloglou/gnd-public/pull/405).
+
+<a id="unreleased-targeted-growth-repairs-and-checker-imports"></a>
 
 ## 0.6.6 (tagged 2026-12-01, not published on PyPI)
 

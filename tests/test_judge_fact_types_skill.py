@@ -150,19 +150,12 @@ def test_t14_the_manifest_binds_the_kept_files_and_their_sources():
     assert set(manifest["sources"]) >= {"src/gnd/skills/gnd-judge-fact-types/SKILL.md",
                                          "tests/fixtures/type-judgements/round-two/answer-key.json"}
     for name, digest in manifest["sources"].items():
-        if name == "tools/record_judge_sessions.py":   # its stream reader was replaced after the run (issue 318),
-            continue                                    # as test_model_multivalued_skill skips it; no check changed
-        data = (ROOT / name).read_bytes()
-        if name == SKILL_SOURCE:  # the close added one R3 sentence on a branch the fixture does not reach
-            assert data.count(CLOSE_R3_SENTENCE) == 1
-            data = data.replace(CLOSE_R3_SENTENCE, b"")
-        assert hashlib.sha256(data).hexdigest() == digest, f"{name} changed since the recording"
-
-
-SKILL_SOURCE = "src/gnd/skills/gnd-judge-fact-types/SKILL.md"
-CLOSE_R3_SENTENCE = (b"  A `null` overlap on a candidate whose other role is redacted in the model\n"
-                     b"  also stops R3: redaction hides the pairs, and that candidate may hold them\n"
-                     b"  all; ask instead.\n")
+        if name == "tools/record_judge_sessions.py":
+            continue  # The stream reader changed after the recording.
+        source = ROOT / name
+        if name == "src/gnd/skills/gnd-judge-fact-types/SKILL.md":
+            source = RECORDING / "recorded-skill.txt"
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == digest, name
 
 
 def test_close_the_round_two_fixture_has_no_redacted_role():

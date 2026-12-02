@@ -1,0 +1,104 @@
+{
+  "base": "caefefbf",
+  "claims": [],
+  "created": "2026-12-02T02:12:06.664617+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/reviews/phase-GR2-r1/diff.patch",
+      "sha256": "7df5f96c9179d671825266bde3e2369d56d95ec9d6bf5abcc6a09c9dd5604346"
+    },
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/phase-GR2-spec.md",
+      "sha256": "a672a0384ba2017f8ad699d1e15ee20bc91559816b6f1f6fa9f66e8fc4c12b87"
+    },
+    {
+      "path": "src/gnd/skills/gnd-authoring/SKILL.md",
+      "sha256": "6766570910f0ba147045374662351ea3245b5de9fd2588b5ff9f8f183d4dab36"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/SKILL.md",
+      "sha256": "71408364554b871a0c9eb9cbdc3e9f2252583153db43f40e7da89ce9b6ed423f"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/SKILL.md",
+      "sha256": "9c1860ce89c347c2b564014a12fcda60567dfa311d1dc4cf5accd77cff4563cc"
+    },
+    {
+      "path": "src/gnd/skills/gnd-formalize/SKILL.md",
+      "sha256": "9004d56fe4be2a5e73e4bd6002438597e7d0b595f7b35f448701b7aed6c534f3"
+    },
+    {
+      "path": "src/gnd/skills/gnd-merge-sanity/SKILL.md",
+      "sha256": "587f9f8df1a1e11f85a38d8d5a05ce5733344e2ecce5d4dcede67a8464ffc5f6"
+    },
+    {
+      "path": "src/gnd/skills/gnd-merge/SKILL.md",
+      "sha256": "8dfe00c7b3d2eeb59665109d015debe2cf50a9a0c4dc5a7e8833447662ac4fd7"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/SKILL.md",
+      "sha256": "615d4e61773e8a9c87700edae867ce4762f7024cde23c39a5915b353b18444fe"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/references/unattended-growth.md",
+      "sha256": "0e14e2e3c454051eb8c52c6248313c40049aa86f5e1a0cfc9e9714edacfadda7"
+    },
+    {
+      "path": "src/gnd/skills/gnd-ontology/SKILL.md",
+      "sha256": "81e212619ba5d10cfa74d9d272ae4e568a0b0ff5d09663044c4860f174c505ca"
+    },
+    {
+      "path": "src/gnd/skills/gnd-ontology/references/host-replay.md",
+      "sha256": "fc0d8fa167f6d10630aaadbcb9bfa1b9dba1aced7b759b7ca71e1dfe61125965"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/SKILL.md",
+      "sha256": "bc389b1860e6e24f3eca9fb984da630645b4d5af51917f49ddd44b24aabe9fde"
+    },
+    {
+      "path": "src/gnd/skills/gnd-populate/SKILL.md",
+      "sha256": "c217e2ab7a711c4341611c12050e8d7e7ad8a132178c9812f47814ad705f415e"
+    },
+    {
+      "path": "src/gnd/skills/gnd-render-doc/SKILL.md",
+      "sha256": "fdd9cb4062adb430ad98555da7dc189360d2be067a70428da88d709ceb78a0b3"
+    },
+    {
+      "path": "src/gnd/skills/gnd-solve/SKILL.md",
+      "sha256": "d3a737ddddc810bff6a9b3e9a51cacfe35de50fa37af09206e4b2e3a9e4ea8c8"
+    },
+    {
+      "path": "src/gnd/skills/gnd/SKILL.md",
+      "sha256": "5fc3298318f77e78c076057f1a8220d9976d89b748d541551c72c55174c2bf0a"
+    },
+    {
+      "path": "tests/test_goal_knowledge_workflows.py",
+      "sha256": "a2e339d0dc4b2adfaa266802866a3061c437bf412ffe6548f91f42100cf6f0ef"
+    },
+    {
+      "path": "tests/test_install.py",
+      "sha256": "e91040ae230686d72e508e0ba2dca00c450c557f94b8b2c6274c93c5fd2ce258"
+    },
+    {
+      "path": "tests/test_merge_sanity.py",
+      "sha256": "0d09d72fbab837756d5dcfe239c7801f05b8939d6bfc9dc3a5bfe0378fb1060f"
+    },
+    {
+      "path": "tests/test_packaged_skills.py",
+      "sha256": "2056fc73a3cd4322fb5a0c6f8bfce9b15d0291e6ba1f7bd321827037b346891e"
+    },
+    {
+      "path": "tests/test_unattended_growth_guidance.py",
+      "sha256": "68f5ec0d3a322e212e2bfe3c897cce04ff2dad1859ef592805ac9110b328bf9e"
+    }
+  ],
+  "head": "caefefbf2cd1bbeec48526ded3de34d032e9365e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the GR2 goal router and four knowledge workflows against the approved specification. Check legacy operation scope, checkpoint replay, measurement and receipt-only behavior. Identify reproducible failures. Live discovery evaluations are pending separate transmission approval.",
+  "subject": "phase",
+  "version": 1
+}

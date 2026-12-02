@@ -54,11 +54,13 @@ def _policy_models() -> dict[str, str]:
         models[str(policy.reviewer_id)] = argv[argv.index('--model') + 1]
     return models
 
-def test_both_prose_surfaces_name_every_reviewer_model() -> None:
-    surfaces = {PANEL_SKILL: _packaged_text(PANEL_SKILL), PANEL_CONTRACT: _packaged_text(PANEL_CONTRACT)}
+def test_entry_reaches_the_contract_that_names_every_reviewer_model() -> None:
+    for entry in (PANEL_SKILL, 'gnd-update-review-panel/SKILL.md'):
+        assert 'references/review-contract.md#3-the-six-active-reviewer-policies)' in _packaged_text(entry)
+    assert '## 3. The six active reviewer policies' in _packaged_text(PANEL_CONTRACT).splitlines()
+    contract = _packaged_text(PANEL_CONTRACT)
     for reviewer_id, model in _policy_models().items():
-        for rel, text in surfaces.items():
-            assert _present(text, model), f'{rel} does not name {model!r}, the code-owned model for reviewer {reviewer_id!r} (src/gnd/review/adapters.py). The prose copies are deliberate; being checked here is what makes them safe to keep.'
+        assert _present(contract, model), (reviewer_id, model)
 
 def test_the_contract_table_carries_every_fixed_invocation_flag() -> None:
     text = _packaged_text(PANEL_CONTRACT)

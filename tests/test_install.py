@@ -1620,12 +1620,29 @@ def test_no_installer_control_flow_branches_on_a_skill_name(tmp_path: Path) -> N
             ):
                 docstrings.add(id(first.value))
 
+    # The goal router shares its name with the Python package and executable.
+    # Exempt only those lookup arguments. A skill-keyed comparison anywhere
+    # else, including in one of these functions, still fails the guard.
+    lookup_arguments = {
+        ("packaged_skills_root", "files"),
+        ("executable_directory", "candidate.name.startswith"),
+        ("executable_directory", "shutil.which"),
+    }
+    package_or_executable = {
+        id(call.args[0])
+        for function in tree.body if isinstance(function, ast.FunctionDef)
+        for call in ast.walk(function) if isinstance(call, ast.Call) and call.args
+        if (function.name, ast.unparse(call.func)) in lookup_arguments
+        and isinstance(call.args[0], ast.Constant) and call.args[0].value == install.__package__
+    }
+
     offenders = [
         node.value
         for node in ast.walk(tree)
         if isinstance(node, ast.Constant)
         and isinstance(node.value, str)
         and id(node) not in docstrings
+        and id(node) not in package_or_executable
         and node.value in EXPECTED_SKILL_NAMES
     ]
     assert not offenders, (

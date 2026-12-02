@@ -41,6 +41,18 @@ stated scope; handoffs between skills require an explicit user selection.
 
 | Skill | Entry point |
 |---|---|
+| gnd | [gnd](src/gnd/skills/gnd/SKILL.md) |
+| gnd-build | [gnd-build](src/gnd/skills/gnd-build/SKILL.md) |
+| gnd-change | [gnd-change](src/gnd/skills/gnd-change/SKILL.md) |
+| gnd-experiment | [gnd-experiment](src/gnd/skills/gnd-experiment/SKILL.md) |
+| gnd-formalize | [gnd-formalize](src/gnd/skills/gnd-formalize/SKILL.md) |
+| gnd-learn | [gnd-learn](src/gnd/skills/gnd-learn/SKILL.md) |
+| gnd-merge | [gnd-merge](src/gnd/skills/gnd-merge/SKILL.md) |
+| gnd-model | [gnd-model](src/gnd/skills/gnd-model/SKILL.md) |
+| gnd-ontology | [gnd-ontology](src/gnd/skills/gnd-ontology/SKILL.md) |
+| gnd-populate | [gnd-populate](src/gnd/skills/gnd-populate/SKILL.md) |
+| gnd-review | [gnd-review](src/gnd/skills/gnd-review/SKILL.md) |
+| gnd-migrate | [gnd-migrate](src/gnd/skills/gnd-migrate/SKILL.md) |
 | gnd-adopt | [gnd-adopt](src/gnd/skills/gnd-adopt/SKILL.md) |
 | gnd-authoring | [gnd-authoring](src/gnd/skills/gnd-authoring/SKILL.md) |
 | gnd-codegen | [gnd-codegen](src/gnd/skills/gnd-codegen/SKILL.md) |

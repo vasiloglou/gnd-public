@@ -89,7 +89,7 @@ gnd doctor --project
 
 Then ask your agent, for example: *"Use gnd-model-from-text to model our expense
 approval policy, then validate it."* See
-[Work with an agent](docs/agents/index.md) for every skill and the artifacts it produces.
+[Choose a skill by goal](docs/agents/skill-migration.md) for new prompts and the old-to-new mapping. [Work with an agent](docs/agents/index.md) lists the artifacts and their checks.
 
 ## How it works
 

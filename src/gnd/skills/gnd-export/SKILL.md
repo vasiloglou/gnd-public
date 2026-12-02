@@ -1,6 +1,6 @@
 ---
 name: gnd-export
-description: Exports and imports pinned Apache Ossie ontologies with loss reports, and exports their semantic model and mapping, optionally over delivered tables. Exports finite Lean models with unproved obligations, finite grounded witnesses, or explicitly selected bounded standalone Souffle derivation programs. Native compilation/execution and positive proof replay are separate optional claims; never source truth, completeness or assurance.
+description: Exports and imports pinned Apache Ossie ontologies with loss reports, and exports their semantic model and mapping, optionally over delivered tables. Exports labelled populations as ILP bridge files for an external learner. Exports finite Lean models with unproved obligations, finite grounded witnesses, or explicitly selected bounded standalone Souffle derivation programs. Native compilation/execution and positive proof replay are separate optional claims; never source truth, completeness or assurance.
 ---
 
 # Derivation program and finite witness export

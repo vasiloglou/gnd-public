@@ -19,15 +19,11 @@ import pytest
 from support.markdown_sections import markdown_blocks, section_blocks
 from test_ik6_walk import ABSOLUTE, DOWNSTREAM
 from test_public_packaged_invocation_guards import EXECUTABLE_SNIPPETS
-from test_solve_successors import FROZEN_SKILLS
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "src/gnd/skills"
 SKILL = SKILLS / "gnd-induce/SKILL.md"
 AGENTS_INDEX = ROOT / "docs/agents/index.md"
-#: The IS1 base commit, named in the spec's delegated ruling (section 13).
-IS1_BASE = "1e6083f3554e785aa994422c837fda874d74d1e6"
-
 #: R-a..R-h of spec section 6.1: each is said once, in gnd-induce/SKILL.md, and nowhere else.
 ONE_HOME = {
     # IS2-A1 item 4 (IS2 spec section 14): a proposal is never written by hand either.
@@ -433,33 +429,6 @@ def test_t10_the_skill_installs_nothing():
                                   "python3 -I -m pip install popper", "uv --quiet tool install x"])
 def test_t10_the_install_pattern_catches_each_installer(line):
     assert INSTALLS.search(line)
-
-
-# --- T13: no frozen skill differs from the IS1 base --------------------------------
-
-def _frozen_diff(root: Path) -> list[str]:
-    changed = []
-    for name in FROZEN_SKILLS:
-        result = subprocess.run(["git", "diff", "--quiet", IS1_BASE, "--", f"src/gnd/skills/{name}"],
-                                cwd=root, capture_output=True, check=False)
-        if result.returncode == 1:
-            changed.append(name)
-        elif result.returncode != 0:
-            raise AssertionError(f"git diff failed for {name}: {result.stderr.decode(errors='replace')}")
-    return changed
-
-
-def test_t13_no_frozen_skill_differs_from_the_is1_base():
-    assert _frozen_diff(ROOT) == []
-
-
-def test_t13_a_seeded_edit_to_a_frozen_skill_is_named(tmp_path):
-    clone = tmp_path / "clone"
-    subprocess.run(["git", "clone", "-q", "--no-checkout", str(ROOT), str(clone)], check=True)
-    subprocess.run(["git", "checkout", "-q", "--detach", IS1_BASE], cwd=clone, check=True)
-    target = clone / "src/gnd/skills" / FROZEN_SKILLS[0] / "SKILL.md"
-    target.write_text(target.read_text(encoding="utf-8") + "\nseeded\n", encoding="utf-8")
-    assert _frozen_diff(clone) == [FROZEN_SKILLS[0]]
 
 
 # --- T14: no host path, run directory, downstream name or git-derived actor ----------

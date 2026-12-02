@@ -1,0 +1,784 @@
+diff --git a/.claude/skills/gnd b/.claude/skills/gnd
+new file mode 120000
+index 00000000..4f0baac7
+--- /dev/null
++++ b/.claude/skills/gnd
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd
+\ No newline at end of file
+diff --git a/.claude/skills/gnd-formalize b/.claude/skills/gnd-formalize
+new file mode 120000
+index 00000000..6ce74711
+--- /dev/null
++++ b/.claude/skills/gnd-formalize
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-formalize
+\ No newline at end of file
+diff --git a/.claude/skills/gnd-merge b/.claude/skills/gnd-merge
+new file mode 120000
+index 00000000..608b261b
+--- /dev/null
++++ b/.claude/skills/gnd-merge
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-merge
+\ No newline at end of file
+diff --git a/.claude/skills/gnd-ontology b/.claude/skills/gnd-ontology
+new file mode 120000
+index 00000000..50fc78dc
+--- /dev/null
++++ b/.claude/skills/gnd-ontology
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-ontology
+\ No newline at end of file
+diff --git a/.claude/skills/gnd-populate b/.claude/skills/gnd-populate
+new file mode 120000
+index 00000000..62f0d405
+--- /dev/null
++++ b/.claude/skills/gnd-populate
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-populate
+\ No newline at end of file
+diff --git a/.codex/skills/gnd b/.codex/skills/gnd
+new file mode 120000
+index 00000000..4f0baac7
+--- /dev/null
++++ b/.codex/skills/gnd
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd
+\ No newline at end of file
+diff --git a/.codex/skills/gnd-formalize b/.codex/skills/gnd-formalize
+new file mode 120000
+index 00000000..6ce74711
+--- /dev/null
++++ b/.codex/skills/gnd-formalize
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-formalize
+\ No newline at end of file
+diff --git a/.codex/skills/gnd-merge b/.codex/skills/gnd-merge
+new file mode 120000
+index 00000000..608b261b
+--- /dev/null
++++ b/.codex/skills/gnd-merge
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-merge
+\ No newline at end of file
+diff --git a/.codex/skills/gnd-ontology b/.codex/skills/gnd-ontology
+new file mode 120000
+index 00000000..50fc78dc
+--- /dev/null
++++ b/.codex/skills/gnd-ontology
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-ontology
+\ No newline at end of file
+diff --git a/.codex/skills/gnd-populate b/.codex/skills/gnd-populate
+new file mode 120000
+index 00000000..62f0d405
+--- /dev/null
++++ b/.codex/skills/gnd-populate
+@@ -0,0 +1 @@
++../../src/gnd/skills/gnd-populate
+\ No newline at end of file
+diff --git a/.gnd-planning/milestones/goal-based-skills/notes/phase-GR2-spec.md b/.gnd-planning/milestones/goal-based-skills/notes/phase-GR2-spec.md
+index ad4cf624..a2447499 100644
+--- a/.gnd-planning/milestones/goal-based-skills/notes/phase-GR2-spec.md
++++ b/.gnd-planning/milestones/goal-based-skills/notes/phase-GR2-spec.md
+@@ -1,6 +1,6 @@
+ # GR2 · Knowledge workflows and the goal router
+ 
+-Status — awaiting owner review.
++Status — owner-decided (2026-12-01).
+ 
+ ## Provenance
+ 
+@@ -34,7 +34,7 @@ Populate supports forward extraction with the bound sidecar and reverse renderin
+ 
+ ## Decisions
+ 
+-D1. Approve the five-entry scope and the staged router fallback. D2. Approve using the existing host evidence for checkpoint replay and CLI verification for held-out output. Both await the owner ruling on this spec.
++D1. Approve the five-entry scope and the staged router fallback. D2. Approve using the existing host evidence for checkpoint replay and CLI verification for held-out output. The owner approved both decisions on 2026-12-01 in response to the GR2 specification (o). The approved pre-decision bytes had SHA-256 5a7fbf115c1f033fdcf0cfe1004b6f72617b1c2530b5e4e6b6c038ec29b42946.
+ 
+ ## Tests
+ 
+diff --git a/src/gnd/skills/gnd-authoring/SKILL.md b/src/gnd/skills/gnd-authoring/SKILL.md
+index 01011978..53be3dc2 100644
+--- a/src/gnd/skills/gnd-authoring/SKILL.md
++++ b/src/gnd/skills/gnd-authoring/SKILL.md
+@@ -1,11 +1,13 @@
+ ---
+ name: gnd-authoring
+-description: Author a standalone GND ORM program from one document, independently review its verbalization, and test compression. Use for unattended formalization of findings, definitions, implications, alternatives, and their supporting facts.
++description: Legacy name for gnd-formalize. Use this entry for an explicitly requested standalone program from one document. For a shared corpus model use gnd-ontology, or gnd-populate for a fixed model.
+ ---
+ 
+ # Author a theory from text
+ 
+-Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [model from text](../gnd-model-from-text/SKILL.md). For a specified change to an existing model, select [model evolution](../gnd-model-evolve/SKILL.md).
++For single-document formalization, the goal entry is [gnd-formalize](../gnd-formalize/SKILL.md).
++
++Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [gnd-ontology](../gnd-ontology/SKILL.md). For a specified change to an existing model, select [model evolution](../gnd-model-evolve/SKILL.md).
+ 
+ ## Author call
+ 
+diff --git a/src/gnd/skills/gnd-consolidate/SKILL.md b/src/gnd/skills/gnd-consolidate/SKILL.md
+index c64c93ac..ffec87f5 100644
+--- a/src/gnd/skills/gnd-consolidate/SKILL.md
++++ b/src/gnd/skills/gnd-consolidate/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: gnd-consolidate
+-description: Review one or more ORM models for consolidation candidates, prepare a located group decision, and resume the reviewed evolution until the selected budget or threshold is reached.
++description: Legacy consolidation entry. Use gnd-ontology for redundancy within one grown model and gnd-merge for independently authored roots, including a single verified union envelope. If the sources are unclear, use gnd to distinguish them before taking action.
+ ---
+ 
+ # Consolidate ORM models
+ 
++For one root use the consolidation mode of [gnd-ontology](../gnd-ontology/SKILL.md). For independent roots use [gnd-merge](../gnd-merge/SKILL.md), including when a single file is their authenticated union. For an unspecified scope, [identify the source](../gnd/SKILL.md) first.
++
+ For multiple roots, run `gnd consolidate candidates A B [C ...] --inventory`. An authenticated union envelope can occupy the single file argument. Compare entities both within each root and across roots. In the inventory, each declaration retains its source-local ID and has a unique union alias. Use the aliases for members and citations. A local ID alone can denote different declarations in different sources. Follow the [multiple-source format](references/cross-model-inputs.md) for source binding and role proposals.
+ 
+ After publication, a request to check the merge or reason from it uses [merge sanity](../gnd-merge-sanity/SKILL.md) on the relevant premises. Keep the original models, includes, documents and receipt digest available for that check.
+diff --git a/src/gnd/skills/gnd-extract/SKILL.md b/src/gnd/skills/gnd-extract/SKILL.md
+index 2c3a3fb2..2c670eae 100644
+--- a/src/gnd/skills/gnd-extract/SKILL.md
++++ b/src/gnd/skills/gnd-extract/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: gnd-extract
+-description: Extracts an ORM population from a natural-language document — you read the document, write extracted.population.json against the model's shape-only projection, write the digest-bound extraction sidecar beside it, and run `gnd verify` over your own output. Use when asked to "extract a population from a document", "run the GND extractor", "document to population.json", or to produce the extracted half of a GND round trip. Pairs with gnd-render-doc (the other direction, population → document); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for checking a population you did not extract (`gnd verify --no-extraction`), and not for measuring extractor fidelity (`gnd fidelity`, which reads committed cases).
++description: Legacy name for the forward extraction mode of gnd-populate. Use when explicitly requested to extract one document into a fixed model with a digest-bound sidecar and verify it. For vocabulary growth use gnd-ontology.
+ ---
+ 
+ # GND Extract
+ 
++The forward operation of [gnd-populate](../gnd-populate/SKILL.md) uses this extraction contract.
++
+ ## Summary
+ 
+ **What:** you turn one document into one ORM population. **You are the extractor** — there is no provider client, no API key and no network anywhere in `gnd`; the agent reading this skill IS the model call. Your output is two files on disk, and every obligation this skill describes is discharged by a validator you are instructed to run:
+diff --git a/src/gnd/skills/gnd-formalize/SKILL.md b/src/gnd/skills/gnd-formalize/SKILL.md
+new file mode 100644
+index 00000000..0ed5f684
+--- /dev/null
++++ b/src/gnd/skills/gnd-formalize/SKILL.md
+@@ -0,0 +1,10 @@
++---
++name: gnd-formalize
++description: Use when one document needs its own standalone ORM program, population, and independent comparison with the source. Optional compression follows source review. For many documents sharing one growing ontology use gnd-ontology. For extraction against a fixed model use gnd-populate.
++---
++
++# Formalize a single document
++
++Start a fresh model for the supplied source. Follow the [authoring procedure](../gnd-authoring/SKILL.md#author-call) for model, population, source locations and verbalizations. A computed head can have a supplied row as a claim to check. Preserve its conditions, qualifiers and attribution.
++
++Give an independent reader the complete document and emitted verbalizations using the [source comparison procedure](../gnd-authoring/review.md). Report unsupported additions and omissions alongside contradictions and unassessable claims. When the user selects compression, compare the replacement program against the original source again. Return the artifacts, judgments and remaining gaps.
+diff --git a/src/gnd/skills/gnd-merge-sanity/SKILL.md b/src/gnd/skills/gnd-merge-sanity/SKILL.md
+index d9d900c6..99d52b0a 100644
+--- a/src/gnd/skills/gnd-merge-sanity/SKILL.md
++++ b/src/gnd/skills/gnd-merge-sanity/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: gnd-merge-sanity
+-description: Check a published GND consolidation against the original partial models and source passages. Use on request or before relying on a merged model to answer a question or draw an inference. Trace only the premises the answer depends on.
++description: Legacy receipt-check mode of gnd-merge. Use on explicit request or before reasoning from a published consolidation. Trace the premises back to original roots and passages. For preview, publication or recovery use gnd-merge.
+ ---
+ 
+ # Check reasoning against a merged model
+ 
++The read-only receipt operation of [gnd-merge](../gnd-merge/SKILL.md) uses this tracing procedure.
++
+ Start with the proposed conclusion, the published destination, and any supplied original roots and documents. For a reasoning request, write down the premises that could change the answer. Record the source, time, population, modality, units and qualifiers the conclusion assumes. For an explicit whole-merge check, work through the mappings and rules in batches and report what remains unchecked. Publishing a merge alone does not trigger this skill.
+ 
+ ## Follow the evidence
+diff --git a/src/gnd/skills/gnd-merge/SKILL.md b/src/gnd/skills/gnd-merge/SKILL.md
+new file mode 100644
+index 00000000..1688a6c5
+--- /dev/null
++++ b/src/gnd/skills/gnd-merge/SKILL.md
+@@ -0,0 +1,13 @@
++---
++name: gnd-merge
++description: Use to compare or preview independently built models, inspect a single authenticated union envelope containing multiple roots, publish an explicitly approved cross-model preview, recover interrupted publication, or trace a premise through an existing receipt. For redundancy within one grown model use gnd-ontology. Receipt-only requests are read-only.
++---
++
++# Work with independently authored models
++
++Select the requested operation before opening a destination.
++
++- **Inventory or preview.** Use the [cross-model contract](../gnd-consolidate/references/cross-model-inputs.md) with original roots or a verified union envelope. Bind each local identifier to its source digest. Compare cited meanings, named roles, key encodings, scope and losses. Produce the requested inventory or preview. Stop there when publication is declined.
++- **Publish.** Use the exact reviewed source bindings, mappings, documents and publication choices. Follow the contract's preview, named approval and publication sequence. A changed input needs a matching new preview and approval. Return the destination and receipt.
++- **Recover.** Use the contract's recovery operation against the interrupted publication and its original bindings. Surface discrepancies for review.
++- **Reason from or inspect a published merge.** Use the [premise-tracing procedure](../gnd-merge-sanity/SKILL.md#follow-the-evidence) on the existing receipt. Trace only the premises required by the claim, or state the scope actually checked on an explicit audit. Return supported, contradicted or unresolved findings with source evidence. Leave the destination and inputs untouched.
+diff --git a/src/gnd/skills/gnd-model-from-text/SKILL.md b/src/gnd/skills/gnd-model-from-text/SKILL.md
+index 7c5d4c8f..ef24a109 100644
+--- a/src/gnd/skills/gnd-model-from-text/SKILL.md
++++ b/src/gnd/skills/gnd-model-from-text/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: gnd-model-from-text
+-description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a domain description in a stakeholder dialogue by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
++description: Build an ORM model in a stakeholder dialogue, MVP-fast prototype or one-shot design. Legacy unattended mode for one shared model over many documents uses gnd-ontology. For an unspecified text project ask whether to model by dialogue or grow from a corpus. For standalone source formalization use gnd-formalize, or gnd-model-evolve for a targeted edit.
+ ---
+ 
+ # GND Model From Text
+ 
++Unattended corpus growth follows the checkpoints in [gnd-ontology](../gnd-ontology/SKILL.md). For a text request without an identifiable goal, [clarify the source and result](../gnd/SKILL.md) before writing.
++
+ For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
+ 
+ ## Summary
+@@ -22,7 +24,7 @@ CSDP is Halpin's canonical forward-design methodology. The user provides example
+ **When NOT to use:**
+ - Validating or checking an already-written model — `gnd validate` / `gnd check`
+ - Looking up the YAML format, constraint vocabulary, or modality policy — see [`../gnd-orm-core/SKILL.md`](../gnd-orm-core/SKILL.md) (references-only library)
+-- **Changing a model that already exists** — [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md)
++- **Making a targeted edit to a model that already exists** — [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md)
+ - **Recovering a model from existing code or schemas** — [`../gnd-model-from-code/SKILL.md`](../gnd-model-from-code/SKILL.md)
+ 
+ **Overview:**
+@@ -37,7 +39,7 @@ CSDP is Halpin's canonical forward-design methodology. The user provides example
+ 
+ For literature with conditions, negations or attributed claims, see the worked contextual assertion model in the installed example `gnd/examples/literature/assertions/`. It links a work version, predicate, participants and experiment to a passage. Raw statements and saved reviews are separate inputs.
+ 
+-## Routing: this skill authors, it never re-authors
++## Routing the dialogue modes
+ 
+ CSDP here is for a model that does not exist yet, from natural language. Two neighbouring intents look like this one at the first prompt and are not, and the difference matters before you write a line of YAML — **a fresh CSDP pass over a domain that already has a model silently discards that model's provenance**, because every constraint it emits is newly sourced and every earlier `confirmed` status is gone.
+ 
+diff --git a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+index 9168f90e..9ce701b8 100644
+--- a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
++++ b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+@@ -350,7 +350,7 @@ as written, with `gnd validate --document` as the gate. Rejected proposals go to
+ 
+ ## The consolidation round
+ 
+-After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host sets the consolidation interval. Review the whole model about every ten documents, or sooner if the shape report flags several fact types with the same role players or the entity type count exceeds the fact type count. After consolidation, use `gnd-extract` to populate the consolidated model from the source documents. When the extractor should see labelled vocabulary, build its bundle with `gnd extract MODEL --out DIR --value-lists`.
++After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host follows the [ontology checkpoint and resume rules](../../gnd-ontology/SKILL.md#document-rounds) for the scheduled interval and earlier triggers. After consolidation, [populate the fixed model](../../gnd-populate/SKILL.md) from the source documents using the gnd-extract contract. When the extractor should see labelled vocabulary, build its bundle with `gnd extract MODEL --out DIR --value-lists`.
+ 
+ When the owner selects consolidation, use the [consolidation skill](../../gnd-consolidate/SKILL.md).
+ Both workflows use the declaration inventory and [nominations format](../../gnd-consolidate/references/nominations.md).
+diff --git a/src/gnd/skills/gnd-ontology/SKILL.md b/src/gnd/skills/gnd-ontology/SKILL.md
+new file mode 100644
+index 00000000..20d31101
+--- /dev/null
++++ b/src/gnd/skills/gnd-ontology/SKILL.md
+@@ -0,0 +1,24 @@
++---
++name: gnd-ontology
++description: Use to grow one shared ontology over many papers or other documents, consolidate redundant predicates inside one grown model, or handle an early or scheduled consolidation checkpoint. Includes held-out verification and host resume. For independent roots or an authenticated union use gnd-merge. For filling a fixed model use gnd-populate.
++---
++
++# Grow one shared ontology
++
++For a request limited to redundancy inside one grown model, start with the [single-model consolidation procedure](../gnd-consolidate/SKILL.md#discover-correspondences). Return the requested review or proposal. Corpus growth starts with the ordered training documents, one authored root, and a separate held-out document. Bind each input to its ID and content digest. Check for overlap by digest, including under a different filename, before admitting a held-out result.
++
++## Document rounds
++
++1. Follow the [unattended growth procedure](../gnd-model-from-text/references/unattended-growth.md) for one document at a time. Bind additive proposals to the current root. Growth replies supply located samples for new declarations. A standalone author's computed-head claims and a fixed-model extraction have their own population contracts.
++2. Inspect shape and kind reports before the next proposal. For each shape match compare the source meanings and choose reuse, keep distinct with a reason, or nominate for consolidation. Record how flagged kinds were handled. Preserve prior evidence and qualified meanings.
++3. After a completed round, persist the ordered completed document IDs and digests, resulting model digest, last reviewed document count, and any pending checkpoint with its reason in the host's durable run evidence. The default interval is ten completed documents since the last reviewed checkpoint. Review sooner when several candidate fact types share role players or the entity-type count exceeds the fact-type count. Record a host-selected interval at the start of the run.
++4. At a due checkpoint, pause before another growth round and review the whole model. A skipped or overdue checkpoint leaves the run incomplete. Use the single-model consolidation procedure for located decisions. Apply only with scoped authorization. A declined proposal leaves a pending decision unless the reviewer explicitly chooses to keep the existing declarations. Record a reviewed keep or a completed authorized apply, its bound input and resulting digest, and the reviewed document count.
++5. On resume, match the ordered input prefix and current model digest to the host record. Resolve an interrupted apply against its existing journal before advancing. A mismatch requires reconciliation. A pending checkpoint resumes review. A completed checkpoint resumes at the first unprocessed document. Reopening the same record must neither repeat an applied decision nor count a document twice.
++
++## Frozen-model verification
++
++After consolidation, populate the fixed authored root with the [document extraction operation](../gnd-populate/SKILL.md). Freeze the reviewed model digest for held-out extraction. Keep the held-out document out of training, revision and checkpoint choices. Report the verification band and retain its bundle, population and sidecar.
++
++Report two fractions with counts. For the first, divide grown fact types supported by at least two distinct training documents by all grown fact types at the freeze. Count each fact type once and exclude seed-only declarations. For the second, divide verified held-out rows landing in fact types already supported by a training document by all verified held-out rows. Bind support to the frozen root and its source evidence. Report an unavailable ratio for a zero denominator. Report an unsuccessful extraction separately. A paused or unverified run cannot claim completion.
++
++The [host replay example](references/host-replay.md) gives executable checkpoint decisions and both count calculations for a host that already has verified evidence.
+diff --git a/src/gnd/skills/gnd-ontology/references/host-replay.md b/src/gnd/skills/gnd-ontology/references/host-replay.md
+new file mode 100644
+index 00000000..8cb1b48e
+--- /dev/null
++++ b/src/gnd/skills/gnd-ontology/references/host-replay.md
+@@ -0,0 +1,41 @@
++# Replaying a host checkpoint
++
++The host owns durable evidence and authorization. This example operates on the host's already verified data in memory. Each item in the ordered inputs is a (document ID, content digest) pair. The completed prefix is the order recorded after committed rounds. Compare both ID and bytes. Before calling, reconcile any interrupted application against the journal. Supply a resulting model digest only after confirming the completed apply or reviewed keep in that journal. Record the reviewed count and verified digest together.
++
++```python
++def next_round(inputs, completed, *, model_digest, recorded_digest, reviewed_count,
++               pending, shared_players, excess_entities, interval=10):
++    count = len(completed)
++    if interval < 1 or not 0 <= reviewed_count <= count:
++        raise ValueError("invalid review interval or count")
++    if tuple(inputs[:count]) != tuple(completed) or model_digest != recorded_digest:
++        return "reconcile", None
++    since_review = count - reviewed_count
++    if since_review > interval:
++        return "incomplete", None
++    if pending or since_review == interval or (since_review and (shared_players or excess_entities)):
++        return "review", None
++    if count == len(inputs):
++        return "verify", None
++    return "grow", inputs[count]
++```
++
++A declined apply keeps the checkpoint pending. A separately recorded decision to keep the existing declarations finishes it. The caller commits each completed round once by binding advancement to the expected input prefix and digest. A retry reads that evidence before acting. Earlier shape and kind triggers are evaluated from the reports for the current round.
++
++## Measuring held-out reuse
++
++Use source document digests as support identifiers. The support map includes only verified training evidence at the frozen model revision, including evidence for seed declarations where available. Supply all grown fact IDs, even those with no known supporting document. Pass rows only after the extraction and sidecar have verified against that same frozen model. Validate the held-out digest before running extraction as well.
++
++```python
++def reuse_counts(grown_ids, support, rows, *, training_digests, held_out_digest):
++    if held_out_digest in training_digests:
++        raise ValueError("held-out document occurred in training")
++    grown = set(grown_ids)
++    shared = sum(len(training_digests.intersection(support.get(fact, ()))) >= 2 for fact in grown)
++    total_rows = sum(len(values) for values in rows.values())
++    reused_rows = sum(len(values) for fact, values in rows.items()
++                      if training_digests.intersection(support.get(fact, ())))
++    return (shared, len(grown)), (reused_rows, total_rows)
++```
++
++Keep the numerator and denominator even when reporting a percentage. A denominator of zero makes that percentage unavailable.
+diff --git a/src/gnd/skills/gnd-orm-core/SKILL.md b/src/gnd/skills/gnd-orm-core/SKILL.md
+index 41656918..f69abcf8 100644
+--- a/src/gnd/skills/gnd-orm-core/SKILL.md
++++ b/src/gnd/skills/gnd-orm-core/SKILL.md
+@@ -14,13 +14,15 @@ validate the resulting `model.orm.yaml`.
+ 
+ ## Workflow index
+ 
++Choose a [goal](../gnd/SKILL.md), [formalize one source](../gnd-formalize/SKILL.md), [grow one ontology](../gnd-ontology/SKILL.md), [populate or render](../gnd-populate/SKILL.md), or [work with independent roots](../gnd-merge/SKILL.md).
++
+ Routing only. This skill acquires no workflow steps by listing them, and none of these skills may copy spec text out of `references/` — they link to it, so spec text keeps one home (D-07). Each row names the claim that workflow emits and the authority it does **not** hold, because a reader arriving from here is deciding which workflow to enter.
+ 
+ | Workflow | Enter it when | The claim it emits — and what it never does |
+ |---|---|---|
+ | [`../gnd-new-project/SKILL.md`](../gnd-new-project/SKILL.md) | a repository is becoming a GND project and has no `.gnd-planning/` | a one-time scaffold — `.gnd-planning/` with its `PROJECT.md` and first milestone directory, committed. It never re-scaffolds, never writes a station record, and never touches a `.planning/` another framework owns |
+ | [Author a GND theory from text](../gnd-authoring/SKILL.md) | formalize one document, independently compare its rendering, and check compression | candidate model, source-backed rows and fidelity findings |
+-| [`../gnd-model-from-text/SKILL.md`](../gnd-model-from-text/SKILL.md) | no model exists yet and the source is natural language | a new `model.orm.yaml` + verbalization. It never edits an existing model — that is evolution |
++| [`../gnd-model-from-text/SKILL.md`](../gnd-model-from-text/SKILL.md) | no model exists yet and the source is natural language | a new `model.orm.yaml` + verbalization. Corpus growth can resume an existing root via gnd-ontology |
+ | [`../gnd-merge-sanity/SKILL.md`](../gnd-merge-sanity/SKILL.md) | a question depends on a published merge | scoped exceptions and verified lineage back to the sources |
+ | [`../gnd-consolidate/SKILL.md`](../gnd-consolidate/SKILL.md) | one grown model has redundant types or facts | located candidate groups, reviewed evolution decisions and a recoverable journal |
+ | [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md) | one valid model must change | a staged proposal, an accepted blast-radius report, a model CAS, and an immutable change record — four separate claims. It never regenerates linked code; a conformance drift finding is information, not permission (D-24) |
+diff --git a/src/gnd/skills/gnd-populate/SKILL.md b/src/gnd/skills/gnd-populate/SKILL.md
+new file mode 100644
+index 00000000..0d262e7e
+--- /dev/null
++++ b/src/gnd/skills/gnd-populate/SKILL.md
+@@ -0,0 +1,10 @@
++---
++name: gnd-populate
++description: Use when filling a fixed ORM model from one source document, verifying a held-out population, or rendering a population into text for round-trip measurement. For adding vocabulary across documents use gnd-ontology. For standalone source formalization use gnd-formalize.
++---
++
++# Populate a fixed model or render its population
++
++**Document to population.** Follow the [extraction procedure](../gnd-extract/SKILL.md#workflow) against the supplied authored root, including its pinned includes. Use the extraction bundle's header template and sidecar contract. Write asserted rows supported by the document. Structured-derived results come from evaluation. Run `gnd verify MODEL extracted.population.json --artifacts DIR` and report its actual exit band. Keep unplaced claims and stretched-row feedback for the host. Changing vocabulary requires a separate growth decision.
++
++**Population to document.** Follow the [rendering procedure](../gnd-render-doc/SKILL.md#workflow) to produce the text and document manifest, then run its doccheck. A request for round-trip measurement can use that document as input to extraction in an independent context. Keep the generating population and expected answers out of that extraction context.
+diff --git a/src/gnd/skills/gnd-render-doc/SKILL.md b/src/gnd/skills/gnd-render-doc/SKILL.md
+index 6f217270..ad56af0e 100644
+--- a/src/gnd/skills/gnd-render-doc/SKILL.md
++++ b/src/gnd/skills/gnd-render-doc/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: gnd-render-doc
+-description: Renders a natural-language document from an ORM population plus the model's constraint-blind verbalization, plants the three mandatory distractor kinds, writes the digest-bound document manifest, and runs `gnd doccheck` until it exits 0. Use when asked to "render a synthetic document from a population", "GND document rendering", "population to document", or to produce the source half of a GND round trip. Pairs with gnd-extract (the other direction, document → population); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for generating the population itself (`gnd synth`), and not for measuring how well a document was read back (`gnd fidelity`).
++description: Legacy name for the reverse rendering mode of gnd-populate. Use when explicitly requested to render a document and manifest from a population. For forward extraction select gnd-populate in extraction mode.
+ ---
+ 
+ # GND Render Doc
+ 
++The reverse operation of [gnd-populate](../gnd-populate/SKILL.md) uses this rendering contract.
++
+ ## Summary
+ 
+ **What:** you turn one population into one document that a person could plausibly have written, plant material that is deliberately NOT in the population, and record what you planted. **You are the renderer** — there is no provider client, no API key and no network anywhere in `gnd`; the agent reading this skill IS the model call. Your output is two files on disk, and one command decides whether they are acceptable:
+diff --git a/src/gnd/skills/gnd-solve/SKILL.md b/src/gnd/skills/gnd-solve/SKILL.md
+index 3c07b50d..84fa8963 100644
+--- a/src/gnd/skills/gnd-solve/SKILL.md
++++ b/src/gnd/skills/gnd-solve/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: gnd-solve
+-description: A process guide for the full nine-station GND loop. The `gnd solve` harness owns the ordered validate, synth, codegen, exp-run, and conformance command walk; this skill points to that command's help while retaining the routes and stable station numbers for opening a project, authoring or recovering a model, implementing and shipping a slice, evolving the model, and advisory review. Use when asked to "solve a problem with GND end to end", "walk the GND loop", or "which GND skill comes next". The skill invokes no sibling skill and emits no claim; the harness runs five `gnd` subcommands whose claims remain separate.
++description: Use for the full software development station walk and the gnd solve harness. When asked only which workflow fits a goal, or when gnd-solve is named without an outcome, use gnd to route or clarify before executing stations.
+ ---
+ 
+ # GND Solve
+diff --git a/src/gnd/skills/gnd/SKILL.md b/src/gnd/skills/gnd/SKILL.md
+new file mode 100644
+index 00000000..65f7363d
+--- /dev/null
++++ b/src/gnd/skills/gnd/SKILL.md
+@@ -0,0 +1,23 @@
++---
++name: gnd
++description: Choose a GND workflow when asked which skill to use, or when the source or intended result is unclear. Use for ambiguous legacy requests such as “use gnd-model-from-text”, “use gnd-consolidate”, or “use gnd-solve” without a goal. Recommend the destination or ask one distinguishing question and stop. For an explicit artifact request use gnd-formalize, gnd-ontology, gnd-populate, gnd-merge, or the relevant modeling or software skill.
++---
++
++# Choose a GND workflow
++
++Identify the source and the desired result from the request. If both are known, name the destination and operation. A routing question ends with that recommendation. If information is missing, ask only for the distinction that changes the operation. Keep files and external services untouched while waiting for the answer.
++
++| Source and requested result | Destination |
++|---|---|
++| One paper, a standalone formal account of its claims | [Formalize](../gnd-formalize/SKILL.md) |
++| Many documents, one shared vocabulary, or redundant declarations within one grown model | [Grow or consolidate an ontology](../gnd-ontology/SKILL.md) |
++| A fixed model and a document to extract, or a population to render | [Populate or render](../gnd-populate/SKILL.md) |
++| Independently authored roots to compare, a verified union envelope, or a published merge whose premises need tracing | [Merge](../gnd-merge/SKILL.md) |
++| Stakeholder dialogue, recovered code, or GSD requirements | [Model from text](../gnd-model-from-text/SKILL.md), [recover from code](../gnd-model-from-code/SKILL.md), or [adopt](../gnd-adopt/SKILL.md) |
++| A database schema | Start with external schema-to-ORM modeling, then import its RAI ORM output with `gnd import rai-orm` |
++| A specific edit to an existing model | [Model evolution](../gnd-model-evolve/SKILL.md) |
++| Labelled examples, pair overlap, or multi-valued discovery groups | [Induce](../gnd-induce/SKILL.md), [judge fact types](../gnd-judge-fact-types/SKILL.md), or [model multivalued groups](../gnd-model-multivalued/SKILL.md) |
++| A software station walk or one specific step | [Solve](../gnd-solve/SKILL.md), [new project](../gnd-new-project/SKILL.md), [code generation](../gnd-codegen/SKILL.md), [experiment](../gnd-dev-session/SKILL.md), or [conformance](../gnd-conformance/SKILL.md) |
++| Export, format reference, or external plan review | [Export](../gnd-export/SKILL.md), [ORM reference](../gnd-orm-core/SKILL.md), [full review](../gnd-review-panel/SKILL.md), or [light review](../gnd-review-panel-light/SKILL.md) |
++
++For “consolidate my work”, establish whether the declarations belong to one model or several independent roots. For “model from text”, distinguish stakeholder dialogue from corpus growth. For “use solve”, distinguish advice about the next step from executing the software walk. A single file containing a verified union can represent several independent roots.
+diff --git a/tests/test_goal_knowledge_workflows.py b/tests/test_goal_knowledge_workflows.py
+new file mode 100644
+index 00000000..e8a329af
+--- /dev/null
++++ b/tests/test_goal_knowledge_workflows.py
+@@ -0,0 +1,97 @@
++"""Replay the published GR2 host examples and check their extraction boundary."""
++
++import hashlib
++import json
++from pathlib import Path
++
++import pytest
++from support.cli_runner import run_main
++from support.markdown_sections import markdown_blocks
++
++ROOT = Path(__file__).resolve().parents[1]
++REFERENCE = ROOT / "src/gnd/skills/gnd-ontology/references/host-replay.md"
++EXTRACTION = Path(__file__).parent / "fixtures/extraction-feedback"
++
++
++@pytest.fixture(scope="module")
++def examples():
++    namespace = {}
++    for block in markdown_blocks(REFERENCE.read_text()):
++        if block.kind == "fence" and block.info == "python":
++            # Execute only the repository-owned, fixed-path host example.
++            exec(compile(block.text, str(REFERENCE), "exec"), namespace)  # noqa: S102
++    return namespace
++
++
++def state(count, **overrides):
++    inputs = [(f"paper-{i}", hashlib.sha256(str(i).encode()).hexdigest()) for i in range(12)]
++    return {
++        "inputs": inputs, "completed": inputs[:count], "recorded_digest": "revision-A",
++        "model_digest": "revision-A", "reviewed_count": 0, "pending": False,
++        "shared_players": False, "excess_entities": False, **overrides,
++    }
++
++
++@pytest.mark.parametrize(("count", "overrides", "decision"), [
++    (9, {}, "grow"), (10, {}, "review"), (11, {}, "incomplete"),
++    (3, {"shared_players": True}, "review"), (4, {"excess_entities": True}, "review"),
++    (4, {"pending": True}, "review"), (3, {"interval": 3}, "review"),
++    (8, {"model_digest": "other"}, "reconcile"),
++    (12, {"reviewed_count": 10}, "verify"),
++])
++def test_document_round_boundaries(examples, count, overrides, decision):
++    evidence = state(count, **overrides)
++    expected = evidence["inputs"][count] if decision == "grow" else None
++    assert examples["next_round"](**evidence) == (decision, expected)
++
++
++@pytest.mark.parametrize("result_digest", ["revision-A", "applied-revision"])
++def test_reviewed_keep_or_apply_resumes_once(examples, result_digest):
++    step = examples["next_round"]
++    pending = state(10, pending=True)
++    assert step(**pending) == ("review", None)  # owner declined apply
++    reviewed = state(10, reviewed_count=10, model_digest=result_digest, recorded_digest=result_digest)
++    expected = ("grow", reviewed["inputs"][10])
++    assert step(**reviewed) == expected
++    assert step(**reviewed) == expected
++    reviewed["completed"].append(expected[1])
++    assert step(**reviewed) == ("grow", reviewed["inputs"][11])
++    reviewed["completed"][0] = ("renamed", reviewed["inputs"][0][1])
++    assert step(**reviewed) == ("reconcile", None)
++
++
++def test_distinct_training_support_and_empty_measurement(examples):
++    counts = examples["reuse_counts"]
++    options = {"training_digests": {"a", "b"}, "held_out_digest": "c"}
++    rows = {"shared": [1, 2], "new": [3], "supported_seed": [4]}
++    support = {"shared": ["a", "a", "b"], "single": ["a", "a"], "supported_seed": ["b"]}
++    assert counts(["shared", "single", "new"], support, rows, **options) == ((1, 3), (3, 4))
++    assert counts([], {}, {}, **options) == ((0, 0), (0, 0))
++    with pytest.raises(ValueError, match="occurred in training"):
++        counts([], {}, {}, training_digests={"c"}, held_out_digest="c")
++
++
++def test_verify_population_from_disjoint_document(examples, tmp_path, monkeypatch):
++    monkeypatch.chdir(tmp_path)
++    model = Path("model.orm.yaml")
++    model.write_bytes((EXTRACTION / model).read_bytes())
++    digest = hashlib.sha256(model.read_bytes()).hexdigest()
++    assert run_main(["extract", str(model), "--out", "bundle"]).returncode == 0
++    document = Path("held-out.txt")
++    document.write_text("Orion reported MAE 7.\n")
++    source_digest = hashlib.sha256(document.read_bytes()).hexdigest()
++    pop = json.loads((EXTRACTION / "extracted.population.json").read_bytes())
++    pop["facts"]["run_metric_value"] = [{"run": "Orion", "metric": "MAE", "value": 7}]
++    output = Path("extracted.population.json")
++    output.write_text(json.dumps(pop))
++    sidecar = json.loads((EXTRACTION / "extracted.population.extraction.json").read_bytes())
++    sidecar.update(document=document.name, document_sha256=source_digest,
++                   population_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
++                   feedback={"unplaced": [], "stretched": []})
++    output.with_suffix(".extraction.json").write_text(json.dumps(sidecar))
++    result = run_main(["verify", str(model), str(output), "--artifacts", "bundle", "--format", "json"])
++    assert result.returncode == 0, (result.stdout, result.stderr)
++    assert hashlib.sha256(model.read_bytes()).hexdigest() == digest
++    training = {d["sha256"] for d in json.loads(model.read_bytes())["source"]["documents"]}
++    assert examples["reuse_counts"](["run_metric_value"], {"run_metric_value": training}, pop["facts"],
++                                    training_digests=training, held_out_digest=source_digest) == ((0, 1), (1, 1))
+diff --git a/tests/test_install.py b/tests/test_install.py
+index c4da2ddd..68164825 100644
+--- a/tests/test_install.py
++++ b/tests/test_install.py
+@@ -1620,12 +1620,29 @@ def test_no_installer_control_flow_branches_on_a_skill_name(tmp_path: Path) -> N
+             ):
+                 docstrings.add(id(first.value))
+ 
++    # The goal router shares its name with the Python package and executable.
++    # Exempt only those lookup arguments. A skill-keyed comparison anywhere
++    # else, including in one of these functions, still fails the guard.
++    lookup_arguments = {
++        ("packaged_skills_root", "files"),
++        ("executable_directory", "candidate.name.startswith"),
++        ("executable_directory", "shutil.which"),
++    }
++    package_or_executable = {
++        id(call.args[0])
++        for function in tree.body if isinstance(function, ast.FunctionDef)
++        for call in ast.walk(function) if isinstance(call, ast.Call) and call.args
++        if (function.name, ast.unparse(call.func)) in lookup_arguments
++        and isinstance(call.args[0], ast.Constant) and call.args[0].value == install.__package__
++    }
++
+     offenders = [
+         node.value
+         for node in ast.walk(tree)
+         if isinstance(node, ast.Constant)
+         and isinstance(node.value, str)
+         and id(node) not in docstrings
++        and id(node) not in package_or_executable
+         and node.value in EXPECTED_SKILL_NAMES
+     ]
+     assert not offenders, (
+diff --git a/tests/test_merge_sanity.py b/tests/test_merge_sanity.py
+index 514dad81..8862b648 100644
+--- a/tests/test_merge_sanity.py
++++ b/tests/test_merge_sanity.py
+@@ -49,7 +49,12 @@ def test_trace_published_row_and_detect_a_bad_merge(tmp_path, capsys):
+     )
+     originals = ("--source", FIXTURE / "A.json", "--source", FIXTURE / "B.json")
+     documents = ("--document", FIXTURE / "A.txt", "--document", FIXTURE / "B.txt")
++    def published_files():
++        return {p.relative_to(dest): p.read_bytes() for p in dest.rglob("*") if p.is_file()}
++
++    before = published_files()
+     code, result = trace(dest, binding, *originals, *documents)
++    assert published_files() == before
+     assert code == 0, result
+     assert result["evidence"]
+     for witness in result["evidence"]:
+diff --git a/tests/test_packaged_skills.py b/tests/test_packaged_skills.py
+index 74131048..759da872 100644
+--- a/tests/test_packaged_skills.py
++++ b/tests/test_packaged_skills.py
+@@ -16,9 +16,9 @@ import pytest
+ 
+ from gnd import DEV_VERSION, DISTRIBUTION, resolve_version
+ 
+-EXPECTED_SKILL_FILE_COUNT = 80
+-EXPECTED_SKILL_NAMES = frozenset({'gnd-merge-sanity', 'gnd-authoring', 'gnd-consolidate', 'gnd-adopt', 'gnd-induce', 'gnd-judge-fact-types', 'gnd-model-multivalued', 'gnd-codegen', 'gnd-conformance', 'gnd-dev-session', 'gnd-extract', 'gnd-export', 'gnd-model-evolve', 'gnd-model-from-code', 'gnd-model-from-text', 'gnd-new-project', 'gnd-orm-core', 'gnd-render-doc', 'gnd-review-panel', 'gnd-review-panel-light', 'gnd-solve', 'gnd-update-review-panel'})
+-EXPECTED_SKILL_FILES = frozenset({'gnd-authoring/SKILL.md', 'gnd-authoring/review.md', 'gnd-consolidate/SKILL.md', 'gnd-consolidate/references/nominations.md', 'gnd-induce/SKILL.md', 'gnd-orm-core/references/labels.schema.json', 'gnd-judge-fact-types/SKILL.md', 'gnd-model-multivalued/SKILL.md', 'gnd-orm-core/references/type-evidence.schema.json', 'gnd-orm-core/references/type-judgements.schema.json', 'gnd-dev-session/references/judgment-contract.md', 'gnd-adopt/SKILL.md', 'gnd-adopt/migration.schema.json', 'gnd-adopt/references/gsd-environment-cleanup.md', 'gnd-adopt/references/gsd-mapping.md', 'gnd-adopt/scripts/verify_migration.py', 'gnd-codegen/SKILL.md', 'gnd-codegen/references/architecture-contract.md', 'gnd-codegen/references/codegen-contract.md', 'gnd-conformance/SKILL.md', 'gnd-conformance/references/conformance-contract.md', 'gnd-dev-session/SKILL.md', 'gnd-dev-session/references/session-v7-contract.md', 'gnd-export/SKILL.md', 'gnd-export/references/export-contract.md', 'gnd-export/references/witness-contract.md', 'gnd-export/references/witness.schema.json', 'gnd-extract/SKILL.md', 'gnd-extract/references/extraction-contract.md', 'gnd-model-evolve/SKILL.md', 'gnd-model-evolve/references/evolution-contract.md', 'gnd-model-from-code/SKILL.md', 'gnd-model-from-code/references/recovery-contract.md', 'gnd-model-from-text/SKILL.md', 'gnd-model-from-text/USAGE.md', 'gnd-model-from-text/evals/README.md', 'gnd-model-from-text/evals/cases.json', 'gnd-model-from-text/evals/expected/synthetic_good_user.orm.yaml', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/README.md', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/dialogue.md', 'gnd-model-from-text/evals/reviewability_checklist.md', 'gnd-model-from-text/examples/library_with_subtypes.dialogue.md', 'gnd-model-from-text/examples/library_with_subtypes.orm.yaml', 'gnd-model-from-text/examples/movie_catalog.dialogue.md', 'gnd-model-from-text/examples/movie_catalog.orm.yaml', 'gnd-model-from-text/examples/objectification_in_enrollment.dialogue.md', 'gnd-model-from-text/examples/objectification_in_enrollment.orm.yaml', 'gnd-model-from-text/examples/reference_scheme_elicitation.dialogue.md', 'gnd-model-from-text/examples/reference_scheme_elicitation.orm.yaml', 'gnd-model-from-text/references/csdp-workflow.md', 'gnd-model-from-text/references/dialogue-patterns.md', 'gnd-model-from-text/references/unattended-growth.md', 'gnd-model-from-text/scripts/validate_model.py', 'gnd-new-project/SKILL.md', 'gnd-orm-core/SKILL.md', 'gnd-orm-core/references/constraint-inference.md', 'gnd-orm-core/references/coverage-and-element-addressing.md', 'gnd-orm-core/references/constraint-reference.md', 'gnd-orm-core/references/halpin-posture.md', 'gnd-orm-core/references/milestone-record-format.md', 'gnd-orm-core/references/orm-meta.schema.json', 'gnd-orm-core/references/population-format.md', 'gnd-orm-core/references/population.schema.json', 'gnd-orm-core/references/provenance-and-modality.md', 'gnd-orm-core/references/representation-format.md', 'gnd-orm-core/references/steps.schema.json', 'gnd-orm-core/references/verbalization-patterns.md', 'gnd-render-doc/SKILL.md', 'gnd-render-doc/references/rendering-contract.md', 'gnd-review-panel/SKILL.md', 'gnd-review-panel/references/review-contract.md', 'gnd-review-panel-light/SKILL.md', 'gnd-solve/SKILL.md', 'gnd-update-review-panel/SKILL.md', 'gnd-update-review-panel/agents/openai.yaml', 'gnd-update-review-panel/scripts/update_harnesses.py'})
++EXPECTED_SKILL_FILE_COUNT = 86
++EXPECTED_SKILL_NAMES = frozenset({'gnd', 'gnd-formalize', 'gnd-ontology', 'gnd-populate', 'gnd-merge', 'gnd-merge-sanity', 'gnd-authoring', 'gnd-consolidate', 'gnd-adopt', 'gnd-induce', 'gnd-judge-fact-types', 'gnd-model-multivalued', 'gnd-codegen', 'gnd-conformance', 'gnd-dev-session', 'gnd-extract', 'gnd-export', 'gnd-model-evolve', 'gnd-model-from-code', 'gnd-model-from-text', 'gnd-new-project', 'gnd-orm-core', 'gnd-render-doc', 'gnd-review-panel', 'gnd-review-panel-light', 'gnd-solve', 'gnd-update-review-panel'})
++EXPECTED_SKILL_FILES = frozenset({'gnd-ontology/references/host-replay.md', 'gnd/SKILL.md', 'gnd-formalize/SKILL.md', 'gnd-ontology/SKILL.md', 'gnd-populate/SKILL.md', 'gnd-merge/SKILL.md', 'gnd-authoring/SKILL.md', 'gnd-authoring/review.md', 'gnd-consolidate/SKILL.md', 'gnd-consolidate/references/nominations.md', 'gnd-induce/SKILL.md', 'gnd-orm-core/references/labels.schema.json', 'gnd-judge-fact-types/SKILL.md', 'gnd-model-multivalued/SKILL.md', 'gnd-orm-core/references/type-evidence.schema.json', 'gnd-orm-core/references/type-judgements.schema.json', 'gnd-dev-session/references/judgment-contract.md', 'gnd-adopt/SKILL.md', 'gnd-adopt/migration.schema.json', 'gnd-adopt/references/gsd-environment-cleanup.md', 'gnd-adopt/references/gsd-mapping.md', 'gnd-adopt/scripts/verify_migration.py', 'gnd-codegen/SKILL.md', 'gnd-codegen/references/architecture-contract.md', 'gnd-codegen/references/codegen-contract.md', 'gnd-conformance/SKILL.md', 'gnd-conformance/references/conformance-contract.md', 'gnd-dev-session/SKILL.md', 'gnd-dev-session/references/session-v7-contract.md', 'gnd-export/SKILL.md', 'gnd-export/references/export-contract.md', 'gnd-export/references/witness-contract.md', 'gnd-export/references/witness.schema.json', 'gnd-extract/SKILL.md', 'gnd-extract/references/extraction-contract.md', 'gnd-model-evolve/SKILL.md', 'gnd-model-evolve/references/evolution-contract.md', 'gnd-model-from-code/SKILL.md', 'gnd-model-from-code/references/recovery-contract.md', 'gnd-model-from-text/SKILL.md', 'gnd-model-from-text/USAGE.md', 'gnd-model-from-text/evals/README.md', 'gnd-model-from-text/evals/cases.json', 'gnd-model-from-text/evals/expected/synthetic_good_user.orm.yaml', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/README.md', 'gnd-model-from-text/evals/fixtures/synthetic_good_user/dialogue.md', 'gnd-model-from-text/evals/reviewability_checklist.md', 'gnd-model-from-text/examples/library_with_subtypes.dialogue.md', 'gnd-model-from-text/examples/library_with_subtypes.orm.yaml', 'gnd-model-from-text/examples/movie_catalog.dialogue.md', 'gnd-model-from-text/examples/movie_catalog.orm.yaml', 'gnd-model-from-text/examples/objectification_in_enrollment.dialogue.md', 'gnd-model-from-text/examples/objectification_in_enrollment.orm.yaml', 'gnd-model-from-text/examples/reference_scheme_elicitation.dialogue.md', 'gnd-model-from-text/examples/reference_scheme_elicitation.orm.yaml', 'gnd-model-from-text/references/csdp-workflow.md', 'gnd-model-from-text/references/dialogue-patterns.md', 'gnd-model-from-text/references/unattended-growth.md', 'gnd-model-from-text/scripts/validate_model.py', 'gnd-new-project/SKILL.md', 'gnd-orm-core/SKILL.md', 'gnd-orm-core/references/constraint-inference.md', 'gnd-orm-core/references/coverage-and-element-addressing.md', 'gnd-orm-core/references/constraint-reference.md', 'gnd-orm-core/references/halpin-posture.md', 'gnd-orm-core/references/milestone-record-format.md', 'gnd-orm-core/references/orm-meta.schema.json', 'gnd-orm-core/references/population-format.md', 'gnd-orm-core/references/population.schema.json', 'gnd-orm-core/references/provenance-and-modality.md', 'gnd-orm-core/references/representation-format.md', 'gnd-orm-core/references/steps.schema.json', 'gnd-orm-core/references/verbalization-patterns.md', 'gnd-render-doc/SKILL.md', 'gnd-render-doc/references/rendering-contract.md', 'gnd-review-panel/SKILL.md', 'gnd-review-panel/references/review-contract.md', 'gnd-review-panel-light/SKILL.md', 'gnd-solve/SKILL.md', 'gnd-update-review-panel/SKILL.md', 'gnd-update-review-panel/agents/openai.yaml', 'gnd-update-review-panel/scripts/update_harnesses.py'})
+ FROZEN_BASE_DEPENDENCIES = {'jsonschema', 'pydantic', 'ruamel-yaml'}
+ PEP723_SIBLING_SCHEMA = 'gnd-orm-core/references/orm-meta.schema.json'
+ # The skill link inventory: every (file, relative target) edge in the packaged tree, and how many
+@@ -33,8 +33,9 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-adopt/SKILL.md', '../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71'),
+     ('gnd-adopt/SKILL.md', '../gnd-orm-core/references/representation-format.md#fixed-reference-populations-version-4'),
+     ('gnd-adopt/references/gsd-mapping.md', '../../gnd-orm-core/references/provenance-and-modality.md'),
++    ('gnd-authoring/SKILL.md', '../gnd-formalize/SKILL.md'),
+     ('gnd-authoring/SKILL.md', '../gnd-model-evolve/SKILL.md'),
+-    ('gnd-authoring/SKILL.md', '../gnd-model-from-text/SKILL.md'),
++    ('gnd-authoring/SKILL.md', '../gnd-ontology/SKILL.md'),
+     ('gnd-authoring/SKILL.md', '../gnd-orm-core/references/constraint-reference.md'),
+     ('gnd-authoring/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
+     ('gnd-authoring/SKILL.md', '../gnd-orm-core/references/population-format.md'),
+@@ -67,6 +68,9 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-conformance/SKILL.md', '../gnd-review-panel/SKILL.md'),
+     ('gnd-conformance/references/conformance-contract.md', '../SKILL.md'),
+     ('gnd-consolidate/SKILL.md', '../gnd-merge-sanity/SKILL.md'),
++    ('gnd-consolidate/SKILL.md', '../gnd-merge/SKILL.md'),
++    ('gnd-consolidate/SKILL.md', '../gnd-ontology/SKILL.md'),
++    ('gnd-consolidate/SKILL.md', '../gnd/SKILL.md'),
+     ('gnd-consolidate/references/cross-model-inputs.md', '../../gnd-authoring/review.md'),
+     ('gnd-dev-session/SKILL.md', '../gnd-codegen/SKILL.md'),
+     ('gnd-dev-session/SKILL.md', '../gnd-conformance/SKILL.md'),
+@@ -96,10 +100,13 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-extract/SKILL.md', '../gnd-orm-core/references/population-format.md#deterministic-document-extraction-covers'),
+     ('gnd-extract/SKILL.md', '../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71'),
+     ('gnd-extract/SKILL.md', '../gnd-orm-core/references/representation-format.md#fixed-reference-populations-version-4'),
++    ('gnd-extract/SKILL.md', '../gnd-populate/SKILL.md'),
+     ('gnd-extract/SKILL.md', '../gnd-render-doc/SKILL.md'),
+     ('gnd-extract/references/extraction-contract.md', '../../gnd-dev-session/references/judgment-contract.md'),
+     ('gnd-extract/references/extraction-contract.md', '../../gnd-orm-core/references/population-format.md#deterministic-document-extraction-covers'),
+     ('gnd-extract/references/extraction-contract.md', '../SKILL.md'),
++    ('gnd-formalize/SKILL.md', '../gnd-authoring/SKILL.md#author-call'),
++    ('gnd-formalize/SKILL.md', '../gnd-authoring/review.md'),
+     ('gnd-induce/SKILL.md', '../gnd-dev-session/SKILL.md'),
+     ('gnd-induce/SKILL.md', '../gnd-export/SKILL.md'),
+     ('gnd-induce/SKILL.md', '../gnd-judge-fact-types/SKILL.md'),
+@@ -116,6 +123,9 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-judge-fact-types/SKILL.md', '../gnd-orm-core/references/provenance-and-modality.md'),
+     ('gnd-judge-fact-types/SKILL.md', '../gnd-orm-core/references/type-evidence.schema.json'),
+     ('gnd-judge-fact-types/SKILL.md', '../gnd-orm-core/references/type-judgements.schema.json'),
++    ('gnd-merge-sanity/SKILL.md', '../gnd-merge/SKILL.md'),
++    ('gnd-merge/SKILL.md', '../gnd-consolidate/references/cross-model-inputs.md'),
++    ('gnd-merge/SKILL.md', '../gnd-merge-sanity/SKILL.md#follow-the-evidence'),
+     ('gnd-model-evolve/SKILL.md', '../gnd-conformance/references/conformance-contract.md'),
+     ('gnd-model-evolve/SKILL.md', '../gnd-induce/SKILL.md'),
+     ('gnd-model-evolve/SKILL.md', '../gnd-new-project/SKILL.md'),
+@@ -144,6 +154,7 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-model-from-text/SKILL.md', '../gnd-model-evolve/SKILL.md'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-model-from-code/SKILL.md'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-new-project/SKILL.md'),
++    ('gnd-model-from-text/SKILL.md', '../gnd-ontology/SKILL.md'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/SKILL.md'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/references/constraint-inference.md'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/references/constraint-reference.md'),
+@@ -158,6 +169,7 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/references/representation-format.md#model-includes-version-5'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/references/representation-format.md#repair-annotations'),
+     ('gnd-model-from-text/SKILL.md', '../gnd-orm-core/references/verbalization-patterns.md'),
++    ('gnd-model-from-text/SKILL.md', '../gnd/SKILL.md'),
+     ('gnd-model-from-text/USAGE.md', '../gnd-orm-core/SKILL.md'),
+     ('gnd-model-from-text/USAGE.md', '../gnd-orm-core/references/constraint-inference.md'),
+     ('gnd-model-from-text/USAGE.md', '../gnd-orm-core/references/provenance-and-modality.md'),
+@@ -176,6 +188,7 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-model-evolve/references/evolution-contract.md#additive-policy'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-model-evolve/references/evolution-contract.md#population-check'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-model-evolve/references/evolution-contract.md#stable-locators'),
++    ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-ontology/SKILL.md#document-rounds'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-orm-core/references/constraint-inference.md'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-orm-core/references/constraint-reference.md'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-orm-core/references/provenance-and-modality.md#evolve-admission-d-12'),
+@@ -183,6 +196,7 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-orm-core/references/representation-format.md#extraction-flattening-record'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-orm-core/references/representation-format.md#unattended-source'),
++    ('gnd-model-from-text/references/unattended-growth.md', '../../gnd-populate/SKILL.md'),
+     ('gnd-model-from-text/references/unattended-growth.md', '../SKILL.md'),
+     ('gnd-model-multivalued/SKILL.md', '../gnd-judge-fact-types/SKILL.md'),
+     ('gnd-model-multivalued/SKILL.md', '../gnd-model-evolve/SKILL.md'),
+@@ -196,6 +210,9 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-new-project/SKILL.md', '../gnd-orm-core/references/coverage-and-element-addressing.md'),
+     ('gnd-new-project/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
+     ('gnd-new-project/SKILL.md', '../gnd-solve/SKILL.md'),
++    ('gnd-ontology/SKILL.md', '../gnd-consolidate/SKILL.md#discover-correspondences'),
++    ('gnd-ontology/SKILL.md', '../gnd-model-from-text/references/unattended-growth.md'),
++    ('gnd-ontology/SKILL.md', '../gnd-populate/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-adopt/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-authoring/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-codegen/SKILL.md'),
+@@ -205,24 +222,31 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-orm-core/SKILL.md', '../gnd-dev-session/references/judgment-contract.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-export/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-extract/SKILL.md'),
++    ('gnd-orm-core/SKILL.md', '../gnd-formalize/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-induce/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-judge-fact-types/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-merge-sanity/SKILL.md'),
++    ('gnd-orm-core/SKILL.md', '../gnd-merge/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-model-evolve/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-model-from-code/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-model-from-text/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-model-multivalued/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-new-project/SKILL.md'),
++    ('gnd-orm-core/SKILL.md', '../gnd-ontology/SKILL.md'),
++    ('gnd-orm-core/SKILL.md', '../gnd-populate/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-render-doc/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-review-panel-light/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-review-panel/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-solve/SKILL.md'),
+     ('gnd-orm-core/SKILL.md', '../gnd-update-review-panel/SKILL.md'),
++    ('gnd-orm-core/SKILL.md', '../gnd/SKILL.md'),
+     ('gnd-orm-core/references/milestone-record-format.md', '../../gnd-new-project/SKILL.md'),
+     ('gnd-orm-core/references/milestone-record-format.md', '../../gnd-solve/SKILL.md'),
+     ('gnd-orm-core/references/population-format.md', '../../gnd-dev-session/references/judgment-contract.md'),
+     ('gnd-orm-core/references/representation-format.md', '../../gnd-dev-session/references/judgment-contract.md'),
+     ('gnd-orm-core/references/representation-format.md', '../../gnd-dev-session/references/session-v7-contract.md'),
++    ('gnd-populate/SKILL.md', '../gnd-extract/SKILL.md#workflow'),
++    ('gnd-populate/SKILL.md', '../gnd-render-doc/SKILL.md#workflow'),
+     ('gnd-render-doc/SKILL.md', '../gnd-dev-session/references/judgment-contract.md'),
+     ('gnd-render-doc/SKILL.md', '../gnd-export/SKILL.md'),
+     ('gnd-render-doc/SKILL.md', '../gnd-extract/SKILL.md'),
+@@ -232,6 +256,7 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-render-doc/SKILL.md', '../gnd-orm-core/references/population-format.md'),
+     ('gnd-render-doc/SKILL.md', '../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71'),
+     ('gnd-render-doc/SKILL.md', '../gnd-orm-core/references/representation-format.md#fixed-reference-populations-version-4'),
++    ('gnd-render-doc/SKILL.md', '../gnd-populate/SKILL.md'),
+     ('gnd-render-doc/references/rendering-contract.md', '../../gnd-dev-session/references/judgment-contract.md'),
+     ('gnd-render-doc/references/rendering-contract.md', '../SKILL.md'),
+     ('gnd-review-panel-light/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
+@@ -258,8 +283,28 @@ RELATIVE_LINKS = frozenset({
+     ('gnd-solve/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
+     ('gnd-solve/SKILL.md', '../gnd-review-panel/SKILL.md'),
+     ('gnd-update-review-panel/SKILL.md', '../gnd-orm-core/references/milestone-record-format.md'),
++    ('gnd/SKILL.md', '../gnd-adopt/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-codegen/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-conformance/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-dev-session/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-export/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-formalize/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-induce/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-judge-fact-types/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-merge/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-model-evolve/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-model-from-code/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-model-from-text/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-model-multivalued/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-new-project/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-ontology/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-orm-core/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-populate/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-review-panel-light/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-review-panel/SKILL.md'),
++    ('gnd/SKILL.md', '../gnd-solve/SKILL.md'),
+ })
+-RELATIVE_LINK_COUNT = 280
++RELATIVE_LINK_COUNT = 325
+ # MC3 and MC4 normative edges, damaged one at a time by the include-edge test below.
+ MC3_INCLUDE_EDGE = ('gnd-model-evolve/references/evolution-contract.md',
+                     '../../gnd-orm-core/references/representation-format.md#model-includes-version-5')
+@@ -311,7 +356,7 @@ def test_the_packaged_tree_holds_exactly_the_named_skills() -> None:
+     assert root.is_dir(), 'gnd/skills resource directory is absent (see the sibling test)'
+     names = {rel.split('/')[0] for rel, _ in iter_skill_files(root)}
+     assert names == EXPECTED_SKILL_NAMES, f'packaged skills are {sorted(names)}, expected {sorted(EXPECTED_SKILL_NAMES)}.\n  missing: {sorted(EXPECTED_SKILL_NAMES - names)}\n  extra:   {sorted(names - EXPECTED_SKILL_NAMES)}'
+-    assert len(EXPECTED_SKILL_NAMES) == 22, 'the packaged surface is exactly the named skills; another is a decision with a plan behind it, not an edit to this literal'
++    assert len(EXPECTED_SKILL_NAMES) == 27, 'the packaged surface is exactly the named skills; another is a decision with a plan behind it, not an edit to this literal'
+ 
+ def _relative_links(root: Traversable) -> tuple[set[tuple[str, str]], int, list[str]]:
+     """Every (file, relative target) edge of the packaged skill tree, the number of link occurrences,
+diff --git a/tests/test_unattended_growth_guidance.py b/tests/test_unattended_growth_guidance.py
+index c61a3301..6feea108 100644
+--- a/tests/test_unattended_growth_guidance.py
++++ b/tests/test_unattended_growth_guidance.py
+@@ -476,8 +476,8 @@ def test_go4_close_a_code_span_may_continue_onto_the_next_line() -> None:
+ 
+ @pytest.mark.parametrize("action", [
+     "pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal",
+-    "The host sets the consolidation interval. Review the whole model about every ten documents",
+-    "After consolidation, use `gnd-extract` to populate the consolidated model from the source documents",
++    "[ontology checkpoint and resume rules](../../gnd-ontology/SKILL.md#document-rounds)",
++    "[populate the fixed model](../../gnd-populate/SKILL.md) from the source documents",
+ ])
+ def test_consolidation_paragraph_names_each_handoff(action):
+     from support.markdown_sections import section_blocks

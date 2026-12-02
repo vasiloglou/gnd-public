@@ -120,3 +120,5 @@ shape selection use gnd.constraint_families.FAMILIES. Keep shared refusal and
 vacuity precedence outside family-specific algorithms. The production branch
 evidence registry remains a separate inventory. Preserve every historical import
 shim until a separately approved retirement after the first release following RF6.
+
+When changing skill discovery, update the [goal-based catalog and migration table](docs/agents/skill-migration.md). Verify the wheel and both marketplace manifests against the same inventory.

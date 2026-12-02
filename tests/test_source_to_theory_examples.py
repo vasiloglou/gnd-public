@@ -275,7 +275,8 @@ def test_fixture_and_prompt_manifest():
     # The ST1 receipt names the prototype prompt bytes. ST2 ships successor prompts.
     snapshot = HOME / "st2/st1-prompt-snapshot"
     historical = {"src/gnd/skills/gnd-authoring/SKILL.md": snapshot / "guide.txt",
-                  "src/gnd/skills/gnd-authoring/review.md": snapshot / "reader.txt"}
+                  "src/gnd/skills/gnd-authoring/review.md": snapshot / "reader.txt",
+                  "src/gnd/skills/gnd-orm-core/references/representation-format.md": snapshot / "representation-format.txt"}
     for name, expected in manifest.items():
         assert hashlib.sha256(historical.get(name, ROOT / name).read_bytes()).hexdigest() == expected, name
 

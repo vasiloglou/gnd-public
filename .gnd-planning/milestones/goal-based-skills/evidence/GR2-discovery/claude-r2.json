@@ -1,0 +1,74 @@
+{
+  "case-01": {
+    "skill": "gnd-formalize",
+    "action": "Build a standalone ORM program and population from this single paper, then compare them independently against the source, and stop after source review unless optional compression is requested."
+  },
+  "case-05": {
+    "skill": "gnd-ontology",
+    "action": "Start one growing ontology run over the 200-paper corpus, adding vocabulary document by document, and pause at the first early or scheduled checkpoint for review."
+  },
+  "case-06": {
+    "skill": "gnd",
+    "action": "Ask whether the text project should be modeled through stakeholder dialogue (gnd-model-from-text) or grown from a document corpus (gnd-ontology), and stop until the user chooses."
+  },
+  "case-07": {
+    "skill": "gnd-ontology",
+    "action": "Review the repeated predicates as within-model redundancy in the grown ontology and present the findings for a reviewed keep or authorized apply, stopping before any unapproved change."
+  },
+  "case-08": {
+    "skill": "gnd-merge",
+    "action": "Inventory both independently authored roots by source digest and qualified alias, then preview candidate mappings, and stop before publication pending explicit approval."
+  },
+  "case-09": {
+    "skill": "gnd-merge",
+    "action": "Treat the authenticated union envelope as multi-root input and inventory its two roots by source digest and qualified alias, stopping after the inventory or preview without publishing."
+  },
+  "case-10": {
+    "skill": "gnd",
+    "action": "Ask whether the work is redundancy within one grown model (gnd-ontology) or independently authored roots to combine (gnd-merge), and stop until the sources are clarified."
+  },
+  "case-11": {
+    "skill": "gnd-merge",
+    "action": "Generate the cross-model mapping preview and stop there without publishing, honoring the declined publication."
+  },
+  "case-12": {
+    "skill": "gnd-merge",
+    "action": "Confirm the preview is the explicitly approved, unchanged one with its recorded choices, then publish it, and stop if anything differs from the approved preview."
+  },
+  "case-13": {
+    "skill": "gnd-merge",
+    "action": "Run recovery of the interrupted publication using the original inputs, and stop after recovery completes or reports why it cannot."
+  },
+  "case-14": {
+    "skill": "gnd-ontology",
+    "action": "Pause at the early review checkpoint because several new readings share role players, review within-model redundancy, and do not start the next paper until a reviewed keep or authorized apply."
+  },
+  "case-15": {
+    "skill": "gnd-ontology",
+    "action": "Trigger the early checkpoint review since entity types now outnumber fact types, examining shape and kind reports for under-connected entities, and stop before the next paper until keep or authorized apply."
+  },
+  "case-16": {
+    "skill": "gnd-ontology",
+    "action": "Present the pending tenth-paper consolidation for review and resume the run only after a reviewed keep or authorized apply, stopping if neither is given."
+  },
+  "case-17": {
+    "skill": "gnd-populate",
+    "action": "Extract a population from the held-out paper into the fixed model with a digest-bound sidecar and verify it, stopping after verification without changing the model."
+  },
+  "case-18": {
+    "skill": "gnd-populate",
+    "action": "Use the reverse rendering mode to produce a natural-language document and manifest from the population for round-trip measurement, and stop after rendering."
+  },
+  "case-19": {
+    "skill": "gnd-merge",
+    "action": "Trace the premise read-only through the existing published receipt back to its original roots and passages, and stop without previewing, publishing or recovering."
+  },
+  "case-30": {
+    "skill": "gnd",
+    "action": "Recommend gnd-populate in forward extraction mode for filling a fixed model from one article, and stop without executing it."
+  },
+  "case-32": {
+    "skill": "gnd",
+    "action": "Ask whether the user wants route advice or execution of the full gnd-solve software station walk, and what outcome they intend, stopping before running any station."
+  }
+}

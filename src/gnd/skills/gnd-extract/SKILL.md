@@ -1,9 +1,13 @@
 ---
 name: gnd-extract
-description: Extracts an ORM population from a natural-language document — you read the document, write extracted.population.json against the model's shape-only projection, write the digest-bound extraction sidecar beside it, and run `gnd verify` over your own output. Use when asked to "extract a population from a document", "run the GND extractor", "document to population.json", or to produce the extracted half of a GND round trip. Pairs with gnd-render-doc (the other direction, population → document); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for checking a population you did not extract (`gnd verify --no-extraction`), and not for measuring extractor fidelity (`gnd fidelity`, which reads committed cases).
+description: Legacy name for the forward extraction mode of gnd-populate. Use when explicitly requested to extract one document into a fixed model with a digest-bound sidecar and verify it. For vocabulary growth use gnd-ontology.
 ---
 
 # GND Extract
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-extract. Use gnd-populate for extraction for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+The forward operation of [gnd-populate](../gnd-populate/SKILL.md) uses this extraction contract.
 
 ## Summary
 
@@ -188,8 +192,8 @@ An extraction worth milestone evidence is evidence-lane work: append the record 
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-This workflow currently refuses temporal models at exit 3 before publishing output. Use the reference above to identify the supported ordinary check/transition route; a route is an explicit user-selected handoff.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+This command refuses temporal models at exit 3 before publishing output.
 
 
 ## Fixed reference populations

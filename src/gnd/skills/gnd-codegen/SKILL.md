@@ -1,9 +1,13 @@
 ---
 name: gnd-codegen
-description: Turns an ORM model into a runnable plain-Python agent project with `gnd codegen MODEL --out DIR`, then writes the EXTENSION half — the architecture declaration, domain notes, and dependency list — that regeneration is guaranteed never to overwrite. Use when asked to "generate an agent from a model", "run gnd codegen", "scaffold a GND project", "model to code", or to regenerate a project after the model changed. Regeneration is idempotent and refuses rather than overwrites — a hand-edited derived file and an unmanaged file at a derived path both exit 11 with nothing destroyed. Not for checking whether a generated project has drifted from its model (that is the conformance command, and a green result says nothing about your extension code), not for authoring the model itself (gnd-model-from-text), and not for extracting a population from a document (gnd-extract).
+description: Legacy codegen procedure for gnd-build.
 ---
 
 # GND Codegen
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-codegen. Use gnd-build for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary
 
@@ -152,8 +156,8 @@ Routine fast-lane generation needs no station record. When this run is evidence-
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-This workflow currently refuses temporal models at exit 3 before publishing output. Use the reference above to identify the supported ordinary check/transition route; a route is an explicit user-selected handoff.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+This command refuses temporal models at exit 3 before publishing output.
 
 
 ## Fixed reference populations

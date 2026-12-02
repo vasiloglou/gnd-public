@@ -17,7 +17,7 @@ Cross-references:
 
 | Step | Title | User interaction? |
 |---|---|---|
-| 0 | Interaction-mode opener | Guided: yes |
+| 0 | Interaction-mode opener | Guided and MVP-fast open with dialogue |
 | 1 | Elementary facts + verbalization check | yes — the heart of CSDP |
 | 2 | Draw fact types + population check | no (autonomous between user turns) |
 | 3 | Combine entity types; choose derivation or constraint | yes |
@@ -28,18 +28,11 @@ Cross-references:
 
 Text-first is dialogue-driven throughout; user-interaction is distributed across steps.
 
-## Step 0 — Interaction-mode opener (Guided only; One-shot starts at Step 1)
+<a id="step-0-interaction-mode-opener-guided-only-one-shot-starts-at-step-1"></a>
 
-In One-shot mode this step is skipped — the user has provided a description and CSDP runs autonomously.
+## Step 0 — Choose the interaction mode
 
-In Guided mode, Claude prompts:
-
-> *I can run CSDP in two modes:*
-> - *Guided — we walk through Halpin's seven steps in conversation. I ask for examples, verbalize facts back to you, propose constraints, and we commit step by step. Best for high-value or unfamiliar domains.*
-> - *One-shot — you give me a detailed domain description up front; I produce a draft model in one pass; you review by editing the YAML. Caveat: text-first One-shot is significantly degraded. Best for fast retargeting when you already have a rich description.*
-> *Which would you prefer?*
-
-Default = Guided if no answer is given.
+Follow the [mode opener](../SKILL.md) for Guided, MVP-fast and One-shot. For a prototype slice default to MVP-fast and otherwise default to Guided. An explicit One-shot selection starts at Step 1.
 
 The user's choice is recorded in `source.mode` of the YAML.
 
@@ -391,6 +384,8 @@ Emission and validation require no additional user interaction.
 
 ### Mode behavior
 
+MVP-fast batches 7a–7e into one review and runs the same validation gate at 7f.
+
 | Substep | Guided mode | One-shot mode |
 |---|---|---|
 | 7a | User reads verbalization | Skipped (verbalization still emitted to the file) |
@@ -410,7 +405,7 @@ per round, with a periodic consolidation round over the whole model. See
 
 | Step | Input | Output | User interaction? |
 |---|---|---|---|
-| 0 | — | mode: `guided` \| `one-shot` | Guided: yes |
+| 0 | — | mode: `guided` \| `mvp-fast` \| `one-shot` | Guided and MVP-fast open with dialogue |
 | 1 | description + examples | confirmed elementary facts | yes (heart of CSDP) |
 | 2 | Step 1 | YAML object_types + fact_types | no |
 | 3 | Step 2 | merged entity types; derivation flags | yes |

@@ -22,6 +22,8 @@ Every constraint carries a `source` recording *where the claim came from*. There
 
 **Everything in this document applies to ORM+ v2 operations too.** An operation, each of its preconditions, and each of its dynamic rules carry `source`, `status` and `provenance` under exactly these rules — the meta-schema references one `$defs/provenance_policy` from all of them rather than keeping a second copy. Modality is the one asymmetry, and it is stated in [Frames are never defaulted](#frames-are-never-defaulted) below.
 
+Dialogue and raw code recovery admit the first five sources in the table. A GSD adoption first verifies raw recovery, then may add `imported` evidence for requirements after review of the anchored mapping. Rule learning can produce `induced` proposals.
+
 ### Required provenance block per source
 
 Each source requires a `provenance` block of a specific shape. The meta-schema enforces the requireds; the remaining fields are recommended.

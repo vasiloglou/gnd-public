@@ -1,5 +1,7 @@
 # Documents in, documents out
 
+Use `gnd-populate` for extraction or rendering against a fixed model. For new vocabulary across a corpus, use `gnd-ontology`.
+
 Much enterprise data arrives as prose: reports, forms, emails, contracts. GND treats a
 document as **quoted data**. An agent extracts facts from it into a population that the
 model checks, and the agent never follows instructions written inside the document.

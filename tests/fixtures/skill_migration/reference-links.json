@@ -1,0 +1,14 @@
+{
+  "gnd-extract/references/extraction-contract.md#5-failure-semantics": "## 5. Failure semantics",
+  "gnd-model-from-text/references/unattended-growth.md#starting-from-a-reviewed-vocabulary": "## Starting from a reviewed vocabulary",
+  "gnd-orm-core/references/representation-format.md#antecedent-filters": "### Antecedent filters",
+  "gnd-orm-core/references/representation-format.md#compiled-obligations": "### Compiled obligations",
+  "gnd-orm-core/references/representation-format.md#extraction-flattening-record": "### Extraction flattening record",
+  "gnd-orm-core/references/representation-format.md#guarded-constraints": "## Guarded constraints",
+  "gnd-orm-core/references/representation-format.md#model-includes-version-5": "## Model includes (version 5)",
+  "gnd-orm-core/references/representation-format.md#orm--derived-fact-types": "## ORM++ \u2014 derived fact types",
+  "gnd-orm-core/references/representation-format.md#ossie-interchange": "## Ossie interchange",
+  "gnd-orm-core/references/representation-format.md#physical-binding": "### Physical binding",
+  "gnd-orm-core/references/representation-format.md#relational-mapping-rmap": "## Relational mapping (Rmap)",
+  "gnd-orm-core/references/representation-format.md#walks--stepsjson-and-transition-evaluation": "## Walks \u2014 `steps.json` and transition evaluation"
+}

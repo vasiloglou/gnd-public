@@ -1,0 +1,88 @@
+{
+  "version": "0.7.0",
+  "wheel": "get_nick_done-0.7.0-py3-none-any.whl",
+  "sha256": "453c0504995d4add695dc65e62281c512d6df8fe5886f69fa0abc8b794350a93",
+  "skill_count": 34,
+  "retained_names": 22,
+  "direct_invocation_warnings": 20,
+  "upgrades": {
+    "v0.6.5": [
+      {
+        "mode": "copy",
+        "legacy_skills": 22,
+        "candidate_skills": 34,
+        "install_with_edit": 0,
+        "repeated_install_writes": 0,
+        "uninstall_with_edit": 10,
+        "hosts": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "mode": "symlink",
+        "legacy_skills": 22,
+        "candidate_skills": 34,
+        "install_with_edit": 0,
+        "repeated_install_writes": 0,
+        "uninstall_with_edit": 10,
+        "hosts": [
+          "claude",
+          "codex"
+        ]
+      }
+    ],
+    "0.6.7": [
+      {
+        "mode": "copy",
+        "legacy_skills": 22,
+        "candidate_skills": 34,
+        "install_with_edit": 0,
+        "repeated_install_writes": 0,
+        "uninstall_with_edit": 10,
+        "hosts": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "mode": "symlink",
+        "legacy_skills": 22,
+        "candidate_skills": 34,
+        "install_with_edit": 0,
+        "repeated_install_writes": 0,
+        "uninstall_with_edit": 10,
+        "hosts": [
+          "claude",
+          "codex"
+        ]
+      }
+    ],
+    "0.6.8": [
+      {
+        "mode": "copy",
+        "legacy_skills": 22,
+        "candidate_skills": 34,
+        "install_with_edit": 0,
+        "repeated_install_writes": 0,
+        "uninstall_with_edit": 10,
+        "hosts": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "mode": "symlink",
+        "legacy_skills": 22,
+        "candidate_skills": 34,
+        "install_with_edit": 0,
+        "repeated_install_writes": 0,
+        "uninstall_with_edit": 10,
+        "hosts": [
+          "claude",
+          "codex"
+        ]
+      }
+    ]
+  }
+}

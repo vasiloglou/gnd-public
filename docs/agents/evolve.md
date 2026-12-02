@@ -1,5 +1,7 @@
 # Change the rules safely
 
+Use `gnd-change` for an edit to an existing model. An impact request stops after preview.
+
 Requirements change. When they do, the model changes first, deliberately, and GND
 shows you what the change breaks before anything is published. The `gnd-model-evolve`
 skill drives that process; it never edits `model.orm.yaml` in place.

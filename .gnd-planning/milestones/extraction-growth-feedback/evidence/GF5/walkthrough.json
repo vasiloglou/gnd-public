@@ -204,6 +204,22 @@
   "unattended_extraction": [
     {
       "index": "grown.artifacts.json",
+      "model_argument": "grown.orm.yaml",
+      "header_model": "grown.orm.yaml",
+      "population": "population.json",
+      "population_sha256": "13348c292afb212e5fa77c1420829c520b06c8f754b8c455845e8967194fc9a3",
+      "sidecar": "population.extraction.json",
+      "sidecar_sha256": "ca0a1257b536718e84c3d6006f93994b2ca64381976da5d8b19223bb33aa0967",
+      "verify_arguments": [
+        "verify",
+        "grown.orm.yaml",
+        "population.json",
+        "--artifacts",
+        "bundle",
+        "--format",
+        "json"
+      ],
+      "warning_count": 1,
       "index_sha256": "9d6bd68e74adcc92e31388fc33c3b3b4a6bf64f910b79d9260371cfc48865180",
       "value_lists": false,
       "model_sha256": "cc8c0317490e01a777b7b7d9dcd803c1e87f58b7b98ddfb5a1a001a9169b26c0",
@@ -215,6 +231,22 @@
     },
     {
       "index": "grown.artifacts.json",
+      "model_argument": "grown.orm.yaml",
+      "header_model": "grown.orm.yaml",
+      "population": "population.json",
+      "population_sha256": "13348c292afb212e5fa77c1420829c520b06c8f754b8c455845e8967194fc9a3",
+      "sidecar": "population.extraction.json",
+      "sidecar_sha256": "4824b192d30d620c7fb8ea0c837e6fd62b82bf9ef18ea4e1b4da257e8b58d9b3",
+      "verify_arguments": [
+        "verify",
+        "grown.orm.yaml",
+        "population.json",
+        "--artifacts",
+        "bundle",
+        "--format",
+        "json"
+      ],
+      "warning_count": 1,
       "index_sha256": "709e3ecdcd316660404ec26f6770b83a793b98fec51cec43acd95a666a316bd2",
       "value_lists": true,
       "model_sha256": "cc8c0317490e01a777b7b7d9dcd803c1e87f58b7b98ddfb5a1a001a9169b26c0",

@@ -472,3 +472,15 @@ def test_go4_close_a_code_span_may_continue_onto_the_next_line() -> None:
     assert [b.text for b in markdown_blocks("see `note\n<!-- x` here\n\nrule stays\n")] == [
         "see `note <!-- x` here", "rule stays"]
     assert [b.text for b in markdown_blocks("a `open\n\n<!-- hidden -->\nshown\n")] == ["a `open", "shown"]
+
+
+@pytest.mark.parametrize("action", [
+    "pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal",
+    "The host sets the consolidation interval. Review the whole model about every ten documents",
+    "After consolidation, use `gnd-extract` to populate the consolidated model from the source documents",
+])
+def test_consolidation_paragraph_names_each_handoff(action):
+    from support.markdown_sections import section_blocks
+
+    paragraph = section_blocks(REFERENCE.read_text(), "The consolidation round")[0]
+    assert paragraph.kind == "paragraph" and action in paragraph.text

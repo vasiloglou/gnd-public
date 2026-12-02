@@ -23,3 +23,7 @@ Preparation check: the seed/replay, distinct-template, unattended disclosure, an
 ## Delegated approval
 
 Delegated approval (auto=true), December 1, 2026, under the named milestone invocation. Approved the paragraph and three acceptance checks over SHA-256 02126c53a14022e42e24174472265b97a88bc9296dec93b6f2d733ac091cf2cf. GF3's repair preserved both preview options and the two report fields. A combined seeded preview returned shape_matches and kind_report in the same result. Use the existing host-controlled cadence, a single documentation edit and one focused Claude Opus review under the owner's explicit scope.
+
+## Amendment to the delegated ruling
+
+Delegated approval (auto=true), December 1, 2026. The original last sentence is preserved above. Approve its replacement in commit 8ded3a4b, “When the extractor should see labelled vocabulary, build its bundle with `gnd extract MODEL --out DIR --value-lists`.” The reference guard rejected the bare option and accepts the complete invocation. The accepted shipped paragraph has SHA-256 6abc49e85285a49c8f496f85de5f19024e25ccbe27f88bedf9dc59143d5e9749 (UTF-8 paragraph text without its trailing newline). Approve three removal-sensitive documentation cases and retention of the actual disclosure-mode verify inputs. These changes implement the existing acceptance checks under the same budget and scope.

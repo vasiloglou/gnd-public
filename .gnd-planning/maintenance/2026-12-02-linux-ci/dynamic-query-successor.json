@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "reason": "The directory enumeration helper annotates its relative path components and its sorted entry names. Both subscriptions are type annotations.",
+  "predecessor": ".gnd-planning/milestones/model-growth-and-consolidation/evidence/MGC2/dynamic-query-successor.json",
+  "predecessor_sha256": "be81b8050b89490eddd6707afc0b06aa871ed82064f3f251e747bd677c75cf3a",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/artifacts.py",
+      "directory_names",
+      "list[str]",
+      1
+    ],
+    [
+      "src/gnd/artifacts.py",
+      "directory_names",
+      "tuple[str, ...]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9234,
+  "result_occurrences": 11395
+}

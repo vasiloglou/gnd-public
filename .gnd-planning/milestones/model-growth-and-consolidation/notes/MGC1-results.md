@@ -1,12 +1,12 @@
-# MGC1 measured controls, ed7adf10
+# MGC1 measured controls
 
-The command `uv run python scripts/test_affected.py tests/test_evolve_kind_report.py tests/test_evolve_substitutions.py tests/test_identical_readings.py` exited 0 with **194 passed in 2.75s**. This includes the project smoke tests.
+The command `uv run python scripts/test_affected.py tests/test_evolve_kind_report.py tests/test_evolve_substitutions.py tests/test_identical_readings.py` exited 0 with **194 passed in 2.75s**. At e9d744c0 the same command exited 0 with **197 passed in 2.44s**, including the four subtype-link grades and project smoke tests.
 
 | Criterion | Observable behavior exercised |
 |---|---|
-| K1 | Repeated Coffee-Bench references count once. PAINTMethod gets modifier evidence. RepaintedMethod versus paint stays a singleton, and absent or multiple references get distinct grades. |
+| K1 | Repeated Coffee-Bench references count once. PAINTMethod gets modifier evidence. RepaintedMethod versus paint stays a singleton, and absent or multiple references get distinct grades. Adding a supertype link to an existing entity also exercises exact, singleton, multiple and insufficient grades. |
 | K2 | CulturalDataset, SWMBenchmark and LabelNoiseModel have existing alternatives, including two competing alternatives for the last. The bounded scan exposes incomplete work. |
-| K3 | A GoldCustomer/LargeOrder proposal resolves to an existing Customer/Order signature and returns both readings. Historical apply, rename identity and the charged long-reading witnesses pass. |
+| K3 | A GoldCustomer/LargeOrder proposal resolves to an existing Customer/Order signature and returns the existing fact ID, its reading and the substitution mapping. Historical apply, rename identity and the charged long-reading witnesses pass. |
 | F1 | Validate text and JSON report both fact IDs with exit 0. The preview identifies a newly created collision and its predecessor. Apply succeeds. A rename preserving a historical collision does not create a new one. |
 | F2 | Two exact facts rank above the loose groups, including the 42-member control. Exhausted candidate discovery exits 19. |
 | H1 | Both report flags leave blast radius equal to plain preview and preserve successful apply. The unattended-growth guide asks the host to assess the passage, using CoffeeBench as a possible Benchmark row and ClinicalBenchmark as a possible genuine subtype. |

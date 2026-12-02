@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/model-growth-and-consolidation-plan.md",
+    "sha256": "702167a350ab6d72b97e043d98b46d0ff130fd5dbd091a27b23a9d431fce49e0",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/close-results.md",
+    "sha256": "91fb26c923cc23fb86e4ac5c94a8d9ff96196093ee0851397c80f775b176dc37",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/close-delta.md",
+    "sha256": "0b97bd6a0ca855e2349406a127b56f5b238247fe7bbaefce43084454510503ac",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Milestone close for issues 394, 396 and 397",
+    "criteria": [
+      "Judge the exit predicates against the measured public controls and the disposition of inherited limitations.",
+      "Assess source fidelity, exact-choice binding, legacy recovery and bounds of the independent evidence.",
+      "Name any concrete discrepancy that blocks local acceptance; cite the precise requested artifact passage."
+    ]
+  }
+}

@@ -21,6 +21,8 @@ Start with the source you have and the result you want. If you need help choosin
 
 ## Moving existing prompts
 
+For runtime and plugin pins, installation scopes, verification and rollback, follow the [0.7.0 repository upgrade guide](../upgrades/0.7.0.md).
+
 From a 0.7.0 installation, invoke `gnd-migrate` in the consuming repository to audit or apply the upgrade. If the repository still uses 0.6.x, point your agent at `src/gnd/skills/gnd-migrate/SKILL.md` in a separate 0.7.0 GND checkout and ask it to audit the consuming repository. This lets you review the migration before changing its pins. Direct invocations of the 20 superseded names display a deprecation warning and continue. The export and ORM reference entries remain current.
 
 All previous names remain available through the migration release. Existing prompts can keep using them. Retirement requires a separate decision. The mapping affects skill discovery. Existing CLI commands, helper paths, model files, receipts and exit codes keep their established meanings.

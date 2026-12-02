@@ -10,7 +10,7 @@ procedure](releasing.md). Changes on `main` after a release are listed in an
 
 ## 0.7.0 (prepared, not published)
 
-Skill discovery now uses goal-based names. Repositories that hard-code skill names or rely on an exact catalog should migrate their prompts, dispatch tables and plugin pins. Run `gnd-migrate` in the consuming repository. All 22 prior names still resolve. The 20 superseded entries warn on direct invocation and continue their original procedures. Export and the ORM reference keep their current names. See the [migration table and split-route examples](agents/skill-migration.md).
+Skill discovery now uses goal-based names. Repositories that hard-code skill names or rely on an exact catalog should migrate their prompts, dispatch tables and plugin pins. Run `gnd-migrate` in the consuming repository. All 22 prior names still resolve. The 20 superseded entries warn on direct invocation and continue their original procedures. Export and the ORM reference keep their current names. Follow the [0.7.0 repository upgrade guide](upgrades/0.7.0.md) and consult the [migration table and split-route examples](agents/skill-migration.md).
 
 ## 0.6.8 (tagged 2026-12-01, not published on PyPI)
 

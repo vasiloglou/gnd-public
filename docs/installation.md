@@ -4,6 +4,8 @@ Install the Python runtime from PyPI, then choose how your coding agent receives
 GND's skills. Python 3.11 or newer is required. The package is **get-nick-done**;
 the command and Python import are **gnd**.
 
+Already using GND 0.6.x? See [Upgrade a repository to 0.7.0](upgrades/0.7.0.md) before changing its runtime or plugin pins.
+
 ## 1. Install the Python runtime from PyPI
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/), install GND as

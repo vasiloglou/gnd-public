@@ -1,6 +1,6 @@
 ---
 name: gnd-model-from-text
-description: Legacy model-from-text procedure for gnd-model. For unattended corpus growth use gnd-ontology.
+description: Legacy model-from-text procedure for gnd-model. Select gnd for an ambiguous legacy invocation without an outcome. For unattended corpus growth use gnd-ontology.
 ---
 
 # GND Model From Text

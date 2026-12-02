@@ -1,6 +1,6 @@
 ---
 name: gnd
-description: Use for choosing between workflows when the user asks which skill fits, or when source or goal is missing. Recommend the destination and stop. For a vague gnd-solve request ask whether they want route advice or execution of the software station walk. For ambiguous text or consolidation requests distinguish dialogue from corpus growth, or one model from independent roots. Questions about what happens inside an identified workflow belong to that workflow, including checkpoint questions in gnd-ontology.
+description: Use for choosing between workflows when the user asks which skill fits, or when source or goal is missing. Recommend the destination and stop. For a vague gnd-solve request ask whether they want route advice or execution of the software station walk. For ambiguous text or consolidation requests distinguish dialogue from corpus growth, or one model from independent roots. How-to questions about an identified operation belong directly to its owning skill (including schema import in gnd-model), including checkpoint questions in gnd-ontology.
 ---
 
 # Choose a GND workflow

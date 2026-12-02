@@ -1,6 +1,6 @@
 ---
 name: gnd-model
-description: Design an ORM model with stakeholders (guided, MVP-fast prototype, or one-shot), recover one from code, adopt GSD requirements, or translate a database schema via external rai-orm-from-schema and gnd import rai-orm. For an unspecified text project clarify dialogue versus corpus growth. Validate the adopted model and verify its requirement mapping.
+description: Design an ORM model with stakeholders (guided, MVP-fast prototype, or one-shot), recover one from code, adopt GSD requirements, or translate a database schema via external rai-orm-from-schema and gnd import rai-orm. Use this skill directly for questions about how to import SQL or DDL, even before the schema file is supplied. For an unspecified text project select the gnd router for clarification. Validate the adopted model and verify its requirement mapping.
 ---
 
 # GND model

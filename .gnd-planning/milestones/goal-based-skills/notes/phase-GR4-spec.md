@@ -1,6 +1,6 @@
 # GR4 · Distribution and compatibility
 
-Status — draft. Execution depends on GR3 closure and owner approval.
+Status — approved for execution. The owner requested the upgrade tests and documentation changes after the routing checks.
 
 ## Candidate surface
 

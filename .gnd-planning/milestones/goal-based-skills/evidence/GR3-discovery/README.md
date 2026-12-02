@@ -1,7 +1,11 @@
-# GR3 routing evaluation
+# GR3 blind routing evaluation
 
-Both project installations reported 33 current skills after installer-managed placement. The installed catalogs matched by name and description. The prepared input contains those descriptions and the 46 GR1 synthetic user prompts. The GR1 answer key is held separately.
+Each host received the same 33 installed descriptions and 46 synthetic prompts. The answer key was withheld. Claude ran Opus with tools disabled, and Codex ran in an ephemeral read-only session outside the repository. The owner explicitly approved these transmissions.
 
-Automatic approval review rejected transmission of this routing-evaluation input to each external host. No routing responses or scores have been recorded. The independent DVT phase diff review is a separate operation.
+| Round | Claude | Codex | Outcome |
+|---|---|---|---|
+| 1 | 46/46 | 45/46 | Codex explained the right DDL import steps but chose the router. |
+| 2 | 45/46 | 46/46 | Claude asked the right clarification about a legacy text request but chose the modeling skill. |
+| 3 | 46/46 | 46/46 | Both chose the expected destination on all prompts, including direct DDL import guidance and router clarification for an ambiguous legacy invocation. |
 
-The local preparation check matched every retained description to the current package and every case ID to the frozen corpus. The implementation and independent-review repairs are in 7dca0c5c. The post-repair command-level and compatibility run passed 719 tests (four deselected). These results do not measure live routing.
+Retained JSON includes the proposed action for every case. The check measures selection and proposed behavior on a fixed corpus after tuning. Command-level tests cover execution.

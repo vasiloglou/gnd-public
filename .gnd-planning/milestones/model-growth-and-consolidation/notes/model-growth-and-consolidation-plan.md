@@ -1,6 +1,6 @@
 # Model growth and consolidation
 
-Draft, 2026-12-01. Plan review has not run because the owner has yet to select a panel for this milestone. The owner delegated plan, phase and close rulings with `process-milestone model-growth-and-consolidation auto`.
+Draft, 2026-12-01. Plan review has not run as of this revision. The owner selected the light panel for plan and close and Claude for phase reviews. The owner delegated plan, phase and close rulings with `process-milestone model-growth-and-consolidation auto`.
 
 Close when the three issue contracts below have public evidence on the final candidate, the independent close review is dispositioned, and the issue-by-issue question sweep and delegated close ruling are recorded. Baseline is main at `48a67056` (v0.6.7 release preparation).
 
@@ -52,14 +52,14 @@ The optional verbalization marker, synonym inference, automatic merging, issue #
 
 ## 8. Execution and review
 
-Review the plan and final close with the repository's maintained panel, with at least four valid independent opinions. Select the instrument before spending. Phase reviews follow the project's independent diff review protocol. Record artifact hashes and review dispositions before the delegated rulings. The current budget for external reviews is unallocated. No implementation begins before the plan and applicable spec gates.
+Review the plan and final close with the repository's maintained panel, with at least four valid independent opinions. Select the instrument before spending. Phase reviews follow the project's independent diff review protocol. Record artifact hashes and review dispositions before the delegated rulings. Use the selected light profile at its default high effort, with one bounded run per review subject and the project convergence rules. No implementation begins before the plan and applicable spec gates.
 
 ## 9. Verification
 
-MGC1 uses the three pytest modules in its spec. MGC2 uses `uv run pytest -q tests/test_consolidation_publication.py --tb=short` plus directly affected consumer cases selected in its spec. Any implementation also runs the full named structure/inventory guard set and whole-repository Ruff in the project reference. Compare any failures with the same base before claiming a regression or a pass. At close rerun the combined focused gates, inspect two independent source renderings and a merged rendering, and retain the chosen label, source names, projected row identities and approval/recovery results. Update the component index with any changed component.
+MGC1 uses the three pytest modules in its spec. MGC2 uses `uv run pytest -q tests/test_consolidation_publication.py --tb=short` plus directly affected consumer cases selected in its spec. Run the development feedback command `uv run python scripts/test_affected.py` and add regressions for indirect effects. Any implementation also runs the full named structure/inventory guard set and whole-repository Ruff in the project reference. Compare any failures with the same base before claiming a regression or a pass. At close rerun the combined focused gates, inspect two independent source renderings and a merged rendering, and retain the chosen label, source names, projected row identities and approval/recovery results. Update the component index with any changed component.
 
 ## 10. Decisions pending
 
-1. Select the maintained light or full panel for plan and close reviews and a phase reviewer. Previous milestone review permissions apply only to their original scopes.
+1. Resolved by the owner on December 1. Use the maintained light panel for plan and close and Claude for phase reviews.
 2. Proposed for #394: require an explicit shared name for unequal entity names in new previews, including migration from version 2. This changes previously successful previews. The alternative in the issue, source-local rendering, leaves the global model's shared name unresolved. Rule on this compatibility choice at the plan gate.
 3. Preserve the EG close's optional marker deferral. Reopen it only on demonstrated demand. MGC1 should record any actual uncovered requirement before proposing a product change.

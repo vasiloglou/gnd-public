@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/model-growth-and-consolidation-plan.md",
+    "sha256": "d881137c5764e81d464d8bd997b1d1f48fe48e465be602910b413f088080c0b8",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Milestone scope and implementability",
+    "criteria": [
+      "Verify issue obligations, shipped controls and phase dependencies.",
+      "Assess compatibility, source meaning, exact approval and recovery for shared entity labels.",
+      "Check measurable gates, reviewability and closure. Cite exact plan passages for findings."
+    ]
+  }
+}

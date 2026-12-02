@@ -1,16 +1,11 @@
 ---
 name: gnd-model-from-code
-description: >-
-  Recovers a reviewable ORM 2 model from an existing codebase through one
-  bounded, static pass: inventory explicit source/test/docs/config/schema
-  roots, retain evidence and ambiguity, author model.orm.yaml plus its complete
-  verbalization and recovery report, then run gnd recovery verify. Use for
-  brownfield model recovery from code and static project artifacts. Not for
-  greenfield requirements (use gnd-model-from-text), model evolution, code
-  generation, live database discovery, or continuous synchronization.
+description: Legacy model-from-code procedure for gnd-model.
 ---
 
 # GND Model From Code
+
+Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
 
 Recover a conceptual model from an existing repository without granting the
 repository execution authority. This is a one-time, evidence-backed workflow:
@@ -158,8 +153,8 @@ Author guarded membership, antecedent filters and consequent alternatives by
 the [guarded constraint format](../gnd-orm-core/references/representation-format.md#guarded-constraints).
 Use the original business rule's ID when checking violation feedback.
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-Preserve declared typing and provenance. For recovery/adoption, retain ambiguous calendar evidence for owner review. Validation and ordinary checks/transitions support this fragment; consult that reference before choosing a downstream consumer.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+Retain ambiguous calendar evidence for owner review.
 
 
 ## Fixed reference populations

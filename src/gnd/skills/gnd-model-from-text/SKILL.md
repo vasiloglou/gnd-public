@@ -1,9 +1,11 @@
 ---
 name: gnd-model-from-text
-description: Build an ORM model in a stakeholder dialogue, MVP-fast prototype or one-shot design. Legacy unattended mode for one shared model over many documents uses gnd-ontology. For an unspecified text project ask whether to model by dialogue or grow from a corpus. For standalone source formalization use gnd-formalize, or gnd-model-evolve for a targeted edit.
+description: Legacy model-from-text procedure for gnd-model. For unattended corpus growth use gnd-ontology.
 ---
 
 # GND Model From Text
+
+Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
 
 Unattended corpus growth follows the checkpoints in [gnd-ontology](../gnd-ontology/SKILL.md). For a text request without an identifiable goal, [clarify the source and result](../gnd/SKILL.md) before writing.
 
@@ -382,8 +384,8 @@ Author guarded membership, antecedent filters and consequent alternatives by
 the [guarded constraint format](../gnd-orm-core/references/representation-format.md#guarded-constraints).
 Use the original business rule's ID when checking violation feedback.
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-Preserve declared typing and provenance. For recovery/adoption, retain ambiguous calendar evidence for owner review. Validation and ordinary checks/transitions support this fragment; consult that reference before choosing a downstream consumer.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+Confirm the meaning of ambiguous dates and durations in dialogue.
 
 
 ## Fixed reference populations

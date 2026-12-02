@@ -13,11 +13,12 @@ Identify the source and the desired result from the request. If both are known, 
 | Many documents, one shared vocabulary, or redundant declarations within one grown model | [Grow or consolidate an ontology](../gnd-ontology/SKILL.md) |
 | A fixed model and a document to extract, or a population to render | [Populate or render](../gnd-populate/SKILL.md) |
 | Independently authored roots to compare, a verified union envelope, or a published merge whose premises need tracing | [Merge](../gnd-merge/SKILL.md) |
-| Stakeholder dialogue, recovered code, or GSD requirements | [Model from text](../gnd-model-from-text/SKILL.md), [recover from code](../gnd-model-from-code/SKILL.md), or [adopt](../gnd-adopt/SKILL.md) |
-| A database schema | Start with external schema-to-ORM modeling, then import its RAI ORM output with `gnd import rai-orm` |
-| A specific edit to an existing model | [Model evolution](../gnd-model-evolve/SKILL.md) |
-| Labelled examples, pair overlap, or multi-valued discovery groups | [Induce](../gnd-induce/SKILL.md), [judge fact types](../gnd-judge-fact-types/SKILL.md), or [model multivalued groups](../gnd-model-multivalued/SKILL.md) |
-| A software station walk or one specific step | [Solve](../gnd-solve/SKILL.md), [new project](../gnd-new-project/SKILL.md), [code generation](../gnd-codegen/SKILL.md), [experiment](../gnd-dev-session/SKILL.md), or [conformance](../gnd-conformance/SKILL.md) |
-| Export, format reference, or external plan review | [Export](../gnd-export/SKILL.md), [ORM reference](../gnd-orm-core/SKILL.md), [full review](../gnd-review-panel/SKILL.md), or [light review](../gnd-review-panel-light/SKILL.md) |
+| Design an ORM model with stakeholders (guided, MVP-fast prototype, or one-shot), recover one from code, adopt GSD requirements, or translate a database schema via external rai-orm-from-schema and gnd import rai-orm | [gnd-model](../gnd-model/SKILL.md) |
+| Preview or apply a targeted change to an existing model, including rename, deletion and include re-pin | [gnd-change](../gnd-change/SKILL.md) |
+| Score rules against labels, discover candidate constraints or overlap in data, judge whether shape matches duplicate existing fact types, or model multi-valued groups | [gnd-learn](../gnd-learn/SKILL.md) |
+| Scaffold GND planning, generate project files, check generated code for drift against a model, or execute the full software station walk | [gnd-build](../gnd-build/SKILL.md) |
+| Initialize a data-driven experiment, run a bounded session, interpret its evidence or close the experiment | [gnd-experiment](../gnd-experiment/SKILL.md) |
+| Run the explicitly selected advisory review of a plan, experiment outcome or spec/results/delta bundle | [gnd-review](../gnd-review/SKILL.md) |
+| Interchange or format reference | [Export](../gnd-export/SKILL.md) or [ORM reference](../gnd-orm-core/SKILL.md) |
 
 For “consolidate my work”, establish whether the declarations belong to one model or several independent roots. For “model from text”, distinguish stakeholder dialogue from corpus growth. For “use solve”, distinguish advice about the next step from executing the software walk. A single file containing a verified union can represent several independent roots.

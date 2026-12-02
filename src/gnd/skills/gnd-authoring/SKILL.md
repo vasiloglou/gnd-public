@@ -7,7 +7,7 @@ description: Legacy name for gnd-formalize. Use this entry for an explicitly req
 
 For single-document formalization, the goal entry is [gnd-formalize](../gnd-formalize/SKILL.md).
 
-Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [gnd-ontology](../gnd-ontology/SKILL.md). For a specified change to an existing model, select [model evolution](../gnd-model-evolve/SKILL.md).
+Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [gnd-ontology](../gnd-ontology/SKILL.md). For a specified change to an existing model, select [change](../gnd-change/SKILL.md).
 
 ## Author call
 

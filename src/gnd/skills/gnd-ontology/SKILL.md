@@ -15,6 +15,8 @@ For a request limited to redundancy inside one grown model, start with the [sing
 4. At a due checkpoint, pause before another growth round and review the whole model. A skipped or overdue checkpoint leaves the run incomplete. Use the single-model consolidation procedure for located decisions. Apply only with scoped authorization. A declined proposal leaves a pending decision unless the reviewer explicitly chooses to keep the existing declarations. Record a reviewed keep or a completed authorized apply, its bound input and resulting digest, and the reviewed document count.
 5. On resume, match the ordered input prefix and current model digest to the host record. Resolve an interrupted apply against its existing journal before advancing. A mismatch requires reconciliation. A pending checkpoint resumes review. A completed checkpoint resumes at the first unprocessed document. Reopening the same record must neither repeat an applied decision nor count a document twice.
 
+For pair-overlap evidence from discovery, use [learn](../gnd-learn/SKILL.md). For a specific edit to an existing model use [change](../gnd-change/SKILL.md).
+
 ## Frozen-model verification
 
 At the end of training, review any documents added since the last checkpoint before freezing the final model. A reviewed decision on a continuing entity-count imbalance satisfies that trigger until the counts cross back and diverge again. After consolidation, populate the fixed authored root with the [document extraction operation](../gnd-populate/SKILL.md). Freeze the reviewed model digest for held-out extraction. Keep the held-out document out of training, revision and checkpoint choices. Report the verification band and retain its bundle, population and sidecar.

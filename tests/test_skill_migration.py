@@ -230,3 +230,32 @@ if __name__ == "__main__":
     parser.add_argument("revision", choices=fixture("package.json")["revisions"])
     args = parser.parse_args()
     check_release_tree(args.tree, args.revision)
+
+
+@pytest.mark.parametrize(("name", "required"), [
+    ("gnd-model", ("MVP-fast for a prototype slice", "verify the migration record",
+                   "rai-orm-from-schema", "gnd import rai-orm")),
+    ("gnd-change", ("Stop after the preview", "with owner authorization")),
+    ("gnd-learn", ("compute overlap evidence", "candidate duplicates", "multi-valued groups")),
+    ("gnd-build", ("Report drift and stop", "Regeneration needs its own request")),
+    ("gnd-experiment", ("Exit 15 records a well-formed nonaccepted run",
+                        "exits 14 for outstanding obligations", "halts at the experiment station on exit 15")),
+    ("gnd-review", ("`gnd review panel`", "`gnd review panel-light --effort high`",
+                    "explicitly selected `--effort medium`")),
+])
+def test_goal_procedure_keeps_its_operation_boundary(name, required):
+    _, body = read_frontmatter(ROOT / "src/gnd/skills" / name / "SKILL.md")
+    for instruction in required:
+        assert instruction in body
+
+
+def test_adopted_model_validation_gate(tmp_path):
+    from support.cli_runner import run_main
+
+    _, body = read_frontmatter(ROOT / "src/gnd/skills/gnd-adopt/SKILL.md")
+    assert body.index("gnd validate model.orm.yaml") < body.index("uv run <skill-dir>/scripts/verify_migration.py")
+    model = tmp_path / "model.orm.yaml"
+    model.write_bytes((ROOT / "tests/fixtures/migration/base/v2_migration_corpus.orm.yaml").read_bytes())
+    assert run_main(["validate", str(model)]).returncode == 0
+    model.write_text("{}")
+    assert run_main(["validate", str(model)]).returncode == 3

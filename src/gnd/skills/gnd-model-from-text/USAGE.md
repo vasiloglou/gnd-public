@@ -42,7 +42,15 @@ Both files are validated before the skill finishes: `gnd validate model.orm.yaml
 
 You pick the mode at CSDP **Step 0**. The choice is recorded in `model.orm.yaml`'s `source.mode` field.
 
-### Guided mode (default and strongly recommended for text-first)
+### MVP-fast prototype dialogue
+
+Use `source.mode: mvp-fast` for a prototype or MVP slice unless another mode was selected. Batch confirmations at step boundaries, then review the slice in one compact exchange.
+
+<a id="guided-mode-default-and-strongly-recommended-for-text-first"></a>
+
+### Guided dialogue
+
+Guided is the general default. Record `source.mode: guided`.
 
 Claude pauses for your input at pivot points:
 

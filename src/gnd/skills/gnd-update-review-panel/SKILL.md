@@ -1,6 +1,6 @@
 ---
 name: gnd-update-review-panel
-description: "Updates the five terminal-agent harnesses used by GND's active review panel (Claude Code, Codex CLI, Qwen Code, Gemini CLI, and Kimi Code), enforces Qwen's OpenRouter route, then refreshes and validates the fixed reviewer model and prompt-transport policy from current official provider documentation. Use when asked to update, upgrade, refresh, or audit the review-panel CLIs, models, provider routing, effort settings, or Kimi non-interactive invocation. This maintainer workflow may update installed packages, select an existing Qwen OpenRouter route, or edit the panel adapters, contract, and tests; it never runs a panel, edits a reviewed artifact, changes credentials, or silently downgrades a model."
+description: "Repository tooling for maintainers. An inspection request checks versions without applying upgrades. Updates the five terminal-agent harnesses used by GND's active review panel (Claude Code, Codex CLI, Qwen Code, Gemini CLI, and Kimi Code), enforces Qwen's OpenRouter route, then refreshes and validates the fixed reviewer model and prompt-transport policy from current official provider documentation. Use when asked to update, upgrade, refresh, or audit the review-panel CLIs, models, provider routing, effort settings, or Kimi non-interactive invocation. This maintainer workflow may update installed packages, select an existing Qwen OpenRouter route, or edit the panel adapters, contract, and tests; it never runs a panel, edits a reviewed artifact, changes credentials, or silently downgrades a model."
 ---
 
 # Update the GND Review Panel
@@ -179,20 +179,7 @@ version pass. A CLI whose help does not document every fixed invocation
 flag remains `incompatible`. GND does not sandbox reviewer CLIs or claim that
 vendor permission flags enforce a GND-owned read-only boundary.
 
-The policy has **one code-owned source** — the baseline tuples and closed effort
-projection in `src/gnd/review/adapters.py` — and three deliberately duplicated
-prose surfaces (progressive disclosure loads an entry point on every trigger,
-the full contract on demand):
-
-- `src/gnd/skills/gnd-review-panel/SKILL.md`
-- `src/gnd/skills/gnd-review-panel/references/review-contract.md`
-- `src/gnd/skills/gnd-review-panel-light/SKILL.md`
-
-Update both, then rely on the drift gate for exactly what it checks:
-`tests/test_skill_prose_sync.py` asserts every model ID against both prose
-surfaces, every long invocation flag against `review-contract.md` only, the
-`xhigh` literal against both surfaces, and Kimi's argv transport in the entry
-point and contract.
+The runtime defines reviewer invocations in `src/gnd/review/adapters.py`. Update the table in the [review contract](../gnd-review-panel/references/review-contract.md#3-the-six-active-reviewer-policies) when those invocations change. The full and light entry points explain profile selection. `tests/test_skill_prose_sync.py` checks the entry-point link, each model and long invocation flag in the contract, supported effort and Kimi prompt transport.
 
 Update tests to assert each exact model, every supported `xhigh` flag, both light
 efforts, and that Qwen/Gemini/Kimi do not change between profiles. Any argv change

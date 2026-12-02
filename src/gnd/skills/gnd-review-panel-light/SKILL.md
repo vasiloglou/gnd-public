@@ -1,9 +1,11 @@
 ---
 name: gnd-review-panel-light
-description: "Runs the same bounded six-reviewer advisory workflow as gnd-review-panel, but uses a lighter supported per-run effort: high by default or medium when the user explicitly selects it. Use for faster or lower-cost multi-model review evidence over one plan, one experiment outcome, or one spec/results/delta bundle. The same six reviewer seats, quorum, immutable evidence, synthesis validation, failure retention, no-sandbox disclosure, and advisory-only boundary apply. Not for the quality-first xhigh profile (gnd-review-panel), updating reviewer policy (gnd-update-review-panel), or applying fixes."
+description: Legacy review-panel-light procedure for gnd-review.
 ---
 
 # GND Review Panel Light
+
+Canonical entry point for this procedure is [gnd-review](../gnd-review/SKILL.md).
 
 ## Inherit the full panel contract
 

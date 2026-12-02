@@ -190,8 +190,8 @@ An extraction worth milestone evidence is evidence-lane work: append the record 
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-This workflow currently refuses temporal models at exit 3 before publishing output. Use the reference above to identify the supported ordinary check/transition route; a route is an explicit user-selected handoff.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+This command refuses temporal models at exit 3 before publishing output.
 
 
 ## Fixed reference populations

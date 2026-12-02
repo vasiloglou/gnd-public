@@ -1,9 +1,11 @@
 ---
 name: gnd-dev-session
-description: Drives GND's data-driven development session — `gnd exp init` to declare the questions, a versioned session contract binding inputs and a verifier plus exact outputs, constraint floors, sealed tests, or a transition walk, `gnd exp run` to invoke a bounded legacy or locally declared adapter, and `gnd exp close` as the separate completeness gate. Use when asked to "run a data-driven session", "run gnd exp run", "author a session contract", "drive the agent against the verifier", "interpret a session outcome", or "close an experiment". Exit 0 means every required case met its declared acceptance mode; 15 is every well-formed nonaccepted session, whose terminal disposition is one of agent-failure, verifier-failure, stagnation, oscillation, or budget-exhausted (`retry` is non-terminal and never appears in a final result); 3 rejects malformed or digest-mismatched input before an agent starts; 14 is the separate close gate refusing an experiment that has not discharged what it declared. Every attempt is retained as immutable evidence; transition sessions use closed answer-free feedback that exposes operation outcomes but never private bindings, schema-version-5 contracts can add walk floors, and schema-version-6 contracts select a caller-supplied command or OpenAI-compatible policy by id. Not for checking whether generated code still matches its model (gnd-conformance), generating or regenerating the project (gnd-codegen), independent review of an outcome bundle (gnd-review-panel), or checking a population directly against a model (`gnd verify`).
+description: Legacy dev-session procedure for gnd-experiment.
 ---
 
 # GND Dev Session
+
+Canonical entry point for this procedure is [gnd-experiment](../gnd-experiment/SKILL.md).
 
 ## Separate in-process host loops
 

@@ -1,9 +1,11 @@
 ---
 name: gnd-new-project
-description: Opens a GND project in a repository by scaffolding the .gnd-planning directory — the one place all GND planning artifacts live — with its PROJECT.md one-pager and the first milestone directory, then makes the opening commit. Use when asked to "start a GND project", "gnd new project", "open a milestone", "scaffold .gnd-planning", or when any GND skill finds .gnd-planning absent and routes here. The directory is created exactly once and never re-scaffolded; an existing .gnd-planning is refused, and a new milestone is a new subdirectory, not a rewrite. Deliberately named .gnd-planning so it is never confused with a .planning directory that GSD or another framework may already own in the same repository. Not for authoring the model (gnd-model-from-text / gnd-model-from-code), not for recording a station's completion (each station's own skill does that, per the milestone-record contract), and never performed by the gnd CLI — gnd itself never reads or writes .gnd-planning and never touches git.
+description: Legacy new-project procedure for gnd-build.
 ---
 
 # GND New Project
+
+Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary
 

@@ -1,21 +1,11 @@
 ---
 name: gnd-adopt
-description: >-
-  Migrates a GSD project into GND: recovers an ORM model from the codebase via
-  gnd-model-from-code verbatim, maps every GSD REQUIREMENTS id into the model
-  as digest-anchored imported provenance or an explicit open-question /
-  superseded / history disposition, verifies the whole mapping with the
-  bundled verify_migration.py, and prints the manual GSD environment-cleanup
-  checklist. Use when asked to "adopt a GSD project", "migrate .planning to
-  GND", "run the GND adoption", or "GSD to GND migration". One migration, one
-  direction, once -- not for authoring a model from dialogue
-  (gnd-model-from-text), not for evolving a model that already exists
-  (gnd-model-evolve), not a gnd subcommand (gnd itself never reads .planning
-  or .gnd-planning and never touches git), and never re-run incrementally over
-  a project already adopted.
+description: Legacy adopt procedure for gnd-model.
 ---
 
 # GND Adopt
+
+Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
 
 Carry a GSD project's requirements into a GND model as verifiable, anchored
 imports -- then stop. The `.planning/` tree is read, quoted, and left exactly
@@ -67,6 +57,8 @@ writing a row. In brief:
    implied by silence.
 
 ## The gate
+
+Run `gnd validate model.orm.yaml` after applying the reviewed mapping. Record its actual exit separately from the migration verifier. Resolve validation errors before declaring adoption complete.
 
 ```
 uv run <skill-dir>/scripts/verify_migration.py \
@@ -128,8 +120,8 @@ skill does not simulate one.
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-Preserve declared typing and provenance. For recovery/adoption, retain ambiguous calendar evidence for owner review. Validation and ordinary checks/transitions support this fragment; consult that reference before choosing a downstream consumer.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+Carry ambiguous temporal requirements into the reviewed mapping.
 
 
 ## Fixed reference populations

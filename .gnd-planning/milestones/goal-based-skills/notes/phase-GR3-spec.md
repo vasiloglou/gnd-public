@@ -1,6 +1,6 @@
 # GR3 · Model, change, learn, build, experiment and review
 
-Status — awaiting owner review.
+Status — approved for implementation by the owner (“go on”).
 
 ## Provenance and obligations
 

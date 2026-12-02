@@ -1,9 +1,11 @@
 ---
 name: gnd-judge-fact-types
-description: Judges whether the groups the `gnd discover --families fact-type` family formed duplicate fact types the model already has, from one type-evidence file and the model only, and writes the `duplicates` judgements file `gnd discover --duplicate-judgements` reads back. Use when asked to "judge the induced fact types", "decide the shape matches", "which induced attributes are duplicates", or to hand the fact-type family a semantic duplicate verdict. It never reads the population, never writes a value the disclosure mode hides, and never applies a proposal. Not for multi-valued groups (they need a `shapes` file), for authoring or changing the model (gnd-model-evolve), or for computing the evidence (`gnd discover --type-evidence`).
+description: Legacy judge-fact-types procedure for gnd-learn.
 ---
 
 # Judge induced fact types for duplicates
+
+Canonical entry point for this procedure is [gnd-learn](../gnd-learn/SKILL.md).
 
 The fact-type family of `gnd discover` groups generic rows ("an item has an
 attribute with a value") by attribute and compares each group with the fact

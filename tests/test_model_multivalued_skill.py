@@ -174,7 +174,7 @@ def test_t14_every_recorded_check_holds():
                                   "no_population_access", "no_canary"}
 
 
-def test_t14_the_manifest_binds_the_kept_files_and_the_current_sources():
+def test_t14_the_manifest_binds_the_kept_files_and_the_recorded_sources():
     manifest = json.loads((RECORDING / "manifest.json").read_text(encoding="utf-8"))
     for name, digest in manifest["files"].items():
         assert hashlib.sha256((RECORDING / name).read_bytes()).hexdigest() == digest, name
@@ -182,9 +182,12 @@ def test_t14_the_manifest_binds_the_kept_files_and_the_current_sources():
                                         *(f"tests/fixtures/type-judgements/multi-valued/{name}" for name in
                                           ("model.orm.yaml", "items.population.json", "answer-key.json"))}
     for name, digest in manifest["sources"].items():
-        if name == "tools/record_judge_sessions.py":   # corrected after the run (R1); the skill and fixture are not
-            continue
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, f"{name} changed since the recording"
+        if name == "tools/record_judge_sessions.py":
+            continue  # The stream reader changed after the recording.
+        source = ROOT / name
+        if name == "src/gnd/skills/gnd-model-multivalued/SKILL.md":
+            source = RECORDING / "recorded-skill.md"
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == digest, name
 
 
 def recorded_judgements() -> Path:

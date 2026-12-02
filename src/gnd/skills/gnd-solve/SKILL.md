@@ -1,9 +1,11 @@
 ---
 name: gnd-solve
-description: Use for the full software development station walk and the gnd solve harness. When asked only which workflow fits a goal, or when gnd-solve is named without an outcome, use gnd to route or clarify before executing stations.
+description: Legacy solve procedure for gnd-build. For a route-only or ambiguous solve request use gnd.
 ---
 
 # GND Solve
+
+Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary
 

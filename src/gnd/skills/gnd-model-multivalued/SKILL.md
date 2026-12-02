@@ -1,9 +1,11 @@
 ---
 name: gnd-model-multivalued
-description: Decides how to model the multi-valued groups that the `gnd discover --families fact-type` family counts but does not propose, from one type-evidence file and the model only, and writes the `shapes` judgements file `gnd discover --shape-judgements` reads back. A variant of the `rai-orm-from-schema` dialect's schema-to-ORM conventions, it reads an attribute with several values per entity as a junction table, a many-to-many fact type with a uniqueness spanning both roles. Use when asked to "model the multi-valued attributes", "judge the multi_valued groups", "should this attribute be many-to-many", or to hand the fact-type family a shape verdict. It never reads the population, never writes a value the disclosure mode hides, and never applies a proposal. Not for groups that may duplicate an existing fact type (gnd-judge-fact-types), for authoring or changing the model (gnd-model-evolve), for importing a RAI model (`gnd import rai-orm`), or for computing the evidence (`gnd discover --type-evidence`).
+description: Legacy model-multivalued procedure for gnd-learn.
 ---
 
 # Model multi-valued induced attributes
+
+Canonical entry point for this procedure is [gnd-learn](../gnd-learn/SKILL.md).
 
 The fact-type family of `gnd discover` groups generic rows ("an item has an
 attribute with a value") by attribute. A group in which some entity has

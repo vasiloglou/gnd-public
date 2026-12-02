@@ -22,7 +22,7 @@ source:                                       # how the model was derived; metad
     - "user-prompt.md"
   started_at: "2026-05-14T10:00:00Z"
   confidence: standard                        # standard | low
-  mode: guided                                # guided | one-shot | unattended (see "Unattended source")
+  mode: guided                                # guided | mvp-fast | one-shot | unattended (see "Unattended source")
 
 object_types:                                 # list of entity / value types
   - …
@@ -684,7 +684,7 @@ Every **active** constraint entry — inline or top-level — carries the same m
   provenance: { … }                           # source-specific structured pointer
 ```
 
-**`modality` is REQUIRED on every active constraint.** This is a deliberate GND divergence from the source spec, which defaulted `modality: alethic` when omitted. In GND an omitted modality is a schema validation error — a model that doesn't say whether a constraint hard-fails (alethic) or warns (deontic) is ill-formed. Authoring-time *defaults by source* (which modality the authoring skill should **write**) are governed by the D-03 policy in [provenance-and-modality.md](provenance-and-modality.md) — that document is the single normative statement of the six-source taxonomy, the per-source provenance block shapes, and the modality-defaulting policy. The semantic validator warns (`semantic:modality-policy`) when an unconfirmed `llm-inferred` or `common-sense` constraint carries `modality: alethic`.
+**`modality` is REQUIRED on every active constraint.** This is a deliberate GND divergence from the source spec, which defaulted `modality: alethic` when omitted. In GND an omitted modality is a schema validation error — a model that doesn't say whether a constraint hard-fails (alethic) or warns (deontic) is ill-formed. Authoring-time *defaults by source* (which modality the authoring skill should **write**) are governed by the D-03 policy in [provenance-and-modality.md](provenance-and-modality.md) — that document is the single normative statement of the source taxonomy, the per-source provenance block shapes, and the modality-defaulting policy. The semantic validator warns (`semantic:modality-policy`) when an unconfirmed `llm-inferred` or `common-sense` constraint carries `modality: alethic`.
 
 The only exception is `rejected_proposals`: entries there are archived proposals, not active constraints, and are schema-light — `modality` is NOT required on them.
 

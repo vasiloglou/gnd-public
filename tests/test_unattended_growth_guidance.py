@@ -476,8 +476,8 @@ def test_go4_close_a_code_span_may_continue_onto_the_next_line() -> None:
 
 @pytest.mark.parametrize("action", [
     "pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal",
-    "The host sets the consolidation interval. Review the whole model about every ten documents",
-    "After consolidation, use `gnd-extract` to populate the consolidated model from the source documents",
+    "[ontology checkpoint and resume rules](../../gnd-ontology/SKILL.md#document-rounds)",
+    "[populate the fixed model](../../gnd-populate/SKILL.md) from the source documents",
 ])
 def test_consolidation_paragraph_names_each_handoff(action):
     from support.markdown_sections import section_blocks

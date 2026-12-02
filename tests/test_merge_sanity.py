@@ -49,7 +49,12 @@ def test_trace_published_row_and_detect_a_bad_merge(tmp_path, capsys):
     )
     originals = ("--source", FIXTURE / "A.json", "--source", FIXTURE / "B.json")
     documents = ("--document", FIXTURE / "A.txt", "--document", FIXTURE / "B.txt")
+    def published_files():
+        return {p.relative_to(dest): p.read_bytes() for p in dest.rglob("*") if p.is_file()}
+
+    before = published_files()
     code, result = trace(dest, binding, *originals, *documents)
+    assert published_files() == before
     assert code == 0, result
     assert result["evidence"]
     for witness in result["evidence"]:

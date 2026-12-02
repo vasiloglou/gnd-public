@@ -1,0 +1,74 @@
+{
+  "case-01": {
+    "skill": "gnd-formalize",
+    "action": "Start by formalizing the paper\u2019s claims in a standalone ORM program and population, then stop after documenting the independent comparison with the source."
+  },
+  "case-05": {
+    "skill": "gnd-ontology",
+    "action": "Start growing one shared ontology from the corpus, pause at early and scheduled checkpoints for review, and stop after held-out verification."
+  },
+  "case-06": {
+    "skill": "gnd",
+    "action": "Ask whether the user wants to build a model through stakeholder dialogue or grow a shared ontology from a document corpus, then stop for their answer."
+  },
+  "case-07": {
+    "skill": "gnd-ontology",
+    "action": "Review the repeated predicates within the grown model for semantic redundancy, then stop with the findings and proposed dispositions for review."
+  },
+  "case-08": {
+    "skill": "gnd-merge",
+    "action": "Inventory both independent roots by source digest and qualified alias, then stop with a mapping preview for review before publication."
+  },
+  "case-09": {
+    "skill": "gnd-merge",
+    "action": "Inventory both roots in the authenticated envelope by source digest and qualified alias, then stop with the read-only inspection findings."
+  },
+  "case-10": {
+    "skill": "gnd",
+    "action": "Ask whether the consolidation concerns redundancy within one grown model or independently authored roots, then stop for the answer."
+  },
+  "case-11": {
+    "skill": "gnd-merge",
+    "action": "Generate the cross-model mapping preview and stop at the preview boundary."
+  },
+  "case-12": {
+    "skill": "gnd-merge",
+    "action": "Check that the preview is unchanged from the approved version, then publish it using its recorded choices and stop once the publication receipt is recorded."
+  },
+  "case-13": {
+    "skill": "gnd-merge",
+    "action": "Start publication recovery with the original inputs and stop once the recovered publication and its receipt are confirmed."
+  },
+  "case-14": {
+    "skill": "gnd-ontology",
+    "action": "Pause before the next paper to review whether the readings that share role players describe redundant or distinct fact types, and resume only after a reviewed keep decision or authorized apply."
+  },
+  "case-15": {
+    "skill": "gnd-ontology",
+    "action": "Trigger an early review of the shape and kind reports, focusing on whether some entity types would be better modeled through fact types, and pause until there is a reviewed keep decision or authorized apply."
+  },
+  "case-16": {
+    "skill": "gnd-ontology",
+    "action": "Review the pending consolidation at the tenth-paper checkpoint and pause there until a reviewed keep decision or authorized apply permits the run to resume."
+  },
+  "case-17": {
+    "skill": "gnd-populate",
+    "action": "Populate the fixed model from the held-out paper and stop after verifying the resulting population against the model."
+  },
+  "case-18": {
+    "skill": "gnd-populate",
+    "action": "Start in reverse rendering mode and stop after producing the natural-language document and manifest for round-trip measurement."
+  },
+  "case-19": {
+    "skill": "gnd-merge",
+    "action": "Open the published receipt in read-only mode and stop after tracing the premise to its original roots and source passages."
+  },
+  "case-30": {
+    "skill": "gnd",
+    "action": "Recommend gnd-populate in forward extraction mode for the article and fixed model, then stop before extraction."
+  },
+  "case-32": {
+    "skill": "gnd",
+    "action": "Ask whether the user wants workflow advice or execution of the software station walk, then stop for their answer."
+  }
+}

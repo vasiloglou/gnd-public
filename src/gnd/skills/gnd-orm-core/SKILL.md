@@ -14,13 +14,15 @@ validate the resulting `model.orm.yaml`.
 
 ## Workflow index
 
+Choose a [goal](../gnd/SKILL.md), [formalize one source](../gnd-formalize/SKILL.md), [grow one ontology](../gnd-ontology/SKILL.md), [populate or render](../gnd-populate/SKILL.md), or [work with independent roots](../gnd-merge/SKILL.md).
+
 Routing only. This skill acquires no workflow steps by listing them, and none of these skills may copy spec text out of `references/` — they link to it, so spec text keeps one home (D-07). Each row names the claim that workflow emits and the authority it does **not** hold, because a reader arriving from here is deciding which workflow to enter.
 
 | Workflow | Enter it when | The claim it emits — and what it never does |
 |---|---|---|
 | [`../gnd-new-project/SKILL.md`](../gnd-new-project/SKILL.md) | a repository is becoming a GND project and has no `.gnd-planning/` | a one-time scaffold — `.gnd-planning/` with its `PROJECT.md` and first milestone directory, committed. It never re-scaffolds, never writes a station record, and never touches a `.planning/` another framework owns |
 | [Author a GND theory from text](../gnd-authoring/SKILL.md) | formalize one document, independently compare its rendering, and check compression | candidate model, source-backed rows and fidelity findings |
-| [`../gnd-model-from-text/SKILL.md`](../gnd-model-from-text/SKILL.md) | no model exists yet and the source is natural language | a new `model.orm.yaml` + verbalization. It never edits an existing model — that is evolution |
+| [`../gnd-model-from-text/SKILL.md`](../gnd-model-from-text/SKILL.md) | no model exists yet and the source is natural language | a new `model.orm.yaml` + verbalization. Corpus growth can resume an existing root via gnd-ontology |
 | [`../gnd-merge-sanity/SKILL.md`](../gnd-merge-sanity/SKILL.md) | a question depends on a published merge | scoped exceptions and verified lineage back to the sources |
 | [`../gnd-consolidate/SKILL.md`](../gnd-consolidate/SKILL.md) | one grown model has redundant types or facts | located candidate groups, reviewed evolution decisions and a recoverable journal |
 | [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md) | one valid model must change | a staged proposal, an accepted blast-radius report, a model CAS, and an immutable change record — four separate claims. It never regenerates linked code; a conformance drift finding is information, not permission (D-24) |

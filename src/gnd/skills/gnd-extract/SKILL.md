@@ -1,9 +1,11 @@
 ---
 name: gnd-extract
-description: Extracts an ORM population from a natural-language document — you read the document, write extracted.population.json against the model's shape-only projection, write the digest-bound extraction sidecar beside it, and run `gnd verify` over your own output. Use when asked to "extract a population from a document", "run the GND extractor", "document to population.json", or to produce the extracted half of a GND round trip. Pairs with gnd-render-doc (the other direction, population → document); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for checking a population you did not extract (`gnd verify --no-extraction`), and not for measuring extractor fidelity (`gnd fidelity`, which reads committed cases).
+description: Legacy name for the forward extraction mode of gnd-populate. Use when explicitly requested to extract one document into a fixed model with a digest-bound sidecar and verify it. For vocabulary growth use gnd-ontology.
 ---
 
 # GND Extract
+
+The forward operation of [gnd-populate](../gnd-populate/SKILL.md) uses this extraction contract.
 
 ## Summary
 

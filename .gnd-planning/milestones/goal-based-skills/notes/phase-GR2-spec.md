@@ -1,6 +1,6 @@
 # GR2 · Knowledge workflows and the goal router
 
-Status — awaiting owner review.
+Status — owner-decided (2026-12-01).
 
 ## Provenance
 
@@ -34,7 +34,7 @@ Populate supports forward extraction with the bound sidecar and reverse renderin
 
 ## Decisions
 
-D1. Approve the five-entry scope and the staged router fallback. D2. Approve using the existing host evidence for checkpoint replay and CLI verification for held-out output. Both await the owner ruling on this spec.
+D1. Approve the five-entry scope and the staged router fallback. D2. Approve using the existing host evidence for checkpoint replay and CLI verification for held-out output. The owner approved both decisions on 2026-12-01 in response to the GR2 specification (o). The approved pre-decision bytes had SHA-256 5a7fbf115c1f033fdcf0cfe1004b6f72617b1c2530b5e4e6b6c038ec29b42946.
 
 ## Tests
 

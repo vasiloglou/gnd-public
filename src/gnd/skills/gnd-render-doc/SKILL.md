@@ -1,9 +1,11 @@
 ---
 name: gnd-render-doc
-description: Renders a natural-language document from an ORM population plus the model's constraint-blind verbalization, plants the three mandatory distractor kinds, writes the digest-bound document manifest, and runs `gnd doccheck` until it exits 0. Use when asked to "render a synthetic document from a population", "GND document rendering", "population to document", or to produce the source half of a GND round trip. Pairs with gnd-extract (the other direction, document → population); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for generating the population itself (`gnd synth`), and not for measuring how well a document was read back (`gnd fidelity`).
+description: Legacy name for the reverse rendering mode of gnd-populate. Use when explicitly requested to render a document and manifest from a population. For forward extraction select gnd-populate in extraction mode.
 ---
 
 # GND Render Doc
+
+The reverse operation of [gnd-populate](../gnd-populate/SKILL.md) uses this rendering contract.
 
 ## Summary
 

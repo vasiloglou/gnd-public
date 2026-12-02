@@ -1,6 +1,6 @@
 # Model growth and consolidation
 
-Draft, 2026-12-01. Plan review has not run as of this revision. The owner selected the light panel for plan and close and Claude for phase reviews. The owner delegated plan, phase and close rulings with `process-milestone model-growth-and-consolidation auto`.
+Closed locally under the delegated December 1 ruling. Sections 0–10 preserve the original proposal, including its once-pending decisions. Section 11 contains the accepted compatibility ruling. The [close record](../004-milestone-close.md) records the exit evidence and review limits.
 
 Close when the three issue contracts below have public evidence on the final candidate, the independent close review is dispositioned, and the issue-by-issue question sweep and delegated close ruling are recorded. Baseline is main at `48a67056` (v0.6.7 release preparation).
 
@@ -75,3 +75,11 @@ The [panel report](plan-review-r1.md) applies to revision 1. The following amend
 - **Review and close.** The six fixed light seats are Claude, Codex, Qwen, Gemini, Kimi and GLM. Four valid opinions are required by this project. Below four, record evidence and hold the gate. An exhausted time or work budget cannot establish a pass. Include the H1 evidence and N2 audit comparison at close.
 
 The plan review covered the prior bytes. This amendment records the resolutions of all four agreed and nine divergent findings. Independent opinions remain bound to the original reviewed digest.
+
+## 12. Close reconciliation, December 1
+
+The close panel identified the stale heading and pending-decision wording. Section 10 is historical and section 11 supersedes it. The prior status at plan review was:
+
+> Draft, 2026-12-01. Plan review has not run as of this revision. The owner selected the light panel for plan and close and Claude for phase reviews. The owner delegated plan, phase and close rulings with `process-milestone model-growth-and-consolidation auto`.
+
+The MGC1 record corrected the pre-existing coverage premise for subtype grades. MGC2 added exact name-collision disclosure and verified repeat publish of installed legacy approvals. Both changes were dispositioned within the issue scope. The close record resolves the remaining questions.

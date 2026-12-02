@@ -79,18 +79,20 @@ def test_parallel_alternatives_and_partial_scan():
     assert report(base, doc, limit=limit) == short
 
 
-def test_existing_subtype_edge_with_retained_samples():
+@pytest.mark.parametrize(("values", "grade"), [(["Child"], "exact"), (["one"], "singleton"), (["a", "b"], "multiple"), ([], "insufficient")])
+def test_existing_subtype_edge_with_retained_samples(values, grade):
     base = _doc()
     child = entity("child", "Child")
     base["object_types"] += [child, entity("parent", "Parent")]
-    base["fact_types"].append(fact(child, ["one"]))
+    base["fact_types"].append(fact(child, values))
     final = deepcopy(base)
     final["object_types"][-2]["subtype_of"] = ["parent"]
     (row,) = report(base, final)["entities"]
     assert row["new_supertypes"] == ["parent"] and not row["added"]
     assert (
-        row["sample_source"] == "candidate-including-retained" and row["distinct_references"] == 1
+        row["sample_source"] == "candidate-including-retained" and row["distinct_references"] == len(values)
     )
+    assert row["evidence_grade"] == grade
     assert report(final, final)["entities"] == []
 
 

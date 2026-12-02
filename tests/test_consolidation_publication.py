@@ -1099,7 +1099,12 @@ def test_reviewed_type_case_merges_only_contribution_types_and_preserves_compari
     ]
     args = [*inputs, *opts, "--review-dir", tmp_path / "decisions"]
     output = tmp_path / "out"
-    pub = [*args, "--publication-choices", case / "choices.json"]
+    migrated = {**choices, "version": 3, "equivalent_types": [
+        {"members": choices["equivalent_types"][0], "display_name": "Work"}
+    ]}
+    choice_path = tmp_path / "reviewed-choices.json"
+    choice_path.write_text(json.dumps(migrated))
+    pub = [*args, "--publication-choices", choice_path]
     proofs = []
     groups = json.loads(finder(*inputs, *opts).stdout)["groups"]
     chosen = sorted(

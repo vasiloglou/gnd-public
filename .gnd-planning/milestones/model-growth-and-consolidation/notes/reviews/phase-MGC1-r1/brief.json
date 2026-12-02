@@ -1,0 +1,32 @@
+{
+  "base": "ed7adf10",
+  "claims": [
+    "K1-K3, F1-F2 and H1 have public controls on the gated commit."
+  ],
+  "created": "2026-12-02T01:00:57.356822+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/diff.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/MGC1-results.md",
+      "sha256": "fa2397fa498c099dd0267973e0c813f22bbeeffbc70b30f51adc7212ab7740e3"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/phase-MGC1-spec.md",
+      "sha256": "f7f4c36b374001ac75e7e62073e7d258e58a625567593c537353e0e6cb7f7481"
+    }
+  ],
+  "head": "ed7adf10ae5e411467c72a98c79ade3931776eae",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/model-growth-and-consolidation/notes/MGC1-results.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Which requested growth or duplicate-reading behaviors, if any, lack a discriminating test or documented host observation in the MGC1 results?",
+  "subject": "phase",
+  "version": 1
+}

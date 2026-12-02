@@ -269,7 +269,7 @@ Prepare, approve and atomically publish one exact reviewed consolidation destina
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `publication_step(paths, envelope, args)` | function | 326 | (no docstring) |
+| `publication_step(paths, envelope, args)` | function | 366 | (no docstring) |
 
 ## gnd.evolve.publication_checks — `src/gnd/evolve/publication_checks.py`
 Components: evolve.consolidation
@@ -298,9 +298,9 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 | `Destination` | class | 31 | (no docstring) |
 | `Destination.allocate(self, proposed)` | method | 221 | (no docstring) |
 | `Destination.generated(self, kind, *parts)` | method | 229 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 502 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 605 | (no docstring) |
-| `Destination.build(self, groups)` | method | 842 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 510 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 613 | (no docstring) |
+| `Destination.build(self, groups)` | method | 850 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation

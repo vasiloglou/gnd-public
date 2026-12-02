@@ -1,0 +1,58 @@
+{
+  "base": "ed7adf10",
+  "claims": [
+    "Four distinct subtype-link evidence grades are exercised."
+  ],
+  "created": "2026-12-02T01:04:26.497158+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r2/diff.patch",
+      "sha256": "c9cb6ea78ff31adc78c7d475e38e098419f5fe8e6df032072b8b66cfdfe57ba0"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/MGC1-results.md",
+      "sha256": "a653f44dd7612eb3155708e4100f0859015b5f441cbe98952815c1be0bf495ea"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/BRIEF.md",
+      "sha256": "152c45043877422e14de7f65b999c8cc5ea9b9dc24f665fdc8e44d23aa29ee7c"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/FINDINGS.md",
+      "sha256": "1858a2ddfff5bb20f559b8423770fb0398757b6ff835c32f480f7825b7e5f12e"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/brief.json",
+      "sha256": "1ce2504664ee13438a99380695a58e430ff2ec293307f69d869058e19203342a"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/diff.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/review.log",
+      "sha256": "aa78bc55de72191c0a45955300164f0c1d3c9f4a53ab8999d6e8650e85a8e13b"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/review.md",
+      "sha256": "0720e32b0488b01dd488e656add007b79dec19eda631714c71376fc3ddda5fff"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC1-r1/run.json",
+      "sha256": "c43e723c680215e0ec7389120b0e1ac81bc166125eaee93a21b0d1c7c564f2f1"
+    },
+    {
+      "path": "tests/test_evolve_kind_report.py",
+      "sha256": "a09b3891c147ed7cbd025614a0e991c9c5021959e8e03037c9252286297462ab"
+    }
+  ],
+  "head": "e9d744c012a5e3c9441faec83890a823fb178ee0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the subtype cases and the corrected K3 and H1 observations resolve the three findings from round one? Restrict review to these repairs.",
+  "subject": "phase",
+  "version": 1
+}

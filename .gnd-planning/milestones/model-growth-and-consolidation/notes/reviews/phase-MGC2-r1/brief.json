@@ -1,0 +1,62 @@
+{
+  "base": "c22b795c",
+  "claims": [
+    "N1\u2013N4 preserve role binding, source views, exact approval and installed recovery."
+  ],
+  "created": "2026-12-02T01:08:28.003170+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/diff.patch",
+      "sha256": "055964702375d9828d11d6e659c754cc53dd4f919b4cddcaa496a4b2390adeb1"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/MGC2-upgrade-results.md",
+      "sha256": "bd305089a426f865b9bb48292888bd8b014c5296f7514c36b33737301049118b"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "9dd5682479a5492a38f1720c9bf13855119c551cbcaf732d66cf96bf68ea353c"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "999840e40d9e73b3cd07e86dacfd2f57798243f64b457a90a8eb8fe0b01d9a3e"
+    },
+    {
+      "path": "src/gnd/evolve/publication.py",
+      "sha256": "a674aa5a03a183887c42a31fec40f0b92187592d18e6c407e8d310e865d80083"
+    },
+    {
+      "path": "src/gnd/evolve/publication_model.py",
+      "sha256": "252c94c8e1f08cf4a431799f965498dc567369ee67c05cb57aed79fc1ff73a30"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md",
+      "sha256": "f4a5e4b01a9973d278d38e7a3d2c1d8f4df16b904dfe66165974ccd125f3b6c1"
+    },
+    {
+      "path": "tests/test_authored_model_acceptance.py",
+      "sha256": "d0b186efdd6d59abc38fab3c3795d3968be30cab20fd6b9386ef7fed68ee7342"
+    },
+    {
+      "path": "tests/test_consolidation_measurement_review.py",
+      "sha256": "42e4f9fe62da7ecfa9a873ab70d648ffee13de37ac6c68586b22593ad5d0737f"
+    },
+    {
+      "path": "tests/test_consolidation_publication.py",
+      "sha256": "7a148f04441da0c15bd1dbacd957c7ffcb6adc5ab2e13ff62b22c462645f06c8"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/phase-MGC2-spec.md",
+      "sha256": "75eb82c2f5eba648c656870f7cee4298056d1824949aab4d945d59d92c44e27f"
+    }
+  ],
+  "head": "367c0e4c11a0ab9f075676dc267c41ac05ca7aee",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can a legal publication choice produce misleading readings, misbind a group, break compatibility or recover a different destination under these changes?",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,6 +1,6 @@
 # Install GND as an agent plugin
 
-The 0.7.1 plugin is prepared and not published. The 0.7.0 runtime and plugins share the `v0.7.0` tag. Use `gnd-migrate` to upgrade a repository’s existing plugin pins and skill invocations.
+The 0.7.1 runtime and plugins share the `v0.7.1` tag. Use `gnd-migrate` to upgrade a repository’s existing plugin pins and skill invocations.
 
 The GND plugin exposes the same [goal-based catalog and compatibility entries](agents/skill-migration.md) as the Python package to
 Claude Code and Codex. Install the Python runtime first, then choose your agent's
@@ -12,7 +12,7 @@ The command below installs the published runtime. When using a plugin from
 another commit, match its runtime as [Updates](#updates) describes.
 
 ```sh
-uv tool install get-nick-done==0.7.0
+uv tool install get-nick-done==0.7.1
 uv tool update-shell
 ```
 
@@ -51,7 +51,7 @@ it there if that client does not share the CLI installation.
 These commands use GND's repository marketplace. They do not submit GND to an
 Anthropic or OpenAI curated directory. Until the repository is public, GitHub
 access is required. The marketplace files must be merged into `main` before the
-commands above work. The `v0.7.0` tag contains both the Python release and these
+commands above work. The `v0.7.1` tag contains both the Python release and these
 marketplace entries; the commands above use `main`.
 
 ## Existing skill installations

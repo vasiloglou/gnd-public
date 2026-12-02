@@ -1,15 +1,17 @@
 # Release notes and milestones
 
-Version 0.7.0, published on 2026-12-02, is the latest release; 0.6.0, 0.5.0,
-0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the [release
-procedure](releasing.md). Changes on `main` after a release are listed in an
-`Unreleased:` section until the next one.
+Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
+0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the
+[release procedure](releasing.md). Changes on `main` after a release are listed
+in an `Unreleased:` section until the next one.
 
-## 0.7.1 (prepared, not published)
+## 0.7.1 (2026-12-02)
 
 Large judgment evaluations now reuse model and population digests and resolve each role's primitive type once per evaluation. Each admitted value and receipt still undergoes validation under the existing deadline.
 
 Directory snapshots detect entries added or removed during enumeration. Model diffs preserve the public artifact error, and rule descriptions identify which component of a composite value they use. Regression CI fetches the commit history needed by compatibility tests on both pushes and pull requests.
+
+All 91 installed-package acceptance checks passed on the artifacts built from `391db8de`. The PyPI and GitHub downloads have identical SHA-256 hashes. In a fresh PyPI installation, the dispatch and release examples each rejected the invalid plan and accepted its repair. [PyPI files](https://pypi.org/project/get-nick-done/0.7.1/#files) · [GitHub release and checksums](https://github.com/vasiloglou/gnd-public/releases/tag/v0.7.1) · [Release acceptance](https://github.com/vasiloglou/gnd-public/actions/runs/46958514806)
 
 ## 0.7.0 (2026-12-02)
 

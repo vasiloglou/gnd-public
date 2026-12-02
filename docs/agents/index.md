@@ -31,7 +31,7 @@ locally on DuckDB; Snowflake execution is not yet supported by gnd export.
 
 ## Established workflows and their outputs
 
-For an existing repository moving to 0.7.0, start with `gnd-migrate`. The examples below use established names. Superseded skills display a warning when invoked directly. The [goal-based catalog](skill-migration.md) includes formalization, corpus growth and cross-root merges.
+For an existing repository moving to the goal-based skills, start with `gnd-migrate`. The examples below use established names. Superseded skills display a warning when invoked directly. The [goal-based catalog](skill-migration.md) includes formalization, corpus growth and cross-root merges.
 
 | Ask your agent to… | Skill | It writes | Then GND runs | The exit that matters |
 |---|---|---|---|---|

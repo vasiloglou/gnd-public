@@ -1,8 +1,10 @@
 # Migrating imports after the GND refactor
 
-The [0.7.0 migration table](assets/refactoring-import-migration-0.7.0.tsv) lists each historical spelling alongside its migration target and observed first-party uses. Look up the complete import path. Each historical spelling has one migration target. The historical move column records the intermediate names. A row marked “keep current import” identifies a defining home that requires no migration. Two validation wrappers bind different rule IDs. Keep the corresponding SPEC or CONCLUSIONS rule ID when calling their common target directly.
+For GND 0.7.0 and later, the [migration table](assets/refactoring-import-migration-0.7.0.tsv) lists each historical spelling alongside its migration target and observed first-party uses. Look up the complete import path. Each historical spelling has one migration target. The historical move column records the intermediate names. A row marked “keep current import” identifies a defining home that requires no migration. Two validation wrappers bind different rule IDs. Keep the corresponding SPEC or CONCLUSIONS rule ID when calling their common target directly.
 
-## Checker imports in 0.7.0
+<a id="checker-imports-in-070"></a>
+
+## Retired checker imports
 
 GND 0.7.0 removes the following 17 names from `gnd.checker`. Applications using GND 0.6.0 or later can use the standard-library imports below, so you can update the imports before upgrading.
 

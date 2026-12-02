@@ -1,0 +1,34 @@
+# v0.6.7 acceptance results
+
+The owner approved revision 2 in the [plan gate](../001-plan-gate.md). The public baseline is v0.6.6 (b3083a89). The approval record governs the “awaiting owner approval” wording preserved in the hashed plan.
+
+| Priority and issue | Observation on the milestone branch | Reproduction |
+|---|---|---|
+| Must · #395 | With value lists requested, an unattended proposed/deontic vocabulary appears with its status and modality. Multiple applicable declarations stay separately labelled. Verification preserves the original literal. Confirmed enforced values still produce exits 0/1, and a mismatched disclosure mode refuses with exit 3. | GF1 T1–T4, `tests/test_extract_value_lists.py`, [phase record](../002-phase-GF1.md). |
+| Must · #403 | Verified v2 sidecar counts distinguish unplaced claims from stretched rows. The frozen host traces the GPU passage to add-run-gpu-count and the packed metric to add-run-dataset-metric-value. Removing either observation removes its addition alone. Both operations can travel in one additive proposal. A third observation is explicitly deferred. Legacy sidecars retain their unknown-collection meaning. | GF2 T1–T7, [host trace](../evidence/GF2/trace.json), [proposal](../evidence/GF2/proposal.json), [phase record](../003-phase-GF2.md). |
+| Must · #402 | In one grown model Framework/Method have two distinct substitution templates, Benchmark/Dataset one. Duplicating the latter reading ten times leaves its support unchanged. Independently, the pinned seed comparison cites one Work fact and four ResearchPaper facts with matching row purpose and direct reference. | GF3 T1–T8, `tests/fixtures/kind-growth-feedback/expected.json`, `tests/test_kind_growth_feedback.py`. |
+| Should · #401 | Both a redundant declaration and an add/delete cancellation returned 70 at the baseline. Both now return the ordinary refusal 3 with evolve:no-change in default, additive and kind-report preview. The refusal creates no preview. | GF4 A1–A3, [public baseline and results](../evidence/GF4/local-verification.md). |
+| Should · #404 | The baseline relative extraction verified at 0 and its absolute spelling at 3. Byte-identical roots now verify through relative, absolute and renamed paths. Changed included bytes, stale headers and ambiguous candidate indexes are refused. | GF4 B1–B5, `tests/test_growth_feedback_repairs.py` and `tests/test_lx1_flattening.py`. |
+| Should · routing | The opening paragraph of “The consolidation round” returns both preview reports before the next proposal, sets an approximately ten-document host cadence with two earlier triggers, and instructs the host to populate the consolidated model with gnd-extract. The combined preview contained shape_matches for reports and kind_report.seed_reuse for Work/ResearchPaper. | [Packaged procedure](../../../../src/gnd/skills/gnd-model-from-text/references/unattended-growth.md), [fixture walkthrough](../evidence/GF5/walkthrough.json). |
+
+## Verification and independent review
+
+The [GF3 record](../004-phase-GF3.md) identifies the 1,019-test original affected run, the 372-test repair selection, and 95 mixed ownership, seed and consolidation cases on the final correction. The entity merge keeps its pinned survivor. Merging duplicate facts can still remove a root fact while preserving the included fact. The input precondition for seeded Python calls is checked before work metering.
+
+The [GF4 record](../005-phase-GF4.md) separates the 1,134-test original affected run from 406 tests after the review repairs, including the previously omitted LX4 interop case. No-change with requested operation outcomes emits an outcome report. Its individual operation verdicts can differ from the whole proposal's refusal. The verifier retains the loader policy for roots with includes and reference populations.
+
+An integrated run at 00291b4c passed 1,146 affected tests. The project guard command passed 886 with two deselected. Affected and guard selections overlap. They are separate gate measurements. The GF5 combined report, disclosure, sidecar-to-operation, packaged-skill and prose selection passed 94. The test fixtures use a host-authored handoff; they demonstrate a working route without a live provider or corpus replay.
+
+The record evidence digests, checked at the record commits, all matched: plan 5/5, GF1 19/19, GF2 21/21, GF3 11/11 and GF4 12/12. This checks historical evidence integrity separately from whether later changes were reviewed.
+
+After GF3's final correction, the integrated selection at 06d047ef passed 1,149 tests (152.38s). GF5 Opus review independently found the initial selection had missed a failing unattended-guidance test. GF5's repair at 8ded3a4b names the full extraction command. The corrected walkthrough retains actual consolidation groups with support and role slots, plus blind and disclosed bundle index and projection digests. A proposed/deontic out-of-list source literal, positive, verified at exit 0 in both modes. The updated selection explicitly includes tests/test_unattended_growth_guidance.py and passed 126 tests. The packaged paragraph and walkthrough are the only changes from 06d047ef to 8ded3a4b.
+
+The final runtime and packaged-reference tree is 8ded3a4b. With the unattended guidance suite explicitly added, this integrated selection exited 0 with 1,181 passes in 154.80 seconds:
+
+```sh
+uv run --no-sync python scripts/test_affected.py --base 6b62d9c5 tests/test_extract_value_lists.py tests/test_extraction_feedback.py tests/test_extraction_feedback_growth.py tests/test_fidelity_stub_gate.py tests/test_kind_growth_feedback.py tests/test_growth_feedback_repairs.py tests/test_lx4_literature_interop.py tests/test_go2_operation_outcomes.py tests/test_unattended_growth_guidance.py tests/test_rf5_commands.py tests/test_rf6_query_policy.py
+```
+
+The reviewed production fixes and final test selection cover each should as well as each must. GF3's final two-line runtime correction is supported by its red/green regression and this integrated run. Its second independent opinion applies to the preceding repair, as the delta explains.
+
+The second GF5 review confirmed the repaired paragraph and all three first-round findings. The final [phase record](../006-phase-GF5.md) also documents three removal-sensitive checks. Removing each required action from the packaged paragraph failed its own assertion. Two fresh directories reproduced the original GF1 bundle index digests with the relative path grown.orm.yaml. Each mode produced one deontic warning and exit 0. The final 129-test selection passed at eaa7e742; relative to the 1,181-test tree this adds tests, evidence and a ruling, with identical shipped source. The [walkthrough](../evidence/GF5/walkthrough.json) records the population, sidecar, exact verify arguments and warning counts.

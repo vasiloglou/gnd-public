@@ -17,6 +17,16 @@ Ordinary development uses this checkout's editable package. Final acceptance
 will additionally exercise the exact installed candidate in a fresh target-only
 tree, with actual module/tool/link paths recorded.
 
+On pushes to `main`, four Linux runners share the default pytest suite. To
+reproduce one runner, use `uv run python -m pytest -p scripts.ci_shards --ci-shard 1`
+with a shard number from 1 through 4. Use `uv run pytest` for the whole suite.
+Pytest applies the usual markers before assigning whole modules to runners.
+The scheduling weights in `scripts/ci_module_seconds.json` sum the slow cases
+from two Ubuntu `--durations=20` reports (repair commits `e124ca53` and
+`45aeddfe`), averaging repeat observations of the same case and phase. The repository
+scan uses its 11-second measurement after removing the repeated work.
+Every collected module also receives a weight based on its test count.
+
 Use [start-milestone](.codex/skills/start-milestone/SKILL.md) to prepare or resume
 a milestone plan and its first draft phase spec in `.gnd-planning`. It checks
 obligation ownership, dependencies and implementability before execution; it does

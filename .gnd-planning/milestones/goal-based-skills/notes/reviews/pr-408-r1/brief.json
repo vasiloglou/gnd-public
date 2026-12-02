@@ -1,0 +1,39 @@
+{
+  "base": null,
+  "claims": [
+    "Adds 11 goal-based skill entries and retains all 22 historical entries.",
+    "Claude and Codex each selected the expected destination on all 46 blind prompts.",
+    "Both historical installations upgraded from 22 to 33 skills in copy and symlink modes on both hosts.",
+    "The upgrade trials checked installation receipts, user edits, idempotence, partial and clean uninstall.",
+    "The final wheel is byte-identical to the tested wheel.",
+    "All 20,595 local links, assets and anchors passed, both historical bookmark sets are preserved, and the isolated wheel passed the migration-table check under optimized Python.",
+    "All 1,191 affected tests passed.",
+    "The remaining 66 also failed independently in a clean Git checkout of the pre-change baseline at 48a67056."
+  ],
+  "created": "2026-12-02T13:40:25.327575+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/reviews/pr-408-r1/diff.patch",
+      "sha256": "5e0faacb16e249e30a9283ea0bbd19097c6afc658bbdc3c78f4f080b282041cd"
+    },
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/goal-based-skills-plan.md",
+      "sha256": "4d4dfa90968cc39a419568e62f432f4360bda4d527ada341e2f965ca37039854"
+    }
+  ],
+  "head": "7086e908de5178fd467b46dcf04844a5c70169a4",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "d85962d55e39b439960f5a47afda2fa0ff3978a3",
+    "head": "7086e908de5178fd467b46dcf04844a5c70169a4",
+    "number": 408,
+    "title": "Route GND skills by goal and preserve legacy workflows",
+    "url": "https://github.com/vasiloglou/gnd-public/pull/408"
+  },
+  "question": "Does this change deliver the workflows requested in issue 398, and what breaks for new or existing users?",
+  "subject": "pr",
+  "version": 1
+}

@@ -47,10 +47,10 @@ Validate an admission partition against bound facts and supplied findings.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `AdmissionValidationError` | class(ValueError) | 28 | (no docstring) |
-| `constraint_annotations(model)` | function | 32 | (no docstring) |
-| `validate_reference_transport(payload, *, model, references, expected_version)` | function | 43 | (no docstring) |
-| `validate_admission_payload(payload, *, model, candidate, references) -> dict[str, int]` | function | 73 | (no docstring) |
+| `AdmissionValidationError` | class(ValueError) | 30 | (no docstring) |
+| `constraint_annotations(model)` | function | 34 | (no docstring) |
+| `validate_reference_transport(payload, *, model, references, expected_version)` | function | 45 | (no docstring) |
+| `validate_admission_payload(payload, *, model, candidate, references) -> dict[str, int]` | function | 75 | (no docstring) |
 
 ## gnd.agent_cli — `src/gnd/agent_cli.py`
 Components: agent.invocation
@@ -733,7 +733,7 @@ Saved external opinions: byte binding and separate admission/repair policy.
 | `normalized(r, sources)` | function | 367 | (no docstring) |
 | `qualification(verdict, expected, floor_value, evidence)` | function | 437 | (no docstring) |
 | `evaluate_judgments(policy, receipts, *, model, candidate, mechanical_report, model_bytes, populatio…` | function | 458 | (no docstring) |
-| `redact_policy(result)` | function | 675 | (no docstring) |
+| `redact_policy(result)` | function | 678 | (no docstring) |
 
 ## gnd.manifest_paths — `src/gnd/manifest_paths.py`
 Components: infra.safe_filesystem

@@ -556,6 +556,7 @@ def evaluate_judgments(
     source_bytes = {}
     cells = {}
     ids = set()
+    subject_hashes = None
     total = 0
     try:
         fd = _open_root(Path(trusted_root))
@@ -573,9 +574,11 @@ def evaluate_judgments(
                 ):
                     refuse("binding", "duplicate or unexpected judgment")
                 ids.add(r["receipt_id"])
+                # Every receipt binds the same retained model and population.
+                if subject_hashes is None:
+                    subject_hashes = sha256_hex(model_bytes), sha256_hex(population_bytes)
                 if (
-                    s["model_sha256"] != sha256_hex(model_bytes)
-                    or s["population_sha256"] != sha256_hex(population_bytes)
+                    (s["model_sha256"], s["population_sha256"]) != subject_hashes
                     or s["reference_identity"] != identity
                     or s["fact_sha256"]
                     != judgment_fact_digest(*key, candidate.facts[key[0]][key[1]])

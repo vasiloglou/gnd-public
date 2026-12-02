@@ -7,6 +7,7 @@ constraint. It reuses the occurrence/dependency projection used by emission.
 from __future__ import annotations
 
 from collections import Counter
+from functools import cache
 from types import SimpleNamespace
 
 from jsonschema import Draft202012Validator
@@ -16,6 +17,7 @@ from gnd.admission import build_admission
 from gnd.artifacts import canonical_json_bytes
 from gnd.documents import Model
 from gnd.model import bind_population, resolve_context
+from gnd.model_index import ModelIndex
 from gnd.population import Population
 from gnd.report_schema import load_report_schema
 from gnd.semantic_adapter import canonical_scalar
@@ -129,7 +131,7 @@ def _validate(payload, model, candidate, references):
         raise AdmissionValidationError("model identity differs")
     universe = {(ft, i) for ft, rows in candidate.facts.items() for i in range(len(rows))}
     all_nodes = {(ft, i) for ft, rows in combined.facts.items() for i in range(len(rows))}
-    roles = {ft["id"]: {r["role_name"] for r in ft["roles"]} for ft in model.fact_types}
+    role_types = ModelIndex.for_model(model).role_object_types()
 
     def coordinate(ref):
         if (
@@ -173,7 +175,7 @@ def _validate(payload, model, candidate, references):
                 deps = []
                 for dep in entry["opaque_deps"]:
                     location = coordinate(dep["fact_ref"])
-                    if dep["role"] not in roles[location[0]]:
+                    if dep["role"] not in role_types[location[0]]:
                         raise AdmissionValidationError("unknown opaque role")
                     deps.append((*location, dep["role"]))
                 if len(set(deps)) != len(deps):
@@ -196,18 +198,20 @@ def _validate(payload, model, candidate, references):
         raise AdmissionValidationError(
             "partition disagrees with supplied findings and dependencies"
         )
+
+    @cache
+    def identity_primitive(object_type):
+        value_type = resolve_reference_value_type(object_type, model) or object_type
+        return resolve_primitive(value_type, model)
+
     unique = set()
     for entry in partition["admitted"]:
         if not entry["opaque_deps"]:
             ft, index = coordinate(entry["fact_ref"])
-            fact_type = next(row for row in model.fact_types if row["id"] == ft)
             identity = []
-            for role in fact_type["roles"]:
-                object_type = role["object_type"]
-                primitive = resolve_primitive(
-                    resolve_reference_value_type(object_type, model) or object_type, model
-                )
-                scalar = canonical_scalar(candidate.facts[ft][index][role["role_name"]], primitive)
+            fact = candidate.facts[ft][index]
+            for role_name, object_type in role_types[ft].items():
+                scalar = canonical_scalar(fact[role_name], identity_primitive(object_type))
                 if scalar is None:
                     raise AdmissionValidationError("admitted role lacks a scalar identity")
                 identity.append((object_type, scalar.identity_kind, scalar.token))

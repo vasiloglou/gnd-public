@@ -2,9 +2,24 @@
 
 Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.6.6 is a GitHub tag only and is
+not published on the package index. Version 0.6.7 is a GitHub tag only and is
 not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
+
+## 0.6.7 (tagged 2026-12-01, not published on PyPI)
+
+Install this tag with:
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.6.7"
+```
+
+Extraction can show proposed and advisory code lists with their status and modality. Extractors can record unplaced claims and stretched rows so a subsequent growth proposal can cite the original evidence.
+
+Single-model consolidation suggests kind merges from otherwise identical readings. A seeded growth preview can flag a rarely used seed kind and show the facts supporting the comparison. The unattended-growth guide explains when to return reports to the grower, consolidate, and populate the model.
+
+An unchanged evolution proposal now returns exit 3 and can write an operation outcome report. Extraction verification accepts renamed, byte-identical models while checking the projection and pinned dependencies. [PR #405](https://github.com/vasiloglou/gnd-public/pull/405).
 
 ## 0.6.6 (tagged 2026-12-01, not published on PyPI)
 

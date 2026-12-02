@@ -1,6 +1,6 @@
 {
   "name": "gnd",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Build agentic data apps with ORM models, deterministic checks, and bounded development workflows. Requires the get-nick-done Python package.",
   "author": {
     "name": "Nikolaos Vasiloglou",

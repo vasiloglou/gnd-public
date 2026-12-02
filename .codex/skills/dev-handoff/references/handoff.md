@@ -232,8 +232,12 @@ in prose. The readable path list and its continuation support older receivers.
 
 For the optional prose extraction, finish the note first. From the installed
 dev-handoff `references` folder run `gnd extract handoff.orm.json --out DIR`
-with an empty scratch directory as DIR. Use the tagged GND `gnd-extract` skill
-with this bundle and the finished note. Read “Outside git” for waived paths
+with an empty scratch directory as DIR. Use the document-to-population workflow
+in GND's `gnd-populate` skill with this bundle and the finished note.
+On GND 0.6.x, use its `gnd-extract` skill with the same inputs.
+GND 0.6.0 through 0.6.6 reads only v1 sidecars. Before sending v2 evidence
+from the pinned writer, arrange GND 0.6.7 or later on the receiving machine.
+Read “Outside git” for waived paths
 and running jobs with a host and folder. Leave the computed inventory to the
 writer. In the note's folder save the branch-stemmed `.population.json` and
 `.population.extraction.json`. The sidecar names the note and population by

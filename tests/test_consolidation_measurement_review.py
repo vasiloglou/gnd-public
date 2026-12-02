@@ -81,7 +81,14 @@ def test_reviewed_measurements_preserve_source_semantics_and_direct_provenance(t
             )
         row = driver(capsys, *inputs, *options, "--decision", proposal)["decision"]
         decisions[row["id"]] = row
-    options += ["--publication-choices", CASE / "choices.json"]
+    choices = json_file(CASE / "choices.json")
+    work, benchmark, percentage = choices["equivalent_types"]
+    choices.update(version=3, equivalent_types=[
+        {"members": work, "display_name": "Paper"}, {"members": benchmark}, {"members": percentage}
+    ])
+    choice_path = tmp_path / "reviewed-choices.json"
+    choice_path.write_text(json.dumps(choices))
+    options += ["--publication-choices", choice_path]
     reviewed_files = json_file(CASE / "publication-receipt.json")["files"]
     # These descriptions and their rendered views changed since the archived publication.
     reviewed_files.update(

@@ -3,9 +3,22 @@
 Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.6.6 is a GitHub tag only and is
 not published on the package index. Version 0.6.7 is a GitHub tag only and is
+not published on the package index. Version 0.6.8 is a GitHub tag only and is
 not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
+
+## 0.6.8 (tagged 2026-12-01, not published on PyPI)
+
+Install this tag with:
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.6.8"
+```
+
+When publishing equivalent entities with different source names, use version 3 publication choices to give the shared entity a display name. The merged model and each source’s published view use that name. Source definitions, role bindings and row identities are preserved. The preview lists conflicting target IDs if another destination type already uses the chosen name.
+
+Fresh previews of differently named entities require the new choice. Already installed version 2 destinations support recovery and repeat publication with their original approval. The growth diagnostics also gained regression coverage for an existing entity that acquires a supertype. [Publication choices and migration](https://github.com/vasiloglou/gnd-public/blob/v0.6.8/src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md) · [PR #407](https://github.com/vasiloglou/gnd-public/pull/407).
 
 ## 0.6.7 (tagged 2026-12-01, not published on PyPI)
 

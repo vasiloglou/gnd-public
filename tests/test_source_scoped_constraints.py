@@ -203,6 +203,8 @@ def test_rechecks_mapped_dependencies_at_build(tmp_path, fact, player):
         ],
         "assessment": {"rationale": "Matching source declarations."},
     }
+    if player == "work":
+        group["display_name"] = "Scholarly Work"
     alias = source.aliases[fact]
     with pytest.raises(ValueError, match="constrained source fact"):
         Destination(bundle, {}, [group], mapped_fact_aliases=[alias])

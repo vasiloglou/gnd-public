@@ -1,0 +1,329 @@
+diff --git a/.gnd-planning/milestones/model-growth-and-consolidation/notes/MGC2-upgrade-results.md b/.gnd-planning/milestones/model-growth-and-consolidation/notes/MGC2-upgrade-results.md
+new file mode 100644
+index 00000000..d578db06
+--- /dev/null
++++ b/.gnd-planning/milestones/model-growth-and-consolidation/notes/MGC2-upgrade-results.md
+@@ -0,0 +1,7 @@
++# Cross-version recovery, December 1
++
++Before the change, the authored-root backend acceptance case on ed7adf10 installed a version 2 unequal-name destination. A second run submitted the same reviewed group and interrupted the atomic rename after recording its durable intent. Both controls passed on that base.
++
++After the change, the public decision driver returned already-published for the first installation. SHA-256 inventories of all 26 files matched before and after. Appending one byte to the global model rendering made recovery refuse. Restoring the original bytes restored the inventory.
++
++For the uninstalled intent, v2 recovery exited 3 asking for display_name. Migrating that choice to version 3 gave a new preview. Publish without a fresh approval exited 3. After exact approval, recovery still refused the old intent. Explicit publish installed the newly approved destination. These observations use the same physical directories and journals on both revisions, so the original receipts and approvals retained their path bindings.
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 1bfa1a3f..642a3c73 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1049,10 +1049,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.consolidation
+ - does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step].
+-- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned entity survivor when merging object types
++- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, choose the shared entity display name, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned entity survivor when merging object types
+ - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
+ - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
+-- tests: tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
++- tests: tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_authored_model_acceptance.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
+ - status: canonical
+ - modules: src/gnd/evolve/consolidation.py, src/gnd/evolve/cross_review.py, src/gnd/evolve/publication.py, src/gnd/evolve/publication_checks.py, src/gnd/evolve/publication_keys.py, src/gnd/evolve/publication_model.py, src/gnd/evolve/publication_rules.py
+ - uses: check.universe, checker.evaluate, evolve.candidates, evolve.population_check, evolve.schema, evolve.service, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.address, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_resolution, model.scalar_identity, model.validation, model.verbalization
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index 428d8edc..912a2dee 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -269,7 +269,7 @@ Prepare, approve and atomically publish one exact reviewed consolidation destina
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `publication_step(paths, envelope, args)` | function | 326 | (no docstring) |
++| `publication_step(paths, envelope, args)` | function | 354 | (no docstring) |
+ 
+ ## gnd.evolve.publication_checks — `src/gnd/evolve/publication_checks.py`
+ Components: evolve.consolidation
+@@ -298,9 +298,9 @@ Build a destination ORM model and reversible occurrence mappings in memory.
+ | `Destination` | class | 31 | (no docstring) |
+ | `Destination.allocate(self, proposed)` | method | 221 | (no docstring) |
+ | `Destination.generated(self, kind, *parts)` | method | 229 | (no docstring) |
+-| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 502 | (no docstring) |
+-| `Destination.mapped(self, group)` | method | 605 | (no docstring) |
+-| `Destination.build(self, groups)` | method | 842 | (no docstring) |
++| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 509 | (no docstring) |
++| `Destination.mapped(self, group)` | method | 612 | (no docstring) |
++| `Destination.build(self, groups)` | method | 849 | (no docstring) |
+ 
+ ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
+ Components: evolve.consolidation
+diff --git a/src/gnd/evolve/publication.py b/src/gnd/evolve/publication.py
+index 41c17768..b478946c 100644
+--- a/src/gnd/evolve/publication.py
++++ b/src/gnd/evolve/publication.py
+@@ -88,24 +88,49 @@ def _approval_choices(path, subject):
+     raw, _ = read_input(path, input_policy.MAX_BYTES)
+     data = input_policy.loads(raw)
+     fields = ("identity_pairs", "same_results", "lift_constraints")
+-    if isinstance(data, dict) and data.get("version") == 2:
++    if isinstance(data, dict) and data.get("version") in (2, 3):
+         fields += ("equivalent_types", "retain_source_roles")
+     if (
+         not isinstance(data, dict)
+         or set(data) != {"version", "subject", *fields}
+         or type(data["version"]) is not int
+-        or data["version"] not in (1, 2)
++        or data["version"] not in (1, 2, 3)
+         or data["subject"] != subject
+         or not all(isinstance(data[k], list) for k in fields)
+     ):
+         raise ValueError("publication choices require the current source set and decision lists")
++    for entry in data.get("equivalent_types", []):
++        if data["version"] == 2:
++            if not isinstance(entry, list):
++                raise ValueError("version 2 equivalent_types entries must be member lists")
++            continue
++        if not isinstance(entry, dict) or set(entry) not in (
++            {"members"},
++            {"members", "display_name"},
++        ):
++            raise ValueError(
++                "version 3 equivalent_types entries require members and optional display_name"
++            )
++        if "display_name" in entry:
++            name = entry["display_name"]
++            if (
++                not isinstance(name, str)
++                or not name
++                or name != name.strip()
++                or not name.isprintable()
++                or any(ch in name for ch in "{}:")
++            ):
++                raise ValueError(
++                    "display_name must be printable, trimmed reading text without braces or a colon"
++                )
+     return {k: data[k] for k in fields}
+ 
+ 
+ def _type_equivalences(report, choices):
+     equivalences = []
+     used_members = set()
+-    for members in choices.get("equivalent_types", []):
++    for entry in choices.get("equivalent_types", []):
++        members = entry["members"] if isinstance(entry, dict) else entry
+         if (
+             not isinstance(members, list)
+             or len(members) < 2
+@@ -122,7 +147,10 @@ def _type_equivalences(report, choices):
+         ]
+         if len(matches) != 1:
+             raise ValueError("equivalence requires an exact evidence-bearing nomination")
+-        equivalences.extend(matches)
++        (group,) = matches
++        if isinstance(entry, dict) and "display_name" in entry:
++            group = {**group, "display_name": entry["display_name"]}
++        equivalences.append(group)
+         used_members.update(members)
+     return equivalences
+ 
+diff --git a/src/gnd/evolve/publication_model.py b/src/gnd/evolve/publication_model.py
+index 143bd66c..de61edd4 100644
+--- a/src/gnd/evolve/publication_model.py
++++ b/src/gnd/evolve/publication_model.py
+@@ -329,7 +329,14 @@ class Destination:
+             )
+         labels = [d["name"] for d in definitions]
+         obj = self.objects[target]
+-        obj["name"] = labels[0]
++        if "display_name" in group and obj["kind"] != "entity":
++            raise ValueError("display_name is only supported for equivalent entity types")
++        if obj["kind"] == "entity" and len(set(labels)) > 1 and "display_name" not in group:
++            raise ValueError(
++                f"equivalent entities {members} have different names {labels}; "
++                "provide display_name in version 3 publication choices"
++            )
++        obj["name"] = group.get("display_name", labels[0])
+         summaries = {d["description"].get("summary", "").strip() for d in definitions}
+         if len(summaries) == 1:
+             summary = summaries.pop() or group["assessment"]["rationale"]
+diff --git a/src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md b/src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md
+index b547ed93..a4d067b4 100644
+--- a/src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md
++++ b/src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md
+@@ -40,6 +40,10 @@ Apply the [independent source comparison](../../gnd-authoring/review.md) to the
+ 
+ For an explicit type decision, version 2 of the publication choices adds two arrays to the version 1 fields. Each entry of `equivalent_types` lists the exact aliases from a single current, accepted `equivalent` nomination. The publisher retains the source names and definitions, verifies compatible source-owned declarations (a common reference type for entities or identical scalar representation for values), and records the shared destination ID. When all members supply the same summary after trimming surrounding whitespace, the shared type uses it. If summaries differ or only some members supply one, the shared description points to the source definitions in `verbalization/model.txt`. Each entry gives the source digest, declaration name and original description. A source’s published model includes its own entries. If every member omits its summary, the reviewed nomination rationale supplies the description. Overlapping groups require a new decision on the whole group. Individual identification still requires its own reviewed witnesses.
+ 
++For a shared entity whose source names differ, use version 3 publication choices and choose a display name that is true in every source. Keep the version 2 top-level fields and convert every `equivalent_types` member list to an object. For example, use `{"members":["<backend alias>","<evaluated model alias>"],"display_name":"Language Model"}`. Copy the actual member aliases from the accepted nomination. A shared name can contain spaces and printable Unicode. Leading or trailing whitespace, nonprintable characters, braces and colons are refused. For an entity group whose names already match, omit the display name to retain that name. For a scalar group, supply only `members`. The destination ID, source definitions, role bindings and identity decisions are preserved. Read the merged model and each source's published view before approving the new preview.
++
++Version 2 remains usable for same-name entities and scalar groups. A fresh preview of a version 2 unequal-name entity group reports which group needs a version 3 choice. A different name needs fresh destination approval. An already installed destination can be recovered using its original receipt. For an interrupted installation with an absent destination, preview the migrated choices, approve the new output and explicitly publish it.
++
+ Each entry in `retain_source_roles` is a proposed fact mapping's group ID. Record a `leave` on that mapping, with the reason for keeping the source signatures, before approving publication. The resulting model carries each original typed fact and its qualifiers. Inspect the merged role declarations and the source-specific destination views to check which future tuples they admit.
+ 
+ To affirm exactly which source types a retained mapping may use, add `approved_source_players` to its `leave` submission. Use a map from each proposed source fact alias to every source role name and its original player alias. Include the rationale. The decision driver checks the complete signatures against the evidence. The exact destination approval binds the decision ID. For blind fidelity review, include that submission and the publication approval with the official renderings.
+diff --git a/tests/test_authored_model_acceptance.py b/tests/test_authored_model_acceptance.py
+index 3fd3b4c4..ec60fd1f 100644
+--- a/tests/test_authored_model_acceptance.py
++++ b/tests/test_authored_model_acceptance.py
+@@ -126,14 +126,18 @@ def route(folder, capsys, selected, order="ABC", *, fixture=FIXTURE, mapping=Fal
+         if "work" in selected
+         else []
+     )
++    shared_names = {"work": "Scholarly Work", "backend": "Language Model"}
+     choices = {
+-        "version": 2,
++        "version": 3,
+         "subject": subject,
+         "identity_pairs": pairs,
+         "same_results": same_results,
+         "retain_source_roles": [],
+         "lift_constraints": [],
+-        "equivalent_types": list(members.values()),
++        "equivalent_types": [
++            {"members": group, **({"display_name": shared_names[k]} if k in shared_names else {})}
++            for k, group in members.items()
++        ],
+     }
+     opts = [
+         *args,
+@@ -567,3 +571,105 @@ def test_equivalent_descriptions_keep_source_scope(tmp_path, capsys):
+                 assert (attributed in published) == (other == label)
+                 if other in GROUPS[group]:
+                     assert headline in published
++
++
++@pytest.mark.parametrize("order", ["ABC", "CBA"])
++def test_shared_entity_label_in_each_published_reading(tmp_path, capsys, order):
++    opts, _, members = route(tmp_path, capsys, ["backend"], order)
++    path = tmp_path / "choices.json"
++    choices = json.loads(path.read_bytes())
++    (group,) = choices["equivalent_types"]
++    first = driver(capsys, *opts, "--preview")
++    old_approval = save(
++        tmp_path / "old.json",
++        {**first["approval_subject"], "actor": "tester", "scope": "original label"},
++    )
++    # The chosen label also names a distinct type in these same facts.
++    group["display_name"] = "Claim"
++    save(path, choices)
++    assert "exact preview" in driver(capsys, *opts, "--approve", old_approval, expected=3)
++    second = driver(capsys, *opts, "--preview")
++    for name in ("origin-table.json", "identities.json", "occurrences.json"):
++        assert first["files"][name] == second["files"][name]
++    assert (
++        first["approval_subject"]["effects_sha256"] == second["approval_subject"]["effects_sha256"]
++    )
++    group["display_name"] = "Language Model"
++    save(path, choices)
++    dest = publish(tmp_path, capsys, opts)
++    aliases = read(dest, "origin-table.json")["aliases"]
++    (target,) = {aliases[a] for a in members["backend"]}
++    obj = ModelIndex.for_model(load_model(dest / "model.orm.json")).object_type(target)
++    assert obj["name"] == "Language Model"
++    assert {d["name"] for d in obj["description"]["source_definitions"]} == {
++        "LlmBackend",
++        "LanguageModel",
++    }
++    merged = (dest / "verbalization/model.txt").read_text()
++    for label, original in GROUPS["backend"].items():
++        view = dest / "views" / digest(FIXTURE / f"{label}.yaml")
++        assert f"{{{original}:backend}}" in (view / "model.txt").read_text()
++        reading = "{Language Model:backend} relates {Claim:claim}"
++        assert reading in merged and reading in (view / "published-model.txt").read_text()
++
++
++def test_publication_name_requires_current_entity_group(tmp_path, capsys):
++    opts, _, members = route(tmp_path, capsys, ["backend", "percent"])
++    path = tmp_path / "choices.json"
++    choices = json.loads(path.read_bytes())
++    for version, groups, message in [
++        (2, [members["backend"]], "display_name"),
++        (3, [{"members": members["backend"]}], "display_name"),
++        (3, [{"members": members["percent"], "display_name": "Quantity"}], "entity types"),
++        (
++            3,
++            [{"members": [*members["backend"], "unknown"], "display_name": "X"}],
++            "exact evidence-bearing",
++        ),
++        (2, choices["equivalent_types"], "member lists"),
++        (3, [members["backend"]], "version 3"),
++        (3, [{"members": members["backend"], "other": 1}], "version 3"),
++    ]:
++        save(path, {**choices, "version": version, "equivalent_types": groups})
++        assert message in driver(capsys, *opts, "--preview", expected=3)
++        assert not opts[-1].exists()
++
++
++@pytest.mark.parametrize("label", [None, [], 1, "", " ", " x", "x ", "x:y", "x{y}", "x\ny", "\x00"])
++def test_publication_refuses_malformed_display_name(tmp_path, label):
++    from gnd.evolve.publication import _approval_choices
++
++    choices = {
++        "version": 3,
++        "subject": {},
++        "identity_pairs": [],
++        "same_results": [],
++        "lift_constraints": [],
++        "retain_source_roles": [],
++        "equivalent_types": [{"members": ["a", "b"], "display_name": label}],
++    }
++    with pytest.raises(ValueError, match="display_name"):
++        _approval_choices(save(tmp_path / "choices.json", choices), {})
++
++
++def test_many_publication_name_choices_are_bounded(tmp_path):
++    from time import monotonic
++
++    from gnd.evolve.publication import _approval_choices
++
++    entries = [{"members": [f"a{i}", f"b{i}"], "display_name": f"Élément {i}"} for i in range(5000)]
++    path = save(
++        tmp_path / "choices.json",
++        {
++            "version": 3,
++            "subject": {},
++            "identity_pairs": [],
++            "same_results": [],
++            "lift_constraints": [],
++            "retain_source_roles": [],
++            "equivalent_types": entries,
++        },
++    )
++    start = monotonic()
++    assert _approval_choices(path, {})["equivalent_types"] == entries
++    assert monotonic() - start < 5
+diff --git a/tests/test_consolidation_measurement_review.py b/tests/test_consolidation_measurement_review.py
+index 6a8e52c8..9c647fd3 100644
+--- a/tests/test_consolidation_measurement_review.py
++++ b/tests/test_consolidation_measurement_review.py
+@@ -81,7 +81,14 @@ def test_reviewed_measurements_preserve_source_semantics_and_direct_provenance(t
+             )
+         row = driver(capsys, *inputs, *options, "--decision", proposal)["decision"]
+         decisions[row["id"]] = row
+-    options += ["--publication-choices", CASE / "choices.json"]
++    choices = json_file(CASE / "choices.json")
++    work, benchmark, percentage = choices["equivalent_types"]
++    choices.update(version=3, equivalent_types=[
++        {"members": work, "display_name": "Paper"}, {"members": benchmark}, {"members": percentage}
++    ])
++    choice_path = tmp_path / "reviewed-choices.json"
++    choice_path.write_text(json.dumps(choices))
++    options += ["--publication-choices", choice_path]
+     reviewed_files = json_file(CASE / "publication-receipt.json")["files"]
+     # These descriptions and their rendered views changed since the archived publication.
+     reviewed_files.update(
+diff --git a/tests/test_consolidation_publication.py b/tests/test_consolidation_publication.py
+index d23208d5..ed71a908 100644
+--- a/tests/test_consolidation_publication.py
++++ b/tests/test_consolidation_publication.py
+@@ -1099,7 +1099,12 @@ def test_reviewed_type_case_merges_only_contribution_types_and_preserves_compari
+     ]
+     args = [*inputs, *opts, "--review-dir", tmp_path / "decisions"]
+     output = tmp_path / "out"
+-    pub = [*args, "--publication-choices", case / "choices.json"]
++    migrated = {**choices, "version": 3, "equivalent_types": [
++        {"members": choices["equivalent_types"][0], "display_name": "Work"}
++    ]}
++    choice_path = tmp_path / "reviewed-choices.json"
++    choice_path.write_text(json.dumps(migrated))
++    pub = [*args, "--publication-choices", choice_path]
+     proofs = []
+     groups = json.loads(finder(*inputs, *opts).stdout)["groups"]
+     chosen = sorted(

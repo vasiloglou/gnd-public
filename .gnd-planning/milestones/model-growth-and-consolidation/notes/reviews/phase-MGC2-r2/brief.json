@@ -1,0 +1,82 @@
+{
+  "base": "367c0e4c",
+  "claims": [
+    "Only a verified installed destination may reconstruct the legacy display name."
+  ],
+  "created": "2026-12-02T01:14:43.967939+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r2/diff.patch",
+      "sha256": "73336517163d9bd206b0a555a0f7e3456c445c1a2d93c37f9769dcc8b7f563f0"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/MGC2-upgrade-results.md",
+      "sha256": "54b5247f4441c54cf686205e25563be7dbd42f9e861c904c8563f1cc2011c8df"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/phase-MGC2-spec.md",
+      "sha256": "8a93d72aeff4d4630a1d4a2fa8a6760f427a1eeb19e8829480608648e148aea5"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/BRIEF.md",
+      "sha256": "a42cd6f07f7acb2e28ae8c8aa30cc6090ffec7ac17309052efd611d5312eb2ca"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/FINDINGS.md",
+      "sha256": "0a1f8af8ce4da5dddf44bf67f7c00800c33677980c909d00877ab3a000b718a6"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/brief.json",
+      "sha256": "bf1e8294514f1f1385b2739e601f635aaf092ec4c9b5c467548c6f0305beeb0f"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/diff.patch",
+      "sha256": "055964702375d9828d11d6e659c754cc53dd4f919b4cddcaa496a4b2390adeb1"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/review.log",
+      "sha256": "aa78bc55de72191c0a45955300164f0c1d3c9f4a53ab8999d6e8650e85a8e13b"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/review.md",
+      "sha256": "8549978fec535af253c2719c0e88af7e108980270132073b079faf1290c040bb"
+    },
+    {
+      "path": ".gnd-planning/milestones/model-growth-and-consolidation/notes/reviews/phase-MGC2-r1/run.json",
+      "sha256": "b462edff99c2c62162967cb0b953fadadd2ddf5a7cad0871bf2428878e0fb6d0"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "45e7964e3366abc9dc2f393734a6ecaab3ac8e42c6ca478628e0bbe37faa8370"
+    },
+    {
+      "path": "src/gnd/evolve/publication.py",
+      "sha256": "d06d136ac39b59371d34859cde5f825863ca5cbf9876959818d2cdf520f047cb"
+    },
+    {
+      "path": "src/gnd/evolve/publication_model.py",
+      "sha256": "b7a139254486120cf2e1d3e24f6ba398a1fec414a4a370e6baa0a8faab2b59df"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md",
+      "sha256": "622e97471e687ad2a03f68577d50aa6ff8bcac6285fc26f5395a4a9bb9694c8b"
+    },
+    {
+      "path": "tests/test_authored_model_acceptance.py",
+      "sha256": "0f87d600511a85250ac08f7ff657beb5d299f25c6e7b17d740da0cb75fb66db2"
+    },
+    {
+      "path": "tests/test_source_scoped_constraints.py",
+      "sha256": "38b0f3f6b456f8934a48a9a9dd987782d7138c87e6ebfd7439cb7ff419ef33e0"
+    }
+  ],
+  "head": "7030ef8329fe72c3175038f09b9f693ead6ce5cb",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the exact-name disclosure and installed legacy replay repairs discharge F1 and F2 while keeping fresh publication and changed approvals fail-closed? Focus on these two repairs and their tests.",
+  "subject": "phase",
+  "version": 1
+}

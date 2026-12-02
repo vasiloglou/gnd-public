@@ -3,7 +3,9 @@
 The manual `release.yml` workflow builds a release wheel and sdist once, then
 builds a comparison wheel from that sdist. It retains SHA256SUMS, the source
 revision and tool versions, and runs installed-candidate acceptance on those
-exact files. Only `main` can prepare or publish. Preparation is the default;
+exact files. Two acceptance runners consume the same retained artifact. One tests
+the release wheel and package identities, and the other tests the wheel rebuilt
+from the sdist. Both must succeed before the publication job can run. Only `main` can prepare or publish. Preparation is the default;
 PRs, tags and ordinary pushes never upload a package.
 
 ## Publication routes

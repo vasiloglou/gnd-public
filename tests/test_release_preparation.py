@@ -27,7 +27,7 @@ def test_workflow_preparation_is_separate_from_opt_in_publication():
     inputs = workflow['on']['workflow_dispatch']['inputs']
     assert inputs['publish']['type'] == 'boolean'
     assert inputs['publish']['default'] is False
-    assert set(workflow['jobs']) == {'prepare', 'publish'}
+    assert set(workflow['jobs']) == {'prepare', 'acceptance', 'publish'}
     assert workflow['permissions'] == {'contents': 'read'}
     prepare = workflow['jobs']['prepare']
     assert prepare['if'] == "github.ref == 'refs/heads/main'"
@@ -45,7 +45,21 @@ def test_workflow_preparation_is_separate_from_opt_in_publication():
     assert 'sha256sum -c SHA256SUMS' in text
     publish = workflow['jobs']['publish']
     assert publish['if'] == "inputs.publish && github.ref == 'refs/heads/main'"
-    assert publish['needs'] == 'prepare'
+    acceptance = workflow['jobs']['acceptance']
+    assert acceptance['needs'] == 'prepare' and 'if' not in acceptance
+    assert acceptance.get('permissions', workflow['permissions']) == {'contents': 'read'}
+    assert acceptance['strategy']['matrix'] == {'markers': ['not comparison_wheel', 'comparison_wheel']}
+    assert not acceptance.get('continue-on-error') and not acceptance['strategy']['fail-fast']
+    accept_step = acceptance['steps'][-1]
+    assert accept_step['env']['WHEEL_TESTS'] == '${{ matrix.markers }}'
+    assert '-m "$WHEEL_TESTS" tests/test_release_acceptance.py' in accept_step['run']
+    assert not any('pypa/gh-action-pypi-publish' in step.get('uses', '')
+                   for step in acceptance['steps'])
+    download, = [step for step in acceptance['steps']
+                 if step.get('uses', '').startswith('actions/download-artifact@')]
+    assert download['with'] == {'name': 'preparation-${{ github.sha }}-${{ github.run_id }}',
+                                'path': 'candidate'}
+    assert publish['needs'] == 'acceptance'
     assert publish['environment']['name'] == 'pypi'
     assert publish['permissions'] == {'contents': 'read', 'actions': 'read', 'id-token': 'write'}
     steps = publish['steps']

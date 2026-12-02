@@ -124,7 +124,9 @@ def test_candidate_identity_negative_controls(candidate, tmp_path, mutation):
         verify_files(copy)
 
 
-@pytest.fixture(scope='module', params=['release', 'comparison'])
+@pytest.fixture(scope='module', params=[
+    'release', pytest.param('comparison', marks=pytest.mark.comparison_wheel),
+])
 def installed(candidate, tmp_path_factory, request):
     outside = tmp_path_factory.mktemp('candidate-' + request.param).resolve()
     env = {k: v for k, v in os.environ.items()

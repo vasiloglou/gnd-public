@@ -569,13 +569,13 @@ Publication-day text: move the pages from "prepared" to "published", and check t
 | `rendered_replays(root) -> set[str]` | function | 209 | (no docstring) |
 | `page_files(root) -> list[str]` | function | 218 | README.md and every text file under docs/, except the release notes and the rendered replays. |
 | `stale_lines(root, declared, released) -> list[str]` | function | 229 | Lines that name an older version or use prepared-state wording and are not standing. |
-| `notes_problems(root, declared, released, tagged) -> list[str]` | function | 257 | (no docstring) |
-| `presence_problems(root, declared) -> list[str]` | function | 282 | The pins, the links and the support row name the declared version. |
-| `tag_problems(root, declared, released) -> list[str]` | function | 310 | A tag-only version: newer than every published one, with its own notes heading and install command. |
-| `subject_version(root) -> str \| None` | function | 329 | The version the pages are held to: the declared one, or the latest published one while |
-| `problems(root) -> list[str]` | function | 339 | Everything that still describes the state before the declared version was published. |
-| `publish(root, *, date, built, profile) -> list[str]` | function | 356 | Make the publication-day edits for the declared version. Return the files changed. |
-| `main(argv) -> int` | function | 433 | (no docstring) |
+| `notes_problems(root, declared, released, tagged) -> list[str]` | function | 266 | (no docstring) |
+| `presence_problems(root, declared) -> list[str]` | function | 291 | The pins, the links and the support row name the declared version. |
+| `tag_problems(root, declared, released) -> list[str]` | function | 319 | A tag-only version: newer than every published one, with its own notes heading and install command. |
+| `subject_version(root) -> str \| None` | function | 338 | The version the pages are held to: the declared one, or the latest published one while |
+| `problems(root) -> list[str]` | function | 348 | Everything that still describes the state before the declared version was published. |
+| `publish(root, *, date, built, profile) -> list[str]` | function | 365 | Make the publication-day edits for the declared version. Return the files changed. |
+| `main(argv) -> int` | function | 442 | (no docstring) |
 
 ## tools.render_replay — `tools/render_replay.py`
 Components: unassigned

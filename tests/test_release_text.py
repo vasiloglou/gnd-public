@@ -443,3 +443,16 @@ def test_authored_files_beside_the_replays_are_still_pages(tmp_path):
     (folder / "guide.md").write_text("This is not published yet.\n", encoding="utf-8")
     problems = tool.problems(root)
     assert any("replays.json" in p for p in problems) and any("guide.md" in p for p in problems)
+
+
+@pytest.mark.parametrize("relative", ["docs/upgrades/0.2.0.md", "docs/assets/migration-0.2.0.tsv"])
+def test_versioned_migration_records_keep_only_their_own_version(tmp_path, relative):
+    root = copy_tree(tmp_path)
+    page = root / relative
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text("0.2.0\n0.1.0\nnot published\n", encoding="utf-8")
+    problems = tool.stale_lines(root, "0.3.0", ["0.1.0", "0.2.0", "0.3.0"])
+    assert [p for p in problems if p.startswith(f"stale: {relative}: ")] == [
+        f"stale: {relative}: 0.1.0",
+        f"stale: {relative}: not published",
+    ]

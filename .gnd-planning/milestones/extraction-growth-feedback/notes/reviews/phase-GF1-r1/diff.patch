@@ -1,0 +1,440 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF1-spec.md b/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF1-spec.md
+index 87e5c84f..abc3fd22 100644
+--- a/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF1-spec.md
++++ b/.gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF1-spec.md
+@@ -1,6 +1,6 @@
+ # GF1 · Vocabulary disclosure in unattended extraction
+ 
+-Awaiting owner review.
++Owner-decided (2026-12-01).
+ 
+ ## Provenance
+ 
+@@ -44,7 +44,7 @@ The normative documentation home is src/gnd/skills/gnd-extract/references/extrac
+ | ID | State | Ruling or proposal |
+ |---|---|---|
+ | D1 | Approved at plan gate | Labelled opt-in disclosure is owner priority 1. |
+-| D2 | For GF1 approval | One line per declaration carries its target, ID or positional reference, status, modality and exact code strings. This preserves attribution for conflicting declarations and supports valid models with unnamed constraints. |
++| D2 | Owner approved (2026-12-01) | One line per declaration carries its target, ID or positional reference, status, modality and exact code strings. This preserves attribution for conflicting declarations and supports valid models with unnamed constraints. |
+ 
+ ## Tests and verification ledger
+ 
+@@ -69,4 +69,8 @@ Estimated 45–90 production lines, 60–120 test lines, and localized extractio
+ 
+ ## Approval instrument
+ 
+-Proposed instrument: this prose and its T1–T4 expected outcomes. The phase extends indexed guidance within an existing bundle format. The owner may amend D2 or request fixture-first review. The process-phase owner gate precedes implementation.
++Approved instrument (2026-12-01): this prose and its T1–T4 expected outcomes. The phase extends indexed guidance within an existing bundle format. The owner may amend D2 or request fixture-first review. The process-phase owner gate precedes implementation.
++
++## Owner ruling
++
++On December 1, 2026 the owner approved the prose spec at afac72416c7af4793e9d9e2bd6de886af039376ebe51c1a9035a4e483d07e246 in commit b89afca1. The owner wrote, “I approve GF1 as specified, including the per-declaration format and tests T1–T4. Record the approval and proceed with GF1 implementation, verification, and review.”
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 6f1d1eaa..6ae8e9ec 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -47,7 +47,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - notes: Green is structural only; extension files are reported as unexamined.
+ 
+ ### subsystem.extract
+-- does: Produce blind or disclosed extraction prose with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
++- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
+ - verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
+ - status: canonical
+ - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
+@@ -442,7 +442,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### extract.guidelines
+-- does: Render role guidance and the optional typed String dictionary from confirmed enumerations [render_guidelines].
++- does: Render role guidance and the optional typed String dictionary with strict intersections and individually labelled proposed or deontic declarations [render_guidelines].
+ - verbs: extraction guidelines, render_guidelines, fact readings, inverse reading, role players, same shape, object description, reference mode, printable identity, primitive shape, derived marker, constraint blind
+ - in: Loaded ORM model
+ - out: Deterministic guidelines Markdown text
+@@ -469,7 +469,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### extract.service
+-- does: Write blind or value-list extraction bundles and bind the disclosure mode to the projection digest and authenticate indexed artifacts and include provenance [_cmd_extract].
++- does: Write blind or value-list bundles, share labelled declarations across indexed prose, and authenticate disclosure mode, artifacts and include provenance [_cmd_extract].
+ - verbs: extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
+ - in: Model path, output directory and optional guidelines and value-list flags
+ - out: Extraction files, artifact index, command exit or consumer index issue
+@@ -684,7 +684,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### cli.extract_command
+-- does: Register offline extraction flags including value-list disclosure and dispatch artifact generation [add_parsers; handle].
++- does: Register offline extraction flags, describe strict and labelled code disclosure, and dispatch artifact generation [add_parsers; handle].
+ - verbs: extract command, extraction bundle, projection schema, applicable set, verbalization seed, extraction guidelines, artifact output, register parser, dispatch handler, parse flags
+ - in: argparse subparsers or a parsed command namespace
+ - out: registered parsers or the selected command exit code
+diff --git a/dev/components/modules/extract.md b/dev/components/modules/extract.md
+index 1e8cbfb4..059d22ed 100644
+--- a/dev/components/modules/extract.md
++++ b/dev/components/modules/extract.md
+@@ -39,9 +39,10 @@ The optional extraction guideline file of ``gnd extract --guidelines`` (MG4).
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 78 | Intersect confirmed type-wide String enumerations on each declared target. |
+-| `code_dictionary(code_lists) -> str` | function | 112 | (no docstring) |
+-| `render_guidelines(model, *, code_lists) -> str` | function | 119 | The guideline file for one loaded model; deterministic bytes. |
++| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 93 | Intersect confirmed type-wide String enumerations on each declared target. |
++| `labelled_code_lines(model) -> tuple[str, ...]` | function | 117 | Render each directly declared proposed or deontic String list independently. |
++| `code_dictionary(code_lists, *, labelled_lines) -> str` | function | 136 | (no docstring) |
++| `render_guidelines(model, *, code_lists, labelled_lines) -> str` | function | 144 | The guideline file for one loaded model; deterministic bytes. |
+ 
+ ## gnd.extract.identity — `src/gnd/extract/identity.py`
+ Components: extract.scalar_identity
+diff --git a/src/gnd/commands/extract.py b/src/gnd/commands/extract.py
+index fccc62ea..302a7252 100644
+--- a/src/gnd/commands/extract.py
++++ b/src/gnd/commands/extract.py
+@@ -41,7 +41,7 @@ def _register_extract(subparsers):
+ 
+     extract_parser.add_argument(
+         "--value-lists", action="store_true",
+-        help="include confirmed type-wide String codes in indexed extractor prose",
++        help="show type-wide String codes, labelling proposed and deontic lists",
+     )
+ 
+     return {'extract_parser': extract_parser}
+diff --git a/src/gnd/extract/guidelines.py b/src/gnd/extract/guidelines.py
+index 84b39dd7..564dba42 100644
+--- a/src/gnd/extract/guidelines.py
++++ b/src/gnd/extract/guidelines.py
+@@ -20,6 +20,7 @@ text and never rendered (review R-F5). Model reads go through
+ from __future__ import annotations
+ 
+ import json
++from collections.abc import Iterator
+ from typing import Any, Final
+ 
+ from gnd.documents import Model
+@@ -75,23 +76,27 @@ def _role_lines(index: ModelIndex, model: Model, role_name: str, object_type_id:
+     return lines
+ 
+ 
+-def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
+-    """Intersect confirmed type-wide String enumerations on each declared target."""
+-    index = ModelIndex.for_model(model)
+-    values: dict[str, set[str]] = {}
+-    declared: set[str] = set()
+-    for _, rule, _owner in index.iter_constraints_shared():
++def _type_wide_string_lists(index: ModelIndex) -> Iterator[tuple[str, dict[str, Any], str, list[Any]]]:
++    for location, rule, _owner in index.iter_constraints_shared():
+         if rule.get("type") != "value" or "role_ref" in rule:
+             continue
+         target = rule.get("object_type")
+         allowed = rule.get("allowed")
+-        if (not isinstance(target, str) or rule.get("status") != "confirmed"
+-                or rule.get("modality", "alethic") != "alethic"
+-                or not isinstance(allowed, list) or not allowed):
++        if not isinstance(target, str) or not isinstance(allowed, list) or not allowed:
+             continue
+-        if (index.object_type(target) or {}).get("kind") != "value" or index.primitive(
++        if (index.object_type(target) or {}).get("kind") == "value" and index.primitive(
+             target, variant="truthy"
+-        ) != "String":
++        ) == "String":
++            yield location, rule, target, allowed
++
++
++def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
++    """Intersect confirmed type-wide String enumerations on each declared target."""
++    index = ModelIndex.for_model(model)
++    values: dict[str, set[str]] = {}
++    declared: set[str] = set()
++    for _, rule, target, allowed in _type_wide_string_lists(index):
++        if rule.get("status") != "confirmed" or rule.get("modality", "alethic") != "alethic":
+             continue
+         strings = {code for code in allowed if isinstance(code, str)}
+         if all(isinstance(code, str) for code in allowed):
+@@ -109,14 +114,36 @@ def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
+     return {target: tuple(sorted(values[target])) for target in sorted(declared)}
+ 
+ 
+-def code_dictionary(code_lists: dict[str, tuple[str, ...]]) -> str:
++def labelled_code_lines(model: Model) -> tuple[str, ...]:
++    """Render each directly declared proposed or deontic String list independently."""
++    lines = []
++    for location, rule, target, allowed in _type_wide_string_lists(ModelIndex.for_model(model)):
++        status, modality = rule.get("status"), rule.get("modality")
++        if (status, modality) not in (("proposed", "deontic"), ("proposed", "alethic"), ("confirmed", "deontic")):
++            continue
++        if not all(isinstance(code, str) for code in allowed):
++            continue
++        reference = rule.get("id") or location
++        label = "constraint" if rule.get("id") else "location"
++        line = (
++            f"String vocabulary for {json.dumps(target)} ({label} {json.dumps(reference)}, "
++            f"status {status}, modality {modality}): {json.dumps(sorted(set(allowed)))}"
++        )
++        lines.append((target, reference, location, line))
++    return tuple(line for _, _, _, line in sorted(lines))
++
++
++def code_dictionary(code_lists: dict[str, tuple[str, ...]], *, labelled_lines: tuple[str, ...] = ()) -> str:
+     lines = ["String code vocabulary"]
+     for target, codes in code_lists.items():
+         lines.append(f"String codes for {json.dumps(target)}: {json.dumps(codes)}")
++    lines.extend(labelled_lines)
+     return "\n".join(lines) + "\n"
+ 
+ 
+-def render_guidelines(model: Model, *, code_lists: dict[str, tuple[str, ...]] | None = None) -> str:
++def render_guidelines(
++    model: Model, *, code_lists: dict[str, tuple[str, ...]] | None = None, labelled_lines: tuple[str, ...] = (),
++) -> str:
+     """The guideline file for one loaded model; deterministic bytes."""
+ 
+     index = ModelIndex.for_model(model)
+@@ -160,7 +187,7 @@ def render_guidelines(model: Model, *, code_lists: dict[str, tuple[str, ...]] |
+         for role_name, object_type_id in role_players.get(fact_type_id, {}).items():
+             lines.extend(_role_lines(index, model, role_name, object_type_id, identities))
+     if code_lists is not None:
+-        lines.extend(code_dictionary(code_lists).splitlines())
++        lines.extend(code_dictionary(code_lists, labelled_lines=labelled_lines).splitlines())
+     return "\n".join(line_text(line) for line in lines).rstrip("\n") + "\n"
+ 
+ 
+diff --git a/src/gnd/extract/service.py b/src/gnd/extract/service.py
+index ce236e46..0c20651d 100644
+--- a/src/gnd/extract/service.py
++++ b/src/gnd/extract/service.py
+@@ -238,15 +238,17 @@ def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False, val
+         f"{stem}.applicable.json": canonical(applicable_set(model)),
+     }
+     code_lists = None
++    labelled_lines = ()
+     if value_lists:
+-        from gnd.extract.guidelines import code_dictionary, string_code_lists
++        from gnd.extract.guidelines import code_dictionary, labelled_code_lines, string_code_lists
+ 
+         code_lists = string_code_lists(model)
+-        artifacts[f"{stem}.verbalization.txt"] += "\n" + code_dictionary(code_lists)
++        labelled_lines = labelled_code_lines(model)
++        artifacts[f"{stem}.verbalization.txt"] += "\n" + code_dictionary(code_lists, labelled_lines=labelled_lines)
+     if guidelines:
+         from gnd.extract.guidelines import GUIDELINES_SUFFIX, render_guidelines
+ 
+-        artifacts[f"{stem}{GUIDELINES_SUFFIX}"] = render_guidelines(model, code_lists=code_lists)
++        artifacts[f"{stem}{GUIDELINES_SUFFIX}"] = render_guidelines(model, code_lists=code_lists, labelled_lines=labelled_lines)
+ 
+     out_root = Path(out_dir)
+     index_rel = f"{stem}.artifacts.json"
+diff --git a/src/gnd/skills/gnd-extract/SKILL.md b/src/gnd/skills/gnd-extract/SKILL.md
+index 49f6b0ae..0706233f 100644
+--- a/src/gnd/skills/gnd-extract/SKILL.md
++++ b/src/gnd/skills/gnd-extract/SKILL.md
+@@ -55,7 +55,7 @@ Every extraction reads a per-model bundle emitted **offline** by deterministic c
+ gnd extract MODEL --out DIR --value-lists
+ ```
+ 
+-Use this mode for ordinary assisted extraction. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
++Use this mode for ordinary assisted extraction. Read each proposed or deontic list as guidance at its labelled status and modality. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
+ 
+ That writes four files named after the model's stem, and a fifth with `--guidelines`:
+ 
+diff --git a/src/gnd/skills/gnd-extract/references/extraction-contract.md b/src/gnd/skills/gnd-extract/references/extraction-contract.md
+index 6eac52f1..f0ff2097 100644
+--- a/src/gnd/skills/gnd-extract/references/extraction-contract.md
++++ b/src/gnd/skills/gnd-extract/references/extraction-contract.md
+@@ -163,6 +163,6 @@ When explicitly selected, saved source opinions use the separate [judgment contr
+ 
+ ### String vocabulary disclosure
+ 
+-Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. Only directly targeted, confirmed, alethic type-wide String enumerations contribute. Type-wide lists also apply when housed on a fact type. Once an all-string enumeration declares the vocabulary, other eligible lists, including mixed lists, narrow it to their common string members. Lists on supertypes narrow an already declared subtype vocabulary. An empty intersection is explicit. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
++Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. The strict vocabulary intersects directly targeted, confirmed, alethic type-wide String enumerations. Type-wide lists also apply when housed on a fact type. Once an all-string enumeration declares the vocabulary, other eligible lists, including mixed lists, narrow it to their common string members. Lists on supertypes narrow an already declared subtype vocabulary. An empty intersection is explicit. Proposed and deontic all-string declarations each get their own line under the declared type, labelled with status, modality and constraint ID (or positional reference for an unnamed constraint). Conflicting declarations remain separate. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
+ 
+ The index records `"value_lists": true` when requested, including an empty dictionary. Absence means blind. During blind fidelity work omit the flag and reject any index declaring disclosure before reading prose. Consume only artifacts listed by the current index with matching digests, including when an output directory has been reused.
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index a8bc2485..e693a389 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -217,6 +217,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4-review/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/PR399/dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_extract_value_lists.py b/tests/test_extract_value_lists.py
+index ab7fb16e..51f283d2 100644
+--- a/tests/test_extract_value_lists.py
++++ b/tests/test_extract_value_lists.py
+@@ -62,14 +62,97 @@ def test_include_intersection_and_escaping(tmp_path, overlap):
+             prefix = 'String codes for "polarity": '
+             arrays = [json.loads(line.removeprefix(prefix)) for line in text.splitlines() if line.startswith(prefix)]
+             assert arrays == [sorted([hostile, "a"]) if overlap else []]
+-            assert "hidden-marker" not in text
++            assert text.splitlines().count(
++                'String vocabulary for "polarity" (constraint "deontic", status confirmed, modality deontic): ["hidden-marker"]'
++            ) == 1
+ 
+ 
+-def test_verify_preserves_out_of_list_literal_in_either_mode(tmp_path):
++@pytest.fixture
++def unattended(tmp_path):
++    passage = "An assertion has polarity asserted, negated or speculated."
++    source = tmp_path / "source.txt"
++    source.write_text(passage)
++    digest = hashlib.sha256(source.read_bytes()).hexdigest()
++    span = {"document_sha256": digest, "start": 0, "end": len(passage), "excerpt_sha256": digest}
++    doc = YAML(typ="safe").load(MODEL.read_text())
++    doc["source"] = {
++        "kind": "prose", "mode": "unattended", "reviewer": "none",
++        "documents": [{"sha256": digest, "label": source.name}],
++    }
++    for element in doc["object_types"] + doc["fact_types"]:
++        element["provenance"] = {"spans": [span]}
++    rule = doc["constraints"][0]
++    rule.update(source="sample", status="proposed", modality="deontic", provenance={"spans": [span]})
++    path = tmp_path / "grown.orm.yaml"
++    path.write_text(json.dumps(doc))
++    result = run_main(["validate", str(path), "--document", str(source)])
++    assert result.returncode == 0, result.stdout
++    return path
++
++
++@pytest.mark.parametrize("flags", [[], ["--guidelines"]])
++def test_unattended_declaration_and_digest(tmp_path, unattended, flags):
++    out = tmp_path / "out"
++    _, before = bundle(unattended, out, *flags, "--value-lists")
++    expected = ('String vocabulary for "polarity" (constraint "known_polarities", status proposed, modality deontic): '
++                '["asserted", "negated", "speculated"]')
++    prose = [name for name in before["artifacts"] if name.endswith((".txt", ".md"))]
++    for name in prose:
++        assert (out / name).read_text().splitlines().count(expected) == 1
++    doc = json.loads(unattended.read_bytes())
++    doc["constraints"][0]["allowed"].append("unknown")
++    unattended.write_text(json.dumps(doc))
++    _, after = bundle(unattended, out, *flags, "--value-lists")
++    assert before["model"]["sha256"] != after["model"]["sha256"]
++    for name in prose:
++        assert before["artifacts"][name] != after["artifacts"][name]
++    bundle(unattended, out, *flags)
++    for name in prose:
++        assert "String vocabulary for" not in (out / name).read_text()
++
++
++def test_separate_labelled_declarations(tmp_path):
++    doc = YAML(typ="safe").load(MODEL.read_text())
++    rule = dict(doc["constraints"][0], status="proposed", source="common-sense",
++                provenance={"library_entry": "polarity"})
++    codes = ['Q"\nß', 'a', 'A', 'A']
++    del rule["id"]
++    doc["fact_types"][0]["constraints"] = [dict(rule, allowed=codes)]
++    doc["constraints"].append(dict(rule, modality="deontic", id="alternative", allowed=["different"]))
++    path = tmp_path / "case.orm.yaml"
++    path.write_text(json.dumps(doc))
++    first, index = bundle(path, tmp_path / "out", "--value-lists", "--guidelines")
++    for name in index["artifacts"]:
++        if name.endswith((".txt", ".md")):
++            lines = (tmp_path / "out" / name).read_text().splitlines()
++            assert [line for line in lines if line.startswith("String vocabulary for")] == [
++                'String vocabulary for "polarity" (constraint "alternative", status proposed, modality deontic): ["different"]',
++                ('String vocabulary for "polarity" (location "fact_types[assertion_has_polarity].constraints[0]", '
++                f'status proposed, modality alethic): {json.dumps(sorted(set(codes)))}'),
++            ]
++    assert first == bundle(path, tmp_path / "out", "--value-lists", "--guidelines")[0]
++
++
++@pytest.mark.parametrize(("flags", "expected"), [
++    ([], "cd15774a06531e4f126747d7829e1fac01cea3b2803d3d8630df55f48522dc6e"),
++    (["--guidelines"], "5a870a69d8a8cdd4c29649405e49043130cd1f31768fff4d23ba3f1b119049d2"),
++    (["--value-lists"], "39728dda12f9020006b08a3de9e2f03664aa3d176a0970aed69c5790f5d6ba92"),
++    (["--value-lists", "--guidelines"], "0d1a733d66dbd3421cc6da789fb7cfecb7835cb4e15dda3c369d1df002514a18"),
++])
++def test_v066_bundle_bytes(tmp_path, flags, expected, monkeypatch):
++    # The index pins every member's hash. Use the same model spelling as b3083a89.
++    monkeypatch.chdir(MODEL.parents[3])
++    raw, _ = bundle(Path("tests/fixtures/models/polarity_codes.orm.yaml"), tmp_path, *flags)
++    assert hashlib.sha256(raw).hexdigest() == expected
++
++
++@pytest.mark.parametrize("labelled", [False, True])
++def test_verify_preserves_out_of_list_literal_in_either_mode(tmp_path, unattended, labelled):
++    model = unattended if labelled else MODEL
+     outcomes = []
+     for flags in ([], ["--value-lists"]):
+         out = tmp_path / "bundle"
+-        _, index = bundle(MODEL, out, *flags)
++        _, index = bundle(model, out, *flags)
+         schema = json.loads(next(out.glob("*.projection.schema.json")).read_text())
+         responses = []
+         for literal in ("asserted", "positive"):
+@@ -79,12 +162,13 @@ def test_verify_preserves_out_of_list_literal_in_either_mode(tmp_path):
+             path = tmp_path / "population.json"
+             path.write_text(json.dumps(data))
+             digest = index["artifacts"][next(out.glob("*.projection.schema.json")).name]["sha256"]
+-            sidecar = _write_sidecar(path, MODEL, projection_sha256=digest)
++            sidecar = _write_sidecar(path, model, projection_sha256=digest)
+             if flags:
+-                mismatch = run_main(["verify", str(MODEL), str(path), "--artifacts", str(out), "--format", "json"])
++                mismatch = run_main(["verify", str(model), str(path), "--artifacts", str(out), "--format", "json"])
+                 assert mismatch.returncode == 3 and b"sidecar disclosure differs" in mismatch.stdout
+                 sidecar.write_text(json.dumps(json.loads(sidecar.read_bytes()) | {"value_lists": True}))
+-            result = run_main(["verify", str(MODEL), str(path), "--artifacts", str(out), "--format", "json"])
++            result = run_main(["verify", str(model), str(path), "--artifacts", str(out), "--format", "json"])
++            assert result.returncode == (0 if labelled or literal == "asserted" else 1)
+             report = json.loads(result.stdout)
+             assert report["extraction"].pop("projection_sha256") == digest
+             responses.append((result.returncode, json.dumps(report).encode()))
+@@ -128,6 +212,29 @@ def test_selector_targets_and_exclusions():
+     }
+ 
+ 
++def test_advisory_exclusions_and_direct_targets():
++    from gnd.documents import Model
++    from gnd.extract.guidelines import labelled_code_lines
++
++    doc = YAML(typ="safe").load(MODEL.read_text())
++    rule = doc["constraints"][0]
++    rule.update(status="proposed", modality="deontic")
++    doc["object_types"].extend([
++        {"id": "integer", "kind": "value", "name": "Number", "primitive": "Integer"},
++        {"id": "child", "kind": "value", "name": "Child", "primitive": "String", "subtype_of": ["polarity"]},
++    ])
++    doc["constraints"].extend([
++        dict(rule, object_type="integer", allowed=["1"]),
++        dict(rule, allowed=["mixed", 1]),
++        dict(rule, role_ref={"fact_type": "assertion_has_polarity", "role": "polarity"}),
++        {k: v for k, v in rule.items() if k != "allowed"} | {"range": {"min": 1}},
++    ])
++    assert labelled_code_lines(Model.model_validate(doc)) == (
++        ('String vocabulary for "polarity" (constraint "known_polarities", status proposed, modality deontic): '
++        '["asserted", "negated", "speculated"]'),
++    )
++
++
+ @pytest.mark.parametrize("inline", [True, False], ids=["inline-type-wide", "mixed-type-wide"])
+ def test_visible_codes_respect_all_type_wide_intersections(tmp_path, inline):
+     doc = YAML(typ="safe").load(MODEL.read_text())
+diff --git a/tests/test_rf1_cli_pins.py b/tests/test_rf1_cli_pins.py
+index 55dcd860..4b374eb7 100644
+--- a/tests/test_rf1_cli_pins.py
++++ b/tests/test_rf1_cli_pins.py
+@@ -202,7 +202,7 @@ def _extract_value_lists_successor():
+     parser = cli._BandSafeParser(prog=base["prog"], description=base["description"])
+     _restore_frozen(parser, base)
+     parser.add_argument("--value-lists", action="store_true",
+-                        help="include confirmed type-wide String codes in indexed extractor prose")
++                        help="show type-wide String codes, labelling proposed and deontic lists")
+     tree = _walk(parser, ("gnd", "extract"), {})
+     tree["listed_help"] = base["listed_help"]
+     return tree, parser
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index f493cf3d..1e986d9d 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -74,6 +74,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('extraction-and-growth-diagnostics/evidence/EG4', 'EG4 public diagnostic changes'),
+         ('extraction-and-growth-diagnostics/evidence/EG4-review', 'EG4-review public diagnostic changes'),
+         ('extraction-and-growth-diagnostics/evidence/PR399', 'PR399 public diagnostic changes'),
++        ('extraction-growth-feedback/evidence/GF1', 'per-declaration String vocabulary in extractor prose'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:

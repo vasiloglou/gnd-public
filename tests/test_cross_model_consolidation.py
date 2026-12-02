@@ -33,6 +33,7 @@ def test_all_routes_preserve_source_coordinates_and_role_bindings(tmp_path):
         reports.append(report)
     assert all(report == reports[0] for report in reports)
     report = reports[0]
+    assert all(g["signal"] != "reading-substitution" for g in report["groups"])
     assert report["origin_table"] == json.loads((FIXTURE / "origin-table.json").read_bytes())
     assert [len(report["origin_table"][k]) for k in ("declarations", "roles", "occurrences")] == [21, 16, 7]
     group, = [g for g in report["groups"] if g["signal"] == "qualified-reading"]

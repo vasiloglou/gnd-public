@@ -47,6 +47,7 @@ from pydantic import (
 from gnd import input_policy as _rf7_input
 from gnd.errors import ValidationIssue
 from gnd.errors import issues_from_validation_error as _validation_issues
+from gnd.extract.feedback import ExtractionFeedback
 from gnd.manifest_paths import manifest_path_issue
 from gnd.safefs import read_utf8_bounded
 
@@ -174,6 +175,11 @@ class ExtractionSidecar(BaseModel):
     skill: Literal["gnd-extract"]
     skill_version: NonEmptyString
     executing_model: NonEmptyString
+
+
+class ExtractionSidecarV2(ExtractionSidecar):
+    schema_version: Literal[2]
+    feedback: ExtractionFeedback
 
 
 class ExtractionSkipMarker(BaseModel):
@@ -359,13 +365,24 @@ def _load(
 ) -> Any:
     file_path = Path(path)
     document = _read_document(file_path, rule_id)
+    if model_cls is ExtractionSidecar and isinstance(document, dict):
+        version = document.get("schema_version")
+        if type(version) is not int or version not in (1, 2):
+            message = "unsupported or missing extraction sidecar schema version"
+            raise ManifestError(message, [ValidationIssue(path="schema_version", message=message, rule_id=rule_id)])
+        if version == 2:
+            model_cls = ExtractionSidecarV2
     try:
         loaded = model_cls.model_validate(document)
     except ValidationError as error:
-        raise ManifestError(
-            f"{file_path} is not a valid {model_cls.__name__}:\n{error}",
-            _validation_issues(error, rule_id),
-        ) from error
+        message = f"{file_path} is not a valid {model_cls.__name__}"
+        issues = _validation_issues(error, rule_id)
+        if model_cls in (ExtractionSidecar, ExtractionSidecarV2):
+            # Pydantic's default rendering embeds rejected input values.
+            message += ": " + "; ".join(f"{issue.path}: {issue.message}" for issue in issues)
+        else:
+            message += f":\n{error}"
+        raise ManifestError(message, issues) from error
     issues = [
         issue
         for field in path_fields

@@ -25,6 +25,21 @@ The ONE owner of the two per-model bundle conventions: the slugged stem and
 | `bundle_stem(model_path) -> str` | function | 49 | The slugged filename stem the bundle's four files share. |
 | `header_template(model_path, model) -> dict[str, Any]` | function | 64 | The one deterministic owner of the extraction population header. |
 
+## gnd.extract.feedback — `src/gnd/extract/feedback.py`
+Components: extract.manifest
+Closed extraction observations and their bindings to verified source bytes.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `SourceSpan` | class(_Closed) | 25 | (no docstring) |
+| `NearestFact` | class(_Closed) | 32 | (no docstring) |
+| `Observation` | class(_Closed) | 37 | (no docstring) |
+| `UnplacedClaim` | class(Observation) | 43 | (no docstring) |
+| `StretchedRow` | class(Observation) | 53 | (no docstring) |
+| `ExtractionFeedback` | class(_Closed) | 59 | (no docstring) |
+| `ExtractionFeedback.entries(self) -> Iterator[tuple[str, UnplacedClaim \| StretchedRow]]` | method | 78 | (no docstring) |
+| `binding_issue(feedback, *, model, population_bytes, document_bytes, document_sha256) -> ValidationI…` | function | 85 | Check the original row order and NFC code-point spans after outer binding. |
+
 ## gnd.extract.flatten_service — `src/gnd/extract/flatten_service.py`
 Components: extract.flatten_service
 ``gnd flatten``: write an include root's flat model and its flattening record.
@@ -39,9 +54,10 @@ The optional extraction guideline file of ``gnd extract --guidelines`` (MG4).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 78 | Intersect confirmed type-wide String enumerations on each declared target. |
-| `code_dictionary(code_lists) -> str` | function | 112 | (no docstring) |
-| `render_guidelines(model, *, code_lists) -> str` | function | 119 | The guideline file for one loaded model; deterministic bytes. |
+| `string_code_lists(model) -> dict[str, tuple[str, ...]]` | function | 93 | Intersect confirmed type-wide String enumerations on each declared target. |
+| `labelled_code_lines(model) -> tuple[str, ...]` | function | 117 | Render each directly declared proposed or deontic String list independently. |
+| `code_dictionary(code_lists, *, labelled_lines) -> str` | function | 136 | (no docstring) |
+| `render_guidelines(model, *, code_lists, labelled_lines) -> str` | function | 144 | The guideline file for one loaded model; deterministic bytes. |
 
 ## gnd.extract.identity — `src/gnd/extract/identity.py`
 Components: extract.scalar_identity
@@ -56,16 +72,17 @@ The two skill-to-code handoff contracts: document manifest + extraction sidecar
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ManifestError` | class(Exception) | 80 | A manifest/sidecar failed to read, parse, validate, or named an unsafe |
-| `Distractor` | class(BaseModel) | 98 | One planted distractor (R-05). ``fact_type``/``roles`` are REQUIRED when |
-| `DocumentManifest` | class(BaseModel) | 121 | What ``gnd-render-doc`` emitted, bound by digest to everything it |
-| `ExtractionSidecar` | class(BaseModel) | 151 | What ``gnd-extract`` emitted beside its population |
-| `ExtractionSkipMarker` | class(BaseModel) | 179 | The intentional fidelity opt-out marker; malformed means failed. |
-| `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 200 | Resolve a manifest-relative path without following symlink components. |
-| `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 269 | Open a contained manifest-relative regular file without following links. |
-| `read_document_manifest(path) -> DocumentManifest` | function | 384 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
-| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 395 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
-| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 406 | Load a byte-capped, closed intentional-opt-out marker. |
+| `ManifestError` | class(Exception) | 81 | A manifest/sidecar failed to read, parse, validate, or named an unsafe |
+| `Distractor` | class(BaseModel) | 99 | One planted distractor (R-05). ``fact_type``/``roles`` are REQUIRED when |
+| `DocumentManifest` | class(BaseModel) | 122 | What ``gnd-render-doc`` emitted, bound by digest to everything it |
+| `ExtractionSidecar` | class(BaseModel) | 152 | What ``gnd-extract`` emitted beside its population |
+| `ExtractionSidecarV2` | class(ExtractionSidecar) | 180 | (no docstring) |
+| `ExtractionSkipMarker` | class(BaseModel) | 185 | The intentional fidelity opt-out marker; malformed means failed. |
+| `resolve_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Path` | function | 206 | Resolve a manifest-relative path without following symlink components. |
+| `open_manifest_relative_path(manifest_path, value, *, field, rule_id) -> Iterator[tuple[Path, Buffer…` | function | 275 | Open a contained manifest-relative regular file without following links. |
+| `read_document_manifest(path) -> DocumentManifest` | function | 401 | Load a :class:`DocumentManifest` strictly, or raise :class:`ManifestError`. |
+| `read_extraction_sidecar(path) -> ExtractionSidecar` | function | 412 | Load an :class:`ExtractionSidecar` strictly, or raise :class:`ManifestError`. |
+| `read_extraction_skip_marker(path) -> ExtractionSkipMarker` | function | 423 | Load a byte-capped, closed intentional-opt-out marker. |
 
 ## gnd.extract.projection — `src/gnd/extract/projection.py`
 Components: extract.projection
@@ -90,7 +107,7 @@ Components: extract.service
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ExtractionBundleError` | class(ValueError) | 48 | An indexed extraction input could not be authenticated. |
+| `ExtractionBundleError` | class(ValueError) | 49 | An indexed extraction input could not be authenticated. |
 
 ## gnd.extract.vocabulary — `src/gnd/extract/vocabulary.py`
 Components: extract.vocabulary

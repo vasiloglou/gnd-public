@@ -1,0 +1,161 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json
+index a66805de..ec9c5307 100644
+--- a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json
+@@ -88,5 +88,143 @@
+   "operations": [
+     "add-run-gpu-count",
+     "add-run-dataset-metric-value"
++  ],
++  "consolidation_observed": [
++    {
++      "members": [
++        "framework",
++        "method"
++      ],
++      "distinct_templates": 2,
++      "witnesses": [
++        {
++          "left_fact": "fm",
++          "left_reading": "{Framework} uses {Method}",
++          "right_fact": "mm",
++          "right_reading": "{Method} uses {Method}",
++          "slot": 0,
++          "template": [
++            [
++              "literal",
++              ""
++            ],
++            [
++              "hole",
++              ""
++            ],
++            [
++              "literal",
++              " uses "
++            ],
++            [
++              "player",
++              "method",
++              ""
++            ],
++            [
++              "literal",
++              ""
++            ]
++          ]
++        },
++        {
++          "left_fact": "pf",
++          "left_reading": "{Paper} implements {Framework}",
++          "right_fact": "pm",
++          "right_reading": "{Paper} implements {Method}",
++          "slot": 1,
++          "template": [
++            [
++              "literal",
++              ""
++            ],
++            [
++              "player",
++              "paper",
++              ""
++            ],
++            [
++              "literal",
++              " implements "
++            ],
++            [
++              "hole",
++              ""
++            ],
++            [
++              "literal",
++              ""
++            ]
++          ]
++        }
++      ],
++      "evidence_sha256": "89be0dbc0930d18836105efc63f4114c6f9691a6d667f6726ad66ecf8f32848c"
++    },
++    {
++      "members": [
++        "benchmark",
++        "dataset"
++      ],
++      "distinct_templates": 1,
++      "witnesses": [
++        {
++          "left_fact": "fb",
++          "left_reading": "{Framework} is evaluated on {Benchmark}",
++          "right_fact": "fd",
++          "right_reading": "{Framework} is evaluated on {Dataset}",
++          "slot": 1,
++          "template": [
++            [
++              "literal",
++              ""
++            ],
++            [
++              "player",
++              "framework",
++              ""
++            ],
++            [
++              "literal",
++              " is evaluated on "
++            ],
++            [
++              "hole",
++              ""
++            ],
++            [
++              "literal",
++              ""
++            ]
++          ]
++        }
++      ],
++      "evidence_sha256": "4cb6c3501709b4fe214bf3f66e16dc729676e298f2ee5878fbb120cd04a2e94a"
++    }
++  ],
++  "unattended_extraction": [
++    {
++      "index": "grown.artifacts.json",
++      "index_sha256": "9d6bd68e74adcc92e31388fc33c3b3b4a6bf64f910b79d9260371cfc48865180",
++      "value_lists": false,
++      "model_sha256": "cc8c0317490e01a777b7b7d9dcd803c1e87f58b7b98ddfb5a1a001a9169b26c0",
++      "projection_sha256": "a7678080edf3cc58ae7d70cf0a7fb25441c33a74d66c6fbb35dfa4778e40eeab",
++      "vocabulary_lines": [],
++      "verified_source_literal": "positive",
++      "verify_exit": 0,
++      "extraction_state": "ran"
++    },
++    {
++      "index": "grown.artifacts.json",
++      "index_sha256": "709e3ecdcd316660404ec26f6770b83a793b98fec51cec43acd95a666a316bd2",
++      "value_lists": true,
++      "model_sha256": "cc8c0317490e01a777b7b7d9dcd803c1e87f58b7b98ddfb5a1a001a9169b26c0",
++      "projection_sha256": "b463cf1212a6784697ebeb801de7b29f0b2b915290471e539f3ae995072c92bc",
++      "vocabulary_lines": [
++        "String vocabulary for \"polarity\" (constraint \"known_polarities\", status proposed, modality deontic): [\"asserted\", \"negated\", \"speculated\"]"
++      ],
++      "verified_source_literal": "positive",
++      "verify_exit": 0,
++      "extraction_state": "ran"
++    }
+   ]
+ }
+diff --git a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+index 037a5a94..9168f90e 100644
+--- a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
++++ b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+@@ -350,7 +350,7 @@ as written, with `gnd validate --document` as the gate. Rejected proposals go to
+ 
+ ## The consolidation round
+ 
+-After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host sets the consolidation interval. Review the whole model about every ten documents, or sooner if the shape report flags several fact types with the same role players or the entity type count exceeds the fact type count. After consolidation, use `gnd-extract` to populate the consolidated model from the source documents. Select `--value-lists` when the extractor should see labelled vocabulary.
++After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host sets the consolidation interval. Review the whole model about every ten documents, or sooner if the shape report flags several fact types with the same role players or the entity type count exceeds the fact type count. After consolidation, use `gnd-extract` to populate the consolidated model from the source documents. When the extractor should see labelled vocabulary, build its bundle with `gnd extract MODEL --out DIR --value-lists`.
+ 
+ When the owner selects consolidation, use the [consolidation skill](../../gnd-consolidate/SKILL.md).
+ Both workflows use the declaration inventory and [nominations format](../../gnd-consolidate/references/nominations.md).

@@ -36,6 +36,15 @@ def decision(info, action, **more):
             "evidence_sha256": group["evidence_sha256"], "actor": "owner:fixture", "action": action, **more}
 
 
+def next_reference_group(path):
+    """Leave advisory reading groups before exercising reference-type mutation."""
+    info = step(path)
+    while info["group"]["signal"] == "reading-substitution":
+        assert step(path, decision=decision(info, "leave"))["reason"] == "completed"
+        info = step(path)
+    return info
+
+
 def merge(path, doc, *, preserve=True, extra=()):
     source, target = doc["fact_types"]
     after = deepcopy(target)
@@ -485,7 +494,7 @@ def test_merge_reference_value_types(tmp_path, change):
     original = json.dumps({"version": 1, "object_types": objects, "fact_types": facts})
     path.write_text(original)
     (tmp_path / "model.verbalization.txt").write_text("original")
-    info = step(path)
+    info = next_reference_group(path)
     assert set(info["group"]["members"]) == {removed["id"], survivor["id"]}
     service = EvolutionService(model_path=path, evidence_root=tmp_path)
     proposal = policy._proposal(original, tuple(operations))
@@ -548,7 +557,7 @@ def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path, resolution)
                            "fact_types": facts, "constraints": [rule] if resolution == "value-type" else []})
     path.write_text(original)
     (tmp_path / "model.verbalization.txt").write_text("original")
-    info = step(path)
+    info = next_reference_group(path)
     assert set(info["group"]["members"]) == {left["id"], right["id"]}
     after = deepcopy(parents[0])
     after["reference"]["value_type"] = right["id"]
@@ -576,3 +585,25 @@ def test_threshold_above_loose_match(tmp_path):
     score = step(path)["group"]["score"]
     assert score < 100
     assert step(path, minimum_score=score + 1)["reason"] == "no-eligible-group"
+
+
+def test_merge_root_fact_into_pinned_fact(tmp_path):
+    from test_mc1_model_includes import write_case
+
+    value = {"id": "code", "kind": "value", "primitive": "Integer", "name": "Code"}
+    pinned = {"id": "listed", "reading": "{Code} is listed", "roles": [{"role_name": "code", "object_type": "code"}]}
+    path, root, child = write_case(tmp_path, {"version": 1, "object_types": [value], "fact_types": [pinned]})
+    original_child = child.read_bytes()
+    root_fact = dict(pinned, id="archived")
+    root.update(object_types=[], fact_types=[root_fact])
+    path.write_text(json.dumps(root))
+    path.with_suffix("").with_suffix(".verbalization.txt").write_text("initial\n")
+    group = step(path)
+    assert group["group"]["kind"] == "fact" and group["group"]["signal"] == "identical"
+    op = policy._op("delete", policy._element("fact_types", "archived"), before=root_fact)
+    proposal = policy._proposal(path.read_text(), (op,))
+    service = EvolutionService(model_path=path, evidence_root=tmp_path, allowed_project_root=tmp_path)
+    preview = service.preview(proposal)
+    approved = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
+    result = step(path, decision=decision(group, "merge", preview=approved.model_dump(mode="json"), moves=[]))
+    assert result["reason"] == "completed" and child.read_bytes() == original_child

@@ -1,0 +1,137 @@
+{
+  "schema_version": 3,
+  "proposal_id": "atlas-growth",
+  "expected_model_sha256": "fbe603624bf50b7c713792da7a5d96066adee1ded1b5f73550844f89c47449e3",
+  "candidate_model": {
+    "media_type": "application/yaml",
+    "encoding": "utf-8",
+    "text": "{\"version\":4,\"model_id\":\"urn:gf2:atlas\",\"source\":{\"kind\":\"prose\",\"mode\":\"unattended\",\"reviewer\":\"none\",\"documents\":[{\"sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"label\":\"document.txt\"}]},\"object_types\":[{\"id\":\"run\",\"name\":\"Run\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":0,\"end\":5,\"excerpt_sha256\":\"9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4\"}]}},{\"id\":\"metric\",\"name\":\"Metric\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":15,\"end\":18,\"excerpt_sha256\":\"6a885ea3a468b7ccf4f4cdc0713cc9acd4e1330bc20e334ef87b52bf97c8d6fc\"}]}},{\"id\":\"value\",\"name\":\"Value\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":19,\"end\":20,\"excerpt_sha256\":\"ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d\"}]}},{\"id\":\"dataset\",\"name\":\"Dataset\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":46,\"end\":51,\"excerpt_sha256\":\"18833da39fb9b7f8c917fe0220daf9cf12e6524df8fb16e39f04dbe827e2d200\"}]}},{\"id\":\"count\",\"name\":\"Count\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":64,\"end\":65,\"excerpt_sha256\":\"2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3\"}]}}],\"fact_types\":[{\"id\":\"run_metric_value\",\"reading\":\"{Run} reported {Metric} with value {Value}\",\"roles\":[{\"role_name\":\"run\",\"object_type\":\"run\"},{\"role_name\":\"metric\",\"object_type\":\"metric\"},{\"role_name\":\"value\",\"object_type\":\"value\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":0,\"end\":21,\"excerpt_sha256\":\"a35888dd8b6f4f9a9e8d09a0bb60086f20ff555fb8f931d56cd5fc0805f8e799\"}]}},{\"id\":\"run_gpu_count\",\"reading\":\"{Run} used {Count} GPUs\",\"roles\":[{\"role_name\":\"run\",\"object_type\":\"run\"},{\"role_name\":\"count\",\"object_type\":\"count\"}],\"sample_population\":[{\"run\":\"Atlas\",\"count\":8}],\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":53,\"end\":71,\"excerpt_sha256\":\"fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":53,\"end\":71,\"excerpt_sha256\":\"fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0\"}}]}},{\"id\":\"run_dataset_metric_value\",\"reading\":\"{Run} reported {Metric} on {Dataset} with value {Value}\",\"roles\":[{\"role_name\":\"run\",\"object_type\":\"run\"},{\"role_name\":\"metric\",\"object_type\":\"metric\"},{\"role_name\":\"dataset\",\"object_type\":\"dataset\"},{\"role_name\":\"value\",\"object_type\":\"value\"}],\"sample_population\":[{\"run\":\"Atlas\",\"metric\":\"MAE\",\"dataset\":\"Delta\",\"value\":3}],\"provenance\":{\"spans\":[{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":22,\"end\":52,\"excerpt_sha256\":\"480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544\",\"start\":22,\"end\":52,\"excerpt_sha256\":\"480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a\"}}]}}]}\n",
+    "sha256": "cbacfd0b3dab650572c2547b70b4b28aa42991b6855ee3f5f94e93e19f35e76b"
+  },
+  "operations": [
+    {
+      "operation_id": "add-run-gpu-count",
+      "kind": "add",
+      "locator": {
+        "locator_kind": "element",
+        "collection": "fact_types",
+        "element_id": "run_gpu_count"
+      },
+      "before": null,
+      "after": {
+        "id": "run_gpu_count",
+        "reading": "{Run} used {Count} GPUs",
+        "roles": [
+          {
+            "role_name": "run",
+            "object_type": "run"
+          },
+          {
+            "role_name": "count",
+            "object_type": "count"
+          }
+        ],
+        "sample_population": [
+          {
+            "run": "Atlas",
+            "count": 8
+          }
+        ],
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+              "start": 53,
+              "end": 71,
+              "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
+            }
+          ],
+          "sample_spans": [
+            {
+              "row": 0,
+              "span": {
+                "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+                "start": 53,
+                "end": 71,
+                "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
+              }
+            }
+          ]
+        }
+      },
+      "before_sha256": null,
+      "after_sha256": "31c90cd552da32de68f099589fe2fc81ef52bbfa541d43fa8657abcc51606506"
+    },
+    {
+      "operation_id": "add-run-dataset-metric-value",
+      "kind": "add",
+      "locator": {
+        "locator_kind": "element",
+        "collection": "fact_types",
+        "element_id": "run_dataset_metric_value"
+      },
+      "before": null,
+      "after": {
+        "id": "run_dataset_metric_value",
+        "reading": "{Run} reported {Metric} on {Dataset} with value {Value}",
+        "roles": [
+          {
+            "role_name": "run",
+            "object_type": "run"
+          },
+          {
+            "role_name": "metric",
+            "object_type": "metric"
+          },
+          {
+            "role_name": "dataset",
+            "object_type": "dataset"
+          },
+          {
+            "role_name": "value",
+            "object_type": "value"
+          }
+        ],
+        "sample_population": [
+          {
+            "run": "Atlas",
+            "metric": "MAE",
+            "dataset": "Delta",
+            "value": 3
+          }
+        ],
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+              "start": 22,
+              "end": 52,
+              "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
+            }
+          ],
+          "sample_spans": [
+            {
+              "row": 0,
+              "span": {
+                "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+                "start": 22,
+                "end": 52,
+                "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
+              }
+            }
+          ]
+        }
+      },
+      "before_sha256": null,
+      "after_sha256": "022e88e68e98d3ff572c718d7b7676f62a0457a2ebcf1491c8ad688be04b122f"
+    }
+  ],
+  "rationale": "MG2 policy case.",
+  "audit": {
+    "actor_id": "owner:fixture",
+    "origin": "test_evolve_additive_policy",
+    "requested_at": "2026-11-04T12:00:00Z"
+  },
+  "linked_projects": [],
+  "artifacts": []
+}

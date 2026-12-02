@@ -1,0 +1,61 @@
+{
+  "u-compute": {
+    "operation_id": "add-run-gpu-count",
+    "declaration": {
+      "id": "run_gpu_count",
+      "reading": "{Run} used {Count} GPUs",
+      "roles": [
+        {
+          "role_name": "run",
+          "object_type": "run"
+        },
+        {
+          "role_name": "count",
+          "object_type": "count"
+        }
+      ],
+      "sample_population": [
+        {
+          "run": "Atlas",
+          "count": 8
+        }
+      ]
+    }
+  },
+  "s-dataset": {
+    "operation_id": "add-run-dataset-metric-value",
+    "declaration": {
+      "id": "run_dataset_metric_value",
+      "reading": "{Run} reported {Metric} on {Dataset} with value {Value}",
+      "roles": [
+        {
+          "role_name": "run",
+          "object_type": "run"
+        },
+        {
+          "role_name": "metric",
+          "object_type": "metric"
+        },
+        {
+          "role_name": "dataset",
+          "object_type": "dataset"
+        },
+        {
+          "role_name": "value",
+          "object_type": "value"
+        }
+      ],
+      "sample_population": [
+        {
+          "run": "Atlas",
+          "metric": "MAE",
+          "dataset": "Delta",
+          "value": 3
+        }
+      ]
+    }
+  },
+  "u-optimizer": {
+    "deferred": "Round scope is compute and measurement context."
+  }
+}

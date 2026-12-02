@@ -47,11 +47,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: Green is structural only; extension files are reported as unexamined.
 
 ### subsystem.extract
-- does: Produce blind or disclosed extraction prose with mode-specific projection digests and measure blind extraction fidelity and renderer obligations.
-- verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest
+- does: Produce blind prose or disclose strict and labelled String vocabularies with mode-specific projection digests and measure blind extraction fidelity and renderer obligations. Read source-bound extraction feedback for the next growth round.
+- verbs: gnd extract, extraction schema, shape only projection, extraction guidelines, gnd fidelity, gnd doccheck, document manifest, digest-based extraction bundle selection, authenticate renamed roots under loader rules
 - status: canonical
 - components: cli.extract_command, extract.service, cli.flatten_command, extract.flatten_service, extract.bundle, extract.projection, extract.guidelines, extract.manifest, cli.fidelity_command, fidelity.service, fidelity.match, fidelity.report, cli.doccheck_command, fidelity.doccheck
-- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +11 more (graph.md)
+- members_uses: cli.arguments, extract.reference_schemes, extract.scalar_identity, extract.vocabulary, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.text_output, infra.verdict_prose, infra.version, … +12 more (graph.md)
 - notes: Three entry points share the manifest and bundle helpers: extract writes artifacts, fidelity matches extracted facts to source facts, doccheck validates rendered documents.
 
 ### subsystem.measure
@@ -65,7 +65,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### subsystem.evolve
 - does: Preview, apply and finalize explicit model changes with blast-radius review, reading-collision diagnostics, bounded substitution witnesses and linked conformance evidence.
-- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report
+- verbs: gnd evolve, change model, rename element, delete element, blast radius, model CAS, evolution proposal, additive policy, check population, operation outcomes, outcome report, single-model reading substitution and original seed reuse, no-change preview refusal, cite the shared reference type in text, retain operation verdicts on no-change
 - status: canonical
 - components: cli.evolve_command, evolve.command, evolve.service, model.loading, evolve.population_check, evolve.policy, evolve.shape_matches, evolve.operation_outcomes, evolve.round_summary, evolve.schema
 - members_uses: check.population_structure, checker.evaluate, cli.arguments, conformance.report, conformance.service, evolve.candidates, infra.artifacts, infra.errors, infra.exit_codes, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, … +13 more (graph.md)
@@ -442,7 +442,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.guidelines
-- does: Render role guidance and the optional typed String dictionary from confirmed enumerations [render_guidelines].
+- does: Render role guidance and the optional typed String dictionary with strict intersections and individually labelled proposed or deontic declarations [render_guidelines].
 - verbs: extraction guidelines, render_guidelines, fact readings, inverse reading, role players, same shape, object description, reference mode, printable identity, primitive shape, derived marker, constraint blind
 - in: Loaded ORM model
 - out: Deterministic guidelines Markdown text
@@ -455,22 +455,22 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### extract.manifest
-- does: Load document manifests, extraction sidecars with vocabulary disclosure, and skip markers with safe relative-path access [read_extraction_sidecar].
+- does: Read versioned extraction sidecars, document manifests and skip markers with safe relative-path access. Validate feedback spans and stretched-row references against authenticated bytes [read_extraction_sidecar].
 - verbs: document manifest, extraction sidecar, skip marker, read_document_manifest, read_extraction_sidecar, read_extraction_skip_marker, closed metadata, required digests, distractor kinds, relative paths, open_manifest_relative_path, symlink refusal
 - in: Manifest/sidecar JSON files and manifest-relative path strings
 - out: Validated records or ManifestError with ValidationIssue records
 - status: canonical
-- modules: src/gnd/extract/manifest.py
-- uses: infra.errors, infra.input_policy, infra.safe_filesystem
+- modules: src/gnd/extract/manifest.py, src/gnd/extract/feedback.py
+- uses: infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, model.anchors, model.query_index
 - used_by: codegen.manifest, conformance.integrity, exp.candidate_patch, exp.evidence_paths, exp.schema, exp.service, export.verification, fidelity.doccheck, fidelity.service
 - part_of: subsystem.extract
-- tests: tests/test_extract_manifest.py, tests/test_exp_paths.py, tests/test_rf1_helper_pins.py
+- tests: tests/test_extract_manifest.py, tests/test_exp_paths.py, tests/test_rf1_helper_pins.py, tests/test_extraction_feedback.py
 - notes: This module also owns contained descriptor-based opening of regular files named by handoff metadata.
 
 
 ### extract.service
-- does: Write blind or value-list extraction bundles and bind the disclosure mode to the projection digest and authenticate indexed artifacts and include provenance [_cmd_extract].
-- verbs: extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency
+- does: Write blind or value-list bundles, share labelled declarations across indexed prose, and authenticate disclosure mode, artifacts and include provenance [_cmd_extract].
+- verbs: locate bundle index by original model digest, extract command, _cmd_extract, artifact bundle, _artifact_index_issue, projection schema, verbalization artifact, applicable set, digest index, header template, guidelines option, staged bundle, index last, flattening record, bundle currency, retain model loader policy during digest selection
 - in: Model path, output directory and optional guidelines and value-list flags
 - out: Extraction files, artifact index, command exit or consumer index issue
 - status: canonical
@@ -645,7 +645,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### cli.evolve_command
 - does: Register preview, apply and finalize arguments for model evolution [add_parsers; handle].
-- verbs: evolve command, preview model, apply proposal, finalize evolution, evolve summary, round summary, operation outcomes, outcome report, reviewed preview, workspace root, evidence records, additive policy, populated fact types, shape report, check population, parse flags, dispatch handler, kind evidence report
+- verbs: evolve command, preview model, apply proposal, finalize evolution, evolve summary, round summary, operation outcomes, outcome report, reviewed preview, workspace root, evidence records, additive policy, populated fact types, shape report, check population, parse flags, dispatch handler, kind evidence report, seed model and digest flags
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
 - status: canonical
@@ -684,7 +684,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### cli.extract_command
-- does: Register offline extraction flags including value-list disclosure and dispatch artifact generation [add_parsers; handle].
+- does: Register offline extraction flags, describe strict and labelled code disclosure, and dispatch artifact generation [add_parsers; handle].
 - verbs: extract command, extraction bundle, projection schema, applicable set, verbalization seed, extraction guidelines, artifact output, register parser, dispatch handler, parse flags
 - in: argparse subparsers or a parsed command namespace
 - out: registered parsers or the selected command exit code
@@ -1005,7 +1005,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.service
 - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings
+- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal, bind requested outcomes to no-change refusals
 - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
 - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
 - status: canonical
@@ -1013,20 +1013,20 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
 - used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
 - part_of: subsystem.evolve
-- tests: tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
+- tests: tests/test_growth_feedback_repairs.py, tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
 - checked: partial
 - notes: The package initializer re-exports the service and evolution.schema contracts; it adds no implementation. The private includes worker owns attachment replay, ownership, dependency impact, snapshot selection and input/output exclusion; canonical resolution remains model.loading. Apply publishes a single model leaf; finalize publishes verbalization and conformance evidence with the record last.
 
 
 ### evolve.schema
 - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings
+- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse, name the no-change outcome refusal gate
 - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
 - out: Closed frozen Pydantic evidence records and canonical identity digests.
 - status: canonical
 - modules: src/gnd/evolve/models.py
 - uses: infra.errors, infra.input_policy, model.loading
-- used_by: discover.fact_types, discover.output, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
+- used_by: discover.fact_types, discover.output, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
 - part_of: subsystem.evolve
 - tests: tests/test_model_evolution.py, tests/test_public_evolution_version_graph.py, tests/test_public_evolution_legacy_readers.py, tests/test_evolve_shape_matches.py, tests/test_evolve_additive_policy.py
 - checked: partial
@@ -1049,7 +1049,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.consolidation
 - does: Publish reviewed entity and scalar equivalences across fully carried facts with internal keys or relation-scoped deontic constraints, mapped or explicitly approved source role signatures and their observations, test widened rules on the merged population and report their verdicts when source scope cannot be preserved, carry source-owned derivations with reversible references and verified sample answers, and recover an approved publication after interruption [publication_step].
-- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave
+- verbs: consolidate model, publication_step, source-scoped identity, project type-wide value restrictions, render attributed source definitions, preserve equivalent type descriptions, destination preview, approve and publish, source projections, step_bundle, bind reviewed successor roots, review consolidation group, enforce pinned fact ownership, transfer sample rows with YAML or JSON citations, resume consolidation, review conflicting evidence, supersede an earlier leave, preserve a pinned entity survivor when merging object types
 - in: An ordinary model or verified source bundle, review directory, mappings, publication choices, source documents and destination.
 - out: Next group, bounded stop reason, inspectable preview, or a validated destination with a recoverable receipt, source projections and per-source deontic notes attributed to their root or included file.
 - tests: tests/test_source_scoped_constraints.py, tests/test_carried_derivations.py, tests/test_consolidation_publication.py, tests/test_consolidation_measurement_review.py, tests/test_consolidation_loop.py, tests/test_cross_model_consolidation.py
@@ -1060,7 +1060,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.candidates
 - does: Discover consolidation candidates, resolve source-qualified entity and scalar nominations, preview named role mappings and inventory YAML and JSON sample-row coordinates within the discovery bounds [discover_candidates].
-- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, kind evidence report
+- verbs: discover consolidation candidates, compare reading shapes, find singleton entities, nomination_schema, hash union transport for publication approvals, eligible root and seed entities, verify cited documents, include-aware exact-reading candidate ranking, ordered entity substitution witnesses, distinct template support, kind evidence report, distinguish one and two pinned substitution members
 - in: A validated model and limits for indexed items and candidate pairs.
 - out: Stable scored groups, evidence digests, consumed work and termination reason.
 - status: canonical
@@ -1084,7 +1084,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.shape_matches
 - does: Group added fact types with existing fact types sharing role-player signatures for duplicate-shape advice [shape_matches].
-- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, kind evidence report, substituted fact readings
+- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, seed provenance and usage, kind evidence report, substituted fact readings, validate the candidate snapshot before metering seed comparisons
 - in: Before-model, candidate-model, and explicit EvolutionProposal.
 - out: Ordered ShapeGroup tuples with added and existing readings and entity reference descriptions.
 - status: canonical
@@ -1092,7 +1092,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: check.population_structure, evolve.candidates, evolve.schema, model.document, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity
 - used_by: evolve.service
 - part_of: subsystem.evolve
-- tests: tests/test_evolve_shape_matches.py
+- tests: tests/test_evolve_shape_matches.py, tests/test_kind_growth_feedback.py
 - notes: This is structural advice; the evolution service does not use it to decide policy refusal, breaking status, or blast radius.
 
 
@@ -1128,12 +1128,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### evolve.command
 - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings
+- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons, display the seed comparison reference type
 - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
 - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
 - status: canonical
 - modules: src/gnd/evolve/cli_service.py
-- uses: evolve.population_check, evolve.round_summary, evolve.service, infra.artifacts, infra.exit_codes, infra.safe_filesystem, infra.verdict_prose, model.loading, model.validation
+- uses: evolve.population_check, evolve.round_summary, evolve.schema, evolve.service, infra.artifacts, infra.exit_codes, infra.safe_filesystem, infra.verdict_prose, model.loading, model.validation
 - used_by: cli.dispatch, cli.evolve_command, recovery.command
 - part_of: subsystem.evolve
 - tests: tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_additive_policy.py, tests/test_evolve_shape_matches.py
@@ -1914,15 +1914,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.verification
-- does: Verify extraction sidecar and include-backed bundle bindings before population checking, preserving extraction state and redacted provenance [_cmd_verify].
-- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify
+- does: Verify extraction sidecar, feedback, and include-backed bundle bindings before population checking and report the recorded observation counts [_cmd_verify].
+- verbs: verify population, extraction handoff, sidecar disclosure mode binding, projection digest, document digest, feedback counts, population validation, anchor binding, checker composition, extraction state, no extraction, header ownership, assurance receipt, redacted report, _cmd_verify, verify extraction-time header spelling against model digest
 - in: Model and pre-extracted population paths, optional sidecar/artifact/output paths and extraction/disclosure options.
 - out: Verify report and exit band with extraction ran/skipped/failed metadata, checker evidence and assurance receipt.
 - status: canonical
 - modules: src/gnd/export/verification_service.py
 - uses: assurance.transport, check.branches, checker.evaluate, extract.manifest, extract.service, extract.source_anchors, infra.exit_codes, infra.report_payloads, infra.report_redaction, infra.safe_filesystem, infra.text_output, model.loading, model.population_loading, semantics.transitions, synth.paths
 - used_by: cli.dispatch, cli.verify_command
-- tests: tests/test_verify_cli.py, tests/test_public_derivation_evaluation_complete.py
+- tests: tests/test_verify_cli.py, tests/test_public_derivation_evaluation_complete.py, tests/test_extraction_feedback.py, tests/test_extraction_feedback_growth.py
 - notes: This module implements gnd verify rather than a foreign export; the export-area id follows its current folder ownership. The CLI compatibility function qualification is gnd.cli; extraction faithfulness is not inferred from a checker pass.
 
 
@@ -2108,7 +2108,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +84 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.service, cli.api, … +85 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2171,7 +2171,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/anchors.py
 - uses: infra.artifacts, infra.input_policy, model.anchor_identity
-- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +7 more (graph.md)
+- used_by: check.duckdb, check.service, checker.evaluate, cli.api, cli.checking_command, cli.snapshot_worker, evolve.candidates, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_lineage, examples.literature_name_diagnostics, … +8 more (graph.md)
 - tests: tests/test_anchor_sidecar_v2.py, tests/test_composition.py
 - notes: This root module owns the anchor implementation; extraction compatibility spellings should join this entry if their reader confirms pure re-exports.
 - reread: 2026-11-26, beside the diff of its modules since 07a2bb0 (code at a223ac7); still accurate.
@@ -2686,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +51 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +52 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
@@ -2732,7 +2732,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/refscheme.py
 - uses: check.universe, model.extraction_scope, model.query_index, model.reference_resolution, model.relational_mapping
 - used_by: discover.fact_types, discover.type_evidence, evolve.candidates, evolve.shape_matches, extract.guidelines, extract.reference_schemes, extract.vocabulary, model.extraction_vocabulary, model.verbalization
-- tests: tests/test_evolve_shape_matches.py
+- tests: tests/test_evolve_shape_matches.py, tests/test_kind_growth_feedback.py
 - checked: partial
 - notes: Also owns role-player multiset signatures used by discovery and evolution; equal primitives do not collapse distinct object-type ids.
 - reread: 2026-11-26, beside the diff of its modules since bedba9a (code at c304885); still accurate.
@@ -2827,13 +2827,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### infra.text_output
-- does: Print validation issues, snapshot verdicts, transition traces and projected report text; render check, validate, walk and verify text from a payload's rows, plain or projected.
+- does: Print validation issues, snapshot verdicts, transition traces and projected report text. Render check, validate, walk and verify text from payload rows, including extraction feedback collection status and counts.
 - verbs: text report, projected check text, row renderer, issue lines, print issues, print verdict, blocking findings, advisory warnings, counts line, coverage display, transition trace, derivation changes, redaction header, admission output, canonical payload, finite JSON numbers only, live assurance, vacuous acceptance line, print_vacuous_acceptance, walk renderer, render_transition_rows, projected walk text, extraction line, projected verify text, model identity output
 - status: canonical
 - modules: src/gnd/output.py
 - uses: assurance.transport, check.service, checker.evaluate, infra.report_payloads, infra.report_redaction, infra.verdict_prose, model.loading, model.scalar_identity, semantics.transitions
 - used_by: codegen.service, exp.command, export.verification, extract.flatten_service, extract.service, fidelity.doccheck, fidelity.service, infra.output, review.command
-- tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py
+- tests: tests/test_report_json.py, tests/test_transition_report.py, tests/test_rof1_projected_text.py, tests/test_rof2_projected_text.py, tests/test_extraction_feedback.py
 - notes: Projected text is rendered from the projected payload only: for an active redaction policy on check, validate, walks, `check --admission` and verify, and for temporal terms on check, validate and walks (temporal admission and verify are not projected and print plain text); the plain routes share the same row renderers (render_check_rows, render_transition_rows) and the one extraction_line. _print_projected_text is a dispatcher kept for the historical binding. The module also delegates live assurance construction and receipt preparation through _live_assurance; it is not only a string formatter.
 - reread: 2026-11-26, beside the diff of its modules since 3b0dbcc (code at a223ac7); still accurate.
 

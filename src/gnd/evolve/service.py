@@ -68,6 +68,7 @@ from .models import (
     PopulationCheckRecord,
     ProjectLocator,
     RoleLocator,
+    SeedLocator,
     SourceDocumentLocator,
     ValidationEvidence,
     ValidationFinding,
@@ -1657,6 +1658,22 @@ class EvolutionService:
         )
         return model, document, _validation_for(model, candidate)
 
+    def seed_snapshot(self, locator, outputs=()):
+        from gnd.model import load_model_bytes_composed
+
+        from ._includes import exclude_input_outputs
+
+        path = self.allowed_project_root / locator.path
+        relative = workspace_relative(self.allowed_project_root, path, label="seed model")
+        raw = _regular_bytes(self.allowed_project_root, relative, label="seed model")
+        if sha256_hex(raw) != locator.sha256:
+            raise EvolutionError("invalid seed model digest")
+        model = _include_input(load_model_bytes_composed, raw, source=path, root=path.parent)
+        # The root and every authenticated include must survive publication.
+        root_leaf = SeedLocator(path=path.name, sha256=locator.sha256)
+        _include_input(exclude_input_outputs, path, (root_leaf, *model._included), outputs)
+        return locator, model
+
     @parse_scoped  # GO1: re-entrant, so the command line opens one scope
     def preview(
         self,
@@ -1668,7 +1685,8 @@ class EvolutionService:
         shape_report: bool = False,
         kind_report: bool = False,
         kind_limit: int = DEFAULT_KIND_LIMIT,
-        kind_version: int = 2,
+        kind_version: int = 3,
+        seed=None,
         report_collisions: bool = True,
         check_population: str | None = None,
         expected_population_sha256: str | None = None,
@@ -1814,6 +1832,24 @@ class EvolutionService:
                 expected_population_sha256,
             ),
         )
+        # Bind policy verdicts for either the preview or a whole-proposal refusal.
+        outcome_values = (
+            {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
+                issue.operation_index: ("refused-by-policy", issue.cell)
+                for issue in policy_values.get("policy_issues") or ()})}
+            if operation_outcomes
+            else {}
+        )
+
+        if canonical_sha256(before_document) == canonical_sha256(candidate_document):
+            error = EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
+            if operation_outcomes:
+                error.outcome_refusal = OutcomeRefusalPending(
+                    gate="no-change", operation_outcomes=outcome_values["operation_outcomes"],
+                    before_model=CommittedText.from_text(before_text, media_type="application/yaml"),
+                    proposal=proposal,
+                )
+            raise error
         # After the policy and every refusal, and read by nothing below: the
         # report is advice (MG-R4), so it can neither pre-empt nor change one.
         shape_values = (
@@ -1822,7 +1858,7 @@ class EvolutionService:
             else {}
         )
         if kind_report:
-            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version)
+            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version, seed=seed)
         if report_collisions:
             from gnd.vocabulary import reading_collisions
 
@@ -1836,15 +1872,6 @@ class EvolutionService:
             collisions = reading_collisions(candidate_model, before=before_loaded_model, renames=renames)
             if collisions:
                 shape_values["reading_collisions"] = collisions
-        # GO2: read by nothing below; a policy issue is its operation's refusal.
-        outcome_values = (
-            {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
-                issue.operation_index: ("refused-by-policy", issue.cell)
-                for issue in policy_values.get("policy_issues") or ()})}
-            if operation_outcomes
-            else {}
-        )
-
         verbalization_text = render_model_verbalization(candidate_model)
         before_verbalization_text = render_model_verbalization(before_loaded_model)
         before_blob = CommittedText.from_text(before_text, media_type="application/yaml")
@@ -2346,6 +2373,9 @@ class EvolutionService:
             raise EvolutionError(
                 "invalid request: --check-population differs from the reviewed preview"
             )
+        reuse = getattr(preview.kind_report, "seed_reuse", None)
+        if reuse and reuse.seed:
+            self.seed_snapshot(reuse.seed, (self.model_path,))
         proposal = preview.proposal
         proposal_id = proposal.proposal_id
         # Re-run the gate here rather than trusting the preview that carried it:

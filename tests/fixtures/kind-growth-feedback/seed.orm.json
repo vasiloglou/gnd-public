@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "publication_id",
+      "name": "PublicationId",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "work",
+      "name": "Work",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "publication_id"
+      },
+      "description": {
+        "summary": "Work",
+        "row": "One published research paper."
+      }
+    },
+    {
+      "id": "archive",
+      "name": "Archive",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "publication_id"
+      },
+      "description": {
+        "summary": "Archive",
+        "row": "One archive holding a paper."
+      }
+    },
+    {
+      "id": "title",
+      "name": "Title",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "publication_id"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "work_title",
+      "reading": "{Work} has {Title}",
+      "roles": [
+        {
+          "role_name": "subject",
+          "object_type": "work"
+        },
+        {
+          "role_name": "target",
+          "object_type": "title"
+        }
+      ]
+    },
+    {
+      "id": "archive_title",
+      "reading": "{Archive} stores {Title}",
+      "roles": [
+        {
+          "role_name": "subject",
+          "object_type": "archive"
+        },
+        {
+          "role_name": "target",
+          "object_type": "title"
+        }
+      ]
+    }
+  ],
+  "constraints": []
+}

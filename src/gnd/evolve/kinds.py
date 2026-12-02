@@ -4,7 +4,7 @@ from collections import defaultdict
 from unicodedata import normalize
 
 from gnd.model_index import ModelIndex
-from gnd.model_queries import CompositePrimitive
+from gnd.model_queries import CompositePrimitive, ordered_declared_roles
 from gnd.popvalidate import accepts_population_scalar
 from gnd.refscheme import entity_reference
 from gnd.values import Scalar, canonical_scalar
@@ -132,7 +132,77 @@ def object_origins(base_ids, proposal):
     return origins
 
 
-def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT, version=2):
+def _row_meaning(obj, meter):
+    row = (obj.get("description") or {}).get("row", "")
+    meter.charge("comparisons", 1 + len(row))
+    return " ".join(normalize("NFC", row).casefold().split())
+
+
+def _seed_findings(snapshot, before, candidate, proposal, facts, meter, result):
+    locator, seed = snapshot
+    meter.charge("declarations", ModelIndex.declaration_count(seed))
+    seed_objects, base_objects, grown = (
+        ModelIndex.for_model(model).object_types_by_id() for model in (seed, before, candidate)
+    )
+    seeds = {i: obj for i, obj in seed_objects.items() if obj["kind"] == "entity"}
+    if seed.model_id and (seed.model_id != before.model_id or seed.model_id != candidate.model_id):
+        result.update(status="unavailable", reason="seed-lineage-mismatch")
+        return
+    for i, obj in seeds.items():
+        meaning = _row_meaning(obj, meter)
+        for declarations in (base_objects, grown):
+            current = declarations.get(i)
+            if (not current or current["kind"] != "entity" or obj.get("reference") != current.get("reference")
+                    or meaning != _row_meaning(current, meter)):
+                result.update(status="unavailable", reason="seed-lineage-mismatch")
+                return
+
+    uses = defaultdict(list)
+    for fid, fact in facts:
+        roles = ordered_declared_roles(fact)
+        meter.charge("bindings", len(roles))
+        for player in {role["object_type"] for role in roles}:
+            uses[player].append(fid)
+    def purpose(obj):
+        ref = obj.get("reference") or {}
+        meaning = _row_meaning(obj, meter)
+        if meaning and ref.get("mode") == "popular" and ref.get("value_type"):
+            return ref["value_type"], meaning
+        return None
+
+    def origins(model):
+        meter.charge("declarations", len(model._provenance))
+        return {row.element_id: row.origin for row in model._provenance
+                if row.composed_address.startswith("$.object_types[") and row.element_id}
+
+    source, target = origins(seed), origins(candidate)
+    def cite(i, digest, mapping):
+        return {"snapshot_sha256": digest, "object_id": i, "origin": mapping.get(i, "model"),
+                "fields": ["description.row", "reference.mode", "reference.value_type"]}
+
+    additions = defaultdict(list)
+    for i, obj in grown.items():
+        if i not in seed_objects and obj["kind"] == "entity" and len(uses[i]) >= 2 and (key := purpose(obj)):
+            additions[key].append(i)
+    found = []
+    for i, obj in seeds.items():
+        if len(uses[i]) > 1:
+            continue
+        key = purpose(obj)
+        for j in additions.get(key, ()):
+            meter.charge("comparisons", 1 + len(uses[i]) + len(uses[j]) + len(key[1]))
+            found.append({"seed_kind": i, "grown_kind": j, "seed_uses": len(uses[i]), "grown_uses": len(uses[j]),
+                              "seed_fact_ids": uses[i], "grown_fact_ids": uses[j],
+                              "basis": {"reference_mode": "popular", "value_type": key[0], "row_meaning": key[1]},
+                              "seed_declaration": cite(i, locator.sha256, source),
+                              "grown_declaration": cite(j, proposal.candidate_model.sha256, target)})
+    result.update(status="complete", reason=None, findings=sorted(
+        found, key=lambda row: (row["seed_uses"]-row["grown_uses"], row["seed_kind"], row["grown_kind"])))
+
+
+def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT, version=3, seed=None):
+    if version == 3 and seed is not None and proposal is None:
+        raise ValueError("seed comparison requires a proposal with a bound candidate snapshot")
     meter = _Meter(limit)
     entities, alternatives = [], []
     result = {
@@ -143,11 +213,15 @@ def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT,
         "entities": entities,
         "alternatives": alternatives,
     }
-    if version == 2:
+    if version in (2, 3):
         result["fact_matches"] = []
         meter.work["substitutions"] = 0
     elif version != 1:
         raise ValueError("unsupported kind report version")
+    if version == 3:
+        result["seed_reuse"] = {"seed": seed[0].model_dump() if seed else None,
+                                "status": "incomplete" if seed else "unavailable",
+                                "reason": "kind-limit" if seed else "seed-not-supplied", "findings": []}
     observations = defaultdict(dict)
     try:
         meter.charge("declarations", sum(map(ModelIndex.declaration_count, (before, candidate))))
@@ -225,11 +299,13 @@ def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT,
                     signals = _signals(left, profiles[j])
                     if signals:
                         alternatives.append({"added": i, "existing": j, "signals": signals})
-        if version == 2:
+        if version in (2, 3):
             meter.charge("substitutions", len(proposal.operations) if proposal is not None else 0)
             all_origins = object_origins((i for i, _ in base_objects), proposal)
             surviving = {i: all_origins[i] for i, _ in objects if i in all_origins}
             fact_witnesses(base_facts, facts, proposal, surviving, result, meter)
+        if seed is not None and version == 3:
+            _seed_findings(seed, before, candidate, proposal, facts, meter, result["seed_reuse"])
     except _Exhausted:
         pass
     else:

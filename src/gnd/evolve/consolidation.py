@@ -137,17 +137,17 @@ def _check_assessed_mutation(decision, group, contrary, before, after):
     claim = group.get("assessment")
     if "allowed_actions" in group and decision.action not in group["allowed_actions"]:
         raise ValueError("action conflicts with entity assessment or pinned ownership")
-    if claim:
-        if decision.action == "link-subtype":
-            narrow, broad = claim["members"]
-            old = ModelIndex.for_model(before).object_type(narrow)
-            new = ModelIndex.for_model(after).object_type(narrow)
-            if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
-                raise ValueError("subtype direction differs from assessment")
-        if decision.action == "merge":
-            pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
-            surviving = set(claim["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()
-            if pinned and surviving != pinned:
+    if claim and decision.action == "link-subtype":
+        narrow, broad = claim["members"]
+        old = ModelIndex.for_model(before).object_type(narrow)
+        new = ModelIndex.for_model(after).object_type(narrow)
+        if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
+            raise ValueError("subtype direction differs from assessment")
+    if decision.action == "merge" and group["kind"] == "object":
+        pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
+        if pinned:
+            surviving = set(group["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()
+            if surviving != pinned:
                 raise ValueError("the pinned member must be the unique survivor")
     if before._included != after._included:
         raise ValueError("mutation changed pinned includes")

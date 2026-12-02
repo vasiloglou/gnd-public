@@ -329,3 +329,15 @@ def test_repinning_a_forged_extraction_schema_does_not_verify(handoff, capsys) -
     assert verify(handoff) == 3
     result = json.loads(capsys.readouterr().out)
     assert "projection schema" in result["extraction"]["reason"]
+
+def test_renamed_verify_root_binds_same_includes(handoff):
+    model, bundle, population = handoff
+    renamed = model.with_name("relocated.orm.json")
+    renamed.write_bytes(model.read_bytes())
+    assert verify((renamed, bundle, population)) == 0
+    alias = model.with_name("linked-root.json")
+    alias.symlink_to(renamed)
+    assert verify((alias, bundle, population)) == 3
+    child = model.parent / json.loads(model.read_bytes())["includes"][0]["path"]
+    child.write_bytes(child.read_bytes() + b" ")
+    assert verify((renamed, bundle, population)) == 3

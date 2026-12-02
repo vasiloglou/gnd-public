@@ -110,7 +110,7 @@ def test_public_substitution_and_historical_apply(tmp_path, version):
     result = run_main(_preview_argv(paths, "--shape-report", "--kind-report"))
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(paths["preview"].read_bytes())["kind_report"]
-    assert report["version"] == 2 and report["complete"]
+    assert report["version"] == 3 and report["complete"]
     (match,) = report["fact_matches"]
     assert match == {
         "candidate_fact": existing["id"],
@@ -120,14 +120,14 @@ def test_public_substitution_and_historical_apply(tmp_path, version):
         "reading": existing["reading"],
         "substitutions": {c["id"]: "customer", o["id"]: "order"},
     }
-    if version == 1:
-
-        def downgrade(doc):
-            kind = doc["kind_report"]
-            kind["version"] = 1
+    def downgrade(doc):
+        kind = doc["kind_report"]
+        del kind["seed_reuse"]
+        kind["version"] = version
+        if version == 1:
             del kind["fact_matches"], kind["work"]["substitutions"]
 
-        _rewrite(paths, downgrade)
+    _rewrite(paths, downgrade)
     result = run_main(_apply_argv(paths))
     assert result.returncode == 0, result.stdout + result.stderr
 

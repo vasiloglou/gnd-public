@@ -1,0 +1,115 @@
+diff --git a/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json
+new file mode 100644
+index 00000000..a66805de
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-growth-feedback/evidence/GF5/walkthrough.json
+@@ -0,0 +1,92 @@
++{
++  "preview_sha256": "209440eb1242ac60771ef4051993d9c669495b29b5c54492c5c0a4adc27768b1",
++  "shape_matches": [
++    {
++      "added": [
++        {
++          "fact_type": "reports",
++          "inverse_reading": null,
++          "operation_index": 0,
++          "reading": "{ResearchPaper} reports {Benchmark}"
++        }
++      ],
++      "existing": [],
++      "references": [
++        {
++          "identity": "direct",
++          "object_type": "benchmark",
++          "value_type": "publication_id"
++        },
++        {
++          "identity": "direct",
++          "object_type": "researchpaper",
++          "value_type": "publication_id"
++        }
++      ],
++      "signature": [
++        "benchmark",
++        "researchpaper"
++      ]
++    }
++  ],
++  "seed_reuse": {
++    "findings": [
++      {
++        "basis": {
++          "reference_mode": "popular",
++          "row_meaning": "one published research paper.",
++          "value_type": "publication_id"
++        },
++        "grown_declaration": {
++          "fields": [
++            "description.row",
++            "reference.mode",
++            "reference.value_type"
++          ],
++          "object_id": "researchpaper",
++          "origin": "model",
++          "snapshot_sha256": "4d4b119699aa6c5426d88b953c1049fdd994be63180bb2056c84bb735ceef6b5"
++        },
++        "grown_fact_ids": [
++          "cites",
++          "evaluates",
++          "introduces",
++          "reports"
++        ],
++        "grown_kind": "researchpaper",
++        "grown_uses": 4,
++        "seed_declaration": {
++          "fields": [
++            "description.row",
++            "reference.mode",
++            "reference.value_type"
++          ],
++          "object_id": "work",
++          "origin": "model",
++          "snapshot_sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
++        },
++        "seed_fact_ids": [
++          "work_title"
++        ],
++        "seed_kind": "work",
++        "seed_uses": 1
++      }
++    ],
++    "reason": null,
++    "seed": {
++      "path": "seed.json",
++      "sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
++    },
++    "status": "complete"
++  },
++  "consolidation_point": "Host default around ten documents or earlier on either trigger",
++  "consolidation_expected": "tests/fixtures/kind-growth-feedback/expected.json",
++  "extraction_fixture": "tests/fixtures/extraction-feedback",
++  "population": "extracted.population.json",
++  "sidecar": "extracted.population.extraction.json",
++  "sidecar_sha256": "c3c4bef3e5d93a49ba90c1833f2667eded557f0334b313d1199d70c0555ffd8d",
++  "operations": [
++    "add-run-gpu-count",
++    "add-run-dataset-metric-value"
++  ]
++}
+diff --git a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+index 10410182..037a5a94 100644
+--- a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
++++ b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+@@ -350,11 +350,7 @@ as written, with `gnd validate --document` as the gate. Rejected proposals go to
+ 
+ ## The consolidation round
+ 
+-Per-round growth cannot see across documents, so a model grown by rounds alone drifts toward
+-many types that are kinds of one another. Run a consolidation round over the **whole** model
+-periodically. Every ten documents is a reasonable default, and sooner when the shape report
+-flags several fact types over the same role players or an entity type count outgrows the
+-fact type count. The cadence is the host's.
++After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host sets the consolidation interval. Review the whole model about every ten documents, or sooner if the shape report flags several fact types with the same role players or the entity type count exceeds the fact type count. After consolidation, use `gnd-extract` to populate the consolidated model from the source documents. Select `--value-lists` when the extractor should see labelled vocabulary.
+ 
+ When the owner selects consolidation, use the [consolidation skill](../../gnd-consolidate/SKILL.md).
+ Both workflows use the declaration inventory and [nominations format](../../gnd-consolidate/references/nominations.md).

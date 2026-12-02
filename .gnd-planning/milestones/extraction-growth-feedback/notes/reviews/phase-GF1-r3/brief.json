@@ -1,0 +1,81 @@
+{
+  "base": "b89afca1",
+  "claims": [
+    "Both r2 findings were documentation/CLI wording items. Check the final wording and new include-location case against the approved GF1 behavior."
+  ],
+  "created": "2026-12-01T20:42:27.065536+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/reviews/phase-GF1-r3/diff.patch",
+      "sha256": "3d097417e38d36e042b3daaac3469137eaebad2b5defc68c7bdc42a53c3c5470"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF1-spec.md",
+      "sha256": "1e3a143ecf75a68d6f5ebbba888caea7c9b4d62f5fe809b637953149abd80044"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "77aca125cd50575d42906e9a0ff69fc7170d151e37e4a9449214974bbe864ea3"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "ecc3de161aae5e8d4777785a23e3e61318e37437e6d93d8da54efd10a21c38d7"
+    },
+    {
+      "path": "src/gnd/commands/extract.py",
+      "sha256": "c2df3d1884cd667fb980cb71342f60af5a6bacd0411e0413215a3762e4c9e808"
+    },
+    {
+      "path": "src/gnd/extract/guidelines.py",
+      "sha256": "fc3bdc74df6dfd9a031eea7fdbebd0d4b88f97b4d49e8c7f359658bfeca3c558"
+    },
+    {
+      "path": "src/gnd/extract/service.py",
+      "sha256": "8a4f6eea656486104092db4959773f20416d1abbd221b2154d55306fa846cbcf"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/SKILL.md",
+      "sha256": "5ac76c2b7ff3b1e0b615a4a5d27324f5ac327b2b6d7631c30ef9c66d1be896f4"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/references/extraction-contract.md",
+      "sha256": "8c352fe77d66c37fb33c6883f6a63ebf4307f9fd3e4b7c54179edf088cdd3836"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "8bda233655ea6a10eab5984d10c0655b9c5fe03c9489c9c8b49fe9195eccdae5"
+    },
+    {
+      "path": "tests/test_extract_value_lists.py",
+      "sha256": "143ce43f76f8a5bac55bc08c7bdc5e5b184743b80b79bf61241c78b298f9d833"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "dad3e89fe5cc4598f4f020296b3862631060739fbc575c77f746f3447c539ac0"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "ce363ea7ae276d5ebc033f83dfbe6ae58977d61f5dc28ad261aa9597c4dd4d66"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/cli-successors.json",
+      "sha256": "0e11403398478158125de29df8dfe5cb5c314ba7df3d7ec7c50a33295d3939bc"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json",
+      "sha256": "790bc5b15f12d086c0fd5a70033f899de3647e2e987fb188fe918eeb7fdb75d9"
+    }
+  ],
+  "head": "9ea134be29c212e8a6a1e06deb7d01d1a4a6c838",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/cli-successors.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Final check after Opus r2 approved with two wording findings. Does the help explain that labelled lists contain only strings, and do the published include-location instructions and regression match the emitted files? Report any remaining material GF1 defect. Focus this pass on the four files revised for F1 and F2.",
+  "subject": "phase",
+  "version": 1
+}

@@ -55,7 +55,7 @@ Every extraction reads a per-model bundle emitted **offline** by deterministic c
 gnd extract MODEL --out DIR --value-lists
 ```
 
-Use this mode for ordinary assisted extraction. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
+Use this mode for ordinary assisted extraction. Read each proposed or deontic list as guidance at its labelled status and modality. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
 
 That writes four files named after the model's stem, and a fifth with `--guidelines`:
 
@@ -82,6 +82,8 @@ Consult `<stem>.applicable.json` for every `applicable: false` row. Branch on th
 A population emitted as a fenced code block in your reply is not a population — it is a message about one. The bytes reaching the validator would start with a backtick, the parse fails, and the run is rejected at **exit 3 (`ill_formed`)** — with `extraction.state` staying `ran`, because you did write a file; it is the population that is ill-formed. `state: failed` is reserved for the sidecar going wrong. See [`references/extraction-contract.md`](references/extraction-contract.md) §2.
 
 If the file you wrote does not parse: **re-extract honestly**. Do not hand-repair the emitted bytes, do not patch a trailing comma into place, do not paste a corrected fragment over the broken one. A parse failure means the emission went wrong, and the recovery is to emit again with the same discipline — the same posture the population loader takes with a malformed file. A partially-repaired population is an unrun extraction wearing a passing exit code.
+
+As you read, collect two kinds of feedback. For each relevant claim you cannot place, keep a stable document-local ID, its source span and a note about the missing fit. For each row you emit with a compromise, keep its own ID, source span and a note explaining what the row loses or conflates. Keep ordinary rows unmarked. For example, when the only available role is a metric string and the row packs a dataset into it, record that row as stretched. Preserve the emitted population and cite its final row position in step 5.
 
 The document is the ONLY source of facts. Do not import facts from the verbalization, from the projection's role names, from the example values in this skill, or from your own knowledge of the domain. An entity the document never mentions has no place in the population.
 
@@ -116,7 +118,7 @@ in [Deterministic document-extraction `covers`](../gnd-orm-core/references/popul
 
 ### 5. Write the sidecar
 
-Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Copy `"value_lists": true` into the sidecar when the bundle index declares it. Omit it for a blind bundle. The projection contains the same schema in both modes. Disclosed bundles use a distinct JSON serialization so the digest also binds the disclosure mode. The remaining fields are required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
+Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Write `schema_version: 2` as a JSON integer and include both `feedback.unplaced` and `feedback.stretched` arrays, including when empty. Give every observation its original document and excerpt digests. Bind a stretched observation to its fact type, zero-based row index and canonical row digest. Use the [field definitions and digest procedure](references/extraction-contract.md#3a-feedback-evidence). Copy `"value_lists": true` into the sidecar when the bundle index declares it. Omit it for a blind bundle. The projection contains the same schema in both modes. Disclosed bundles use a distinct JSON serialization so the digest also binds the disclosure mode. The remaining fields are required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
 
 This extraction sidecar is not the optional anchor sidecar (`<population>.anchors.json`, described by `gnd/anchor-sidecar.schema.json`, version 1 or 2) that pins values to source spans; the gnd-orm-core constraint reference covers that one, and `gnd compose` reads one population, anchor sidecar and document per source.
 
@@ -141,6 +143,8 @@ gnd verify MODEL extracted.population.json --artifacts DIR
 ```
 
 The sidecar is found automatically beside the population (`<population stem>.extraction.json`); pass `--sidecar PATH` if you put it somewhere else. `--artifacts DIR` names the bundle whose projection digest is verified. Add `--format json --out report.json` when a machine-readable payload is wanted.
+
+For a subsequent growth round, pass the verified sidecar, original document and population alongside the report. The host follows each observation back to its passage or row and records an operation or a deferral in the round trace. Use the [next-round procedure](references/extraction-contract.md#7-next-growth-round).
 
 Report the exit code and the command's output **verbatim**. Do not summarise a failure into a success, and do not translate a band into an adjective of your own.
 

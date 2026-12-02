@@ -1,0 +1,55 @@
+{
+  "facts": {
+    "run_metric_value": [
+      {
+        "run": "Atlas",
+        "metric": "MAE",
+        "value": 5
+      },
+      {
+        "run": "Atlas",
+        "metric": "MAE on Delta",
+        "value": 3
+      }
+    ]
+  },
+  "feedback": {
+    "unplaced": [
+      {
+        "id": "u-compute",
+        "span": {
+          "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+          "start": 53,
+          "end": 71,
+          "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
+        },
+        "note": "No fact type records accelerator count."
+      },
+      {
+        "id": "u-optimizer",
+        "span": {
+          "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+          "start": 72,
+          "end": 88,
+          "excerpt_sha256": "afff38c03ebd6bf69a9b33fb5af1328cdc68096200b9a6c33172fbaf9b6a0193"
+        },
+        "note": "No fact type records optimizer choice."
+      }
+    ],
+    "stretched": [
+      {
+        "id": "s-dataset",
+        "fact_type": "run_metric_value",
+        "row_index": 1,
+        "row_sha256": "8a614bb5f0b54d3dacade431881dccd881f26482f19b31057f31a372bf2ebfd7",
+        "span": {
+          "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+          "start": 22,
+          "end": 52,
+          "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
+        },
+        "note": "The metric text carries the dataset because the fact type has no dataset role."
+      }
+    ]
+  }
+}

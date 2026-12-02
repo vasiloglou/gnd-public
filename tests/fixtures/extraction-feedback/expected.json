@@ -1,0 +1,60 @@
+{
+  "claims": {
+    "u-compute": "Atlas used 8 GPUs.",
+    "u-optimizer": "Atlas used Adam.",
+    "s-dataset": "Atlas reported MAE 3 on Delta."
+  },
+  "replays": [
+    {
+      "withhold": [],
+      "counts": [
+        2,
+        1
+      ],
+      "operations": [
+        "add-run-gpu-count",
+        "add-run-dataset-metric-value"
+      ]
+    },
+    {
+      "withhold": [
+        "u-compute"
+      ],
+      "counts": [
+        1,
+        1
+      ],
+      "operations": [
+        "add-run-dataset-metric-value"
+      ]
+    },
+    {
+      "withhold": [
+        "s-dataset"
+      ],
+      "counts": [
+        2,
+        0
+      ],
+      "operations": [
+        "add-run-gpu-count"
+      ]
+    },
+    {
+      "withhold": [
+        "u-compute",
+        "s-dataset"
+      ],
+      "counts": [
+        1,
+        0
+      ],
+      "operations": []
+    }
+  ],
+  "refusals": {
+    "duplicate-id": "extraction:sidecar-invalid",
+    "stale-row": "extraction:feedback-invalid",
+    "wrong-source": "extraction:binding-mismatch"
+  }
+}

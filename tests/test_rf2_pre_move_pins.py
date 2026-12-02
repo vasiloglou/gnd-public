@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
+from support.pyrel_runtime_history import before_composite_refusal
 from support.recorded_version import tree_as_recorded
 from test_measure_offline import MODEL, corpus  # noqa: F401 -- fixture reuse
 
@@ -96,6 +97,6 @@ def test_measure_output_bytes(corpus, tmp_path):  # noqa: F811 -- imported fixtu
 def test_standalone_pyrel_output_bytes(monkeypatch):
     monkeypatch.chdir(ROOT)
     source = emit.render_pyrel(Path("tests/fixtures/pyrel-oracle/basics.orm.yaml"))
-    raw = source.encode()
+    raw = before_composite_refusal(source).encode()
     pin("standalone_pyrel_output_bytes", {"sha256": hashlib.sha256(raw).hexdigest(),
                                           "size_bytes": len(raw)})

@@ -126,7 +126,9 @@ def test_reviewer_unsupported_batch_keeps_grounded_base_request(tmp_path):
     from support.v71_witness_cases import produce, replay, save
     b = bundle('dispatch', tmp_path)
     clause = b['model']['fact_types'][-1]['derivation_rule']['clauses'][0]
-    clause['negate'] = [deepcopy(clause['body'][0])]
+    # Negation now has witness support. Ordered string comparison remains
+    # outside the proof fragment and exercises mixed target handling.
+    clause['where'] = [{'left': 'a', 'operator': '<', 'right': 'b'}]
     base = {'fact_type': b['ids']['edge'], 'tuple': deepcopy(b['certificate']['nodes'][0]['tuple'])}
     b['request']['targets'].insert(0, base)
     save(b)

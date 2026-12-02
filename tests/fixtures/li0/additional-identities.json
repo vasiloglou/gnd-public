@@ -1,0 +1,38 @@
+{
+  "tests/fixtures/bounded-graph/model.orm.yaml": {
+    "canonical": "sha256:55c80ca8e8145d12ae562a7899612bfee9f644b94b518ecf9510c6bffbdcd6b6",
+    "legacy": "e8f0bcff10ee41dca902d8cbad15e4684679c505359b390b9f4aad628f3b5043"
+  },
+  "tests/fixtures/exact-numeric/count.orm.yaml": {
+    "canonical": "sha256:99e650023756e82c1c4b0373d71b19315233607b6ce17397db440b32e4e3c3dc",
+    "legacy": "745bac8ed141e0f4e8b9bc5d8c6eb670a999e096f5e304a362876573e405c47f"
+  },
+  "tests/fixtures/exact-numeric/integrated.orm.yaml": {
+    "canonical": "sha256:41ca521e6a6256eecede6f6624a3f3b46e8e9dea18fb8cd90129d5a28560120c",
+    "legacy": "a467e96d014264b76f004aed15088bbd22e784a5336cde4acacb4513c4431a51"
+  },
+  "tests/fixtures/exact-numeric/legacy-decimal.orm.yaml": {
+    "canonical": "sha256:3a27e7cf2ce8f08db7adecbfd54b017e75ddcc8de70b53107bf122f45a2d43f2",
+    "legacy": "dee0462ac594b7afad6a47b26ebbf453c498ecfacd50f3764527466d3ad674b9"
+  },
+  "tests/fixtures/extraction-feedback/model.orm.yaml": {
+    "canonical": "sha256:d6f8f63d85b43f7427bec18b1f38416611845b60981eb1e982fc2c00bb93c5fa",
+    "legacy": "24026beb73f97cb6659957882820c401d09829689764808e196251a9b72b46b3"
+  },
+  "tests/fixtures/models/identical_readings.orm.yaml": {
+    "canonical": "sha256:a07a1c45dce2e4ef48b3b36d035fa846d54b33a4b4a8fd754862db88598003b2",
+    "legacy": "8c067fbbbb714bfc3eaf7ac9695606d4c0b88f8cc4bffe4ea4d8c0aadf67572b"
+  },
+  "tests/fixtures/models/polarity_codes.orm.yaml": {
+    "canonical": "sha256:07ebdd1f3b0d8e2685c225915640ab60c46237083acd9081b7f513fd4cb7b95b",
+    "legacy": "c9a23d026945b2ac9693c2a91d573ebf7bc87de9b36e25d6ee15406415b5a6b8"
+  },
+  "tests/fixtures/typed-populations/events.orm.yaml": {
+    "canonical": "sha256:cc133f69f79820a226b9c29d4f09a29d65f7b2f1b7959549bb545b0aea4ab7c8",
+    "legacy": "796217e32a06bbf8699bccb719112955b0d264394943689e02678c8ae62dca5d"
+  },
+  "tests/fixtures/typed-populations/structured.orm.yaml": {
+    "canonical": "sha256:60d04106638e260d3e16e0731be1786bb3f0360136721be976cd461d90b6f5be",
+    "legacy": "077241f57809bd90c2af043f40ad78e04c30680ea01e911e33199865b7ce5464"
+  }
+}

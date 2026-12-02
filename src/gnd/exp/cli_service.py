@@ -468,7 +468,8 @@ def _inspect_close(root: Path) -> _Inspection:
         if not spec_path.is_file():
             return _Inspection(
                 EXIT_NO_INPUT,
-                message=f"MISSING: {spec_path} does not exist — there is no declared question set to close against",
+                message=(f"MISSING: {spec_path} does not exist — there is no declared question "
+                         "set to close against, so nothing can be said about this directory"),
             )
         spec = read_spec(spec_path)
         actual = root.resolve().name

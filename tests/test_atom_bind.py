@@ -45,7 +45,7 @@ BIND_CONSUMERS = ("model/__init__.py", "model/_validation.py", "model/_operation
                   # they read bind only through atom_bind.
                   "model/_guarded.py",
                   # The bounded model-document parser (CI repair 2026-11-16; it reads no bind).
-                  "model/_parsing.py")
+                  "model/_parsing.py", "model/_authoring.py")
 
 #: `patterns.py` keeps the 28th raw read. It imports NOTHING from `gnd` -- a
 #: boundary two reviewers enforced against an earlier draft and

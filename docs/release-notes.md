@@ -5,6 +5,12 @@ Version 0.7.0, published on 2026-12-02, is the latest release; 0.6.0, 0.5.0,
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## 0.7.1 (prepared, not published)
+
+Large judgment evaluations now reuse model and population digests and resolve each role's primitive type once per evaluation. Each admitted value and receipt still undergoes validation under the existing deadline.
+
+Directory snapshots detect entries added or removed during enumeration. Model diffs preserve the public artifact error, and rule descriptions identify which component of a composite value they use. Regression CI fetches the commit history needed by compatibility tests on both pushes and pull requests.
+
 ## 0.7.0 (2026-12-02)
 
 Skill discovery now uses goal-based names. Repositories that hard-code skill names or rely on an exact catalog should migrate their prompts, dispatch tables and plugin pins. Run `gnd-migrate` in the consuming repository. All 22 prior names still resolve. The 20 superseded entries warn on direct invocation and continue their original procedures. Export and the ORM reference keep their current names. Follow the [0.7.0 repository upgrade guide](upgrades/0.7.0.md) and consult the [migration table and split-route examples](agents/skill-migration.md).

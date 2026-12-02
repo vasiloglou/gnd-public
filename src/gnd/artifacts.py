@@ -327,16 +327,19 @@ def tree_sha256_from_directory(
             info.st_mtime_ns,
         )
 
-    def visit(directory_fd: int, prefix: tuple[str, ...]) -> None:
-        nonlocal entries, total_bytes
-        before_enumeration = os.fstat(directory_fd)
+    def directory_names(directory_fd: int, prefix: tuple[str, ...]) -> list[str]:
         try:
-            names = sorted(os.listdir(directory_fd), key=os.fsencode)
+            return sorted(os.listdir(directory_fd), key=os.fsencode)
         except OSError as error:
             raise ArtifactError(
                 f"{label} tree could not be read at "
                 f"{_safe_fs_coordinate('/'.join(prefix) or '.')}: {error}"
             ) from error
+
+    def visit(directory_fd: int, prefix: tuple[str, ...]) -> None:
+        nonlocal entries, total_bytes
+        before_enumeration = os.fstat(directory_fd)
+        names = directory_names(directory_fd, prefix)
         after_enumeration = os.fstat(directory_fd)
         if directory_identity(after_enumeration) != directory_identity(before_enumeration):
             raise ArtifactError(
@@ -353,6 +356,8 @@ def tree_sha256_from_directory(
             relpath = b"/".join(os.fsencode(part) for part in relparts)
             try:
                 info = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+            except FileNotFoundError as error:
+                raise ArtifactError(f"{label} directory changed while enumerated: {relpath_display}") from error
             except OSError as error:
                 raise ArtifactError(
                     f"{label} entry could not be inspected: {relpath_display}: {error}"
@@ -445,6 +450,12 @@ def tree_sha256_from_directory(
                 raise ArtifactError(
                     f"{label} contains unsupported special entry {relpath_display}"
                 )
+        # A filesystem can report the same size and timestamp for different entry sets.
+        if directory_names(directory_fd, prefix) != names:
+            raise ArtifactError(
+                f"{label} directory changed while enumerated: "
+                f"{_safe_fs_coordinate('/'.join(prefix) or '.')}"
+            )
         after_visit = os.fstat(directory_fd)
         if directory_identity(after_visit) != directory_identity(before_enumeration):
             raise ArtifactError(

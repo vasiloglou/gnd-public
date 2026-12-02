@@ -126,6 +126,47 @@ def relabel_for_extraction(root):
     return "extraction.population.json"
 
 
+@pytest.mark.parametrize("receipt_count", [0, 2])
+def test_receipts_hash_the_shared_subject_once(case, monkeypatch, receipt_count):
+    from gnd import judgments
+
+    model = "checking.orm.json"
+    bind(case, model)
+    if not receipt_count:
+        empty = {"schema_version": 1, "receipts": []}
+        (case / "receipts.json").write_bytes(canonical_json_bytes(empty))
+    subject_bytes = [(case / filename).read_bytes() for filename in (model, POPULATION)]
+    calls = []
+    original = judgments.sha256_hex
+
+    def observe(raw):
+        if raw in subject_bytes:
+            calls.append(raw)
+        return original(raw)
+
+    monkeypatch.setattr(judgments, "sha256_hex", observe)
+    code, output = judge(case, model)
+    assert code == (0 if receipt_count else 1), output
+    assert calls == (subject_bytes if receipt_count else [])
+
+
+def test_admitted_rows_reuse_declared_role_primitives(case, monkeypatch):
+    from gnd import admission_validation
+
+    bind(case, "checking.orm.json")
+    lookups = []
+    resolve = admission_validation.resolve_reference_value_type
+
+    def observe(object_type, model):
+        lookups.append(object_type)
+        return resolve(object_type, model)
+
+    monkeypatch.setattr(admission_validation, "resolve_reference_value_type", observe)
+    code, report = judge(case, "checking.orm.json")
+    assert code == 0, report
+    assert lookups and len(lookups) == len(set(lookups))
+
+
 # --- T1: the issue 217 temporal root judges -------------------------------
 
 

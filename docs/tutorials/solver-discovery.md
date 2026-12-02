@@ -2,6 +2,9 @@
 
 Two invoices include an extra 500 cents. Does the fee depend on express shipping or on an international destination? Run the same four orders through SAT (PySAT’s MiniSat22) and SMT (Z3), then change the data so that either explanation fits. A second demo uses the same solver interface to audit a credit policy.
 
+!!! info "Files on GitHub"
+    Download the [invoice model](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/solver_discovery/numeric.orm.yaml) and [training data](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/examples/solver_discovery/training.json), or use the setup commands below to copy all four inputs from the installed package.
+
 ## Set up
 
 Start in an empty directory with Python 3.11 or newer, Git, and `jq`. Install the GitHub version with the optional solvers and copy its four synthetic demo inputs into the directory. Run the remaining blocks in this shell.

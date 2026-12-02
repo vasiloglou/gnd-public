@@ -281,7 +281,7 @@ def test_pyrel_rules_translates_or_refuses_membership_without_a_traceback(tmp_pa
         (_existential if shape == "exists" else _derived)(model)
     filename = _write_json(tmp_path, "model.orm.json", model)
     if shape == "exists":
-        with pytest.raises(ExportInputError, match="^membership-unsupported$"):
+        with pytest.raises(ExportInputError, match="^guarded-exists-filters-unsupported$"):
             render(Path(filename), "duckdb")
     else:
         program = render(Path(filename), "duckdb")

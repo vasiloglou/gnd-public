@@ -47,7 +47,7 @@ the output, never the producer.
 
 ## Migrating older Python imports
 
-GND 0.7.0 retires 17 standard-library re-exports from `gnd.checker` and retains the live compatibility aliases for the other 1,232 historical Python names. When updating an import or a test patch, look up the historical path in the [import migration guide](https://vasiloglou.github.io/gnd-public/refactoring-import-migration/). A later release may retire individual aliases after a separate release-owner decision.
+GND has retired 17 standard-library re-exports from `gnd.checker` and retains the live compatibility aliases for the other 1,232 historical Python names. When updating an import or a test patch, look up the historical path in the [import migration guide](https://vasiloglou.github.io/gnd-public/refactoring-import-migration/). A later release may retire individual aliases after a separate release-owner decision.
 
 ## Where to go next
 

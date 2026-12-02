@@ -333,6 +333,7 @@ def test_the_derivation_experiment_closes_at_zero(
     (root / "CONCLUSIONS.md").write_text(
         "---\n"
         f"id: {EXPERIMENT_ID}\n"
+        "disposition: kept\n"
         "resolves:\n"
         "- id: Q1\n"
         "  outcome: answered\n"

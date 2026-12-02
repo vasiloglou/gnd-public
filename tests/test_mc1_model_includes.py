@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import pytest
+from support.pyrel_runtime_history import MA4, RUNTIME, before_composite_refusal, runtime_at
 
 from gnd.model import ModelValidationError, load_model, load_model_bytes
 
@@ -433,7 +434,6 @@ def test_T11_growth_and_set_cap(tmp_path, monkeypatch):
 
 
 def test_T50_runtime_frozen_T46_aliases():
-    import subprocess
 
     import gnd.model._paths as paths
     import gnd.model._validation as validation
@@ -442,8 +442,8 @@ def test_T50_runtime_frozen_T46_aliases():
     assert model.retained_root is paths.retained_root
     assert model.parse_model_document is validation.parse_model_document
     assert model.ReferenceInputError is errors.ReferenceInputError
-    runtime = 'src/gnd/export/pyrel_runtime.py'
-    assert (ROOT / runtime).read_bytes() == subprocess.check_output(['git', 'show', f'459ca8d2:{runtime}'], cwd=ROOT)
+    assert runtime_at('459ca8d2') == runtime_at(f'{MA4}^')
+    assert (ROOT / RUNTIME).read_bytes() == runtime_at(MA4).encode()
 
 
 def test_T49_legacy_exception_spelling(tmp_path):
@@ -691,7 +691,7 @@ def test_T51_export_program_identity():
     path=Path(row['source_model'])
     assert hashlib.sha256(path.read_bytes()).hexdigest()==row['model_sha256']
     actual=render_pyrel(path,duckdb_path=row['duckdb_path'],connection=row['connection'])
-    assert hashlib.sha256(actual.encode()).hexdigest()==row['program_sha256']
+    assert hashlib.sha256(before_composite_refusal(actual).encode()).hexdigest() == row['program_sha256']
 
 
 def test_T29_reference_write_refuses(tmp_path):

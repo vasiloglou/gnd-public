@@ -23,7 +23,7 @@ from gnd.model import analyze_declared_aggregate, iter_derivation_clauses, load_
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.refscheme import reference_identity
-from gnd.terms import term_variables
+from gnd.terms import is_component_term, term_variables
 from gnd.universe import resolve_primitive
 from gnd.verbalize import description_lines, line_text, path_segment
 from gnd.vocabulary import reading_text
@@ -160,6 +160,8 @@ def _guarded_term(term: Any, fallbacks: list[str] | None = None) -> str:
 
     if kind := literal(term):
         return f"{kind} {_canonical(term[kind.lower()])}"
+    if is_component_term(term) and isinstance(term["component"], str):
+        return f"component {term['component']} of {_guarded_term(term['of'], fallbacks)}"
     if isinstance(term, dict) and set(term) == {"duration_days"}:
         return f"{term['duration_days']} calendar days"
     if isinstance(term, dict) and set(term) == {"date"}:

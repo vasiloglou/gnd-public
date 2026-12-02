@@ -87,18 +87,19 @@ def test_ossie_identifies_rule_left_in_its_source_sidecar(tmp_path, shape, reaso
 def test_existing_export_bytes_are_stable(monkeypatch):
     from hashlib import sha256
 
+    from support.pyrel_runtime_history import before_composite_refusal
+
     from gnd.export.emit import render_pyrel
     from gnd.export.pyrel_rules import render
 
     monkeypatch.chdir(BASE.parents[3])
     model = BASE.relative_to(Path.cwd())
     embedded = render_pyrel(Path("tests/fixtures/pyrel-oracle/basics.orm.yaml"))
-    assert sha256(embedded.encode()).hexdigest() == "60a263a116a50f60070fa7d4c5b8affbc8d34ae163e4e4d7e8ef0476df82ea6f"
+    assert sha256(before_composite_refusal(embedded).encode()).hexdigest() == "60a263a116a50f60070fa7d4c5b8affbc8d34ae163e4e4d7e8ef0476df82ea6f"
     # The two rules programs were pinned at GC4 and held through IR3 (6aacb928). The
     # pyrel-rules-coverage milestone then changed the program every model gets, on
     # purpose, in RP2 (6e04fe7f), RP1 (1350db9a), RP3 (33bd03db) and its close
-    # (825078c8); these are the bytes since that close. The embedded program above
-    # did not change.
+    # (825078c8). These hashes cover the bytes since that close.
     assert sha256(render(model, "duckdb").encode()).hexdigest() == "68bfe280d721a8fde82e06f0f537c5d19be603da000d8885108bb8980055c4c4"
     assert sha256(render(model, "lqp").encode()).hexdigest() == "2c99fa4e3c59cf9048c2d67c4304fe329be1e90bae62bbcc572db9f628403e2a"
 

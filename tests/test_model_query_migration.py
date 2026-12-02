@@ -59,13 +59,17 @@ def caller_bindings(path):
 
 def test_all_mq1_qualified_sites_are_routed():
     expected = Counter((row["path"], *expected_binding(row)) for row in QUALIFIED)
+    owners = {(row["path"], row["owner"]) for row in QUALIFIED}
     actual = Counter(
         {
             (path, *key): len(nodes)
             for path in {r["path"] for r in QUALIFIED}
             for key, nodes in caller_bindings(path).items()
+            if (path, key[0]) in owners
         }
     )
+    # New consumers may reuse the helpers. Each inventoried caller must retain
+    # precisely the recorded lookups, including repeated expressions.
     assert actual == expected
 
 

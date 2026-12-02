@@ -1,0 +1,30 @@
+[
+ {
+  "path": "src/gnd/evolve/cli_service.py",
+  "name": "_cmd_evolve_apply",
+  "before": "15f0e87ecdf433f1c15e5b7e2cb918aed992b7ae76cbb86d38578a85a914fe97",
+  "after": "a832c5d2f919bc913df4152896b8ef555b6dca951d0eef0a18e1601b14475eee",
+  "reason": "GF3 growth evidence and explicit kind-substitution choices (275ed6b8)."
+ },
+ {
+  "path": "src/gnd/evolve/cli_service.py",
+  "name": "_cmd_evolve_preview",
+  "before": "b6620b91ef9c1bdc7d9977351a231a24d8146aad308d766cd3cd3742523af0a9",
+  "after": "c6866e0840b56ef8300b2aef7f54bbc460e6ea6a5df5940e95a4c19be6c87b06",
+  "reason": "GF3 growth evidence and explicit kind-substitution choices (275ed6b8)."
+ },
+ {
+  "path": "src/gnd/evolve/cli_service.py",
+  "name": "_evolve_emit_claim",
+  "before": "d8d55e6fba27aef7b80865826a763ded38b91a67221326b75750069174005189",
+  "after": "ef9cde8779461d0787f654ef110822778736622248b382197486175135f1e20b",
+  "reason": "GF3 growth evidence and explicit kind-substitution choices (6f337f37)."
+ },
+ {
+  "path": "src/gnd/output.py",
+  "name": "_canonical_payload",
+  "before": "bab1c76fb43845f582b21ecd1e0569eab00156ecd10abe57003e217569397403",
+  "after": "2a122898e7d39045982d462499adfc3b0ff6013fcf3f296299ab1c74ad02199b",
+  "reason": "Panel output refuses nonfinite values (4f0e22a5)."
+ }
+]

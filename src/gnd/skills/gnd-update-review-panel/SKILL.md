@@ -5,38 +5,38 @@ description: "Repository tooling for maintainers. An inspection request checks v
 
 # Update the GND Review Panel
 
-Use the [repository maintenance procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md) from a GND checkout. For a version inspection, run `python3 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py --check` there. An explicitly requested upgrade follows the procedure’s separate apply step. This legacy skill and its script remain available.
+From the matching GND checkout, open `tools/review-panel-maintenance.md` and follow its repository maintenance procedure. For a version inspection, run `python3 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py --check` there. An explicitly requested upgrade follows the procedure’s separate apply step. This legacy skill and its script remain available.
 
 The [review contract](../gnd-review-panel/references/review-contract.md#3-the-six-active-reviewer-policies) defines reviewer invocations. Follow the [milestone record format](../gnd-orm-core/references/milestone-record-format.md) for authorized maintainer commits. The runtime never touches git.
 
 ## Preconditions
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#preconditions).
+Read “Preconditions” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ## 1. Check and update the harness set
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#1-check-and-update-the-harness-set).
+Read “1. Check and update the harness set” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ### The native-Kimi installer must be pinned before it will run
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#the-native-kimi-installer-must-be-pinned-before-it-will-run).
+Read “The native-Kimi installer must be pinned before it will run” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ## 2. Resolve the current quality-first model profile
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#2-resolve-the-current-quality-first-model-profile).
+Read “2. Resolve the current quality-first model profile” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ## 3. Update the fixed panel policy
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#3-update-the-fixed-panel-policy).
+Read “3. Update the fixed panel policy” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ## 4. Validate
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#4-validate).
+Read “4. Validate” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ## Report
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#report).
+Read “Report” in the checkout’s `tools/review-panel-maintenance.md`.
 
 ## Record and commit
 
-See the [repository procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md#record-and-commit).
+Read “Record and commit” in the checkout’s `tools/review-panel-maintenance.md`.

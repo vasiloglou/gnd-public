@@ -179,3 +179,50 @@ def _parse_model_document(data: bytes, *, source: str | Path) -> Any:
     return doc
 
 parse_model_document.__module__ = "gnd.model"
+
+
+def yaml_stream_guard_error(path: str | Path) -> str | None:
+    """Pre-load guard for untrusted YAML input (T-01-02), or None when safe.
+
+    The byte-size cap alone does not bound expansion: ruamel's safe/rt loaders
+    expand anchors/aliases without limits, so a well-under-cap billion-laughs
+    document exhausts memory during ``yaml.load``. This guard walks the parser
+    EVENT stream (no node construction, no alias expansion) and rejects:
+
+    - any alias usage — GND models and populations are plain data documents,
+      and the JSON rendering (D-11 parity) has no alias construct either;
+    - documents exceeding the ``MAX_YAML_EVENTS`` parse-event budget.
+    """
+    from io import StringIO
+
+    from ruamel.yaml.events import AliasEvent
+
+    from gnd.safefs import read_utf8_bounded
+
+    try:
+        text = read_utf8_bounded(path, max_bytes=MAX_MODEL_BYTES)
+    except UnicodeDecodeError:
+        raise
+    except ValueError as error:
+        return str(error)
+    yaml = YAML(typ="safe")
+    depth = 0
+    stream = StringIO(text)
+    stream.name = str(path)
+    for count, event in enumerate(yaml.parse(stream), start=1):
+        if count > MAX_YAML_EVENTS:
+            return (
+                f"YAML document '{path}' exceeds the {MAX_YAML_EVENTS} "
+                f"parse-event budget for untrusted input"
+            )
+        if isinstance(event, AliasEvent):
+            return (
+                f"YAML document '{path}' uses an anchor/alias "
+                f"('*{event.anchor}') — aliases are rejected for untrusted "
+                f"input (alias-amplification defense, T-01-02)"
+            )
+        try:
+            depth = checked_yaml_depth(depth, event)
+        except ValueError as error:
+            return str(error)
+    return None

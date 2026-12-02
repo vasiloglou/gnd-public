@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from gnd.model import load_model
+from gnd.model import load_model, semantic_validate
 from gnd.transition import model_digest, operations_digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -542,6 +542,14 @@ def test_phase1_corpus(case: dict, tmp_path: Path, request: pytest.FixtureReques
     started = time.monotonic()
     result = _cli(*command)
     elapsed = time.monotonic() - started
+    if surface == "deep-term":
+        # Both complete YAML envelopes exceed the input reader's depth of 64.
+        # Exercise the separate depth-32 term contract on the decoded model.
+        assert result.returncode == 3
+        assert _json_result(result)["error"]["message"] == "YAML depth cap exceeded"
+        errors = [issue.rule_id for issue in semantic_validate(model) if issue.severity == "error"]
+        assert errors == ([] if answer["expected_exit"] == 0 else ["semantic:term-depth-budget"])
+        return
     assert result.returncode == answer["expected_exit"], result.stdout + result.stderr
     if surface == "bulk-check":
         request.node.user_properties.append(("temporal_cli_seconds", elapsed))

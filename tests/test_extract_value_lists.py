@@ -173,7 +173,10 @@ def test_separate_labelled_declarations(tmp_path):
     (["--value-lists", "--guidelines"], "0d1a733d66dbd3421cc6da789fb7cfecb7835cb4e15dda3c369d1df002514a18"),
 ])
 def test_v066_bundle_bytes(tmp_path, flags, expected, monkeypatch):
-    # The index pins every member's hash. Use the same model spelling as b3083a89.
+    from gnd.extract import service
+
+    # Reproduce b3083a89's declared version and source spelling in the captured index.
+    monkeypatch.setattr(service, "resolve_version", lambda: "0.6.6")
     monkeypatch.chdir(MODEL.parents[3])
     raw, _ = bundle(Path("tests/fixtures/models/polarity_codes.orm.yaml"), tmp_path, *flags)
     assert hashlib.sha256(raw).hexdigest() == expected

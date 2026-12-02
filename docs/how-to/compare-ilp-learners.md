@@ -264,8 +264,9 @@ On a small population, the default support thresholds can leave the search
 space empty. For example, run
 `java -jar amie4.0.0.jar -enstd -minc 1 -mins 3 -minis 3 DIR/amie/facts.tsv`
 on the AMIE facts from your export. `-mins` sets minimum absolute support and
-`-minis` sets the minimum size of a relation eligible as a rule head. AMIE
-4.0.0 lists 100 as the default for each. The public staffing export produced
+`-minis` sets the minimum size of a relation eligible as a rule head.
+
+AMIE 4.0.0 lists 100 as the default for each. The public staffing export produced
 zero rules with the default settings for those thresholds and two with both set
 to three. GND still checks each rule on the supplied population.
 

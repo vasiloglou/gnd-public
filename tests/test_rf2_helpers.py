@@ -225,12 +225,14 @@ def test_diverged_encoder_source_unchanged():
             ("src/gnd/cli.py", "_evolve_json_bytes"): "src/gnd/evolve/cli_service.py",
             ("src/gnd/cli.py", "canonical"): "src/gnd/extract/service.py",
         }
-        source = (ROOT / moved.get((row["path"], row["name"]), row["path"])).read_text()
+        path = moved.get((row["path"], row["name"]), row["path"])
+        source = (ROOT / path).read_text()
         found = [node for node in ast.walk(ast.parse(source))
                  if isinstance(node, ast.FunctionDef) and node.name == row["name"]]
         assert len(found) == 1
         raw = ast.get_source_segment(source, found[0]).encode()
-        assert hashlib.sha256(raw).hexdigest() == row["sha256"], row
+        from support.rf9_ci_sources import current_raw_digest
+        assert hashlib.sha256(raw).hexdigest() == current_raw_digest(path, row["name"], row["sha256"]), row
 
 
 def test_affected_scan_scopes_cover_moved_definitions():

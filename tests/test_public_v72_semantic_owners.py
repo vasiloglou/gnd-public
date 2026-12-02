@@ -92,8 +92,8 @@ def test_selective_refresh_binding_owner(kind):
 def test_shared_binding_mutant_is_discriminated(monkeypatch):
     original = extensions._clause_bindings
 
-    def skip_negation(rule, facts, work):
-        return original({key: value for key, value in rule.items() if key != "negate"}, facts, work)
+    def skip_negation(rule, facts, work, analysis=None):
+        return original({key: value for key, value in rule.items() if key != "negate"}, facts, work, analysis)
 
     monkeypatch.setattr(extensions, "_clause_bindings", skip_negation)
     for engine in ("legacy", "exact", "scc"):

@@ -86,7 +86,7 @@ def test_witness_rejects_unknown_role_and_projects_secret() -> None:
         verbalize_population.render_witness(public, "b_pair", {"left": "Ada", "right": "Zoe", "invented": "x"})
     with pytest.raises(verbalize_population.PopulationVerbalizationError, match="wrong primitive"):
         verbalize_population.render_witness(public, "c_amount", {"record": "R1", "amount": "one"})
-    with pytest.raises(verbalize_population.PopulationVerbalizationError, match="unsupported role value"):
+    with pytest.raises(verbalize_population.UnsupportedRecordVerbalization, match="named record values"):
         verbalize_population.render_witness(public, "d_token", {"record": "R1", "token": {"redacted": True}})
     private = load_model(FIXTURE / "private.orm.yaml")
     applied = verbalize_population.render_witness(

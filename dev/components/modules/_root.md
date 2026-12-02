@@ -122,21 +122,21 @@ Stable in-process access to GND validation and checking reports.
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 780 | Check a snapshot and select bounded derived rows from that execution. |
 | `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
 | `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1087 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1115 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1176 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1198 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1241 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1270 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1387 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1411 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1426 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1434 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1444 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1453 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1465 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1468 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1471 | (no docstring) |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1092 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1120 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1181 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1203 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1246 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1275 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1392 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1416 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1431 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1439 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1449 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1458 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1470 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1473 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1476 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -205,19 +205,19 @@ Bounded, no-follow artifact reads and publication primitives.
 | `tree_sha256_from_inventory(files) -> str` | function | 249 | Return the tree identity of a *declared* file inventory. |
 | `read_regular_file_bytes(root, relative, *, label, max_bytes, expected_root) -> bytes` | function | 262 | Read one regular leaf from an explicitly trusted directory anchor. |
 | `tree_sha256_from_directory(root, *, label, max_entries, max_bytes, relative) -> str` | function | 292 | Return the tree identity of a real directory root, by walking descriptors. |
-| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 720 | Read one leaf beneath a caller-owned retained root descriptor. |
-| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 744 | No-follow stat one leaf beneath a caller-owned root descriptor. |
-| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 778 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
-| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 832 | Observe exactly the leaves a caller listed, and return their identity. |
-| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 911 | Read one contained regular leaf through no-follow descriptors. |
-| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1081 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
-| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1292 | Remove one regular leaf only while it has the identity already read. |
-| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1397 | Publish one complete leaf, requiring absence or an exact prior identity. |
-| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1528 | Publish one descriptor-bound directory, writing its manifest leaf last. |
-| `canonical_report_text(payload) -> str` | function | 1747 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
-| `reject_json_constant(token) -> None` | function | 1758 | (no docstring) |
-| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1762 | (no docstring) |
-| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1771 | (no docstring) |
+| `read_regular_bounded_at(root_fd, relative, *, max_bytes, expected, expected_stat) -> tuple[bytes, L…` | function | 731 | Read one leaf beneath a caller-owned retained root descriptor. |
+| `stat_leaf_at(root_fd, relative) -> os.stat_result` | function | 755 | No-follow stat one leaf beneath a caller-owned root descriptor. |
+| `readlink_at(root_fd, relative, *, expected_stat) -> str` | function | 789 | No-follow read of one symlink's VERBATIM target, re-statted after reading. |
+| `snapshot_tracked_roster(root, roster, *, label, relative, max_entries, max_file_bytes, max_total_by…` | function | 843 | Observe exactly the leaves a caller listed, and return their identity. |
+| `read_regular_bounded(root, relative, *, max_bytes, expected, expected_root) -> tuple[bytes, LeafSna…` | function | 922 | Read one contained regular leaf through no-follow descriptors. |
+| `inventory_tree(root, *, max_files, max_file_bytes, max_total_bytes, max_depth, expected_root) -> Tr…` | function | 1092 | Inventory every regular leaf beneath ``root`` in stable POSIX order. |
+| `remove_regular_if_unchanged(root, relative, *, expected, expected_root) -> None` | function | 1303 | Remove one regular leaf only while it has the identity already read. |
+| `publish_leaf_atomic(root, relative, data, *, expected, expected_root, mode) -> LeafSnapshot` | function | 1408 | Publish one complete leaf, requiring absence or an exact prior identity. |
+| `publish_directory_once(root, relative, files, *, manifest_name, max_files, max_file_bytes, max_tota…` | function | 1539 | Publish one descriptor-bound directory, writing its manifest leaf last. |
+| `canonical_report_text(payload) -> str` | function | 1758 | The payload as canonical JSON: sorted keys, no NaN, stable separators. |
+| `reject_json_constant(token) -> None` | function | 1769 | (no docstring) |
+| `reject_json_duplicate_pairs(pairs) -> dict[str, Any]` | function | 1773 | (no docstring) |
+| `reject_json_duplicate_pairs_result(pairs) -> dict[str, Any]` | function | 1782 | (no docstring) |
 
 ## gnd.assurance_claims — `src/gnd/assurance_claims.py`
 Components: assurance.claims
@@ -812,11 +812,11 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `VerbalizationError` | class(ValueError) | 39 | The caller supplied a value that is not a validated ORM model. |
-| `render_growth_view(model) -> str` | function | 602 | Render a versioned, evidence-free vocabulary for an unattended host. |
-| `render_model_verbalization(model) -> str` | function | 629 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 763 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 772 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 781 | Render each selected derived fact type's rule in stable id order. |
+| `render_growth_view(model) -> str` | function | 604 | Render a versioned, evidence-free vocabulary for an unattended host. |
+| `render_model_verbalization(model) -> str` | function | 631 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 765 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 774 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 783 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import

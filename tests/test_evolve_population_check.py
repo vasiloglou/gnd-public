@@ -623,15 +623,25 @@ def test_r2_a_float_overflow_in_the_population_is_band_3(tmp_path: Path) -> None
     from gnd.model import load_model
 
     root = tmp_path.resolve()
-    model_path = root / "float.orm.yaml"
-    model_path.write_text(BASE.read_text(encoding="utf-8").replace(
-        "  - id: amount\n    name: Amount\n    kind: value\n    primitive: Integer",
-        "  - id: amount\n    name: Amount\n    kind: value\n    primitive: Float"), encoding="utf-8")
+    document = _doc()
+    next(kind for kind in document["object_types"] if kind["id"] == "amount")["primitive"] = "Float"
+    model_path = root / "float.orm.json"
+    model_path.write_text(json.dumps(document), encoding="utf-8")
     candidate = load_model(str(model_path))
-    (root / "pop.json").write_text(json.dumps(_population(
+    # Float roles accept finite integer tokens without converting them to float.
+    # A JSON exponent which actually overflows binary64 must still be refused.
+    path = root / "pop.json"
+    path.write_text(json.dumps(_population(
         {"order_has_amount": [{"order": 10, "amount": 10 ** 400}]})), encoding="utf-8")
+    _, valid = read_population_for_check(root, path.name, candidate=candidate)
+    assert valid.facts["order_has_amount"][0]["amount"] == 10 ** 400
+    path.write_text(
+        '{"population":{"model":"float.orm.json","model_id":"ug2-orders","source":"fixture",'
+        '"covers":["order_has_amount"]},"facts":{"order_has_amount":[{"order":10,"amount":1e400}]}}',
+        encoding="utf-8",
+    )
     with pytest.raises(EvolutionPopulationError) as caught:
-        read_population_for_check(root, "pop.json", candidate=candidate)
+        read_population_for_check(root, path.name, candidate=candidate)
     assert caught.value.exit_code == 3
 
 

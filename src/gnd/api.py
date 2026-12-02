@@ -908,6 +908,8 @@ def diff(
     references_b: BoundReferenceContext | None = None,
 ) -> dict[str, Any]:
     """Read two models and optionally one directory of population documents."""
+    from gnd.artifacts import ArtifactError
+
     unredacted = _values_allowed(unredacted, "unredacted=True")
     from dataclasses import replace  # noqa: F811 -- historical compatibility binding
     from importlib.resources import files
@@ -937,6 +939,9 @@ def diff(
                 bound_model._references = resolve_context(bound_model, context)
     except OSError:
         raise
+    except ArtifactError as error:
+        # Artifact subclasses carry internal detail. The diff API exposes the family.
+        raise DiffError("diff:invalid-model:ArtifactError") from error
     except Exception as error:  # model parser boundary
         raise DiffError(f"diff:invalid-model:{type(error).__name__}") from error
     try:

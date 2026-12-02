@@ -8,6 +8,7 @@ PINNED_VIA with the node that pins them through a caller.
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 from collections.abc import Callable
@@ -220,7 +221,17 @@ def _file_inputs(tmp_path: Path, function: Callable, *, expected_stat: bool = Fa
             except OSError as error:
                 observed[name] = raised(error)
                 continue
-            observed[name] = observe(function, path, stat)
+            if name == "link":
+                # The capture was on Darwin (ELOOP = 62). Check the actual
+                # platform errno and retain all other exception details.
+                with pytest.raises(OSError) as error:
+                    function(path, stat)
+                assert error.value.errno == errno.ELOOP
+                refusal = raised(error.value)
+                message = refusal["message"].removeprefix(f"[Errno {errno.ELOOP}] ")
+                observed[name] = {**refusal, "message": f"[Errno 62] {message}"}
+            else:
+                observed[name] = observe(function, path, stat)
         else:
             observed[name] = observe(function, path)
     return scrub(observed, {str(tmp_path.resolve()): "<tmp>", str(tmp_path): "<tmp>"})

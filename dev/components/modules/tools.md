@@ -157,6 +157,18 @@ Build two wheel origins and run actual tutorial Markdown outside the checkout.
 | `check_origin(installed, venv, root) -> None` | function | 29 | (no docstring) |
 | `main()` | function | 34 | (no docstring) |
 
+## tools.check_skill_upgrade — `tools/check_skill_upgrade.py`
+Components: unassigned
+Exercise project-scope upgrades using two installed gnd executables.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `snapshot(roots)` | function | 11 | Track file timestamps and link identities, including the receipts. |
+| `owned(root)` | function | 20 | (no docstring) |
+| `installed(root)` | function | 24 | (no docstring) |
+| `trial(legacy, candidate, project, mode)` | function | 28 | (no docstring) |
+| `main()` | function | 127 | (no docstring) |
+
 ## tools.claude_bash_hook — `tools/claude_bash_hook.py`
 Components: unassigned
 A Claude Code hook that appends its whole input, as one JSON line, to the log file it is given.
@@ -249,9 +261,9 @@ Measure the architecture of ``src/gnd`` for the code-refactoring milestone.
 | `load_layer_map(path) -> dict` | function | 87 | (no docstring) |
 | `discover_modules(root, excluded) -> dict[str, str]` | function | 189 | Map dotted module name -> repository-relative path. |
 | `measure(root, layers_path) -> dict` | function | 640 | (no docstring) |
-| `entrypoint_rule(metrics, policy) -> dict` | function | 809 | Check the nonempty RF5 entry scope against explicit import boundaries. |
-| `compare(root, base, head) -> dict` | function | 885 | (no docstring) |
-| `main(argv) -> int` | function | 955 | (no docstring) |
+| `entrypoint_rule(metrics, policy) -> dict` | function | 810 | Check the nonempty RF5 entry scope against explicit import boundaries. |
+| `compare(root, base, head) -> dict` | function | 886 | (no docstring) |
+| `main(argv) -> int` | function | 956 | (no docstring) |
 
 ## tools.ilp_comparison — `tools/ilp_comparison.py`
 Components: unassigned

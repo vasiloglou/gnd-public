@@ -170,6 +170,9 @@ def test_model_identities_match_baseline_golden():
     from gnd.model import load_model
 
     golden = json.loads(GOLDEN.read_text())["identities"]
+    added = json.loads((LI0 / "additional-identities.json").read_text())
+    assert golden.keys().isdisjoint(added)
+    golden.update(added)
     current = {str(path.relative_to(ROOT)): _identities(model) for path, model in _fixture_models()}
     for name in WITH_ID + WITHOUT_ID + SUPPORTED:
         current[f"tests/fixtures/li0/{name}"] = _identities(load_model(LI0 / name))

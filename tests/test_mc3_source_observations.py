@@ -38,7 +38,9 @@ def observed_bodies():
         source = (ROOT / row['path']).read_text()
         node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == row['name'])
         expected = _successor_raw(row['name'], row['after_raw_sha256'])
-        assert hashlib.sha256(ast.get_source_segment(source, node).encode()).hexdigest() == expected
+        from support.rf9_ci_sources import current_raw_digest
+        assert hashlib.sha256(ast.get_source_segment(source, node).encode()).hexdigest() == current_raw_digest(
+            row['path'], row['name'], expected)
 
 
 def test_actual_base_bodies_are_exact():

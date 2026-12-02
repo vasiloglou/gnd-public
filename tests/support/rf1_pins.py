@@ -157,7 +157,7 @@ def _version_blind(data: bytes) -> bytes:
     return _GND_VERSION.sub(rb"\1<V>", data)
 
 
-def assert_golden(lane: str, key: str, observed: Any) -> None:
+def assert_golden(lane: str, key: str, observed: Any, *, project_expected: Callable | None = None) -> None:
     """Compare an observation with its committed golden (never writes the fixture tree)."""
     data = canonical(observed)
     capture = _capture_dir()
@@ -172,6 +172,8 @@ def assert_golden(lane: str, key: str, observed: Any) -> None:
     if path is None:
         pytest.skip(f"no RF1 golden for {lane}/{key} under {minor_tag()} (decision D2)")
     expected = path.read_bytes()
+    if project_expected is not None:
+        expected = canonical(project_expected(json.loads(expected)))
     if _version_blind(data) != _version_blind(expected):
         import difflib
 

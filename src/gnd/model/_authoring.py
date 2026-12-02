@@ -80,9 +80,12 @@ def explain_defaults(issues, document):
     return result
 
 
-def load_meta_schema():
+def _load_meta_schema():
     schema = files("gnd").joinpath("schema/orm-meta.schema.json").read_text(encoding="utf-8")
     return input_policy.loads(schema)
+
+
+load_meta_schema = _load_meta_schema
 
 
 def _compact_fact(fact):

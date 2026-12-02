@@ -1,12 +1,11 @@
 """Bounded controls for the P1 fixed scaffold, not a public evidence validator."""
 import collections
 import hashlib
-from html.parser import HTMLParser
 import json
 import os
-import re
 import shutil
 import stat
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -422,4 +421,7 @@ def test_ci_uses_verified_p2_build_profile():
         pins = [step.get('with', {}).get('version') for step in workflow['jobs'][job]['steps']
                 if step.get('uses') == 'astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e']
         assert pins == ['0.10.10']
+    checkout, = (step for step in workflow['jobs']['regression']['steps']
+                 if step.get('uses', '').startswith('actions/checkout@'))
+    assert checkout['with']['fetch-depth'] == 0
     assert set(workflow['jobs']['phase2']['needs']) == {'candidate', 'regression', 'installed'}

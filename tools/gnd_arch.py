@@ -693,6 +693,7 @@ def measure(root: Path, layers_path: Path) -> dict:
         for size in range(1, len(parts)):
             parent = ".".join(parts[:size])
             if (parent in paths and parent != edge["from"]
+                    and not edge["from"].startswith(parent + ".")
                     and str(paths[parent]).endswith("/__init__.py")):
                 parent_rows.add((edge["from"], parent, edge["kind"], edge["line"]))
     implicit_parent_edges = sorted(

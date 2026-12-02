@@ -26,7 +26,9 @@ def test_primitive_move_aliases_and_bodies():
         from support.rf9_ci_sources import body_successor
         successor = body_successor('RF6', n.name)
         if successor:
-            assert successor['before_raw_sha256'] == row['body_sha256'] and successor['reason']
+            before = (successor['before']['raw_sha256'] if 'before' in successor
+                      else successor['before_raw_sha256'])
+            assert before == row['body_sha256'] and successor['reason']
         expected = successor['after']['raw_sha256'] if successor else row['body_sha256']
         from support.definition_source import definition_source
         assert hashlib.sha256(definition_source(s, n, decorators=False)

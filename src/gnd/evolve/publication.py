@@ -88,24 +88,49 @@ def _approval_choices(path, subject):
     raw, _ = read_input(path, input_policy.MAX_BYTES)
     data = input_policy.loads(raw)
     fields = ("identity_pairs", "same_results", "lift_constraints")
-    if isinstance(data, dict) and data.get("version") == 2:
+    if isinstance(data, dict) and data.get("version") in (2, 3):
         fields += ("equivalent_types", "retain_source_roles")
     if (
         not isinstance(data, dict)
         or set(data) != {"version", "subject", *fields}
         or type(data["version"]) is not int
-        or data["version"] not in (1, 2)
+        or data["version"] not in (1, 2, 3)
         or data["subject"] != subject
         or not all(isinstance(data[k], list) for k in fields)
     ):
         raise ValueError("publication choices require the current source set and decision lists")
+    for entry in data.get("equivalent_types", []):
+        if data["version"] == 2:
+            if not isinstance(entry, list):
+                raise ValueError("version 2 equivalent_types entries must be member lists")
+            continue
+        if not isinstance(entry, dict) or set(entry) not in (
+            {"members"},
+            {"members", "display_name"},
+        ):
+            raise ValueError(
+                "version 3 equivalent_types entries require members and optional display_name"
+            )
+        if "display_name" in entry:
+            name = entry["display_name"]
+            if (
+                not isinstance(name, str)
+                or not name
+                or name != name.strip()
+                or not name.isprintable()
+                or any(ch in name for ch in "{}:")
+            ):
+                raise ValueError(
+                    "display_name must be printable, trimmed reading text without braces or a colon"
+                )
     return {k: data[k] for k in fields}
 
 
 def _type_equivalences(report, choices):
     equivalences = []
     used_members = set()
-    for members in choices.get("equivalent_types", []):
+    for entry in choices.get("equivalent_types", []):
+        members = entry["members"] if isinstance(entry, dict) else entry
         if (
             not isinstance(members, list)
             or len(members) < 2
@@ -122,7 +147,10 @@ def _type_equivalences(report, choices):
         ]
         if len(matches) != 1:
             raise ValueError("equivalence requires an exact evidence-bearing nomination")
-        equivalences.extend(matches)
+        (group,) = matches
+        if isinstance(entry, dict) and "display_name" in entry:
+            group = {**group, "display_name": entry["display_name"]}
+        equivalences.append(group)
         used_members.update(members)
     return equivalences
 

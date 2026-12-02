@@ -126,14 +126,18 @@ def route(folder, capsys, selected, order="ABC", *, fixture=FIXTURE, mapping=Fal
         if "work" in selected
         else []
     )
+    shared_names = {"work": "Scholarly Work", "backend": "Language Model"}
     choices = {
-        "version": 2,
+        "version": 3,
         "subject": subject,
         "identity_pairs": pairs,
         "same_results": same_results,
         "retain_source_roles": [],
         "lift_constraints": [],
-        "equivalent_types": list(members.values()),
+        "equivalent_types": [
+            {"members": group, **({"display_name": shared_names[k]} if k in shared_names else {})}
+            for k, group in members.items()
+        ],
     }
     opts = [
         *args,
@@ -567,3 +571,105 @@ def test_equivalent_descriptions_keep_source_scope(tmp_path, capsys):
                 assert (attributed in published) == (other == label)
                 if other in GROUPS[group]:
                     assert headline in published
+
+
+@pytest.mark.parametrize("order", ["ABC", "CBA"])
+def test_shared_entity_label_in_each_published_reading(tmp_path, capsys, order):
+    opts, _, members = route(tmp_path, capsys, ["backend"], order)
+    path = tmp_path / "choices.json"
+    choices = json.loads(path.read_bytes())
+    (group,) = choices["equivalent_types"]
+    first = driver(capsys, *opts, "--preview")
+    old_approval = save(
+        tmp_path / "old.json",
+        {**first["approval_subject"], "actor": "tester", "scope": "original label"},
+    )
+    # The chosen label also names a distinct type in these same facts.
+    group["display_name"] = "Claim"
+    save(path, choices)
+    assert "exact preview" in driver(capsys, *opts, "--approve", old_approval, expected=3)
+    second = driver(capsys, *opts, "--preview")
+    for name in ("origin-table.json", "identities.json", "occurrences.json"):
+        assert first["files"][name] == second["files"][name]
+    assert (
+        first["approval_subject"]["effects_sha256"] == second["approval_subject"]["effects_sha256"]
+    )
+    group["display_name"] = "Language Model"
+    save(path, choices)
+    dest = publish(tmp_path, capsys, opts)
+    aliases = read(dest, "origin-table.json")["aliases"]
+    (target,) = {aliases[a] for a in members["backend"]}
+    obj = ModelIndex.for_model(load_model(dest / "model.orm.json")).object_type(target)
+    assert obj["name"] == "Language Model"
+    assert {d["name"] for d in obj["description"]["source_definitions"]} == {
+        "LlmBackend",
+        "LanguageModel",
+    }
+    merged = (dest / "verbalization/model.txt").read_text()
+    for label, original in GROUPS["backend"].items():
+        view = dest / "views" / digest(FIXTURE / f"{label}.yaml")
+        assert f"{{{original}:backend}}" in (view / "model.txt").read_text()
+        reading = "{Language Model:backend} relates {Claim:claim}"
+        assert reading in merged and reading in (view / "published-model.txt").read_text()
+
+
+def test_publication_name_requires_current_entity_group(tmp_path, capsys):
+    opts, _, members = route(tmp_path, capsys, ["backend", "percent"])
+    path = tmp_path / "choices.json"
+    choices = json.loads(path.read_bytes())
+    for version, groups, message in [
+        (2, [members["backend"]], "display_name"),
+        (3, [{"members": members["backend"]}], "display_name"),
+        (3, [{"members": members["percent"], "display_name": "Quantity"}], "entity types"),
+        (
+            3,
+            [{"members": [*members["backend"], "unknown"], "display_name": "X"}],
+            "exact evidence-bearing",
+        ),
+        (2, choices["equivalent_types"], "member lists"),
+        (3, [members["backend"]], "version 3"),
+        (3, [{"members": members["backend"], "other": 1}], "version 3"),
+    ]:
+        save(path, {**choices, "version": version, "equivalent_types": groups})
+        assert message in driver(capsys, *opts, "--preview", expected=3)
+        assert not opts[-1].exists()
+
+
+@pytest.mark.parametrize("label", [None, [], 1, "", " ", " x", "x ", "x:y", "x{y}", "x\ny", "\x00"])
+def test_publication_refuses_malformed_display_name(tmp_path, label):
+    from gnd.evolve.publication import _approval_choices
+
+    choices = {
+        "version": 3,
+        "subject": {},
+        "identity_pairs": [],
+        "same_results": [],
+        "lift_constraints": [],
+        "retain_source_roles": [],
+        "equivalent_types": [{"members": ["a", "b"], "display_name": label}],
+    }
+    with pytest.raises(ValueError, match="display_name"):
+        _approval_choices(save(tmp_path / "choices.json", choices), {})
+
+
+def test_many_publication_name_choices_are_bounded(tmp_path):
+    from time import monotonic
+
+    from gnd.evolve.publication import _approval_choices
+
+    entries = [{"members": [f"a{i}", f"b{i}"], "display_name": f"Élément {i}"} for i in range(5000)]
+    path = save(
+        tmp_path / "choices.json",
+        {
+            "version": 3,
+            "subject": {},
+            "identity_pairs": [],
+            "same_results": [],
+            "lift_constraints": [],
+            "retain_source_roles": [],
+            "equivalent_types": entries,
+        },
+    )
+    start = monotonic()
+    assert _approval_choices(path, {})["equivalent_types"] == entries
+    assert monotonic() - start < 5

@@ -329,7 +329,14 @@ class Destination:
             )
         labels = [d["name"] for d in definitions]
         obj = self.objects[target]
-        obj["name"] = labels[0]
+        if "display_name" in group and obj["kind"] != "entity":
+            raise ValueError("display_name is only supported for equivalent entity types")
+        if obj["kind"] == "entity" and len(set(labels)) > 1 and "display_name" not in group:
+            raise ValueError(
+                f"equivalent entities {members} have different names {labels}; "
+                "provide display_name in version 3 publication choices"
+            )
+        obj["name"] = group.get("display_name", labels[0])
         summaries = {d["description"].get("summary", "").strip() for d in definitions}
         if len(summaries) == 1:
             summary = summaries.pop() or group["assessment"]["rationale"]

@@ -62,3 +62,7 @@ Estimate zero production and test lines if the existing controls discharge the i
 ## Approval instrument
 
 This spec and its named public controls are the approval instrument. Record the digest and delegated ruling after the plan gate. Prior EG reviews are historical evidence.
+
+## Delegated spec ruling, 2026-12-01
+
+D1 and D2 are approved under the owner's milestone-wide auto delegation. H1 adds the legacy replay, bounded-search, successful advisory apply and host-routing checks described in plan section 11 to the phase record. Use Claude for a single focused phase review. The focused test and reading budget is the three existing test modules plus the development smoke selection. Production changes require a demonstrated gap and an amended gate.

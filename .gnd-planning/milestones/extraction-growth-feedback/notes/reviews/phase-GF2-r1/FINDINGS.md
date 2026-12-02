@@ -1,6 +1,6 @@
 # GF2 independent review, round 1
 
-| ID | Finding | Reproduced | Class | Disposition | Repair | Evidence |
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
 | F1 | The sidecar exception omitted the invalid field name. | Yes | Blocking | Fixed | c73d335c | The affected suite failed test_unknown_field_is_rejected on d8e7f38d. The repair names each issue path and omits rejected values. The predecessor test and both sidecar-version privacy cases pass. |
 

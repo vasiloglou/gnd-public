@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "run_sha256": "1439c6007d851a2331838c35ad684cbf43bc6ba9c7cb1251d243cf69f6b1b94e",
+  "summary": "Five complete opinions from six seats. Codex approved, Claude, Qwen and GLM requested revision, and Gemini blocked on three evidence concerns. Three groups had independent support. Eleven further concerns are retained individually. The disposition ledger distinguishes measured fixes and refuted premises.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "title": "Identify the exact post-review corrections",
+      "severity": "high",
+      "summary": "GF3 and GF5 received changes-requested verdicts before their final corrections. Bind the ruling and verification evidence to the corrected bytes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-boundary-final-corrections"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "post-review-corrections-shipped-without-independent-verdict"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-v067-close-review-boundary"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "title": "Complete the cross-phase digest audit",
+      "severity": "medium",
+      "summary": "The results tally omitted GF5 even though the closing evidence uses its walkthrough.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf5-evidence-missing-from-digest-tally"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-v067-close-digest-audit-omits-gf5"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G3",
+      "title": "Identify the independent GF3 negative controls",
+      "severity": "medium",
+      "summary": "The close acceptance row did not show which probes reject an unrelated rare seed and which state represents missing seed provenance.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-must-controls-not-surfaced-in-acceptance-table"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "gf3-missing-seed-control"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "gf4b-original-path-mutation"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf5-convergence-stop-not-checkable"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "integrated-gate-not-bound-to-closing-tree"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gate-runs-cite-unidentified-base-and-tree"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf2-status-helper-reports-ledger-problem"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "lx1-flattening-absent-from-final-selection"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "blind-mode-warning-baseline-not-recorded"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf2-must-negative-cases-not-surfaced-in-acceptance-table"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "deferrals-recorded-without-owner-ruling-or-tracking"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "gf2-deferred-observation"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "gf4b-missing-symlink-disposition"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Identify the exact post-review corrections",
+      "action": "Record the delegated ruling, exact convergence clause, changed files and measured red/green results.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-boundary-final-corrections"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "post-review-corrections-shipped-without-independent-verdict"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-v067-close-review-boundary"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "review-boundary-final-corrections",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "post-review-corrections-shipped-without-independent-verdict",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-v067-close-review-boundary",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Complete the cross-phase digest audit",
+      "action": "Check all six approval and phase records at their recorded commits, including the ten GF5 digests.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf5-evidence-missing-from-digest-tally"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-v067-close-digest-audit-omits-gf5"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf5-evidence-missing-from-digest-tally",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd-v067-close-digest-audit-omits-gf5",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Identify the independent GF3 negative controls",
+      "action": "Cite and rerun the seed, purpose, budget and independent reading controls.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-must-controls-not-surfaced-in-acceptance-table"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "gf3-missing-seed-control"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-must-controls-not-surfaced-in-acceptance-table",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "gf3-missing-seed-control",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Verify mutation at the extraction-time path",
+      "action": "Run the original-path root mutation alongside the existing rename and stale-include controls.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4b-original-path-mutation"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4b-original-path-mutation",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Bind the integrated gate to the final source",
+      "action": "Record the 1,184-test run on the closing tree and its source identity.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "integrated-gate-not-bound-to-closing-tree"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "integrated-gate-not-bound-to-closing-tree",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Restore machine-readable GF2 dispositions",
+      "action": "Normalize the current ledger headings while retaining the historical digests in the GF2 record.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-status-helper-reports-ledger-problem"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-status-helper-reports-ledger-problem",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Measure blind output against v0.6.6",
+      "action": "Compare both stderr streams, warning counts and verifier exits on the same unattended fixture.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "blind-mode-warning-baseline-not-recorded"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "blind-mode-warning-baseline-not-recorded",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    }
+  ]
+}

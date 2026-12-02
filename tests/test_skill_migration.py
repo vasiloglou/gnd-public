@@ -1,0 +1,232 @@
+"""Release baselines for #398. Reuse these readers on installed candidates in GR4/GR5."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import pytest
+
+from gnd.exp.frontmatter import read_frontmatter
+from tools.check_docs import Page
+
+FIXTURES = Path(__file__).parent / "fixtures" / "skill_migration"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fixture(name):
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def catalog(root):
+    entries = {}
+    for path in sorted(root.glob("*/SKILL.md")):
+        metadata, _ = read_frontmatter(path)
+        if metadata["name"] != path.parent.name:
+            raise ValueError(f"{path}: name {metadata['name']!r} disagrees with directory")
+        entries[metadata["name"]] = metadata["description"]
+    return entries
+
+
+class GuidePage(Page):
+    """Collect content anchors and omit theme chrome and self-linked code lines."""
+
+    def __init__(self, text):
+        self.article_depth = 0
+        self.code_depth = 0
+        self.targets = set()
+        super().__init__(text)
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        values = dict(attrs)
+        if tag == "article":
+            self.article_depth += 1
+        if tag == "code":
+            self.code_depth += 1
+        target = values.get("id") or (values.get("name") if tag == "a" else None)
+        if target and self.article_depth:
+            code_line = self.code_depth and tag == "a" and values.get("href") == f"#{target}"
+            if not code_line:
+                self.targets.add(target)
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.article_depth -= 1
+        if tag == "code":
+            self.code_depth -= 1
+
+
+def bookmarks(site):
+    if not (site / "index.html").is_file():
+        raise ValueError(f"missing rendered page: {site / 'index.html'}")
+    return {
+        path.relative_to(site).as_posix(): sorted(GuidePage(path.read_text(encoding="utf-8")).targets)
+        for path in sorted(site.rglob("*.html"))
+    }
+
+
+def missing(expected, actual):
+    return sorted(set(expected).difference(actual))
+
+
+def missing_bookmarks(expected, actual):
+    gaps = []
+    for page, anchors in expected.items():
+        if page not in actual:
+            gaps.append(page)
+        else:
+            gaps.extend(f"{page}#{anchor}" for anchor in missing(anchors, actual[page]))
+    return gaps
+
+
+def test_packaged_legacy_names_paths_and_plugin_roots():
+    baseline = fixture("package.json")
+    skills = ROOT / "src/gnd/skills"
+    assert not missing(baseline["names"], catalog(skills))
+    assert not missing(baseline["files"], (p.relative_to(skills).as_posix()
+                                           for p in skills.rglob("*") if p.is_file()))
+    for manifest in baseline["plugin_roots"]:
+        config = json.loads((ROOT / manifest).read_text())
+        assert not missing(baseline["names"], catalog(ROOT / config["skills"]))
+    for path, example in baseline["helpers"].items():
+        assert path in baseline["files"] and example
+        assert (skills / path).is_file()
+
+
+def test_scenario_inputs_and_answer_key():
+    prompts = fixture("prompts.json")
+    answers = fixture("answers.json")
+    assert prompts.keys() == answers.keys()
+    assert len(set(prompts.values())) == len(prompts)
+    assert set(fixture("package.json")["names"]) == {a["legacy"] for a in answers.values()}
+    for answer in answers.values():
+        assert all(answer[field] for field in ("legacy", "destination", "mode", "expected", "forbidden"))
+    assert all(a["revisions"] == fixture("package.json")["revisions"] for a in answers.values())
+    check_modes(answers, fixture("package.json")["legacy_modes"])
+
+
+def check_members(label, expected, observed):
+    absent = missing(expected, observed)
+    if absent:
+        raise ValueError(f"{label} missing: {', '.join(absent)}")
+
+
+def check_package(tree, baseline):
+    skills = tree / "src/gnd/skills"
+    observed_names = catalog(skills)
+    observed_paths = [p.relative_to(skills).as_posix() for p in skills.rglob("*") if p.is_file()]
+    for label, expected, observed in (
+        ("skills", baseline["names"], observed_names),
+        ("files", baseline["files"], observed_paths),
+    ):
+        check_members(label, expected, observed)
+        check_members(f"baseline {label}", observed, expected)
+    for manifest, expected_root in baseline["plugin_roots"].items():
+        if json.loads((tree / manifest).read_text())["skills"] != expected_root:
+            raise ValueError(f"{manifest}: wrong skill root")
+
+
+def check_modes(answers, required):
+    for name, modes in required.items():
+        actual = [a["mode"] for a in answers.values() if a["legacy"] == name]
+        check_members(name, modes, actual)
+
+
+@pytest.mark.parametrize("remove", ["name", "helper"])
+def test_missing_package_member_is_identified(tmp_path, remove):
+    skills = tmp_path / "src/gnd/skills"
+    skill = skills / "example"
+    skill.mkdir(parents=True)
+    entry = skill / "SKILL.md"
+    entry.write_text("---\nname: example\ndescription: fixture\n---\n")
+    helper = skill / "helper.py"
+    helper.touch()
+    baseline = {"names": ["example"], "files": ["example/SKILL.md", "example/helper.py"], "plugin_roots": {}}
+    check_package(tmp_path, baseline)
+    (entry if remove == "name" else helper).unlink()
+    with pytest.raises(ValueError) as failure:
+        check_package(tmp_path, baseline)
+    assert str(failure.value) == ("skills missing: example" if remove == "name" else "files missing: example/helper.py")
+
+
+def test_missing_union_branch_is_identified():
+    answers = {k: a for k, a in fixture("answers.json").items() if a["mode"] != "union"}
+    with pytest.raises(ValueError, match="gnd-consolidate missing: union"):
+        check_modes(answers, fixture("package.json")["legacy_modes"])
+
+
+def test_bookmark_reader_detects_lost_fragment_and_page(tmp_path):
+    (tmp_path / "index.html").write_text(
+        '<nav id="menu"></nav><article><h2 id="__kept">Section</h2>'
+        '<code><a id="line1" href="#line1"></a>print(1)</code></article>'
+    )
+    actual = bookmarks(tmp_path)
+    assert actual == {"index.html": ["__kept"]}
+    expected = {"index.html": ["__kept", "lost"], "guide/index.html": []}
+    assert missing_bookmarks(expected, actual) == ["index.html#lost", "guide/index.html"]
+
+
+def reference_links(site):
+    targets = set()
+    prefix = "/vasiloglou/gnd-public/blob/main/src/gnd/skills/"
+    for page in site.rglob("*.html"):
+        for link in Page(page.read_text(encoding="utf-8")).links:
+            url = urlsplit(link)
+            path = unquote(url.path)
+            if url.hostname == "github.com" and path.startswith(prefix) and url.fragment:
+                targets.add(path.removeprefix(prefix) + "#" + unquote(url.fragment))
+    return targets
+
+
+@pytest.mark.parametrize("name", fixture("package.json")["bookmark_files"])
+def test_captured_release_bookmarks(name):
+    baseline = fixture("package.json")
+    digest = hashlib.sha256((FIXTURES / name).read_bytes()).hexdigest()
+    assert digest == baseline["bookmark_digests"][name]
+    pages = fixture(name)
+    assert "every-skill-by-outcome" in pages["agents/index.html"]
+    assert all(len(ids) == len(set(ids)) for ids in pages.values())
+
+
+def test_reference_heading_sources():
+    for target, heading in fixture("reference-links.json").items():
+        path, _, fragment = target.partition("#")
+        assert fragment
+        assert heading in (ROOT / "src/gnd/skills" / path).read_text().splitlines(), target
+
+
+def check_release_tree(tree, revision):
+    """Compare a checkout and its separately rendered site to the frozen baseline."""
+    baseline = fixture("package.json")
+    snapshots = dict(zip(baseline["revisions"], baseline["bookmark_files"], strict=True))
+    check_package(tree, baseline)
+    observed = bookmarks(tree / "site")
+    expected = fixture(snapshots[revision])
+    for label, gaps in (("release", missing_bookmarks(expected, observed)),
+                        ("fixture", missing_bookmarks(observed, expected))):
+        if gaps:
+            raise ValueError(f"{label} missing bookmarks: {', '.join(gaps)}")
+    check_members("linked reference targets", fixture("reference-links.json"), reference_links(tree / "site"))
+
+
+def test_optimized_replay_rejects_missing_tree(tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-O", __file__, str(tmp_path), fixture("package.json")["revisions"][0]],
+        cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode != 0
+    assert "skills missing: gnd-adopt" in result.stderr
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=check_release_tree.__doc__)
+    parser.add_argument("tree", type=Path)
+    parser.add_argument("revision", choices=fixture("package.json")["revisions"])
+    args = parser.parse_args()
+    check_release_tree(args.tree, args.revision)

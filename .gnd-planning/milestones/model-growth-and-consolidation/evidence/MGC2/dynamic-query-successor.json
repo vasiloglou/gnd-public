@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "MGC2 indexes the approval-bound list of colliding destination IDs by the chosen display name.",
+  "predecessor": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF4/dynamic-query-successor.json",
+  "predecessor_sha256": "ca513a100f2ec53567c9ca41bb194258ff76e8aac5c1b4665e069c77a11065be",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/publication.py",
+      "_prepare",
+      "chosen_names[obj['name']]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9232,
+  "result_occurrences": 11393
+}

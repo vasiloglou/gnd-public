@@ -55,3 +55,7 @@ This prose, the public authored-root fixtures and the captured pre-change v2 int
 ### Implementability sweep and ruling, December 1
 
 Component searches for “destination preview” and “render attributed source definitions” both resolved evolve.consolidation and its publication checks. The public analogue already contains the two names from #394. A pre-change process at ed7adf10 produced one complete v2 installation and a second v2 intent interrupted before rename. Both are available for cross-version checks. Plan decision 2 and this spec's D1–D3 receive **delegated approval (auto=true)** under the owner's December 1 milestone instruction. Budget covers the focused phase gate and bounded Claude review. Plan and close use the selected light panel.
+
+### Delegated amendment after phase review, December 1
+
+Retain the original N2 decision permitting distinct IDs with the same display name. Add an approval-bound advisory listing the conflicting target IDs when a selected display name exactly matches another destination type. Preserve the author's exact Unicode spelling. N4 also covers an idempotent repeat of publish on an already installed v2 receipt. Permit historical label selection only to reconstruct the exact installed legacy approval after full receipt verification. Fresh and uninstalled destinations still require the v3 choice. An indirect constraint regression must supply the display name so the mapped-dependency test reaches its original check. These repairs are approved under the same scoped delegation and test budget.

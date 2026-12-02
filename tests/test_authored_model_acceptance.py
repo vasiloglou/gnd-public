@@ -591,8 +591,13 @@ def test_shared_entity_label_in_each_published_reading(tmp_path, capsys, order):
     second = driver(capsys, *opts, "--preview")
     for name in ("origin-table.json", "identities.json", "occurrences.json"):
         assert first["files"][name] == second["files"][name]
+    assert "display_name_collisions" not in first["effects"]
+    collisions = second["effects"]["display_name_collisions"]
+    targets = json.loads(second["contents"]["model.orm.json"]["utf8"])["object_types"]
+    assert collisions == {"Claim": sorted(t["id"] for t in targets if t["name"] == "Claim")}
+    assert len(collisions["Claim"]) > 1
     assert (
-        first["approval_subject"]["effects_sha256"] == second["approval_subject"]["effects_sha256"]
+        first["approval_subject"]["effects_sha256"] != second["approval_subject"]["effects_sha256"]
     )
     group["display_name"] = "Language Model"
     save(path, choices)
@@ -673,3 +678,30 @@ def test_many_publication_name_choices_are_bounded(tmp_path):
     start = monotonic()
     assert _approval_choices(path, {})["equivalent_types"] == entries
     assert monotonic() - start < 5
+
+
+def test_repeat_installed_legacy_publish_rechecks_exact_approval(tmp_path, capsys, monkeypatch):
+    from gnd.evolve.publication_model import Destination
+
+    opts, _, members = route(tmp_path, capsys, ["backend"])
+    path = tmp_path / "choices.json"
+    current = json.loads(path.read_bytes())
+    legacy = {**current, "version": 2, "equivalent_types": [members["backend"]]}
+    save(path, legacy)
+    merge = Destination._merge_equivalent
+
+    def historical_merge(self, group, **kwargs):
+        return merge(self, group, replay_legacy_names=True)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Destination, "_merge_equivalent", historical_merge)
+        dest = publish(tmp_path, capsys, opts)
+    receipt_digest = digest(dest / "receipt.json")
+    assert driver(capsys, *opts, "--publish") == {
+        "reason": "already-published",
+        "receipt_sha256": receipt_digest,
+    }
+    assert "display_name" in driver(capsys, *opts[:-1], tmp_path / "fresh", "--preview", expected=3)
+    save(path, current)
+    assert "different approval" in driver(capsys, *opts, "--publish", expected=3)
+    assert digest(dest / "receipt.json") == receipt_digest

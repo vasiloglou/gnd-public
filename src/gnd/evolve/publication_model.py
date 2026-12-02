@@ -29,7 +29,7 @@ def _ordered_spans(spans):
 
 
 class Destination:
-    def __init__(self, bundle, choices, equivalents=(), *, mapped_fact_aliases=()):
+    def __init__(self, bundle, choices, equivalents=(), *, mapped_fact_aliases=(), replay_legacy_names=False):
         self.bundle = bundle
         self.choices = choices
         self.sources = {s.sha256: s for s in bundle.sources}
@@ -152,7 +152,7 @@ class Destination:
                 self.names[alias] = self.names[members[0]]
         self._copy_objects()
         for group in equivalents:
-            self._merge_equivalent(group)
+            self._merge_equivalent(group, replay_legacy_names=replay_legacy_names)
 
     def _source_value_roles(self, source, player, mapped):
         """Project a scalar domain only when its occurrences come from carried roles."""
@@ -272,7 +272,7 @@ class Destination:
             obj["id"] = self.names[alias]
             self.objects[obj["id"]] = obj
 
-    def _merge_equivalent(self, group):
+    def _merge_equivalent(self, group, *, replay_legacy_names):
         members = sorted(group["members"])
         target = self.names[members[0]]
         definitions = []
@@ -331,7 +331,8 @@ class Destination:
         obj = self.objects[target]
         if "display_name" in group and obj["kind"] != "entity":
             raise ValueError("display_name is only supported for equivalent entity types")
-        if obj["kind"] == "entity" and len(set(labels)) > 1 and "display_name" not in group:
+        if (obj["kind"] == "entity" and len(set(labels)) > 1
+                and "display_name" not in group and not replay_legacy_names):
             raise ValueError(
                 f"equivalent entities {members} have different names {labels}; "
                 "provide display_name in version 3 publication choices"

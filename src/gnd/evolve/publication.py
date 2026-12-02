@@ -239,7 +239,7 @@ def _accepted(report, journal, bundle, choices):
     return selected, equivalences, retained_decisions, sorted(relevant)
 
 
-def _prepare(paths, envelope, args, journal, destination, directory):
+def _prepare(paths, envelope, args, journal, destination, directory, *, installed_choices=None):
     bundle = load_bundle(paths, envelope)
     claims = load_nominations(args.nominations, bundle) if args.nominations else []
     mappings = read_mappings(args.mappings, bundle) if args.mappings else []
@@ -274,7 +274,11 @@ def _prepare(paths, envelope, args, journal, destination, directory):
     choices = _approval_choices(args.publication_choices, bundle.identity)
     groups, equivalents, retained, approvals = _accepted(report, journal, bundle, choices)
     mapped = {alias for group in groups for alias in group["members"]}
-    builder = Destination(bundle, choices, equivalents, mapped_fact_aliases=mapped)
+    builder = Destination(
+        bundle, choices, equivalents, mapped_fact_aliases=mapped,
+        replay_legacy_names=choices == installed_choices
+        and all(isinstance(entry, list) for entry in choices.get("equivalent_types", [])),
+    )
     files = builder.build(groups)
     verdicts = validate_destination(builder, files, args.document, directory)
     effects = {
@@ -298,6 +302,14 @@ def _prepare(paths, envelope, args, journal, destination, directory):
         "constraints": verdicts,
         "carried_or_projected_facts": sorted(builder.facts),
     }
+    chosen_names = {group["display_name"]: [] for group in equivalents if "display_name" in group}
+    if chosen_names:
+        for target, obj in sorted(builder.objects.items()):
+            if obj["name"] in chosen_names:
+                chosen_names[obj["name"]].append(target)
+        collisions = {name: targets for name, targets in chosen_names.items() if len(targets) > 1}
+        if collisions:
+            effects["display_name_collisions"] = collisions
     files["reviewed-proposal.json"] = canonical_json_bytes(
         {
             "subject": bundle.identity,
@@ -405,7 +417,10 @@ def _locked(paths, envelope, args, fd, parent_fd, directory, destination):
             raise ValueError("publication requires a fresh destination")
         receipt = _inspect(destination, intent)
         if args.publish:
-            preview, _ = _prepare(paths, envelope, args, journal, destination, directory)
+            preview, _ = _prepare(
+                paths, envelope, args, journal, destination, directory,
+                installed_choices=receipt["approval"]["choices"],
+            )
             key = preview["approval_subject"]["preview_sha256"]
             if (
                 key != intent["preview_sha256"]

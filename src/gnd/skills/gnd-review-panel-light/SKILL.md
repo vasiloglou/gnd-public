@@ -5,6 +5,8 @@ description: Legacy review-panel-light procedure for gnd-review.
 
 # GND Review Panel Light
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-review-panel-light. Use gnd-review with the light panel for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-review](../gnd-review/SKILL.md).
 
 ## Inherit the full panel contract

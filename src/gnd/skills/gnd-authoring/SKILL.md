@@ -5,6 +5,8 @@ description: Legacy name for gnd-formalize. Use this entry for an explicitly req
 
 # Author a theory from text
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-authoring. Use gnd-formalize for one document or gnd-ontology for a shared vocabulary for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 For single-document formalization, the goal entry is [gnd-formalize](../gnd-formalize/SKILL.md).
 
 Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [gnd-ontology](../gnd-ontology/SKILL.md). For a specified change to an existing model, select [change](../gnd-change/SKILL.md).

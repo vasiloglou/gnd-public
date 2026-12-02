@@ -5,6 +5,7 @@ Distribution `get-nick-done`, import and CLI `gnd` remain stable. Versions
 Version 0.6.6 is a GitHub tag only and is not published on the package index.
 Version 0.6.7 is a GitHub tag only and is not published on the package index.
 Version 0.6.8 is a GitHub tag only and is not published on the package index.
+Version 0.7.0 is prepared and not published. See the [skill migration guide](agents/skill-migration.md) for repository upgrades and deprecation warnings.
 For the next version, confirm service ownership and that the version is still
 free before candidate freeze and again before any upload. Milestone numbers are
 not package versions.

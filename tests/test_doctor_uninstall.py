@@ -77,6 +77,7 @@ SAMPLE_FILE = "gnd-orm-core/SKILL.md"
 REPOSITORY_LINK_TARGETS: dict[str, str] = {
     ".claude/skills/gnd": "../../src/gnd/skills/gnd",
     ".claude/skills/gnd-formalize": "../../src/gnd/skills/gnd-formalize",
+    ".claude/skills/gnd-migrate": "../../src/gnd/skills/gnd-migrate",
     ".claude/skills/gnd-merge": "../../src/gnd/skills/gnd-merge",
     ".claude/skills/gnd-ontology": "../../src/gnd/skills/gnd-ontology",
     ".claude/skills/gnd-populate": "../../src/gnd/skills/gnd-populate",
@@ -88,6 +89,7 @@ REPOSITORY_LINK_TARGETS: dict[str, str] = {
     ".claude/skills/gnd-experiment": "../../src/gnd/skills/gnd-experiment",
     ".codex/skills/gnd": "../../src/gnd/skills/gnd",
     ".codex/skills/gnd-formalize": "../../src/gnd/skills/gnd-formalize",
+    ".codex/skills/gnd-migrate": "../../src/gnd/skills/gnd-migrate",
     ".codex/skills/gnd-merge": "../../src/gnd/skills/gnd-merge",
     ".codex/skills/gnd-ontology": "../../src/gnd/skills/gnd-ontology",
     ".codex/skills/gnd-populate": "../../src/gnd/skills/gnd-populate",

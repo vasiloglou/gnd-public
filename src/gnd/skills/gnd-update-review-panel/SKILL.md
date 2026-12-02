@@ -5,6 +5,8 @@ description: "Repository tooling for maintainers. An inspection request checks v
 
 # Update the GND Review Panel
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-update-review-panel. Use the GND checkout’s tools/review-panel-maintenance.md procedure for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 From the matching GND checkout, open `tools/review-panel-maintenance.md` and follow its repository maintenance procedure. For a version inspection, run `python3 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py --check` there. An explicitly requested upgrade follows the procedure’s separate apply step. This legacy skill and its script remain available.
 
 The [review contract](../gnd-review-panel/references/review-contract.md#3-the-six-active-reviewer-policies) defines reviewer invocations. Follow the [milestone record format](../gnd-orm-core/references/milestone-record-format.md) for authorized maintainer commits. The runtime never touches git.

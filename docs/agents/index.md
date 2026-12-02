@@ -27,9 +27,11 @@ and needs no database or service. For recursive analysis, proofs or relational q
 [Lean](../runtimes/lean.md) or [PyRel](../runtimes/pyrel.md). Exported PyRel programs run
 locally on DuckDB; Snowflake execution is not yet supported by gnd export.
 
-## Every skill, by outcome
+<a id="every-skill-by-outcome"></a>
 
-The table below lists established operation names and their outputs. The [goal-based catalog](skill-migration.md) includes formalization, corpus growth and cross-root merges.
+## Established workflows and their outputs
+
+For an existing repository moving to 0.7.0, start with `gnd-migrate`. The examples below use established names. Superseded skills display a warning when invoked directly. The [goal-based catalog](skill-migration.md) includes formalization, corpus growth and cross-root merges.
 
 | Ask your agent to… | Skill | It writes | Then GND runs | The exit that matters |
 |---|---|---|---|---|

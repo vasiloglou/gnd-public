@@ -5,6 +5,8 @@ description: Legacy model-from-text procedure for gnd-model. Select gnd for an a
 
 # GND Model From Text
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-model-from-text. Use gnd-model for interactive design or gnd-ontology for corpus growth for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
 
 Unattended corpus growth follows the checkpoints in [gnd-ontology](../gnd-ontology/SKILL.md). For a text request without an identifiable goal, [clarify the source and result](../gnd/SKILL.md) before writing.

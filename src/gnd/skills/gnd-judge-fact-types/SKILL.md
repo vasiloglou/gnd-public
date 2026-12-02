@@ -5,6 +5,8 @@ description: Legacy judge-fact-types procedure for gnd-learn.
 
 # Judge induced fact types for duplicates
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-judge-fact-types. Use gnd-learn for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-learn](../gnd-learn/SKILL.md).
 
 The fact-type family of `gnd discover` groups generic rows ("an item has an

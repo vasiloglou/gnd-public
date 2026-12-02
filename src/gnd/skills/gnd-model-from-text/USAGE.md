@@ -89,7 +89,7 @@ The user provides a rich description up front; Claude produces a draft model in 
 
 ### Step 0 — Interaction-mode opener
 
-Pick Guided or One-shot. Default = Guided.
+Choose MVP-fast for a prototype slice unless the user selected another mode. Use Guided for ordinary stakeholder dialogue and One-shot for a requested reviewable draft.
 
 ### Step 1 — Elementary facts
 
@@ -161,7 +161,7 @@ The normative statement (including the confirmation flip and override rules) is 
 - **Push back on premature subtyping** using Halpin's role-based criterion.
 - **Use atomic-fact decomposition** — break compound predicates into elementary facts during Step 1.
 - **Halpin-grounded vocabulary** — fact type, role, object type, reference scheme, objectification, modality. ER vocabulary (table/column/attribute/relationship type) is translated back to Halpin terms.
-- **Five-source constraint provenance** with dialogue-turn audit trail — every constraint traces back to a CSDP step, a dialogue turn, and (where applicable) the user's actual words.
+- **Constraint provenance from the seven-source taxonomy** with dialogue-turn audit trail — every constraint traces back to a CSDP step, a dialogue turn, and (where applicable) the user's actual words.
 - **Alethic vs deontic modality on every constraint** — assigned by the D-03 policy, reviewed by the user at Step 7e. Alethic constraints hard-fail the `gnd` checker; deontic constraints produce feedback-only warnings.
 - **Antipattern flagging** — over-decomposed fact types, attribute-as-subtype confusion, redundant entity types. Flag-then-resolve at Step 7c.
 - **Stakeholder-reviewable artifact** — the verbalization references the user's own words via `user_quote` provenance, making it especially traceable in text-first workflows.

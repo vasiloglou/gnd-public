@@ -4,6 +4,7 @@ Start with the source you have and the result you want. If you need help choosin
 
 | Goal | Entry point | First result or decision |
 |---|---|---|
+| Upgrade an existing GND repository to 0.7.0 | `gnd-migrate` | An inventory of pins and skill calls, reviewed replacements, and verification in the consuming repository |
 | Choose a workflow | `gnd` | One recommendation, or a question if the source or goal is unclear |
 | Formalize one paper on its own | `gnd-formalize` | A standalone ORM program and population compared with the source |
 | Grow one vocabulary across documents | `gnd-ontology` | Reviewed additions and whole-model checkpoints |
@@ -19,6 +20,8 @@ Start with the source you have and the result you want. If you need help choosin
 | Look up ORM formats and provenance | `gnd-orm-core` | The defining reference |
 
 ## Moving existing prompts
+
+From a 0.7.0 installation, invoke `gnd-migrate` in the consuming repository to audit or apply the upgrade. If the repository still uses 0.6.x, point your agent at `src/gnd/skills/gnd-migrate/SKILL.md` in a separate 0.7.0 GND checkout and ask it to audit the consuming repository. This lets you review the migration before changing its pins. Direct invocations of the 20 superseded names display a deprecation warning and continue. The export and ORM reference entries remain current.
 
 All previous names remain available through the migration release. Existing prompts can keep using them. Retirement requires a separate decision. The mapping affects skill discovery. Existing CLI commands, helper paths, model files, receipts and exit codes keep their established meanings.
 

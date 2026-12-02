@@ -5,6 +5,8 @@ description: Legacy model-from-code procedure for gnd-model.
 
 # GND Model From Code
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-model-from-code. Use gnd-model for code recovery for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
 
 Recover a conceptual model from an existing repository without granting the

@@ -9,6 +9,7 @@ Identify the source and the desired result from the request. If both are known, 
 
 | Source and requested result | Destination |
 |---|---|
+| Existing GND repository upgrading its dependencies, plugin pins or skill prompts to 0.7.0 | [Migrate the repository](../gnd-migrate/SKILL.md) |
 | One paper, a standalone formal account of its claims | [Formalize](../gnd-formalize/SKILL.md) |
 | Many documents, one shared vocabulary, or redundant declarations within one grown model | [Grow or consolidate an ontology](../gnd-ontology/SKILL.md) |
 | A fixed model and a document to extract, or a population to render | [Populate or render](../gnd-populate/SKILL.md) |

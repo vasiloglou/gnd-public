@@ -5,6 +5,8 @@ description: Legacy adopt procedure for gnd-model.
 
 # GND Adopt
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-adopt. Use gnd-model for GSD adoption for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
 
 Carry a GSD project's requirements into a GND model as verifiable, anchored

@@ -358,3 +358,24 @@ def test_catalog_rejects_valid_skill_in_wrong_migration_row(tmp_path):
     page.write_text(markdown(before + rows, extensions=["tables"]))
     with pytest.raises(ValueError, match="migration from gnd-model-evolve missing: gnd-change"):
         check_candidate_site(site, ROOT / "src/gnd/skills")
+
+
+def test_upgrade_skill_maps_every_legacy_entry_and_warns_only_on_direct_use():
+    from markdown import markdown
+
+    skills = ROOT / "src/gnd/skills"
+    guide = (ROOT / "docs/agents/skill-migration.md").read_text()
+    upgrade = (skills / "gnd-migrate/SKILL.md").read_text()
+    header = ("Previous name", "Entry point for a new prompt")
+    public = CatalogTables(markdown(guide, extensions=["tables"])).tables[header]
+    packaged = CatalogTables(markdown(upgrade, extensions=["tables"])).tables[header]
+    assert packaged == public
+    legacy = set(fixture("package.json")["names"])
+    assert {name for names, _ in packaged for name in names} == legacy
+    deprecated = legacy - {"gnd-export", "gnd-orm-core"}
+    for name in catalog(skills):
+        _, body = read_frontmatter(skills / name / "SKILL.md")
+        assert (f"Deprecated in GND 0.7.0: {name}." in body) == (name in deprecated)
+        if name in deprecated:
+            assert "Continue the requested operation" in body
+            assert "references this procedure internally, omit the notice" in body

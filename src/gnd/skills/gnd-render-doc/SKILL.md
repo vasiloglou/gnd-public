@@ -5,6 +5,8 @@ description: Legacy name for the reverse rendering mode of gnd-populate. Use whe
 
 # GND Render Doc
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-render-doc. Use gnd-populate for rendering for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 The reverse operation of [gnd-populate](../gnd-populate/SKILL.md) uses this rendering contract.
 
 ## Summary

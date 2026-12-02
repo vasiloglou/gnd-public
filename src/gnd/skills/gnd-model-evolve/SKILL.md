@@ -5,6 +5,8 @@ description: Legacy model-evolve procedure for gnd-change.
 
 # GND Model Evolve
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-model-evolve. Use gnd-change for a targeted edit for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-change](../gnd-change/SKILL.md).
 
 ## Summary

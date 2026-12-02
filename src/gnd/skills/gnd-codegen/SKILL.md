@@ -5,6 +5,8 @@ description: Legacy codegen procedure for gnd-build.
 
 # GND Codegen
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-codegen. Use gnd-build for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary

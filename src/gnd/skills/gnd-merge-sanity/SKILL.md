@@ -5,6 +5,8 @@ description: Legacy receipt-check mode of gnd-merge. Use on explicit request or 
 
 # Check reasoning against a merged model
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-merge-sanity. Use gnd-merge for read-only receipt tracing for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 The read-only receipt operation of [gnd-merge](../gnd-merge/SKILL.md) uses this tracing procedure.
 
 Start with the proposed conclusion, the published destination, and any supplied original roots and documents. For a reasoning request, write down the premises that could change the answer. Record the source, time, population, modality, units and qualifiers the conclusion assumes. For an explicit whole-merge check, work through the mappings and rules in batches and report what remains unchecked. Publishing a merge alone does not trigger this skill.

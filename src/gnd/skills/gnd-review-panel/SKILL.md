@@ -5,6 +5,8 @@ description: Legacy review-panel procedure for gnd-review.
 
 # GND Review Panel
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-review-panel. Use gnd-review with the full panel for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-review](../gnd-review/SKILL.md).
 
 ## Read this before anything else — the shipped surface

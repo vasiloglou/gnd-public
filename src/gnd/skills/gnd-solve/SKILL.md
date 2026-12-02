@@ -5,6 +5,8 @@ description: Legacy solve procedure for gnd-build. For a route-only or ambiguous
 
 # GND Solve
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-solve. Use gnd-build for the software walk or gnd for route advice for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary

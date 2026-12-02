@@ -70,3 +70,5 @@ The model, population and walk `.schema.json` files in `references/` are the **c
 When the user selects saved external opinions, see the separate [judgment contract](../gnd-dev-session/references/judgment-contract.md); confidence grants no mechanical assurance.
 
 Goal-based workflows include [gnd-model](../gnd-model/SKILL.md), [gnd-change](../gnd-change/SKILL.md), [gnd-learn](../gnd-learn/SKILL.md), [gnd-build](../gnd-build/SKILL.md), [gnd-experiment](../gnd-experiment/SKILL.md), [gnd-review](../gnd-review/SKILL.md).
+
+For a repository upgrading to 0.7.0, use [gnd-migrate](../gnd-migrate/SKILL.md).

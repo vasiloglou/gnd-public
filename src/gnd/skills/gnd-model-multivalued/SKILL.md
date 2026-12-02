@@ -5,6 +5,8 @@ description: Legacy model-multivalued procedure for gnd-learn.
 
 # Model multi-valued induced attributes
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-model-multivalued. Use gnd-learn for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Canonical entry point for this procedure is [gnd-learn](../gnd-learn/SKILL.md).
 
 The fact-type family of `gnd discover` groups generic rows ("an item has an

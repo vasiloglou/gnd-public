@@ -5,6 +5,8 @@ description: Legacy induce procedure for gnd-learn.
 
 # Induce rules from labelled data, and hand them to review
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-induce. Use gnd-learn for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 Every rule it produces is a proposal. This procedure hands every proposal to review.
 
 Canonical entry point for this procedure is [gnd-learn](../gnd-learn/SKILL.md).

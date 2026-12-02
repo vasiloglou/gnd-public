@@ -5,6 +5,8 @@ description: Legacy consolidation entry. Use gnd-ontology for redundancy within 
 
 # Consolidate ORM models
 
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-consolidate. Use gnd-ontology within one model or gnd-merge across independent roots for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
 For one root use the consolidation mode of [gnd-ontology](../gnd-ontology/SKILL.md). For independent roots use [gnd-merge](../gnd-merge/SKILL.md), including when a single file is their authenticated union. For an unspecified scope, [identify the source](../gnd/SKILL.md) first.
 
 For multiple roots, run `gnd consolidate candidates A B [C ...] --inventory`. An authenticated union envelope can occupy the single file argument. Compare entities both within each root and across roots. In the inventory, each declaration retains its source-local ID and has a unique union alias. Use the aliases for members and citations. A local ID alone can denote different declarations in different sources. Follow the [multiple-source format](references/cross-model-inputs.md) for source binding and role proposals.

@@ -7,6 +7,7 @@ The repository is public. No paid support SLA is offered.
 
 | Profile | Status |
 |---|---|
+| Prepared 0.7.0 package | No profile is observed for 0.7.0 yet |
 | Ubuntu, Python 3.11, uv 0.10.10 | Observed in Phase 3 acceptance of 0.1.0 |
 | macOS, Python 3.13, uv 0.10.10 | Observed in Phase 3 acceptance of 0.1.0 |
 | macOS 27 arm64, Python 3.11, uv 0.10.10 | Observed in release acceptance of the 0.2.0 candidate built from `7c0f4d0e` |

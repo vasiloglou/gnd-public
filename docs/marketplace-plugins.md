@@ -1,5 +1,7 @@
 # Install GND as an agent plugin
 
+Version 0.7.0 is prepared and not published. Use `gnd-migrate` to upgrade a repository’s existing plugin pins and skill invocations.
+
 The GND plugin exposes the same [goal-based catalog and compatibility entries](agents/skill-migration.md) as the Python package to
 Claude Code and Codex. Install the Python runtime first, then choose your agent's
 marketplace commands below. Python 3.11 or newer is required.

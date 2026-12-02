@@ -21,6 +21,8 @@ Single-model consolidation suggests kind merges from otherwise identical reading
 
 An unchanged evolution proposal now returns exit 3 and can write an operation outcome report. Extraction verification accepts renamed, byte-identical models while checking the projection and pinned dependencies. [PR #405](https://github.com/vasiloglou/gnd-public/pull/405).
 
+<a id="unreleased-targeted-growth-repairs-and-checker-imports"></a>
+
 ## 0.6.6 (tagged 2026-12-01, not published on PyPI)
 
 Install this tag with:

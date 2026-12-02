@@ -1,5 +1,7 @@
 # Generate a project and keep it aligned
 
+Use `gnd-build` and name the station. A conformance request reports drift and stops before regeneration.
+
 Once the model is accepted, `gnd-codegen` turns it into a runnable plain-Python
 project. The project has two halves with different owners:
 

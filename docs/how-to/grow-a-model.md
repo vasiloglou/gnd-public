@@ -1,5 +1,7 @@
 # Grow a model by additions, with GND checking each round
 
+Use `gnd-ontology` to grow a shared vocabulary across documents. Review the whole model after ten completed documents by default, or sooner when readings share role players or entity types outnumber fact types. Resume after a reviewed keep or an authorized apply. Freeze the model before extracting and verifying a held-out document with `gnd-populate`.
+
 A model does not have to be written in one sitting. In this how-to a program
 grows a shop's model one document at a time. A short note arrives, the program
 (an LLM behind the `gnd-model-evolve` skill, or your own code) proposes what the

@@ -222,14 +222,83 @@ def test_optimized_replay_rejects_missing_tree(tmp_path):
     assert "skills missing: gnd-adopt" in result.stderr
 
 
+class CatalogTables(Page):
+    """Read the two catalog tables as rendered, preserving their columns."""
+
+    def __init__(self, text):
+        self.tables = {}
+        self.headers = []
+        self.cells = []
+        self.cell = None
+        self.code = None
+        self.table = False
+        super().__init__(text)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            self.table = True
+            self.headers = []
+        elif self.table and tag == "tr":
+            self.cells = []
+        elif self.table and tag in ("td", "th"):
+            self.cell = []
+        elif self.cell is not None and tag == "code":
+            self.code = []
+
+    def handle_data(self, data):
+        if self.code is not None:
+            self.code.append(data)
+        elif self.cell is not None and not self.headers:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "code" and self.code is not None:
+            self.cell.append("".join(self.code))
+            self.code = None
+        elif self.table and tag in ("th", "td"):
+            self.cells.append(self.cell)
+            self.cell = None
+        elif self.table and tag == "tr":
+            if not self.headers:
+                self.headers = ["".join(cell).strip() for cell in self.cells]
+                self.tables[tuple(self.headers)] = []
+            else:
+                self.tables[tuple(self.headers)].append(self.cells)
+        elif tag == "table":
+            self.table = False
+
+
+def check_candidate_site(site, installed):
+    page = CatalogTables((site / "agents/skill-migration/index.html").read_text())
+    goals = page.tables[("Goal", "Entry point", "First result or decision")]
+    legacy = page.tables[("Previous name", "Entry point for a new prompt")]
+    goal_names = [name for row in goals for name in row[1]]
+    old_names = [name for row in legacy for name in row[0]]
+    assert len(goal_names) == len(set(goal_names))
+    assert sorted(old_names) == sorted(fixture("package.json")["names"])
+    assert set(goal_names + old_names) == set(catalog(installed))
+    observed = bookmarks(site)
+    for filename in fixture("package.json")["bookmark_files"]:
+        assert not (gaps := missing_bookmarks(fixture(filename), observed)), gaps
+    check_members("linked reference targets", fixture("reference-links.json"), reference_links(site))
+
+
 if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=check_release_tree.__doc__)
     parser.add_argument("tree", type=Path)
-    parser.add_argument("revision", choices=fixture("package.json")["revisions"])
+    parser.add_argument("--installed", action="store_true", help="check the rendered site against the installed distribution")
+    parser.add_argument("revision", nargs="?", choices=fixture("package.json")["revisions"])
     args = parser.parse_args()
-    check_release_tree(args.tree, args.revision)
+    if args.installed:
+        from importlib.resources import files
+
+        check_candidate_site(args.tree / "site", Path(str(files("gnd"))) / "skills")
+    elif args.revision:
+        check_release_tree(args.tree, args.revision)
+    else:
+        parser.error("supply a baseline revision or --installed")
 
 
 @pytest.mark.parametrize(("name", "required"), [

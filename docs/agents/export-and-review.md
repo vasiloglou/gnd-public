@@ -1,5 +1,7 @@
 # Exports and a second opinion
 
+Use `gnd-export` for interchange and proof artifacts. For an advisory panel, select `gnd-review`. Full runs `gnd review panel` at xhigh where supported. Light runs `gnd review panel-light` at high by default or medium on request.
+
 Two kinds of independent evidence complement GND's own checker: **other engines**,
 which evaluate the same model by different means, and **other models**, which review
 a plan or an outcome.

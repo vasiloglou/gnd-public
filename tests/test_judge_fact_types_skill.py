@@ -154,7 +154,7 @@ def test_t14_the_manifest_binds_the_kept_files_and_their_sources():
             continue  # The stream reader changed after the recording.
         source = ROOT / name
         if name == "src/gnd/skills/gnd-judge-fact-types/SKILL.md":
-            source = RECORDING / "recorded-skill.md"
+            source = RECORDING / "recorded-skill.txt"
         assert hashlib.sha256(source.read_bytes()).hexdigest() == digest, name
 
 

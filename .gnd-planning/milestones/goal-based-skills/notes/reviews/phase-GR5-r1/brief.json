@@ -1,0 +1,104 @@
+{
+  "base": "aded50cd",
+  "claims": [],
+  "created": "2026-12-02T04:26:15.415592+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/reviews/phase-GR5-r1/diff.patch",
+      "sha256": "6469c7cfd7e13219824f30d7382652e5abe6fdbdeebeecb50f904c57f2606d33"
+    },
+    {
+      "path": ".github/workflows/docs.yml",
+      "sha256": "919a1b7161ac5b87ec596a107f820b9ad815633a6f96b5f90c5c7b9ed2eb83e8"
+    },
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/phase-GR5-spec.md",
+      "sha256": "ff313749c2f233c997d56a19c155c30c75199f3ed61936a13bfc8f76763b4400"
+    },
+    {
+      "path": ".gnd-planning/milestones/source-to-theory/st2/st1-prompt-snapshot/representation-format.txt",
+      "sha256": "39d642fe09b277fb8b4f7ea7b326219bb9472b5d6f8c0144279c55b358e6d344"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "19ab5befc5490b3ebf6ab5087bffc9de97e3c8c1d46689953d0f603e681240e0"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c2fabdf031800b13a0c7b2e41fda35603484e141ccf197cb37f4860671d41476"
+    },
+    {
+      "path": "docs/agents/codegen-conformance.md",
+      "sha256": "cca6725004bb0599d59ae26f0691506c2e00288a4fe9fcccfb0470a5b666d734"
+    },
+    {
+      "path": "docs/agents/dev-session.md",
+      "sha256": "c2c442d8aeb2a8974d763df2b20256e5c42177b961f5973a75052896dbcec538"
+    },
+    {
+      "path": "docs/agents/documents.md",
+      "sha256": "1816fc16b6b60b118b47523fba53b286c1252328ebebb09f443c31104840e544"
+    },
+    {
+      "path": "docs/agents/evolve.md",
+      "sha256": "915559c0302d295c813793ad8cbafa846cd86ad39202fe47e608c0a1e02debe4"
+    },
+    {
+      "path": "docs/agents/export-and-review.md",
+      "sha256": "d2ce8a8b617fa23cf18885e010fdf7a3f2757be4deb9023589fdffa244f8a16e"
+    },
+    {
+      "path": "docs/agents/index.md",
+      "sha256": "c139dfb775f0570efcce3c2c048d7d4d100dbe4e21a796bdd909fe00cf13b3d9"
+    },
+    {
+      "path": "docs/agents/install.md",
+      "sha256": "cc8937bbb734f460fbb632149369a9dacd1a2b2f6584ff4ef8cabe4b5fca90ec"
+    },
+    {
+      "path": "docs/agents/model-from-text.md",
+      "sha256": "684949ecd3569ca8082cd65a5205b0eada788f5a89b65bfa0930f28f782b7b23"
+    },
+    {
+      "path": "docs/agents/skill-migration.md",
+      "sha256": "590993ecff2cb95ff03f4c22f9e5b6a9ecc8af3770c51d740c6d305f9d880f29"
+    },
+    {
+      "path": "docs/how-to/grow-a-model.md",
+      "sha256": "b6027d09dcd8457728d738dab86cf119bc612d95b3652381ae3fe674a372c0e0"
+    },
+    {
+      "path": "docs/marketplace-plugins.md",
+      "sha256": "c485d99a805030a1885d29e0087d2f397221a2dae344d01451517f78add84986"
+    },
+    {
+      "path": "docs/reference/cli.md",
+      "sha256": "d3ca7426b9cb98efc019ff305950929a50ff5c2056cf438f64a92d4c68ca60f0"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "sha256": "8471564775fb9e15193b0df151a6ce49ec237b8ca2a90b1b6812b86b1a62881b"
+    },
+    {
+      "path": "tests/test_skill_migration.py",
+      "sha256": "426ec7d38370a84403fd1e858a1a947cdfc6e3bdacb5512e60d4caea6592e7ea"
+    },
+    {
+      "path": "tests/test_source_to_theory_examples.py",
+      "sha256": "9fc539aa1a9c5110fa660c411330316be5a70d2760951c95b6bbaf55d99039ad"
+    },
+    {
+      "path": "zensical.toml",
+      "sha256": "d7769dbef3c38426e3f3fd3384b18abb3d20ec590f9e785764a193a3bd990c7f"
+    }
+  ],
+  "head": "e6a9150e7effe423499abff3f3714918a83185e0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review issue 398 public migration guide and CI checks for catalog coverage, operational accuracy and old URL and fragment compatibility. Reproduce any regression. The full suite is running.",
+  "subject": "phase",
+  "version": 1
+}

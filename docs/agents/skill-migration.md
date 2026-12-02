@@ -36,8 +36,9 @@ All previous names remain available through the migration release. Existing prom
 | `gnd-solve` | `gnd-build` for the software walk, `gnd` for route advice |
 | `gnd-dev-session` | `gnd-experiment` |
 | `gnd-review-panel`, `gnd-review-panel-light` | `gnd-review` with the selected profile |
-| `gnd-export`, `gnd-orm-core` | Keep the same name |
-| `gnd-update-review-panel` | Use the [repository maintenance procedure](https://github.com/vasiloglou/gnd-public/blob/main/tools/review-panel-maintenance.md) from a GND checkout. The old inspection helper remains callable. |
+| `gnd-export` | `gnd-export` |
+| `gnd-orm-core` | `gnd-orm-core` |
+| `gnd-update-review-panel` | Use the [repository maintenance procedure](https://github.com/vasiloglou/gnd-public/blob/aded50cd0c289e54f6424b419c8e92f99367e569/tools/review-panel-maintenance.md) from a GND checkout. The old inspection helper remains callable. |
 
 ## Examples
 

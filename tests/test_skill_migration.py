@@ -269,17 +269,33 @@ class CatalogTables(Page):
 
 
 def check_candidate_site(site, installed):
+    if installed.resolve().is_relative_to((site.parent / "src").resolve()):
+        raise ValueError(f"Expected an installed distribution, found checkout at {installed}")
     page = CatalogTables((site / "agents/skill-migration/index.html").read_text())
     goals = page.tables[("Goal", "Entry point", "First result or decision")]
     legacy = page.tables[("Previous name", "Entry point for a new prompt")]
     goal_names = [name for row in goals for name in row[1]]
     old_names = [name for row in legacy for name in row[0]]
-    assert len(goal_names) == len(set(goal_names))
-    assert sorted(old_names) == sorted(fixture("package.json")["names"])
-    assert set(goal_names + old_names) == set(catalog(installed))
+    previous = set(fixture("package.json")["names"])
+    installed_names = set(catalog(installed))
+    check_members("installed compatibility entries", previous, installed_names)
+    expected_goals = (installed_names - previous) | {"gnd-export", "gnd-orm-core"}
+    if sorted(goal_names) != sorted(expected_goals):
+        raise ValueError(f"Goal catalog disagrees with installation: {goal_names}")
+    if sorted(old_names) != sorted(previous):
+        raise ValueError(f"Previous names disagree with historical catalog: {old_names}")
+    for previous_names, destinations in legacy:
+        check_members(f"migration targets for {previous_names}", destinations, goal_names)
+    transitions = {name: destinations for names, destinations in legacy for name in names}
+    for case in fixture("answers.json").values():
+        target = case["destination"]
+        # An ambiguous prompt can enter the router from any documented operation.
+        if target in expected_goals and target != "gnd":
+            check_members(f"migration from {case['legacy']}", [target], transitions[case["legacy"]])
     observed = bookmarks(site)
     for filename in fixture("package.json")["bookmark_files"]:
-        assert not (gaps := missing_bookmarks(fixture(filename), observed)), gaps
+        if gaps := missing_bookmarks(fixture(filename), observed):
+            raise ValueError(f"{filename}: missing bookmarks {gaps}")
     check_members("linked reference targets", fixture("reference-links.json"), reference_links(site))
 
 
@@ -328,3 +344,17 @@ def test_adopted_model_validation_gate(tmp_path):
     assert run_main(["validate", str(model)]).returncode == 0
     model.write_text("{}")
     assert run_main(["validate", str(model)]).returncode == 3
+
+
+def test_catalog_rejects_valid_skill_in_wrong_migration_row(tmp_path):
+    from markdown import markdown
+
+    guide = (ROOT / "docs/agents/skill-migration.md").read_text()
+    before, rows = guide.split("## Moving existing prompts", 1)
+    rows = rows.replace("`gnd-change` for a targeted edit", "`gnd-model` for a targeted edit")
+    site = tmp_path / "site"
+    page = site / "agents/skill-migration/index.html"
+    page.parent.mkdir(parents=True)
+    page.write_text(markdown(before + rows, extensions=["tables"]))
+    with pytest.raises(ValueError, match="migration from gnd-model-evolve missing: gnd-change"):
+        check_candidate_site(site, ROOT / "src/gnd/skills")

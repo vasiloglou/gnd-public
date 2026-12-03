@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "run_sha256": "6307edd4653c4aec1cf160bac2248872cd8b7986a92fed1779d865ba64c60e80",
+  "summary": "Five reviewers returned valid responses. Codex approved, Claude, Qwen and GLM requested revisions, and Gemini blocked on independent review coverage. Qwen lost one concern. Kimi was unavailable. The evidence and follow-up dispositions are recorded separately.",
+  "agreed_concerns": [
+    {
+      "group_id": "final",
+      "severity": "high",
+      "title": "Verification and independent review of the last publication changes",
+      "summary": "Run affected, structural, v5 wire and publication checks on the integrated implementation. Document independent review coverage and the delegated decision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-repair-verification-gap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-evidence-predates-final-bytes"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ni3-unreviewed-bytes"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ni3-final-bytes-evidence-gap"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "coverage",
+      "severity": "medium",
+      "title": "Review coverage of the last corrective edits",
+      "summary": "Identify the final repaired changes and their local and independent evidence for each phase.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-post-review-bytes-no-disposition"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ni2-ni4-no-approval-gap-undeclared"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "path",
+      "severity": "medium",
+      "title": "Input and output paths through symlinked ancestors",
+      "summary": "Run both path cases independently and report their results.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-symlinked-input-root-unmeasured"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "symlink-contradiction"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "cli",
+      "severity": "medium",
+      "title": "Released CLI and development checkout share a version string",
+      "summary": "Explain the checkout requirement and retain a working branch-local command.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-example-cli-capability-undetectable"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "version-string-collision"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "bounds",
+      "severity": "medium",
+      "title": "Discriminating controls for isolated subtree validation",
+      "summary": "Demonstrate an illegal sibling reference and legal descendant reference, and count validations at the fan-out boundary.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "sibling-isolation-negative-control-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-ni2-boundary-cases-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "issue-416-disposition-unrecorded"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ni-close-unsupported-route-coverage"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ni-close-time-threshold-not-registered"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "ni-close-ni1-publications-and-rulings-uncited"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "plan-r2-status-line-stale"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "f1",
+      "rank": 1,
+      "title": "Verification and independent review of the last publication changes",
+      "action": "Run affected, structural, v5 wire and publication checks on the integrated implementation. Document independent review coverage and the delegated decision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-repair-verification-gap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-evidence-predates-final-bytes"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ni3-unreviewed-bytes"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ni3-final-bytes-evidence-gap"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-repair-verification-gap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-evidence-predates-final-bytes",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ni3-unreviewed-bytes",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ni3-final-bytes-evidence-gap",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f2",
+      "rank": 2,
+      "title": "Review coverage of the last corrective edits",
+      "action": "Identify the final repaired changes and their local and independent evidence for each phase.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-post-review-bytes-no-disposition"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ni2-ni4-no-approval-gap-undeclared"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-post-review-bytes-no-disposition",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ni2-ni4-no-approval-gap-undeclared",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f3",
+      "rank": 3,
+      "title": "Input and output paths through symlinked ancestors",
+      "action": "Run both path cases independently and report their results.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-symlinked-input-root-unmeasured"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "symlink-contradiction"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-symlinked-input-root-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "symlink-contradiction",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f4",
+      "rank": 4,
+      "title": "Released CLI and development checkout share a version string",
+      "action": "Explain the checkout requirement and retain a working branch-local command.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-example-cli-capability-undetectable"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "version-string-collision"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-example-cli-capability-undetectable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "version-string-collision",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f5",
+      "rank": 5,
+      "title": "Discriminating controls for isolated subtree validation",
+      "action": "Demonstrate an illegal sibling reference and legal descendant reference, and count validations at the fan-out boundary.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "sibling-isolation-negative-control-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-ni2-boundary-cases-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "sibling-isolation-negative-control-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ni-close-ni2-boundary-cases-unreconciled",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

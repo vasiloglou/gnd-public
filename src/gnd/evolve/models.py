@@ -269,6 +269,39 @@ class NestedIncludeSnapshot(_ClosedFrozenModel):
         return self
 
 
+def nested_snapshot_bytes(snapshots):
+    from gnd.model._validation import MAX_MODEL_BYTES
+
+    if len(snapshots) > 64:
+        raise ValueError('too many nested snapshots')
+    result = {}
+    remaining = 32 * 1024 * 1024
+    for row in snapshots:
+        if not isinstance(row, NestedIncludeSnapshot):
+            raise TypeError('invalid nested snapshot')
+        limit = min(MAX_MODEL_BYTES, remaining)
+        if len(row.content.text) > limit:
+            raise ValueError('nested snapshots exceed the captured byte limit')
+        raw = row.content.text.encode('utf-8')
+        if len(raw) > limit:
+            raise ValueError('nested snapshots exceed the captured byte limit')
+        remaining -= len(raw)
+        key = json.dumps(row.id_path, ensure_ascii=True, separators=(',', ':'))
+        if key in result:
+            raise ValueError('duplicate nested snapshot')
+        result[key] = raw
+    return result
+
+
+def verify_nested_snapshots(document, snapshots):
+    from gnd.model._includes import compose
+
+    history = nested_snapshot_bytes(snapshots)
+    _, _, pins = compose(document, descriptor=None, source='model.orm.yaml', historical=history)
+    if [(p.id_path, p.path, p.sha256) for p in pins] != [(s.id_path, s.path, s.sha256) for s in snapshots]:
+        raise ValueError('captures differ from the declared nested closure')
+
+
 class ElementLocator(_ClosedFrozenModel):
     """One top-level, id-addressed model element.
 
@@ -1343,8 +1376,6 @@ class EvolutionPreview(_ClosedFrozenModel):
                 try:
                     document = parse_model_document(blob.text.encode("utf-8"), source="model.orm.yaml")
                     if document.get("version") == 6:
-                        from gnd.evolve._includes import verify_nested_snapshots
-
                         verify_nested_snapshots(document, snapshots)
                         continue
                     entries = parse_declarations(document)

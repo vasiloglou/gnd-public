@@ -1,0 +1,15 @@
+{
+  "record_format": "gnd-flattening/2",
+  "edges_per_paper": 3,
+  "declaring_paths": {
+    "paper_repository": [],
+    "benchmark_name": ["cluster"],
+    "venue_name": ["cluster", "area"],
+    "work_cites_work": ["cluster", "area", "general"]
+  },
+  "validate_shared_papers": [0, 0],
+  "validate_disjoint_copy": 0,
+  "stale_leaf": {"exit": 3, "reason": "include:hash-mismatch"},
+  "valid_after_repin": 0,
+  "flattened_child": {"exit": 3, "reason": "include:forbidden-section"}
+}

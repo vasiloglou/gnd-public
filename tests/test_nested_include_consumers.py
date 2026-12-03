@@ -25,7 +25,8 @@ def wrap_declarations(path):
 
 
 def test_complete_history_survives_missing_intermediate(tmp_path):
-    from gnd.evolve._includes import include_snapshots, verify_nested_snapshots
+    from gnd.evolve._includes import include_snapshots
+    from gnd.evolve.models import verify_nested_snapshots
 
     chunks = tmp_path / 'layers'
     chunks.mkdir()
@@ -166,3 +167,36 @@ def test_verify_nested_extraction(tmp_path):
     with (folder / 'components.orm.json').open('ab') as handle:
         handle.write(b' ')
     assert verify((model, bundle, pop)) != 0
+
+
+def test_consolidation_descendant_owners_survive_inline_transport(tmp_path):
+    import base64
+
+    from test_cross_model_consolidation import FIXTURE, finder
+
+    folder = tmp_path / 'models'
+    folder.mkdir()
+    for name in ('A.json', 'B.json', 'seed.json'):
+        shutil.copyfile(FIXTURE / name, folder / name)
+    roots = [folder / name for name in ('A.json', 'B.json')]
+    for root in roots:
+        middle = wrap_declarations(root)
+    run = finder(*roots, '--inventory')
+    assert run.returncode == 0, run.stdout + run.stderr
+    report = json.loads(run.stdout)
+    seed = folder / 'seed.json'
+    owner = sha(seed.read_bytes())
+    assert any(row['origin'] == owner for row in report['origin_table']['declarations'])
+    def capture(path):
+        raw = path.read_bytes()
+        return {'sha256': sha(raw), 'base64': base64.b64encode(raw).decode('ascii')}
+    bundle = {'version': 2, 'format': 'gnd-consolidation-union', 'origin_table': report['origin_table'],
+              'roots': [capture(root) for root in roots], 'pins': [capture(seed), capture(middle)]}
+    path = write(tmp_path / 'union.json', bundle)
+    shutil.rmtree(folder)
+    verified = finder(path, '--inventory')
+    assert verified.returncode == 0, verified.stdout + verified.stderr
+    assert json.loads(verified.stdout)['origin_table'] == report['origin_table']
+    bundle['pins'].pop(0)
+    write(path, bundle)
+    assert finder(path, '--inventory').returncode != 0

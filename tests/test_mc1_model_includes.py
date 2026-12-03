@@ -755,3 +755,41 @@ def test_T17_yaml_nonfinite_description(tmp_path):
     own['includes'][0]['sha256']=hashlib.sha256(raw).hexdigest()
     save(path,own)
     reason(path,'invalid-included-model')
+
+
+def test_layered_vocabulary_v5_flatten_and_reinclude(tmp_path):
+    """NI1: pin the v5 export wire and the three distinct admission outcomes."""
+    from support.cli_runner import run_main
+
+    root, own, vocabulary_path = write_case(tmp_path)
+    attach(root, own)
+    out = tmp_path / 'flat'
+    result = run_main(['flatten', str(root), '--out', str(out)])
+    assert result.returncode == 0, result.stderr
+    flat = out / 'project.orm.flat.orm.json'
+    record = out / 'project.orm.flattening.json'
+    for path, expected in (
+        (root, '2aaa790abd3b5a60466e54027a0e37a26bd8597b0db010a8b8e001a98d7e2d8c'),
+        (vocabulary_path, 'd136fc51cc62d018ed09bf91891073865fb38579dac67ee66751fb372e7f48f9'),
+        (flat, '17eef09d7e0f9861c46d678597f4c8574b3a1dd34061b03629d4882c6d9dbf19'),
+        (record, 'ee21b5dc890b11aee9b73412ad3601a7f616fdf20fcfe000f2970a6f1f5f7995'),
+    ):
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+
+    projected = json.loads(flat.read_bytes())
+    assert projected['version'] == 5
+    assert projected.pop('rejected_proposals') == []
+    derivative = out / 'without-rejections.orm.json'
+    save(derivative, projected)
+    wrapper = tmp_path / 'paper.orm.json'
+    for child, message in (
+        (root, 'include:forbidden-section: includes'),
+        (flat, 'include:forbidden-section: rejected_proposals'),
+        (derivative, 'include:invalid-included-model: version'),
+    ):
+        edge = {'id': 'area', 'path': child.relative_to(tmp_path).as_posix(),
+                'sha256': hashlib.sha256(child.read_bytes()).hexdigest()}
+        save(wrapper, {'version': 5, 'includes': [edge]})
+        result = run_main(['validate', str(wrapper)])
+        assert result.returncode == 3
+        assert message in (result.stdout + result.stderr).decode()

@@ -7,6 +7,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from test_mc1_guards import make_case as make_case  # noqa: PLC0414 -- pytest fixture export
 from test_mc1_guards import session_case
 from test_mc1_model_includes import ROOT, proposed_ring, save, vocabulary, write_case
 
@@ -94,10 +95,11 @@ def test_R6_raw_export_reason(kind):
 
 
 @pytest.mark.parametrize('kind',['replay','case-models','copy'])
-def test_R7_guard_precedes_explicit_hash(tmp_path,monkeypatch,kind):
+def test_R7_guard_precedes_explicit_hash(tmp_path, monkeypatch, kind, make_case):
     import gnd.exp.session_replay as replay
     from gnd.exp import session
-    _,_,contract=session_case(tmp_path);case=contract.cases[0]
+    _, _, contract = session_case(tmp_path, make_case)
+    case = contract.cases[0]
     def forbidden(*args):pytest.fail('explicit route hash ran before include guard')
     if kind=='replay':monkeypatch.setattr(replay,'_sha',forbidden)
     else:monkeypatch.setattr(session,'hashlib',SimpleNamespace(sha256=forbidden))

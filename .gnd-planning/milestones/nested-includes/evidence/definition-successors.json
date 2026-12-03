@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "reason": "Record the model version 6 nested-includes changes shipped in PR 418.",
+  "predecessor": ".gnd-planning/maintenance/2026-11-24-loader-single-parse/definition-successors.json",
+  "predecessor_sha256": "866348d54094ac66398acf2a7f3f6c7124eafb1575b7d93fcc481a9179b2a607",
+  "successors": [
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_load_model_no_follow",
+      "home": "gnd.model",
+      "before": "3ad8687c0c3dcc88200877068f9b35218bf2f39bdbc240d9d509471d15cb2b12",
+      "after": "b4038d3d6b0bcba538b3d133290fd968683641c4dc7c9e0d05551b432c8fae07",
+      "reason": "The authenticated tree receives the root path and the device and inode recorded by the bounded reader to detect aliases."
+    },
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_rule_temporal_language",
+      "home": "gnd.model._validation",
+      "before": "20ffaf038be22725a2b66d4ed746ae8b5bd2d045cc232e7ddabbc81a92ee823a",
+      "after": "5a7b92761baea299a4024d72d836b0fad5176517d7a676cf8d59ade7de08d86d",
+      "reason": "Version 6 admits the same temporal syntax as versions 3 through 5."
+    }
+  ]
+}

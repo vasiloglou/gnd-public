@@ -11,7 +11,7 @@ Two papers in the same directory can use the same cluster model. Each paper pins
 
 ## Run it
 
-Use a checkout containing the v6 nested-includes implementation. A standalone 0.7.1 installation can report the same version as this checkout and still reject the first model. From the checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
+Use the v0.7.2 checkout or a later version with nested-includes support. GND 0.7.1 rejects the first model. From the checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
 
 ```sh
 uv run python examples/layered-vocabularies/walkthrough.py

@@ -218,9 +218,10 @@ def test_t6_default_verify_output_is_unchanged(staged: Path, population: str, fm
 
 
 def test_t7_the_steps_have_one_home_and_two_citations() -> None:
-    sentence = "record whose `origins` map each composed"
+    from support.markdown_sections import markdown_blocks
     pages = [*sorted((ROOT / "docs").rglob("*.md")), *sorted((ROOT / "src" / "gnd" / "skills").rglob("*.md"))]
-    homes = [page for page in pages if sentence in page.read_text(encoding="utf-8")]
+    homes = [page for page in pages for block in markdown_blocks(page.read_text(encoding="utf-8"))
+             if block.kind == "heading" and block.text == "Reading a failed verification"]
     assert homes == [GUIDE]
     contract = (ROOT / "src/gnd/skills/gnd-extract/references/extraction-contract.md").read_text(encoding="utf-8")
     assert contract.count("https://vasiloglou.github.io/gnd-public/guides/documents/#reading-a-failed-verification") == 1

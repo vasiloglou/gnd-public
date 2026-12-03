@@ -1,0 +1,74 @@
+{
+  "base": "4504a971",
+  "claims": [
+    "Shared and disjoint paper roots, stale detection, bottom-up repair and projection refusal are demonstrated without changing the shipped inputs."
+  ],
+  "created": "2026-12-03T19:00:46.075780+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI4-r1/diff.patch",
+      "sha256": "a5a03f620f66abfedb56ccc5a7f3c9b05b4bd0448dc5749218f14ba9dc898944"
+    },
+    {
+      "path": "docs/guides/documents.md",
+      "sha256": "3e74a532048b64cf3e9154e61b0e0ff908f85cb5b1122fd4ba5f07c9526fc829"
+    },
+    {
+      "path": "docs/how-to/grow-a-model.md",
+      "sha256": "cf49b5378f1623fae017c19a2166304e916db38e39a9446ce8828907725407f7"
+    },
+    {
+      "path": "docs/how-to/share-a-vocabulary.md",
+      "sha256": "54d3e9b9aaec43358213e48424bdf77027f9cccc56c2e9b3777bb59a53341101"
+    },
+    {
+      "path": "docs/reference/cli.md",
+      "sha256": "73176a7de88b669a5b5a680ca554babd575bd0891245a2298b73e7936e600c7a"
+    },
+    {
+      "path": "docs/runtimes/pyrel.md",
+      "sha256": "5f49926701925e7b3ebad2cd45ceb3a32815f1e2b026890f3994b1e294108295"
+    },
+    {
+      "path": "examples/layered-vocabularies/README.md",
+      "sha256": "b87ac45634d199e921d8938aae1ec93106ed71bbc4e104b389453f47ccf7022d"
+    },
+    {
+      "path": "examples/layered-vocabularies/cluster/area/area.orm.json",
+      "sha256": "6984143fb6aeb68f67284c80e786d031cb4ee3309269ce88b0bd013375bac455"
+    },
+    {
+      "path": "examples/layered-vocabularies/cluster/area/vocabulary/general.orm.json",
+      "sha256": "527c2c75e5de206d3d2d076bd2944466a0d62404c4813c66ba5f398d07351227"
+    },
+    {
+      "path": "examples/layered-vocabularies/cluster/cluster.orm.json",
+      "sha256": "2b323fb7ddb8ddcce8336856ddeaec9cf9d8a90693cf90b3ca7f0ef47f5403e7"
+    },
+    {
+      "path": "examples/layered-vocabularies/paper.orm.json",
+      "sha256": "7876755b2a1ed75c494f143ee28242319bc9752ed27287ab3ff7b57ab68a3272"
+    },
+    {
+      "path": "examples/layered-vocabularies/walkthrough.py",
+      "sha256": "5603367421c092a796a386ec64c42263dca0a2d29f281a0838489eed62455736"
+    },
+    {
+      "path": "tests/test_layered_vocabulary_example.py",
+      "sha256": "1ec2b604d230aadaa1a59c8f05efd69fc4cd6f032c6d5c181831924a51d22078"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI4-spec.md",
+      "sha256": "1563bfd0c50fbe8edc9481376af84e231d66f6cebe93ea1105b59ca4b6a5077d"
+    }
+  ],
+  "head": "fff345fa47ef052a713b1b8eb36f8ab5c505afc6",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the four-layer public example demonstrate issue 416 and its documented update workflow? Review the NI4 example and documentation only. Run the walkthrough and its focused test if useful. Evaluate correctness, digest binding and usability.",
+  "subject": "phase",
+  "version": 1
+}

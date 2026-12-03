@@ -229,3 +229,13 @@ def test_rooted_buffer_diagnostic_name_and_resolution_directory(tmp_path):
     with nested_resolution():
         model = load_model_bytes_composed(data, source=source, root=tmp_path)
     assert model._included[0].path == child.name
+
+
+def test_rooted_buffer_can_use_a_virtual_source_label(tmp_path):
+    from gnd.model import load_model_bytes_composed
+
+    child = leaf(tmp_path / 'vocabulary.json')
+    data = json.dumps({'version': 6, 'includes': [edge(child, 'vocabulary')]}).encode()
+    with nested_resolution():
+        model = load_model_bytes_composed(data, source=child / 'revision.json', root=tmp_path)
+    assert model._included[0].sha256 == edge(child, 'vocabulary')['sha256']

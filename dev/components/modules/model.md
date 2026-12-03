@@ -67,16 +67,16 @@ One resolver and admission guards for pinned version-5 model includes.
 | `parse_declarations(document) -> Declarations` | function | 66 | (no docstring) |
 | `parse_included(raw, *, include_id, path) -> dict` | function | 96 | (no docstring) |
 | `include_reason(error) -> str \| None` | function | 122 | (no docstring) |
-| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 195 | (no docstring) |
-| `included_rows(document, origins) -> frozenset[int]` | function | 268 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
-| `include_attribution(model) -> list[dict[str, Any]]` | function | 286 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
-| `remap_issues(issues, origins)` | function | 315 | (no docstring) |
-| `refuse_unsupported(route) -> NoReturn` | function | 353 | (no docstring) |
-| `guard_document(document, route)` | function | 357 | (no docstring) |
-| `bytes_declare_includes(raw, *, source) -> bool` | function | 362 | True when RAW parses and declares includes or attachments. |
-| `guard_bytes(raw, *, source, route)` | function | 377 | (no docstring) |
-| `guard_path(path, route)` | function | 382 | (no docstring) |
-| `nested_resolution()` | function | 395 | Enable tree composition only around a consumer that handles its metadata. |
+| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 197 | (no docstring) |
+| `included_rows(document, origins) -> frozenset[int]` | function | 270 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+| `include_attribution(model) -> list[dict[str, Any]]` | function | 288 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+| `remap_issues(issues, origins)` | function | 317 | (no docstring) |
+| `refuse_unsupported(route) -> NoReturn` | function | 355 | (no docstring) |
+| `guard_document(document, route)` | function | 359 | (no docstring) |
+| `bytes_declare_includes(raw, *, source) -> bool` | function | 364 | True when RAW parses and declares includes or attachments. |
+| `guard_bytes(raw, *, source, route)` | function | 379 | (no docstring) |
+| `guard_path(path, route)` | function | 384 | (no docstring) |
+| `nested_resolution()` | function | 397 | Enable tree composition only around a consumer that handles its metadata. |
 
 ## gnd.model._induction — `src/gnd/model/_induction.py`
 Components: model.validation

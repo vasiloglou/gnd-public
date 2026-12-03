@@ -186,8 +186,10 @@ def _merge(document, included, declarations, *, issues=None, inherited=None, own
                     declaring = owner if current.origin == 'model' else current.origin
                     if declaring != 'model':
                         location = f'{declaring}:{location}'
+                prior_owner = owner if prior.origin == 'model' else prior.origin
+                current_owner = owner if current.origin == 'model' else current.origin
                 _refuse('collision', location,
-                        f'{prior.origin} and {current.origin}; {address.split("[")[0]}')
+                        f'{prior_owner} and {current_owner}; {address.split("[")[0]}')
             seen[identifier] = address
     return result, tuple(origins.values())
 
@@ -428,9 +430,10 @@ def _compose_tree(document, *, descriptor, historical, issues, root_path, root_i
         # A rooted buffer may name an existing file or a virtual source.
         try:
             stat = artifacts.stat_leaf_at(descriptor, root_path.as_posix())
-        except artifacts.ArtifactError as error:
-            if not isinstance(error.__cause__, FileNotFoundError):
-                _refuse('unreadable', detail='source identity')
+        except artifacts.ArtifactError:
+            # The buffer's source is a diagnostic label. Only an observable
+            # local file contributes an inode. Dependency reads remain strict.
+            pass
         else:
             root_inode = (stat.st_dev, stat.st_ino)
     seen_inodes = {root_inode} if root_inode is not None else set()

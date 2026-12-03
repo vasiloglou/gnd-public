@@ -61,12 +61,6 @@
     [
       "src/gnd/evolve/publication_model.py",
       "build",
-      "child.id_path[:1]",
-      1
-    ],
-    [
-      "src/gnd/evolve/publication_model.py",
-      "build",
       "mounts[outer]",
       1
     ]
@@ -109,6 +103,6 @@
       1
     ]
   ],
-  "result_distinct_rows": 9240,
-  "result_occurrences": 11401
+  "result_distinct_rows": 9239,
+  "result_occurrences": 11400
 }

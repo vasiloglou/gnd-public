@@ -992,13 +992,9 @@ class Destination:
                 if len(pin.id_path) == 1:
                     mount = PurePosixPath("pins", f"seed{i}")
                     mounts[outer] = (original.parent, mount)
-                    occupied = {PurePosixPath(child.path).relative_to(original.parent).parts[0]
-                                for child in inventory if child.id_path[:1] == (outer,) and len(child.id_path) > 1}
-                    suffix = ".json" if original.suffix.lower() == ".json" else ".yaml"
-                    slot = 0
-                    while (name := f"source{slot}{suffix}") in occupied:
-                        slot += 1
-                    path = (mount / name).as_posix()
+                    # Move the directory, keeping each filename and its parser
+                    # mode. Authored siblings already coexist in that directory.
+                    path = (mount / original.name).as_posix()
                 else:
                     parent, mount = mounts[outer]
                     path = (mount / original.relative_to(parent)).as_posix()

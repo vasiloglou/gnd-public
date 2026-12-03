@@ -1650,10 +1650,10 @@ def test_publication_keeps_review_notes_in_source_views(tmp_path, capsys, includ
     if include_seed == "nested":
         directory = tmp_path.joinpath(*(["d"] * 31))
         directory.mkdir(parents=True)
-        child = directory / "source0.json"
+        child = directory / "Source0.json"
         child.write_bytes(pin.read_bytes())
-        middle = directory / "higher.json"
-        middle.write_text(json.dumps({"version": 5, "includes": [{**edge, "path": child.name}]}))
+        middle = directory / "higher.JSON"
+        middle.write_text("---\n" + json.dumps({"version": 5, "includes": [{**edge, "path": child.name}]}))
         edge = {"id": "base", "path": middle.relative_to(tmp_path).as_posix(),
                 "sha256": hashlib.sha256(middle.read_bytes()).hexdigest()}
     expected = {}

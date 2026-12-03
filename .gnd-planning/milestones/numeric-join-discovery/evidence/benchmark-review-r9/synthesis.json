@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "run_sha256": "0f82d4ea7370544d550763ce067d540a5a733794272c2da1f3066231db37e66b",
+  "summary": "Four complete responses requested revision. Two independent groups identified the missing solver-feature roster and inconsistent unreachable-guard acceptance. Claude identified a packaging/freeze ordering issue. Numeric custody, the 216-case gate and descriptive timing were supported. Gemini emitted no JSON object. Qwen timed out. One Kimi concern lacked a mechanically matched quote. The run assessed plan bytes only.",
+  "agreed_concerns": [
+    {
+      "group_id": "g1",
+      "severity": "high",
+      "title": "Freeze and independently grade a solver-feature roster",
+      "summary": "Name each required feature case, its oracle, release disposition and same-case installed replay.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "solver-feature-gate-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-feature-roster-composition-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g2",
+      "severity": "high",
+      "title": "Require a demonstrated unreachable-guard explanation",
+      "summary": "Exercise conflict, implication and an independently unreachable guard on development, held-out and installed paths.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "explanation-coverage-inconsistent"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unreachable-guard-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "nj4-packaged-recipe-after-freeze"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "numeric-roster-install-configuration"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "backend-agreement-as-oracle"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "nonnumeric-family-obligation-unchecked"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "solver-output-disclosure"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "policy-identity-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "recovery-reservation-ambiguity"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "ambiguous-completion-emission"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "missing-backend-partial-install"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "fee-domain-undeclared"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "r9-cap-vs-exhaustive-nofit"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "r9-nj1-gate-omits-grader-custody"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "r9-nj4-gate-omits-deliverables"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "r9-cap-granularity-undefined"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "r9-plan-guard-predicate-domain-unspecified"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "r9-plan-conditional-rule-identity-unspecified"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "f1",
+      "rank": 1,
+      "title": "Freeze and independently grade a solver-feature roster",
+      "action": "Name each required feature case, its oracle, release disposition and same-case installed replay.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "solver-feature-gate-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-feature-roster-composition-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "solver-feature-gate-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-feature-roster-composition-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f2",
+      "rank": 2,
+      "title": "Require a demonstrated unreachable-guard explanation",
+      "action": "Exercise conflict, implication and an independently unreachable guard on development, held-out and installed paths.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "explanation-coverage-inconsistent"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unreachable-guard-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "explanation-coverage-inconsistent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unreachable-guard-gate",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f3",
+      "rank": 3,
+      "title": "Finish packaged material before freezing",
+      "action": "Ship the recipe and packaged help in the NJ2 artifact and have NJ4 verify its digest.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "nj4-packaged-recipe-after-freeze"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "nj4-packaged-recipe-after-freeze",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f4",
+      "rank": 4,
+      "title": "Name the numeric installation configuration",
+      "action": "Bind the base configuration to all 216 numeric inputs and bind enabled paths to the distinct feature cases.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "numeric-roster-install-configuration"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "numeric-roster-install-configuration",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f5",
+      "rank": 5,
+      "title": "Derive expected outcomes from typed facts",
+      "action": "Run an independent oracle even where both backends agree.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "backend-agreement-as-oracle"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "backend-agreement-as-oracle",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f6",
+      "rank": 6,
+      "title": "Exercise an existing nonnumeric family",
+      "action": "Use a subset or exclusion rule in the feature audit roster.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "nonnumeric-family-obligation-unchecked"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "nonnumeric-family-obligation-unchecked",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f7",
+      "rank": 7,
+      "title": "Enforce disclosure on solver outputs",
+      "action": "Redact solver inputs before solving and restrict generated witnesses and explanations to allowed roles and bounded references.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "solver-output-disclosure"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "solver-output-disclosure",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f8",
+      "rank": 8,
+      "title": "Bind a known failure to the policy",
+      "action": "Identify the failed policy by runtime implementation and configuration. Rebuilding identical logic cannot clear its failures.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "policy-identity-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "policy-identity-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f9",
+      "rank": 9,
+      "title": "Require the full fresh collection procedure",
+      "action": "After a diagnosed interruption with no mismatch, require the freeze receipt, fresh draw, signoff and reservation.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "recovery-reservation-ambiguity"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "recovery-reservation-ambiguity",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f10",
+      "rank": 10,
+      "title": "Specify the ambiguity output",
+      "action": "Return alternatives in stable order and expose a distinguishing question if a permissible example exists.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ambiguous-completion-emission"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ambiguous-completion-emission",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f11",
+      "rank": 11,
+      "title": "Handle unavailable solver installations",
+      "action": "Check missing or incompatible backends at explicit selection and preserve the base default.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "missing-backend-partial-install"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "missing-backend-partial-install",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f12",
+      "rank": 12,
+      "title": "Declare fee and branch support bounds",
+      "action": "Bind integer fee range and branch support to the request and freeze.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "fee-domain-undeclared"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "fee-domain-undeclared",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f13",
+      "rank": 13,
+      "title": "Bound the source of guard predicates",
+      "action": "Use explicitly selected typed guard roles and bound the finite predicates.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-guard-predicate-domain-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-guard-predicate-domain-unspecified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f14",
+      "rank": 14,
+      "title": "Give conditional proposals a stable identity",
+      "action": "Include the role coordinates, guard, amount and fee in the identity independently of backend.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-conditional-rule-identity-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r9-plan-conditional-rule-identity-unspecified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f15",
+      "rank": 15,
+      "title": "Exercise the largest search shapes on development cases",
+      "action": "Retain correctness and incomplete outcomes from bounded runs. No timing comparison is required.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-cap-vs-exhaustive-nofit"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-cap-vs-exhaustive-nofit",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f16",
+      "rank": 16,
+      "title": "Require the NJ1 grader and custody procedure",
+      "action": "List the existing spec obligations in the phase gate.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-nj1-gate-omits-grader-custody"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-nj1-gate-omits-grader-custody",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f17",
+      "rank": 17,
+      "title": "Verify shipped documentation and handoff",
+      "action": "Verify the frozen recipe, disclosure, installed CLI help and evolution output in NJ4.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-nj4-gate-omits-deliverables"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-nj4-gate-omits-deliverables",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "f18",
+      "rank": 18,
+      "title": "Specify resource cap granularity",
+      "action": "Use one supervisor run per discovery command or per checker replay invocation.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-cap-granularity-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "r9-cap-granularity-undefined",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

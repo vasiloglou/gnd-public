@@ -81,7 +81,7 @@ This proposal selects issue 416's nested-include route. Remote dependencies, a s
 
 ## 8. Execution, approval and review
 
-Default `auto=false`. The owner selects the maintained plan-review panel, considers its findings and gates the plan. Each numbered phase requires its own spec and owner gate, focused verification, independent diff review, refactoring review and phase record. Use topic branches and PRs. Closure requires the project panel and a close record reconciling each criterion with measured evidence or an explicit owner disposition. Release and certification have separate authority.
+On 2026-12-03 the owner selected auto mode for nested-includes. This delegates plan, phase and close rulings within NI1–NI4. Preserve the original unattended scope: allow unattended roots and require eligible imported layers at every depth. The existing full-panel selection covers the plan. The plan review budget is two rounds total. Round two checks the revised admission and replay contract and previously identified blockers. Apply the project review-convergence stop criteria, disposition the results and use phase evidence to resolve implementation facts. Additional paid instruments require their own authorization. Each numbered phase requires its own spec and owner gate, focused verification, independent diff review, refactoring review and phase record. Use topic branches and PRs. Closure requires the project panel and a close record reconciling each criterion with measured evidence or an explicit owner disposition. Release and certification have separate authority.
 
 ## 9. Verification and affected consumers
 

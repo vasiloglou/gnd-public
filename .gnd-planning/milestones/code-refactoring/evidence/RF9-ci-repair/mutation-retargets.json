@@ -144,6 +144,19 @@
       "reason": "IR2 (1311ae6d) appended the gnd flatten hint to the extract refusal for a temporal include root, so the message literal no longer ends in a comma; the mutant changes the same literal and both models are flat, so the site keeps its failure meaning",
       "after_old": "message=f\"{consumer} does not support temporal models in Phase 1\"\n",
       "after_new": "message=f\"{consumer} does not support temporal models in Phase 1 (rf1)\"\n"
+    },
+    {
+      "id": "M-HELP-yaml-guard-gnd-model-yaml-stream-guard-error",
+      "before_file": "src/gnd/model/_validation.py",
+      "after_file": "src/gnd/model/_parsing.py",
+      "old": "def yaml_stream_guard_error(path: str | Path) -> str | None:\n    \"\"\"Pre-load guard for untrusted YAML input (T-01-02), or None when safe.\n",
+      "new": "def yaml_stream_guard_error(path: str | Path) -> str | None:\n    raise RuntimeError(\"rf1-mutant\")\n    \"\"\"Pre-load guard for untrusted YAML input (T-01-02), or None when safe.\n",
+      "expect_red": [
+        "tests/test_rf1_helper_pins.py::test_helper[yaml_guard|gnd.model:yaml_stream_guard_error]"
+      ],
+      "reason": "The YAML stream guard moved to the model parsing module. The mutation still invokes the same public helper and must change its recorded behavior.",
+      "after_old": "def yaml_stream_guard_error(path: str | Path) -> str | None:\n    \"\"\"Pre-load guard for untrusted YAML input (T-01-02), or None when safe.\n",
+      "after_new": "def yaml_stream_guard_error(path: str | Path) -> str | None:\n    raise RuntimeError(\"rf1-mutant\")\n    \"\"\"Pre-load guard for untrusted YAML input (T-01-02), or None when safe.\n"
     }
   ],
   "added_rows": [
@@ -181,6 +194,21 @@
         "tests/test_rf1_cli_pins.py::test_cli_help[gnd witness-count]"
       ],
       "reason": "The table's M-CLI-root-prog row names the help and exit-probe nodes of the 52 parsers RF1 walked. Twelve parsers were added after the table was frozen, and no row named their 24 nodes; the same mutation of the root program name reaches each of them."
+    },
+    {
+      "id": "M-CLI-root-prog-consolidate-exp-list",
+      "file": "src/gnd/cli.py",
+      "old": "    parser = _BandSafeParser(\n        prog=\"gnd\",\n",
+      "new": "    parser = _BandSafeParser(\n        prog=\"gnd-rf1\",\n",
+      "expect_red": [
+        "tests/test_rf1_cli_pins.py::test_cli_exit_probe[gnd consolidate]",
+        "tests/test_rf1_cli_pins.py::test_cli_exit_probe[gnd consolidate candidates]",
+        "tests/test_rf1_cli_pins.py::test_cli_exit_probe[gnd exp list]",
+        "tests/test_rf1_cli_pins.py::test_cli_help[gnd consolidate]",
+        "tests/test_rf1_cli_pins.py::test_cli_help[gnd consolidate candidates]",
+        "tests/test_rf1_cli_pins.py::test_cli_help[gnd exp list]"
+      ],
+      "reason": "The consolidation and experiment registry parsers inherit the root program name in help and usage output. The root-name mutation must reach both probes for each new command."
     }
   ],
   "added_exempt": [

@@ -1,0 +1,62 @@
+{
+  "base": "e4fdd810",
+  "claims": [
+    "The fixture is a public analogue. The private corpus is unavailable."
+  ],
+  "created": "2026-12-01T03:29:02.878179+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/notes/reviews/phase-AC4-r1/diff.patch",
+      "sha256": "558e4c8605dd9ade0ad130cd1e5a0de855d5f6b6261082dbd5e092036287452d"
+    },
+    {
+      "path": ".gnd-planning/milestones/authored-model-consolidation/notes/phase-AC4-spec.md",
+      "sha256": "c1367ac06095f1d8cf91121fd1eb05a4dc0406708b748934bec1527c2c629109"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/A.txt",
+      "sha256": "96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/A.yaml",
+      "sha256": "917e5d52c2f6b27a2141c767b2d5a3d905b667281e3ef77e2c96f47dc8077154"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/B.txt",
+      "sha256": "b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/B.yaml",
+      "sha256": "282d8fe3e2381ae2e099fccb0a51a7ef220b62deb1710b5a3aa72076c85292bc"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/C.txt",
+      "sha256": "338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/C.yaml",
+      "sha256": "af383b479bf70486ddc0d24fb3a4eec2fcd2b208f1483db37a3e6b8291668c70"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/expected.json",
+      "sha256": "b2678ce3fb84bcb3a65ef9620f5a34b9134e8a8b1244636d242fded3b7f369c4"
+    },
+    {
+      "path": "tests/fixtures/consolidation/authored-roots/seed.yaml",
+      "sha256": "dbf26bf4dc4586256bd0c7a9715343625a7ab313f92616b91ffb69239a3d73e0"
+    },
+    {
+      "path": "tests/test_authored_model_acceptance.py",
+      "sha256": "df5c20f546740ee35d9af6e3ac1d283be3411e275add8aec29cc2b306079a5cb"
+    }
+  ],
+  "head": "e4fdd81016b9bbc26b50ed1db154a4bab7da6ff5",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the AC4 implementation establish all seven isolated publications and both combined orders, including source-specific answers, ordered rules, verdicts, citations, refusal boundaries and recovery? Check new splits, slices, regular expressions and special cases against legal untested inputs per project rules. Report actionable findings and verdict.",
+  "subject": "phase",
+  "version": 1
+}

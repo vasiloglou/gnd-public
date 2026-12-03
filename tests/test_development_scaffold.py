@@ -3,12 +3,13 @@ import collections
 import hashlib
 import json
 import os
-import re
 import shutil
 import stat
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
+from markdown import markdown
 from test_packaged_skills import EXPECTED_SKILL_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,7 +80,23 @@ IE_HOME = Path('.gnd-planning/milestones/incremental-evaluation')
 IK_HOME = Path('.gnd-planning/milestones/induced-knowledge')
 MC_HOME = Path('.gnd-planning/milestones/model-composition')
 OS_HOME = Path('.gnd-planning/milestones/ossie-interchange')
+AC_HOME = Path('.gnd-planning/milestones/authored-model-consolidation')
+AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
+GR_HOME = Path('.gnd-planning/milestones/goal-based-skills')
 RETAINED_DOCUMENT_ORIGINS = {
+    GR_HOME / 'evidence/plan-review-r1/reviewed-plan.md': (
+        GR_HOME / 'notes/goal-based-skills-plan.md',
+        '1378efc92b0fb3f75112ef447a35bf4509f91e77cc8e6f1ced70b8aa1276afa3'),
+    Path('.gnd-planning/milestones/source-to-theory/notes/close-review/closure-results.md'): (
+        Path('.gnd-planning/milestones/source-to-theory/002-phase-ST1.md'),
+        '8ecdb322cf8b78164c491f9008ee6cbcbbf80618c4892220a074800e8fc52450'),
+    Path('.gnd-planning/milestones/source-to-theory/notes/close-review/closure-delta.md'): (
+        Path('src/gnd/skills/gnd-authoring/SKILL.md'),
+        'd11dc82a350badab3f0b94a026e5025de7da723dbf44dc4cb1fc7a4c66260c19'),
+    AC_HOME / 'evidence/plan-review-r1/reviewed-plan.md': (
+        AC_PLAN, '41876e633b8fac3d3bd287c352398cc1f4bb5faef1733b05f34a43ff200cf717'),
+    AC_HOME / 'evidence/plan-review-r2/reviewed-plan.md': (
+        AC_PLAN, 'a75eabc9ed0d1fbf171ef910f0b05d618bb1512920dd53b713ee93195c9bb709'),
     # release-0.3.0 RN1: two ossie-interchange spec snapshots, pinned by their phase records.
     OS_HOME / 'evidence/OS1/spec-r1.md': (
         OS_HOME / 'notes/phase-OS1-spec.md',
@@ -156,6 +173,28 @@ RETAINED_DOCUMENT_ORIGINS = {
 }
 
 
+class DocumentLinks(HTMLParser):
+    def __init__(self, text):
+        super().__init__()
+        self.hrefs = []
+        self.markdown_block = False
+        self.feed(markdown(text, extensions=["fenced_code", "tables"]))
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "code":
+            self.markdown_block = "language-markdown" in dict(attrs).get("class", "").split()
+        if tag == "a" and (href := dict(attrs).get("href")):
+            self.hrefs.append(href)
+
+    def handle_endtag(self, tag):
+        if tag == "code":
+            self.markdown_block = False
+
+    def handle_data(self, data):
+        if self.markdown_block:
+            self.hrefs.extend(DocumentLinks(data).hrefs)
+
+
 def check_document_references(root, path):
     relative = path.relative_to(root)
     base = path.parent
@@ -163,7 +202,7 @@ def check_document_references(root, path):
         original, digest = RETAINED_DOCUMENT_ORIGINS[relative]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
         base = (root / original).parent
-    for href in re.findall(r'\]\(([^)]+)\)', path.read_text()):
+    for href in DocumentLinks(path.read_text()).hrefs:
         if '://' in href or href.startswith(('#', '<')):
             continue
         if href in RETAINED_EXTERNAL_REFERENCES.get(relative, ()):
@@ -255,7 +294,7 @@ def test_retained_document_origin_still_checks_bytes_and_targets(tmp_path, snaps
     path.write_bytes((ROOT / snapshot).read_bytes())
     original, _digest = RETAINED_DOCUMENT_ORIGINS[snapshot]
     targets = []
-    for href in re.findall(r'\]\(([^)]+)\)', path.read_text()):
+    for href in DocumentLinks(path.read_text()).hrefs:
         if '://' in href or href.startswith(('#', '<')):
             continue
         target = (tmp_path / original).parent / href.split('#')[0]
@@ -382,4 +421,7 @@ def test_ci_uses_verified_p2_build_profile():
         pins = [step.get('with', {}).get('version') for step in workflow['jobs'][job]['steps']
                 if step.get('uses') == 'astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e']
         assert pins == ['0.10.10']
+    checkout, = (step for step in workflow['jobs']['regression']['steps']
+                 if step.get('uses', '').startswith('actions/checkout@'))
+    assert checkout['with']['fetch-depth'] == 0
     assert set(workflow['jobs']['phase2']['needs']) == {'candidate', 'regression', 'installed'}

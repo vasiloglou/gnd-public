@@ -143,6 +143,10 @@ def _register_evolve(subparsers):
     for parser in (evolve_preview_parser, evolve_apply_parser):
         parser.add_argument("--sample-document", action="append", metavar="FILE",
                             help="verify newly appended sample rows against this workspace document; repeatable")
+    evolve_preview_parser.add_argument("--kind-report", action="store_true",
+                                      help="report sample references and alternative existing kinds")
+    evolve_preview_parser.add_argument("--seed-model", help="original seed model beneath the workspace")
+    evolve_preview_parser.add_argument("--seed-sha256", help="expected digest of the original seed bytes")
     _add_format_argument(evolve_apply_parser)
 
     evolve_finalize_parser = evolve_subparsers.add_parser(
@@ -220,6 +224,8 @@ def handle(args, parsers) -> int:
                 policy=args.policy,
                 populated=args.populated,
                 shape_report=args.shape_report,
+                kind_report=args.kind_report,
+                seed_model=args.seed_model, seed_sha256=args.seed_sha256,
                 check_population=args.check_population,
                 sample_documents=args.sample_document or (),
                 previous_include=args.previous_include,

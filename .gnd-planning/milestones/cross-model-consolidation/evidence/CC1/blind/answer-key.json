@@ -1,0 +1,34 @@
+{
+  "documents": {
+    "equivalent": [
+      "work",
+      "publication",
+      "paper"
+    ],
+    "excluded": [
+      "edition"
+    ]
+  },
+  "model-only": {
+    "equivalent": [
+      "portcall",
+      "inboundvisit",
+      "entryepisode"
+    ],
+    "excluded": [
+      "mooring"
+    ]
+  },
+  "broader": {
+    "subtype": [
+      "researchpaper",
+      "cataloguedwork"
+    ]
+  },
+  "uncertain": {
+    "uncertain": [
+      "intakeitem",
+      "registryunit"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "reason": "Admission validation now looks up role names and object types once through ModelIndex and reuses those declarations when checking dependency coordinates and scalar identities.",
+  "predecessor": ".gnd-planning/milestones/model-query-migration/evidence/MQ2/query-successor.json",
+  "predecessor_sha256": "4c321b3519653c88eddee9e3abac8269bc7b036057b594eba611ea7a5321da45",
+  "removed": [
+    [
+      "src/gnd/admission_validation.py",
+      "_validate",
+      "fact_type['roles']",
+      1
+    ],
+    [
+      "src/gnd/admission_validation.py",
+      "_validate",
+      "ft['roles']",
+      1
+    ],
+    [
+      "src/gnd/admission_validation.py",
+      "_validate",
+      "model.fact_types",
+      2
+    ]
+  ],
+  "added": [],
+  "result_distinct_rows": 224,
+  "result_occurrences": 283,
+  "original_metric_current": 228
+}

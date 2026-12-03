@@ -1,0 +1,10 @@
+An EvictionMethod is a Method. Each benchmark is a named evaluation suite. Scores are percentages and settings describe the evaluation.
+Alpha outperforms Theta on Bench1.
+Gamma outperforms Eta on Bench2.
+Alpha achieves 90 percent on Bench1 under zero-shot.
+A Work denotes one research contribution indexed by the three catalogues.
+Alpha has the registered note calibration.
+Alpha, Theta, Gamma and Eta are EvictionMethods.
+Benchmarks are named evaluation suites. A Percentage is a whole-number percentage. A Setting is a text label for evaluation conditions. A Note is a text label.
+The catalogue identifies each Method by its string MethodCode. Alpha and Theta use the same respective catalogue keys in reports A and B.
+A Work uses a string catalogue key. The proposed note rule is that each Method and Note pair should be registered at most once.

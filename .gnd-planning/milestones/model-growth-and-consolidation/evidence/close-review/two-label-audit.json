@@ -1,0 +1,33 @@
+{
+  "target": "gnd_b1d9efd455c6f91a8858fa0495ed14d29bd7634f7bb69e643c5148ddcf18e770",
+  "aliases": [
+    "gnd_b1d9efd455c6f91a8858fa0495ed14d29bd7634f7bb69e643c5148ddcf18e770",
+    "gnd_e5d81bd8505ab5a7a847ad3c057034ce6c7ecb9b61d47607964be09966f34057"
+  ],
+  "facts": [
+    [
+      "gnd_f109dbff9b54fb44dd2d4bf8c05fd7ff80e9087acd0f04de47e3807a35e929bf",
+      [
+        {
+          "backend": "B-B",
+          "claim": "C-B"
+        }
+      ]
+    ],
+    [
+      "gnd_f1dbc89fe5ced1c9685c353bf6c28152f8d31db29dfcb9f569d845c6bf9d0d75",
+      [
+        {
+          "backend": "B-A",
+          "claim": "C-A"
+        }
+      ]
+    ]
+  ],
+  "files": {
+    "origin-table.json": "83ac9ea51cede519a0ce23f46c20caf6f079cba2d48c8783f1971e3daa9eb13d",
+    "occurrences.json": "084c24b29980372354a3993347f10116b5ac817d8a45981e52102ee302ef21a8",
+    "identities.json": "ab9c380c524777cd5c6f6fdab5b4791507aca70f31b1d97f2d1f80fbc9d57aab",
+    "mappings.json": "7693a1805042e49be32ad82e72a0542b0e2e7b9308ea2bffb5d03701e13280cf"
+  }
+}

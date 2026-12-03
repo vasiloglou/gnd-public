@@ -1,0 +1,11 @@
+{
+  "reviewer": "claude",
+  "model": "opus",
+  "exit": 0,
+  "transport": "stdin",
+  "brief_sha256": "ca4b33e9f4576eb24866431b6496ea9d495e10058845d8a3ffa187f1278e5893",
+  "review_sha256": "e590a6005137f7c613e591a7a8d10869b5831156abaef050bd72958185341ddb",
+  "invocation": "claude -p --model opus --permission-mode plan",
+  "initial_helper_exit": 1,
+  "initial_helper_error": "Claude received no prompt from the argv-based helper."
+}

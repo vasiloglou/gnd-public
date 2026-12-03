@@ -1,0 +1,17 @@
+{
+  "_cmd_evolve_preview": {
+    "home": "gnd.evolve.cli_service",
+    "before": "c7874b785760bfe8a9a5d4fe5c20925a7d252440c4a0a6ff7f46ad27e80c1380",
+    "after": "162a9d8f8aa855ebbe5ae1b59dc5fa4da42204bc56214c85db1c6ab8877658be"
+  },
+  "_cmd_evolve_apply": {
+    "home": "gnd.evolve.cli_service",
+    "before": "d52ee860e1faa5f658eb7a3c8ddb23417a0682558d8fadccc1488bda7f864f90",
+    "after": "a0bab438859eb6ddbce0b5874e5325aa261749a60b6a955ae07a88bf93bbc158"
+  },
+  "_evolve_emit_claim": {
+    "home": "gnd.evolve.cli_service",
+    "before": "60398eb2848a1b14844bb6f5cd99d11e0bde5e6ff70e490fa494d4836b6d88b5",
+    "after": "d1ce9175c8bcd67c0bfdd5edf683c9f959f85f2584436e18567b20f201c15e8c"
+  }
+}

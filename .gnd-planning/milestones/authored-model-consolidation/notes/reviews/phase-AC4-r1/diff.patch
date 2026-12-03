@@ -1,0 +1,1509 @@
+diff --git a/.gnd-planning/milestones/authored-model-consolidation/notes/phase-AC4-spec.md b/.gnd-planning/milestones/authored-model-consolidation/notes/phase-AC4-spec.md
+new file mode 100644
+index 00000000..9dfb1fcb
+--- /dev/null
++++ b/.gnd-planning/milestones/authored-model-consolidation/notes/phase-AC4-spec.md
+@@ -0,0 +1,59 @@
++# AC4 · Three-root publication and recovery
++
++Owner approved the AC4 implementation and one Claude Opus diff review on 2026-11-30. The approved spec had SHA-256 58d6f55813a56ac24f3c8125b0dcae7203024d383ff370a3d208f3575bbfcf47. Phase base e4fdd810, tagged v0.6.3.
++
++## Provenance and obligations
++
++The [approved plan](authored-model-consolidation-plan.md) assigns the final acceptance workload to AC4 in sections 4, 6 and 9. The [AC1](../002-phase-AC1.md), [AC2](../003-phase-AC2.md) and [AC3](../004-phase-AC3.md) records supply the locator, uniqueness and derivation controls. The two plan panels reviewed earlier plan revisions. This phase spec has no independent review yet.
++
++| Obligation | Acceptance case |
++|---|---|
++| Each reported equivalence must work alone, then in combination | T1 and T2 exercise all seven groups below with exact reviewed nominations. |
++| Recompute source answers and recover every occurrence, rule and verdict | T2–T4 compare against independently authored expectations and source evaluators. |
++| Preserve approval boundaries, atomic recovery, input bytes and discovery budgets | T3 and T5 check exits, receipt identity, refusal effects and source hashes. |
++| Record complete outcomes and distinguish reporter evidence from public coverage | T6 records the run manifest, private-evidence gap for each group, and ordinary full-suite result. |
++
++## Goal and fixture
++
++Three independently validated, document-backed unattended YAML roots must pass inventory, review, preview, exact approval, publication and recovery through the shipped CLI with exit 0. The following columns use the reporter's root order and names. A dash means the root contributes no member. Each row requires its own successful publication with only that type group selected.
++
++| Group | A | B | C |
++|---|---|---|---|
++| Work entity | Work | Publication | Paper |
++| Backend entity | LlmBackend | LanguageModel | — |
++| Claim entity | Claim | Claim | — |
++| Percentage scalar | Percent | — | Percentage |
++| Count scalar | Count | — | ItemCount |
++| Backend name | LlmBackendName | ModelName | ModelName |
++| Method name | — | MethodName | MethodName |
++
++Give equivalent entities a reference value type supplied by the same pinned vocabulary so an entity-only run can succeed independently of the backend-name and method-name decisions. The pin supplies identifiers only. Keep derivation inputs and constrained facts root-owned. Use matching full scalar declarations on the positive measured pairs. A separate fixture changes only the unit. Use source spans for every sampled occurrence, including at least two row positions. Give equal entity keys explicit identity witnesses for every contributing pair in a selected group. Unselected groups retain source-local identity.
++
++## Design and independent expectations
++
++| Capability checked | Reuse |
++|---|---|
++| Destination preview and source projections | Component searches for “destination preview” and “source projections” identify evolve.consolidation. Reuse the public candidates and publication drivers, the reviewed nominations format, and v2 publication choices. |
++| Recovery, attribution and replay | Use the receipt and public recover operation, origin-table.json, occurrences.json, per-origin views and verbalization/attributions.json. Reuse the failure-injection seam in test_recover_only_exact_atomic_publication for interrupted recovery. |
++| Answers and rule validation | Use ModelIndex, the standalone extension evaluator and checker. Compare their results to a hand-written expectation table. Read YAML and JSON with the existing parsers. |
++
++Proposed fixture and tests live under tests/fixtures/consolidation/ and tests/test_authored_model_acceptance.py. The evidence manifest lives under this milestone's evidence/AC4. Estimate three compact roots, a common vocabulary, supporting source documents, one expected-answer table, and 200–400 lines of driver and assertions. The phase introduces no public command or schema. The fixture builder, if needed, must emit the same bytes across runs.
++
++Use one shared work key W1. In A, B and C its source-owned measurements are respectively (6,2), (8,4) and (9,3). Initial rates are therefore 3, 2 and 3. A strict threshold above 2 yields W1 in A and C. Give at least one contributor a second cited row. Include internal uniqueness on the work role of a carried measurement fact. In an independent population, append a different measurement for the same work and require the corresponding alethic failure. Change A's numerator to 2 in another population and require rates 1, 2 and 3. Assert all source tuples, spans, rule syntax and per-origin answers from the frozen fixture. The test expectations must not be generated from the publisher.
++
++For the shared-tuple control, include a separately reviewed mapping of an unrelated asserted relation in the combined run, with explicit same-result approval for equal A/B observations. Verify one target tuple, two source coordinates, two physical document citations and both recovered projections. Keep that mapping out of the seven isolated runs. Do not map a relation used by a carried rule or internal key.
++
++## Acceptance and verification
++
++1. **T1 · Seven isolated runs.** Validate and check each root with its document. Inventory all three. For each group start a fresh review directory, nominate its exact member aliases, record acceptance, preview, approve, publish and recover. Check that the member types resolve to one destination type, and that all other local types retain their expected identities. Record all seven outcomes separately.
++2. **T2 · Combined run.** Repeat with all seven groups and the reviewed shared-tuple mapping. Verify sources, declarations, role bindings, asserted tuples, both physical citations and all occurrence multiplicities. Independently invert the serialized fact map on rule atoms and ordered dependencies. Compare parsed source and recovered rule trees including terms, literals, ordering and aggregate arguments. Check source and destination answers and checker verdicts against the fixed table, then repeat the changed-population controls.
++3. **T3 · Reversal and recovery.** Repeat the combined run in C/B/A order with a new destination, ledger and approval. Record both preview and receipt digests. Normalize aliases through each run's own origin table to (root, kind, local ID), retaining every contributor. Compare multisets of facts and occurrences, ordered rule syntax, answers and verdicts. Recover after an injected interruption through the public driver; repeat recovery and verify one installation, stable receipt and identical files.
++4. **T4 · Oracle controls.** Removing one occurrence from the observed witness multiset must fail the comparison, even when the two rates still agree. Changing an operand must fail the rule comparison even if the sampled answer happens to stay the same. Reuse AC3's independent source evaluator and recovered-rule mutation test where applicable.
++5. **T5 · Refusals.** Missing decision, wrong destination approval, incompatible units and an unsupported widened dependency must each exit 3 with a relevant diagnostic and no installed destination. For three roots sharing an entity key, omit one of the three pairwise identity witnesses and require refusal. Force partial candidate discovery with a low item or pair budget and require exit 19. Compare source and document SHA-256 before and after each route.
++6. **T6 · Evidence.** Record reproducible CLI calls, exits, source hashes, decision and approval subjects, artifact hashes, expected and actual answers and per-group public verdicts. Run the new suite, affected consolidation and evaluator suites, strict components check, ordinary guards, and the full default pytest suite. Record failing nodes and verify new versus pre-existing failures at e4fdd810. The base has a previously reproduced archived-link failure and PyRel output pin mismatch. Keep any further failures visible in the phase record.
++
++The private three-paper corpus is unavailable. The seven public analogues are the acceptance denominator. Each will have a separate private-replay entry marked unavailable. An unmet public positive keeps #379 open. The milestone close review and issue disposition follow the AC4 record.
++
++## Proposed owner decision
++
++Approve the fixture stories and expected outcomes in this spec as the implementation instrument. The phase exercises existing serialized formats and exit codes. The proposed alternative is to review committed fixture bytes before the acceptance driver is written. Use one independent Claude Opus review of the implementation diff, with no separate spec review. Any product defect that blocks a required positive should be reproduced and recorded against its source rule before changing the implementation.
+diff --git a/tests/fixtures/consolidation/authored-roots/A.txt b/tests/fixtures/consolidation/authored-roots/A.txt
+new file mode 100644
+index 00000000..f8017fc1
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/A.txt
+@@ -0,0 +1,11 @@
++Study A uses Work, LlmBackend, Claim, Percent, Count, LlmBackendName, Rate.
++Each work has exactly one measurement.
++W1 has numerator 6 and denominator 2.
++The rate is numerator divided by denominator. W1 has rate 3.
++A work qualifies when its rate exceeds 2.
++The backend name is engine-A.
++Backend B-A supports claim C-A.
++The shared catalogue entry is listed.
++The other backend name is alternate-A.
++Each backend supports at most one claim.
++Reported backend names are the observed backend names.
+diff --git a/tests/fixtures/consolidation/authored-roots/A.yaml b/tests/fixtures/consolidation/authored-roots/A.yaml
+new file mode 100644
+index 00000000..79ebb4e2
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/A.yaml
+@@ -0,0 +1,237 @@
++version: 5
++model_id: A
++source:
++  kind: prose
++  mode: unattended
++  reviewer: none
++  documents:
++  - {label: A.txt, sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4}
++includes:
++- {id: shared, path: seed.yaml, sha256: dbf26bf4dc4586256bd0c7a9715343625a7ab313f92616b91ffb69239a3d73e0}
++object_types:
++- id: work_type
++  name: Work
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: llmbackend_type
++  name: LlmBackend
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: claim_type
++  name: Claim
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: percent_type
++  name: Percent
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: value
++  primitive: Integer
++  reference: {mode: unit-based, unit: percent, measure_type: percentage}
++- id: count_type
++  name: Count
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: value
++  primitive: Integer
++  reference: {mode: unit-based, unit: items, measure_type: count}
++- id: llmbackendname_type
++  name: LlmBackendName
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: value
++  primitive: String
++- id: rate_type
++  name: Rate
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 0, end: 75, excerpt_sha256: 
++        ceca194bde76309e9a636975768c4fa3dc3407f6db3d53c65ca7ef3f13fae2ab}
++  kind: value
++  primitive: Float
++fact_types:
++- id: measurement
++  reading: '{Work:work} relates {Percent:numerator} relates {Count:denominator}'
++  roles:
++  - {role_name: work, object_type: work_type}
++  - {role_name: numerator, object_type: percent_type}
++  - {role_name: denominator, object_type: count_type}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 115, end: 152, excerpt_sha256: 
++        ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 115, end: 152, excerpt_sha256: 
++          ae9ee3d1f159ed7247af096350f5f5dbe05a6aae953421535267257d2053677f}
++  sample_population:
++  - {work: W1, numerator: 6, denominator: 2}
++  constraints:
++  - type: uniqueness
++    roles: [work]
++    modality: alethic
++    status: proposed
++    source: imported
++    provenance:
++      spans:
++      - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 76, end: 114, excerpt_sha256: 
++          72f48b9fee329d27bd97db87fc7a525cdc1495fe4fe77910dd64162cf8c46e0b}
++      framework: AC4 fixture
++      artifact: A.txt
++      commit: f8017fc14c1447ec5e8083215ed36800e95106a9
++      sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4
++      anchor: Each work has exactly one measurement.
++- id: rate
++  reading: '{Work:work} relates {Rate:value}'
++  roles:
++  - {role_name: work, object_type: work_type}
++  - {role_name: value, object_type: rate_type}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 153, end: 213, excerpt_sha256: 
++        c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 153, end: 213, excerpt_sha256: 
++          c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
++  derivation: derived
++  derivation_rule:
++    body:
++    - fact_type: measurement
++      bind: {work: $w, numerator: $n, denominator: $d}
++    head:
++      work: $w
++      value:
++        fn: round
++        args:
++        - fn: div
++          args: [$n, $d]
++        - 2
++  sample_population:
++  - {work: W1, value: 3}
++- id: qualifies
++  reading: '{Work:work}'
++  roles:
++  - {role_name: work, object_type: work_type}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 214, end: 255, excerpt_sha256: 
++        7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 214, end: 255, excerpt_sha256: 
++          7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
++  derivation: derived
++  derivation_rule:
++    body:
++    - fact_type: rate
++      bind: {work: $w, value: $v}
++    where:
++    - {operator: '>', left: $v, right: 2}
++    head: {work: $w}
++  sample_population:
++  - {work: W1}
++- id: backend_name
++  reading: '{LlmBackendName:name}'
++  roles:
++  - {role_name: name, object_type: llmbackendname_type}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 256, end: 285, excerpt_sha256: 
++        6f8867b9372c47e045ccbf6e62c2929d688f879c159340477b3ddf9580a3dc69}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 256, end: 285, excerpt_sha256: 
++          6f8867b9372c47e045ccbf6e62c2929d688f879c159340477b3ddf9580a3dc69}
++    - row: 1
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 356, end: 394, excerpt_sha256: 
++          0dcf6159127761b986ace0789a44dc6593e0470e46ed53e1e5c193fe70dfc5c0}
++  sample_population:
++  - {name: engine-A}
++  - {name: alternate-A}
++- id: supports
++  reading: '{LlmBackend:backend} relates {Claim:claim}'
++  roles:
++  - {role_name: backend, object_type: llmbackend_type}
++  - {role_name: claim, object_type: claim_type}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 286, end: 317, excerpt_sha256: 
++        aea3328c612397a8cda9d1430461b1fd9f5fb4fe870a9d082a6ca08ced54b6d9}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 286, end: 317, excerpt_sha256: 
++          aea3328c612397a8cda9d1430461b1fd9f5fb4fe870a9d082a6ca08ced54b6d9}
++  sample_population:
++  - {backend: B-A, claim: C-A}
++  constraints:
++  - type: uniqueness
++    roles: [backend]
++    modality: alethic
++    status: proposed
++    source: imported
++    provenance:
++      spans:
++      - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 395, end: 435, excerpt_sha256: 
++          832ba34b1854a3dec20d83608d96f8f45067b850cdcae62972246691e4dc823a}
++      framework: AC4 fixture
++      artifact: A.txt
++      commit: f8017fc14c1447ec5e8083215ed36800e95106a9
++      sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4
++      anchor: Each backend supports at most one claim.
++- id: listed
++  reading: '{key:entry}'
++  roles:
++  - {role_name: entry, object_type: key}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 318, end: 355, excerpt_sha256: 
++        badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 318, end: 355, excerpt_sha256: 
++          badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42}
++  sample_population:
++  - {entry: shared}
++- id: reported_backend_name
++  reading: '{LlmBackendName:name}'
++  roles:
++  - {role_name: name, object_type: llmbackendname_type}
++  provenance:
++    spans:
++    - {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 436, end: 490, excerpt_sha256: 
++        be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 436, end: 490, excerpt_sha256: 
++          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++    - row: 1
++      span: {document_sha256: 96740a0cbb68b30122059c59c918e3ea99e517fa45ad0c01db54c539206113f4, start: 436, end: 490, excerpt_sha256: 
++          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++  derivation: derived
++  derivation_rule:
++    head: {name: $v}
++    body:
++    - fact_type: backend_name
++      bind: {name: $v}
++  sample_population:
++  - {name: engine-A}
++  - {name: alternate-A}
+diff --git a/tests/fixtures/consolidation/authored-roots/B.txt b/tests/fixtures/consolidation/authored-roots/B.txt
+new file mode 100644
+index 00000000..fb630ce0
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/B.txt
+@@ -0,0 +1,12 @@
++Study B uses Publication, LanguageModel, Claim, LocalFraction, LocalCount, ModelName, MethodName, Rate.
++Each work has exactly one measurement.
++W1 has numerator 8 and denominator 4.
++The rate is numerator divided by denominator. W1 has rate 2.
++A work qualifies when its rate exceeds 2.
++The backend name is engine-B.
++Backend B-B supports claim C-B.
++The method name is method-B.
++The shared catalogue entry is listed.
++Each backend supports at most one claim.
++Reported backend names are the observed backend names.
++Reported method names are the observed method names.
+diff --git a/tests/fixtures/consolidation/authored-roots/B.yaml b/tests/fixtures/consolidation/authored-roots/B.yaml
+new file mode 100644
+index 00000000..3b7b91e6
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/B.yaml
+@@ -0,0 +1,266 @@
++version: 5
++model_id: B
++source:
++  kind: prose
++  mode: unattended
++  reviewer: none
++  documents:
++  - {label: B.txt, sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d}
++includes:
++- {id: shared, path: seed.yaml, sha256: dbf26bf4dc4586256bd0c7a9715343625a7ab313f92616b91ffb69239a3d73e0}
++object_types:
++- id: publication_type
++  name: Publication
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: languagemodel_type
++  name: LanguageModel
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: claim_type
++  name: Claim
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: localfraction_type
++  name: LocalFraction
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: value
++  primitive: Integer
++  reference: {mode: unit-based, unit: percent, measure_type: percentage}
++- id: localcount_type
++  name: LocalCount
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: value
++  primitive: Integer
++  reference: {mode: unit-based, unit: items, measure_type: count}
++- id: modelname_type
++  name: ModelName
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: value
++  primitive: String
++- id: methodname_type
++  name: MethodName
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: value
++  primitive: String
++- id: rate_type
++  name: Rate
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 0, end: 103, excerpt_sha256: 
++        af3eea0acc6052e28bcf86b3fc47e2346d1b86abdd22215fa068d08f82313459}
++  kind: value
++  primitive: Float
++fact_types:
++- id: measurement
++  reading: '{Publication:work} relates {LocalFraction:numerator} relates {LocalCount:denominator}'
++  roles:
++  - {role_name: work, object_type: publication_type}
++  - {role_name: numerator, object_type: localfraction_type}
++  - {role_name: denominator, object_type: localcount_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 143, end: 180, excerpt_sha256: 
++        5d1ba48b53ff3357ea0783e820cb77635c4da2d3f07122c8524ddef29b4a23b5}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 143, end: 180, excerpt_sha256: 
++          5d1ba48b53ff3357ea0783e820cb77635c4da2d3f07122c8524ddef29b4a23b5}
++  sample_population:
++  - {work: W1, numerator: 8, denominator: 4}
++  constraints:
++  - type: uniqueness
++    roles: [work]
++    modality: alethic
++    status: proposed
++    source: imported
++    provenance:
++      spans:
++      - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 104, end: 142, excerpt_sha256: 
++          72f48b9fee329d27bd97db87fc7a525cdc1495fe4fe77910dd64162cf8c46e0b}
++      framework: AC4 fixture
++      artifact: B.txt
++      commit: fb630ce0d42bafff83fce64b9823e36ef5b8bf26
++      sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d
++      anchor: Each work has exactly one measurement.
++- id: rate
++  reading: '{Publication:work} relates {Rate:value}'
++  roles:
++  - {role_name: work, object_type: publication_type}
++  - {role_name: value, object_type: rate_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 181, end: 241, excerpt_sha256: 
++        14617d087a4006216455ec014f6405393243cd4d1737da99df7feaf61a128b4c}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 181, end: 241, excerpt_sha256: 
++          14617d087a4006216455ec014f6405393243cd4d1737da99df7feaf61a128b4c}
++  derivation: derived
++  derivation_rule:
++    body:
++    - fact_type: measurement
++      bind: {work: $w, numerator: $n, denominator: $d}
++    head:
++      work: $w
++      value:
++        fn: round
++        args:
++        - fn: div
++          args: [$n, $d]
++        - 2
++  sample_population:
++  - {work: W1, value: 2}
++- id: qualifies
++  reading: '{Publication:work}'
++  roles:
++  - {role_name: work, object_type: publication_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 242, end: 283, excerpt_sha256: 
++        7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
++  derivation: derived
++  derivation_rule:
++    body:
++    - fact_type: rate
++      bind: {work: $w, value: $v}
++    where:
++    - {operator: '>', left: $v, right: 2}
++    head: {work: $w}
++  sample_population: []
++- id: backend_name
++  reading: '{ModelName:name}'
++  roles:
++  - {role_name: name, object_type: modelname_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 284, end: 313, excerpt_sha256: 
++        3b62dd07cbab256ba3e71d538732bc079093c29e114976603061b744659c2422}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 284, end: 313, excerpt_sha256: 
++          3b62dd07cbab256ba3e71d538732bc079093c29e114976603061b744659c2422}
++  sample_population:
++  - {name: engine-B}
++- id: supports
++  reading: '{LanguageModel:backend} relates {Claim:claim}'
++  roles:
++  - {role_name: backend, object_type: languagemodel_type}
++  - {role_name: claim, object_type: claim_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 314, end: 345, excerpt_sha256: 
++        5b59f5f10c55f413ac1dc3cb736d02cc8e4ce9bbeafd9261a545dae19de6c298}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 314, end: 345, excerpt_sha256: 
++          5b59f5f10c55f413ac1dc3cb736d02cc8e4ce9bbeafd9261a545dae19de6c298}
++  sample_population:
++  - {backend: B-B, claim: C-B}
++  constraints:
++  - type: uniqueness
++    roles: [backend]
++    modality: alethic
++    status: proposed
++    source: imported
++    provenance:
++      spans:
++      - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 413, end: 453, excerpt_sha256: 
++          832ba34b1854a3dec20d83608d96f8f45067b850cdcae62972246691e4dc823a}
++      framework: AC4 fixture
++      artifact: B.txt
++      commit: fb630ce0d42bafff83fce64b9823e36ef5b8bf26
++      sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d
++      anchor: Each backend supports at most one claim.
++- id: method_name
++  reading: '{MethodName:name}'
++  roles:
++  - {role_name: name, object_type: methodname_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 346, end: 374, excerpt_sha256: 
++        0a28d8343ce83a313acc450657c1b37c4a4c1a1fd69fa75f64fac25dfab71551}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 346, end: 374, excerpt_sha256: 
++          0a28d8343ce83a313acc450657c1b37c4a4c1a1fd69fa75f64fac25dfab71551}
++  sample_population:
++  - {name: method-B}
++- id: listed
++  reading: '{key:entry}'
++  roles:
++  - {role_name: entry, object_type: key}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 375, end: 412, excerpt_sha256: 
++        badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 375, end: 412, excerpt_sha256: 
++          badaa9ebafec877a83565d96205de4c28f6cfedce334596afeb18ba71252ef42}
++  sample_population:
++  - {entry: shared}
++- id: reported_backend_name
++  reading: '{ModelName:name}'
++  roles:
++  - {role_name: name, object_type: modelname_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 454, end: 508, excerpt_sha256: 
++        be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 454, end: 508, excerpt_sha256: 
++          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++  derivation: derived
++  derivation_rule:
++    head: {name: $v}
++    body:
++    - fact_type: backend_name
++      bind: {name: $v}
++  sample_population:
++  - {name: engine-B}
++- id: reported_method_name
++  reading: '{MethodName:name}'
++  roles:
++  - {role_name: name, object_type: methodname_type}
++  provenance:
++    spans:
++    - {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 509, end: 561, excerpt_sha256: 
++        9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: b64783aeb2effe3be597d3df53eb80c9112633bd8c677af3924e5d3968e4da1d, start: 509, end: 561, excerpt_sha256: 
++          9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0}
++  derivation: derived
++  derivation_rule:
++    head: {name: $v}
++    body:
++    - fact_type: method_name
++      bind: {name: $v}
++  sample_population:
++  - {name: method-B}
+diff --git a/tests/fixtures/consolidation/authored-roots/C.txt b/tests/fixtures/consolidation/authored-roots/C.txt
+new file mode 100644
+index 00000000..1071f1f0
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/C.txt
+@@ -0,0 +1,9 @@
++Study C uses Paper, Percentage, ItemCount, ModelName, MethodName, Rate.
++Each work has exactly one measurement.
++W1 has numerator 9 and denominator 3.
++The rate is numerator divided by denominator. W1 has rate 3.
++A work qualifies when its rate exceeds 2.
++The backend name is engine-C.
++The method name is method-C.
++Reported backend names are the observed backend names.
++Reported method names are the observed method names.
+diff --git a/tests/fixtures/consolidation/authored-roots/C.yaml b/tests/fixtures/consolidation/authored-roots/C.yaml
+new file mode 100644
+index 00000000..496bed6a
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/C.yaml
+@@ -0,0 +1,211 @@
++version: 5
++model_id: C
++source:
++  kind: prose
++  mode: unattended
++  reviewer: none
++  documents:
++  - {label: C.txt, sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254}
++includes:
++- {id: shared, path: seed.yaml, sha256: dbf26bf4dc4586256bd0c7a9715343625a7ab313f92616b91ffb69239a3d73e0}
++object_types:
++- id: paper_type
++  name: Paper
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256: 
++        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
++  kind: entity
++  reference: {mode: popular, value_type: key}
++- id: percentage_type
++  name: Percentage
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256: 
++        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
++  kind: value
++  primitive: Integer
++  reference: {mode: unit-based, unit: percent, measure_type: percentage}
++- id: itemcount_type
++  name: ItemCount
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256: 
++        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
++  kind: value
++  primitive: Integer
++  reference: {mode: unit-based, unit: items, measure_type: count}
++- id: modelname_type
++  name: ModelName
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256: 
++        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
++  kind: value
++  primitive: String
++- id: methodname_type
++  name: MethodName
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256: 
++        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
++  kind: value
++  primitive: String
++- id: rate_type
++  name: Rate
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 0, end: 71, excerpt_sha256: 
++        c205f1a405e9a0f80e291e2880eea8d187123f87e26c7db9e846d579b75b39c8}
++  kind: value
++  primitive: Float
++fact_types:
++- id: measurement
++  reading: '{Paper:work} relates {Percentage:numerator} relates {ItemCount:denominator}'
++  roles:
++  - {role_name: work, object_type: paper_type}
++  - {role_name: numerator, object_type: percentage_type}
++  - {role_name: denominator, object_type: itemcount_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 111, end: 148, excerpt_sha256: 
++        e8298b136a7db11cca2a451d73daa6ff7416b88c6f3182624d67c69648acb33b}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 111, end: 148, excerpt_sha256: 
++          e8298b136a7db11cca2a451d73daa6ff7416b88c6f3182624d67c69648acb33b}
++  sample_population:
++  - {work: W1, numerator: 9, denominator: 3}
++  constraints:
++  - type: uniqueness
++    roles: [work]
++    modality: alethic
++    status: proposed
++    source: imported
++    provenance:
++      spans:
++      - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 72, end: 110, excerpt_sha256: 
++          72f48b9fee329d27bd97db87fc7a525cdc1495fe4fe77910dd64162cf8c46e0b}
++      framework: AC4 fixture
++      artifact: C.txt
++      commit: 1071f1f023a70618a25e2d050060f985c56a1078
++      sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254
++      anchor: Each work has exactly one measurement.
++- id: rate
++  reading: '{Paper:work} relates {Rate:value}'
++  roles:
++  - {role_name: work, object_type: paper_type}
++  - {role_name: value, object_type: rate_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 149, end: 209, excerpt_sha256: 
++        c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 149, end: 209, excerpt_sha256: 
++          c8a44d4b4c7122382171bfddf1d10c9d590a8e69281d3fdda278bd345ee1e7d6}
++  derivation: derived
++  derivation_rule:
++    body:
++    - fact_type: measurement
++      bind: {work: $w, numerator: $n, denominator: $d}
++    head:
++      work: $w
++      value:
++        fn: round
++        args:
++        - fn: div
++          args: [$n, $d]
++        - 2
++  sample_population:
++  - {work: W1, value: 3}
++- id: qualifies
++  reading: '{Paper:work}'
++  roles:
++  - {role_name: work, object_type: paper_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 210, end: 251, excerpt_sha256: 
++        7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 210, end: 251, excerpt_sha256: 
++          7b3a5c4e9f0ac30a9173ed11410c13710f24f8ec6c3f81adf84116eb94688ef0}
++  derivation: derived
++  derivation_rule:
++    body:
++    - fact_type: rate
++      bind: {work: $w, value: $v}
++    where:
++    - {operator: '>', left: $v, right: 2}
++    head: {work: $w}
++  sample_population:
++  - {work: W1}
++- id: backend_name
++  reading: '{ModelName:name}'
++  roles:
++  - {role_name: name, object_type: modelname_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 252, end: 281, excerpt_sha256: 
++        f56ac00c2655f6bb2da377c773e82b79a43a7a272ab69e37b81a383b1928740b}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 252, end: 281, excerpt_sha256: 
++          f56ac00c2655f6bb2da377c773e82b79a43a7a272ab69e37b81a383b1928740b}
++  sample_population:
++  - {name: engine-C}
++- id: method_name
++  reading: '{MethodName:name}'
++  roles:
++  - {role_name: name, object_type: methodname_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 282, end: 310, excerpt_sha256: 
++        53c7ef364ebf8b71092e35e3537e35629d6c07c87b1970ee2378fe49f3ea86da}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 282, end: 310, excerpt_sha256: 
++          53c7ef364ebf8b71092e35e3537e35629d6c07c87b1970ee2378fe49f3ea86da}
++  sample_population:
++  - {name: method-C}
++- id: reported_backend_name
++  reading: '{ModelName:name}'
++  roles:
++  - {role_name: name, object_type: modelname_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 311, end: 365, excerpt_sha256: 
++        be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 311, end: 365, excerpt_sha256: 
++          be2a20ac8f09a97f5df08b46622c9d474a7807c3ff04c203a58a18a523b9d840}
++  derivation: derived
++  derivation_rule:
++    head: {name: $v}
++    body:
++    - fact_type: backend_name
++      bind: {name: $v}
++  sample_population:
++  - {name: engine-C}
++- id: reported_method_name
++  reading: '{MethodName:name}'
++  roles:
++  - {role_name: name, object_type: methodname_type}
++  provenance:
++    spans:
++    - {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 366, end: 418, excerpt_sha256: 
++        9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0}
++    sample_spans:
++    - row: 0
++      span: {document_sha256: 338bde4637becac6bd5b9612d914a68d0a5a893ff78af3cb1a434986b16be254, start: 366, end: 418, excerpt_sha256: 
++          9276b8c22ef52e27d7a022aecaee63087af30db64a5409956e4e993a707e55d0}
++  derivation: derived
++  derivation_rule:
++    head: {name: $v}
++    body:
++    - fact_type: method_name
++      bind: {name: $v}
++  sample_population:
++  - {name: method-C}
+diff --git a/tests/fixtures/consolidation/authored-roots/expected.json b/tests/fixtures/consolidation/authored-roots/expected.json
+new file mode 100644
+index 00000000..a01fb4a0
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/expected.json
+@@ -0,0 +1,170 @@
++{
++  "groups": {
++    "work": {
++      "A": "Work",
++      "B": "Publication",
++      "C": "Paper"
++    },
++    "backend": {
++      "A": "LlmBackend",
++      "B": "LanguageModel"
++    },
++    "claim": {
++      "A": "Claim",
++      "B": "Claim"
++    },
++    "percent": {
++      "A": "Percent",
++      "C": "Percentage"
++    },
++    "count": {
++      "A": "Count",
++      "C": "ItemCount"
++    },
++    "backend-name": {
++      "A": "LlmBackendName",
++      "B": "ModelName",
++      "C": "ModelName"
++    },
++    "method-name": {
++      "B": "MethodName",
++      "C": "MethodName"
++    }
++  },
++  "rows": {
++    "A": {
++      "measurement": [
++        {
++          "work": "W1",
++          "numerator": 6,
++          "denominator": 2
++        }
++      ],
++      "rate": [
++        {
++          "work": "W1",
++          "value": 3
++        }
++      ],
++      "qualifies": [
++        {
++          "work": "W1"
++        }
++      ],
++      "backend_name": [
++        {
++          "name": "engine-A"
++        },
++        {
++          "name": "alternate-A"
++        }
++      ],
++      "supports": [
++        {
++          "backend": "B-A",
++          "claim": "C-A"
++        }
++      ],
++      "listed": [
++        {
++          "entry": "shared"
++        }
++      ],
++      "reported_backend_name": [
++        {
++          "name": "engine-A"
++        },
++        {
++          "name": "alternate-A"
++        }
++      ]
++    },
++    "B": {
++      "measurement": [
++        {
++          "work": "W1",
++          "numerator": 8,
++          "denominator": 4
++        }
++      ],
++      "rate": [
++        {
++          "work": "W1",
++          "value": 2
++        }
++      ],
++      "qualifies": [],
++      "backend_name": [
++        {
++          "name": "engine-B"
++        }
++      ],
++      "supports": [
++        {
++          "backend": "B-B",
++          "claim": "C-B"
++        }
++      ],
++      "method_name": [
++        {
++          "name": "method-B"
++        }
++      ],
++      "listed": [
++        {
++          "entry": "shared"
++        }
++      ],
++      "reported_backend_name": [
++        {
++          "name": "engine-B"
++        }
++      ],
++      "reported_method_name": [
++        {
++          "name": "method-B"
++        }
++      ]
++    },
++    "C": {
++      "measurement": [
++        {
++          "work": "W1",
++          "numerator": 9,
++          "denominator": 3
++        }
++      ],
++      "rate": [
++        {
++          "work": "W1",
++          "value": 3
++        }
++      ],
++      "qualifies": [
++        {
++          "work": "W1"
++        }
++      ],
++      "backend_name": [
++        {
++          "name": "engine-C"
++        }
++      ],
++      "method_name": [
++        {
++          "name": "method-C"
++        }
++      ],
++      "reported_backend_name": [
++        {
++          "name": "engine-C"
++        }
++      ],
++      "reported_method_name": [
++        {
++          "name": "method-C"
++        }
++      ]
++    }
++  }
++}
+diff --git a/tests/fixtures/consolidation/authored-roots/seed.yaml b/tests/fixtures/consolidation/authored-roots/seed.yaml
+new file mode 100644
+index 00000000..016d78f0
+--- /dev/null
++++ b/tests/fixtures/consolidation/authored-roots/seed.yaml
+@@ -0,0 +1,4 @@
++version: 1
++object_types:
++- {id: key, name: Key, kind: value, primitive: String}
++fact_types: []
+diff --git a/tests/test_authored_model_acceptance.py b/tests/test_authored_model_acceptance.py
+new file mode 100644
+index 00000000..08e68abe
+--- /dev/null
++++ b/tests/test_authored_model_acceptance.py
+@@ -0,0 +1,470 @@
++"""Public AC4 workload for the seven reported authored-model equivalences."""
++
++import hashlib
++import json
++from collections import Counter
++from copy import deepcopy
++from itertools import combinations
++from pathlib import Path
++
++import pytest
++from ruamel.yaml import YAML
++from support.cli_runner import run_main
++from test_cross_model_consolidation import driver, finder, submit
++
++from gnd.address import positional_constraint_ref
++from gnd.checker import check, structured_extension_view
++from gnd.model import load_model
++from gnd.model_index import ModelIndex
++from gnd.population import load_population_bytes
++
++FIXTURE = Path(__file__).parent / "fixtures/consolidation/authored-roots"
++EXPECTED = json.loads((FIXTURE / "expected.json").read_bytes())
++GROUPS = EXPECTED["groups"]
++ALL = tuple(GROUPS)
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def save(path, data):
++    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
++    return path
++
++
++def route(folder, capsys, selected, order="ABC", *, fixture=FIXTURE, mapping=False):
++    folder.mkdir(exist_ok=True)
++    inputs = [fixture / f"{label}.yaml" for label in order]
++    docs = [v for label in order for v in ("--document", fixture / f"{label}.txt")]
++    query = [*inputs, *docs]
++    result = finder(*query, "--inventory")
++    assert result.returncode == 0, result.stderr
++    inventory = json.loads(result.stdout)
++    subject = inventory["subject"]
++    origins = {digest(path): path.stem for path in inputs}
++    coords = {
++        (origins[r["origin"]], r["local_id"]): r["alias"]
++        for r in inventory["origin_table"]["declarations"]
++        if r["origin"] in origins
++    }
++    origins_by_label = {label: sha for sha, label in origins.items()}
++    named_types = {
++        (path.stem, obj["name"]): obj["id"]
++        for path in inputs
++        for obj in ModelIndex.for_model(load_model(path)).object_types_by_id().values()
++    }
++    members = {
++        k: [coords[label, named_types[label, name]] for label, name in GROUPS[k].items()]
++        for k in selected
++    }
++    nominations = [
++        {
++            "members": group,
++            "relation": "equivalent",
++            "rationale": f"Reviewed public analogue for {k}.",
++            "evidence": [{"declaration": a, "member": a, "bearing": "supports"} for a in group],
++        }
++        for k, group in members.items()
++    ]
++    query.extend(
++        [
++            "--nominations",
++            save(
++                folder / "nominations.json",
++                {"version": 2, "subject": subject, "groups": nominations},
++            ),
++        ]
++    )
++
++    def row(label, local):
++        return {"origin": origins_by_label[label], "fact": coords[label, local], "row": 0}
++
++    same_results = []
++    if mapping:
++        proposal = {
++            "target": "catalogue entry",
++            "rationale": "Both papers report the same listed entry.",
++            "sources": [
++                {
++                    "fact": coords[label, "listed"],
++                    "roles": {"entry": {"disposition": "role", "target": "entry"}},
++                }
++                for label in "AB"
++            ],
++            "players": {"entry": "catalogue key"},
++        }
++        query.extend(
++            [
++                "--mappings",
++                save(
++                    folder / "mapping.json",
++                    {"version": 2, "subject": subject, "mappings": [proposal]},
++                ),
++            ]
++        )
++        same_results = [[row(label, "listed") for label in "AB"]]
++    report = finder(*query)
++    assert report.returncode == 0, report.stderr
++    offers = [
++        g
++        for g in json.loads(report.stdout)["groups"]
++        if g["signal"] in ("proposed-mapping", "nominated")
++    ]
++    assert len(offers) == len(selected) + int(mapping)
++    args = [*query, "--review-dir", folder / "review"]
++    driver(capsys, *args)
++    pairs = (
++        [
++            {
++                "left": {**row(a, "measurement"), "role": "work"},
++                "right": {**row(b, "measurement"), "role": "work"},
++                "rationale": "W1 denotes the same work.",
++            }
++            for a, b in combinations("ABC", 2)
++        ]
++        if "work" in selected
++        else []
++    )
++    choices = {
++        "version": 2,
++        "subject": subject,
++        "identity_pairs": pairs,
++        "same_results": same_results,
++        "retain_source_roles": [],
++        "lift_constraints": [],
++        "equivalent_types": list(members.values()),
++    }
++    opts = [
++        *args,
++        "--publication-choices",
++        save(folder / "choices.json", choices),
++        "--destination",
++        folder / "out",
++    ]
++    error = driver(capsys, *opts, "--preview", expected=3)
++    assert "current correspondence approval" in error, error
++    assert not (folder / "out").exists()
++    for g in offers:
++        offer = driver(capsys, *args, "--group-id", g["group_id"])
++        extra = (
++            {"approved_players": g["evidence"]["players"]}
++            if g["signal"] == "proposed-mapping"
++            else {}
++        )
++        decision = submit(
++            folder / "decision.json",
++            offer,
++            "accept-correspondence",
++            rationale="Same source meaning.",
++            **extra,
++        )
++        driver(capsys, *args, "--decision", decision)
++    return opts, coords, members
++
++
++def publish(folder, capsys, opts, monkeypatch=None):
++    subject = driver(capsys, *opts, "--preview")["approval_subject"]
++    auth = save(
++        folder / "approval.json",
++        {**subject, "actor": "fixture-reviewer", "scope": "AC4 acceptance"},
++    )
++    wrong = folder / "wrong"
++    assert "exact" in driver(capsys, *opts[:-1], wrong, "--approve", auth, expected=3)
++    assert not wrong.exists()
++    driver(capsys, *opts, "--approve", auth)
++    if monkeypatch:
++        from gnd.evolve import publication
++
++        rename = publication._rename_noreplace
++
++        def interrupt(*args, **kwargs):
++            rename(*args, **kwargs)
++            raise OSError("AC4 interruption after rename")
++
++        with monkeypatch.context() as m:
++            m.setattr(publication, "_rename_noreplace", interrupt)
++            assert "interruption" in driver(capsys, *opts, "--publish", expected=3)
++    else:
++        driver(capsys, *opts, "--publish")
++    dest = folder / "out"
++    hashes = {p.relative_to(dest).as_posix(): digest(p) for p in dest.rglob("*") if p.is_file()}
++    first = driver(capsys, *opts, "--recover")
++    assert first == driver(capsys, *opts, "--recover")
++    assert hashes == {
++        p.relative_to(dest).as_posix(): digest(p) for p in dest.rglob("*") if p.is_file()
++    }
++    save(folder / "evidence.json", {"preview": subject, "receipt": first, "artifacts": hashes})
++    return dest
++
++
++def read(dest, name):
++    return json.loads((dest / name).read_bytes())
++
++
++def assert_equivalences(dest, coords, members):
++    aliases = read(dest, "origin-table.json")["aliases"]
++    expected = {a: frozenset(g) for g in members.values() for a in g}
++    index = ModelIndex.for_model(load_model(dest / "model.orm.json"))
++    assert all(index.object_type(aliases[a]) is not None for a in expected)
++    for a in coords.values():
++        assert {b for b in coords.values() if aliases[a] == aliases[b]} == expected.get(a, {a})
++
++
++@pytest.fixture(autouse=True)
++def immutable_sources():
++    before = {p: digest(p) for p in FIXTURE.iterdir() if p.is_file()}
++    yield
++    assert all(digest(p) == h for p, h in before.items())
++
++
++@pytest.mark.parametrize("group", ALL)
++def test_one_equivalence(tmp_path, capsys, group):
++    opts, coords, members = route(tmp_path, capsys, [group])
++    dest = publish(tmp_path, capsys, opts)
++    assert_equivalences(dest, coords, members)
++
++
++def test_combined(tmp_path, capsys, monkeypatch):
++    snapshots = []
++    for order in ("ABC", "CBA"):
++        folder = tmp_path / order
++        opts, coords, members = route(folder, capsys, ALL, order, mapping=True)
++        dest = publish(folder, capsys, opts, monkeypatch if order == "CBA" else None)
++        assert_equivalences(dest, coords, members)
++        snapshots.append(inspect_combined(dest, coords))
++        save(folder / "observations.json", snapshots[-1])
++    assert snapshots[0] == snapshots[1]
++    assert (
++        read(tmp_path, "ABC/approval.json")["preview_sha256"]
++        != read(tmp_path, "CBA/approval.json")["preview_sha256"]
++    )
++
++
++def population(model, facts):
++    payload = {
++        "population": {"model": "model.orm.json", "source": "fixture", "covers": sorted(facts)},
++        "facts": facts,
++    }
++    return load_population_bytes(
++        json.dumps(payload).encode(), source="acceptance.json", model=model
++    )
++
++
++def freeze(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"))
++
++
++def bag(rows):
++    return Counter(tuple(sorted(row.items())) for row in rows)
++
++
++def assert_recovered_rule(rule, inverse, original):
++    # The fixed corpus uses positive atoms. Compare every other field unchanged.
++    copy = deepcopy(rule)
++    for atom in copy["body"]:
++        atom["fact_type"] = inverse[atom["fact_type"]]
++    assert copy == original
++    return copy
++
++
++def assert_witnesses(observed, expected):
++    assert Counter(map(freeze, observed)) == Counter(map(freeze, expected))
++
++
++def inspect_combined(dest, coords):
++    aliases = read(dest, "origin-table.json")["aliases"]
++    origin = {digest(FIXTURE / f"{label}.yaml"): label for label in "ABC"}
++    model = load_model(dest / "model.orm.json")
++    index = ModelIndex.for_model(model)
++    facts = read(dest, "population.json")["facts"]
++    occurrences = read(dest, "occurrences.json")
++    attributions = read(dest, "verbalization/attributions.json")
++    wanted = []
++    normalized = {}
++    targets = {}
++
++    def coord(w):
++        return [origin[w["origin"]], w["fact"], w["row"], w["span_index"], w["span"]]
++
++    for sha, label in origin.items():
++        source = load_model(FIXTURE / f"{label}.yaml")
++        src_index = ModelIndex.for_model(source)
++        names = {f["id"]: aliases[coords[label, f["id"]]] for f in src_index.iter_fact_types()}
++        inverse = {v: k for k, v in names.items()}
++        expect = EXPECTED["rows"][label]
++        projection = read(dest, f"views/{sha}/projections.json")
++        assert projection == {k: v for k, v in expect.items() if v}
++        normalized[label] = {"projection": projection, "rules": {}, "answers": {}, "checks": {}}
++        for f in src_index.iter_fact_types():
++            local = f["id"]
++            assert f["sample_population"] == expect[local]
++            for loc in f["provenance"].get("sample_spans", []):
++                wanted.append([label, local, loc["row"], 0, loc["span"]])
++            if local == "listed":
++                continue
++            target = names[local]
++            targets[label, local] = target
++            published_fact = index.fact_type(target)
++            assert [(r["role_name"], r["object_type"]) for r in published_fact["roles"]] == [
++                (r["role_name"], aliases[coords[label, r["object_type"]]]) for r in f["roles"]
++            ]
++            assert bag(facts[target]) == bag(expect[local])
++            if rule := f.get("derivation_rule"):
++                published = index.fact_type(target)["derivation_rule"]
++                actual = assert_recovered_rule(published, inverse, rule)
++                normalized[label]["rules"][local] = actual
++                if local == "rate":
++                    altered = deepcopy(published)
++                    altered["head"]["value"]["args"][1] += 1
++                    with pytest.raises(AssertionError):
++                        assert_recovered_rule(altered, inverse, rule)
++        for changed in (False, True):
++            original = deepcopy(expect)
++            merged = deepcopy(facts)
++            if changed:
++                merged[aliases[coords["A", "measurement"]]][0]["numerator"] = 2
++                if label == "A":
++                    original["measurement"][0]["numerator"] = 2
++            source_ext = structured_extension_view(source, population(source, original))
++            dest_ext = structured_extension_view(model, population(model, merged))
++            for local in normalized[label]["rules"]:
++                answers = list(map(dict, dest_ext.facts[names[local]]))
++                expected = expect[local]
++                if changed and label == "A" and local in ("rate", "qualifies"):
++                    expected = [{"work": "W1", "value": 1}] if local == "rate" else []
++                assert (
++                    bag(expected) == bag(answers) == bag(list(map(dict, source_ext.facts[local])))
++                )
++                normalized[label]["answers"][f"{int(changed)}/{local}"] = answers
++        source_verdicts = check(source, population(source, expect)).verdicts
++        dest_verdicts = check(model, population(model, facts)).verdicts
++
++        for f in src_index.iter_fact_types():
++            for pos, _ in enumerate(f.get("constraints", [])):
++                local = f["id"]
++                ref = positional_constraint_ref(names[local], pos)
++                src_ref = positional_constraint_ref(local, pos)
++                assert [r.verdict for r in source_verdicts if r.constraint_ref == src_ref] == [
++                    "pass"
++                ]
++                assert [r.verdict for r in dest_verdicts if r.constraint_ref == ref] == ["pass"]
++                normalized[label]["checks"][src_ref] = "pass"
++        dirty = deepcopy(facts)
++        dirty[names["measurement"]].append({"work": "W1", "numerator": 100, "denominator": 2})
++        failed = [
++            v.constraint_ref
++            for v in check(model, population(model, dirty)).verdicts
++            if v.verdict == "fail"
++        ]
++        assert positional_constraint_ref(names["measurement"], 0) in failed
++    observed = [coord(w) for w in occurrences]
++    attributed = [coord(w) for row in attributions for w in row["source_occurrences"]]
++    assert_witnesses(observed, wanted)
++    assert_witnesses(attributed, wanted)
++    incomplete = list(attributed)
++    incomplete.remove(next(w for w in incomplete if w[:2] == ["B", "listed"]))
++    with pytest.raises(AssertionError):
++        assert_witnesses(incomplete, wanted)
++    for w in occurrences:
++        label = origin[w["origin"]]
++        row = EXPECTED["rows"][label][w["fact"]][w["row"]]
++        bindings = w["bindings"]
++        assert not w["drops"]
++        values = {
++            b["source_role"]: facts[b["target_fact"]][b["target_row"]][b["target_role"]]
++            for b in bindings
++        }
++        assert values == row
++        if w["fact"] != "listed":
++            assert all(
++                b["target_fact"] == targets[label, w["fact"]]
++                and b["target_role"] == b["source_role"]
++                for b in bindings
++            )
++    shared = [r for r in attributions if len(r["source_occurrences"]) > 1]
++    assert len(shared) == 1
++    mapped = shared[0]
++    assert {(origin[w["origin"]], w["fact"]) for w in mapped["source_occurrences"]} == {
++        ("A", "listed"),
++        ("B", "listed"),
++    }
++    assert (
++        len(facts[mapped["target_fact"]]) == 1
++        and facts[mapped["target_fact"]][0]["entry"] == "shared"
++    )
++    ids = read(dest, "identities.json")
++    shared_keys = [r for r in ids.values() if r["source_value"] == "W1"]
++    assert {origin[r["origin"]] for r in shared_keys} == set("ABC")
++    assert len({r["identity_group"] for r in shared_keys}) == 1
++    assert set(facts) == set(targets.values()) | {mapped["target_fact"]}
++    normalized["witnesses"] = sorted(observed, key=freeze)
++    return normalized
++
++
++def test_refusals(tmp_path, capsys):
++    import shutil
++
++    copy = tmp_path / "fixture"
++    shutil.copytree(FIXTURE, copy)
++    source = copy / "C.yaml"
++    yaml = YAML()
++    doc = yaml.load(source)
++    obj = next(o for o in doc["object_types"] if o["name"] == "Percentage")
++    obj["reference"]["unit"] = "fraction"
++    yaml.dump(doc, source)
++    before = {p: digest(p) for p in copy.iterdir() if p.is_file()}
++    opts, _, _ = route(tmp_path / "units", capsys, ["percent"], fixture=copy)
++    assert "matching reference" in driver(capsys, *opts, "--preview", expected=3)
++    assert not opts[-1].exists()
++    assert all(digest(p) == sha for p, sha in before.items())
++    opts, _, _ = route(tmp_path / "identity", capsys, ["work"])
++    choices = opts[opts.index("--publication-choices") + 1]
++    changed = json.loads(choices.read_bytes())
++    changed["identity_pairs"].pop()
++    save(choices, changed)
++    assert "transitive" in driver(capsys, *opts, "--preview", expected=3)
++    assert not opts[-1].exists()
++    # The mapped catalogue entry becomes an input to a carried fact in A.
++    shutil.copyfile(FIXTURE / "C.yaml", source)
++    path = copy / "A.yaml"
++    doc = yaml.load(path)
++    listing = next(f for f in doc["fact_types"] if f["id"] == "listed")
++    carried = deepcopy(listing)
++    carried.update(
++        id="copied_entry",
++        derivation="derived",
++        derivation_rule={
++            "body": [{"fact_type": "listed", "bind": {"entry": "$x"}}],
++            "head": {"entry": "$x"},
++        },
++    )
++    doc["fact_types"].append(carried)
++    yaml.dump(doc, path)
++    before = {p: digest(p) for p in copy.iterdir() if p.is_file()}
++    opts, _, _ = route(tmp_path / "widened", capsys, ALL, fixture=copy, mapping=True)
++    assert "wholly carried input listed" in driver(capsys, *opts, "--preview", expected=3)
++    assert not opts[-1].exists()
++    assert all(digest(p) == sha for p, sha in before.items())
++    result = finder(*(FIXTURE / f"{label}.yaml" for label in "ABC"), "--max-pairs", "0")
++    assert result.returncode == 19 and not json.loads(result.stdout)["complete"]
++
++
++@pytest.mark.parametrize("label", "ABC")
++def test_source_cli(tmp_path, label):
++    model = FIXTURE / f"{label}.yaml"
++    document = FIXTURE / f"{label}.txt"
++    rows = EXPECTED["rows"][label]
++    pop = save(
++        tmp_path / "population.json",
++        {
++            "population": {"model": model.name, "source": "fixture", "covers": sorted(rows)},
++            "facts": rows,
++        },
++    )
++    for args in (
++        ["validate", model, "--document", document, "--require-documents"],
++        ["check", model, pop, "--format", "json"],
++    ):
++        run = run_main(list(map(str, args)))
++        assert run.returncode == 0, run.stderr or run.stdout

@@ -1,0 +1,52 @@
+{
+  "case": "documents",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "ac71ad0680d794f2d56e25a56f293ac055d4a89b0d4cd150bae220e1cb572d94",
+  "input_model_sha256": "086737784f1aed6a03fcdc2c19e0aa416117652d6eb60718bcf0e13567b9313b",
+  "response_text_sha256": "dffd945a7d95b017f1452e28c7ae189bc6f82c41d96ba182b7b7fc6227239fe7",
+  "cost_usd": 0.063675,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "distinct",
+      [
+        "edition",
+        "work"
+      ]
+    ],
+    [
+      "equivalent",
+      [
+        "paper",
+        "publication",
+        "work"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 3,
+  "pairs_required": 3,
+  "false_equivalences": 0,
+  "work": {
+    "items": 283,
+    "pairs": 17
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.063675,
+      "duration_ms": 37834,
+      "is_error": false,
+      "raw_response_sha256": "f1c1a50fd31ae1ec0a5da15daa7a131aed16429af92b1907e65641a115fc0485"
+    }
+  ]
+}

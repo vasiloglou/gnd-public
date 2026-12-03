@@ -306,7 +306,12 @@ def _run_validate_raw(
             model._references = resolve_context(model, references)
         if coordinate is None:
             document = model.model_dump(exclude={"warnings"})
-            issues = model_module.semantic_validate(document)
+            if model.version == 6 and model.includes:
+                from gnd.model._documents import model_wire
+
+                issues = model_module._model_warnings(model_wire(model), model._provenance)
+            else:
+                issues = model_module.semantic_validate(document)
             errors = [issue for issue in issues if issue.severity == "error"]
             if errors:
                 raise ModelValidationError(
@@ -333,13 +338,21 @@ def _run_validate_raw(
         )
 
     schema_version = report_module.payload_schema_version(model)
-    payload = build(0, warnings=model.warnings)
+    from gnd.vocabulary import reading_collisions
+
+    warnings = list(model.warnings)
+    for group in reading_collisions(model):
+        warnings.append(ValidationIssue(
+            path="fact_types", rule_id="fact:identical-reading", severity="warning",
+            message="Identical forward reading and ordered role players: " + ", ".join(group["members"]),
+        ))
+    payload = build(0, warnings=warnings)
     return _finalize(
         payload,
         exit_code=0,
         fallback=lambda failure: build(EXIT_INTERNAL, error=failure),
         model=model,
-        warnings=tuple(model.warnings),
+        warnings=tuple(warnings),
     )
 
 
@@ -900,6 +913,8 @@ def diff(
     references_b: BoundReferenceContext | None = None,
 ) -> dict[str, Any]:
     """Read two models and optionally one directory of population documents."""
+    from gnd.artifacts import ArtifactError
+
     unredacted = _values_allowed(unredacted, "unredacted=True")
     from dataclasses import replace  # noqa: F811 -- historical compatibility binding
     from importlib.resources import files
@@ -929,6 +944,9 @@ def diff(
                 bound_model._references = resolve_context(bound_model, context)
     except OSError:
         raise
+    except ArtifactError as error:
+        # Artifact subclasses carry internal detail. The diff API exposes the family.
+        raise DiffError("diff:invalid-model:ArtifactError") from error
     except Exception as error:  # model parser boundary
         raise DiffError(f"diff:invalid-model:{type(error).__name__}") from error
     try:

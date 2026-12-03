@@ -1,0 +1,28 @@
+{
+  "case": "ferry",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "004e63fe388c4166055b54ece2de655893b8fa2efcfd07afc111f40fbf6a9066",
+  "input_model_sha256": "bac00ac77fc35adb4975ccdc0f4fcf6a0ae3d9b0ae97b116119466384f512022",
+  "response_text_sha256": "52722154bdb5cb33834b2da7c0d78fc3555595aaee3e4652175a1394347609d0",
+  "cost_usd": 0.103851,
+  "pass": false,
+  "finder_exit": 3,
+  "driver_exit": 3,
+  "error": "ERROR: consolidation refused: duplicate or invalid nomination members",
+  "grading_error": "finder refused the submission",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.103851,
+      "duration_ms": 73911,
+      "is_error": false,
+      "raw_response_sha256": "315f55941bdfa93d528eeb6cdfcf69a5fe5952b70044b9078b7ff683508bfadf"
+    }
+  ]
+}

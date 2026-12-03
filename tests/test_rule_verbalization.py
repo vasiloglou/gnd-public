@@ -96,6 +96,15 @@ def test_t1b_path_input_equals_loaded(path: Path) -> None:
     assert api.verbalize_rules(str(path)) == api.verbalize_rules(loaded)
 
 
+def test_component_projection_renders_its_selected_field_and_source() -> None:
+    path = ROOT / "tests/fixtures/typed-populations/structured.orm.yaml"
+    model = load_model(str(path))
+    rule, = render_rule_verbalizations(model, fact_types=["observed_region"])
+    assert rule.status == "rendered"
+    assert "region = component region of $k" in rule.text
+    assert _parity(_line(render_model_verbalization(model), "observed_region"), rule.text)
+
+
 # T2, T3, T3b
 
 

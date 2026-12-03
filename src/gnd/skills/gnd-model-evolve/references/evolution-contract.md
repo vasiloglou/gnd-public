@@ -4,6 +4,8 @@ This reference defines the public request, evidence, command, path, and exit con
 [`../SKILL.md`](../SKILL.md). Read the shared [`../../gnd-orm-core/SKILL.md`](../../gnd-orm-core/SKILL.md)
 for ORM-YAML and population syntax; this file does not restate that schema.
 
+A valid proposal whose operations leave the authored model unchanged is refused at preview with exit 3 and reason `evolve:no-change`. This includes cancelling operations and changes in serialization alone. The host can discard the proposal. When the host requests operation outcomes, the refusal report names the no-change gate and retains each operation’s individual verdict.
+
 ## Contents
 
 1. [Transaction and command sequence](#1-transaction-and-command-sequence)
@@ -434,7 +436,7 @@ written, the refusal and its exit are exactly as without the option, and `--outc
 `proposal_sha256`, `before_model` (as the preview has it), `refusal` (`gate`, `exit`, `message`
 as printed) and `operation_outcomes`. A candidate-validation refusal is tied to operations through
 its issues' paths, and D-12 then runs over the parsed candidate too, so its refusals are named in
-the same report. An include-analysis refusal writes its radius to `--out` and the report too. Every other gate refuses the proposal whole: each operation is `unassessed`.
+the same report. An include-analysis refusal writes its radius to `--out` and the report too. The `no-change` gate runs after individual checks and retains their verdicts, including policy refusals. Earlier whole-proposal refusals mark each operation `unassessed`.
 `admitted` in a report means every gate ran; with no policy requested the policy is not counted.
 A refusal before the current model is read (a stale model identity, an incomplete evolution)
 writes no report.
@@ -758,3 +760,22 @@ destinations. This is single-leaf CAS, with no multi-file atomicity claim.
 Include-bearing linked-project evolution remains refused.
 
 Within a document, separate observations of the same typed tuple require disjoint citation intervals. Narrowing a previous citation adds no evidence.
+
+
+### Identical forward readings
+
+When a preview creates a new pair of indistinguishable fact IDs, the optional `reading_collisions` array gives the rendered forward reading, the ordered player IDs including repetitions, the sorted final members, the added IDs and the earlier groups of pre-existing members. Two old members in different prior groups now collide for the first time. Each new ID also collides with the other final members. A rename preserves the previous membership of a fact. An unchanged group produces no entry. For a ring relation, opposite role names can still render the same sentence with the same players. The score measures the shared reading and leaves the direction and meaning to the reviewer. Preview and apply still accept a deliberately shared reading. Ordinary `gnd validate` reports one `fact:identical-reading` warning for each current group, naming its fact IDs.
+
+### Evidence for a proposed kind
+
+Use `gnd evolve preview --kind-report` to examine added entities and newly declared subtype links. The optional JSON field `kind_report` records each entity's sample source, distinct reference count, singleton name comparison and direct new supertypes. A proposed CoffeeBench with two observations of the same “Coffee-Bench” reference yields one distinct reference and an exact normalized name. PAINT in PAINTMethod is a weaker whole-token modifier. Three distinct LargeAudioLanguageModel references yield the multiple grade. An existing type acquiring a supertype draws on candidate rows including retained samples.
+
+The alternatives name added and existing entity IDs and give the signals behind each comparison. Whole-token suffix, near-name, and applicable unit and counted-noun signals support inspection. Both report switches can be selected together. The default work budget is 100000 declarations, bindings and comparisons in total. A partial report marks incomplete sample scans explicitly. Missing witnesses in a partial result cannot establish absence.
+
+A complete scan distinguishes zero observed references from sample bindings it cannot resolve. The latter carry an unresolved count and withhold lexical grades. Direct references use their declared population primitive, so numeric 1 and 1.0 denote one Number. The report follows explicit renames and compares surviving pre-existing entities by their original names and reference schemes.
+
+Version 2 of the kind report includes `fact_matches`. Each witness names the added fact, an existing fact with its original reading, and the substitution of new player IDs into surviving existing kinds. For example, replacing GoldCustomer with Customer and LargeOrder with Order can match “Customer prepares Order”. “GoldCustomer collects LargeOrder” can still mean a different relation. Repeated occurrences of one new kind share a substitution. Several different new kinds may map to one existing kind. Each compatible mapping is reported on a complete scan. The shared work counters include substitution search, including attempted assignments and the mappings emitted. Inspect `complete` before interpreting an empty or apparently unique result. Version 1 previews retain their historical interpretation during apply.
+
+In a fact match, existing and reading describe the base snapshot. The candidate_fact field names the surviving candidate identity, including a rename, and is null if the proposal removed or replaced that fact. candidate_reading_and_players_match tells whether the original reading and player multiset still hold in the candidate. The substitutions field uses candidate object IDs. A historical witness alone cannot establish a current relation. Each emitted witness also pays for its repeated reading and IDs, so long readings can exhaust the same work budget sooner.
+
+Version 2 charges one unit per operation during the object-lineage scan and one per operation during the fact-lineage scan, plus one for each consumed kind alternative. A signature visit pays one plus arity before traversing the roles. This includes the base target, its extant candidate counterpart when the reading agrees, and each relevant added fact. A target multiset comparison costs one plus arity. Each attempted assignment costs one, including a branch rejected for insufficient multiplicity. Each emitted row costs one plus the number of mapping entries plus the ceiling of the number of output text characters divided by eight. The character count includes the added ID, base ID, current ID if any, original reading, and every key and value in the mapping. All counters share the configured limit. The count bounds admitted operations and payload expansion, and is not a wall-clock measurement.

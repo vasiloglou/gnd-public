@@ -1,0 +1,814 @@
+{
+  "schema_version": 1,
+  "run_sha256": "da7067e3294d760fdf602894f18f00209e83e234f02a56d3aaa541343f9e328d",
+  "summary": "Four reviewers returned valid opinions and requested revisions. They identified missing public contracts for collision deltas, evidence completeness and substitution witnesses.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "title": "Expose substitution results through the public kind report",
+      "summary": "Specify the EG4 command and option in the public contract.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg4-public-surface-unspecified"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG4-PUBLIC-INVOKE"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "title": "Pin EG2 output contracts",
+      "summary": "Require text and machine representations and compatibility fixtures before implementation.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-output-contract-unpinned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg2-wire-pin-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G3",
+      "title": "Require parallel-kind positives",
+      "summary": "Require the three motivating new-to-existing kind pairs and negative controls for each emitted signal.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-acceptance-vacuous-for-parallel-kinds"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-kind-pair-verdicts-and-token-signal"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-open-signal-set-acceptance"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg3-minimum-signal-set"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G4",
+      "title": "Represent collision deltas compactly",
+      "summary": "Partition each final equality class by its preimage class. Avoid enumerating pairs.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-pairs-vs-compact-groups"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-preview-pairs-vs-compact-groups"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G5",
+      "title": "Define distinct sample references",
+      "summary": "Count exact structural reference identities before normalization. Only a complete scan with one distinct reference permits a singleton signal.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-singleton-threshold-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-normalization-and-distinctness"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "singleton-distinct-reference-key"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G6",
+      "title": "Define complete substitution witnesses",
+      "summary": "Specify the mapping domain, repeated players, many-to-one replacements, exhaustiveness and safe pruning.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg4-substitution-coverage-and-mapping"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG4-COMPLETE-WITNESSES"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-substitution-consistency-rule"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg4-witness-plausible-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G7",
+      "title": "Diff direct subtype edges",
+      "summary": "Compare authored child-parent pairs in the base and candidate and test a redundant but newly explicit edge.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-subtype-edge-novelty"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG3-SUBTYPE-EDGE-IDENTITY"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "G8",
+      "title": "Specify ordered collision equality",
+      "summary": "Name the forward reading renderer and the ordered role-player sequence, preserving duplicates.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-equality-key-ambiguous"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-collision-key-composition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G9",
+      "title": "Meter kind comparisons and sample evidence",
+      "summary": "Charge work before scanning, expose incomplete evidence, and prevent downstream completeness claims.",
+      "severity": "critical",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-unbounded-scans"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-missing-work-budget"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg3-budget-contract-dependency"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G10",
+      "title": "Keep loose candidate identities stable",
+      "summary": "Add an exact signal without rewriting the identities of pre-existing loose groups.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-exact-vs-loose-group-identity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-group-identity-vs-new-signal"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G11",
+      "title": "Order bounded candidate discovery",
+      "summary": "Visit exact candidates first within admitted input, disclose discoverability limits, and test truncation and stable ties.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-budget-tie-order"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG2-BOUNDED-EXACT"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-budget-truncation-and-ties"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg2-gate-budget-outcomes"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G12",
+      "title": "Define vocabulary disclosure bounds",
+      "summary": "Specify which declarations are eligible and how to handle large complete lists.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg1-disclosure-bounds"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-eligibility-boundary-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-enumeration-size-bound"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "eg3-unicode-normalization-form"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "EG3-ADDED-ADDED"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg1-blind-lane-isolation"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg1-value-lists-surface-and-default"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg3-kind-report-cli-surface"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg4-multiset-vs-ordered-equality"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg-reproductions-not-fixtures"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg4-partial-status-granularity"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "verification-no-compatibility-check"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg2-eg3-sequencing-rule"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg3-evidence-tier-unstated"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "decision3-evidence-grades-unenumerated"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Expose substitution results through the public kind report",
+      "action": "Specify the EG4 command and option in the public contract.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg4-public-surface-unspecified"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG4-PUBLIC-INVOKE"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg4-public-surface-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG4-PUBLIC-INVOKE",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Pin EG2 output contracts",
+      "action": "Require text and machine representations and compatibility fixtures before implementation.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-output-contract-unpinned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg2-wire-pin-scope"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-output-contract-unpinned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg2-wire-pin-scope",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Require parallel-kind positives",
+      "action": "Require the three motivating new-to-existing kind pairs and negative controls for each emitted signal.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-acceptance-vacuous-for-parallel-kinds"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-kind-pair-verdicts-and-token-signal"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-open-signal-set-acceptance"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg3-minimum-signal-set"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-acceptance-vacuous-for-parallel-kinds",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-kind-pair-verdicts-and-token-signal",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-open-signal-set-acceptance",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg3-minimum-signal-set",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Represent collision deltas compactly",
+      "action": "Partition each final equality class by its preimage class. Avoid enumerating pairs.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-pairs-vs-compact-groups"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-preview-pairs-vs-compact-groups"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-pairs-vs-compact-groups",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-preview-pairs-vs-compact-groups",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Define distinct sample references",
+      "action": "Count exact structural reference identities before normalization. Only a complete scan with one distinct reference permits a singleton signal.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-singleton-threshold-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-normalization-and-distinctness"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "singleton-distinct-reference-key"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-singleton-threshold-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-normalization-and-distinctness",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "singleton-distinct-reference-key",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Define complete substitution witnesses",
+      "action": "Specify the mapping domain, repeated players, many-to-one replacements, exhaustiveness and safe pruning.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg4-substitution-coverage-and-mapping"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG4-COMPLETE-WITNESSES"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-substitution-consistency-rule"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg4-witness-plausible-undefined"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg4-substitution-coverage-and-mapping",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG4-COMPLETE-WITNESSES",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-substitution-consistency-rule",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg4-witness-plausible-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Diff direct subtype edges",
+      "action": "Compare authored child-parent pairs in the base and candidate and test a redundant but newly explicit edge.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-subtype-edge-novelty"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG3-SUBTYPE-EDGE-IDENTITY"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-subtype-edge-novelty",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG3-SUBTYPE-EDGE-IDENTITY",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "F8",
+      "rank": 8,
+      "title": "Specify ordered collision equality",
+      "action": "Name the forward reading renderer and the ordered role-player sequence, preserving duplicates.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-equality-key-ambiguous"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-collision-key-composition"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-equality-key-ambiguous",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-collision-key-composition",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F9",
+      "rank": 9,
+      "title": "Meter kind comparisons and sample evidence",
+      "action": "Charge work before scanning, expose incomplete evidence, and prevent downstream completeness claims.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-unbounded-scans"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-missing-work-budget"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg3-budget-contract-dependency"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-unbounded-scans",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-missing-work-budget",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg3-budget-contract-dependency",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F10",
+      "rank": 10,
+      "title": "Keep loose candidate identities stable",
+      "action": "Add an exact signal without rewriting the identities of pre-existing loose groups.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-exact-vs-loose-group-identity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-group-identity-vs-new-signal"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-exact-vs-loose-group-identity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-group-identity-vs-new-signal",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F11",
+      "rank": 11,
+      "title": "Order bounded candidate discovery",
+      "action": "Visit exact candidates first within admitted input, disclose discoverability limits, and test truncation and stable ties.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-budget-tie-order"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG2-BOUNDED-EXACT"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-budget-truncation-and-ties"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg2-gate-budget-outcomes"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg2-budget-tie-order",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "EG2-BOUNDED-EXACT",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-budget-truncation-and-ties",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "eg2-gate-budget-outcomes",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F12",
+      "rank": 12,
+      "title": "Define vocabulary disclosure bounds",
+      "action": "Specify which declarations are eligible and how to handle large complete lists.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg1-disclosure-bounds"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-eligibility-boundary-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-enumeration-size-bound"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg1-disclosure-bounds",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-eligibility-boundary-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-enumeration-size-bound",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ]
+}

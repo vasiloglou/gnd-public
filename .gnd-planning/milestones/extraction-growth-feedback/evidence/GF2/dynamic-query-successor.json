@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "reason": "GF2 typed extraction feedback and authenticated row and passage lookups",
+  "predecessor": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF1/dynamic-query-successor.json",
+  "predecessor_sha256": "790bc5b15f12d086c0fd5a70033f899de3647e2e987fb188fe918eeb7fdb75d9",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/extract/feedback.py",
+      "<module>",
+      "Annotated[int, Field(ge=0)]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "<module>",
+      "Annotated[str, StringConstraints(pattern='\\\\S')]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "<module>",
+      "Annotated[str, StringConstraints(pattern='^[0-9a-f]{64}$')]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "ExtractionFeedback",
+      "list[StretchedRow]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "ExtractionFeedback",
+      "list[UnplacedClaim]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "binding_issue",
+      "facts.get(entry.fact_type, [])",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "binding_issue",
+      "rows[entry.row_index]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "entries",
+      "Iterator[tuple[str, UnplacedClaim | StretchedRow]]",
+      1
+    ],
+    [
+      "src/gnd/extract/feedback.py",
+      "entries",
+      "tuple[str, UnplacedClaim | StretchedRow]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9208,
+  "result_occurrences": 11357
+}

@@ -1,10 +1,12 @@
 # Migrating imports after the GND refactor
 
-The [0.7.0 migration table](assets/refactoring-import-migration-0.7.0.tsv) lists each historical spelling alongside its migration target and observed first-party uses. Look up the complete import path. Each historical spelling has one migration target. The historical move column records the intermediate names. A row marked “keep current import” identifies a defining home that requires no migration. Two validation wrappers bind different rule IDs. Keep the corresponding SPEC or CONCLUSIONS rule ID when calling their common target directly.
+For GND 0.7.0 and later, the [migration table](assets/refactoring-import-migration-0.7.0.tsv) lists each historical spelling alongside its migration target and observed first-party uses. Look up the complete import path. Each historical spelling has one migration target. The historical move column records the intermediate names. A row marked “keep current import” identifies a defining home that requires no migration. Two validation wrappers bind different rule IDs. Keep the corresponding SPEC or CONCLUSIONS rule ID when calling their common target directly.
 
-## Checker imports in 0.7.0
+<a id="checker-imports-in-070"></a>
 
-GND 0.6.0 published the migration notice and retained these imports. The development changes for 0.7.0 retire the following 17 names from `gnd.checker`. Applications can switch to these standard-library imports while still running 0.6.0.
+## Retired checker imports
+
+GND 0.7.0 removes the following 17 names from `gnd.checker`. Applications using GND 0.6.0 or later can use the standard-library imports below, so you can update the imports before upgrading.
 
 | Names previously imported from `gnd.checker` | Replacement |
 | --- | --- |
@@ -20,7 +22,7 @@ GND 0.6.0 published the migration notice and retained these imports. The develop
 For example, replace `from gnd.checker import Mapping` with `from collections.abc import Mapping`.
 The other 1,232 live historical spellings stay available, including the two validation wrappers.
 The three checker cycle helpers retired under FU5 still have no replacement.
-[0.6.0 migration table](assets/refactoring-import-migration.tsv) · [Retirement decision](https://github.com/vasiloglou/gnd-public/issues/297).
+[Migration table from the advance notice](assets/refactoring-import-migration.tsv) · [Retirement decision](https://github.com/vasiloglou/gnd-public/issues/297).
 
 ## Finding a patch target
 
@@ -28,4 +30,4 @@ For an ordinary import, use the migration target. For a test patch, locate the m
 
 The table covers the 847 literal inventory rows, the 479 RF4 named moves, and the 47 RF8 predecessor imports. A symbol may appear more than once. Each row shows the release disposition. Import/use and patch columns report static observations in the package and tests. This scan includes aliases, literal patch paths and common module/attribute patches. Dynamic lookup, local shadowing, platform-specific behavior and external users require separate inspection before retirement. A dash means the scan found no site. Third-party users may still depend on that name.
 
-Reproduce the table from the repository root with `uv run python .gnd-planning/milestones/public-import-retirement/evidence/RI2/migration.py`. The [v0.6.0 tag](https://github.com/vasiloglou/gnd-public/blob/v0.6.0/docs/assets/refactoring-import-migration.tsv) retains the exact table distributed with the notice. For the compatibility history, see the [original inventory](https://github.com/vasiloglou/gnd-public/blob/83777050/.gnd-planning/milestones/code-refactoring/notes/shim-inventory.md).
+Reproduce the table from the repository root with `uv run python .gnd-planning/milestones/public-import-retirement/evidence/RI2/migration.py`. The [previous PyPI release commit](https://github.com/vasiloglou/gnd-public/blob/4fa91552/docs/assets/refactoring-import-migration.tsv) retains the exact table distributed with the notice. For the compatibility history, see the [original inventory](https://github.com/vasiloglou/gnd-public/blob/83777050/.gnd-planning/milestones/code-refactoring/notes/shim-inventory.md).

@@ -1,15 +1,67 @@
 # Release notes and milestones
 
-Version 0.6.0, published on 2026-11-29, is the latest release; 0.5.0, 0.4.0,
-0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the [release
-procedure](releasing.md). Changes on `main` after a release are listed in an
-`Unreleased:` section until the next one.
+Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
+0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the
+[release procedure](releasing.md). Changes on `main` after a release are listed
+in an `Unreleased:` section until the next one.
 
-## Unreleased: targeted growth repairs and checker imports
+## 0.7.1 (2026-12-02)
+
+Large judgment evaluations now reuse model and population digests and resolve each role's primitive type once per evaluation. Each admitted value and receipt still undergoes validation under the existing deadline.
+
+Directory snapshots detect entries added or removed during enumeration. Model diffs preserve the public artifact error, and rule descriptions identify which component of a composite value they use. Regression CI fetches the commit history needed by compatibility tests on both pushes and pull requests.
+
+All 91 installed-package acceptance checks passed on the artifacts built from `391db8de`. The PyPI and GitHub downloads have identical SHA-256 hashes. In a fresh PyPI installation, the dispatch and release examples each rejected the invalid plan and accepted its repair. [PyPI files](https://pypi.org/project/get-nick-done/0.7.1/#files) · [GitHub release and checksums](https://github.com/vasiloglou/gnd-public/releases/tag/v0.7.1) · [Release acceptance](https://github.com/vasiloglou/gnd-public/actions/runs/46958514806)
+
+## 0.7.0 (2026-12-02)
+
+Skill discovery now uses goal-based names. Repositories that hard-code skill names or rely on an exact catalog should migrate their prompts, dispatch tables and plugin pins. Run `gnd-migrate` in the consuming repository. All 22 prior names still resolve. The 20 superseded entries warn on direct invocation and continue their original procedures. Export and the ORM reference keep their current names. Follow the [0.7.0 repository upgrade guide](upgrades/0.7.0.md) and consult the [migration table and split-route examples](agents/skill-migration.md).
+
+Python callers must now import 17 names previously re-exported by `gnd.checker` from the standard library. For example, import `Protocol` from `typing` and `UTC` from `datetime`. [All 17 replacements and test patch targets](refactoring-import-migration.md#checker-imports-in-070).
+
+This is the first PyPI release with the extraction, consolidation and model growth changes described in the three tag entries below.
+
+The published wheel and source distribution match the artifacts built from `3486d8e9`. All 91 acceptance checks passed on both Ubuntu and macOS. A fresh PyPI installation rejected the invalid dispatch and release plans, accepted their repairs, and verified the 17 checker import removals and all 22 legacy skill entries. [PyPI files](https://pypi.org/project/get-nick-done/0.7.0/#files) · [GitHub release and checksums](https://github.com/vasiloglou/gnd-public/releases/tag/v0.7.0) · [Release acceptance](https://github.com/vasiloglou/gnd-public/actions/runs/46901836532).
+
+## 0.6.8 (tagged 2026-12-01, not published on PyPI)
+
+Install this tag with:
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.6.8"
+```
+
+When publishing equivalent entities with different source names, use version 3 publication choices to give the shared entity a display name. The merged model and each source’s published view use that name. Source definitions, role bindings and row identities are preserved. The preview lists conflicting target IDs if another destination type already uses the chosen name.
+
+Fresh previews of differently named entities require the new choice. Already installed version 2 destinations support recovery and repeat publication with their original approval. The growth diagnostics also gained regression coverage for an existing entity that acquires a supertype. [Publication choices and migration](https://github.com/vasiloglou/gnd-public/blob/v0.6.8/src/gnd/skills/gnd-consolidate/references/cross-model-inputs.md) · [PR #407](https://github.com/vasiloglou/gnd-public/pull/407).
+
+## 0.6.7 (tagged 2026-12-01, not published on PyPI)
+
+Install this tag with:
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.6.7"
+```
+
+Extraction can show proposed and advisory code lists with their status and modality. Extractors can record unplaced claims and stretched rows so a subsequent growth proposal can cite the original evidence.
+
+Single-model consolidation suggests kind merges from otherwise identical readings. A seeded growth preview can flag a rarely used seed kind and show the facts supporting the comparison. The unattended-growth guide explains when to return reports to the grower, consolidate, and populate the model.
+
+An unchanged evolution proposal now returns exit 3 and can write an operation outcome report. Extraction verification accepts renamed, byte-identical models while checking the projection and pinned dependencies. [PR #405](https://github.com/vasiloglou/gnd-public/pull/405).
+
+<a id="unreleased-targeted-growth-repairs-and-checker-imports"></a>
+
+## 0.6.6 (tagged 2026-12-01, not published on PyPI)
+
+Install this tag with:
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.6.6"
+```
+
+Extraction can show the model’s allowed string codes with `--value-lists`. The projection digest records the disclosure mode so a disclosed extraction cannot be scored against a rebuilt blind bundle. Validation, evolution preview and consolidation now flag identical fact readings with matching ordered role players, including facts from pinned models. Evolution previews also report bounded substitution witnesses and can replay previously reviewed version 1 kind reports. [PR #399](https://github.com/vasiloglou/gnd-public/pull/399).
 
 Targeted repairs preserve previously accepted growth rows. [PR #361](https://github.com/vasiloglou/gnd-public/pull/361).
-
-For 0.7.0, 17 checker re-exports now require their standard-library import paths. For example, import `Protocol` from `typing` and `UTC` from `datetime`. [Complete list of replacements](refactoring-import-migration.md#checker-imports-in-070).
 
 ## 0.6.0 (2026-11-29)
 

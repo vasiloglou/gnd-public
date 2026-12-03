@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "run_sha256": "376ef66f6a170f108c5f942978484fcb90cb03988ebb48c67ca62eb7d0144fbb",
+  "summary": "Five complete reviews. Four cross-reviewer concerns address installed recovery, compatibility, inherited gates and the second spec.",
+  "agreed_concerns": [
+    {
+      "group_id": "legacy",
+      "severity": "medium",
+      "title": "Prove recovery of installed legacy bytes",
+      "summary": "Prove recovery of installed legacy bytes",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mgc2-recovery-no-criterion"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-no-positive-recovery-criterion"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "choice",
+      "severity": "medium",
+      "title": "Rule on compatibility before implementation",
+      "summary": "Rule on compatibility before implementation",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-pending-decision-already-baked-in"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-compat-ruling-open"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "inherited",
+      "severity": "medium",
+      "title": "Map inherited diagnostics to an explicit gate",
+      "summary": "Map inherited diagnostics to an explicit gate",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-eg-obligation-has-no-criterion"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-eg-row-unmapped"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "spec",
+      "severity": "medium",
+      "title": "Name the second phase spec and gate",
+      "summary": "Name the second phase spec and gate",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-mgc2-spec-gate-unnamed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-mgc2-spec-unhomed"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "mgc2-v2-wire-refusal-order-unspecified"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "mgc2-effective-name-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "mgc2-chosen-name-collisions"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "mgc2-description-coherence"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-plan-risk-controls-not-in-criteria"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-plan-panel-quorum-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-plan-host-decision-not-gated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-plan-f2-thresholds-unmeasurable"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-plan-verification-record-gate-ambiguity"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "legacy",
+      "rank": 1,
+      "title": "Prove recovery of installed legacy bytes",
+      "action": "Prove recovery of installed legacy bytes",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mgc2-recovery-no-criterion"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-no-positive-recovery-criterion"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "mgc2-recovery-no-criterion",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-no-positive-recovery-criterion",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "choice",
+      "rank": 2,
+      "title": "Rule on compatibility before implementation",
+      "action": "Rule on compatibility before implementation",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-pending-decision-already-baked-in"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-compat-ruling-open"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-pending-decision-already-baked-in",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-compat-ruling-open",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "inherited",
+      "rank": 3,
+      "title": "Map inherited diagnostics to an explicit gate",
+      "action": "Map inherited diagnostics to an explicit gate",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-eg-obligation-has-no-criterion"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-eg-row-unmapped"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-eg-obligation-has-no-criterion",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-eg-row-unmapped",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "spec",
+      "rank": 4,
+      "title": "Name the second phase spec and gate",
+      "action": "Name the second phase spec and gate",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-mgc2-spec-gate-unnamed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-mgc2-spec-unhomed"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-plan-mgc2-spec-gate-unnamed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-plan-mgc2-spec-unhomed",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ]
+}

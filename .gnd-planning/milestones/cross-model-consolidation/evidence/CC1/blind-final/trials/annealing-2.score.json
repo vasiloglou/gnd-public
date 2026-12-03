@@ -1,0 +1,28 @@
+{
+  "case": "annealing",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "0c033064c96d4a20051dca250eecd73241bc11399621214257180388032ff489",
+  "input_model_sha256": "b6d54042d16dd03c5938ec75c980942f37a30a4eb51271a1795204baa275f663",
+  "response_text_sha256": "c94bfe4a26d41fa7dd240c3c6a59a6a1ea4e1b7f3bf0db03cc158f07ad02f2f9",
+  "cost_usd": 0.1863711,
+  "pass": false,
+  "finder_exit": 3,
+  "driver_exit": 3,
+  "error": "ERROR: consolidation refused: nomination requires entities including a root-owned member",
+  "grading_error": "finder refused the submission",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.1863711,
+      "duration_ms": 142731,
+      "is_error": false,
+      "raw_response_sha256": "1789a610fe9b78816cd5feb672a831a24a8c599b0c00741b77ef67bcde62f13f"
+    }
+  ]
+}

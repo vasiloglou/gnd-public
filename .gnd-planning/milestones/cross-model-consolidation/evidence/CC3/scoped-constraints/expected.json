@@ -1,0 +1,31 @@
+{
+  "scoped": {
+    "R": [
+      {
+        "winner": "Alpha",
+        "opponent": "Gamma"
+      }
+    ],
+    "S": [
+      {
+        "winner": "Gamma",
+        "opponent": "Alpha"
+      }
+    ]
+  },
+  "wider_reviewed_asymmetric_predicate": {
+    "alethic": "refuse",
+    "deontic": "warning",
+    "witness_sources": [
+      "R",
+      "S"
+    ]
+  },
+  "paper_authorship": {
+    "known_paper_with_one_author": "satisfies",
+    "known_paper_with_zero_authors": "violates-mandatory",
+    "known_paper_with_two_authors": "violates-uniqueness",
+    "book_with_zero_authors": "permitted",
+    "book_with_two_authors": "permitted"
+  }
+}

@@ -1,0 +1,52 @@
+## Discovery assessment
+
+**Three eligible root entities:** `bookvolume`, `cataloguedwork`, `researchpaper`. No read-only members. Three pairs to evaluate.
+
+**Pair 1 — researchpaper / cataloguedwork:**
+ResearchPaper's description reads "Every such paper is a catalogued work in this collection." That is a direct, unambiguous subtype assertion: every ResearchPaper is a CataloguedWork but not vice versa. CataloguedWork's own description confirms it encompasses scholarly papers. Relation: **subtype** (researchpaper narrower).
+
+**Pair 2 — bookvolume / cataloguedwork:**
+CataloguedWork is described as "An intellectual work in the collection, *including a book or scholarly paper*," explicitly naming books as members. BookVolume is "A book in the collection," a strict specialization. Relation: **subtype** (bookvolume narrower).
+
+**Pair 3 — bookvolume / researchpaper:**
+Both are subtypes of CataloguedWork, but their kinds differ. BookVolume's description explicitly contrasts books with scholarly papers: "which may have an author *even if no scholarly paper was produced*." This contrast treats the two as separate specializations with no asserted overlap. Relation: **distinct**.
+
+No shared key encoding or spelling similarity was present to confound these readings. No value types are nominated. All three members are root-owned. No contrary leaves exist in the journal.
+
+---
+
+```json
+{
+  "version": 1,
+  "model_sha256": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+  "groups": [
+    {
+      "members": ["researchpaper", "cataloguedwork"],
+      "relation": "subtype",
+      "rationale": "The ResearchPaper description explicitly states 'Every such paper is a catalogued work in this collection,' directly asserting the subtype relationship. CataloguedWork's description confirms it includes scholarly papers, establishing it as the broader type.",
+      "evidence": [
+        {"member": "researchpaper", "declaration": "researchpaper", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "cataloguedwork", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["bookvolume", "cataloguedwork"],
+      "relation": "subtype",
+      "rationale": "CataloguedWork is defined as 'An intellectual work in the collection, including a book or scholarly paper,' explicitly naming books as members. BookVolume is defined as 'A book in the collection,' making it a narrower specialization of CataloguedWork.",
+      "evidence": [
+        {"member": "bookvolume", "declaration": "bookvolume", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "cataloguedwork", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["bookvolume", "researchpaper"],
+      "relation": "distinct",
+      "rationale": "BookVolume denotes a book and ResearchPaper denotes a scholarly research paper. BookVolume's description explicitly contrasts the two kinds by noting it 'may have an author even if no scholarly paper was produced,' establishing these as separate, non-overlapping specializations of CataloguedWork.",
+      "evidence": [
+        {"member": "bookvolume", "declaration": "bookvolume", "bearing": "supports"},
+        {"member": "researchpaper", "declaration": "researchpaper", "bearing": "supports"}
+      ]
+    }
+  ]
+}
+```

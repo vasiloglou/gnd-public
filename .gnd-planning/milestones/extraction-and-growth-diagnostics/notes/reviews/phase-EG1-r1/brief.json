@@ -1,0 +1,70 @@
+{
+  "base": "d819a40a",
+  "claims": [
+    "Assisted disclosure preserves exact codes and independent checking, with legacy blind outputs unchanged."
+  ],
+  "created": "2026-12-01T16:35:37.989010+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG1-r1/diff.patch",
+      "sha256": "80459768a6036a0122608060a014534ec688d59e693678b1df0075aaf76aa494"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "53e53f3b838653c848c1a4f15f63def7c85227f80af33ba01db313c9d3095b93"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "2e293e127bb65f9301b2627fe6120f317f038c92df11e11e5c0ea47fa536ef55"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "1020312dd438ede5271defb174e3255f8b823325d626ec94b3a5bd8802105be7"
+    },
+    {
+      "path": "src/gnd/commands/extract.py",
+      "sha256": "6254613577961dcefea8fc890bdd9767e87e6903460f9fbaf40d0ecac24953c1"
+    },
+    {
+      "path": "src/gnd/extract/guidelines.py",
+      "sha256": "b9a5503e9534c4482d49b39aee0b9152e24b3031217cca32a6df5b9e22882bb1"
+    },
+    {
+      "path": "src/gnd/extract/service.py",
+      "sha256": "57c0e56ae885c38570c22703ee68093edf2a186a4fdafb42b561aaff4e0b2996"
+    },
+    {
+      "path": "src/gnd/fidelity/service.py",
+      "sha256": "e98e287c6a854d48b4b2725544776fcfd7a7daac7b4d4a7da91fc9750de9163b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/SKILL.md",
+      "sha256": "6e6e70e3816d17e50e10e12eae32f06d1220ab2fecf68d509812f6eb225389f5"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/references/extraction-contract.md",
+      "sha256": "97092a9d0419a6f54b97f824c210f80d98a617bb1eea31d9a02e81f5961f51f8"
+    },
+    {
+      "path": "tests/fixtures/models/polarity_codes.orm.yaml",
+      "sha256": "29345cbc0acf2220fff045b28257eed195cdc744092aeda41659c175afde314a"
+    },
+    {
+      "path": "tests/test_extract_value_lists.py",
+      "sha256": "637d57ac0b11920eae0215c14dab0ac520ebc3eec185459ddf351159824d4ebc"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG1-spec.md",
+      "sha256": "b419d5a85bf81005603a51da9f8d6e090ff6d4899cb1e905f7fc2d249adb7484"
+    }
+  ],
+  "head": "0ee5fa9cff476083fd9359ef6259389df44ceaf8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which legal inputs refute the String vocabulary selection, blind fidelity or compatibility claims?",
+  "subject": "phase",
+  "version": 1
+}

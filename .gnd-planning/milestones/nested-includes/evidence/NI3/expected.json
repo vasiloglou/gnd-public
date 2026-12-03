@@ -1,0 +1,64 @@
+{
+  "format": "gnd-flattening/2",
+  "root_sha256": "12282b66a17fad4decfb12ef67b80a5f70f030f010e1b05788203a8ab500ed4b",
+  "includes": [
+    {
+      "id": "parent",
+      "id_path": [
+        "parent"
+      ],
+      "declared_path": "cluster.orm.json",
+      "path": "cluster.orm.json",
+      "sha256": "633a25cb9a61433f2b88d0f077cb59eb61387ff6bae08305977d42c63d3fad69",
+      "source_mode": null
+    },
+    {
+      "id": "parent",
+      "id_path": [
+        "parent",
+        "parent"
+      ],
+      "declared_path": "area.orm.json",
+      "path": "area.orm.json",
+      "sha256": "8af083cf13450426cf0d8b795e796b96e65cd3e8aa692685d2a3f4dc6ebed04f",
+      "source_mode": null
+    },
+    {
+      "id": "parent",
+      "id_path": [
+        "parent",
+        "parent",
+        "parent"
+      ],
+      "declared_path": "vocabulary.orm.json",
+      "path": "vocabulary.orm.json",
+      "sha256": "553a9383136e872c9581c10f6b98e3c26e9a4381e4fa3030cc8cbf96edb7ecee",
+      "source_mode": "one-shot"
+    }
+  ],
+  "attachment_origins": {
+    "paper_no_loops": {
+      "id_path": [],
+      "owner_sha256": "12282b66a17fad4decfb12ef67b80a5f70f030f010e1b05788203a8ab500ed4b",
+      "original_address": "$.fact_type_constraints[0].constraints[0]",
+      "source_mode": null
+    },
+    "cluster_no_loops": {
+      "id_path": [
+        "parent"
+      ],
+      "owner_sha256": "633a25cb9a61433f2b88d0f077cb59eb61387ff6bae08305977d42c63d3fad69",
+      "original_address": "$.fact_type_constraints[0].constraints[0]",
+      "source_mode": null
+    },
+    "area_no_loops": {
+      "id_path": [
+        "parent",
+        "parent"
+      ],
+      "owner_sha256": "8af083cf13450426cf0d8b795e796b96e65cd3e8aa692685d2a3f4dc6ebed04f",
+      "original_address": "$.fact_type_constraints[0].constraints[0]",
+      "source_mode": null
+    }
+  }
+}

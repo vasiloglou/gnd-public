@@ -1,0 +1,10 @@
+{
+  "reviewer": "claude",
+  "model": "opus",
+  "transport": "stdin",
+  "invocation": "claude -p --model opus --permission-mode plan",
+  "exit": 0,
+  "verdict": "CHANGES_REQUESTED",
+  "brief_sha256": "7028d3e4c1c8c80d7a5f744b0b1e5de6814e551fdb3f542beb2f005ef8a6343a",
+  "review_sha256": "8bf429aac535bc0fe47a18418f84d7c2f389d77f184422539fc802215f02ba03"
+}

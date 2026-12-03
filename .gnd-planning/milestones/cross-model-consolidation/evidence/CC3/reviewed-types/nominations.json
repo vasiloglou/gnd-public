@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "subject": {
+    "roots": [
+      "116bad305dbebabd9d2ba170fb25fba17d667e9f7bef13697395fdded7fe1a96",
+      "17644526a94676351bb9b5dbde54a11997a9bf5393eb493f0b975cc07b3061d3"
+    ],
+    "pins": [
+      "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    ],
+    "origin_sha256": "cc37c872a37cf22e9e144681b2b1cc66323234ae5a38ca2b91a4780c09965d57"
+  },
+  "groups": [
+    {
+      "members": [
+        "gnd_21e6fd4ee4061964958e6426fbeea82f4b21fc85e0475872bdbb51e4ff9a82e6",
+        "gnd_744728e70b80b221eff7c8b424153f39e9bb7a3ebb0a686ca354fdf932e6c0c5",
+        "gnd_efc8334e55ba502cdbe03d5fd3372b4ce7e198b0f8626378c5256556caf588eb"
+      ],
+      "relation": "equivalent",
+      "rationale": "Each declaration denotes one research contribution indexed by the same three catalogues and uses the same catalogue key. This decision concerns the type only.",
+      "evidence": [
+        {
+          "member": "gnd_21e6fd4ee4061964958e6426fbeea82f4b21fc85e0475872bdbb51e4ff9a82e6",
+          "declaration": "gnd_21e6fd4ee4061964958e6426fbeea82f4b21fc85e0475872bdbb51e4ff9a82e6",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+            "start": 257,
+            "end": 330
+          }
+        },
+        {
+          "member": "gnd_744728e70b80b221eff7c8b424153f39e9bb7a3ebb0a686ca354fdf932e6c0c5",
+          "declaration": "gnd_744728e70b80b221eff7c8b424153f39e9bb7a3ebb0a686ca354fdf932e6c0c5",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+            "start": 261,
+            "end": 350
+          }
+        },
+        {
+          "member": "gnd_efc8334e55ba502cdbe03d5fd3372b4ce7e198b0f8626378c5256556caf588eb",
+          "declaration": "gnd_efc8334e55ba502cdbe03d5fd3372b4ce7e198b0f8626378c5256556caf588eb",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+            "start": 261,
+            "end": 350
+          }
+        }
+      ]
+    }
+  ]
+}

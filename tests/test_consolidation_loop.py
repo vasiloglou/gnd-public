@@ -6,6 +6,7 @@ from hashlib import sha256
 
 import pytest
 import test_evolve_additive_policy as policy
+from ruamel.yaml import YAML
 
 from gnd.evolve import EvolutionService
 from gnd.evolve.consolidation import step
@@ -33,6 +34,15 @@ def decision(info, action, **more):
     group = info["group"]
     return {"model_sha256": info["model_sha256"], "group_id": group["group_id"],
             "evidence_sha256": group["evidence_sha256"], "actor": "owner:fixture", "action": action, **more}
+
+
+def next_reference_group(path):
+    """Leave advisory reading groups before exercising reference-type mutation."""
+    info = step(path)
+    while info["group"]["signal"] == "reading-substitution":
+        assert step(path, decision=decision(info, "leave"))["reason"] == "completed"
+        info = step(path)
+    return info
 
 
 def merge(path, doc, *, preserve=True, extra=()):
@@ -80,6 +90,24 @@ def test_leave_merge_and_recover(tmp_path, monkeypatch, interrupt):
     assert len(final) == 1 and len(final[0]["sample_population"]) == 2
     assert {s["span"]["document_sha256"] for s in final[0]["provenance"]["sample_spans"]} == {
         f["provenance"]["spans"][0]["document_sha256"] for f in doc["fact_types"]}
+
+
+def test_yaml_merge_preserves_sample_row_citations(tmp_path):
+    json_path, doc = workspace(tmp_path)
+    path = json_path.with_suffix(".yaml")
+    writer = YAML()
+    writer.representer.ignore_aliases = lambda data: True
+    writer.dump(doc, path)
+    info = step(path)
+    step(path, decision=decision(info, "leave"))
+    proposal = decision(step(path), "merge", **merge(path, doc))
+    assert step(path, decision=proposal)["reason"] == "completed"
+    merged, = YAML(typ="safe").load(path)["fact_types"]
+    source, target = doc["fact_types"]
+    assert merged["provenance"]["sample_spans"] == [
+        {"row": i, "span": fact["provenance"]["sample_spans"][0]["span"]}
+        for i, fact in enumerate((target, source))
+    ]
 
 
 def test_stale_or_incomplete_transfer_leaves_both_facts(tmp_path):
@@ -374,7 +402,9 @@ def test_score_and_positive_decision_boundaries(tmp_path):
     first = step(path)
     score = first["group"]["score"]
     assert step(path, minimum_score=score)["group"] == first["group"]
-    assert step(path, minimum_score=score + 1)["reason"] == "no-eligible-group"
+    assert score == 100
+    with pytest.raises(ValueError, match="invalid consolidation limits"):
+        step(path, minimum_score=score + 1)
     step(path, decision=decision(first, "leave"), max_decisions=1)
     assert step(path, max_decisions=1) == {"reason": "decision-limit", "completed": 1}
     assert step(path, max_decisions=2)["reason"] == "needs-decision"
@@ -427,3 +457,153 @@ def test_decision_driver_never_selects_from_partial_pair_results(tmp_path, capsy
     assert "pairs-limit" in output.err and path.read_bytes() == original
     assert main([str(path)]) == 0
     assert json.loads(capsys.readouterr().out)["reason"] == "needs-decision"
+
+
+@pytest.mark.parametrize("change", ["redirect", "outside-survivors", "edit-entity", "edit-reference", "incompatible-samples"])
+def test_merge_reference_value_types(tmp_path, change):
+    path = tmp_path / "model.orm.json"
+    values = [
+        {"id": name.lower(), "name": name, "kind": "value", "primitive": "String"}
+        for name in ("MethodNameB", "MethodNameC", "Code")
+    ]
+    removed, survivor, other = values
+    if change == "incompatible-samples":
+        survivor["primitive"] = "Integer"
+    objects = list(values)
+    operations = []
+    facts = []
+    for name, subtype, mode in (("Method", "Algorithm", "popular"), ("Procedure", "Protocol", "general")):
+        entity = {"kind": "entity", "id": name.lower(), "name": name,
+                  "reference": {"mode": mode, "value_type": removed["id"]}}
+        objects.append(entity)
+        objects.append({"id": subtype.lower(), "name": subtype, "kind": "entity",
+                        "subtype_of": [entity["id"]], "inherits_reference": True})
+        facts.append({"id": subtype.lower() + "_seen", "reading": "{" + subtype + "} is seen",
+                      "roles": [{"role_name": "subject", "object_type": subtype.lower()}],
+                      "sample_population": [{"subject": "first"}, {"subject": "second"}]})
+        after = deepcopy(entity)
+        after["reference"]["value_type"] = other["id"] if change == "outside-survivors" else survivor["id"]
+        if change == "edit-entity":
+            after["description"] = {"summary": "An additional edit"}
+        if change == "edit-reference":
+            after["reference"]["mode"] = "general"
+        operations.append(policy._op("modify", policy._element("object_types", entity["id"]),
+                                     before=entity, after=after, operation_id=entity["id"]))
+    operations.append(policy._op("delete", policy._element("object_types", removed["id"]),
+                                 before=removed, operation_id="remove"))
+    original = json.dumps({"version": 1, "object_types": objects, "fact_types": facts})
+    path.write_text(original)
+    (tmp_path / "model.verbalization.txt").write_text("original")
+    info = next_reference_group(path)
+    assert set(info["group"]["members"]) == {removed["id"], survivor["id"]}
+    service = EvolutionService(model_path=path, evidence_root=tmp_path)
+    proposal = policy._proposal(original, tuple(operations))
+    review = service.preview(proposal)
+    approved = service.preview(proposal, accepted_blast_radius_sha256=review.blast_radius.report_sha256)
+    choice = decision(info, "merge", preview=approved.model_dump(mode="json"))
+    if change == "incompatible-samples":
+        from gnd.errors import PopulationLoadError
+
+        with pytest.raises(PopulationLoadError):
+            step(path, decision=choice)
+        assert path.read_text() == original
+        return
+    if change != "redirect":
+        with pytest.raises(ValueError, match="outside the reviewed group"):
+            step(path, decision=choice)
+        assert path.read_text() == original
+        return
+    assert step(path, decision=choice)["reason"] == "completed"
+    final = json.loads(path.read_text())["object_types"]
+    assert removed["id"] not in {obj["id"] for obj in final}
+    assert [obj["reference"]["value_type"] for obj in final if "reference" in obj] == [survivor["id"]] * 2
+    assert json.loads(path.read_text())["fact_types"] == facts
+    assert step(path, decision=choice)["reason"] == "already-completed"
+
+
+@pytest.mark.parametrize("resolution", ["value-type", "primitive"])
+def test_merge_rechecks_newly_resolved_inherited_reference(tmp_path, resolution):
+    from gnd.errors import PopulationValidationError
+
+    path = tmp_path / "model.json"
+    left, right = [
+        {"id": name.lower(), "name": name, "kind": "value", "primitive": "String"}
+        for name in ("MethodNameB", "MethodNameC")
+    ]
+    other = {"id": "code", "name": "Code", "kind": "value", "primitive": "Integer"}
+    if resolution == "primitive":
+        right["primitive"] = "Integer"
+    second_parent_key = other if resolution == "primitive" else right
+    parents = [
+        {"id": name.lower(), "name": name, "kind": "entity",
+         "reference": {"mode": "popular", "value_type": value["id"]}}
+        for name, value in (("Method", left), ("Procedure", second_parent_key))
+    ]
+    child = {"id": "hybrid", "name": "Hybrid", "kind": "entity", "inherits_reference": True,
+             "subtype_of": [p["id"] for p in parents]}
+    facts = [
+        {"id": obj["id"] + "_seen", "reading": "{" + obj["name"] + "} is seen",
+         "roles": [{"role_name": "subject", "object_type": obj["id"]}],
+         "sample_population": [{"subject": value} for value in samples]}
+        for obj, samples in ((child, ("a", "b")), (parents[1], ("a", "c")))
+    ]
+    rule = {"type": "value", "object_type": right["id"], "allowed": ["a", "c"],
+            "source": "user-supplied", "status": "confirmed", "modality": "alethic",
+            "provenance": {"user_quote": "Only a or c is allowed."}}
+    if resolution == "primitive":
+        # The child keeps two distinct reference IDs but now both identify integers.
+        facts = [facts[0]]
+    original = json.dumps({"version": 1, "object_types": [left, right, other, *parents, child],
+                           "fact_types": facts, "constraints": [rule] if resolution == "value-type" else []})
+    path.write_text(original)
+    (tmp_path / "model.verbalization.txt").write_text("original")
+    info = next_reference_group(path)
+    assert set(info["group"]["members"]) == {left["id"], right["id"]}
+    after = deepcopy(parents[0])
+    after["reference"]["value_type"] = right["id"]
+    operations = (
+        policy._op("modify", policy._element("object_types", "method"), before=parents[0], after=after),
+        policy._op("delete", policy._element("object_types", left["id"]), before=left, operation_id="drop"),
+    )
+    service = EvolutionService(model_path=path, evidence_root=tmp_path)
+    proposal = policy._proposal(original, operations)
+    preview = service.preview(proposal)
+    reviewed = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
+    choice = decision(info, "merge", preview=reviewed.model_dump(mode="json"))
+    if resolution == "value-type":
+        refused = pytest.raises(ValueError, match="candidate samples do not establish an affected constraint")
+    else:
+        refused = pytest.raises(PopulationValidationError)
+    with refused:
+        step(path, decision=choice)
+    assert path.read_text() == original
+
+def test_threshold_above_loose_match(tmp_path):
+    path, doc = workspace(tmp_path)
+    doc["fact_types"][1]["reading"] = "{Code} was archived"
+    path.write_text(json.dumps(doc))
+    score = step(path)["group"]["score"]
+    assert score < 100
+    assert step(path, minimum_score=score + 1)["reason"] == "no-eligible-group"
+
+
+def test_merge_root_fact_into_pinned_fact(tmp_path):
+    from test_mc1_model_includes import write_case
+
+    value = {"id": "code", "kind": "value", "primitive": "Integer", "name": "Code"}
+    pinned = {"id": "listed", "reading": "{Code} is listed", "roles": [{"role_name": "code", "object_type": "code"}]}
+    path, root, child = write_case(tmp_path, {"version": 1, "object_types": [value], "fact_types": [pinned]})
+    original_child = child.read_bytes()
+    root_fact = dict(pinned, id="archived")
+    root.update(object_types=[], fact_types=[root_fact])
+    path.write_text(json.dumps(root))
+    path.with_suffix("").with_suffix(".verbalization.txt").write_text("initial\n")
+    group = step(path)
+    assert group["group"]["kind"] == "fact" and group["group"]["signal"] == "identical"
+    op = policy._op("delete", policy._element("fact_types", "archived"), before=root_fact)
+    proposal = policy._proposal(path.read_text(), (op,))
+    service = EvolutionService(model_path=path, evidence_root=tmp_path, allowed_project_root=tmp_path)
+    preview = service.preview(proposal)
+    approved = service.preview(proposal, accepted_blast_radius_sha256=preview.blast_radius.report_sha256)
+    result = step(path, decision=decision(group, "merge", preview=approved.model_dump(mode="json"), moves=[]))
+    assert result["reason"] == "completed" and child.read_bytes() == original_child

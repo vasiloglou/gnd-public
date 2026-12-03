@@ -1,0 +1,215 @@
+[
+  {
+    "attempt": "1",
+    "prompt_sha256": "cb75d2f3bc09e8b0e48c7112fa489a01b7050dd51a17b5ee5ed6f04086103867",
+    "nominations": {
+      "version": 2,
+      "subject": {
+        "origin_sha256": "7c4f7832f9bd3f0b37ca956c67252cf5ff97f4b10a6964f795577f302114f438",
+        "pins": [
+          "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+        ],
+        "roots": [
+          "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+          "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199"
+        ]
+      },
+      "groups": [
+        {
+          "members": [
+            "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f",
+            "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e",
+            "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc"
+          ],
+          "relation": "equivalent",
+          "rationale": "Publication and Paper in B.txt share the identical description 'A Publication or Paper denotes one research contribution indexed by the three catalogues', explicitly naming both as alternative labels for the same kind within the same located passage (B.txt [261:350]). Work in A.txt (B.txt [257:330]) carries the same identity criterion: 'A Work denotes one research contribution indexed by the three catalogues.' All three share the same reference scheme (popular, method_code). The definitions give the same identity criterion in both directions for all three pairs.",
+          "evidence": [
+            {
+              "member": "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f",
+              "declaration": "gnd_536ab686b1e2bc2bba6b483dcce6c280edf3c41b750d12598c15a4e774cfda6f",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 261,
+                "end": 350
+              }
+            },
+            {
+              "member": "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e",
+              "declaration": "gnd_cc1e73125fdf7a9324213c661c543fb91eeffe80fa207dd22e154602b0d4d81e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 261,
+                "end": 350
+              }
+            },
+            {
+              "member": "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc",
+              "declaration": "gnd_4feec77fa096fc733c1908a9477a9d8a38b9d4d51d56f08334b84619ee4005bc",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 257,
+                "end": 330
+              }
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+            "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa"
+          ],
+          "relation": "distinct",
+          "rationale": "The B.txt beats fact reads '{EnsembleStrategy} outperforms {LearningMethod} on {Metric}', assigning EnsembleStrategy exclusively to the winner role and LearningMethod exclusively to the opponent role. This asymmetric named-role assignment within the same fact type establishes that the two types denote different categories of method. No key collision links individual method codes across these two types.",
+          "evidence": [
+            {
+              "member": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "declaration": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 0,
+                "end": 145
+              }
+            },
+            {
+              "member": "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa",
+              "declaration": "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 0,
+                "end": 145
+              }
+            },
+            {
+              "member": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "declaration": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 146,
+                "end": 181
+              }
+            },
+            {
+              "member": "gnd_b8fb868177e3e392348429be82a426cc9fa6840f54a8dad5dc8b4d7a13d7f9aa",
+              "declaration": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 146,
+                "end": 181
+              }
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+            "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944"
+          ],
+          "relation": "uncertain",
+          "rationale": "EnsembleStrategy (B.txt) and EvictionMethod (A.txt) are both subtypes of Method. A key collision on value 'Theta' shows the same method code appearing as an EnsembleStrategy winner in B.txt beats row 1 and as an EvictionMethod opponent in A.txt beats row 0. However, the role structures differ: EnsembleStrategy defeats a LearningMethod (a different type), while EvictionMethod defeats another EvictionMethod (the same type). The source declarations do not give a shared identity criterion in either direction, leaving the relationship uncertain.",
+          "evidence": [
+            {
+              "member": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "declaration": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 0,
+                "end": 145
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 0,
+                "end": 135
+              }
+            },
+            {
+              "member": "gnd_24b25291855970231f7d8453573478cc5efb0ef7c871da63b75fb851dbf34e85",
+              "declaration": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 182,
+                "end": 216
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_90a911359029b6af49534d9c6ca96ef9bcd7375832566900605b3f1e0879bfc9",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 136,
+                "end": 170
+              }
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52",
+            "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944"
+          ],
+          "relation": "uncertain",
+          "rationale": "Model (B.txt) and EvictionMethod (A.txt) are both subtypes of Method. A key collision on value 'Alpha' shows the same method code appearing as a Model in B.txt's metric fact (achieving 90 percent Recall on Bench2) and as an EvictionMethod winner and method in A.txt's facts (achieving 90 percent on Bench1 under zero-shot). Both types appear in analogous metric-style facts recording a percentage achievement on a benchmark. However, the fact structures differ \u2014 B.txt's metric fact includes a Metric type dimension while A.txt's includes a Setting qualifier \u2014 and the source declarations do not give a shared identity criterion in either direction.",
+          "evidence": [
+            {
+              "member": "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52",
+              "declaration": "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 0,
+                "end": 145
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 0,
+                "end": 135
+              }
+            },
+            {
+              "member": "gnd_1b85f7b42e6a9a1d85d905cee37133e40176ded30e5804642927489e17561a52",
+              "declaration": "gnd_346140067599c63f5e7653e9076fbafc2f54ab1eee30b09772ee9bbb12ed603e",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "76dda306e1d0e03e21a8097b1bc220e7cb6d2068bbf49c95d0e0062d3e21c9af",
+                "start": 217,
+                "end": 260
+              }
+            },
+            {
+              "member": "gnd_4913b338fe1546fc872cfde13c4d0958e63f5cfb250b6b51fe90ada7188ee944",
+              "declaration": "gnd_885749a40361b974aa09b4185c2c3186034eabf0cb133396d6d2b92895d8a4d4",
+              "bearing": "supports",
+              "span": {
+                "document_sha256": "7c7017b5159d819c28932c54ef4219511763c88b2e5d30bfbf3b6dc7fb6d2c1a",
+                "start": 204,
+                "end": 256
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "cost_usd": 0.5495319000000001,
+    "finder_exit": 0,
+    "feedback": ""
+  }
+]

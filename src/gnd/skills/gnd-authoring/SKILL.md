@@ -1,11 +1,15 @@
 ---
 name: gnd-authoring
-description: Author a standalone GND ORM program from one document, independently review its verbalization, and test compression. Use for unattended formalization of findings, definitions, implications, alternatives, and their supporting facts.
+description: Legacy name for gnd-formalize. Use this entry for an explicitly requested standalone program from one document. For a shared corpus model use gnd-ontology, or gnd-populate for a fixed model.
 ---
 
 # Author a theory from text
 
-Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [model from text](../gnd-model-from-text/SKILL.md). For a specified change to an existing model, select [model evolution](../gnd-model-evolve/SKILL.md).
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-authoring. Use gnd-formalize for one document or gnd-ontology for a shared vocabulary for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+For single-document formalization, the goal entry is [gnd-formalize](../gnd-formalize/SKILL.md).
+
+Start with one complete source document and a fresh model. The host runs the author, source reviewer and any compression pass in separate contexts. A user can supply just the document. For a request to grow an existing ontology, select [gnd-ontology](../gnd-ontology/SKILL.md). For a specified change to an existing model, select [change](../gnd-change/SKILL.md).
 
 ## Author call
 

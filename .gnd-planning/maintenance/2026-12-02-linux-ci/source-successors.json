@@ -1,0 +1,322 @@
+{
+ "schema_version": 1,
+ "reason": "Track the separately shipped role-query, exact-number, authoring and snapshot changes after refactoring.",
+ "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+ "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+ "successors": [
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.assemble",
+   "name": "_witness",
+   "home": "gnd.synth.oracle.constructive",
+   "before": {
+    "algorithm_sha256": "4c4ebecb3c3aa65e0103de0b468c08c48986becd012efad9a4bb0d5cf6946e1a",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "ad1df1d620257f78f08255bec11b0bf9191376ccf07a3689548e73a0b64571cf",
+    "imports": [],
+    "raw_sha256": "ccbeba6c73f7279d637106e9854b0563d92e8c2b021417d17a44be4891c41610"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.assemble",
+   "name": "_Builder",
+   "home": "gnd.synth.oracle.constructive",
+   "before": {
+    "algorithm_sha256": "a9be5123f00ac5b13938a1fdea3129a3d245c721b834a120d3cc270df7fd2d2a",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "672dea412bb0f5b20f5fadafb855342cbbc925a1a7137d8c941766e7093d8f8f",
+    "imports": [],
+    "raw_sha256": "8fead0cc7d8d5cfe1ff4df5f053ad25cd6434aa127b8bfb15280d1dcdfab3770"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_complete_row",
+   "home": "gnd.synth.oracle.state",
+   "before": {
+    "algorithm_sha256": "b9b135100a2eb03545f9227c0d9d49dc7862f8a1a6ffc98c80dc8848541aa0f8",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "49ba67d07a3310676c53f837de46b392407f1fda62eff3511f6231186c4ea490",
+    "imports": [],
+    "raw_sha256": "d7a83e4ce0b0e2eb752188b7370ff8830800277caf5748c1866d5df5035fc574"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_applies_duplicate_covered",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "2c8f32206a33d3fce2b70fb368754b6831fc8adb7ad74cd6e099a84f7011d92c",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "afea3ad6ef2c8e682616370dc7892760e3db6a826305ad7269ce0b652bf51d63",
+    "imports": [],
+    "raw_sha256": "04d2df0fe9219dfd7d3d173f0ec52382d316733729c04fb85dd2897d82d73a3d"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_apply_duplicate_covered",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "61588cf3ac6448d787e2403b85c74b401c4a9dca855d7414dffb3850a1a94ec6",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "6f163574f5ba72ae2ffebea1924ff69459252575fa5d43ccb66895cf7f1c48b1",
+    "imports": [],
+    "raw_sha256": "a05e36ee0a45bbc8a1d2615e8942ef3715e1b6805a4a2f75825fd8130ada00d1"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_applies_exact_duplicate",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "66488e513662b3f28108473706f0fc5c3d8cc602190864e7bdb080e5fe23a1a9",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "7f93456e019890404158d4bf5302e732cc5f57334d5c95d2e566fdd48b8ec086",
+    "imports": [],
+    "raw_sha256": "d29fbb66ac8686c5f8f94c7fdb63b8dce2242d4fb4af6056a535d27001f99272"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_apply_exact_duplicate",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "50d9136320f20462142faa308aa83eb3896ec11c6e2b2e69ca7296774e54413f",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "8aff5511bf4187e0e5df692eff06f1df71e5256f298cdf396aaebf4b9d047e04",
+    "imports": [],
+    "raw_sha256": "3768259595091660512d0c5fbe2306e667c47a7cbf6349f787a3344b52b22266"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_other_ft_with_role",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "c47cf81bf3306670415aa4589f75fa8c04c450f857188c876dc36357f1690b4d",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "b48f5aa26530acbf46c7d7eeb2c6022a69da118c8d94d2cbdaef912d3ff4f7a9",
+    "imports": [],
+    "raw_sha256": "1c72f49bb9cb720ff88e0b17a477b032d98931e62d047cca4bb5259e24a83452"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_ring_edges",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "c165fac1f60f2b9190b9bd58562fed07edd9c170d442029ab4221948a71636f8",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "d7bb601c6d7bca9a5a030a20f8e022c2cf120be6e30522e7fa8bb9487314fd6e",
+    "imports": [],
+    "raw_sha256": "d481c15ea738ee79963d23b6ecd52ccff37e99104a8fc4bd7002e560ee48aeb4"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_ring_gate",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "9aa07de3dd786f511dfd9436ce68466ead33c722757abf60ca6c7f7876cc86de",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "aec66c34e389a06cab7bed5f8ef4c4674910d051591eaf85aa3724be56a9096b",
+    "imports": [],
+    "raw_sha256": "08da98a1df9873a45cb94ca868408d0370bde10579df363700d42bdd53364a23"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_value_occurrence",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "b35b582a01e68810235ddbfb2a5392596adb73ca33f921e4419de98461fcf80a",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "fb34e681b92c8d9205d4e753e206cadb5bc4800a83bccc56a399206f1b356391",
+    "imports": [],
+    "raw_sha256": "b99d2f485d67d7e1b320cd0b7e674a9313ac50d77a1d91a162c963a4be3f2b3a"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF4",
+   "old": "gnd.synth.mutate",
+   "name": "_governed_ft_with_entity_role",
+   "home": "gnd.synth.oracle.mutations",
+   "before": {
+    "algorithm_sha256": "d91da545e78804904573efd1a2f53e4e2e09818fec321c6aa1dfbc5a250807ab",
+    "imports": []
+   },
+   "after": {
+    "algorithm_sha256": "fe1b1433c6692f47cb98b2690de9a9ae01432ab80a8e96c57d0b7252d6c6c286",
+    "imports": [],
+    "raw_sha256": "fa1409f3b596d7981cfce2485d1ae88b3b4e4cecaa50596bf06755bb69c99abf"
+   },
+   "reason": "MQ2 (c0afc59e) routes declared role queries through ordered_declared_roles."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "yaml_stream_guard_error",
+   "home": "gnd.model._validation",
+   "before": "9e083056b386b7ab0b880fbe18b6711a66e1e89614a5bec9f271b097d4f74d04",
+   "after": "fbb5ec285faae3964a0a8a8592ae6f1fe5b8c90ba5197b026806d6ef7f69aa44",
+   "reason": "Bounded read at 0dd64985, YAML depth limit at 4f0e22a5 and transfer to the bounded parser home.",
+   "current_home": "gnd.model._parsing"
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_load_meta_schema",
+   "home": "gnd.model._validation",
+   "before": "0f77f08572e51308439e5ae67e02dcdd4dc175c42e39c6119bd82745667101b3",
+   "after": "323c7e631a96b0619ea51571d8d1b2860e2b8e3eff75bdaf7d9bca0940657589",
+   "reason": "Authoring defaults (2188ed66) share the schema with expansion. Restore the historical callable name in the shared home.",
+   "current_home": "gnd.model._authoring"
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_rule_value_range_type",
+   "home": "gnd.model._validation",
+   "before": "598ed07a876c59993e6ce65464476505e529abc8daa011c4c8e54423d5cbccd8",
+   "after": "5cd712c147a416ae2a2d793fbb90abe7505bda59feb255d00947e88f6e295f22",
+   "reason": "Exact enum identity and typed ranges (cde24b4a)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_rule_value_range_order",
+   "home": "gnd.model._validation",
+   "before": "2ab61001059847bbc4e51686d6977d836ea39df5cd891957e02235fb9b73fd21",
+   "after": "02579264f74b51868ff52a2fb0bb371fca6b6b3ee027be9b25acc964b213f50e",
+   "reason": "Composite scalar-target refusal (d36b3cb6)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_derivation_atoms",
+   "home": "gnd.model._validation",
+   "before": "c7bf6bf306ac31a9af460bd2b5bf023b575d247b5e102c00c9229796a6f0d8c8",
+   "after": "ae2beb00537df8af99eb8cd7e8558a268e97f7a04b0f04fb4716a81d42da27b2",
+   "reason": "Distinct groups over a covered catalog (86443a2e)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "AggregateAnalysis",
+   "home": "gnd.model._validation",
+   "before": "c470070e30018a42a45d51f34308bf24ba8d1da0d0d862fdf4cb34f6baadc201",
+   "after": "596bdfcbd2c39cf3cd4d5a63686c08a576f0ae11ea8f84c6620d225bf250c948",
+   "reason": "Exact bounded sums and explicit floating projections (01a447b9)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "analyze_aggregate",
+   "home": "gnd.model._validation",
+   "before": "910a10ab3a847a6ed85e270722a17a5c3df5b830f851f6e779b4ea7b5ee0ef8c",
+   "after": "c321d58ca68cf1a9291fed30df7ac49c8204fe64aa295609768cb6ca54089d58",
+   "reason": "Exact bounded sums (01a447b9) and bounded partial joins (2ddb6257)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_derivation_variable_primitives",
+   "home": "gnd.model._validation",
+   "before": "b50629819497ee6a348ba4a8c6936e247e8bc1a78035036a9dc0630f8af6e58f",
+   "after": "16090fbaf56a198c0995f4d4e10f6e98bde2d862d03cc1d7e4f4840ade16d169",
+   "reason": "Exact aggregate projections (01a447b9) and bounded partial joins (2ddb6257)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "analyze_declared_aggregate",
+   "home": "gnd.model._validation",
+   "before": "5e7b9cbcf2da2a06624f761ffe43983cb491ac6a5636b862bb7685f9bfbb0f92",
+   "after": "ee4610c51d0f7f4ae1989df48d249267b26dcd1f9a345f179913d2ebcad0035f",
+   "reason": "Distinct groups over a covered catalog (86443a2e)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "derivation_dependency_edges",
+   "home": "gnd.model._validation",
+   "before": "5d80e28cb2180879cb0a3d3b5bce035f76cee376c8838edd11417e1371031ef0",
+   "after": "3432f80d11dcd425a21df6466f5dd48c14b9f6a0e00cdf8687f330ca9c13ec90",
+   "reason": "Distinct groups over a covered catalog (86443a2e)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.model",
+   "name": "_derivation_head_term_issues",
+   "home": "gnd.model._validation",
+   "before": "7e1a0f169427260d710dacf63f77ebbb129d71b64147d74330f483aed3d996f3",
+   "after": "9ce09fe8090a0229defca9dde88ef3f65a5a065c62e7c6eca7704a79f148484c",
+   "reason": "Typed exact sums (01a447b9) and bounded partial joins (2ddb6257)."
+  },
+  {
+   "kind": "RF6b",
+   "module": "gnd.checker",
+   "name": "check_legacy",
+   "home": "gnd.checker._core",
+   "before": "234b70d556b2e9ae9b8ec7074977e7cc0919fd069752383f7e9d55df21f67b59",
+   "after": "cff933a3b304ac965fbd7ffdf5ca90d9346b326997d4d8d98fa1dcfce9e57160",
+   "reason": "Publish bounded derived rows from the active evaluation (87c387f5)."
+  },
+  {
+   "kind": "RF6",
+   "name": "_identifying_primitive",
+   "home": "gnd.model_queries",
+   "after": {
+    "raw_sha256": "a3758ff7f7f04238073cb1b39d52670f58753ed2c27eb5d78c3d18fb22abd992"
+   },
+   "reason": "Composite identifying values resolve to a typed composite domain (06baed0e).",
+   "before": {
+    "raw_sha256": "cbe152966b6640d61cf2b84cde2062b5011ebff1bc23ae6edeef95832af4ebd2"
+   }
+  }
+ ]
+}

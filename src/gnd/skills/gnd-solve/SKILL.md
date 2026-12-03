@@ -1,9 +1,13 @@
 ---
 name: gnd-solve
-description: A process guide for the full nine-station GND loop. The `gnd solve` harness owns the ordered validate, synth, codegen, exp-run, and conformance command walk; this skill points to that command's help while retaining the routes and stable station numbers for opening a project, authoring or recovering a model, implementing and shipping a slice, evolving the model, and advisory review. Use when asked to "solve a problem with GND end to end", "walk the GND loop", or "which GND skill comes next". The skill invokes no sibling skill and emits no claim; the harness runs five `gnd` subcommands whose claims remain separate.
+description: Legacy solve procedure for gnd-build. For a route-only or ambiguous solve request use gnd.
 ---
 
 # GND Solve
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-solve. Use gnd-build for the software walk or gnd for route advice for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary
 

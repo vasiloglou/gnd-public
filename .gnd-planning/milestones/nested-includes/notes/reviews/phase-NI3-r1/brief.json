@@ -1,0 +1,134 @@
+{
+  "base": "36ad9a5b",
+  "claims": [
+    "Authenticated closure and authored ownership survive nested flattening and ordinary evolution."
+  ],
+  "created": "2026-12-03T18:19:39.448411+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI3-r1/diff.patch",
+      "sha256": "4dc83f7660a3c6ed58d4099e5de8d3dabd954d86064643a5e637277c510df09f"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "47bd07ae5bbe414ed1127ca97c5afa6c4aaf4d14f7b25b81027efb6f87502f84"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "a3896ceacb2e4677e4af030df07a8f91e2d981425b1a131e9a9a615d33690ab1"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "c4b50dea94397fd6649968cebbc5eabe07585c0681d43dcf393641284e78a56c"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "bc31ed87afd13759633bb2d107bf09976bfdb78c4b1c53abd7ced6bc290ff1d3"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "af7ae5ca71e354d9c738acf9ffc80aab513d15a3fb66a2a4cdf6adf34445638b"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "afd21ba8fcd2c4d0a25d0d5fcfaebdf2089e42925813ffe094f22b9accf5a756"
+    },
+    {
+      "path": "src/gnd/checking_service.py",
+      "sha256": "73940f154b9ceeb10e7714d8ed6d74aa7c48a07acf81e2ea84ec27caf097087c"
+    },
+    {
+      "path": "src/gnd/commands/flatten.py",
+      "sha256": "70cec167221a0acf108b17b13fdcabdd6b6fa3ea37ac7e0acdabfaf59ec7a17e"
+    },
+    {
+      "path": "src/gnd/documents.py",
+      "sha256": "1ba92820d9a00bf350ab7482fe8795037fce3311c4cfff6533fb1a6d97952c8e"
+    },
+    {
+      "path": "src/gnd/evolve/_includes.py",
+      "sha256": "44bcf4cd4d8d8004794ecff67f6cde637b7b43a15e29dab9ffaf7ae8d3493d29"
+    },
+    {
+      "path": "src/gnd/evolve/consolidation_inputs.py",
+      "sha256": "d525ee52ba1e07294d95d07bb4df211717a1cf6ffc93db3215bcff09de3c03b0"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "c68237aa3429599577e2d1e3d3a8d7817c81029342256c87fca07a380384c00b"
+    },
+    {
+      "path": "src/gnd/evolve/publication_checks.py",
+      "sha256": "e26c3769b52f14ee56e8a802601067e94e36a748def8518b81a1fa1ff06246d7"
+    },
+    {
+      "path": "src/gnd/evolve/publication_model.py",
+      "sha256": "a9ee0fd25cd91e332b26cd868824b247c1e8336accb31c3a2e9da9c538e1ee38"
+    },
+    {
+      "path": "src/gnd/evolve/publication_rules.py",
+      "sha256": "398e293d824e910af4dbf0ac4b5a0016417032cfc8b5d9baf902c10d176c1584"
+    },
+    {
+      "path": "src/gnd/model/__init__.py",
+      "sha256": "bc54665cfc50c1853ac25d137f2d8ea9a17b508b16e40237fe72d495412cb2c2"
+    },
+    {
+      "path": "src/gnd/model/_includes.py",
+      "sha256": "ebf6892201228a0749209855b5eb06592107c78f57408dbb192d67bdb1b96300"
+    },
+    {
+      "path": "src/gnd/model/_paths.py",
+      "sha256": "20236b15d160606f3ee89a3b0978873b4baacd78d66fe1c9e4b2190ce48eea18"
+    },
+    {
+      "path": "src/gnd/model/flattening.py",
+      "sha256": "5d8dd331dbda51858335aca9c8a8937670879af5b10f282f9eff73cbffd355fa"
+    },
+    {
+      "path": "src/gnd/model_verbalization.py",
+      "sha256": "54751bb1db33a18bb19f121ff2991020415c1d5f3b99975c51a4a68a4e6381bb"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+      "sha256": "07922168a75c38b7ff7aad7b3f1aff2e6e7492bcaa2f505a038683ae448b39b8"
+    },
+    {
+      "path": "tests/test_consolidation_publication.py",
+      "sha256": "df59ced1e2c2596491fbf972f408449af7fca005d392cf3f54e9b39db0836423"
+    },
+    {
+      "path": "tests/test_ir1_judgments_includes.py",
+      "sha256": "149a0cbdffd155565ab0917cecdba4a223f6dbf06ddd027a48acfb3e8155642e"
+    },
+    {
+      "path": "tests/test_mc1_guards.py",
+      "sha256": "bff60f43156dbe5304dfa34c5890756da220f2b0e0053900367ef6948001ba66"
+    },
+    {
+      "path": "tests/test_mc3_evolution.py",
+      "sha256": "f509ceec381e4d33674c0b12d5f4233d5b0edd4d86e5b98cd3825c73f7f3aff6"
+    },
+    {
+      "path": "tests/test_nested_include_consumers.py",
+      "sha256": "e7dc9ea3499192296ddb16802749f1310b48419b63a828f3f6fdb61096ab2790"
+    },
+    {
+      "path": "tests/test_nested_model_includes.py",
+      "sha256": "15601bfd52fb47855af66907cb9e9660887dea03658a84eda4bfa081c3a50e44"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI3-spec.md",
+      "sha256": "d318b7caae0d616b5fe945e74f53ea7e05c2f02f1ffe9af7be5d7c5467ccb367"
+    }
+  ],
+  "head": "0c2212b2521d254bef61400640ea3ded0c563168",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the version-selected record, capture replay, ownership, evolution and publication meet the NI3 contract? Use defensive code review and existing project tests. Identify incorrect user-visible behavior, with attention to v5 compatibility.",
+  "subject": "phase",
+  "version": 1
+}

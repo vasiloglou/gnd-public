@@ -350,11 +350,15 @@ as written, with `gnd validate --document` as the gate. Rejected proposals go to
 
 ## The consolidation round
 
-Per-round growth cannot see across documents, so a model grown by rounds alone drifts toward
-many types that are kinds of one another. Run a consolidation round over the **whole** model
-periodically. Every ten documents is a reasonable default, and sooner when the shape report
-flags several fact types over the same role players or an entity type count outgrows the
-fact type count. The cadence is the host's.
+After each round, pass the shape and kind reports from `gnd evolve preview --shape-report --kind-report` back to the grower before it drafts the next proposal. The host follows the [ontology checkpoint and resume rules](../../gnd-ontology/SKILL.md#document-rounds) for the scheduled interval and earlier triggers. After consolidation, [populate the fixed model](../../gnd-populate/SKILL.md) from the source documents using the gnd-extract contract. When the extractor should see labelled vocabulary, build its bundle with `gnd extract MODEL --out DIR --value-lists`.
+
+When the owner selects consolidation, use the [consolidation skill](../../gnd-consolidate/SKILL.md).
+Both workflows use the declaration inventory and [nominations format](../../gnd-consolidate/references/nominations.md).
+Run `gnd consolidate candidates MODEL --inventory` and prepare the cited assessments.
+Submit them with `gnd consolidate candidates MODEL --nominations FILE --document FILE`
+and `python -m gnd.evolve.consolidation MODEL --nominations FILE --document FILE`.
+Repeat the document option for each cited source.
+Keep pinned seed entities read-only. Retain the source-text check for each growth proposal.
 
 A consolidation round is Step 3's combining of entity types and Step 6's subtypes, run over
 every object type and fact type, using the checks below. It produces a **proposal for review,
@@ -484,3 +488,12 @@ non-additive proposal (`gnd evolve preview` without `--policy`).
 
 ---
 *Checks adapted from the rai-agent-skills ORM skills (branch an-orm-skill) and `rai-ontology-design`.*
+
+During preview, add `--kind-report` to inspect sample scope and candidate existing kinds. If CoffeeBench is the one observed reference and the source describes an individual benchmark, record CoffeeBench as a row of Benchmark and cite the passage. Keep a legitimate subtype such as ClinicalBenchmark when the source declares a distinct eligibility rule and provides several separate benchmark references. Record the passage and reason beside the decision. A shared suffix or a singleton in a small sample alone cannot settle that choice.
+
+For a seed-reuse comparison, add `--seed-model PATH --seed-sha256 HEX` to `--kind-report`. Keep the original seed and pinned includes available beneath the workspace for preview and apply. The report compares each seed entity used by zero or one candidate fact types against grown entities used by at least two. Each fact counts once per kind. Inspect the cited declarations for the same direct popular reference value type and matching normalized row description. The report marks missing or incompatible seed provenance unavailable and unfinished work incomplete. A match asks the grower to reconsider the next proposal.
+
+
+The kind report's fact matches show existing readings that would have the same role players after substituting candidate kinds. Compare the meanings in the source. A customer collecting an order and a customer preparing an order can justify two distinct relations with the same players. Retain both when the text supports the distinction. Record the evidence and inspect the report's completeness before treating the search as exhaustive.
+
+Check candidate_fact and candidate_reading_and_players_match before interpreting a base reading as a live alternative. A null candidate ID marks a removed preimage, including a deletion followed by reuse of its ID.

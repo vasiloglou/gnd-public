@@ -192,6 +192,18 @@ def test_t3_export_refuses_what_it_cannot_render(tmp_path, label, old, new, refu
     if label == "name":
         for population in (work / "pops").glob(f"{model.stem}-*.yaml"):
             population.write_text(population.read_text().replace("order_flagged", "order_flagged_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"))
+    if label == "primitive":
+        # The ILP exporter is reached only after validating the population.
+        # Decimal values use text on the wire.
+        from ruamel.yaml import YAML
+
+        yaml = YAML(typ="safe")
+        negative = work / "pops" / f"{model.stem}-n1.yaml"
+        document = yaml.load(negative.read_text(encoding="utf-8"))
+        for row in document["facts"]["order_amount"]:
+            row["amount"] = str(row["amount"])
+        with negative.open("w", encoding="utf-8") as stream:
+            yaml.dump(document, stream)
     manifest = _manifest_for(work, model, [("n1", f"{model.stem}-n1.yaml", "negative")])
     out = tmp_path / "out"
     result = _export(model, manifest, out)

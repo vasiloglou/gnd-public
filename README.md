@@ -49,7 +49,7 @@ final state either way.
 Requires Python 3.11 or newer. With [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```sh
-uv tool install get-nick-done==0.6.0
+uv tool install get-nick-done==0.7.1
 uv tool update-shell
 ```
 
@@ -89,7 +89,7 @@ gnd doctor --project
 
 Then ask your agent, for example: *"Use gnd-model-from-text to model our expense
 approval policy, then validate it."* See
-[Work with an agent](docs/agents/index.md) for every skill and the artifacts it produces.
+[Choose a skill by goal](docs/agents/skill-migration.md) for new prompts and the old-to-new mapping. [Work with an agent](docs/agents/index.md) lists the artifacts and their checks.
 
 ## How it works
 
@@ -109,6 +109,9 @@ eight with recorded sessions.
 
 - **[Run a check in 60 seconds](docs/quickstart.md):** find a shipping deadline
   violation, inspect the changed facts and verify the repair. No API key needed.
+- **[Discover rules with SAT and SMT](https://vasiloglou.github.io/gnd-public/tutorials/solver-discovery/)**.
+  Infer a shipping fee from invoices and trace a credit-policy conflict. The
+  `gnd-induce` skill runs `gnd discover` with `--solver sat` (MiniSat22) or `--solver z3` (Z3).
 - **[Build a course planner](docs/tutorials/course-planner.md):** Claude Code models a
   registrar's rules, a small model plans a semester, and GND refuses the plan that
   skips a prerequisite. Every session shown is a real recording.
@@ -139,7 +142,7 @@ assert bad["exit_code"] == 1 and good["exit_code"] == 0
   frame check catches side effects no operation declared.
 - **Runs agents in a bounded loop.** Session contracts, closed answer-free feedback and
   explicit terminal outcomes (accepted, stagnation, oscillation, budget exhausted).
-- **Finds consolidation candidates in a grown model.** Run `gnd consolidate candidates MODEL`. Exit 0 means the search finished. Exit 19 returns partial groups and identifies which limit to increase. The defaults are 20,000,000 work items and 1,000,000 distinct name pairs. [CLI reference](docs/reference/cli.md).
+- **Finds consolidation candidates within and across models.** Run `gnd consolidate candidates MODEL` for one model or `gnd consolidate candidates A B --inventory` to compare sources. Exit 0 means the search finished. Exit 19 returns partial groups and identifies which limit to increase. The defaults are 20,000,000 work items and 1,000,000 distinct name pairs. [CLI reference](docs/reference/cli.md).
 - **Derives facts.** Derived fact types with stratified negation, recursion, aggregates,
   calendar dates and fixed reference data.
 - **Tests the tester.** `gnd synth` generates conforming, boundary and violating

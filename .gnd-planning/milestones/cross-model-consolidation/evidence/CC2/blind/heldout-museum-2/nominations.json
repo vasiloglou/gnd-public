@@ -1,0 +1,99 @@
+{
+  "version": 2,
+  "subject": {
+    "origin_sha256": "05ba68d46359c89828e41698ef98854ce3026c9012f900c120355c4414d6c2cc",
+    "pins": [],
+    "roots": [
+      "48b4047e7276ef075c5189157b4cfd5888d421657bd6d699ba23d4f283a94122",
+      "4a255ed9e0ebdbe884ff40833bed3833d5fb003d0d9e5e5a79039dc54d1ba3d1"
+    ]
+  },
+  "groups": [
+    {
+      "members": [
+        "gnd_a5dfa4161d2526f2532239b3ea8623109a0b951536bde5a057ca080b0f4e0d68",
+        "gnd_d640f1e9392db718a70ce4aaacbef9e4604c59ad195dbe218730be3f7db4c931",
+        "gnd_de97a8c18a61ec6f650151599387566f80e352fc897ed3dc10879bbd5f2227a5"
+      ],
+      "relation": "equivalent",
+      "rationale": "All three declarations establish the same identity criterion: one individual denotes exactly one physical crossing by a person through the staffed museum gate, with a one-to-one record correspondence in both directions. Admission states 'for every actual entry the admissions register has exactly one event and each event denotes exactly that entry'; EntryOccurrence states 'each crossing into the museum is recorded once and every record denotes one such crossing'; TurnstileTransit states 'the turnstile record is in one-to-one correspondence with actual entries, including repeat visits by one person.' Different register names and reference value types do not distinguish individuals.",
+      "evidence": [
+        {
+          "member": "gnd_a5dfa4161d2526f2532239b3ea8623109a0b951536bde5a057ca080b0f4e0d68",
+          "declaration": "gnd_a5dfa4161d2526f2532239b3ea8623109a0b951536bde5a057ca080b0f4e0d68",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_d640f1e9392db718a70ce4aaacbef9e4604c59ad195dbe218730be3f7db4c931",
+          "declaration": "gnd_d640f1e9392db718a70ce4aaacbef9e4604c59ad195dbe218730be3f7db4c931",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_de97a8c18a61ec6f650151599387566f80e352fc897ed3dc10879bbd5f2227a5",
+          "declaration": "gnd_de97a8c18a61ec6f650151599387566f80e352fc897ed3dc10879bbd5f2227a5",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+        "gnd_a5dfa4161d2526f2532239b3ea8623109a0b951536bde5a057ca080b0f4e0d68"
+      ],
+      "relation": "distinct",
+      "rationale": "MembershipCard is a reusable physical card that enables multiple gate entries over time; Admission is a single gate-crossing event. The MembershipCard declaration states 'a person can use it for many different gate entries', establishing a one-to-many relationship with entry events. These are categorically different kinds of individual: a persistent object versus an occurrence.",
+      "evidence": [
+        {
+          "member": "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+          "declaration": "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_a5dfa4161d2526f2532239b3ea8623109a0b951536bde5a057ca080b0f4e0d68",
+          "declaration": "gnd_a5dfa4161d2526f2532239b3ea8623109a0b951536bde5a057ca080b0f4e0d68",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+        "gnd_d640f1e9392db718a70ce4aaacbef9e4604c59ad195dbe218730be3f7db4c931"
+      ],
+      "relation": "distinct",
+      "rationale": "MembershipCard is a reusable physical card; EntryOccurrence is a single gate-crossing event. The same card may correspond to many entry occurrences across time. These are categorically different kinds of individual.",
+      "evidence": [
+        {
+          "member": "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+          "declaration": "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_d640f1e9392db718a70ce4aaacbef9e4604c59ad195dbe218730be3f7db4c931",
+          "declaration": "gnd_d640f1e9392db718a70ce4aaacbef9e4604c59ad195dbe218730be3f7db4c931",
+          "bearing": "supports"
+        }
+      ]
+    },
+    {
+      "members": [
+        "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+        "gnd_de97a8c18a61ec6f650151599387566f80e352fc897ed3dc10879bbd5f2227a5"
+      ],
+      "relation": "distinct",
+      "rationale": "MembershipCard is a reusable physical card; TurnstileTransit is a single physical gate-crossing event. A card is a persistent object while a transit is an occurrence. A single membership card may correspond to many transit events over its lifetime.",
+      "evidence": [
+        {
+          "member": "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+          "declaration": "gnd_4e8effa95027b9fcecaaa524ca04730f2af3f9174998fc6c803ccb8eea4fbea9",
+          "bearing": "supports"
+        },
+        {
+          "member": "gnd_de97a8c18a61ec6f650151599387566f80e352fc897ed3dc10879bbd5f2227a5",
+          "declaration": "gnd_de97a8c18a61ec6f650151599387566f80e352fc897ed3dc10879bbd5f2227a5",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Drive an agent against the verifier
 
+Use `gnd-experiment` for initialization, a bounded run or closure. Exit 15 preserves a valid nonaccepted run. Closure separately evaluates the declared questions.
+
 A single `gnd check` tells you whether one answer is acceptable. A **development
 session** turns that into a loop. The agent attempts the task, GND checks the result,
 and closed feedback goes back for the next attempt. The loop stops at an explicit

@@ -1,0 +1,36 @@
+{
+  "base": "61a2138f",
+  "claims": [],
+  "created": "2026-12-02T04:21:58.987770+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/goal-based-skills/notes/reviews/phase-GR4-r1/diff.patch",
+      "sha256": "ac074a9cf51617c2a03234f189758e21f62f29faec0f42eedde9aa1d20108c40"
+    },
+    {
+      "path": ".codex-plugin/plugin.json",
+      "sha256": "602cfc71b4437990874611bd310d33d00bacf35dd90bacf4736632c69956225a"
+    },
+    {
+      "path": "src/gnd/skills/gnd-update-review-panel/SKILL.md",
+      "sha256": "13c3533ccb1544aae70f16917621c24d0bb0fa6467ac7fa25f1b390f4642aef4"
+    },
+    {
+      "path": "tools/check_skill_upgrade.py",
+      "sha256": "96d6b56ebdbb4f3007d706d5aeaa7e222755b2599bb86bf0fbb9daf703dd4ee4"
+    },
+    {
+      "path": "tools/review-panel-maintenance.md",
+      "sha256": "418f4791a21c0f46484a8f9233d9d451dc09bed4c9779b47392636b85644072a"
+    }
+  ],
+  "head": "61a2138fa335e531799dce0288eaa1f8b952f23e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review distribution compatibility, historical upgrade coverage, file preservation and maintainer entry redirection. Reproduce any proposed regression.",
+  "subject": "phase",
+  "version": 1
+}

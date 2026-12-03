@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "run_sha256": "eda9eab3461f56ded221e8c89b588d2f15a817c0dc619db0e17753579f37ea7f",
+  "summary": "Four complete opinions. The main requests concern the recorded identity comparison, cross-version evidence, project gate history and documentation of the question sweep.",
+  "agreed_concerns": [
+    {
+      "group_id": "audit",
+      "severity": "medium",
+      "title": "Record the two-choice identity and row comparison",
+      "summary": "Record the two-choice identity and row comparison",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-omits-required-h1-n2-items"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-close-label-invariance-audit-comparison-missing"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-close-n2-audit-comparison-not-recorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "coverage",
+      "severity": "medium",
+      "title": "Identify the inventory successor and its verification boundary",
+      "summary": "Identify the inventory successor and its verification boundary",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-close-postreview-bytes-disposition"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-close-final-successor-review-coverage-ambiguous"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "legacy-recovery-evidence-unbound"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "plan-header-stale"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-close-exhausted-budget-control-unmeasured"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-close-migration-doc-home-unrecorded"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-close-declaration-name-fallback-untested"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-close-merged-rendering-inspection-unstated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-close-component-index-update-unrecorded"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "mgc-close-duplicate-label-report-disposition-ambiguous"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "mgc-close-question-sweep-exit-predicate-omitted"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "audit",
+      "rank": 1,
+      "title": "Record the two-choice identity and row comparison",
+      "action": "Record the two-choice identity and row comparison",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-omits-required-h1-n2-items"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-close-label-invariance-audit-comparison-missing"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-close-n2-audit-comparison-not-recorded"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-omits-required-h1-n2-items",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-close-label-invariance-audit-comparison-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-close-n2-audit-comparison-not-recorded",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "coverage",
+      "rank": 2,
+      "title": "Identify the inventory successor and its verification boundary",
+      "action": "Identify the inventory successor and its verification boundary",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-close-postreview-bytes-disposition"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-close-final-successor-review-coverage-ambiguous"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "mgc-close-postreview-bytes-disposition",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "mgc-close-final-successor-review-coverage-ambiguous",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 ---
 name: gnd-render-doc
-description: Renders a natural-language document from an ORM population plus the model's constraint-blind verbalization, plants the three mandatory distractor kinds, writes the digest-bound document manifest, and runs `gnd doccheck` until it exits 0. Use when asked to "render a synthetic document from a population", "GND document rendering", "population to document", or to produce the source half of a GND round trip. Pairs with gnd-extract (the other direction, document → population); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for generating the population itself (`gnd synth`), and not for measuring how well a document was read back (`gnd fidelity`).
+description: Legacy name for the reverse rendering mode of gnd-populate. Use when explicitly requested to render a document and manifest from a population. For forward extraction select gnd-populate in extraction mode.
 ---
 
 # GND Render Doc
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-render-doc. Use gnd-populate for rendering for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+The reverse operation of [gnd-populate](../gnd-populate/SKILL.md) uses this rendering contract.
 
 ## Summary
 
@@ -155,8 +159,8 @@ A render worth milestone evidence is evidence-lane work: append the record `NNN-
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-This workflow currently refuses temporal models at exit 3 before publishing output. Use the reference above to identify the supported ordinary check/transition route; a route is an explicit user-selected handoff.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+This command refuses temporal models at exit 3 before publishing output.
 
 
 ## Fixed reference populations

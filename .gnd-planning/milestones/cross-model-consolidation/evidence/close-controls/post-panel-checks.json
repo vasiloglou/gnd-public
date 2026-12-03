@@ -1,0 +1,579 @@
+{
+  "version": "0.6.0",
+  "implementation": "24926b11",
+  "publication": {
+    "implementation": "24926b11",
+    "version": "0.6.0",
+    "commands": [
+      "gnd check DEST/model.orm.json DEST/population.json --format json",
+      "gnd validate DEST/model.orm.json --require-documents --document A.txt --document B.txt"
+    ],
+    "routes": [
+      {
+        "route": "A+B",
+        "model": "60f219a05d2bdd06fd600c613df6fb8e7232f5fa50442418c80d712ada756334",
+        "population": "6cc1bb24d993dd0fa0d0d06cb425bc4127d3c56526bc5a42022316a10f50d199",
+        "check_exit": 0,
+        "validate_exit": 0,
+        "counts": {
+          "pass": 1,
+          "fail": 0,
+          "warning": 0,
+          "unchecked": 0,
+          "vacuous": 0
+        },
+        "zero_shot_recall_on_bench2": {
+          "expected": [],
+          "observed": []
+        }
+      },
+      {
+        "route": "B+A",
+        "model": "60f219a05d2bdd06fd600c613df6fb8e7232f5fa50442418c80d712ada756334",
+        "population": "6cc1bb24d993dd0fa0d0d06cb425bc4127d3c56526bc5a42022316a10f50d199",
+        "check_exit": 0,
+        "validate_exit": 0,
+        "counts": {
+          "pass": 1,
+          "fail": 0,
+          "warning": 0,
+          "unchecked": 0,
+          "vacuous": 0
+        },
+        "zero_shot_recall_on_bench2": {
+          "expected": [],
+          "observed": []
+        }
+      },
+      {
+        "route": "reference union",
+        "model": "60f219a05d2bdd06fd600c613df6fb8e7232f5fa50442418c80d712ada756334",
+        "population": "6cc1bb24d993dd0fa0d0d06cb425bc4127d3c56526bc5a42022316a10f50d199",
+        "check_exit": 0,
+        "validate_exit": 0,
+        "counts": {
+          "pass": 1,
+          "fail": 0,
+          "warning": 0,
+          "unchecked": 0,
+          "vacuous": 0
+        },
+        "zero_shot_recall_on_bench2": {
+          "expected": [],
+          "observed": []
+        }
+      },
+      {
+        "route": "inline union",
+        "model": "60f219a05d2bdd06fd600c613df6fb8e7232f5fa50442418c80d712ada756334",
+        "population": "6cc1bb24d993dd0fa0d0d06cb425bc4127d3c56526bc5a42022316a10f50d199",
+        "check_exit": 0,
+        "validate_exit": 0,
+        "counts": {
+          "pass": 1,
+          "fail": 0,
+          "warning": 0,
+          "unchecked": 0,
+          "vacuous": 0
+        },
+        "zero_shot_recall_on_bench2": {
+          "expected": [],
+          "observed": []
+        }
+      }
+    ]
+  },
+  "work": [
+    {
+      "route": "A+B",
+      "mapped_discovery": {
+        "items": 755,
+        "pairs": 19
+      },
+      "boundaries": [
+        {
+          "counter": "items",
+          "limit": 755,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "items",
+          "limit": 754,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 754,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 19,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 18,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 743,
+            "pairs": 18
+          }
+        }
+      ],
+      "reoffers": 0,
+      "stored_leaves": 1,
+      "evidence_sha256": "5fc9d9f14a13330d5a9ca410a5dc22f42c884c5d0628cdfb28d8231b0c8009b2",
+      "cumulative_ledger_work": {
+        "items": 719,
+        "pairs": 19
+      }
+    },
+    {
+      "route": "B+A",
+      "mapped_discovery": {
+        "items": 755,
+        "pairs": 19
+      },
+      "boundaries": [
+        {
+          "counter": "items",
+          "limit": 755,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "items",
+          "limit": 754,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 754,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 19,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 18,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 743,
+            "pairs": 18
+          }
+        }
+      ],
+      "reoffers": 0,
+      "stored_leaves": 1,
+      "evidence_sha256": "5fc9d9f14a13330d5a9ca410a5dc22f42c884c5d0628cdfb28d8231b0c8009b2",
+      "cumulative_ledger_work": {
+        "items": 719,
+        "pairs": 19
+      }
+    },
+    {
+      "route": "reference union",
+      "mapped_discovery": {
+        "items": 755,
+        "pairs": 19
+      },
+      "boundaries": [
+        {
+          "counter": "items",
+          "limit": 755,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "items",
+          "limit": 754,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 754,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 19,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 18,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 743,
+            "pairs": 18
+          }
+        }
+      ],
+      "reoffers": 0,
+      "stored_leaves": 1,
+      "evidence_sha256": "5fc9d9f14a13330d5a9ca410a5dc22f42c884c5d0628cdfb28d8231b0c8009b2",
+      "cumulative_ledger_work": {
+        "items": 719,
+        "pairs": 19
+      }
+    },
+    {
+      "route": "inline union",
+      "mapped_discovery": {
+        "items": 755,
+        "pairs": 19
+      },
+      "boundaries": [
+        {
+          "counter": "items",
+          "limit": 755,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "items",
+          "limit": 754,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 754,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 19,
+          "exit": 0,
+          "complete": true,
+          "charged": {
+            "items": 755,
+            "pairs": 19
+          }
+        },
+        {
+          "counter": "pairs",
+          "limit": 18,
+          "exit": 19,
+          "complete": false,
+          "charged": {
+            "items": 743,
+            "pairs": 18
+          }
+        }
+      ],
+      "reoffers": 0,
+      "stored_leaves": 1,
+      "evidence_sha256": "5fc9d9f14a13330d5a9ca410a5dc22f42c884c5d0628cdfb28d8231b0c8009b2",
+      "cumulative_ledger_work": {
+        "items": 719,
+        "pairs": 19
+      }
+    }
+  ],
+  "cc1_trials": [
+    {
+      "trial": "broader-1",
+      "assessments": 3,
+      "uncertain": 0,
+      "work": {
+        "items": 278,
+        "pairs": 9
+      },
+      "claims": [
+        [
+          "distinct",
+          [
+            "bookvolume",
+            "researchpaper"
+          ]
+        ],
+        [
+          "subtype",
+          [
+            "bookvolume",
+            "cataloguedwork"
+          ]
+        ],
+        [
+          "subtype",
+          [
+            "researchpaper",
+            "cataloguedwork"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "chain-1",
+      "assessments": 3,
+      "uncertain": 0,
+      "work": {
+        "items": 215,
+        "pairs": 6
+      },
+      "claims": [
+        [
+          "overlap",
+          [
+            "lowerplot",
+            "middleplot"
+          ]
+        ],
+        [
+          "overlap",
+          [
+            "middleplot",
+            "upperplot"
+          ]
+        ],
+        [
+          "distinct",
+          [
+            "lowerplot",
+            "upperplot"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "documents-1",
+      "assessments": 2,
+      "uncertain": 0,
+      "work": {
+        "items": 304,
+        "pairs": 17
+      },
+      "claims": [
+        [
+          "distinct",
+          [
+            "edition",
+            "work"
+          ]
+        ],
+        [
+          "equivalent",
+          [
+            "paper",
+            "publication",
+            "work"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "documents-2",
+      "assessments": 2,
+      "uncertain": 0,
+      "work": {
+        "items": 304,
+        "pairs": 17
+      },
+      "claims": [
+        [
+          "distinct",
+          [
+            "edition",
+            "work"
+          ]
+        ],
+        [
+          "equivalent",
+          [
+            "paper",
+            "publication",
+            "work"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "homonym-1",
+      "assessments": 1,
+      "uncertain": 0,
+      "work": {
+        "items": 125,
+        "pairs": 2
+      },
+      "claims": [
+        [
+          "distinct",
+          [
+            "pressbusiness",
+            "pressmachine"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "museum-1",
+      "assessments": 4,
+      "uncertain": 0,
+      "work": {
+        "items": 586,
+        "pairs": 22
+      },
+      "claims": [
+        [
+          "distinct",
+          [
+            "admission",
+            "membershipcard"
+          ]
+        ],
+        [
+          "equivalent",
+          [
+            "admission",
+            "entryoccurrence",
+            "turnstiletransit"
+          ]
+        ],
+        [
+          "distinct",
+          [
+            "entryoccurrence",
+            "membershipcard"
+          ]
+        ],
+        [
+          "distinct",
+          [
+            "membershipcard",
+            "turnstiletransit"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "museum-2",
+      "assessments": 4,
+      "uncertain": 0,
+      "work": {
+        "items": 586,
+        "pairs": 22
+      },
+      "claims": [
+        [
+          "distinct",
+          [
+            "admission",
+            "membershipcard"
+          ]
+        ],
+        [
+          "equivalent",
+          [
+            "admission",
+            "entryoccurrence",
+            "turnstiletransit"
+          ]
+        ],
+        [
+          "distinct",
+          [
+            "entryoccurrence",
+            "membershipcard"
+          ]
+        ],
+        [
+          "distinct",
+          [
+            "membershipcard",
+            "turnstiletransit"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "overlap-1",
+      "assessments": 1,
+      "uncertain": 0,
+      "work": {
+        "items": 128,
+        "pairs": 2
+      },
+      "claims": [
+        [
+          "overlap",
+          [
+            "certifiedwelder",
+            "overnightinspector"
+          ]
+        ]
+      ]
+    },
+    {
+      "trial": "uncertain-1",
+      "assessments": 1,
+      "uncertain": 1,
+      "work": {
+        "items": 146,
+        "pairs": 3
+      },
+      "claims": [
+        [
+          "uncertain",
+          [
+            "intakeitem",
+            "registryunit"
+          ]
+        ]
+      ]
+    }
+  ],
+  "unchanged_review_inputs": {
+    "evidence/CC3/route-evidence.json": "c1dcbfd3e4edd2410f1d97455554884553a7a642f2eb827a35408e2eb90fcb47",
+    "evidence/CC3/reviewed-types/blind-review/basis.json": "1fbc05353811b3500a9759bd4a9b6a7e4a86995a48f65c03e00de364d02c8633",
+    "evidence/CC3/reviewed-measurements/blind-review/basis.json": "87ee3f3d1062489d77d4470f1573c50c51abea5c6a50e6f44d4fd459262358d0",
+    "evidence/CC3/fidelity/original/basis.json": "fe188b625bdc2615e38c772f33b364850c20cbd1c20ae9b664ea2ee7627258ec",
+    "evidence/CC3/fidelity/attribution-control/basis.json": "9a2b3f490ee8b7444b34dd2901f47ac9e6fbee1973cc62f5550c259c6f797385",
+    "evidence/CC3/fidelity/corrected-prose/basis.json": "76b654b92385338b4ac841f02a15b52a6621b537a3539338c8cc9a2920e46fbb",
+    "evidence/CC3/reviewed-types/publication-receipt.json": "6d8167204e6dbb343e45a0385778e3695a0b35c5c997d7e3e0a4d8d9ef94b891",
+    "evidence/CC3/reviewed-measurements/publication-receipt.json": "199c3d0b1273ebc17b28fde2532d7555dfc4212f9aca70a271ded780257528ef"
+  },
+  "focused_panel_controls": {
+    "command": "python -m pytest -q 'tests/test_consolidation_nominations.py::test_invalid_file_refuses_without_changes[value]' tests/test_consolidation_loop.py::test_merge_reference_value_types tests/test_cross_model_consolidation.py::test_root_to_seed_leave_and_reviewed_successor tests/test_consolidation_publication.py::test_recover_only_exact_atomic_publication --tb=short",
+    "exit": 0,
+    "output": "11 passed in 3.51s"
+  }
+}

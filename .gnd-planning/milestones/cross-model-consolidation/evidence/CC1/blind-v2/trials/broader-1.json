@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "model_sha256": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+  "groups": [
+    {
+      "members": ["researchpaper", "cataloguedwork"],
+      "relation": "subtype",
+      "rationale": "The ResearchPaper description explicitly states 'Every such paper is a catalogued work in this collection,' directly asserting the subtype relationship. CataloguedWork's description confirms it includes scholarly papers, establishing it as the broader type.",
+      "evidence": [
+        {"member": "researchpaper", "declaration": "researchpaper", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "cataloguedwork", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["bookvolume", "cataloguedwork"],
+      "relation": "subtype",
+      "rationale": "CataloguedWork is defined as 'An intellectual work in the collection, including a book or scholarly paper,' explicitly naming books as members. BookVolume is defined as 'A book in the collection,' making it a narrower specialization of CataloguedWork.",
+      "evidence": [
+        {"member": "bookvolume", "declaration": "bookvolume", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "cataloguedwork", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["bookvolume", "researchpaper"],
+      "relation": "distinct",
+      "rationale": "BookVolume denotes a book and ResearchPaper denotes a scholarly research paper. BookVolume's description explicitly contrasts the two kinds by noting it 'may have an author even if no scholarly paper was produced,' establishing these as separate, non-overlapping specializations of CataloguedWork.",
+      "evidence": [
+        {"member": "bookvolume", "declaration": "bookvolume", "bearing": "supports"},
+        {"member": "researchpaper", "declaration": "researchpaper", "bearing": "supports"}
+      ]
+    }
+  ]
+}

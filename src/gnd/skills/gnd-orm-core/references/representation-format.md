@@ -11,7 +11,7 @@ The inline `anchored` family uses the common constraint fields plus an optional 
 ## Top-level structure
 
 ```yaml
-version: 1                                    # mandatory; first field. 1, 2, 3, 4 or 5 (calendar terms, references and includes below).
+version: 1                                    # mandatory; first field. 1 through 6 (calendar terms, references and includes below).
 
 model_id: urn:example:movies@3                # optional; stable opaque identifier for this model
 
@@ -22,7 +22,7 @@ source:                                       # how the model was derived; metad
     - "user-prompt.md"
   started_at: "2026-05-14T10:00:00Z"
   confidence: standard                        # standard | low
-  mode: guided                                # guided | one-shot | unattended (see "Unattended source")
+  mode: guided                                # guided | mvp-fast | one-shot | unattended (see "Unattended source")
 
 object_types:                                 # list of entity / value types
   - …
@@ -164,7 +164,7 @@ object_types:
   - Core keys, each a non-empty string of at most 4,096 characters: `summary` (required: what one instance is), `row` (what one fact or record about an instance means), `source` (where the knowledge came from) and `notes` (anything else a reader should know).
   - Any other key is an **extra**: any JSON value, carried unchanged in the model, in the verbalization's `canonical=` field, in `gnd diff` annotations and on the evolve `annotation` surface, and never rendered as prose. A misspelled optional core key (say `note`) is therefore an extra and is silently not rendered; a misspelled `summary` still fails, because `summary` is required.
   - A value with no JSON form is refused at layer 1 (exit 3): a YAML timestamp or date anywhere in the object, and NaN or infinity anywhere in it. Quote such values to keep them as strings.
-  - Containers nest at most **64 levels** inside a description, the description object itself being level 1; a deeper one is refused at layer 1 (exit 3, `jsonschema:maxDepth`). JSON model files stop earlier, at whole-document depth 64. `gnd evolve` proposals cap their own JSON at depth 64 and carry an object type a few levels down, so a description in roughly the deepest five levels that validates may still be refused by an evolve proposal.
+  - Containers nest at most **64 levels** inside a description, the description object itself being level 1; a deeper one is refused at layer 1 (exit 3, `jsonschema:maxDepth`). JSON and YAML model files stop earlier, at whole-document depth 64. `gnd evolve` proposals cap their own JSON at depth 64 and carry an object type a few levels down, so a description in roughly the deepest five levels that validates may still be refused by an evolve proposal.
   - Rendering: the model verbalization appends the present core keys to the object type's sentence (`Description:`, `Row:`, `Source:`, `Notes:`), and the constraint-blind extraction vocabulary emits one indented line per present core key, both escaped and untruncated. Generated tool docstrings append ` — <summary>` to each role line whose object type has a description. Core keys always render in the order `summary`, `row`, `source`, `notes`.
   - The whole object, extras included, is included in the full model digest but excluded from source-anchor vocabulary digests. A sidecar therefore stays bound when only a description changes, and the vocabulary digest does not identify the rendered vocabulary text.
 
@@ -684,7 +684,7 @@ Every **active** constraint entry — inline or top-level — carries the same m
   provenance: { … }                           # source-specific structured pointer
 ```
 
-**`modality` is REQUIRED on every active constraint.** This is a deliberate GND divergence from the source spec, which defaulted `modality: alethic` when omitted. In GND an omitted modality is a schema validation error — a model that doesn't say whether a constraint hard-fails (alethic) or warns (deontic) is ill-formed. Authoring-time *defaults by source* (which modality the authoring skill should **write**) are governed by the D-03 policy in [provenance-and-modality.md](provenance-and-modality.md) — that document is the single normative statement of the six-source taxonomy, the per-source provenance block shapes, and the modality-defaulting policy. The semantic validator warns (`semantic:modality-policy`) when an unconfirmed `llm-inferred` or `common-sense` constraint carries `modality: alethic`.
+**`modality` is REQUIRED on every active constraint.** This is a deliberate GND divergence from the source spec, which defaulted `modality: alethic` when omitted. In GND an omitted modality is a schema validation error — a model that doesn't say whether a constraint hard-fails (alethic) or warns (deontic) is ill-formed. Authoring-time *defaults by source* (which modality the authoring skill should **write**) are governed by the D-03 policy in [provenance-and-modality.md](provenance-and-modality.md) — that document is the single normative statement of the source taxonomy, the per-source provenance block shapes, and the modality-defaulting policy. The semantic validator warns (`semantic:modality-policy`) when an unconfirmed `llm-inferred` or `common-sense` constraint carries `modality: alethic`.
 
 The only exception is `rejected_proposals`: entries there are archived proposals, not active constraints, and are schema-light — `modality` is NOT required on them.
 
@@ -2049,6 +2049,22 @@ projection schema and compares its JSON content before accepting the
 sidecar. The command uses the resolved model snapshot for verification. A missing binding, changed coordinate, or
 a pair of forged artifacts with mutually consistent digests refuses in input
 band 3. The root and its includes are required to establish current binding.
+
+## Model includes (version 6)
+
+A version-6 paper can import a cluster that imports an area that imports a vocabulary. Use the same three-field include declaration as version 5. Each path is relative to the declaring file's directory. Hash the exact authored bytes of the child. A v6 document may import standalone v1–6 vocabularies and eligible v5 or v6 include-bearing layers. A v5 layer still imports only standalone v1–4 vocabularies. Imported documents must omit operations, rejected proposals and reference populations. At every depth an imported source with unattended mode refuses. An unattended outer root uses the ordinary unattended-root rules.
+
+Sibling include ids are unique within the declaring file. The full sequence of ids identifies an edge. All model declaration ids share the composed namespace. Own declarations precede each child subtree in authored order. An intermediate can use inherited declarations and attach constraints to inherited facts. The original constraints come first, then attachments from the innermost layer out to the paper.
+
+Confined paths use the v5 path rules at each edge. Reaching an ancestor path refuses with `include:cycle`. A repeated file or hard-linked dependency refuses with `include:shared-dependency`. Distinct copies with equal bytes remain subject to ordinary declaration collisions. The limits per resolution are eight edges on a path, eight children per layer, 64 visited edges, 10 MiB per included file and 32 MiB of included bytes in total. The root is separately subject to the model input cap.
+
+Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids.
+
+The rooted consumers listed for v5 also authenticate the v6 tree. The same closed-format consumers keep their refusal. A v6 re-pin operation in an evolution proposal refuses before mutation. To revise the tree, edit authored pins from the changed leaf outward.
+
+A v6 include root writes `gnd-flattening/2`. The flat model keeps version 6. The record binds the raw root hash, the flat model hash and every authenticated edge in breadth-first order. Each edge gives its local `id`, ordered `id_path`, file-local `declared_path`, root-relative `path`, raw `sha256` and `source_mode`. Each origin gives the declaring `id_path`, `owner_sha256` and `source_mode` alongside its original and composed addresses. The root has an empty id path. A missing source mode is null. A version-5 root still writes the original record.
+
+Saved v6 evolution snapshots carry the full id path, root-relative path, digest and authenticated content. Historical reads require the exact complete closure. Publication still authenticates the live candidate. Consolidation retains descendant file bytes and their relative paths when packaging the result.
 
 ## Relational mapping (Rmap)
 

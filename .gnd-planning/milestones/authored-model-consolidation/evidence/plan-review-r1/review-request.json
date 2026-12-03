@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/authored-model-consolidation/notes/authored-model-consolidation-plan.md",
+    "sha256": "41876e633b8fac3d3bd287c352398cc1f4bb5faef1733b05f34a43ff200cf717",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Consolidating authored models",
+    "criteria": [
+      "Check scope and end-to-end feasibility for issues 378 and 379, including comparison and rate rules.",
+      "Challenge source isolation, constraint semantics, derivation translation, negative controls, compatibility and acceptance criteria.",
+      "Cite specific plan text for every concern. Assess whether the design generalizes to legal inputs beyond the fixtures."
+    ]
+  }
+}

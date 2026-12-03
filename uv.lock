@@ -97,7 +97,7 @@ wheels = [
 
 [[package]]
 name = "get-nick-done"
-version = "0.6.0"
+version = "0.7.1"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
@@ -118,6 +118,7 @@ synth = [
 dev = [
     { name = "duckdb" },
     { name = "faker" },
+    { name = "markdown" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -140,6 +141,7 @@ provides-extras = ["solvers", "synth"]
 dev = [
     { name = "duckdb", specifier = "==1.5.5" },
     { name = "faker", specifier = "==40.36.0" },
+    { name = "markdown", specifier = "==3.11" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "ruff", specifier = "==0.16.2" },
 ]

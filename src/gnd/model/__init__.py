@@ -324,7 +324,7 @@ def _model_warnings(doc, origins, *, flat_root=False):
     errors = [issue for issue in issues if issue.severity == "error"]
     warnings = [issue for issue in issues if issue.severity == "warning"]
     if errors:
-        if doc.get("version") == 5 and not (flat_root or doc.get("includes")):
+        if doc.get("version") in (5, 6) and not (flat_root or doc.get("includes")):
             hint = flat_without_root_issue(errors)
             if hint is not None:
                 errors.append(hint)
@@ -347,14 +347,14 @@ def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_v
 
 
 
-def _load_model_at(data, *, source, descriptor, historical=None, analysis=False):
+def _load_model_at(data, *, source, descriptor, historical=None, analysis=False, root_path=None, root_inode=None):
     from gnd.model._includes import CompositionView, _refuse, compose, declares_includes
 
     doc = parse_model_document(data, source=source)
     if declares_includes(doc):
         issues = [] if analysis else None
         doc, origins, included = compose(doc, descriptor=descriptor, source=source,
-                                         historical=historical, issues=issues)
+                                         historical=historical, issues=issues, root_path=root_path, root_inode=root_inode)
         if analysis:
             warnings = []
             try:
@@ -396,8 +396,14 @@ def load_model_bytes_composed(data: bytes, *, source: str | Path, root: str | Pa
 def _composed_view(data, *, source, root, historical=None, analysis=False,
                    bind_references=True):
     with retained_root(root) as descriptor:
+        coordinate = Path(source)
+        if coordinate.parent == Path('.'):
+            root_path = coordinate
+        else:
+            root_path = (coordinate.absolute().relative_to(Path(root).absolute())
+                         if coordinate.absolute().is_relative_to(Path(root).absolute()) else None)
         result = _load_model_at(data, source=source, descriptor=descriptor,
-                                historical=historical, analysis=analysis)
+                                historical=historical, analysis=analysis, root_path=root_path)
         model = result.model if analysis else result
         if model is None:
             return result
@@ -432,10 +438,11 @@ def _load_model_no_follow(path: Path) -> Model:
     from gnd import artifacts
 
     with retained_root(path.parent) as descriptor:
-        data, _ = artifacts.read_regular_bounded_at(
+        data, snapshot = artifacts.read_regular_bounded_at(
             descriptor, path.name, max_bytes=MAX_MODEL_BYTES
         )
-        model = _load_model_at(data, source=path, descriptor=descriptor)
+        model = _load_model_at(data, source=path, descriptor=descriptor, root_path=Path(path.name),
+                               root_inode=(snapshot.device, snapshot.inode))
         if model.reference_populations:
             try:
                 model._references = _bind_at(model, descriptor)
@@ -566,7 +573,7 @@ def _validate_reference_document(document) -> dict[str, str]:
             i.severity == "error" for i in semantic_validate(document)
         ):
             raise ReferenceInputError("reference-bearing model structure or semantics are invalid")
-    if declarations and document.get("version") not in {4, 5}:
+    if declarations and document.get("version") not in {4, 5, 6}:
         raise ReferenceInputError("reference_populations requires model version 4")
     if len(declarations) > 32:
         raise ReferenceInputError("reference file count exceeds 32")

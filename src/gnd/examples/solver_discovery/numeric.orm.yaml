@@ -1,0 +1,46 @@
+version: 1
+source:
+  kind: text-conversation
+  confidence: standard
+  mode: one-shot
+object_types:
+- id: order_id
+  name: ORDER_ID
+  kind: value
+  primitive: Integer
+- id: total
+  name: TOTAL
+  kind: value
+  primitive: Integer
+- id: subtotal
+  name: SUBTOTAL
+  kind: value
+  primitive: Integer
+- id: express
+  name: EXPRESS
+  kind: value
+  primitive: Boolean
+- id: international
+  name: INTERNATIONAL
+  kind: value
+  primitive: Boolean
+fact_types:
+- id: invoice
+  reading: '{ORDER_ID} relates {TOTAL}'
+  roles:
+  - role_name: order_id
+    object_type: order_id
+  - role_name: total
+    object_type: total
+- id: shipment
+  reading: '{ORDER_ID} relates {SUBTOTAL} relates {EXPRESS} relates {INTERNATIONAL}'
+  roles:
+  - role_name: order_id
+    object_type: order_id
+  - role_name: subtotal
+    object_type: subtotal
+  - role_name: express
+    object_type: express
+  - role_name: international
+    object_type: international
+constraints: []

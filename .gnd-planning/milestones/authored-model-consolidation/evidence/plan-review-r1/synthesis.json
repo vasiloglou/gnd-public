@@ -1,0 +1,650 @@
+{
+  "schema_version": 1,
+  "run_sha256": "88bfc5dbb8a5b3dd8c596be4aee5e6d504428b8b67259336f5314f67741e52ff",
+  "summary": "Four reviewers requested revision and Gemini blocked. All five identified missing comparison and rate acceptance evidence. Gemini had zero machine-anchored concerns. Qwen retained 12 of 13 declared concerns. Kimi exited nonzero.",
+  "agreed_concerns": [
+    {
+      "group_id": "g1",
+      "severity": "critical",
+      "summary": "Require a published comparison and rate with independently calculated answers. Define which unsupported forms keep #379 open.",
+      "title": "Demonstrate reported comparisons and rates",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-comparison-rate-not-gated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AC-PLAN-001"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "comparison-and-rate-rules-ungated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-feasibility-comparison-rate"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "comparison-rate-forms-have-no-acceptance-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g2",
+      "severity": "high",
+      "summary": "Classify dependencies and aggregate domains and reject unrepresentable scopes. Include another root whose rows would alter a rate.",
+      "title": "Define the source domain of each translated rule",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "derivation-widening-undefined"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ambiguous-source-isolation-mechanism"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "aggregating-rule-population-scope-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g3",
+      "severity": "high",
+      "summary": "Change a dependency that flips a hand-calculated destination answer. Verify both the new result and the unaffected source.",
+      "title": "Prove that destination answers recompute",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AC-PLAN-003"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "carried-derivation-destination-liveness-unspecified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac3-before-after-relation-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g4",
+      "severity": "high",
+      "summary": "State the equivalence predicate and test one compatible and one incompatible pair.",
+      "title": "Define which player types can be unified",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "compatible-types-predicate-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "compatible-types-admission-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g5",
+      "severity": "medium",
+      "summary": "Specify publish, scoped handling or refusal for each collision and widening case.",
+      "title": "Set one expected outcome per AC2 control",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac2-outcomes-unfalsifiable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac2-disjunctive-pass-condition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "g6",
+      "severity": "high",
+      "summary": "Cover ambiguity, unsupported constructs and widened inputs with diagnostics and a fresh destination that stays absent.",
+      "title": "Exercise every derivation refusal",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-refusal-controls-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "derivation-refusal-diagnostics-ungated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "g7",
+      "severity": "high",
+      "summary": "Describe qualified destination names and structural translation of dependencies and expressions. Test equal local names across sources.",
+      "title": "Specify how rule references follow aliases",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cross-root-alias-rule-unspecified"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-rewrite-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "g8",
+      "severity": "medium",
+      "summary": "Compare local row, fact and full span after binding roots to their respective identities. Specify counts and invalid-input effects.",
+      "title": "Define the YAML/JSON parity comparison",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac1-parity-oracle-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "root-identity-parity-unoperationalized"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g9",
+      "severity": "medium",
+      "summary": "Add a YAML publication smoke test while the relevant implementation phase is active.",
+      "title": "Exercise YAML publication before AC4",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "yaml-publication-unowned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "yaml-to-publication-integration-checkpoint-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "g10",
+      "severity": "high",
+      "summary": "Record baseline commands and map the seven reported equivalences to public fixtures or explicit evidence gaps.",
+      "title": "Connect the reported workload to closure evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "baseline-claims-unevidenced"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "representative-workflow-guard-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "admitted-constraint-set-open"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "derived-object-types-unscoped"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "recovery-checks-answers-only"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "derived-sample-citations"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "reporter-shape-root-count"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "order-invariance-unstated"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "compat-claim-contradicts-change"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "AC-PLAN-002"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "per-source-attribution-not-in-contract"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "no-unreviewed-merge-negative-control"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "population-sensitive-and-lift-undefined"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "f1",
+      "rank": 1,
+      "action": "Require a published comparison and rate with independently calculated answers. Define which unsupported forms keep #379 open.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-comparison-rate-not-gated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AC-PLAN-001",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "comparison-and-rate-rules-ungated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-feasibility-comparison-rate",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "comparison-rate-forms-have-no-acceptance-gate",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Demonstrate reported comparisons and rates",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-comparison-rate-not-gated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AC-PLAN-001"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "comparison-and-rate-rules-ungated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "deferred-feasibility-comparison-rate"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "comparison-rate-forms-have-no-acceptance-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f2",
+      "rank": 2,
+      "action": "Classify dependencies and aggregate domains and reject unrepresentable scopes. Include another root whose rows would alter a rate.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "derivation-widening-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ambiguous-source-isolation-mechanism",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "aggregating-rule-population-scope-unspecified",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Define the source domain of each translated rule",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "derivation-widening-undefined"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ambiguous-source-isolation-mechanism"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "aggregating-rule-population-scope-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f3",
+      "rank": 3,
+      "action": "Change a dependency that flips a hand-calculated destination answer. Verify both the new result and the unaffected source.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AC-PLAN-003",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "carried-derivation-destination-liveness-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac3-before-after-relation-unstated",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Prove that destination answers recompute",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AC-PLAN-003"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "carried-derivation-destination-liveness-unspecified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac3-before-after-relation-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f4",
+      "rank": 4,
+      "action": "State the equivalence predicate and test one compatible and one incompatible pair.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "compatible-types-predicate-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "compatible-types-admission-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Define which player types can be unified",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "compatible-types-predicate-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "compatible-types-admission-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f5",
+      "rank": 5,
+      "action": "Specify publish, scoped handling or refusal for each collision and widening case.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac2-outcomes-unfalsifiable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac2-disjunctive-pass-condition",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Set one expected outcome per AC2 control",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac2-outcomes-unfalsifiable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac2-disjunctive-pass-condition"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "f6",
+      "rank": 6,
+      "action": "Cover ambiguity, unsupported constructs and widened inputs with diagnostics and a fresh destination that stays absent.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-refusal-controls-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "derivation-refusal-diagnostics-ungated",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Exercise every derivation refusal",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-refusal-controls-missing"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "derivation-refusal-diagnostics-ungated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "f7",
+      "rank": 7,
+      "action": "Describe qualified destination names and structural translation of dependencies and expressions. Test equal local names across sources.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cross-root-alias-rule-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-rewrite-semantics",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Specify how rule references follow aliases",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cross-root-alias-rule-unspecified"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-rewrite-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "f8",
+      "rank": 8,
+      "action": "Compare local row, fact and full span after binding roots to their respective identities. Specify counts and invalid-input effects.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac1-parity-oracle-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "root-identity-parity-unoperationalized",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Define the YAML/JSON parity comparison",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ac1-parity-oracle-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "root-identity-parity-unoperationalized"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f9",
+      "rank": 9,
+      "action": "Add a YAML publication smoke test while the relevant implementation phase is active.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "yaml-publication-unowned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "yaml-to-publication-integration-checkpoint-missing",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Exercise YAML publication before AC4",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "yaml-publication-unowned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "yaml-to-publication-integration-checkpoint-missing"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "f10",
+      "rank": 10,
+      "action": "Record baseline commands and map the seven reported equivalences to public fixtures or explicit evidence gaps.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "baseline-claims-unevidenced",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "representative-workflow-guard-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Connect the reported workload to closure evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "baseline-claims-unevidenced"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "representative-workflow-guard-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ]
+}

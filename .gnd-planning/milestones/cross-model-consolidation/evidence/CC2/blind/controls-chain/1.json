@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "localmark1",
+      "kind": "value",
+      "name": "LocalMark1",
+      "primitive": "String"
+    },
+    {
+      "id": "middleplot",
+      "name": "MiddlePlot",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark1"
+      },
+      "description": {
+        "summary": "A surveyed plot with elevation from 600 through 1400 metres inclusive; surveyed plots occur throughout this interval."
+      }
+    }
+  ],
+  "fact_types": []
+}

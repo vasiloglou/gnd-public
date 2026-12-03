@@ -1,0 +1,66 @@
+{
+  "case": "translation",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "328a375437005c2421617099309520ab7fa2b10e5b51ddda19455c1e1bb856d3",
+  "input_model_sha256": "e2f0eecffb506e740d9268a54ad16ce52d85d6959c37e65b25803523a39c9da1",
+  "response_text_sha256": "9799cfb958caccf04616e34586305b68c3b9deb2720901e4a0dbd211fa415a19",
+  "cost_usd": 0.19146300000000002,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "distinct",
+      [
+        "outputparagraph",
+        "translationjob"
+      ]
+    ],
+    [
+      "equivalent",
+      [
+        "conversionpass",
+        "renderingrun",
+        "translationjob"
+      ]
+    ],
+    [
+      "distinct",
+      [
+        "outputparagraph",
+        "renderingrun"
+      ]
+    ],
+    [
+      "distinct",
+      [
+        "conversionpass",
+        "outputparagraph"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 3,
+  "pairs_required": 3,
+  "false_equivalences": 0,
+  "work": {
+    "items": 524,
+    "pairs": 22
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.19146300000000002,
+      "duration_ms": 129984,
+      "is_error": false,
+      "raw_response_sha256": "f6e85b0d6ca16ddf3e8b8ccd1387eabf57d680829683d82df98b5bb7844e099a"
+    }
+  ]
+}

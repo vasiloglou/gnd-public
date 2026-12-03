@@ -25,6 +25,7 @@ from gnd.errors import (
 )
 from gnd.exits import EXIT_CONSOLIDATION_PARTIAL
 from gnd.model import load_model_bytes_composed
+from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
 from gnd.values import identity_key
 
@@ -37,7 +38,14 @@ from .candidates import (
     discover_candidates,
     partial_warning,
 )
-from .models import ConstraintLocator, ElementLocator, EvolutionPreview, RoleLocator
+from .models import (
+    ConstraintLocator,
+    ElementLocator,
+    EvolutionPreview,
+    RoleLocator,
+    canonical_sha256,
+)
+from .nominations import read_nominations
 from .population_check import sample_population_report
 from .service import EvolutionError, EvolutionService, _missing_artifact
 
@@ -58,12 +66,21 @@ class Decision(BaseModel):
     evidence_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     preview: EvolutionPreview | None = None
     moves: tuple[Move, ...] = ()
+    supersedes: tuple[str, ...] = ()
+    supersession_reason: str | None = None
+
+
+def _payload(decision, *, exclude=()):
+    omitted = set(exclude)
+    if not decision.supersedes and decision.supersession_reason is None:
+        omitted.update(("supersedes", "supersession_reason"))
+    return decision.model_dump(mode="json", exclude=omitted)
 
 
 def _located_rows(fact, mapping):
     spans = defaultdict(list)
     for entry in (fact.get("provenance") or {}).get("sample_spans", []):
-        if not isinstance(entry, dict) or type(entry.get("row")) is not int or "span" not in entry:
+        if not isinstance(entry, dict) or not _is_int(entry.get("row")) or "span" not in entry:
             raise ValueError("invalid source span entry")
         spans[entry["row"]].append(canonical_json_bytes(entry["span"]))
     result = Counter()
@@ -71,6 +88,86 @@ def _located_rows(fact, mapping):
         mapped = tuple(sorted((mapping[key], identity_key(value)) for key, value in row.items()))
         result[mapped, tuple(sorted(spans[i]))] += 1
     return result
+
+
+def _redirects_entity_reference(operation, removed, survivors):
+    """Check that a dependent entity changes only its reference value type."""
+    if operation.kind != "modify" or operation.before.get("kind") != "entity":
+        return False
+    old_ref = operation.before.get("reference")
+    new_ref = operation.after.get("reference")
+    if not isinstance(old_ref, dict) or not isinstance(new_ref, dict):
+        return False
+    old_id, new_id = old_ref.get("value_type"), new_ref.get("value_type")
+    if not isinstance(old_id, str) or old_id not in removed:
+        return False
+    if not isinstance(new_id, str) or new_id not in survivors:
+        return False
+    expected = {**operation.before, "reference": {**old_ref, "value_type": new_id}}
+    return canonical_sha256(expected) == operation.after_sha256
+
+
+def _contrary_evidence(group, groups, leaves, successors):
+    if group["kind"] != "object":
+        return []
+    selected = set(group["members"])
+    current = {g["evidence_sha256"]: g["assessment"] for g in groups if "assessment" in g}
+    records = []
+    recorded = set()
+    for leave in leaves:
+        claim = leave.get("assessment")
+        if not claim:
+            continue
+        endpoints = successors.get(leave["id"], [[m] for m in claim["members"]])
+        if sum(bool(selected.intersection(options)) for options in endpoints) >= 2:
+            digest = leave["evidence_sha256"]
+            recorded.add(digest)
+            records.append({"id": leave["id"], "assessment": claim, "reviewed_leave": True,
+                            "evidence_sha256": digest, "verified": digest in current,
+                            **({"current_endpoints": endpoints} if leave["id"] in successors else {})})
+    for digest, claim in sorted(current.items()):
+        if (digest not in recorded and digest != group["evidence_sha256"]
+                and len(selected.intersection(claim["members"])) >= 2):
+            records.append({"id": digest, "assessment": claim, "reviewed_leave": False,
+                            "evidence_sha256": digest, "verified": True})
+    return records
+
+
+def _check_assessed_mutation(decision, group, contrary, before, after):
+    claim = group.get("assessment")
+    if "allowed_actions" in group and decision.action not in group["allowed_actions"]:
+        raise ValueError("action conflicts with entity assessment or pinned ownership")
+    if claim and decision.action == "link-subtype":
+        narrow, broad = claim["members"]
+        old = ModelIndex.for_model(before).object_type(narrow)
+        new = ModelIndex.for_model(after).object_type(narrow)
+        if not new or broad not in set(new.get("subtype_of", ())) - set(old.get("subtype_of", ())):
+            raise ValueError("subtype direction differs from assessment")
+    if decision.action == "merge" and group["kind"] == "object":
+        pinned = {e["id"] for e in group["evidence"] if e.get("root_owned") is False}
+        if pinned:
+            surviving = set(group["members"]) & ModelIndex.for_model(after).object_types_by_id().keys()
+            if surviving != pinned:
+                raise ValueError("the pinned member must be the unique survivor")
+    if before._included != after._included:
+        raise ValueError("mutation changed pinned includes")
+
+    def conflicts(record):
+        if record["reviewed_leave"]:
+            return True
+        other = record["assessment"]
+        if decision.action == "merge":
+            return other["relation"] != "equivalent"
+        if decision.action == "link-subtype" and other["relation"] == "subtype":
+            narrow, broad = other["members"]
+            new = ModelIndex.for_model(after).object_type(narrow)
+            return not new or broad not in (new.get("subtype_of") or ())
+        return True
+
+    required = {record["id"] for record in contrary if conflicts(record)}
+    if (set(decision.supersedes) != required or len(decision.supersedes) != len(required)
+            or bool((decision.supersession_reason or "").strip()) != bool(required)):
+        raise ValueError("contrary evidence requires explicit supersession IDs and reason")
 
 
 def _check_mutation(decision, group, before, after):
@@ -101,8 +198,10 @@ def _check_mutation(decision, group, before, after):
         raise ValueError("a merge needs a surviving group member")
     if (old_objects.keys() - new_objects.keys()) - members:
         raise ValueError("an unrelated object was removed")
-    if decision.action == "merge" and group["kind"] == "object":
-        survivor_ids = members & new_objects.keys()
+    survivor_ids = (
+        members & new_objects.keys() if decision.action == "merge" and group["kind"] == "object" else set()
+    )
+    if survivor_ids:
         for fact_id, roles in old_roles.items():
             for role, player in roles.items():
                 if (
@@ -137,8 +236,7 @@ def _check_mutation(decision, group, before, after):
             _located_rows(old_facts[move.source], move.roles)
         )
         affected.add(move.target)
-    # Each proposal operation must belong to the selected declarations, a role
-    # that actually used a removed object, or an explicit transfer destination.
+    # Allow selected declarations, their dependent references and row-transfer destinations.
     object_ids = members if group["kind"] == "object" else set()
     fact_ids = members if group["kind"] == "fact" else {
         key for key, roles in old_roles.items() if removed.intersection(roles.values())
@@ -146,18 +244,35 @@ def _check_mutation(decision, group, before, after):
     if destinations.keys() - fact_ids:
         raise ValueError("a row source is outside the reviewed group")
     fact_ids = fact_ids.union(destinations.values())
+    reference_redirected = False
     for operation in decision.preview.proposal.operations:
         locator = operation.locator
         if isinstance(locator, ElementLocator):
-            if (locator.collection == "object_types" and locator.element_id in object_ids) or (
-                locator.collection == "fact_types" and locator.element_id in fact_ids
-            ):
+            if locator.collection == "object_types":
+                if locator.element_id in object_ids:
+                    continue
+                if survivor_ids and _redirects_entity_reference(operation, removed, survivor_ids):
+                    reference_redirected = True
+                    continue
+            if locator.collection == "fact_types" and locator.element_id in fact_ids:
                 continue
         elif (isinstance(locator, RoleLocator) and locator.fact_type_id in fact_ids) or (
             isinstance(locator, ConstraintLocator) and locator.host_id in fact_ids
         ):
             continue
         raise ValueError("proposal operation outside the reviewed group")
+    if reference_redirected:
+        # Multiple parents can agree on a primitive even when their reference IDs differ.
+        old_references, new_references = old.reference_value_types(), new.reference_value_types()
+        players = {player for roles in new_roles.values() for player in roles.values()}
+        dependent_players = {
+            player for player in players
+            if old_references.get(player) != new_references.get(player)
+            or old.primitive(player, variant="strict") != new.primitive(player, variant="strict")
+        }
+        affected.update(
+            key for key, roles in new_roles.items() if dependent_players.intersection(roles.values())
+        )
     for key, fact in old_facts.items():
         if key not in new_facts:
             if (
@@ -233,6 +348,8 @@ def step(
     model_path,
     *,
     decision=None,
+    nominations_path=None,
+    document_paths=(),
     minimum_score=0,
     max_decisions=100,
     max_items=DEFAULT_MAX_ITEMS,
@@ -249,13 +366,13 @@ def step(
     try:
         flock(descriptor, LOCK_EX)
         return _step_locked(
-            path, root, decision, minimum_score, max_decisions, max_items, max_pairs
+            path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths
         )
     finally:
         os.close(descriptor)
 
 
-def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs):
+def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths):
     if min(max_decisions, max_items, max_pairs, minimum_score) < 0 or minimum_score > 100:
         raise ValueError("invalid consolidation limits")
     folder = ".gnd-consolidation/" + sha256_hex(path.name.encode())
@@ -284,7 +401,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     pending = state["pending"]
     supplied = Decision.model_validate(decision) if decision is not None else None
     decision_id = (
-        sha256_hex(canonical_json_bytes(supplied.model_dump(mode="json"))) if supplied else None
+        sha256_hex(canonical_json_bytes(_payload(supplied))) if supplied else None
     )
     if pending and supplied and pending["id"] != decision_id:
         raise ValueError("recover the pending decision before submitting another")
@@ -304,18 +421,22 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             "items": max(0, max_items - spent["items"]),
             "pairs": max(0, max_pairs - spent["pairs"]),
         }
-        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"])
+        options = {}
+        if document_paths and nominations_path is None:
+            raise ValueError("--document requires a submitted nominations file")
+        if nominations_path is not None:
+            options["nominations"] = read_nominations(nominations_path, observed.sha256)
+            options["document_paths"] = document_paths
+        report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
         if not report["complete"]:
             return {
                 "reason": report["reason"],
                 "work": report["work"],
                 "budget": {"limit": limits, "completed": spent, "available_at_start": available},
             }
-        declined = {
-            (d["group_id"], d["evidence_sha256"])
-            for d in state["completed"]
-            if d["action"] == "leave"
-        }
+        superseded = {ref for d in state["completed"] for ref in d.get("supersedes", ())}
+        leaves = [d for d in state["completed"] if d["action"] == "leave" and d["id"] not in superseded]
+        declined = {(d["group_id"], d["evidence_sha256"]) for d in leaves}
         group = next(
             (
                 g
@@ -327,8 +448,11 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         )
         if group is None:
             return {"reason": "no-eligible-group", "work": report["work"]}
+        successors = state.get("leave_successors", {})
+        contrary = _contrary_evidence(group, report["groups"], leaves, successors)
         if not supplied:
             return {
+                **({"contrary_evidence": contrary} if contrary else {}),
                 "reason": "needs-decision",
                 "model_sha256": observed.sha256,
                 "group": group,
@@ -340,9 +464,10 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             group["evidence_sha256"],
         ):
             raise ValueError("decision differs from the current model or selected group")
+        redirected = {}
         preview = supplied.preview
         if supplied.action == "leave":
-            if preview or supplied.moves:
+            if preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
                 raise ValueError("a leave cannot carry a mutation")
         else:
             if not preview or preview.before_model.sha256 != observed.sha256:
@@ -357,16 +482,35 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             candidate = load_model_bytes_composed(
                 preview.candidate_model.text.encode(), source=path, root=root
             )
+            _check_assessed_mutation(supplied, group, contrary, model, candidate)
             _check_mutation(supplied, group, model, candidate)
+            if supplied.action == "merge" and group["kind"] == "object" and leaves:
+                chosen = set(group["members"])
+                survivors = chosen & ModelIndex.for_model(candidate).object_types_by_id().keys()
+                removed = chosen - survivors
+                for leave in leaves:
+                    claim = leave.get("assessment")
+                    if not claim or leave["id"] in supplied.supersedes:
+                        continue
+                    endpoints = successors.get(leave["id"], [[m] for m in claim["members"]])
+                    if any(removed.intersection(options) for options in endpoints):
+                        redirected[leave["id"]] = [
+                            sorted((set(options) - removed) | survivors) if removed.intersection(options)
+                            else options for options in endpoints
+                        ]
         pending = {
             "id": decision_id,
-            "decision": supplied.model_dump(mode="json"),
+            "decision": _payload(supplied),
+            **({"superseded_evidence": [r for r in contrary if r["id"] in supplied.supersedes]}
+               if supplied.supersedes else {}),
+            **({"redirected": redirected} if redirected else {}),
+            **({"assessment": group["assessment"]} if "assessment" in group else {}),
             "work": report["work"],
         }
         state["pending"] = pending
         save()
     accepted = Decision.model_validate(pending["decision"])
-    if pending["id"] != sha256_hex(canonical_json_bytes(accepted.model_dump(mode="json"))):
+    if pending["id"] != sha256_hex(canonical_json_bytes(_payload(accepted))):
         raise ValueError("pending decision identity differs from its contents")
     if accepted.preview:
         _, live = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
@@ -395,11 +539,15 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     else:
         result = {"after": accepted.model_sha256}
     completed = {
-        **accepted.model_dump(exclude={"preview", "moves"}),
+        **_payload(accepted, exclude={"preview", "moves"}),
+        **({"assessment": pending["assessment"]} if "assessment" in pending else {}),
+        **({"superseded_evidence": pending["superseded_evidence"]} if "superseded_evidence" in pending else {}),
         **result,
         "id": pending["id"],
         "work": pending["work"],
     }
+    if pending.get("redirected"):
+        state.setdefault("leave_successors", {}).update(pending["redirected"])
     state["completed"].append(completed)
     state["pending"] = None
     save()
@@ -409,11 +557,24 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog="Work limits are cumulative across completed decisions. Partial discovery exits 19.")
     parser.add_argument("model", type=Path)
+    parser.add_argument("other_models", type=Path, nargs="*")
+    parser.add_argument("--review-dir", type=Path, help="shared decision directory for multiple sources")
+    parser.add_argument("--mappings", type=Path, help="source-bound proposed fact and role mappings")
+    parser.add_argument("--group-id", help="inspect an explicitly selected qualified group")
+    parser.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
+    parser.add_argument("--nominations", type=Path, help="model-bound entity assessments")
     parser.add_argument("--decision", type=Path, help="one reviewed JSON decision")
     parser.add_argument("--minimum-score", type=int, default=0)
     parser.add_argument("--max-decisions", type=int, default=100)
     parser.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS, help=ITEMS_HELP)
     parser.add_argument("--max-pairs", type=int, default=DEFAULT_MAX_PAIRS, help=PAIRS_HELP)
+    parser.add_argument("--destination", type=Path, help="fresh consolidated output directory")
+    parser.add_argument("--publication-choices", type=Path, help="reviewed source identities, results and rule scopes")
+    publish_action = parser.add_mutually_exclusive_group()
+    publish_action.add_argument("--preview", action="store_true")
+    publish_action.add_argument("--approve", type=Path, help="record one named publication approval")
+    publish_action.add_argument("--publish", action="store_true")
+    publish_action.add_argument("--recover", action="store_true")
     args = parser.parse_args(argv)
     try:
         decision = None
@@ -423,14 +584,31 @@ def main(argv=None):
                 decision_path.parent, decision_path.name, max_bytes=input_policy.MAX_BYTES
             )
             decision = input_policy.loads(data)
-        result = step(
-            args.model,
-            decision=decision,
-            minimum_score=args.minimum_score,
-            max_decisions=args.max_decisions,
-            max_items=args.max_items,
-            max_pairs=args.max_pairs,
-        )
+        options = {"decision": decision, "nominations_path": args.nominations, "document_paths": args.document,
+                       "minimum_score": args.minimum_score, "max_decisions": args.max_decisions,
+                       "max_items": args.max_items, "max_pairs": args.max_pairs}
+        publication = bool(args.destination or args.publication_choices or args.preview or args.approve or args.publish or args.recover)
+        if publication and not args.review_dir:
+            raise ValueError("publication requires --review-dir")
+        multiple = bool(args.other_models or args.review_dir)
+        if multiple:
+            from gnd.evolve.consolidation_inputs import envelope_at
+            from gnd.evolve.cross_review import step_bundle
+
+            envelope = None if args.other_models else envelope_at(args.model)
+            if publication:
+                from gnd.evolve.publication import publication_step
+
+                if args.decision or args.group_id or not (args.preview or args.approve or args.publish or args.recover):
+                    raise ValueError("choose one destination publication action")
+                result = publication_step([args.model, *args.other_models], envelope, args)
+            else:
+                result = step_bundle([args.model, *args.other_models], envelope, args.review_dir,
+                                     group_id=args.group_id, mappings_path=args.mappings, **options)
+        else:
+            if args.group_id or args.mappings:
+                raise ValueError("--group-id requires a multiple-source review directory")
+            result = step(args.model, **options)
     except (
         OSError,
         ValueError,
@@ -443,7 +621,7 @@ def main(argv=None):
     ) as error:
         print(f"consolidation refused: {error}", file=sys.stderr)
         return 3
-    print(canonical_json_bytes(result).decode())
+    print(canonical_json_bytes(result, exact_numbers=multiple).decode())
     if result["reason"] in LIMIT_REASONS:
         spent = result["budget"]["completed"]
         print(partial_warning(result["reason"], result["work"]),

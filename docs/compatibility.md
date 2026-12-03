@@ -1,10 +1,10 @@
 # Compatibility and version policy
 
 Distribution `get-nick-done`, import and CLI `gnd` remain stable. Versions
-0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0 and 0.6.0 are published (0.6.0 on 2026-11-29).
-For the next version, confirm service ownership and that the version is still
-free before candidate freeze and again before any upload. Milestone numbers are
-not package versions.
+0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 and 0.7.1 are published (0.7.1
+on 2026-12-02). For the next version, confirm service ownership and that the
+version is still free before candidate freeze and again before any upload.
+Milestone numbers are not package versions.
 
 Preserve documented schemas, exit bands and deterministic behavior unless an
 explicit reviewed compatibility decision says otherwise. Record breaking changes

@@ -1,0 +1,88 @@
+[
+  {
+    "attempt": "1",
+    "prompt_sha256": "328bd0225fa9a73256ebbf0c84ae9c735a51011579c28c3b4cb7ac66b4598127",
+    "nominations": {
+      "version": 2,
+      "subject": {
+        "origin_sha256": "8d67d216ec9e28c3f943d306ecf3b3e4f40cd3a4c19e0c1da49a3410aed5ba37",
+        "pins": [],
+        "roots": [
+          "42fdeaa1b1e8eaf4cffcfe17ea09b829daca94590b3801a6eb2f71fc5c7e6913",
+          "c4c6bf0b88f307861bed59fa5c5e56f552829b393842f2d3ca5cd7680796895f"
+        ]
+      },
+      "groups": [
+        {
+          "members": [
+            "gnd_1fe634753dfdfdfed8bbbc8ae3353be362f451d1089082c49756e4204ff78ad3",
+            "gnd_5ad557d3525c3c07d6d78591c83804e09427291a7093b124541d2642fbe193b3"
+          ],
+          "relation": "distinct",
+          "rationale": "LowerPlot covers 0\u2013900 m and UpperPlot covers 1200\u20131800 m. The elevation ranges share no common value, so no surveyed plot can satisfy both definitions simultaneously.",
+          "evidence": [
+            {
+              "member": "gnd_1fe634753dfdfdfed8bbbc8ae3353be362f451d1089082c49756e4204ff78ad3",
+              "declaration": "gnd_1fe634753dfdfdfed8bbbc8ae3353be362f451d1089082c49756e4204ff78ad3",
+              "bearing": "supports",
+              "span": null
+            },
+            {
+              "member": "gnd_5ad557d3525c3c07d6d78591c83804e09427291a7093b124541d2642fbe193b3",
+              "declaration": "gnd_5ad557d3525c3c07d6d78591c83804e09427291a7093b124541d2642fbe193b3",
+              "bearing": "supports",
+              "span": null
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_1fe634753dfdfdfed8bbbc8ae3353be362f451d1089082c49756e4204ff78ad3",
+            "gnd_8943762b51a6135cdee5dea85b62bc8a93addd5c2f44ddd1e3d031d4297bc49e"
+          ],
+          "relation": "overlap",
+          "rationale": "LowerPlot covers 0\u2013900 m and MiddlePlot covers 600\u20131400 m. A surveyed plot at 600\u2013900 m satisfies both definitions, so the extensions intersect. Plots below 600 m are exclusively LowerPlots; plots from 900 m through 1400 m are exclusively MiddlePlots. Neither set is a subset of the other.",
+          "evidence": [
+            {
+              "member": "gnd_1fe634753dfdfdfed8bbbc8ae3353be362f451d1089082c49756e4204ff78ad3",
+              "declaration": "gnd_1fe634753dfdfdfed8bbbc8ae3353be362f451d1089082c49756e4204ff78ad3",
+              "bearing": "supports",
+              "span": null
+            },
+            {
+              "member": "gnd_8943762b51a6135cdee5dea85b62bc8a93addd5c2f44ddd1e3d031d4297bc49e",
+              "declaration": "gnd_8943762b51a6135cdee5dea85b62bc8a93addd5c2f44ddd1e3d031d4297bc49e",
+              "bearing": "supports",
+              "span": null
+            }
+          ]
+        },
+        {
+          "members": [
+            "gnd_5ad557d3525c3c07d6d78591c83804e09427291a7093b124541d2642fbe193b3",
+            "gnd_8943762b51a6135cdee5dea85b62bc8a93addd5c2f44ddd1e3d031d4297bc49e"
+          ],
+          "relation": "overlap",
+          "rationale": "UpperPlot covers 1200\u20131800 m and MiddlePlot covers 600\u20131400 m. A surveyed plot at 1200\u20131400 m satisfies both definitions, so the extensions intersect. Plots above 1400 m are exclusively UpperPlots; plots from 600 m through 1200 m are exclusively MiddlePlots. Neither set is a subset of the other.",
+          "evidence": [
+            {
+              "member": "gnd_5ad557d3525c3c07d6d78591c83804e09427291a7093b124541d2642fbe193b3",
+              "declaration": "gnd_5ad557d3525c3c07d6d78591c83804e09427291a7093b124541d2642fbe193b3",
+              "bearing": "supports",
+              "span": null
+            },
+            {
+              "member": "gnd_8943762b51a6135cdee5dea85b62bc8a93addd5c2f44ddd1e3d031d4297bc49e",
+              "declaration": "gnd_8943762b51a6135cdee5dea85b62bc8a93addd5c2f44ddd1e3d031d4297bc49e",
+              "bearing": "supports",
+              "span": null
+            }
+          ]
+        }
+      ]
+    },
+    "cost_usd": 0.155277,
+    "finder_exit": 0,
+    "feedback": ""
+  }
+]

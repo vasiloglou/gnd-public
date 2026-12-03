@@ -1,0 +1,66 @@
+{
+  "version": 5,
+  "model_id": "I",
+  "source": {
+    "kind": "prose",
+    "mode": "unattended",
+    "reviewer": "none",
+    "documents": [
+      {
+        "sha256": "9a9d26024321a54972af5374714577d6eaeba9674705fe4c419d5dda92f04c1b",
+        "label": "I.txt"
+      }
+    ]
+  },
+  "includes": [
+    {
+      "id": "shared",
+      "path": "seed.json",
+      "sha256": "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    }
+  ],
+  "object_types": [],
+  "fact_types": [
+    {
+      "id": "ranking",
+      "reading": "{Method} outranks {Method}",
+      "roles": [
+        {
+          "role_name": "winner",
+          "object_type": "method"
+        },
+        {
+          "role_name": "opponent",
+          "object_type": "method"
+        }
+      ],
+      "sample_population": [
+        {
+          "winner": "Alpha",
+          "opponent": "Gamma"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "9a9d26024321a54972af5374714577d6eaeba9674705fe4c419d5dda92f04c1b",
+            "start": 0,
+            "end": 21,
+            "excerpt_sha256": "ee54249f8f85f8808dc15421be83000e0544e33eb6fa37f637dd0d8e01764b8e"
+          }
+        ],
+        "sample_spans": [
+          {
+            "row": 0,
+            "span": {
+              "document_sha256": "9a9d26024321a54972af5374714577d6eaeba9674705fe4c419d5dda92f04c1b",
+              "start": 0,
+              "end": 21,
+              "excerpt_sha256": "ee54249f8f85f8808dc15421be83000e0544e33eb6fa37f637dd0d8e01764b8e"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

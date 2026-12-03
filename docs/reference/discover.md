@@ -407,6 +407,8 @@ the existing induced, proposed, deontic evolve proposal.
 
 ## Integer rules across a join
 
+Run the [SAT and SMT tutorial](../tutorials/solver-discovery.md) to discover a shipping fee, distinguish two candidate rules and audit a credit policy with the supplied inputs.
+
 Select the left fact, shared key and integer target, then the right fact, shared key and up to 12 integer predictors. GND indexes the typed keys, keeps their original fact references and checks direct inequalities and sparse equalities. The default installation runs this family with exact row reduction and bounded enumeration.
 
 ```sh

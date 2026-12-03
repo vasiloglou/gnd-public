@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,9 @@ class _VerifiedBundle:
     model: Model | None
     root_sha256: str
     artifact_digests: dict[str, str]
+    value_lists: bool
+    model_spelling: str
+    stem: str
 
 
 def _bounded_bytes(path: Path, *, cap: int) -> bytes:
@@ -65,28 +69,75 @@ def _bounded_bytes(path: Path, *, cap: int) -> bytes:
     return wire.read_regular_file_bytes(resolved.parent, resolved.name, label=str(path), max_bytes=cap)
 
 
+def _index_for_digest(root, digest, expected_name):
+    names = []
+    with os.scandir(root) as entries:
+        for position, entry in enumerate(entries):
+            if position >= 4096:
+                raise ExtractionBundleError("extraction bundle directory exceeds the selection limit")
+            if entry.name.endswith(".artifacts.json") and not entry.is_dir(follow_symlinks=False):
+                names.append(entry.name)
+                if len(names) > 256:
+                    raise ExtractionBundleError("too many extraction indexes for digest selection")
+    match = None
+    for name in sorted(names):
+        raw, _ = wire.read_regular_bounded(root, name, max_bytes=1024 * 1024)
+        try:
+            index = _rf7_input.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(index, dict) or not isinstance(index.get("model"), dict):
+            continue
+        if index["model"].get("sha256") == digest:
+            if match is not None:
+                raise ExtractionBundleError("ambiguous extraction bundle indexes for the same model sha256")
+            match = name.removesuffix(".artifacts.json"), index
+    if match is None:
+        raise ExtractionBundleError(f"no extraction bundle index matches the root model sha256 (expected {expected_name} or a digest-matching alias)")
+    return match
+
+
 def _verify_artifact_index(
     model_path: str,
     artifacts_dir: str,
     required_artifacts: tuple[str, ...],
+    *, blind: bool = False, verify_projection: bool = False,
 ) -> _VerifiedBundle:
     """Authenticate required bundle bytes and retain a resolved include snapshot."""
     root = Path(artifacts_dir)
     stem = _extract_stem(model_path)
     index_path = root / f"{stem}.artifacts.json"
-    if not index_path.is_file():
-        raise ExtractionBundleError(f"the extraction bundle index at {index_path} does not exist", EXIT_NO_INPUT)
-
     try:
-        index = _rf7_input.loads(_bounded_bytes(index_path, cap=1024 * 1024))
         root_bytes = _bounded_bytes(Path(model_path), cap=MAX_MODEL_BYTES)
         model_actual = wire.sha256_hex(root_bytes)
+        if verify_projection:
+            stem, index = _index_for_digest(root, model_actual, index_path.name)
+            required_artifacts = (f"{stem}.projection.schema.json",)
+        else:
+            if not index_path.is_file():
+                raise ExtractionBundleError(f"the extraction bundle index at {index_path} does not exist", EXIT_NO_INPUT)
+            index_rel = index_path.resolve(strict=True).relative_to(root.resolve(strict=True))
+            raw_index, _ = wire.read_regular_bounded(root, index_rel.as_posix(), max_bytes=1024 * 1024)
+            index = _rf7_input.loads(raw_index)
+        if not isinstance(index, dict):
+            raise ExtractionBundleError("the extraction bundle index must be an object")
+        value_lists = index.get("value_lists", False)
+        if type(value_lists) is not bool:
+            raise ExtractionBundleError("value_lists must be a boolean")
+        if blind and value_lists:
+            raise ExtractionBundleError("blind fidelity requires a bundle generated without --value-lists")
         model_recorded = str(index["model"]["sha256"])
         if model_recorded != model_actual:
             raise ExtractionBundleError(
                 f"the root model sha256 in the bundle is {model_recorded} but the bytes hash to {model_actual}"
             )
 
+        spelling = index["model"]["path"]
+        if verify_projection:
+            if not isinstance(spelling, str) or index["header_template"]["model"] != spelling:
+                raise ExtractionBundleError("bundle header model differs from the recorded model path")
+            for rel in index["artifacts"]:
+                install_module.reject_unsafe_relpath(rel, source="extraction bundle artifact")
         model = None
         expected: dict[str, bytes] = {}
         if "flattening" in index:
@@ -104,6 +155,14 @@ def _verify_artifact_index(
             from gnd.model._includes import guard_bytes
 
             guard_bytes(root_bytes, source=model_path, route="extraction bundle without a flattening binding")
+            if verify_projection:
+                from gnd.model import load_model_bytes
+
+                model = load_model_bytes(root_bytes, source=model_path)
+                if model.reference_populations:
+                    model = load_model(model_path)
+                    if model._authored_sha256 != model_actual:
+                        raise ExtractionBundleError("the root model does not match the resolved reference snapshot")
 
         digests = {}
         for rel in (*expected, *required_artifacts):
@@ -122,10 +181,10 @@ def _verify_artifact_index(
                     raise ExtractionBundleError(
                         f"the indexed extraction artifact at {artifact_path} is missing", EXIT_NO_INPUT
                     )
-                if model is None:
-                    raw = artifact_path.read_bytes()
-                else:
-                    raw, _ = wire.read_regular_bounded(root, rel, max_bytes=MAX_MODEL_BYTES)
+                read_rel = rel
+                if not verify_projection and model is None:
+                    read_rel = artifact_path.resolve(strict=True).relative_to(root.resolve(strict=True)).as_posix()
+                raw, _ = wire.read_regular_bounded(root, read_rel, max_bytes=MAX_MODEL_BYTES)
                 recorded = str(index["artifacts"][rel]["sha256"])
             actual = wire.sha256_hex(raw)
             if actual != recorded:
@@ -144,25 +203,26 @@ def _verify_artifact_index(
     except ExtractionBundleError:
         raise
     except (OSError, wire.ArtifactError, ValueError, KeyError, TypeError, RuntimeError,
-            ModelLoadError, ModelValidationError) as error:
+            ModelLoadError, ModelValidationError, install_module.InstallPathError) as error:
         raise ExtractionBundleError(f"the extraction bundle index is not verifiable ({error})") from error
-    return _VerifiedBundle(model, model_actual, digests)
+    return _VerifiedBundle(model, model_actual, digests, value_lists, spelling, stem)
 
 
 def _artifact_index_issue(
     model_path: str,
     artifacts_dir: str,
     required_artifacts: tuple[str, ...],
+    *, blind: bool = False,
 ) -> tuple[int, str] | None:
     """Validate the bundle index and every artifact this consumer will read."""
     try:
-        _verify_artifact_index(model_path, artifacts_dir, required_artifacts)
+        _verify_artifact_index(model_path, artifacts_dir, required_artifacts, blind=blind)
     except ExtractionBundleError as error:
         return error.code, str(error)
     return None
 
 
-def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False) -> int:
+def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False, value_lists: bool = False) -> int:
     """``gnd extract MODEL --out DIR`` — the per-model artifact bundle.
 
     With ``guidelines`` the bundle gains ``<stem>.guidelines.md`` (MG4),
@@ -221,14 +281,24 @@ def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False) -> 
         )
 
     artifacts: dict[str, str] = {
-        f"{stem}.projection.schema.json": canonical(projection),
+        # Bind disclosure to the sidecar projection digest without changing its schema.
+        f"{stem}.projection.schema.json": (wire.canonical_json_bytes(projection).decode("utf-8")
+                                          if value_lists else canonical(projection)),
         f"{stem}.verbalization.txt": render_verbalization(model),
         f"{stem}.applicable.json": canonical(applicable_set(model)),
     }
+    code_lists = None
+    labelled_lines = ()
+    if value_lists:
+        from gnd.extract.guidelines import code_dictionary, labelled_code_lines, string_code_lists
+
+        code_lists = string_code_lists(model)
+        labelled_lines = labelled_code_lines(model)
+        artifacts[f"{stem}.verbalization.txt"] += "\n" + code_dictionary(code_lists, labelled_lines=labelled_lines)
     if guidelines:
         from gnd.extract.guidelines import GUIDELINES_SUFFIX, render_guidelines
 
-        artifacts[f"{stem}{GUIDELINES_SUFFIX}"] = render_guidelines(model)
+        artifacts[f"{stem}{GUIDELINES_SUFFIX}"] = render_guidelines(model, code_lists=code_lists, labelled_lines=labelled_lines)
 
     out_root = Path(out_dir)
     index_rel = f"{stem}.artifacts.json"
@@ -276,6 +346,8 @@ def _cmd_extract(model_path: str, out_dir: str, *, guidelines: bool = False) -> 
             "artifacts": {rel: {"sha256": digest} for rel, digest in digests.items()},
             "header_template": header_template,
         }
+        if value_lists:
+            index_payload["value_lists"] = True
         if flat is not None:
             index_payload["flattening"] = names
         bundle_bytes = {

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "reason": "GF1 String vocabulary iterator and renderer type annotations",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/PR399/dynamic-query-successor.json",
+  "predecessor_sha256": "e50e3f342c3713988df52f350db09529ac10c0b5f425b908410b38c53c8a82c7",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/extract/guidelines.py",
+      "_type_wide_string_lists",
+      "Iterator[tuple[str, dict[str, Any], str, list[Any]]]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "_type_wide_string_lists",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "_type_wide_string_lists",
+      "list[Any]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "_type_wide_string_lists",
+      "tuple[str, dict[str, Any], str, list[Any]]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "code_dictionary",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "labelled_code_lines",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/extract/guidelines.py",
+      "render_guidelines",
+      "tuple[str, ...]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9199,
+  "result_occurrences": 11348
+}

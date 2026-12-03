@@ -1,0 +1,44 @@
+{
+  "case": "uncertain",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "cc6663ba994943a00598ba88a1d8b745a96446efdff26ffbfcd84cb6f1163b94",
+  "input_model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "response_text_sha256": "bb0d60c09542959c95d8949a9dfc16495a2f3d00d5568c0c233b3ce5603d3aef",
+  "cost_usd": 0.0516,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "uncertain",
+      [
+        "intakeitem",
+        "registryunit"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 146,
+    "pairs": 3
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.0516,
+      "duration_ms": 29229,
+      "is_error": false,
+      "raw_response_sha256": "bd4013fdd0cf121162c025ee78800768304f895d610a198f7c7eab2cc59df576"
+    }
+  ]
+}

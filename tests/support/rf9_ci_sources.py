@@ -6,6 +6,7 @@ from pathlib import Path
 EVIDENCE = Path(__file__).resolve().parents[2] / '.gnd-planning/milestones/code-refactoring/evidence/RF9-ci-repair'
 SOURCE_SUCCESSORS = EVIDENCE.parents[2] / 'compiled-snapshot-obligations/evidence/CI/source-successors.json'
 RETIRED_NAMES = SOURCE_SUCCESSORS.parent / 'retired-names.json'
+LINUX_CI = EVIDENCE.parents[4] / ".gnd-planning/maintenance/2026-12-02-linux-ci"
 PHASE_SUCCESSORS = (
     Path(__file__).resolve().parents[2] / '.gnd-planning/milestones/model-composition/evidence/MC1/source-successors.json',
     Path(__file__).resolve().parents[2] / '.gnd-planning/milestones/model-composition/evidence/MC2/source-successors.json',
@@ -25,6 +26,7 @@ PHASE_SUCCESSORS = (
     EVIDENCE.parents[4] / '.gnd-planning/milestones/growth-round-outcomes/evidence/GO2/source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/milestones/refactoring-followups/evidence/close-repair/rf5-source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/milestones/cross-document-growth/evidence/CG1/source-successors.json',
+    LINUX_CI / 'source-successors.json',
 )
 
 
@@ -102,7 +104,7 @@ def _current_rows():
         assert phase['predecessor'] == '.gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json'
         assert hashlib.sha256((root / phase['predecessor']).read_bytes()).hexdigest() == phase['predecessor_sha256']
         rows = [*rows, *phase['successors']]
-    assert all(row['kind'] in {'RF4', 'RF5', 'RF6b'} and row['reason'] and row['home']
+    assert all(row['kind'] in {'RF4', 'RF5', 'RF6', 'RF6b'} and row['reason'] and row['home']
                for row in rows)
     collapsed = {}
     for row in rows:
@@ -116,6 +118,16 @@ def _current_rows():
     return list(collapsed.values())
 
 
+def current_raw_digest(relative, name, historical):
+    """Follow a changed source observation without replacing its frozen predecessor."""
+    row = _unique(json.loads((LINUX_CI / 'raw-successors.json').read_text()),
+                  lambda candidate: (candidate['path'], candidate['name']) == (relative, name))
+    if row is None:
+        return historical
+    assert row['before'] == historical and row['reason'], (relative, name)
+    return row['after']
+
+
 def body_successor(kind, name, old=None):
     def match(row):
         return row['kind'] == kind and row['name'] == name and (old is None or row.get('old') == old)
@@ -125,7 +137,9 @@ def body_successor(kind, name, old=None):
     if frozen is not None and current is not None:
         assert current['home'] == frozen['home']
         assert current['before'] == frozen['after'], 'unchained body successor'
-        return {**current, 'before': frozen['before']}
+        # The earliest RF6 rows record their predecessor as a raw digest.
+        before = frozen['before'] if 'before' in frozen else {'raw_sha256': frozen['before_raw_sha256']}
+        return {**current, 'before': before}
     return current if current is not None else frozen
 
 

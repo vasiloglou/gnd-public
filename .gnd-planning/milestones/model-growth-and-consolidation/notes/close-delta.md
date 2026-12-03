@@ -1,0 +1,12 @@
+# Differences from the plan and residuals
+
+| Subject | Resolution and boundary |
+|---|---|
+| #396 and #397 | Both mandatory behaviors had shipped on main. MGC1 added four discriminating subtype-link grade cases. The optional verbalization marker remains deferred pending demonstrated demand. The reporter's confirmed #396 replay is external testimony. No private paper data was used here. |
+| #394 naming and ambiguity | Version 3 binds the chosen entity label to the exact accepted group and destination approval. Distinct target IDs may legitimately share a name. The preview lists all IDs for an exact chosen-label collision in its effects. The project preserves original spellings. Visually confusable Unicode labels and canonical-equivalence comparison are deferred to the publication maintainers pending an explicit comparison policy. |
+| #394 v2 compatibility | An unequal-name entity group needs migration for a fresh preview. An actual installed v2 tree recovers and can replay its original publish. An absent destination cannot acquire historical labels through the replay path. The second phase reviewer also tested changed route, tampered tree and unpublished intent. Additional portable historical replay fixtures are deferred to publication maintainers. |
+| Indirect impact | The first integrated run exposed an old direct-constructor test for mapped dependency checking. It now declares the intended shared entity label and still checks its original refusal. A subsequent guard identified one new dynamic lookup. The chained inventory adds exactly that one occurrence. The dedicated inventory and scaffold replay passed 119 tests with one deselected. |
+| Reviews | Plan repair decisions and spec SHA-256s appear in the numbered gate records. The MGC1 evidence-table formatting correction has no independent opinion on its final bytes. The MGC2 product modules have completed Claude reviews on current bytes. The inventory-only repair after those reviews has mechanical verification. |
+| External state | The candidate is on draft PR #407. Issue closure on integration, release, and main-branch merge are separate owner actions. Local milestone acceptance requires the close panel and delegated close ruling. |
+
+Whole-repository Ruff returns the same 14 inherited diagnostics as the pre-change baseline, all in delivered workflow helpers. This milestone accepts that existing lint residual and leaves remediation with the workflow maintainers. The default lane exclusions and cross-paper reuse rate are outside the measured results.

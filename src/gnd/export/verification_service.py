@@ -11,7 +11,6 @@ from gnd.checker import CheckReport, check, check_with_anchors
 from gnd.exits import EXIT_INTERNAL, EXIT_IO
 from gnd.extract.service import (
     ExtractionBundleError,
-    _extract_stem,
     _extraction_header_template,
     _verify_artifact_index,
 )
@@ -275,9 +274,8 @@ def _cmd_verify(
                 _print_issues([issue])
             return emit(3, issues=[issue])
 
-        projection_rel = f"{_extract_stem(model_path)}.projection.schema.json"
         try:
-            verified_bundle = _verify_artifact_index(model_path, artifacts_dir, (projection_rel,))
+            verified_bundle = _verify_artifact_index(model_path, artifacts_dir, (), verify_projection=True)
         except ExtractionBundleError as error:
             issue = ValidationIssue(
                 path="projection_sha256",
@@ -288,7 +286,7 @@ def _cmd_verify(
             if output_format != "json" and not active_redaction():
                 _print_issues([issue])
             return emit(3, issues=[issue])
-        projection_path = Path(artifacts_dir) / (projection_rel)
+        projection_rel = f"{verified_bundle.stem}.projection.schema.json"
         try:
             with open_manifest_relative_path(
                 resolved_sidecar,
@@ -349,28 +347,13 @@ def _cmd_verify(
         # C6 binding (the measure precedent, T-02.1-10): recompute and compare
         # every digest the sidecar publishes against the actual bytes on disk.
         binding_issues: list[ValidationIssue] = []
-        digests: dict[str, str] = {}
-        if verified_bundle.model is not None:
-            digests["model_sha256"] = verified_bundle.root_sha256
-            digests["projection_sha256"] = verified_bundle.artifact_digests[projection_rel]
-        else:
-            for field, path in (
-                ("model_sha256", Path(model_path)),
-                ("projection_sha256", projection_path),
-            ):
-                try:
-                    digests[field] = _hashlib.sha256(path.read_bytes()).hexdigest()
-                except OSError as error:
-                    binding_issues.append(
-                        ValidationIssue(
-                            path=field,
-                            message=(
-                                f"the sidecar's {field} cannot be verified: {path} "
-                                f"could not be read ({error})"
-                            ),
-                            rule_id="extraction:binding-mismatch",
-                        )
-                    )
+        if sidecar.value_lists != verified_bundle.value_lists:
+            binding_issues.append(ValidationIssue(
+                path="value_lists", message="sidecar disclosure differs from the extraction bundle",
+                rule_id="extraction:binding-mismatch",
+            ))
+        digests = {"model_sha256": verified_bundle.root_sha256,
+                   "projection_sha256": verified_bundle.artifact_digests[projection_rel]}
         assert verified_population_bytes is not None
         digests["population_sha256"] = _hashlib.sha256(verified_population_bytes).hexdigest()
         digests["document_sha256"] = document_digest.hexdigest()
@@ -475,7 +458,7 @@ def _cmd_verify(
         # population validation intentionally permits labels and treats an
         # omitted model_id as a warning, but neither is permitted on this
         # stricter agent-extraction handoff.
-        expected_header = _extraction_header_template(model_path, model)
+        expected_header = _extraction_header_template(verified_bundle.model_spelling, model)
         actual_header: dict[str, Any] = {
             "model": population.model,
             "source": population.source,
@@ -510,6 +493,23 @@ def _cmd_verify(
                 issues=header_issues,
                 warnings=[*model.warnings, *population.warnings],
             )
+
+        from gnd.extract.feedback import binding_issue
+        from gnd.extract.manifest import ExtractionSidecarV2
+
+        summary = {"status": "unknown", "unplaced_claims": None, "stretched_rows": None}
+        if isinstance(sidecar, ExtractionSidecarV2):
+            issue = binding_issue(
+                sidecar.feedback, model=model, population_bytes=verified_population_bytes,
+                document_bytes=verified_document_bytes, document_sha256=sidecar.document_sha256,
+            )
+            if issue:
+                extraction.update(state="failed", reason=issue.message)
+                if output_format != "json" and not active_redaction():
+                    _print_issues([issue])
+                return emit(3, issues=[issue])
+            summary = {"status": "recorded", "unplaced_claims": len(sidecar.feedback.unplaced),
+                       "stretched_rows": len(sidecar.feedback.stretched)}
 
     try:
         with capture_branches() as semantic_trace:
@@ -546,6 +546,8 @@ def _cmd_verify(
 
     # One band decision, delegated to the ONE owner — never re-derived here.
     warnings = [*model.warnings, *population.warnings]
+    if extraction["state"] == "ran":
+        extraction["feedback"] = summary
 
     if output_format != "json" and not active_redaction():
         for warning in warnings:

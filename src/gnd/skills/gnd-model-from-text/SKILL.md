@@ -1,9 +1,15 @@
 ---
 name: gnd-model-from-text
-description: Builds an ORM 2 conceptual model (model.orm.yaml with full constraint provenance — explicit / sample / common-sense / llm-inferred / user-supplied, alethic vs deontic modality on every constraint) from a domain description in a stakeholder dialogue by walking the user through Halpin's Conceptual Schema Design Procedure (CSDP), then validates the result with gnd. Use when asked to "build a conceptual model", "model this domain", "design an ORM model from a description", or to produce a model.orm.yaml for a new GND project. Not for validating an existing model (use `gnd validate`), checking populations (`gnd check`), or format/spec reference (see the gnd-orm-core skill). Not for changing a model that already exists — that is gnd-model-evolve — and not for recovering one from an existing codebase — that is gnd-model-from-code.
+description: Legacy model-from-text procedure for gnd-model. Select gnd for an ambiguous legacy invocation without an outcome. For unattended corpus growth use gnd-ontology.
 ---
 
 # GND Model From Text
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-model-from-text. Use gnd-model for interactive design or gnd-ontology for corpus growth for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+Canonical entry point for this procedure is [gnd-model](../gnd-model/SKILL.md).
+
+Unattended corpus growth follows the checkpoints in [gnd-ontology](../gnd-ontology/SKILL.md). For a text request without an identifiable goal, [clarify the source and result](../gnd/SKILL.md) before writing.
 
 For a standalone, single-document source-to-theory program and an independent comparison of its verbalization against the document, select [gnd-authoring](../gnd-authoring/SKILL.md).
 
@@ -22,7 +28,7 @@ CSDP is Halpin's canonical forward-design methodology. The user provides example
 **When NOT to use:**
 - Validating or checking an already-written model — `gnd validate` / `gnd check`
 - Looking up the YAML format, constraint vocabulary, or modality policy — see [`../gnd-orm-core/SKILL.md`](../gnd-orm-core/SKILL.md) (references-only library)
-- **Changing a model that already exists** — [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md)
+- **Making a targeted edit to a model that already exists** — [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md)
 - **Recovering a model from existing code or schemas** — [`../gnd-model-from-code/SKILL.md`](../gnd-model-from-code/SKILL.md)
 
 **Overview:**
@@ -37,7 +43,7 @@ CSDP is Halpin's canonical forward-design methodology. The user provides example
 
 For literature with conditions, negations or attributed claims, see the worked contextual assertion model in the installed example `gnd/examples/literature/assertions/`. It links a work version, predicate, participants and experiment to a passage. Raw statements and saved reviews are separate inputs.
 
-## Routing: this skill authors, it never re-authors
+## Routing the dialogue modes
 
 CSDP here is for a model that does not exist yet, from natural language. Two neighbouring intents look like this one at the first prompt and are not, and the difference matters before you write a line of YAML — **a fresh CSDP pass over a domain that already has a model silently discards that model's provenance**, because every constraint it emits is newly sourced and every earlier `confirmed` status is gone.
 
@@ -380,8 +386,8 @@ Author guarded membership, antecedent filters and consequent alternatives by
 the [guarded constraint format](../gnd-orm-core/references/representation-format.md#guarded-constraints).
 Use the original business rule's ID when checking violation feedback.
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-Preserve declared typing and provenance. For recovery/adoption, retain ambiguous calendar evidence for owner review. Validation and ordinary checks/transitions support this fragment; consult that reference before choosing a downstream consumer.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+Confirm the meaning of ambiguous dates and durations in dialogue.
 
 
 ## Fixed reference populations

@@ -23,7 +23,7 @@ from gnd.model import analyze_declared_aggregate, iter_derivation_clauses, load_
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.refscheme import reference_identity
-from gnd.terms import term_variables
+from gnd.terms import is_component_term, term_variables
 from gnd.universe import resolve_primitive
 from gnd.verbalize import description_lines, line_text, path_segment
 from gnd.vocabulary import reading_text
@@ -64,14 +64,13 @@ def _object_type_cnl(
     identifier = str(item["id"])
     name = str(item.get("name") or identifier)
     parents = item.get("subtype_of") or []
-    if parents:
-        parent_names = " and ".join(_display(object_types, parent) for parent in parents)
-        if item.get("inherits_reference") is True:
-            sentence = (
-                f"{name} is a kind of {parent_names}, inheriting the reference of {parent_names}."
-            )
-        else:
-            sentence = f"{name} is a kind of {parent_names}."
+    reference = item.get("reference") or {}
+    parent_names = " and ".join(_display(object_types, parent) for parent in parents)
+    subject = f"{name} is a kind of {parent_names}" if parents else name
+    if parents and item.get("inherits_reference") is True:
+        sentence = f"{subject}, inheriting the reference of {parent_names}."
+    elif parents and not reference:
+        sentence = f"{subject}."
     elif item.get("kind") == "value":
         primitive = resolve_primitive(identifier, model)
         sentence = (
@@ -80,16 +79,13 @@ def _object_type_cnl(
             else f"{name} is a value type."
         )
     else:
-        reference = item.get("reference") or {}
+        identified = f"{subject}, identified by" if parents else f"{name} is identified by"
         mode = reference.get("mode")
         if mode in {"popular", "general"}:
-            sentence = (
-                f"{name} is identified by {_display(object_types, reference.get('value_type'))}."
-            )
+            sentence = f"{identified} {_display(object_types, reference.get('value_type'))}."
         elif mode == "unit-based":
             sentence = (
-                f"{name} is identified by a value in {reference.get('unit')} "
-                f"({reference.get('measure_type')})."
+                f"{identified} a value in {reference.get('unit')} ({reference.get('measure_type')})."
             )
         elif mode == "external":
             kind, payload = reference_identity(identifier, model)
@@ -97,7 +93,9 @@ def _object_type_cnl(
                 roles = " and ".join(
                     f"{entry['role']} in {entry['fact_type']}" for entry in payload
                 )
-                sentence = f"{name} is identified by the combination of {roles}."
+                sentence = f"{identified} the combination of {roles}."
+            elif parents:
+                sentence = f"{subject} with an external reference scheme."
             else:
                 sentence = f"{name} has an external reference scheme."
         else:
@@ -162,6 +160,8 @@ def _guarded_term(term: Any, fallbacks: list[str] | None = None) -> str:
 
     if kind := literal(term):
         return f"{kind} {_canonical(term[kind.lower()])}"
+    if is_component_term(term) and isinstance(term["component"], str):
+        return f"component {term['component']} of {_guarded_term(term['of'], fallbacks)}"
     if isinstance(term, dict) and set(term) == {"duration_days"}:
         return f"{term['duration_days']} calendar days"
     if isinstance(term, dict) and set(term) == {"date"}:
@@ -553,18 +553,13 @@ def _refuse_values_outside_json(loaded: Model) -> None:
 
 
 def _check_resolved_includes(loaded: Model) -> None:
-    from gnd.model._includes import refuse_unresolved
+    from gnd.model._includes import direct_declarations, refuse_unresolved
 
     if loaded.fact_type_constraints and not loaded.includes:
         refuse_unresolved()
     if not loaded.includes:
         return
-    metadata = loaded._included
-    if len(metadata) != len(loaded.includes) or any(
-        tuple(entry.get(key) for key in ('id', 'path', 'sha256')) !=
-        (included.id, included.path, included.sha256)
-        for entry, included in zip(loaded.includes, metadata, strict=True)
-    ):
+    if direct_declarations(loaded._included) != loaded.includes:
         refuse_unresolved()
 
 
@@ -607,21 +602,15 @@ def render_growth_view(model: Model) -> str:
     index = ModelIndex.for_model(model)
     objects = []
     subtypes = []
-    for identifier, item in sorted(index.object_types_by_id().items()):
-        objects.append({
-            key: item[key] for key in (
-                "id", "kind", "name", "primitive", "precision", "scale", "reference",
-                "inherits_reference", "derivation", "storage", "independent",
-            ) if key in item
-        })
+    object_rows, fact_rows = index.sorted_vocabulary()
+    for identifier, item in object_rows:
+        objects.append(index.vocabulary_fields("object", item))
         subtypes.extend([identifier, parent] for parent in sorted(item.get("subtype_of", ())))
     role_players = index.role_object_types()
     facts = []
     constraints = [_growth_constraint(item, None) for item in model.constraints]
-    for fact in sorted(index.iter_fact_types_shared(), key=lambda item: item["id"]):
-        row = {key: fact[key] for key in ("id", "reading", "inverse_reading", "objectified_as",
-                                          "objectification_independent", "storage")
-               if key in fact}
+    for _, fact in fact_rows:
+        row = index.vocabulary_fields("fact", fact)
         row["derivation"] = fact.get("derivation", "asserted")
         row["roles"] = list(role_players[fact["id"]].items())
         facts.append(row)

@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "reason": "GF3 public diagnostics",
+  "predecessor": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json",
+  "predecessor_sha256": "7aaa346cef7fc92194293e278749a0c3cd471b16f1680b231ce648b8b44d85fe",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "buckets[key, slot]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "entries[a]",
+      3
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "entries[b]",
+      3
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "found[a, b]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "match.group()[1:-1]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "objects[player]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "parts[:position]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "parts[position + 1:]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "parts[position]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "reading[end:]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "_substitution_pairs",
+      "reading[end:match.start()]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "discover_candidates",
+      "facts_by_arity[len(roles)]",
+      1
+    ],
+    [
+      "src/gnd/evolve/candidates.py",
+      "discover_candidates",
+      "groups[-1]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_seed_findings",
+      "additions.get(key, ())",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_seed_findings",
+      "additions[key]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_seed_findings",
+      "declarations.get(i)",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_seed_findings",
+      "uses[i]",
+      5
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_seed_findings",
+      "uses[j]",
+      3
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "_seed_findings",
+      "uses[player]",
+      1
+    ],
+    [
+      "src/gnd/evolve/kinds.py",
+      "cite",
+      "mapping.get(i, 'model')",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "KindCitation",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "SeedFinding",
+      "tuple[StableId, ...]",
+      2
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "SeedReuse",
+      "Literal['complete', 'incomplete', 'unavailable']",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "SeedReuse",
+      "Literal['seed-not-supplied', 'seed-lineage-mismatch', 'kind-limit']",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "SeedReuse",
+      "tuple[SeedFinding, ...]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9232,
+  "result_occurrences": 11393
+}

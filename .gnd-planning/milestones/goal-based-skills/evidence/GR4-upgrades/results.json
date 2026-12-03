@@ -1,0 +1,97 @@
+{
+  "wheel": "get_nick_done-0.6.7-py3-none-any.whl",
+  "sha256": "99ea4d05481e4e107850a7bf932aa5fb977b2a36d7ba6e88c40cec4e3059ee3f",
+  "names": [
+    "gnd",
+    "gnd-adopt",
+    "gnd-authoring",
+    "gnd-build",
+    "gnd-change",
+    "gnd-codegen",
+    "gnd-conformance",
+    "gnd-consolidate",
+    "gnd-dev-session",
+    "gnd-experiment",
+    "gnd-export",
+    "gnd-extract",
+    "gnd-formalize",
+    "gnd-induce",
+    "gnd-judge-fact-types",
+    "gnd-learn",
+    "gnd-merge",
+    "gnd-merge-sanity",
+    "gnd-model",
+    "gnd-model-evolve",
+    "gnd-model-from-code",
+    "gnd-model-from-text",
+    "gnd-model-multivalued",
+    "gnd-new-project",
+    "gnd-ontology",
+    "gnd-orm-core",
+    "gnd-populate",
+    "gnd-render-doc",
+    "gnd-review",
+    "gnd-review-panel",
+    "gnd-review-panel-light",
+    "gnd-solve",
+    "gnd-update-review-panel"
+  ],
+  "marketplaces": [
+    "Claude Code",
+    "Codex"
+  ],
+  "historical_upgrades": [
+    {
+      "revision": "v0.6.5",
+      "mode": "copy",
+      "legacy_skills": 22,
+      "candidate_skills": 33,
+      "install_with_edit": 0,
+      "repeated_install_writes": 0,
+      "uninstall_with_edit": 10,
+      "hosts": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "revision": "v0.6.5",
+      "mode": "symlink",
+      "legacy_skills": 22,
+      "candidate_skills": 33,
+      "install_with_edit": 0,
+      "repeated_install_writes": 0,
+      "uninstall_with_edit": 10,
+      "hosts": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "revision": "48a67056",
+      "mode": "copy",
+      "legacy_skills": 22,
+      "candidate_skills": 33,
+      "install_with_edit": 0,
+      "repeated_install_writes": 0,
+      "uninstall_with_edit": 10,
+      "hosts": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "revision": "48a67056",
+      "mode": "symlink",
+      "legacy_skills": 22,
+      "candidate_skills": 33,
+      "install_with_edit": 0,
+      "repeated_install_writes": 0,
+      "uninstall_with_edit": 10,
+      "hosts": [
+        "claude",
+        "codex"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "run_sha256": "ab590ee5a29a4a83b9f158c01e396fc612fe12af38a3dd4364f676abf8a67046",
+  "summary": "Five complete responses. Four reviewers requested revision and Gemini approved. Four independently found the two extraction feedback paths could pass with only one consumed. The remaining findings are addressed individually in the plan revision.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "summary": "Trace both feedback kinds into growth.",
+      "title": "Trace both feedback kinds into growth",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf2-next-round-consumer-both-kinds"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "gf2-both-feedback-consumers"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-consumer-for-both-feedback-kinds"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gf2-next-round-consumer-both-kinds"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "severity": "high",
+      "summary": "Make seed-reuse evidence reproducible.",
+      "title": "Make seed-reuse evidence reproducible",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf3-seed-reuse-not-falsifiable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-seed-snapshot-input-unowned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G3",
+      "severity": "medium",
+      "summary": "Exercise the whole-model search budget.",
+      "title": "Exercise the whole-model search budget",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf3-budget-exhaustion-untested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-bounded-work-not-gated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G4",
+      "severity": "medium",
+      "summary": "Pin blind extraction compatibility.",
+      "title": "Pin blind extraction compatibility",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf1-unconfirmed-vocab-verify-semantics"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf1-default-flag-and-baseline-regression"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G5",
+      "severity": "medium",
+      "summary": "Measure the no-change refusal against v0.6.6.",
+      "title": "Measure the no-change refusal against v0.6.6",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4a-exit-compat"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf4a-baseline-refusal-behavior-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G6",
+      "severity": "medium",
+      "summary": "Test digest identity and independent integrity checks.",
+      "title": "Test digest identity and independent integrity checks",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4b-identity-negative-controls"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf4b-integrity-cases-incomplete"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G7",
+      "severity": "medium",
+      "summary": "Sequence shared verifier changes.",
+      "title": "Sequence shared verifier changes",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf2-gf4-verify-ordering"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-gf4-verification-sequencing"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G8",
+      "severity": "high",
+      "summary": "Map the six owner priorities to phase gates.",
+      "title": "Map the six owner priorities to phase gates",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-priority-traceability"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf-owner-priority-coverage-mapping"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "gf3-signals-separation-unproven"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "gf2-annotation-integrity-outcome"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "gf5-missing-gf1-dependency"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf2-unplaced-list-exhaustiveness"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf3-template-identity-and-denominator-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf5-reader-check-unfalsifiable"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "skipped-checks-have-no-closure-consequence"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf2-legacy-sidecar-compatibility-ungated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf5-ten-document-cadence-threshold"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf5-repo-acceptance-versus-publication"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gf3-consolidator-input-interface-unstated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "issue-398-deferral-boundary"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "plan-review-record-home-unnamed"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "experimenter-report-provenance"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "action": "Require two traced consumer outcomes in the same replay. First, the unplaced claim leads to a proposed fact type whose provenance cites the unplaced span. Second, the stretched-row marker leads to a proposal (role or fact type) whose provenance cites the affected rows and their source passage. State which preview policy consumes each. If a stretched-row remedy is not additive, name the consolidation or non-additive path that consumes it.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf2-next-round-consumer-both-kinds",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "gf2-both-feedback-consumers",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-consumer-for-both-feedback-kinds",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gf2-next-round-consumer-both-kinds",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Trace both feedback kinds into growth",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf2-next-round-consumer-both-kinds"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "gf2-both-feedback-consumers"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-consumer-for-both-feedback-kinds"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gf2-next-round-consumer-both-kinds"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "action": "Make the release obligation testable now. A positive fixture (a seed kind with low usage, like #402's Work at 1/70, plus a grown kind that serves the same declared purpose across N distinct fact types, with zero shared readings) must appear in the seed-reuse output with its comparison basis. The rare unrelated seed must not appear. Define 'declared role' (for example, seed provenance plus a supplied seed snapshot) at plan level, and leave only the ranking weights to the phase spec.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf3-seed-reuse-not-falsifiable",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-seed-snapshot-input-unowned",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Make seed-reuse evidence reproducible",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf3-seed-reuse-not-falsifiable"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-seed-snapshot-input-unowned"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "action": "Add to the GF3 gate a run with a deliberately small work limit. It should assert that the partial/incomplete marker is set under the existing budget contract, that ranking among the witnesses returned is deterministic, and that seed-reuse evidence is marked unavailable rather than silently empty.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf3-budget-exhaustion-untested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-bounded-work-not-gated",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Exercise the whole-model search budget",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf3-budget-exhaustion-untested"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf3-bounded-work-not-gated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "action": "Specify the expected verify result for rows that use proposed or advisory codes, and say whether the label is recorded in the extraction output. This keeps \u00a70's 'Keep review suggestions advisory' rule visible downstream. Also assert that extraction without disclosure is byte-identical to v0.6.6 output.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf1-unconfirmed-vocab-verify-semantics",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf1-default-flag-and-baseline-regression",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Pin blind extraction compatibility",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf1-unconfirmed-vocab-verify-semantics"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf1-default-flag-and-baseline-regression"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "action": "Record the v0.6.6 exit and output for the #401 case and for a zero-net multi-operation case. Declare the change as a documented compatibility change for scripted hosts. Require the new code to differ from both the invalid-proposal code and success.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4a-exit-compat",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf4a-baseline-refusal-behavior-unstated",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Measure the no-change refusal against v0.6.6",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4a-exit-compat"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf4a-baseline-refusal-behavior-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "action": "Add negative controls. A different valid model at a different path must fail. A header whose model path is rewritten to point at another model must fail. A symlinked spelling must resolve to the digest rule. This shows that path normalization cannot bypass the retained header and bundle integrity checks.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4b-identity-negative-controls",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf4b-integrity-cases-incomplete",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Test digest identity and independent integrity checks",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf4b-identity-negative-controls"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf4b-integrity-cases-incomplete"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "action": "Fix the order. For example, land GF4b's identity rule before GF2's sidecar verification changes, or the reverse. Name the phase that owns the shared extraction-verify regression suite, so topic PRs do not each rewrite verify independently.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf2-gf4-verify-ordering",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-gf4-verification-sequencing",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Sequence shared verifier changes",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gf2-gf4-verify-ordering"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf2-gf4-verification-sequencing"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F8",
+      "rank": 8,
+      "action": "Map each \u00a74 row to its owner brief item number and give the brief's location, so reviewers can check that all six priorities are covered one-to-one.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-priority-traceability",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf-owner-priority-coverage-mapping",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Map the six owner priorities to phase gates",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "owner-priority-traceability"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gf-owner-priority-coverage-mapping"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ]
+}

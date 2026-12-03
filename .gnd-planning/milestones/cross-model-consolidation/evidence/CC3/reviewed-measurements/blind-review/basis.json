@@ -1,0 +1,30 @@
+{
+  "inputs": {
+    "A source document": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+    "A attributed source view model.txt": "a76c4275f28c194a9165eae50174e77ce4875aa8dbf01b657c854b31e95ae409",
+    "A attributed source view published-model.txt": "7c0aacb2de65de7602d8494205e9872821212e7e0a0a2f5dfd55d81e3171120a",
+    "A attributed source view population.json": "ad98edfcc83db7206545dd13a0b9366e187858006ba3ce606d7e2eb180011957",
+    "B source document": "07be2fa3b68ee77ad4e5f121ff3a74703832419c7107cd1611775829ad1cc5ff",
+    "B attributed source view model.txt": "2dc16abd1276de91335cded559a033e1e0ea61ca8f15c5d59a9f1c044d378841",
+    "B attributed source view published-model.txt": "216049775890fb57fa30f0a257d6573687530e22bc001132b88e4ddcdf51ab38",
+    "B attributed source view population.json": "9883174e6fd5bb65d790db0924cfb80561eb36b00c4f2f02b07d661d1bf318c8",
+    "merged model.txt": "8020a8ed5ec64548762969f9445f1ef0776da66a4ca8ec9782d303978c46004a",
+    "merged population.json": "5a346c3eb87176e06000ed9499925d705ce6c45276294609eabd65b87f8ffbd6",
+    "merged attributions.json": "12330e145d9c12ba9b7434994d5bd101f39cd12e6c58eb85a7e07ab87a7fceb3",
+    "source-local entity keys": "3ab5af3ddba9da483356622f540efc4afec1f64c86eae64fa80a0ac0216b9346",
+    "reviewed role coordinates": "ae8614356eebd31ae7d14a157758b6083784ff4b98fae6024eb6585e67cfb20f",
+    "publication choices": "91c9be7982416f98fd2fab0a329364c69317aba6cd6517e2b26fe4aeedf11863",
+    "signed review decisions with complete submissions": "3c6d9ced977a6cac95b1a232bbf35267308004bf2811e57466178ffac593318e",
+    "exact approved destination and scope": "593a93ab898bb77b9f4f9927f0ee2694d43b8dd685a2562a3c8c14b8964eadd9",
+    "published transaction receipt": "199c3d0b1273ebc17b28fde2532d7555dfc4212f9aca70a271ded780257528ef",
+    "retained fact decisions": "333e4b0e5de58b1ae3815ba76ae62c1da5939e17937b577a8a1802723c43b833",
+    "fact coordinates": "a54ab63ea932014c292572a3200be4b28f3b5282aa0d434e4fe7c2d1fda2bdc6"
+  },
+  "prompt_sha256": "3f1333b156f2dff7df53f3f17d89f767db323148fa10a66b8833cf713c569ffe",
+  "model_sha256": "778df2468fc98ea5bbdb59d6cac04db55773f70958220fa7ef27bf7040b96dc7",
+  "population_sha256": "5b8e5aebfed2c9842cae0658ad96079f0cfdfe5e6db4989e0a09eaaf4dd9d90f",
+  "source_models": {
+    "A": "900b794790c1745efb2166450e49efbff5c4d29fd039be4e9cb482eb19402552",
+    "B": "ee2c0c6310615b16fd957635168e5960839d536a2783fc66e918edff18a373fc"
+  }
+}

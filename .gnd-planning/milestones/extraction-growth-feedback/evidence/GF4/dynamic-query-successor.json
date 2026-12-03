@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "GF4 public diagnostics",
+  "predecessor": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/dynamic-query-successor.json",
+  "predecessor_sha256": "404c4c7d0ac46310be9ccf4e333a763541198f4d5941af1f7f347a4692a09d2b",
+  "removed": [
+    [
+      "src/gnd/export/verification_service.py",
+      "_cmd_verify",
+      "dict[str, str]",
+      1
+    ]
+  ],
+  "added": [],
+  "result_distinct_rows": 9231,
+  "result_occurrences": 11392
+}

@@ -1,0 +1,21 @@
+{
+  "tests/test_archsmoke.py": 30,
+  "tests/test_discover.py": 34,
+  "tests/test_discover_type_judgements.py": 34,
+  "tests/test_documentation_tutorials.py": 55,
+  "tests/test_guarded_disjunction.py": 35,
+  "tests/test_incremental_baseline.py": 47,
+  "tests/test_incremental_session_replay.py": 59,
+  "tests/test_measure_coverage.py": 49,
+  "tests/test_object_type_description.py": 56,
+  "tests/test_ossie_relational.py": 47,
+  "tests/test_public_v71_witness_corpus.py": 186,
+  "tests/test_rule_verbalization.py": 53,
+  "tests/test_synth_external_uniqueness.py": 48,
+  "tests/test_tp1_index_scope.py": 54,
+  "tests/test_tp2_shared_fact_types.py": 119,
+  "tests/test_tp3_check_receipts.py": 48,
+  "tests/test_transition_cost_workload.py": 61,
+  "tests/test_v62_phase6_synth_measure.py": 32,
+  "tests/test_why_not_anonymity.py": 11
+}

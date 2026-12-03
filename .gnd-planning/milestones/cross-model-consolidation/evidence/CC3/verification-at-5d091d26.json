@@ -1,0 +1,48 @@
+{
+  "phase": "CC3",
+  "status": "open",
+  "implementation": "5d091d26",
+  "date": "2026-11-30",
+  "focused_publication_tests": {
+    "passed": 34
+  },
+  "regression_selection": {
+    "passed": 1088,
+    "failed": 1,
+    "deselected": 2,
+    "baseline_failure": "tests/test_development_scaffold.py::test_reference_closure_and_declared_bootstrap",
+    "historical_link": "source-to-theory/notes/close-review/closure-results.md -> 001-plan-gate.md",
+    "timing": "before adding the partial-stage and mixed-mode probes, which passed in the focused run"
+  },
+  "query_policy": {
+    "passed": 17
+  },
+  "layer_suite": {
+    "passed": 30,
+    "failed": 1,
+    "baseline_failure": "tests/test_rf1_layering.py::test_package_initialization_core_ratchet",
+    "current_layer_measurement_identical_to_baseline": true
+  },
+  "lint": {
+    "ruff_findings": 14,
+    "exact_match_to_accepted_paths_locations_codes_messages": true
+  },
+  "one_root_compatibility": "All frozen CC1 fields match.",
+  "four_routes": {
+    "ordinary_cli_validate_with_source_documents": 4,
+    "answers_per_route": 7,
+    "unique_approval_subjects": 4,
+    "evidence": "route-evidence.json"
+  },
+  "blind_readers": {
+    "original": "Recovered observations, identified missing prose for subtype memberships.",
+    "swapped": "Detected both source projection swaps.",
+    "corrected": "All seven observations supported. Entity equivalence and role widening remain open."
+  },
+  "independent_phase_diff": {
+    "reviewer": "Fable 5.2 high",
+    "verdict_on_initial_diff": "request changes",
+    "evidence": "fable-review/disposition.md"
+  },
+  "close_panel": "not run"
+}

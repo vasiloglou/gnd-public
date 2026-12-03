@@ -1,0 +1,12 @@
+Study B uses Publication, LanguageModel, Claim, LocalFraction, LocalCount, ModelName, MethodName, Rate.
+Each work has exactly one measurement.
+W1 has numerator 8 and denominator 4.
+The rate is numerator divided by denominator. W1 has rate 2.
+A work qualifies when its rate exceeds 2.
+The backend name is engine-B.
+Backend B-B supports claim C-B.
+The method name is method-B.
+The shared catalogue entry is listed.
+Each backend supports at most one claim.
+Reported backend names are the observed backend names.
+Reported method names are the observed method names.

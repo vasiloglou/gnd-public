@@ -1,0 +1,47 @@
+{
+  "sidecar_sha256": "c3c4bef3e5d93a49ba90c1833f2667eded557f0334b313d1199d70c0555ffd8d",
+  "observations": [
+    {
+      "observation_id": "u-compute",
+      "span": {
+        "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+        "start": 53,
+        "end": 71,
+        "excerpt_sha256": "fd1e8501ebd8b9abf51e34f45a023dbdb6c42254f63c3c2244ee8dfd7eb822d0"
+      },
+      "operation_id": "add-run-gpu-count",
+      "fact_type": "run_gpu_count",
+      "after_sha256": "31c90cd552da32de68f099589fe2fc81ef52bbfa541d43fa8657abcc51606506"
+    },
+    {
+      "observation_id": "u-optimizer",
+      "span": {
+        "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+        "start": 72,
+        "end": 88,
+        "excerpt_sha256": "afff38c03ebd6bf69a9b33fb5af1328cdc68096200b9a6c33172fbaf9b6a0193"
+      },
+      "deferred": "Round scope is compute and measurement context."
+    },
+    {
+      "observation_id": "s-dataset",
+      "span": {
+        "document_sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544",
+        "start": 22,
+        "end": 52,
+        "excerpt_sha256": "480b233a66de1307b6ecfac6467000a124503bf2649b4ba6b3faaf158f13442a"
+      },
+      "row": {
+        "fact_type": "run_metric_value",
+        "row_index": 1,
+        "row_sha256": "8a614bb5f0b54d3dacade431881dccd881f26482f19b31057f31a372bf2ebfd7",
+        "population_sha256": "b9fde280ea278a7b2f498921d620f65ca384f8fb6a529c00bf0b3d8a88df2afa"
+      },
+      "operation_id": "add-run-dataset-metric-value",
+      "fact_type": "run_dataset_metric_value",
+      "after_sha256": "022e88e68e98d3ff572c718d7b7676f62a0457a2ebcf1491c8ad688be04b122f"
+    }
+  ],
+  "proposal_id": "atlas-growth",
+  "proposal_file_sha256": "8b983407922092016a196d64e2a184d9e265233a0e451b975f54e5c5f05f7583"
+}

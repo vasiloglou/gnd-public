@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/extraction-and-growth-diagnostics-plan.md",
+    "sha256": "f935cb04fcd0a28e190a4c1d1b5cd4434fb599d66af70cfb4dbb61b50099e811",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Extraction and growth diagnostics plan review",
+    "criteria": [
+      "Identify blocking ambiguities in public CLI contracts, compatibility and testable acceptance across EG1\u2013EG4.",
+      "Check that collision, singleton, subtype and substitution semantics handle valid general inputs and bounded work. Cite concrete locations and distinguish phase-spec details from missing plan decisions."
+    ]
+  }
+}

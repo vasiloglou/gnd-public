@@ -84,6 +84,8 @@ def test_normative_semantic_rule_inventory_matches_registration_order():
     }
     # GC2's filter rule also reports two ids documented with their own rules.
     shared = {
+        # Both range validators refuse scalar constraints on a composite target.
+        "_rule_value_range_order": {"semantic:value-range-type"},
         "_rule_guarded_filters": {"semantic:guarded-binding-type", "semantic:term-comparison-type"},
     }
     # GC1's membership rule names its two ids in a loop rather than as rule_id=.

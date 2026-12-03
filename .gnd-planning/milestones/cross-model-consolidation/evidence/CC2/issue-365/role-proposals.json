@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "subject": {
+    "roots": [
+      "5711c4a06e2970b835e05387857f2f984f682c1a140f4600b2f44cad4c21c2a7",
+      "ed87a1a546794e919ab8179942bf50daf520008df39ccd45700492efee956199"
+    ],
+    "pins": [
+      "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    ],
+    "origin_sha256": "7c4f7832f9bd3f0b37ca956c67252cf5ff97f4b10a6964f795577f302114f438"
+  },
+  "mappings": [
+    {
+      "target": "comparison",
+      "sources": [
+        {
+          "fact": "gnd_90a911359029b6af49534d9c6ca96ef9bcd7375832566900605b3f1e0879bfc9",
+          "roles": {
+            "winner": {
+              "disposition": "role",
+              "target": "winner"
+            },
+            "opponent": {
+              "disposition": "role",
+              "target": "opponent"
+            },
+            "benchmark": {
+              "disposition": "qualifier",
+              "target": "benchmark"
+            }
+          }
+        },
+        {
+          "fact": "gnd_7282153a8e869c91dbd72feec5b0df1827d7edfc98ca062a19ecaec18d7fe91e",
+          "roles": {
+            "winner": {
+              "disposition": "role",
+              "target": "winner"
+            },
+            "opponent": {
+              "disposition": "role",
+              "target": "opponent"
+            },
+            "metric": {
+              "disposition": "qualifier",
+              "target": "metric"
+            }
+          }
+        }
+      ],
+      "players": {
+        "winner": "gnd_405269b5f49affe00479b20864d0657759b3018e0fbe20ca93f388643c044eea",
+        "opponent": "gnd_405269b5f49affe00479b20864d0657759b3018e0fbe20ca93f388643c044eea",
+        "benchmark": "gnd_100c1e37a092878865fb74cbdaa01a784de97527a031623265174b8188bde523",
+        "metric": "gnd_f03e8785b28b74a5e3b41ae88f14eb32ce53b7337feaf3c39b108589c6b35f35"
+      },
+      "rationale": "Preserve each observation and every original named participant or qualifier."
+    },
+    {
+      "target": "measured_result",
+      "sources": [
+        {
+          "fact": "gnd_885749a40361b974aa09b4185c2c3186034eabf0cb133396d6d2b92895d8a4d4",
+          "roles": {
+            "method": {
+              "disposition": "role",
+              "target": "method"
+            },
+            "score": {
+              "disposition": "role",
+              "target": "percentage"
+            },
+            "benchmark": {
+              "disposition": "qualifier",
+              "target": "benchmark"
+            },
+            "setting": {
+              "disposition": "qualifier",
+              "target": "setting"
+            }
+          }
+        },
+        {
+          "fact": "gnd_346140067599c63f5e7653e9076fbafc2f54ab1eee30b09772ee9bbb12ed603e",
+          "roles": {
+            "method": {
+              "disposition": "role",
+              "target": "method"
+            },
+            "score": {
+              "disposition": "role",
+              "target": "percentage"
+            },
+            "metric": {
+              "disposition": "qualifier",
+              "target": "metric"
+            },
+            "benchmark": {
+              "disposition": "qualifier",
+              "target": "benchmark"
+            }
+          }
+        }
+      ],
+      "players": {
+        "method": "gnd_405269b5f49affe00479b20864d0657759b3018e0fbe20ca93f388643c044eea",
+        "percentage": "gnd_e222a5e05bd13a1d2554d8c84ed90d6f019052b692268097a5881f0d6b4dbd64",
+        "metric": "gnd_f03e8785b28b74a5e3b41ae88f14eb32ce53b7337feaf3c39b108589c6b35f35",
+        "benchmark": "gnd_100c1e37a092878865fb74cbdaa01a784de97527a031623265174b8188bde523",
+        "setting": "gnd_c86f90d4344b23a76295ee8d66915b1a579b929f67dca6159d7bf8b82f73b66e"
+      },
+      "rationale": "Preserve each observation and every original named participant or qualifier."
+    }
+  ]
+}

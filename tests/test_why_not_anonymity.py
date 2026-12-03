@@ -44,7 +44,7 @@ def _digests(text: str) -> set[str]:
     normalized = " ".join(text.lower().split())
     return {
         hashlib.sha256(form.encode()).hexdigest()
-        for token in TOKEN.findall(normalized) for form in _forms(token)
+        for token in set(TOKEN.findall(normalized)) for form in _forms(token)
     }
 
 
@@ -80,8 +80,8 @@ def _added_lines_of_modified_files() -> str:
 
 
 def test_modified_files_and_commit_messages_name_no_downstream_application():
-    assert _added_lines_of_modified_files()
-    assert not _digests(_added_lines_of_modified_files()) & FORBIDDEN
+    added = _added_lines_of_modified_files()
+    assert added and not _digests(added) & FORBIDDEN
     messages = _git("log", "--format=%B", f"{BASE}..HEAD")
     assert messages and not _digests(messages) & FORBIDDEN
     assert _digests("See the zz-planted-name repository.") & CONTROL
@@ -95,14 +95,15 @@ def test_added_files_name_no_downstream_application():
 
 def test_the_scan_catches_a_planted_token(tmp_path):
     forbidden = FORBIDDEN | CONTROL
-    for spelling in ("Zz-Planted-Name", "zz-planted-name-v2", "zz-planted-name_fork",
-                     "ZzPlantedName", "zz-planted-name.git"):
-        planted = tmp_path / "note.md"
-        planted.write_text(f"See the {spelling} repository.\n")
-        # Through the same listing the real scan uses; this file and the review
-        # note quote the control token, so only membership is asserted.
-        files = [*_added_files(), planted]
-        assert planted in _hits(files, forbidden), spelling
+    planted = []
+    for index, spelling in enumerate(("Zz-Planted-Name", "zz-planted-name-v2", "zz-planted-name_fork",
+                                      "ZzPlantedName", "zz-planted-name.git")):
+        path = tmp_path / f"note-{index}.md"
+        path.write_text(f"See the {spelling} repository.\n")
+        planted.append(path)
+    # Scan the same repository corpus alongside all five independent positive controls.
+    hits = _hits([*_added_files(), *planted], forbidden)
+    assert all(path in hits for path in planted)
     clean = tmp_path / "clean.md"
     clean.write_text("zz planted name, said apart.\n")
     assert _hits([clean], forbidden) == []

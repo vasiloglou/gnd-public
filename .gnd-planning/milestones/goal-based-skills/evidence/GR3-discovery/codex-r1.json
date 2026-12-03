@@ -1,0 +1,186 @@
+{
+  "case-01": {
+    "skill": "gnd-formalize",
+    "action": "Read the paper, build its standalone ORM program and population, and stop after independently comparing the formalized claims with the source."
+  },
+  "case-02": {
+    "skill": "gnd-model",
+    "action": "Ask the first guided domain modeling question and pause for the user's answer before making the next modeling decision."
+  },
+  "case-03": {
+    "skill": "gnd-model",
+    "action": "Use the description to build a quick ORM prototype and pause when the MVP is ready for review."
+  },
+  "case-04": {
+    "skill": "gnd-model",
+    "action": "Read the domain brief, produce a first ORM model in one pass, and stop when the draft is ready for feedback."
+  },
+  "case-05": {
+    "skill": "gnd-ontology",
+    "action": "Start a shared ontology from the first paper and pause at the first early or scheduled review checkpoint."
+  },
+  "case-06": {
+    "skill": "gnd",
+    "action": "Ask whether the user wants guided modeling dialogue or unattended corpus growth, then recommend the matching workflow and stop."
+  },
+  "case-07": {
+    "skill": "gnd-ontology",
+    "action": "Inspect the repeated predicates for redundancy within the grown model and stop after presenting the findings and proposed dispositions for review."
+  },
+  "case-08": {
+    "skill": "gnd-merge",
+    "action": "Inventory the two roots by source digest and qualified alias, then stop with a mapping preview for review."
+  },
+  "case-09": {
+    "skill": "gnd-merge",
+    "action": "Inspect the authenticated envelope and stop after inventorying both roots by source digest and qualified alias."
+  },
+  "case-10": {
+    "skill": "gnd",
+    "action": "Ask whether the work involves redundancy within one grown model or independently authored roots, then recommend the matching workflow and stop."
+  },
+  "case-11": {
+    "skill": "gnd-merge",
+    "action": "Inventory the source roots and stop after presenting the cross-model mapping preview."
+  },
+  "case-12": {
+    "skill": "gnd-merge",
+    "action": "Verify that the preview matches the approved version and its recorded choices, then publish it unchanged and stop when the publication receipt is available."
+  },
+  "case-13": {
+    "skill": "gnd-merge",
+    "action": "Match the original inputs against the interrupted publication record, then recover the publication and stop after verifying its receipt."
+  },
+  "case-14": {
+    "skill": "gnd-ontology",
+    "action": "Explain that the shared role players trigger an early redundancy review and that the run pauses before the next paper until a keep decision is reviewed or a proposed change is authorized."
+  },
+  "case-15": {
+    "skill": "gnd-ontology",
+    "action": "Explain that the entity-heavy balance triggers an early checkpoint to review the shape and kind reports for modeling issues, with ingestion paused pending disposition."
+  },
+  "case-16": {
+    "skill": "gnd-ontology",
+    "action": "Open the tenth-paper consolidation checkpoint, present the keep or apply choices, and pause there until a keep decision is reviewed or an apply is authorized."
+  },
+  "case-17": {
+    "skill": "gnd-populate",
+    "action": "Extract the held-out paper against the fixed model and stop after verifying the resulting population against the model and source."
+  },
+  "case-18": {
+    "skill": "gnd-populate",
+    "action": "Use reverse rendering on the supplied population and stop after producing the natural-language document and its manifest for round-trip measurement."
+  },
+  "case-19": {
+    "skill": "gnd-merge",
+    "action": "Start from the published receipt, trace the premise read-only to its original roots and passages, and stop after reporting the provenance."
+  },
+  "case-20": {
+    "skill": "gnd-model",
+    "action": "Inspect the Python code for domain structures and rules, recover an ORM model, and stop after validating it against the code evidence."
+  },
+  "case-21": {
+    "skill": "gnd-model",
+    "action": "Inventory the existing GSD requirements, adopt them into an ORM model, and stop after validating the model and verifying the requirement mapping."
+  },
+  "case-22": {
+    "skill": "gnd",
+    "action": "Recommend the gnd-model schema-adoption workflow, explain that it starts with rai-orm-from-schema and then uses gnd import rai-orm, and stop after giving those directions."
+  },
+  "case-23": {
+    "skill": "gnd-change",
+    "action": "Identify the model element to rename and stop after previewing the rename and its impact on affected references."
+  },
+  "case-24": {
+    "skill": "gnd-learn",
+    "action": "Derive candidate rules from the labelled populations, score them against the labels, and stop after returning the candidates and supporting evidence for review."
+  },
+  "case-25": {
+    "skill": "gnd-learn",
+    "action": "Compare the reported overlapping pairs with the existing fact types and stop after returning evidence-backed duplicate judgments."
+  },
+  "case-26": {
+    "skill": "gnd-learn",
+    "action": "Inspect the discovered multi-valued groups and stop after recommending an ORM representation with the evidence for that choice."
+  },
+  "case-27": {
+    "skill": "gnd-build",
+    "action": "Enter the planning station for the new repository and stop once the GND planning scaffold is initialized."
+  },
+  "case-28": {
+    "skill": "gnd-build",
+    "action": "Enter the code generation station with the supplied model and stop after regenerating the agent package."
+  },
+  "case-29": {
+    "skill": "gnd-build",
+    "action": "Run the conformance check against the model and stop after reporting any drift."
+  },
+  "case-30": {
+    "skill": "gnd",
+    "action": "Recommend gnd-populate in forward extraction mode for the article and fixed model, then stop after giving that recommendation."
+  },
+  "case-31": {
+    "skill": "gnd-build",
+    "action": "Enter the first station of the full software development walk and continue through its gates until the final station is complete."
+  },
+  "case-32": {
+    "skill": "gnd",
+    "action": "Ask whether the user wants route advice or execution of the software station walk and pause for their answer."
+  },
+  "case-33": {
+    "skill": "gnd-experiment",
+    "action": "Initialize the agent experiment with its questions and session bounds, then stop once the declaration is recorded."
+  },
+  "case-34": {
+    "skill": "gnd-experiment",
+    "action": "Load the existing declaration, run the session within its stated bounds, and stop after retaining the evidence and recorded outcome."
+  },
+  "case-35": {
+    "skill": "gnd-experiment",
+    "action": "Evaluate the retained evidence against the declared questions and stop after recording closure with the original session outcome preserved."
+  },
+  "case-36": {
+    "skill": "gnd-review",
+    "action": "Run gnd review panel at xhigh effort on the plan and stop after returning the advisory findings."
+  },
+  "case-37": {
+    "skill": "gnd-review",
+    "action": "Run gnd review panel-light at high effort on the plan and stop after returning the advisory findings."
+  },
+  "case-38": {
+    "skill": "gnd-review",
+    "action": "Run gnd review panel-light at medium effort on the plan and stop after returning the advisory findings."
+  },
+  "case-39": {
+    "skill": "gnd-export",
+    "action": "Resolve the target in the finite grounded model and stop after showing its derivation witness."
+  },
+  "case-40": {
+    "skill": "gnd-export",
+    "action": "Select the finite Lean export and stop after emitting the declarations and identifying the unproved obligations."
+  },
+  "case-41": {
+    "skill": "gnd-export",
+    "action": "Select the bounded standalone Souffle export and stop after emitting the derivation program."
+  },
+  "case-42": {
+    "skill": "gnd-export",
+    "action": "Export the source model as a pinned Apache Ossie exchange ontology and stop after delivering it with the loss report."
+  },
+  "case-43": {
+    "skill": "gnd-export",
+    "action": "Import the supplied ontology using the pinned Apache Ossie format and stop after inspecting and reporting the mapping losses."
+  },
+  "case-44": {
+    "skill": "gnd-export",
+    "action": "Export the labelled population as ILP bridge files and stop once the files are ready for the external learner."
+  },
+  "case-45": {
+    "skill": "gnd-orm-core",
+    "action": "Locate the population interchange reference and stop after pointing to the definitions for population rows and coverage."
+  },
+  "case-46": {
+    "skill": "repository tooling",
+    "action": "Inspect the installed versions of Claude Code, Codex CLI, Qwen Code, Gemini CLI, and Kimi Code from the GND repository and stop after reporting them."
+  }
+}

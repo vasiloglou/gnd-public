@@ -22,8 +22,20 @@ def test_old_metadata_is_unchanged():
         current = importlib.import_module(module)
         for name, expected in values.items():
             obj = getattr(current, name)
+            signature = inspect.signature(obj)
+            # EP3 added an opt-in keyword to these four entry points. Check its
+            # exact contract and bind every pre-existing parameter to the snapshot.
+            if (module, name) in {
+                ('gnd.exp.session_store', 'SessionStore'), ('gnd.exp.session_store', '_classify'),
+                ('gnd.exp.session_store', '_collect_candidate'), ('gnd.exp.session_v7', '_evaluate'),
+            }:
+                option = signature.parameters['portable_media']
+                assert option.kind is inspect.Parameter.KEYWORD_ONLY and option.default is False
+                assert option.annotation == (inspect.Parameter.empty if name == '_evaluate' else 'bool')
+                signature = signature.replace(parameters=[
+                    p for p in signature.parameters.values() if p.name != 'portable_media'])
             assert {'module': obj.__module__, 'qualname': obj.__qualname__,
-                    'signature': str(inspect.signature(obj))} == expected, (module, name)
+                    'signature': str(signature)} == expected, (module, name)
 
 
 def test_profile_is_not_wire_state_and_is_built_once(tmp_path, monkeypatch):

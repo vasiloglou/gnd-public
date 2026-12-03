@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "claude",
+    "-p",
+    "--model",
+    "opus",
+    "--permission-mode",
+    "plan",
+    "--add-dir",
+    "{dir}",
+    "--",
+    "Read {dir}/BRIEF.md and follow it."
+  ],
+  "brief_sha256": "cd0dfdc98e2afa7db154a89e7304ad93dae2bf83b3c06b57736a4d13758d243f",
+  "effort": "",
+  "exit": 0,
+  "finished": "2026-12-03T17:59:03+00:00",
+  "model": "opus",
+  "pid": 70928,
+  "review_sha256": "3ee47f23c762cdf53052b3049dc52e724a2228d8a4d8c7818b245d9b1cb58377",
+  "reviewer": "claude",
+  "started": "2026-12-03T17:49:46+00:00",
+  "state": "done",
+  "stdout": "review.md",
+  "timeout_minutes": 60
+}

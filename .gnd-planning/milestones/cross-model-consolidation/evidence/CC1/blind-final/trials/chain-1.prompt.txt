@@ -1,0 +1,100 @@
+Read the installed skill and format reference below. Apply its discovery procedure to every plausible entity correspondence in the supplied inventory. Return the complete nomination JSON file for submission to the official finder and driver. You have no tools.
+
+---
+name: gnd-consolidate
+description: Review one grown ORM model for consolidation candidates, prepare a located group decision, and resume the reviewed evolution until the selected budget or threshold is reached.
+---
+
+# Consolidate a grown model
+
+## Discover correspondences
+
+Start with the model and any supporting documents the caller supplies. Run `gnd consolidate candidates MODEL --inventory`. Examine the full declaration inventory, including entities outside the finder’s existing groups. Compare writable root entities with other root entities and with entities from verified, pinned includes. Record comparisons between two included entities in open questions. Value types may explain a key and cannot be selected as entity members. For each entity determine what one individual denotes, its key and supertypes, and what its roles assert. Compare the source definitions, related readings and located examples. Different spellings can denote the same kind. Shared key encodings or a similar spelling alone give little evidence of identity.
+
+For each plausible match assess equivalence, a directed subtype, overlap, distinct meanings or uncertainty. Check every member of an equivalence group against its shared meaning and seek contrary evidence. In a subtype claim put the narrower member first and cite evidence for the direction. If the evidence establishes only a shared attribute, preserve uncertainty. A chain of similar meanings cannot establish that its endpoints are equivalent.
+
+Write the model-bound assessment file using the [nomination format](references/nominations.md). A saved file permits exact replay. The skill prepares this file when the caller starts with the model alone. Run the finder and decision driver with `--nominations nominations.json`. Supply each cited document using a separate `--document FILE`. Cite each member’s own declaration, a direct subtype edge, or a fact in which it plays or inherits a role. Include the physical locator when relying on a located passage. When documents are unavailable, use only independently sufficient declaration evidence or record uncertainty. Show the supporting citations, conflicts and proposed relation to the reviewer. Use a reviewed merge for equivalence or a directed subtype link for specialization. A pinned type can be the surviving member of a merge or the broader member of a subtype link. Every change must belong to the writable root. Any claim can be left separate. A previous leave remains visible as contrary evidence, including when its source is unavailable. For a contrary mutation, inspect the cited decisions and supply their IDs in `supersedes` with a nonempty `supersession_reason`. Preserve each step’s nominations, preview and decision for a multi-step replay, and rebind remaining assessments to the new model bytes after a mutation. A scan with incomplete coverage requires more budget before a decision.
+
+## Review a group
+
+Use a terminal in the model's workspace. Run `gnd consolidate candidates MODEL` to inspect all six signals and their evidence. Use `python -m gnd.evolve.consolidation MODEL --minimum-score 85 --max-decisions 20` to get the next eligible group. Keep the score threshold across the run. Discovery defaults to 20,000,000 charged items and 1,000,000 distinct name pairs. A complete search exits 0 even if it finds no groups. Exit 19 means discovery stopped at its item or pair budget. Read the JSON reason and the warning on stderr. Partial groups are sorted by score and group ID, and unseen groups can rank higher. The decision driver selects a group only after a complete search. Its partial report gives the configured limits, work charged to completed decisions and the allowance available when the current scan started. Increase the limiting option and repeat the command to continue. For each member, search the authored model for role and constraint references, then read the cited documents at their normalized character offsets and verify their excerpt digests.
+
+When the answer is `needs-decision`, copy the exact `model_sha256`, `group.group_id` and `group.evidence_sha256` into a JSON decision with a named `actor`. Choose one action.
+
+- `leave` records the reviewed evidence. It becomes eligible again if its evidence changes.
+- `merge` removes a duplicate and keeps a selected survivor. Repoint all referencing roles and rewrite their readings. When merging reference value types, redirect each dependent entity’s `reference.value_type` to a surviving group member. Preserve every other field of each dependent entity. For each removed fact, append its observations to the surviving fact with their original spans, remapping row indices. Include every required operation in one proposal.
+- `demote-to-row` replaces a type with a located observation in a surviving fact. Preserve its original support and review the references and constraints affected by the removal.
+- `link-subtype` adds a subtype relationship between selected members. Supply the model's inheritance declaration and check both reference schemes.
+
+For a mutation, prepare one proposal and run the ordinary evolution preview. Inspect the complete candidate, verbalization and blast radius. Include the reviewed preview object in the decision's `preview` field. For a breaking change it must contain acceptance of the exact blast-radius digest. The proposal's audit actor must match the decision. For each deleted sampled fact add a `moves` entry with `source`, `target` and a total `roles` mapping from each old role name to its surviving role. The transfer check compares typed rows and their original spans as multisets.
+
+The terminal can create the accepted preview with the installed Python API. After inspecting the preview, provide its exact report digest in `accepted_digest`. Use the same workspace, model and linked-project paths used to produce the reviewed preview.
+
+```python
+from gnd.evolve import EvolutionService, read_evolution_proposal_document
+
+proposal = read_evolution_proposal_document(proposal_json)
+service = EvolutionService(model_path=model_path, evidence_root=records_dir, allowed_project_root=workspace)
+reviewed = service.preview(proposal, accepted_blast_radius_sha256=accepted_digest)
+decision["preview"] = reviewed.model_dump(mode="json")
+```
+
+Run `python -m gnd.evolve.consolidation MODEL --decision decision.json` with the same budget options. On `completed`, check the conformance exit and load the next group. At 550,000 charged items per scan, 20,000,000 items cover about 36 such decisions. Use the reported counts for the actual model. The model directory holds the durable journal under `.gnd-consolidation`. Keep it together with the model. After interruption rerun the command without a decision to finish the pending action. Repeating the same completed decision returns its ID. Stop on `decision-limit`, `items-limit`, `pairs-limit`, `no-eligible-group`, a refusal, or a group for which the reviewer needs more evidence. The workflow never touches git.
+
+## Installed example
+
+Save the following model as `codes.json` in an empty directory.
+
+```json
+{"version":1,"object_types":[{"id":"code","kind":"value","primitive":"Integer"}],"fact_types":[{"id":"shown","reading":"{Code} is visible","roles":[{"object_type":"code","role_name":"code"}]},{"id":"listed","reading":"{Code} is visible","roles":[{"object_type":"code","role_name":"code"}]}]}
+```
+
+Run the following in that directory. It reviews one group and records a leave. The final command asks for a different unresolved group.
+
+```sh
+python -m gnd.evolve.consolidation codes.json > next.json
+python -c 'import json; r=json.load(open("next.json")); g=r["group"]; print(json.dumps(dict(actor="example-reviewer",action="leave",model_sha256=r["model_sha256"],group_id=g["group_id"],evidence_sha256=g["evidence_sha256"])))' > decision.json
+python -m gnd.evolve.consolidation codes.json --decision decision.json
+python -m gnd.evolve.consolidation codes.json
+```
+
+The journal writer uses a POSIX directory lock and descriptor-relative publication. A model edited before its pending proposal was staged retires that intent with `superseded-before-publication`. Inspect the new model and request a fresh decision. If evolution had already staged evidence before a divergent edit, reconcile its immutable proposal and pending state before proceeding. Preserve each removed declaration's source spans and every citation for each moved row. A changed predicate requires separate review; consolidation preserves existing constraints.
+
+Each discovery call enforces its item and pair limits. The journal accumulates work for completed decisions. Repeated read-only probes each do work and leave the durable counter unchanged. A decision may modify selected declarations, references to a removed object as described under `merge`, and declared row-transfer destinations. Put unrelated edits in a separate evolution proposal.
+
+
+# Entity nominations
+
+An assessment file is a JSON object with `version` equal to 1, `model_sha256` over the exact authored bytes, and a `groups` array. For an empty list the ordinary discovery work and groups are unchanged. Unrecognized fields, stale model digests, invalid citations, repeated members and repeated member sets refuse the file. Each group needs at least one root-owned entity. Verified pinned entities may participate as read-only members.
+
+Each group supplies `members`, `relation`, a nonempty `rationale`, and `evidence`. An `equivalent` group has two or more distinct members. A `subtype` pair lists the narrower type first. The remaining binary relations are `overlap`, `distinct` and `uncertain`. Overlapping groups must give a consistent interpretation to each shared pair.
+
+Each evidence entry supplies `member`, `declaration` and `bearing` (`supports` or `conflicts`). Cite at least one declaration for every member. A citation may select a located declaration span or sample span using `span` with `document_sha256`, `start` and `end`. Offsets are half-open. The finder resolves the locator against the model and binds its excerpt digest. Pass each cited file with `--document FILE` at discovery and decision time. The reader verifies the raw document digest, NFC text offsets, excerpt digest and attached distinct sample bindings. Each citation needs a structural connection to its member through identity, a direct subtype edge, or a fact role played or inherited by the member. Unrelated observations leave the claim’s evidence digest unchanged.
+
+For example, two systems may use Fleet and Convoy for a group of vehicles, but only one may require a shared journey. Compare the membership definitions and cite the source of the journey condition before proposing a subtype. If the model records only the presence of vehicles, the interpretation is uncertain.
+
+Write the assessment as follows, using actual IDs and the digest from the model being reviewed.
+
+```json
+{
+  "version": 1,
+  "model_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "groups": [{
+    "members": ["convoy", "fleet"],
+    "relation": "uncertain",
+    "rationale": "The readings establish vehicle membership. Neither reading states whether the vehicles travel together.",
+    "evidence": [
+      {"member": "convoy", "declaration": "vehicle_in_convoy", "bearing": "supports"},
+      {"member": "fleet", "declaration": "fleet_has_vehicle", "bearing": "supports"}
+    ]
+  }]
+}
+```
+
+The nominated signal has priority 90. Group identity uses sorted members. Reviewed evidence includes the relation, direction, citations and resolved model evidence. The journal also retains the explanation. A reworded explanation alone leaves an unchanged claim suppressed. A fresh citation or interpretation reopens it. The existing preview and acceptance process applies to every mutation.
+
+
+Finder inventory
+{"complete": true, "global_constraints": [], "groups": [{"evidence": [{"id": "localmark0", "name": "LocalMark0", "primitive": "String", "spans": []}, {"id": "localmark1", "name": "LocalMark1", "primitive": "String", "spans": []}], "evidence_sha256": "8e73497fb57a3e4e7988d1e61da081e02d8c7781b773919ece9440a0a3e18d73", "group_id": "7fb3d1e6d02d867f9441992692cf6cdf40c80f1c7f62cbc170fa45f3a9df5c69", "kind": "object", "members": ["localmark0", "localmark1"], "score": 88, "signal": "near-name"}, {"evidence": [{"id": "localmark0", "name": "LocalMark0", "primitive": "String", "spans": []}, {"id": "localmark2", "name": "LocalMark2", "primitive": "String", "spans": []}], "evidence_sha256": "af48cd874c45645f0d862a55fed7065855f053d925994e980b784d937bb26d55", "group_id": "b39cfa6d2773d85118377d3527d27a9dfedcc55183a4fb04de0e15b2d6a10e0a", "kind": "object", "members": ["localmark0", "localmark2"], "score": 88, "signal": "near-name"}, {"evidence": [{"id": "localmark1", "name": "LocalMark1", "primitive": "String", "spans": []}, {"id": "localmark2", "name": "LocalMark2", "primitive": "String", "spans": []}], "evidence_sha256": "94f394541bac94f804100e65dfc7a66333aea90d2477145047bb6df68ba6d84a", "group_id": "dc7657c5acea2821fe6cc61d35e4e390d4b1d1dfafdc3725d32cc60c6ac7ffd2", "kind": "object", "members": ["localmark1", "localmark2"], "score": 88, "signal": "near-name"}], "inventory": [{"id": "localmark0", "kind": "value", "name": "LocalMark0", "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "localmark1", "kind": "value", "name": "LocalMark1", "root_owned": true, "sample_spans": {}, "spans": []}, {"id": "localmark2", "kind": "value", "name": "LocalMark2", "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "A surveyed plot with elevation from 0 through 900 metres inclusive; the district has surveyed plots throughout this elevation interval."}, "id": "lowerplot", "kind": "entity", "name": "LowerPlot", "reference": {"mode": "popular", "value_type": "localmark0"}, "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "A surveyed plot with elevation from 600 through 1400 metres inclusive; surveyed plots occur throughout this interval."}, "id": "middleplot", "kind": "entity", "name": "MiddlePlot", "reference": {"mode": "popular", "value_type": "localmark1"}, "root_owned": true, "sample_spans": {}, "spans": []}, {"description": {"summary": "A surveyed plot with elevation from 1200 through 1800 metres inclusive; surveyed plots occur throughout this interval."}, "id": "upperplot", "kind": "entity", "name": "UpperPlot", "reference": {"mode": "popular", "value_type": "localmark2"}, "root_owned": true, "sample_spans": {}, "spans": []}], "model_sha256": "b1f0b0e9a73d2ff6a21e653c2242521a78bac8b2384614d084f5efcb2e36c50c", "reason": "complete", "schema_version": 1, "work": {"items": 197, "pairs": 6}}
+
+Supplied source text

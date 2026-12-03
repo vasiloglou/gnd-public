@@ -239,9 +239,18 @@ def stale_lines(root: Path, declared: str, released: list[str]) -> list[str]:
         if relative == COMPATIBILITY:
             # The generated paragraph names every published version; it is compared whole.
             text = "\n\n".join("" if p.startswith(COMPATIBILITY_START) else p for p in _paragraphs(text))
+        # Upgrade guides and versioned migration tables describe their named release.
+        # Still flag prepared-state wording and references to other obsolete versions.
+        path = Path(relative)
+        historical = None
+        if path.parent == Path("docs/upgrades") and path.suffix == ".md":
+            historical = path.stem
+        elif path.parent == Path("docs/assets") and path.suffix == ".tsv":
+            historical = path.stem.rpartition("-")[2]
+        stale_versions = [v for v in older if v != historical]
         for line in text.splitlines():
             # A run of spaces or tabs inside a line reads as one space.
-            if not (STALE.search(" ".join(line.split())) or any(_mentions(line, v) for v in older)):
+            if not (STALE.search(" ".join(line.split())) or any(_mentions(line, v) for v in stale_versions)):
                 continue
             entry = _standing(relative, line)
             if entry is None:

@@ -1,0 +1,262 @@
+{
+  "preview_sha256": "209440eb1242ac60771ef4051993d9c669495b29b5c54492c5c0a4adc27768b1",
+  "shape_matches": [
+    {
+      "added": [
+        {
+          "fact_type": "reports",
+          "inverse_reading": null,
+          "operation_index": 0,
+          "reading": "{ResearchPaper} reports {Benchmark}"
+        }
+      ],
+      "existing": [],
+      "references": [
+        {
+          "identity": "direct",
+          "object_type": "benchmark",
+          "value_type": "publication_id"
+        },
+        {
+          "identity": "direct",
+          "object_type": "researchpaper",
+          "value_type": "publication_id"
+        }
+      ],
+      "signature": [
+        "benchmark",
+        "researchpaper"
+      ]
+    }
+  ],
+  "seed_reuse": {
+    "findings": [
+      {
+        "basis": {
+          "reference_mode": "popular",
+          "row_meaning": "one published research paper.",
+          "value_type": "publication_id"
+        },
+        "grown_declaration": {
+          "fields": [
+            "description.row",
+            "reference.mode",
+            "reference.value_type"
+          ],
+          "object_id": "researchpaper",
+          "origin": "model",
+          "snapshot_sha256": "4d4b119699aa6c5426d88b953c1049fdd994be63180bb2056c84bb735ceef6b5"
+        },
+        "grown_fact_ids": [
+          "cites",
+          "evaluates",
+          "introduces",
+          "reports"
+        ],
+        "grown_kind": "researchpaper",
+        "grown_uses": 4,
+        "seed_declaration": {
+          "fields": [
+            "description.row",
+            "reference.mode",
+            "reference.value_type"
+          ],
+          "object_id": "work",
+          "origin": "model",
+          "snapshot_sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
+        },
+        "seed_fact_ids": [
+          "work_title"
+        ],
+        "seed_kind": "work",
+        "seed_uses": 1
+      }
+    ],
+    "reason": null,
+    "seed": {
+      "path": "seed.json",
+      "sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
+    },
+    "status": "complete"
+  },
+  "consolidation_point": "Host default around ten documents or earlier on either trigger",
+  "consolidation_expected": "tests/fixtures/kind-growth-feedback/expected.json",
+  "extraction_fixture": "tests/fixtures/extraction-feedback",
+  "population": "extracted.population.json",
+  "sidecar": "extracted.population.extraction.json",
+  "sidecar_sha256": "c3c4bef3e5d93a49ba90c1833f2667eded557f0334b313d1199d70c0555ffd8d",
+  "operations": [
+    "add-run-gpu-count",
+    "add-run-dataset-metric-value"
+  ],
+  "consolidation_observed": [
+    {
+      "members": [
+        "framework",
+        "method"
+      ],
+      "distinct_templates": 2,
+      "witnesses": [
+        {
+          "left_fact": "fm",
+          "left_reading": "{Framework} uses {Method}",
+          "right_fact": "mm",
+          "right_reading": "{Method} uses {Method}",
+          "slot": 0,
+          "template": [
+            [
+              "literal",
+              ""
+            ],
+            [
+              "hole",
+              ""
+            ],
+            [
+              "literal",
+              " uses "
+            ],
+            [
+              "player",
+              "method",
+              ""
+            ],
+            [
+              "literal",
+              ""
+            ]
+          ]
+        },
+        {
+          "left_fact": "pf",
+          "left_reading": "{Paper} implements {Framework}",
+          "right_fact": "pm",
+          "right_reading": "{Paper} implements {Method}",
+          "slot": 1,
+          "template": [
+            [
+              "literal",
+              ""
+            ],
+            [
+              "player",
+              "paper",
+              ""
+            ],
+            [
+              "literal",
+              " implements "
+            ],
+            [
+              "hole",
+              ""
+            ],
+            [
+              "literal",
+              ""
+            ]
+          ]
+        }
+      ],
+      "evidence_sha256": "89be0dbc0930d18836105efc63f4114c6f9691a6d667f6726ad66ecf8f32848c"
+    },
+    {
+      "members": [
+        "benchmark",
+        "dataset"
+      ],
+      "distinct_templates": 1,
+      "witnesses": [
+        {
+          "left_fact": "fb",
+          "left_reading": "{Framework} is evaluated on {Benchmark}",
+          "right_fact": "fd",
+          "right_reading": "{Framework} is evaluated on {Dataset}",
+          "slot": 1,
+          "template": [
+            [
+              "literal",
+              ""
+            ],
+            [
+              "player",
+              "framework",
+              ""
+            ],
+            [
+              "literal",
+              " is evaluated on "
+            ],
+            [
+              "hole",
+              ""
+            ],
+            [
+              "literal",
+              ""
+            ]
+          ]
+        }
+      ],
+      "evidence_sha256": "4cb6c3501709b4fe214bf3f66e16dc729676e298f2ee5878fbb120cd04a2e94a"
+    }
+  ],
+  "unattended_extraction": [
+    {
+      "index": "grown.artifacts.json",
+      "model_argument": "grown.orm.yaml",
+      "header_model": "grown.orm.yaml",
+      "population": "population.json",
+      "population_sha256": "13348c292afb212e5fa77c1420829c520b06c8f754b8c455845e8967194fc9a3",
+      "sidecar": "population.extraction.json",
+      "sidecar_sha256": "ca0a1257b536718e84c3d6006f93994b2ca64381976da5d8b19223bb33aa0967",
+      "verify_arguments": [
+        "verify",
+        "grown.orm.yaml",
+        "population.json",
+        "--artifacts",
+        "bundle",
+        "--format",
+        "json"
+      ],
+      "warning_count": 1,
+      "index_sha256": "9d6bd68e74adcc92e31388fc33c3b3b4a6bf64f910b79d9260371cfc48865180",
+      "value_lists": false,
+      "model_sha256": "cc8c0317490e01a777b7b7d9dcd803c1e87f58b7b98ddfb5a1a001a9169b26c0",
+      "projection_sha256": "a7678080edf3cc58ae7d70cf0a7fb25441c33a74d66c6fbb35dfa4778e40eeab",
+      "vocabulary_lines": [],
+      "verified_source_literal": "positive",
+      "verify_exit": 0,
+      "extraction_state": "ran"
+    },
+    {
+      "index": "grown.artifacts.json",
+      "model_argument": "grown.orm.yaml",
+      "header_model": "grown.orm.yaml",
+      "population": "population.json",
+      "population_sha256": "13348c292afb212e5fa77c1420829c520b06c8f754b8c455845e8967194fc9a3",
+      "sidecar": "population.extraction.json",
+      "sidecar_sha256": "4824b192d30d620c7fb8ea0c837e6fd62b82bf9ef18ea4e1b4da257e8b58d9b3",
+      "verify_arguments": [
+        "verify",
+        "grown.orm.yaml",
+        "population.json",
+        "--artifacts",
+        "bundle",
+        "--format",
+        "json"
+      ],
+      "warning_count": 1,
+      "index_sha256": "709e3ecdcd316660404ec26f6770b83a793b98fec51cec43acd95a666a316bd2",
+      "value_lists": true,
+      "model_sha256": "cc8c0317490e01a777b7b7d9dcd803c1e87f58b7b98ddfb5a1a001a9169b26c0",
+      "projection_sha256": "b463cf1212a6784697ebeb801de7b29f0b2b915290471e539f3ae995072c92bc",
+      "vocabulary_lines": [
+        "String vocabulary for \"polarity\" (constraint \"known_polarities\", status proposed, modality deontic): [\"asserted\", \"negated\", \"speculated\"]"
+      ],
+      "verified_source_literal": "positive",
+      "verify_exit": 0,
+      "extraction_state": "ran"
+    }
+  ]
+}

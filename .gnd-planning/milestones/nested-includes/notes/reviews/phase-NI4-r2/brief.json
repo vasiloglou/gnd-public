@@ -1,0 +1,38 @@
+{
+  "base": "fff345fa",
+  "claims": [
+    "The worked example now checks the precise expected refusal and authored ownership."
+  ],
+  "created": "2026-12-03T19:04:53.779795+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI4-r2/diff.patch",
+      "sha256": "6d26de7e73c1fa7299d2fe669b8e68c2c2f5373d21411ce4f69327d3f99d998d"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/evidence/NI4/expected.json",
+      "sha256": "b129cae9bb1e3689629c3aad9196bf09e0df8750e326e96c2465daea4f6dc824"
+    },
+    {
+      "path": "examples/layered-vocabularies/README.md",
+      "sha256": "231d99cf4f942e45b16ef9d275f521f6275a0bf5bbcc4514a8e8abf0bb73f50a"
+    },
+    {
+      "path": "examples/layered-vocabularies/walkthrough.py",
+      "sha256": "b41d188530d41593ee9f2853ec7f00e19f286e5ff013136e639e53435e7d97bb"
+    },
+    {
+      "path": "tests/test_layered_vocabulary_example.py",
+      "sha256": "2a58343a2c2de044b2f8d4c31e577f2bbb732556f9c05017e6f5d22f80bb55ab"
+    }
+  ],
+  "head": "e86a61cc84c9a249c775fff63acd9efe1d0cc3e3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Confirm the four NI4 repairs covering checkout version guidance, exact structured failure locations, declared and root paths and owner digests, and the explanation of importing a stripped projection. Report material remaining problems.",
+  "subject": "phase",
+  "version": 1
+}

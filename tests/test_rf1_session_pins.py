@@ -13,11 +13,13 @@ import base64
 import copy
 import hashlib
 import json
+import mimetypes
 import os
 import re
 import shutil
 import stat
 import sys
+import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -55,14 +57,20 @@ RETRY_TAILS = {
 
 @pytest.fixture(scope="module", autouse=True)
 def historical_session_environment():
-    """Pin the three optional ambient names absent from the historical answers.
-
-    Keep production inheritance and evidence serialization intact. This fixture
-    is exported only to the RF2 instrument that replays these same answers.
-    """
+    """Reproduce the legacy agent environment and MIME registry used at capture."""
     with pytest.MonkeyPatch.context() as patch:
-        for name in ("LANG", "LC_ALL", "TERM"):
+        for name in ("LANG", "LC_ALL", "TERM", "SSL_CERT_FILE", "SSL_CERT_DIR", "XDG_CONFIG_HOME",
+                     "CODEX_HOME", "CLAUDE_CONFIG_DIR", "OPENAI_API_KEY", "OPENAI_BASE_URL",
+                     "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
             patch.delenv(name, raising=False)
+        for name in ("USER", "LOGNAME"):
+            patch.setenv(name, "rf1")
+        patch.setenv("TMPDIR", tempfile.gettempdir())
+        # The legacy host classified YAML as binary. Linux /etc/mime.types can
+        # supply application/yaml, changing the recorded inventory and every citing digest.
+        registry = mimetypes.MimeTypes()
+        registry.add_type("application/octet-stream", ".yaml")
+        patch.setattr(mimetypes, "guess_type", registry.guess_type)
         yield
 
 
@@ -72,6 +80,7 @@ class Built:
     experiment_id: str
     argv: list[str]
     tokens: dict[str, str] = field(default_factory=dict)
+    pytest_stdout: list[tuple[int, int]] = field(default_factory=list)
 
     def inputs(self, run: Path | None = None) -> dict[str, bytes]:
         """Declared inputs outside the run tree whose digests the evidence cites (N5).
@@ -242,7 +251,35 @@ def build_v3(tmp_path: Path, monkeypatch) -> Built:
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     argv = ["exp", "run", str(fixture.root), "--adapter", "codex", *(f"--test-argv={w}" for w in fixture.argv)]
     tokens = {str(tests_mode.CORPUS.resolve()): "<tests-mode-corpus>", str(tests_mode.CORPUS): "<tests-mode-corpus>"}
-    return Built(fixture.root, tests_mode.EXPERIMENT_ID, argv, tokens)
+    built = Built(fixture.root, tests_mode.EXPERIMENT_ID, argv, tokens)
+    # The pytest reporter prints the OS, installed plugins and scratch path.
+    # Observe the bytes on each side of redaction independently of the counters
+    # written into the launch record. This verifier performs one bounded launch.
+    from gnd import process
+    from gnd.exp import tests_runner
+
+    verifier = tests_runner.run_bounded_process
+    redact = process._redact
+
+    async def measured_verifier(*args, **kwargs):
+        streams = []
+
+        def measure(raw, sensitive):
+            result = redact(raw, sensitive)
+            streams.append((raw, result))
+            return result
+
+        with monkeypatch.context() as patch:
+            patch.setattr(process, "_redact", measure)
+            child = await verifier(*args, **kwargs)
+        stdout, stderr = streams
+        assert stdout[1] == child.stdout and stderr[1] == child.stderr
+        assert stdout[0] and not child.stdout_truncated
+        built.pytest_stdout.append((len(stdout[0]), len(stdout[1])))
+        return child
+
+    monkeypatch.setattr(tests_runner, "run_bounded_process", measured_verifier)
+    return built
 
 
 def build_v4(tmp_path: Path, monkeypatch) -> Built:
@@ -365,6 +402,24 @@ def _resume_state(built: Built, run: Path, tmp_path: Path) -> dict:
     return _norm(observe(read), built, tmp_path, run)
 
 
+def _assert_session_replay(key, built, observed):
+    if not built.pytest_stdout:
+        return assert_golden("session", key, observed)
+    from support import rf1_pins
+
+    (lengths,) = built.pytest_stdout
+
+    def reporter_counts(record):
+        evidence = record["evidence"] if "evidence" in record else record["evidence_after"]
+        launch = evidence["launches/0001.json"]
+        fields = json.loads(launch["text"])
+        fields["child"]["stdout_observed_bytes"], fields["child"]["stdout_retained_bytes"] = lengths
+        launch["text"] = json.dumps(fields, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
+        return record
+
+    rf1_pins.assert_golden("session", key, observed, project_expected=reporter_counts)
+
+
 VERSIONS = sorted(BUILDERS)
 
 
@@ -376,7 +431,7 @@ def test_session_fresh(version, tmp_path, monkeypatch):
         assert_successor(f"v{version}-fresh", observed, captures, built, run, tmp_path,
                          {**_tokens(tmp_path), **built.tokens})
     else:
-        assert_golden("session", f"v{version}-fresh", observed)
+        _assert_session_replay(f"v{version}-fresh", built, observed)
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -399,7 +454,7 @@ def test_session_resume(version, tmp_path, monkeypatch):
         assert_successor(f"v{version}-resume", observed, captures, built, run, tmp_path,
                          {**_tokens(tmp_path), **built.tokens})
     else:
-        assert_golden("session", f"v{version}-resume", observed)
+        _assert_session_replay(f"v{version}-resume", built, observed)
 
 
 @pytest.mark.parametrize("version", [7, 8])

@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "run_sha256": "811e627a772e018f0921e5c5280310c309f633586b48c8681ce2fb8d15abccd4",
+  "summary": "Five complete responses cover 36 concerns. Distinguish blind discovery, normalized semantic choices and byte-bound transactions. Pin origin, identity, constraint and budget controls before implementation. Gemini\u2019s replay concern has no anchored quote.",
+  "agreed_concerns": [
+    {
+      "title": "Rebind reviewed choices to each input form through source identities.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-decision-identity-across-forms"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "cross-form-replay-stale-input"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini"
+      ],
+      "group_id": "group-1",
+      "severity": "critical",
+      "summary": "Rebind reviewed choices to each input form through source identities."
+    },
+    {
+      "title": "Compare deterministic parity separately from blind agent discovery.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-parity-over-nondeterministic-agent-output"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-02"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "group_id": "group-2",
+      "severity": "high",
+      "summary": "Compare deterministic parity separately from blind agent discovery."
+    },
+    {
+      "title": "Define and test independent cross-source instance identity.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-instance-identity-unowned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc-identity-no-default-or-check"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-05"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-3",
+      "severity": "critical",
+      "summary": "Define and test independent cross-source instance identity."
+    },
+    {
+      "title": "Encode and verify lossless origins independently.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-union-origin-encoding-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc-union-losslessness-unverified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-06"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-4",
+      "severity": "high",
+      "summary": "Encode and verify lossless origins independently."
+    },
+    {
+      "title": "Require measured recall in every pinned blind run.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-retrieval-gate-no-threshold"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-retrieval-no-threshold-or-run-protocol"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-01"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-5",
+      "severity": "high",
+      "summary": "Require measured recall in every pinned blind run."
+    },
+    {
+      "title": "Pin legacy reports, exits and journal identities at the baseline.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-single-model-baseline-not-golden"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "single-model-baseline-not-compared"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-6",
+      "severity": "medium",
+      "summary": "Pin legacy reports, exits and journal identities at the baseline."
+    },
+    {
+      "title": "Pin exact-budget and partial discovery behavior in all forms.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-budget-form-invariance"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-exhaustion-no-cross-model-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "group-7",
+      "severity": "high",
+      "summary": "Pin exact-budget and partial discovery behavior in all forms."
+    },
+    {
+      "title": "Define the reviewed demotion or keep subtypes in the fixture.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "approved-demotions-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-07"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "group_id": "group-8",
+      "severity": "low",
+      "summary": "Define the reviewed demotion or keep subtypes in the fixture."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc-multi-input-output-and-journal-home"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc1-fixture-contamination"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc-subtype-direction-no-expected-outcome"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc-mvp-coupling-of-issues"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "model-only-discovery"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "constraint-projection-oracle"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "unchecked-alethic-policy"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc3-issue-fixture-unlocated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc1-to-cc2-handoff-unspecified"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "d2-seed-identity-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "parity-comparison-key-incomplete"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "checkable-membership-not-tied-to-verdicts"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "conflicting-identification-schemes"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "more-than-two-inputs-untested"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "value-type-rule-normative-home"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc-plan-r1-03"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "cc-plan-r1-04"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Rebind reviewed choices to each input form through source identities.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-decision-identity-across-forms"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "cross-form-replay-stale-input"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "fix-1",
+      "action": "Rebind reviewed choices to each input form through source identities.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-decision-identity-across-forms",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "cross-form-replay-stale-input",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Compare deterministic parity separately from blind agent discovery.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-parity-over-nondeterministic-agent-output"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-02"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "fix-2",
+      "action": "Compare deterministic parity separately from blind agent discovery.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-parity-over-nondeterministic-agent-output",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-02",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Define and test independent cross-source instance identity.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-instance-identity-unowned"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc-identity-no-default-or-check"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-05"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "fix-3",
+      "action": "Define and test independent cross-source instance identity.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-instance-identity-unowned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc-identity-no-default-or-check",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-05",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Encode and verify lossless origins independently.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-union-origin-encoding-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc-union-losslessness-unverified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-06"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "fix-4",
+      "action": "Encode and verify lossless origins independently.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-union-origin-encoding-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc-union-losslessness-unverified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-06",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Require measured recall in every pinned blind run.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-retrieval-gate-no-threshold"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-retrieval-no-threshold-or-run-protocol"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-01"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "fix-5",
+      "action": "Require measured recall in every pinned blind run.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-retrieval-gate-no-threshold",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-retrieval-no-threshold-or-run-protocol",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-01",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Pin legacy reports, exits and journal identities at the baseline.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-single-model-baseline-not-golden"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "single-model-baseline-not-compared"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 6,
+      "fix_id": "fix-6",
+      "action": "Pin legacy reports, exits and journal identities at the baseline.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-single-model-baseline-not-golden",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "single-model-baseline-not-compared",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Pin exact-budget and partial discovery behavior in all forms.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-budget-form-invariance"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-exhaustion-no-cross-model-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "rank": 7,
+      "fix_id": "fix-7",
+      "action": "Pin exact-budget and partial discovery behavior in all forms.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-budget-form-invariance",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-exhaustion-no-cross-model-gate",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Define the reviewed demotion or keep subtypes in the fixture.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "approved-demotions-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-07"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "rank": 8,
+      "fix_id": "fix-8",
+      "action": "Define the reviewed demotion or keep subtypes in the fixture.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "approved-demotions-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-07",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "No output or journal home is defined for multi-input runs, and the existing driver publishes over its input",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-multi-input-output-and-journal-home"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "rank": 9,
+      "fix_id": "fix-9",
+      "action": "Specify, in CC2 or CC3, the output path argument, where the journal lives, how it is keyed (e.g. by the ordered set of input digests, or form-independently), and the lock scope for multi-input runs. Also decide whether the single-file union form publishes in place (existing behaviour) or to the new output, consistently with 'Input files stay immutable' and the single-model compatibility rule.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-multi-input-output-and-journal-home",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The blind CC1 exercise can be contaminated by the public answer key and by instructions written against the same fixture",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-fixture-contamination"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "rank": 10,
+      "fix_id": "fix-10",
+      "action": "Store the answer key outside any path the agent can read during the run, run the skill in a workspace that holds only the model and documents, and record the workspace inventory. Add at least one held-out fixture that was not visible while the CC1 skill instructions were written, so the instructions are not tuned to the graded triple.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-fixture-contamination",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The subtype-direction check has no independent expected outcome",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-subtype-direction-no-expected-outcome"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "rank": 11,
+      "fix_id": "fix-11",
+      "action": "Replace 'Review' with a checkable expectation: the target declares Paper as a subtype of Work; 'every authored Paper is an authored Work' holds on the fixture; the converse fails with the book as witness; and a decision with the subtype reversed is refused with the model and journal unchanged.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-subtype-direction-no-expected-outcome",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "One close gate ties both issues to the undesigned restricted-overlap representation",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-mvp-coupling-of-issues"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "rank": 12,
+      "fix_id": "fix-12",
+      "action": "Make the MVP explicit. #372 closes on the CC1 gates alone. #365 closes first on separate/union parity plus unrestricted equivalence, subtype and role-permutation mappings with qualifiers. Restricted overlaps (D6) come last and are separately gated, or are surfaced but left unresolved in the MVP, so an undesigned restriction language cannot hold back both issues.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc-mvp-coupling-of-issues",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The discovery gate does not test the model-only input claim",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "model-only-discovery"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 13,
+      "fix_id": "fix-13",
+      "action": "Add a model-only fixture with a frozen expected nomination and interpretation, and run it without documents or saved nominations.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "model-only-discovery",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identical outputs can conceal a lost source constraint",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "constraint-projection-oracle"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 14,
+      "fix_id": "fix-14",
+      "action": "Freeze expected projected constraints independently for each source, including their scope, and test a population that the preserved constraint must reject.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "constraint-projection-oracle",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "An unchecked alethic constraint has no publication rule",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unchecked-alethic-policy"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 15,
+      "fix_id": "fix-15",
+      "action": "Specify a publication decision for unchecked affected alethic constraints; require refusal or independent verification before claiming a valid migrated population.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "unchecked-alethic-policy",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "CC3's numeric acceptance expectations reference an unpinned \"issue fixture\" that the plan never locates",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc3-issue-fixture-unlocated"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 16,
+      "fix_id": "fix-16",
+      "action": "State in the plan itself that the CC3 fixture is an in-repo public artifact, name its path and its two source documents, require its digest in the close record, and say explicitly whether it is re-authored from the issue text rather than taken from the reporter's corpus; keep \"CC3's spec must pin the full invocation\" but do not leave the fixture's existence to that spec.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc3-issue-fixture-unlocated",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "No defined path from reviewed CC1 equivalences into CC2 fact-type generalization, yet a combined example is a close gate",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-to-cc2-handoff-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 17,
+      "fix_id": "fix-17",
+      "action": "Specify the handoff: name the reviewed nomination file as an optional CC2 input, define precedence when a reviewed equivalence conflicts with a declared supertype, state that CC2 run without nominations must still be deterministic, and describe the close-gate combined example concretely (for instance A's Person and B's Author aligned only through a reviewed CC1 equivalence) so the two-phase flow has a defined mechanism.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-to-cc2-handoff-unspecified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "D2's \"identical pinned seed\" has no identity test, and the edited-seed exercise has no expected verdict",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "d2-seed-identity-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 18,
+      "fix_id": "fix-18",
+      "action": "Define seed/include identity as equality of the canonicalized pinned declaration set (type and fact names, role types, constraints, and the digests of included files) modulo paths, order, and generated aliases; state that the edited-seed exercise must refuse and name the differing declaration; and record this in the CC2 spec as the eligibility precondition that all parity runs depend on.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "d2-seed-identity-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Parity requires identical eligibility and role bindings but defines a comparison method only for groups and citations",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "parity-comparison-key-incomplete"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 19,
+      "fix_id": "fix-19",
+      "action": "Extend the origin-correspondence normalization to all four compared quantities and state the canonical comparison key for a binding (normalized member identity plus role slot plus relation), and require the origin map to be authored from the fixture declarations, frozen, and digested before any run so that \"Keep the origin map independent of the implementation under test\" is checkable.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "parity-comparison-key-incomplete",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "\"Checkable subtype membership\" is not tied to the plan's own alethic/deontic/unchecked verdict classes",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "checkable-membership-not-tied-to-verdicts"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 20,
+      "fix_id": "fix-20",
+      "action": "Define checkable membership as membership witnessed by an explicitly typed declaration or by a subtype rule the checker enforces alethically; state the treatment when membership rests only on a deontic warning or an unchecked rule (unresolved, with the verdict reported); and add a CC2 restricted-overlap variant where Paper membership in B rests only on a deontic rule and require zero eligible rows plus the reported verdict.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "checkable-membership-not-tied-to-verdicts",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "No rule or fixture for accepted equivalences whose identification schemes, key arity, or units conflict",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "conflicting-identification-schemes"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 21,
+      "fix_id": "fix-21",
+      "action": "Add a CC3 obligation and a negative control where an accepted equivalence would merge entity types with incompatible identification schemes (DOI-string key versus integer key, composite versus simple key, or differing units), requiring refusal or an explicitly reviewed key mapping with source witnesses recorded in the preview.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "conflicting-identification-schemes",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The contract covers several models but every parity and source-answer gate uses exactly two",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "more-than-two-inputs-untested"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 22,
+      "fix_id": "fix-22",
+      "action": "Either state in \u00a77 that the milestone accepts exactly two inputs and refuses more, or add a three-model parity form that includes an intransitive close-match chain (A close to B, B close to C, A not close to C) with the expected grouping recorded in the answer key.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "more-than-two-inputs-untested",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "A behavioural eligibility rule lives only in the grading table",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "value-type-rule-normative-home"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 23,
+      "fix_id": "fix-23",
+      "action": "Move the value-type identifier exclusion into the CC1 contract or the CC1 spec as its normative home and have \u00a79 cite it, so the grading table does not carry the only statement of a behavioural rule.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "value-type-rule-normative-home",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "No stated mechanism proposes correspondences for locally declared, differently named fact types, though the \u00a72 worked example assumes one",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-03"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 24,
+      "fix_id": "fix-24",
+      "action": "In the CC2 spec scope, either restrict the MVP explicitly to seed- or name-anchored fact correspondences and state that the \u00a72 example assumes a predicate shared through the seed, or extend the replayable nomination format to fact types with roles.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-03",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Undefined behaviour when the lossless union of individually valid models fails its own validation",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-04"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 25,
+      "fix_id": "fix-25",
+      "action": "Specify in the CC2 spec whether union-time constraint violations refuse multi-input discovery (with the matching exit band) or are reported and deferred to preview/apply, and add the case to the \u00a79 CC2 fixtures so both input forms behave identically.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "cc-plan-r1-04",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

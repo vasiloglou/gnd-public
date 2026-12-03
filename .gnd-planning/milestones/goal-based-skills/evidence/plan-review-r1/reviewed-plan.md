@@ -1,0 +1,59 @@
+# Goal-based skills · issue 398
+
+Draft for plan review. The owner selected a full phased migration and compatibility until explicit retirement on 2026-12-01. The plan panel has not run. The owner selected the full maintained panel on 2026-12-01.
+
+## 0. Design rules
+
+Use the project standing rules for total readers, bounded work, refusal order, shared policy, one normative home and measured behavior. Use parsed frontmatter, JSON manifests and rendered HTML for catalog and link checks. Exercise both sides of every split route.
+
+## 1. Sources and scope
+
+[Issue 398](https://github.com/vasiloglou/gnd-public/issues/398) reports F1–F12 against v0.6.5. Development baseline 48a6705606107cb9e826bff7dda1bd8209710087 ships 22 skill directories. Its marketplace page advertises 16 workflows. The extraction-growth-feedback milestone, especially GF5 and its close, already added a consolidation and extraction handoff. Preserve that guidance and its feedback paths. The issue's 87% held-out result motivates the workflow. A framework catalog needs routing and installed-artifact evidence; a domain experiment census measures a different outcome.
+
+## 2. Product contract
+
+The gnd skill routes by source and desired output. A focused request enters its selected operation directly. A request with insufficient context gets the shortest question distinguishing the destinations. Multi-step routes respect the existing handoff and authorization rules. Existing commands, exit bands, schemas, receipts, helper invocations and public deep links are compatibility inputs. Package the old skill names for at least the migration release and retain them until a separate owner retirement decision.
+
+## 3. Dependencies and homes
+
+GR1 freezes the old interface. GR2 and GR3 consume that baseline. GR4 verifies the combined package and GR5 verifies the installed catalog against the public site. Use src/gnd/skills for public skill discovery, the existing install.skill_lifecycle component for placement and receipt checks, and the Zensical navigation for public pages. Keep release publication separately selectable.
+
+## 4. Deliverables and ownership
+
+| Phase | Sources | Required result |
+|---|---|---|
+| GR1 | All 22 entries, issue inventory, released helper and page surfaces | Legacy scenarios and inventory with one or more explicit destinations and expected effects per old entry. See the [first phase spec](phase-GR1-spec.md). |
+| GR2 | F1–F7, GF5 | Add gnd, gnd-formalize, gnd-ontology, gnd-populate and gnd-merge. Separate author claims, located growth samples and verified fixed-model extraction. Make checkpoint review, held-out extraction, and receipt-based merge checking visible. |
+| GR3 | F5, F7–F10, F12 | Add gnd-model, gnd-change, gnd-learn, gnd-build, gnd-experiment and gnd-review. Retain gnd-export and the reference library. Align model modes, provenance, schema import handoff, GSD adoption validation, session exits and review effort with their command contracts. Give shared process rules and reviewer profiles one home. |
+| GR4 | F1, F6, F9, migration | Ship canonical and legacy names in both marketplaces and the wheel. Keep split entries context-sensitive. Move maintainer procedure to repository tooling, retaining old invocation guidance and compatible documented helper paths. Regenerate repository discovery links with the installer. |
+| GR5 | F1–F12, especially F11 | Update public catalog, workflow guides, growth how-to, installation, marketplace, navigation, README and contributor references. Publish the old-to-new table, split examples and retirement policy. Check the built pages and anchors. |
+
+## 5. Compatibility
+
+Treat a focused legacy task as a contract about side effects. For example, conformance alone checks an existing project, receipt checking inspects a published merge, and the light panel selects its original effort/command. Keep old installed scripts executable and schemas consumable at their prior paths. Keep document URLs and anchors usable from existing bookmarks. Verify fresh install and upgrades from v0.6.5 and the current baseline in copy and symlink modes.
+
+## 6. Risks and controls
+
+A surviving directory can conceal a broken redirect or missing helper. Execute old invocations in an isolated installed tree. Check both legacy and canonical routes on the same inputs. Exercise checkpoint pause, resume and outstanding review. Count shared fact types over grown fact types and held-out rows in previously supported types over held-out rows, reporting numerator, denominator and an unavailable ratio for zero denominators. Keep held-out material out of growth. A scheduled checkpoint with no justified merge can finish with its reviewed disposition.
+
+## 7. Scope limits
+
+The deliverable is one migration-ready release candidate. Release tagging, package publication, merging, certification, changes to modeling semantics and skill retirement require separate decisions.
+
+## 8. Execution and review
+
+Use the repository plan panel with an explicitly selected instrument. Record the digest, findings, resolutions and owner ruling in 001-plan-gate.md. Each numbered phase follows process-phase with a concrete spec, owner gate, implementation, focused checks, independent diff review, refactoring review and phase record. Use a topic branch and PR. The milestone close requires its own panel and record.
+
+## 9. Verification
+
+| Phase | Evidence |
+|---|---|
+| GR1 | Test the captured inventory against the pinned tree. Detect a missing name, helper, route branch or page target in independent negative controls. |
+| GR2 | Route representative prompts from descriptions alone. Grow across the default ten-document checkpoint, review earlier trigger and overdue cases, resume, populate an unseen document against the fixed root, then verify. Exercise receipt-only checking separately from publication. |
+| GR3 | Test source-specific routing and effects for GSD adoption, schema import, conformance only, light/full review and bounded experiment outcomes. |
+| GR4 | Build and install the candidate wheel outside the checkout. Check both manifests, both placement modes, doctor, repeat install, protected local edits and uninstall against real legacy layouts. |
+| GR5 | Run the full default pytest suite and uv run --group docs zensical build --strict. Inspect built pages, old anchors, skill mappings, plugin descriptions and published examples. Keep measured discovery outcomes distinct from mechanically validated links. |
+
+## 10. Decisions
+
+The owner chose coordinated phased delivery and continued support pending explicit retirement. Default execution uses owner gates for each phase. Record the selected plan reviewer and the decisions over reviewed bytes in the plan gate.

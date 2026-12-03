@@ -160,12 +160,18 @@ def test_architecture_observes_implicit_parent_layer_violation(tmp_path):
     arch = runpy.run_path(str(ROOT / 'tools/gnd_arch.py'))
     root, map_path = make_tree(tmp_path, {
         'src/gnd/__init__.py': '', 'src/gnd/entry/__init__.py': '"entry"',
-        'src/gnd/entry/shared.py': '', 'src/gnd/lane.py': 'from gnd.entry.shared import value\n',
+        'src/gnd/entry/shared.py': '', 'src/gnd/entry/sibling.py': 'from gnd.entry.shared import value\n',
+        'src/gnd/lane.py': 'from gnd.entry.shared import value\n',
     }, layer_map=make_map({'gnd': 'infrastructure', 'gnd.entry': 'entry',
-                           'gnd.entry.shared': 'infrastructure', 'gnd.lane': ('lanes', 'alpha')}))
+                           'gnd.entry.shared': 'infrastructure', 'gnd.entry.sibling': 'entry',
+                           'gnd.lane': ('lanes', 'alpha')}))
     metrics = arch['measure'](root, map_path)
     assert any(e['from'] == 'gnd.lane' and e['to'] == 'gnd.entry'
                for e in metrics['implicit_parent_edges'])
+    # A sibling import executes its target but cannot re-initialize the
+    # importing module's own ancestor, which Python already placed in sys.modules.
+    assert not any(e['from'] == 'gnd.entry.sibling' and e['to'] == 'gnd.entry'
+                   for e in metrics['implicit_parent_edges'])
     assert any(e['from'] == 'gnd.lane' and e['to'] == 'gnd.entry'
                for e in metrics['layering']['wrong_way'])
 

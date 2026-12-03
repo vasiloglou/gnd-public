@@ -1,0 +1,66 @@
+{
+  "base": "6b62d9c5",
+  "claims": [
+    "Check the three reproduced GF3 repairs: a clear missing-snapshot refusal, pinned survivor enforcement, and the reference type in text. Check the targeted regression cases. Can the repaired phase close?"
+  ],
+  "created": "2026-12-01T23:45:26.294038+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/reviews/phase-GF3-r2/diff.patch",
+      "sha256": "6fc9fdd3a71a96cb12fc8c606e63d6ef1dc5580642d2f7180d087fc3650dd07c"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF3-review/cli-successors.json",
+      "sha256": "f4cd572e78f8f24a4940430c1f3159ab23e5dfbd11779278e873312292a4582d"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "cab21ce6cd40a5e5878784f257ae5e142e28bdd4e94edd8558bd179be8a3583f"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "09ad44fb00657d33feab51c278a38c7da5074888def10fdd7cd481802f5957fd"
+    },
+    {
+      "path": "src/gnd/evolve/candidates.py",
+      "sha256": "fae119d8d7db76c1957577e30812c62ebb1e384bda5b3a5c54df62044aade8d5"
+    },
+    {
+      "path": "src/gnd/evolve/cli_service.py",
+      "sha256": "4cf0a917e78d3a7d154b1f7dc064beb99ddda757eb46cab6d204917f80fa9cdc"
+    },
+    {
+      "path": "src/gnd/evolve/consolidation.py",
+      "sha256": "cb060091ede5a13634d9ae1a51be1cbe306be80129f32c592a4b0452aa12ed29"
+    },
+    {
+      "path": "src/gnd/evolve/kinds.py",
+      "sha256": "2b79406acc4dd81675442c731cec58f9654aaf7c0073bf79fff4782d846fc107"
+    },
+    {
+      "path": "tests/test_cross_model_consolidation.py",
+      "sha256": "3b0eaa519c97fec2cdc51906c92be8b339aa7f622acc021156c0baadd4ddc7f6"
+    },
+    {
+      "path": "tests/test_kind_growth_feedback.py",
+      "sha256": "ae8c432c72868337404c2d1f2dd35ac12a82f660a470cf6c7975ad5753f01108"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "af3e114ae2496ad78b89bc593010b378a09ee6f5668112cb2965bd5204448955"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF3-spec.md",
+      "sha256": "652d0baf3fb6e63f58a93869d63bad332d84fa45af736eb8d18f85551e276855"
+    }
+  ],
+  "head": "6f337f375b08dbcb3d5f0bb4a20792e674c73e97",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the three reproduced GF3 repairs: a clear missing-snapshot refusal, pinned survivor enforcement, and the reference type in text. Check the targeted regression cases. Can the repaired phase close?",
+  "subject": "phase",
+  "version": 1
+}

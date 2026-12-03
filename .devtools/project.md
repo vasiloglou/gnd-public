@@ -4,4 +4,4 @@ Read `.claude/skills/process-phase/references/project.md` for this repository’
 
 ## Install the milestone workflow
 
-Claude Code reads the pinned project marketplace and enabled plugin from `.claude/settings.json`. For Codex, add the release marketplace with `codex plugin marketplace add vasiloglou/dev-tools --ref plugins-v0.1.22`, install `codex plugin add dvt-milestone@dvt`, then open a trusted session in this repository. Run `/dvt-milestone:process-milestone` for a milestone and `/dvt-milestone:process-phase` for a phase.
+Claude Code reads the pinned project marketplace and enabled plugin from `.claude/settings.json`. For Codex, add the release marketplace with `codex plugin marketplace add vasiloglou/dev-tools --ref plugins-v0.1.33`, install `codex plugin add dvt-milestone@dvt`, then open a trusted session in this repository. Run `/dvt-milestone:process-milestone` for a milestone and `/dvt-milestone:process-phase` for a phase.

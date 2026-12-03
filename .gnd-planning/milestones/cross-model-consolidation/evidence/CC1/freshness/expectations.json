@@ -1,0 +1,40 @@
+{
+  "plan": "abc6dff3",
+  "valid": {
+    "finder_exit": 0,
+    "member": "firing",
+    "physical_locators": 1,
+    "distinct_bindings": [
+      {
+        "cycle": "7"
+      },
+      {
+        "cycle": "8"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "edit": "append uncited sample cycle 9; rebind manifest",
+      "evidence": "same"
+    },
+    {
+      "edit": "replace cited cycle 8 with cycle 10 at original span; rebind manifest",
+      "evidence": "changed"
+    },
+    {
+      "edit": "cite trains for firing, declaration exists but has only an Operator role",
+      "finder_exit": 3
+    },
+    {
+      "edit": "remove the supplied source file while keeping the submitted nominations",
+      "finder_exit": 66,
+      "driver_exit": 3
+    },
+    {
+      "edit": "stale model digest and missing supplied source file",
+      "finder_exit": 3,
+      "reason": "stale model digest"
+    }
+  ]
+}

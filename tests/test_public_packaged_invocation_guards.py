@@ -40,7 +40,7 @@ from pathlib import Path
 import pytest
 
 README = Path(__file__).resolve().parent.parent / 'README.md'
-MODULE_INVOCATION_RE = re.compile(b'python -m gnd')
+MODULE_INVOCATION_RE = re.compile(rb'\bpython(?:3)?[ \t]+-m[ \t]+gnd(?![.\w])')
 BRANCH_RE = re.compile(b'(in|out)side the GND repo|anywhere else', re.IGNORECASE)
 FALLBACK_INVOCATION_RE = re.compile(b'(?:uv\\s+run|python3?)\\s+(?:--\\S+\\s+)*([^\\s`\'"]*validate_model\\.py)')
 SKILL_RELATIVE_PREFIX = b'<skill-dir>/'
@@ -78,6 +78,11 @@ def _offending_lines(resource: Traversable, pattern: re.Pattern[bytes]) -> list[
 def test_the_packaged_resource_set_is_non_empty() -> None:
     """Existence asserted separately from content, so an empty walk cannot pass."""
     assert SKILL_RESOURCES, "no resources were found under files('gnd') / 'skills'. Every content assertion below would vacuously pass. The skill tree must live under src/gnd/skills/ so it ships inside the wheel (D-04)."
+
+def test_module_guard_distinguishes_the_console_entry_from_installed_submodules() -> None:
+    assert MODULE_INVOCATION_RE.search(b"Run `python3 -m gnd validate model.yaml`.")
+    assert not MODULE_INVOCATION_RE.search(b"Run `python -m gnd.evolve.consolidation MODEL`.")
+
 
 @pytest.mark.parametrize('rel', sorted(SKILL_RESOURCES))
 def test_no_skill_document_instructs_the_module_invocation(rel: str) -> None:

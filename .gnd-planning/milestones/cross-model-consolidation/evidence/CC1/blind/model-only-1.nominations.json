@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "model_sha256": "3906566129119b39d1cfc31530fa9ae18ae09c952b1d475fa5df8bd903d91b77",
+  "groups": [
+    {
+      "members": [
+        "entryepisode",
+        "inboundvisit",
+        "portcall"
+      ],
+      "relation": "equivalent",
+      "rationale": "All three descriptions denote a single vessel arrival event as recorded by Harbor Control, and each explicitly treats berth shifts as irrelevant to identity. EntryEpisode: 'Berth shifts do not create additional episodes.' InboundVisit: 'independently of how many berths it uses.' PortCall: 'counted exactly once when Harbor Control records the arrival.' The claim readings are structurally identical ('{X} is recorded'). The three distinct key types (local_key_0, local_key_1, local_key_2) suggest independent authorship of the same concept rather than a deliberate distinction; no description differentiates these on any domain attribute.",
+      "evidence": [
+        {
+          "member": "entryepisode",
+          "declaration": "entryepisode",
+          "bearing": "supports"
+        },
+        {
+          "member": "entryepisode",
+          "declaration": "claim_entryepisode",
+          "bearing": "supports"
+        },
+        {
+          "member": "inboundvisit",
+          "declaration": "inboundvisit",
+          "bearing": "supports"
+        },
+        {
+          "member": "inboundvisit",
+          "declaration": "claim_inboundvisit",
+          "bearing": "supports"
+        },
+        {
+          "member": "portcall",
+          "declaration": "portcall",
+          "bearing": "supports"
+        },
+        {
+          "member": "portcall",
+          "declaration": "claim_portcall",
+          "bearing": "supports"
+        },
+        {
+          "member": "entryepisode",
+          "declaration": "local_key_2",
+          "bearing": "conflicts"
+        },
+        {
+          "member": "inboundvisit",
+          "declaration": "local_key_1",
+          "bearing": "conflicts"
+        },
+        {
+          "member": "portcall",
+          "declaration": "local_key_0",
+          "bearing": "conflicts"
+        }
+      ]
+    },
+    {
+      "members": [
+        "mooring",
+        "portcall"
+      ],
+      "relation": "distinct",
+      "rationale": "Mooring is a stay at a specific berth; PortCall (and the equivalent arrival entities) is a single arrival event. The mooring description explicitly states 'A single arrival may give rise to multiple berth stays,' establishing that the two concepts operate at categorically different granularities of the same maritime process. No description language conflates them.",
+      "evidence": [
+        {
+          "member": "mooring",
+          "declaration": "mooring",
+          "bearing": "supports"
+        },
+        {
+          "member": "mooring",
+          "declaration": "claim_mooring",
+          "bearing": "supports"
+        },
+        {
+          "member": "portcall",
+          "declaration": "portcall",
+          "bearing": "supports"
+        },
+        {
+          "member": "portcall",
+          "declaration": "claim_portcall",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

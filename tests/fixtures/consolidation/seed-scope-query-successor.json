@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "reason": "Compare pinned rule domains against their source type projections and track relation coverage independently of observed rows.",
+  "predecessor": "tests/fixtures/consolidation/widening-coverage-query-successor.json",
+  "predecessor_sha256": "57a7eaf4202ca585fff9130d4247dd5fcc855bde7f2d7434bb50a27274448075",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_destination_coverage",
+      "builder.coords[binding['fact']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_destination_coverage",
+      "builder.membership_facts.get((origin, player))",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_destination_coverage",
+      "builder.names[role['player']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_destination_coverage",
+      "builder.sources[origin]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_destination_coverage",
+      "mapping['qualifier_facts'][name]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_destination_coverage",
+      "mapping['target_players'][name]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_measure",
+      "builder.uncovered_rule_sources.get(verdict['constraint_ref'])",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "build",
+      "s.aliases[local]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "build",
+      "scoped_names[alias]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "_seed_scope_trials",
+      "builder.bundle.seed_sources[pin.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "_seed_scope_trials",
+      "changed[p]",
+      2
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "_seed_scope_trials",
+      "origin_by_address.get(f'$.constraints[{position}]')",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "_seed_scope_trials",
+      "pins[owner]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "_seed_scope_trials",
+      "projections[source.sha256]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "builder.coords[role['player']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "projections[binding['origin']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_rules.py",
+      "widened_population_scopes",
+      "projections[coord['origin']]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9093,
+  "result_occurrences": 11228
+}

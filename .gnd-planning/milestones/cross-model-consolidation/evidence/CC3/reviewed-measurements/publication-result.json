@@ -1,0 +1,116 @@
+{
+  "frozen_case_commit": "cc6f3b80",
+  "measurement_decision_id": "12d7221152a1c4de78c3bf062fc1112b750acb5e512fe0aaba26b65154ce3e57",
+  "measurement_approval_scope": "Approve publication of these exact measurement signatures, Benchmark and Percentage equivalences, retained comparison signatures and cited membership and note-rule records for this synthetic case.",
+  "input_encodings_with_identical_published_files": 4,
+  "measurements": {
+    "A": {
+      "reading": "{EvictionMethod} achieves {Percentage} on {Benchmark} under {Setting}",
+      "players": {
+        "method": "EvictionMethod",
+        "score": "Percentage",
+        "benchmark": "Benchmark",
+        "setting": "Setting"
+      },
+      "rows": [
+        {
+          "benchmark": "Bench1",
+          "method": "Alpha",
+          "score": 90,
+          "setting": "zero-shot"
+        }
+      ]
+    },
+    "B": {
+      "reading": "{Model} achieves {Percentage} {Metric} on {Benchmark}",
+      "players": {
+        "method": "Model",
+        "score": "Percentage",
+        "metric": "Metric",
+        "benchmark": "Benchmark"
+      },
+      "rows": [
+        {
+          "benchmark": "Bench2",
+          "method": "Alpha",
+          "metric": "Recall",
+          "score": 90
+        }
+      ]
+    }
+  },
+  "mapped_value_types": {
+    "benchmark": {
+      "target": "gnd_125069b20c0991336208521d79662652e42ccbfd5279738c1c9b8acb1835ae9c",
+      "primitive": "String"
+    },
+    "percentage": {
+      "target": "gnd_50d195a043b46ce5144b19f5a657d34e91f3357a33a85e85c8a751a57a30576a",
+      "primitive": "Integer"
+    }
+  },
+  "membership_witnesses": {
+    "A/declared_eviction": {
+      "excerpt": "Alpha, Theta, Gamma and Eta are EvictionMethods.",
+      "members": [
+        "Alpha",
+        "Theta",
+        "Gamma",
+        "Eta"
+      ]
+    },
+    "B/declared_ensemble": {
+      "excerpt": "Delta and Theta are EnsembleStrategies.",
+      "members": [
+        "Delta",
+        "Theta"
+      ]
+    },
+    "B/declared_learning": {
+      "excerpt": "Beta and Kappa are LearningMethods.",
+      "members": [
+        "Beta",
+        "Kappa"
+      ]
+    },
+    "B/declared_model": {
+      "excerpt": "Alpha is a Model.",
+      "members": [
+        "Alpha"
+      ]
+    }
+  },
+  "note_rule": {
+    "modality": "deontic",
+    "status": "proposed",
+    "source": "imported",
+    "rationale": "Report A proposes at most one registration of each Method and Note pair.",
+    "provenance": {
+      "anchor": "The proposed note rule is that each Method and Note pair should be registered at most once.",
+      "artifact": ".gnd-planning/milestones/cross-model-consolidation/evidence/CC3/corrected-prose/A.txt",
+      "commit": "5d091d26ade6f0864b596aba9f993d2a222e9a14",
+      "framework": "CC3 corrected-prose report",
+      "sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+      "spans": [
+        {
+          "document_sha256": "89312727613afa3a36d99ae9a26f25af48c9c333d615a60bf8e0563d8378328e",
+          "end": 848,
+          "excerpt_sha256": "77fa9e480b3cbcbb8f5e6eba67ce6e25037c7e4375b9de67927a7fa80d8ad3e5",
+          "start": 757
+        }
+      ]
+    }
+  },
+  "core_observations": 7,
+  "direct_memberships": 9,
+  "blind_prompt_sha256": "3f1333b156f2dff7df53f3f17d89f767db323148fa10a66b8833cf713c569ffe",
+  "implementation": "bc10ef29",
+  "verification": {
+    "affected_tests_passed": 172,
+    "packaged_skill_tests_passed": 59,
+    "ruff": "exact accepted baseline (14 findings)",
+    "layer_measurement": "identical to accepted baseline",
+    "one_root_compatibility": "all CC1 frozen fields match",
+    "component_index": "0 findings"
+  }
+}

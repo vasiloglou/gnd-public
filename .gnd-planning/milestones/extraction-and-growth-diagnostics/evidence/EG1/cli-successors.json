@@ -1,0 +1,17 @@
+{
+  "_cmd_extract": {
+    "home": "gnd.extract.service",
+    "before": "8c66b155876e01f85a77b927cb6a7df766cfacb04d4c4c96d4419fb0d981ced7",
+    "after": "1c91fe14fe5a630fc0f0287a383c5449abc11f81eaf69168c89e370c796e5f28"
+  },
+  "_artifact_index_issue": {
+    "home": "gnd.extract.service",
+    "before": "407190d4c4e03c16553dc7c54d30e96ad5a2416f7f0650faf6c884ab8f755051",
+    "after": "4900ba0b58a8a5b0a423ec1989e672183b16f0f467868334fb41cd0ed7e3ea60"
+  },
+  "_cmd_fidelity": {
+    "home": "gnd.fidelity.service",
+    "before": "5609fa8cdeb1854318bc270a15f66163099440c5dd0f2cd3f72c3df60e60c597",
+    "after": "54dcd81ad4dcb7914c58a2e66bc18a18fc100da3de289de5dccdf2392ba91f0d"
+  }
+}

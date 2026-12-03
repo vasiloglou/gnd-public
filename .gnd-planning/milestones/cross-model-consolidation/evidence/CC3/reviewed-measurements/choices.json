@@ -1,0 +1,66 @@
+{
+  "version": 2,
+  "subject": {
+    "roots": [
+      "900b794790c1745efb2166450e49efbff5c4d29fd039be4e9cb482eb19402552",
+      "ee2c0c6310615b16fd957635168e5960839d536a2783fc66e918edff18a373fc"
+    ],
+    "pins": [
+      "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    ],
+    "origin_sha256": "3246cc08f4de13b1af8a791bb3b9cbb36c6db0910ec818247fc44aff0011e3d6"
+  },
+  "identity_pairs": [
+    {
+      "left": {
+        "origin": "900b794790c1745efb2166450e49efbff5c4d29fd039be4e9cb482eb19402552",
+        "fact": "gnd_b473abc63b1716095d2eec273633645526c942a5196260b70d8003d560a53ea1",
+        "row": 0,
+        "role": "winner"
+      },
+      "right": {
+        "origin": "ee2c0c6310615b16fd957635168e5960839d536a2783fc66e918edff18a373fc",
+        "fact": "gnd_25262484add13158e4285b3c09e6799a48e87175f64526b1a45e8db29462e4da",
+        "row": 0,
+        "role": "method"
+      },
+      "rationale": "Reviewed matching Method keys across the fixture reports."
+    },
+    {
+      "left": {
+        "origin": "900b794790c1745efb2166450e49efbff5c4d29fd039be4e9cb482eb19402552",
+        "fact": "gnd_b473abc63b1716095d2eec273633645526c942a5196260b70d8003d560a53ea1",
+        "row": 0,
+        "role": "opponent"
+      },
+      "right": {
+        "origin": "ee2c0c6310615b16fd957635168e5960839d536a2783fc66e918edff18a373fc",
+        "fact": "gnd_5e4cc1733cb6b078fd4468b2ae70354d9d2f814486c336b53ed1616a0847478a",
+        "row": 1,
+        "role": "winner"
+      },
+      "rationale": "Reviewed matching Method keys across the fixture reports."
+    }
+  ],
+  "same_results": [],
+  "lift_constraints": [],
+  "equivalent_types": [
+    [
+      "gnd_8132ea7838ec7232ea5e7282895484f511fe87fb61b8054669161e0e50d6b74a",
+      "gnd_cee054cafc7a3b8c23cd0ab986f54705fb84ffe5a6623af5117c7596aef21e2a",
+      "gnd_3830471128c29ecf3170a79dd4b44294905e76ed326981fa7043b99a357ebf08"
+    ],
+    [
+      "gnd_125069b20c0991336208521d79662652e42ccbfd5279738c1c9b8acb1835ae9c",
+      "gnd_f137a08573ae5b2b612546aec20497184ab37841f1822d69d2b6772ab7588ea9"
+    ],
+    [
+      "gnd_50d195a043b46ce5144b19f5a657d34e91f3357a33a85e85c8a751a57a30576a",
+      "gnd_c997602849113c88d71602578228346c8a246389cf8b545bf701693159471bdd"
+    ]
+  ],
+  "retain_source_roles": [
+    "31ad1db81b5c0cf3d04c348eeb1de17890d558f448ccba68d039042f1012fa3c",
+    "f1abc6383bc730fa728247f7b4ece9317255f23e76e7755fabb36e059299580d"
+  ]
+}

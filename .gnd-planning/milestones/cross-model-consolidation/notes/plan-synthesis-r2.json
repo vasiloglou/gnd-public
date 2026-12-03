@@ -1,0 +1,843 @@
+{
+  "schema_version": 1,
+  "run_sha256": "cad053198873e908eff175646f75cad0bd02193896bf7afa107c9ebecf61f80c",
+  "summary": "Four of six reviewers returned complete responses. All four recommend revision. Every retained concern has a quotation anchored in the governing plan. Two reviewers show that a rewrite can preserve every tested source answer while imposing a stronger rule. Other shared concerns identify duplicated consolidation and inventory logic, cross-form translation, budget accounting and the redirect dependency.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-2",
+      "title": "Check for newly introduced claims and constraints in each source's scope.",
+      "summary": "CC3 should reuse official model and population verbalizations and the independent two-way source comparison. Pair it with a mechanical counterexample: an authorless book must remain admissible when only papers require authors. Add an unsupported output claim that preserves every positive source answer and require the close check to catch it.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-overstrong-merged-statements"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "cc3-bidirectional-source-check"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "group-3",
+      "title": "Specify and independently test how claims translate across input forms.",
+      "summary": "CC2 should own the source-qualified correspondence format and nominate a single home for translation. Freeze an independent expected mapping before testing. CC3 should use it to check rebinding and reject an incorrect member or role correspondence.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "origin-correspondence-unowned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "translated-nomination-wire-home"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-8",
+      "title": "Reuse the growth inventory when exposing declarations to consolidation.",
+      "summary": "CC1 should reuse the declaration traversal behind the growth view and define how ownership and evidence supplement that view. Cross-check inventory membership and nomination eligibility on the same fixture, including an imported entity and a value type.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reuse-growth-view-inventory"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "skill-input-view-reuse"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-9",
+      "title": "Give growth and consolidation one contract for reviewing a proposed merge.",
+      "summary": "CC1 should point the growth consolidation round to the nomination and review contract, and name the runtime functions and host instructions each route uses. Exercise the same proposed merge through both routes. CC3 should reference the existing independent source-comparison procedure and the saved-decision replay path.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "reuse-boundary-unattended-and-authoring"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "unattended-growth-normative-home"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-10",
+      "title": "Separate preparation costs from comparable discovery budgets.",
+      "summary": "CC2 should specify the preparation limit and each per-scan and cumulative discovery limit. Give executable controls that exercise the exact limit and one less on all three forms and record the relevant counters and exit.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-preparation-budget-parity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-boundary-under-specified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "group-11",
+      "title": "Make the dependence on entity redirects explicit in the fixtures.",
+      "summary": "CC1 and CC3 should say which tests exercise redirect behavior tracked in #371. Keep isolated discovery fixtures measurable and require a referenced entity with a different reference scheme in the integration fixture before claiming merge coverage.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue371-redirect-prerequisite"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "issue-371-prerequisite-status"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc2-union-key-scope-contradiction"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "cc1-external-evidence-freshness"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc3-tuple-occurrence-inventory-underdetermined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc2-coalesced-seed-attribution"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "grading-channel-independence"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "reuse-source-answer-replay"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-shared-document-multiplicity"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-cross-source-citation-contamination"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-missing-and-contradictory-sources"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc3-output-mode-modality"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc2-leave-identity-across-forms"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "issue365-seed-prerequisite"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc2-variadic-third-source-eligibility"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "new-refusal-order-and-codes"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc2-zero-eligible-restriction-verdict"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "advisory-discovery-veto"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "cc1-blind-rerun-rule"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "cc1-leave-key-durability"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "nomination-format-normative-home"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "duplicate-input-digest-semantics"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Lossless union has no identification-scope rule, so same-key sources either refuse before discovery or coalesce individuals CC3 must keep distinct",
+      "action": "Before CC2 implementation, state the union's identification-scope rule: how a coalesced pinned entity type preserves per-source reference schemes (source-qualified key scope, a source tag on individuals, or deferred key unification) so that a union of two sources declaring the same key value is valid and its individuals remain distinct pending the reviewed CC3 key-equivalence decision. Add a fixture where A and B both declare Method 'Alpha' under the shared seed and require it to pass union validation and reach discovery, then name CC2 as owner and the document that owns the rule.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-union-key-scope-contradiction"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-union-key-scope-contradiction",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Check for newly introduced claims and constraints in each source's scope.",
+      "action": "CC3 should reuse official model and population verbalizations and the independent two-way source comparison. Pair it with a mechanical counterexample: an authorless book must remain admissible when only papers require authors. Add an unsupported output claim that preserves every positive source answer and require the close check to catch it.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-overstrong-merged-statements"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "cc3-bidirectional-source-check"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-overstrong-merged-statements",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "cc3-bidirectional-source-check",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Specify and independently test how claims translate across input forms.",
+      "action": "CC2 should own the source-qualified correspondence format and nominate a single home for translation. Freeze an independent expected mapping before testing. CC3 should use it to check rebinding and reject an incorrect member or role correspondence.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "origin-correspondence-unowned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "translated-nomination-wire-home"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "origin-correspondence-unowned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "translated-nomination-wire-home",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "CC1 source-based decisions lack an external evidence freshness gate",
+      "action": "CC1 should verify each supplied document used as evidence before admitting or suppressing a source-based assessment, bind its bytes to that assessment, and mark missing material unassessable. Test a leave followed by removal or alteration of its cited document with unchanged model bytes; the old assessment must not suppress a fresh review. Keep the model-only discovery fixture as a separate case.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "cc1-external-evidence-freshness"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "cc1-external-evidence-freshness",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "CC3 gate expects 'two results' and 'both citations where separate spans assert one tuple' from a fixture whose tuple/occurrence partition is never pinned",
+      "action": "In the CC3 spec, pin the achievement fact type's tuple/qualifier partition and the fixture's complete span inventory, then restate the migration-safety gate as an explicit expected inventory (N tuples, M occurrences per tuple, K citations per occurrence). If 'separate spans assert one tuple' refers to a comparison row witnessed by two spans rather than to the two achievements, say so and add that duplicated span to the frozen fixture description; otherwise the clause has no referent, since metric and benchmark differ between A's and B's achievements.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc3-tuple-occurrence-inventory-underdetermined"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc3-tuple-occurrence-inventory-underdetermined",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-6",
+      "rank": 6,
+      "title": "Coalesced shared pinned declarations have no canonical source digest or ownership root, so 'source-qualified' group identity is undefined for exactly the members D2 mandates",
+      "action": "State the canonical attribution for a coalesced shared pinned declaration (for example the pinned include's own digest rather than either source digest) and the root against which its ownership is evaluated, and record the expected source-qualification value in the CC2 parity gate so the close record can list expected rather than observed-then-adopted values.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-coalesced-seed-attribution"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-coalesced-seed-attribution",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-7",
+      "rank": 7,
+      "title": "Blind-exercise grading and the CC3 source-answer evaluator have no pinned official-output channel or scorer independence",
+      "action": "Pin in the plan, before CC1 implementation, that blind-exercise scores are computed by a fresh session receiving only the frozen key and official renderings of the skill's outputs (reusing the gnd-authoring comparison and digest-binding discipline), and that the CC3 fixture evaluator projects observed answers through official verbalizations of OUTPUT rather than a bespoke reader. Minimal discriminating test: grade one fixture twice, once via official outputs with an independent scorer and once via raw internal artifacts with the key-holding author; any score difference exposes channel or scorer leakage. Owner: CC1 for the exercises, CC3 for the evaluator.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "grading-channel-independence"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "grading-channel-independence",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-8",
+      "rank": 8,
+      "title": "Reuse the growth inventory when exposing declarations to consolidation.",
+      "action": "CC1 should reuse the declaration traversal behind the growth view and define how ownership and evidence supplement that view. Cross-check inventory membership and nomination eligibility on the same fixture, including an imported entity and a value type.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reuse-growth-view-inventory"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "skill-input-view-reuse"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reuse-growth-view-inventory",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "skill-input-view-reuse",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-9",
+      "rank": 9,
+      "title": "Give growth and consolidation one contract for reviewing a proposed merge.",
+      "action": "CC1 should point the growth consolidation round to the nomination and review contract, and name the runtime functions and host instructions each route uses. Exercise the same proposed merge through both routes. CC3 should reference the existing independent source-comparison procedure and the saved-decision replay path.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "reuse-boundary-unattended-and-authoring"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "unattended-growth-normative-home"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "reuse-boundary-unattended-and-authoring",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "unattended-growth-normative-home",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-10",
+      "rank": 10,
+      "title": "Separate preparation costs from comparable discovery budgets.",
+      "action": "CC2 should specify the preparation limit and each per-scan and cumulative discovery limit. Give executable controls that exercise the exact limit and one less on all three forms and record the relevant counters and exit.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-preparation-budget-parity"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-boundary-under-specified"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-preparation-budget-parity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "budget-boundary-under-specified",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-11",
+      "rank": 11,
+      "title": "Make the dependence on entity redirects explicit in the fixtures.",
+      "action": "CC1 and CC3 should say which tests exercise redirect behavior tracked in #371. Keep isolated discovery fixtures measurable and require a referenced entity with a different reference scheme in the integration fixture before claiming merge coverage.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue371-redirect-prerequisite"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "issue-371-prerequisite-status"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue371-redirect-prerequisite",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "issue-371-prerequisite-status",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-12",
+      "rank": 12,
+      "title": "Source-answer replay builds a new evaluator instead of reusing covered derived claims",
+      "action": "In the CC3 spec, encode each §9 source question as a computed fact type over the published vocabulary, with the frozen expected rows as covered claims. The zero-witness Bench2 question becomes a covered empty claim. Run `gnd check --format json` on each input form. List the questions the rule grammar cannot express, such as subtype-membership restrictions, and build a dedicated evaluator only for those. Link one normative replay procedure shared with gnd-authoring's compression section instead of restating it. Discriminating test: perturb one migrated role binding and require the claim comparison to fail.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reuse-source-answer-replay"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "reuse-source-answer-replay",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-13",
+      "rank": 13,
+      "title": "A document or span shared by two sources has no defined union or count",
+      "action": "In CC2, coalesce source-document declarations by digest while keeping each origin's label. Define occurrence identity as (input model digest, local fact, row, span), so the example yields 1 document, 1 tuple and 2 occurrences. Add this case, with expected counts, to the parity fixture and to the CC3 multiplicity fixture.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-shared-document-multiplicity"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-shared-document-multiplicity",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-14",
+      "rank": 14,
+      "title": "A member's evidence can come entirely from the other source",
+      "action": "Make CC2 v2 citations carry their origin. For equivalent and subtype claims, require at least one supports citation that originates in each member's own source or is labelled as shared-seed evidence, and show origins in the review. Test: the nomination citing only the other source must refuse or be flagged on all three forms. Score per-member evidence by origin in the blind CC1/CC2 grading.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-cross-source-citation-contamination"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-cross-source-citation-contamination",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-15",
+      "rank": 15,
+      "title": "Missing documents and contradictory sources have no CC3 refusal or expected outcome",
+      "action": "In CC3, add a missing-document refusal before publication that leaves inputs unchanged and is distinct from the mismatched-excerpt refusal. Add a contrary-comparison fixture in which both occurrences are retained with their origins, each source's question returns its own winner, and the checker's actual verdict (for example an asymmetric ring warning) is recorded.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-missing-and-contradictory-sources"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-missing-and-contradictory-sources",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-16",
+      "rank": 16,
+      "title": "The output's source mode and the modality of projected constraints are unspecified",
+      "action": "In the CC3 spec, pin the output's source mode, reviewer and per-declaration provenance; included seed declarations keep their own. Take the refusal fixture's uniqueness from the reviewed seed or a reference scheme. Test both cases: an alethic seed uniqueness refuses with witnesses, and the same violation against a deontic root constraint publishes with the warning retained.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-output-mode-modality"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc3-output-mode-modality",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-17",
+      "rank": 17,
+      "title": "Leave identity and journal location for multi-input discovery are undefined",
+      "action": "In the CC2 spec, name the journal's location for multi-input discovery and a form-independent leave key (source-qualified members plus an origin-mapped evidence digest). Leave single-model journals untouched. Test: leave on A+B, then restart with B+A and with the combined form; the group must not be offered again. Running A alone must behave exactly as before.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-leave-identity-across-forms"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc2-leave-identity-across-forms",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-18",
+      "rank": 18,
+      "title": "The #365 fixture depends on an unstated common seed and Method supertype",
+      "action": "In the CC2 spec, state whether the original #365 models share a pin. If the fixture must be re-authored to add a seed with Method, record that adaptation in the #365 disposition. Add a negative control without the supertype, in which the comparisons stay an unresolved proposal and no group forms.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue365-seed-prerequisite"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "issue365-seed-prerequisite",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-19",
+      "rank": 19,
+      "title": "The variadic third-source exercise does not say whether D2's shared-seed requirement applies to it, so its expected outcome is undetermined",
+      "action": "State whether the third source shares the identical pinned seed or include, and record the expected result of the variadic exercise (which non-transitive pairs are proposed, which are excluded, and whether a non-sharing third source is refused with which verdict) so the exercise has an independent expected outcome.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-variadic-third-source-eligibility"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-variadic-third-source-eligibility",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-20",
+      "rank": 20,
+      "title": "New refusal classes have no precedence order or exit codes, so overlapping triggers satisfy the gates with different observable behaviour",
+      "action": "Enumerate the new refusal classes with their exit codes and a total precedence order, including their interaction with pre-work charging and with 'A conflicting seed or invalid union refuses before any journaled action', and require the per-phase single-model control comparison to cover them so overlapping triggers yield one observable verdict.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "new-refusal-order-and-codes"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "new-refusal-order-and-codes",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-21",
+      "rank": 21,
+      "title": "The zero-eligible-row restricted-overlap case has no defined verdict, so 'keep the overlap unresolved' and an empty-but-resolved mapping both satisfy the gate",
+      "action": "Define the apply-time verdict for a restricted mapping with zero eligible rows (unresolved and blocking, versus resolved-empty), state what the preview and decision journal must record in each case, and require the CC2 gate to assert that verdict rather than only the preview count.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-zero-eligible-restriction-verdict"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc2-zero-eligible-restriction-verdict",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-22",
+      "rank": 22,
+      "title": "An unreviewed skill assessment can veto merges, contradicting advisory discovery",
+      "action": "Either let only a journaled, reviewed assessment block a merge, or present an admitted distinct, overlap or uncertain claim as contrary evidence on the competing group. Test the near-name group three ways: with the file, without it, and after a reviewed leave.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "advisory-discovery-veto"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "advisory-discovery-veto",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-23",
+      "rank": 23,
+      "title": "The blind retrieval gate has no rerun rule after instructions are revised",
+      "action": "Record every run, including failures. After any instruction revision, score on a fresh held-out vocabulary frozen before the revision, and state the maximum number of attempts for the CC1 gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-blind-rerun-rule"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "cc1-blind-rerun-rule",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-24",
+      "rank": 24,
+      "title": "Leave suppression binds citations without saying whether they are span offsets or content digests, so 'an unchanged leave survives restart' is not decidable after a benign document edit",
+      "action": "State whether leave-suppression citations bind to span offsets or to excerpt digests, and add a CC1 fixture pair: a benign edit elsewhere in a source document must leave the suppression intact, while a changed cited excerpt must reopen review under D5.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-leave-key-durability"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "cc1-leave-key-durability",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-25",
+      "rank": 25,
+      "title": "The replayable nomination file has documentation assigned but no normative schema owner, unlike the combined-input wire format",
+      "action": "Name the normative home for the nomination file schema in §5 alongside the combined-input wire format, and require the CC1 saved-nomination and malformed-input checks to validate against that schema so finder/driver agreement is checked against one reference.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "nomination-format-normative-home"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "nomination-format-normative-home",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "fix-26",
+      "rank": 26,
+      "title": "Behaviour for a duplicated input model (same digest twice) is unspecified at the parity boundary",
+      "action": "CC2 should specify duplicate-input-digest behaviour (refuse, or coalesce with documented occurrence counts) before the envelope schema is frozen. Minimal discriminating test: invoke with A duplicated and compare returned groups, eligibility and occurrence counts to the single-A run; any silent difference in counts is the defect.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duplicate-input-digest-semantics"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duplicate-input-digest-semantics",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    }
+  ]
+}

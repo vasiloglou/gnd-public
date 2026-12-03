@@ -35,7 +35,7 @@ uniqueness, mandatory, or other domain rules. If a document describes an
 invalid application state, the extraction should preserve that state so the
 checker can reveal it.
 
-For a version-5 model with pinned includes, use the authored root in both
+For a v5 or v6 model with pinned includes, use the authored root in both
 `gnd extract` and `gnd verify`. Keep the flat model and flattening record
 with the bundle for verification. Give the extraction agent the shape-only
 schema and verbalization as usual. Verification checks the bundle against the
@@ -88,7 +88,7 @@ model.
    file you wrote. For a model with includes, the root's constraints and the
    included ones are composed into one list, so the position can differ from
    the file that declared the constraint. `gnd flatten MODEL --out DIR`
-   writes a `gnd-flattening/1` record whose `origins` map each composed
+   writes a versioned record (v5 uses `gnd-flattening/1`, v6 uses `gnd-flattening/2`) whose `origins` map each composed
    address to the file that declared it (`origin`), its address there
    (`original_address`) and its `id` (`element_id`); a fact type's composed
    position is the origin whose `element_id` is the fact type

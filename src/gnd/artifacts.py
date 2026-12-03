@@ -327,16 +327,19 @@ def tree_sha256_from_directory(
             info.st_mtime_ns,
         )
 
-    def visit(directory_fd: int, prefix: tuple[str, ...]) -> None:
-        nonlocal entries, total_bytes
-        before_enumeration = os.fstat(directory_fd)
+    def directory_names(directory_fd: int, prefix: tuple[str, ...]) -> list[str]:
         try:
-            names = sorted(os.listdir(directory_fd), key=os.fsencode)
+            return sorted(os.listdir(directory_fd), key=os.fsencode)
         except OSError as error:
             raise ArtifactError(
                 f"{label} tree could not be read at "
                 f"{_safe_fs_coordinate('/'.join(prefix) or '.')}: {error}"
             ) from error
+
+    def visit(directory_fd: int, prefix: tuple[str, ...]) -> None:
+        nonlocal entries, total_bytes
+        before_enumeration = os.fstat(directory_fd)
+        names = directory_names(directory_fd, prefix)
         after_enumeration = os.fstat(directory_fd)
         if directory_identity(after_enumeration) != directory_identity(before_enumeration):
             raise ArtifactError(
@@ -353,6 +356,8 @@ def tree_sha256_from_directory(
             relpath = b"/".join(os.fsencode(part) for part in relparts)
             try:
                 info = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+            except FileNotFoundError as error:
+                raise ArtifactError(f"{label} directory changed while enumerated: {relpath_display}") from error
             except OSError as error:
                 raise ArtifactError(
                     f"{label} entry could not be inspected: {relpath_display}: {error}"
@@ -445,6 +450,12 @@ def tree_sha256_from_directory(
                 raise ArtifactError(
                     f"{label} contains unsupported special entry {relpath_display}"
                 )
+        # A filesystem can report the same size and timestamp for different entry sets.
+        if directory_names(directory_fd, prefix) != names:
+            raise ArtifactError(
+                f"{label} directory changed while enumerated: "
+                f"{_safe_fs_coordinate('/'.join(prefix) or '.')}"
+            )
         after_visit = os.fstat(directory_fd)
         if directory_identity(after_visit) != directory_identity(before_enumeration):
             raise ArtifactError(
@@ -1245,11 +1256,11 @@ def _create_parent(
         os.close(root_fd)
 
 
-def _mkdir_directory_once(parent_fd: int, name: str) -> None:
+def _mkdir_directory_once(parent_fd: int, name: str, mode: int = DIRECTORY_MODE) -> None:
     """Claim one append-only directory name without a precheck race."""
 
     try:
-        os.mkdir(name, DIRECTORY_MODE, dir_fd=parent_fd)
+        os.mkdir(name, mode, dir_fd=parent_fd)
     except FileExistsError as error:
         raise ArtifactError(
             f"artifact publication collision: {name} already exists"
@@ -1538,6 +1549,7 @@ def publish_directory_once(
     expected_root: tuple[int, int] | None = None,
     executable_paths: set[str] | frozenset[str] | None = None,
     empty_directories: tuple[str, ...] = (),
+    private: bool = False,
     _published_identity: list[tuple[int, int]] | None = None,
 ) -> TreeInventory:
     """Publish one descriptor-bound directory, writing its manifest leaf last.
@@ -1545,6 +1557,9 @@ def publish_directory_once(
     ``empty_directories`` names direct children that must exist even though
     they hold no file, such as the snapshot of an attempt whose agent left no
     candidate bytes. They are created before any member is written.
+
+    A private publication creates its outer directory with mode 0700 before
+    writing any leaf.
 
     The destination name itself is the atomic no-replace claim.  Every member
     is then written through the claimed directory descriptor, so no pathname
@@ -1643,7 +1658,10 @@ def publish_directory_once(
     destination_identity: tuple[int, int] | None = None
     manifest_written = False
     try:
-        _mkdir_directory_once(parent_fd, destination_name)
+        if private:
+            _mkdir_directory_once(parent_fd, destination_name, mode=0o700)
+        else:
+            _mkdir_directory_once(parent_fd, destination_name)
         destination_info = os.stat(
             destination_name,
             dir_fd=parent_fd,

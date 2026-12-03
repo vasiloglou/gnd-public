@@ -1,0 +1,202 @@
+diff --git a/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json b/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json
+index 6a3f4088..92439174 100644
+--- a/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json
++++ b/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json
+@@ -1,15 +1,63 @@
+ {
+   "record_format": "gnd-flattening/2",
+   "edges_per_paper": 3,
+-  "declaring_paths": {
+-    "paper_repository": [],
+-    "benchmark_name": ["cluster"],
+-    "venue_name": ["cluster", "area"],
+-    "work_cites_work": ["cluster", "area", "general"]
+-  },
+-  "validate_shared_papers": [0, 0],
++  "validate_shared_papers": [
++    0,
++    0
++  ],
+   "validate_disjoint_copy": 0,
+-  "stale_leaf": {"exit": 3, "reason": "include:hash-mismatch"},
++  "stale_leaf": {
++    "exit": 3,
++    "reason": "include:hash-mismatch",
++    "path": "includes[[\"cluster\",\"area\",\"general\"]]",
++    "message": "include:hash-mismatch"
++  },
+   "valid_after_repin": 0,
+-  "flattened_child": {"exit": 3, "reason": "include:forbidden-section"}
++  "flattened_child": {
++    "exit": 3,
++    "reason": "include:forbidden-section",
++    "path": "includes[[\"projected\"]]",
++    "message": "include:forbidden-section: rejected_proposals"
++  },
++  "owners": {
++    "paper_repository": {
++      "id_path": [],
++      "owner_sha256": "7876755b2a1ed75c494f143ee28242319bc9752ed27287ab3ff7b57ab68a3272"
++    },
++    "benchmark_name": {
++      "id_path": [
++        "cluster"
++      ],
++      "owner_sha256": "2b323fb7ddb8ddcce8336856ddeaec9cf9d8a90693cf90b3ca7f0ef47f5403e7"
++    },
++    "venue_name": {
++      "id_path": [
++        "cluster",
++        "area"
++      ],
++      "owner_sha256": "6984143fb6aeb68f67284c80e786d031cb4ee3309269ce88b0bd013375bac455"
++    },
++    "work_cites_work": {
++      "id_path": [
++        "cluster",
++        "area",
++        "general"
++      ],
++      "owner_sha256": "527c2c75e5de206d3d2d076bd2944466a0d62404c4813c66ba5f398d07351227"
++    }
++  },
++  "edge_paths": [
++    {
++      "path": "cluster/cluster.orm.json",
++      "declared_path": "cluster/cluster.orm.json"
++    },
++    {
++      "path": "cluster/area/area.orm.json",
++      "declared_path": "area/area.orm.json"
++    },
++    {
++      "path": "cluster/area/vocabulary/general.orm.json",
++      "declared_path": "vocabulary/general.orm.json"
++    }
++  ]
+ }
+diff --git a/examples/layered-vocabularies/README.md b/examples/layered-vocabularies/README.md
+index fd4eb5cd..c7537fd3 100644
+--- a/examples/layered-vocabularies/README.md
++++ b/examples/layered-vocabularies/README.md
+@@ -11,13 +11,13 @@ Two papers in the same directory can use the same cluster model. Each paper pins
+ 
+ ## Run it
+ 
+-From a repository checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
++Use a checkout containing the v6 nested-includes implementation. A standalone 0.7.1 installation can report the same version as this checkout and still reject the first model. From the checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
+ 
+ ```sh
+ uv run python examples/layered-vocabularies/walkthrough.py
+ ```
+ 
+-To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time.
++To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time. The CLI requires a physical path without symlinked ancestors, which is why the example uses `pwd -P`.
+ 
+ ```sh
+ uv run gnd validate examples/layered-vocabularies/paper.orm.json
+@@ -50,7 +50,7 @@ Use a copy of the complete subtree for papers in disjoint directories. Each decl
+ 
+ To reuse an existing v5 area, pin its authored file and keep its original vocabulary in place. The example does this without changing the area's version. A v5 paper that needs nested dependencies should be saved as a separate v6 revision and validated before updating its callers.
+ 
+-Keep a flattened projection and its record together for extraction, verification or export. This example’s flat file contains an empty `rejected_proposals` section. Trying to import it as a vocabulary exits 3 with `include:forbidden-section`. Removing fields from that output would change the authenticated bytes. If the outer root has reference populations, its reference paths still resolve relative to the authored root.
++Keep a flattened projection and its record together for extraction, verification or export. This example’s flat file contains an empty `rejected_proposals` section. Trying to import it as a vocabulary exits 3 with `include:forbidden-section`. Removing that key and pinning the edited file can produce an accepted vocabulary with different bytes and no original layer ownership. To preserve ownership, pin the authored layer with its descendants. If the outer root has reference populations, its reference paths still resolve relative to the authored root.
+ 
+ An unattended paper may import eligible reviewed vocabularies. Imported layers may not declare unattended mode, operations, reference populations or rejected proposals, including empty sections. Ordinary root-owned evolution edits are supported. A v6 evolution re-pin proposal refuses before writing. Use the manual update above for planned dependency changes.
+ 
+diff --git a/examples/layered-vocabularies/walkthrough.py b/examples/layered-vocabularies/walkthrough.py
+index 911e3438..2d174984 100644
+--- a/examples/layered-vocabularies/walkthrough.py
++++ b/examples/layered-vocabularies/walkthrough.py
+@@ -19,16 +19,31 @@ def write(path, doc):
+     path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+ 
+ 
+-def gnd(*args, expected=0, reason=None):
++def invoke(*args, expected=0):
+     result = subprocess.run(["gnd", *map(str, args)], capture_output=True, text=True, check=False)
+     output = result.stdout + result.stderr
+-    if result.returncode != expected or reason is not None and reason not in output:
++    if result.returncode != expected:
+         raise RuntimeError(f"gnd {args[0]} returned {result.returncode}\n{output}")
+-    return result.returncode
++    return result
++
++
++def gnd(*args):
++    return invoke(*args).returncode
++
++
++def refusal(model, path, rule, message):
++    result = invoke("validate", model, "--format", "json", expected=3)
++    issues = json.loads(result.stdout)["issues"]
++    if len(issues) != 1 or any(issues[0][k] != v for k, v in
++                               (("path", path), ("rule_id", rule), ("message", message))):
++        raise RuntimeError(f"Unexpected validation issues: {issues}")
++    issue = issues[0]
++    return {"exit": result.returncode, "reason": issue["rule_id"], "path": issue["path"],
++            "message": issue["message"]}
+ 
+ 
+ def refresh(parent):
+-    """Update only the hashes declared in one file, after reviewing its children."""
++    """Update only the hashes declared in one file."""
+     doc = read(parent)
+     for edge in doc["includes"]:
+         edge["sha256"] = digest(parent.parent / edge["path"])
+@@ -53,7 +68,7 @@ def run():
+         copied_status = gnd("validate", copied)
+         gnd("flatten", paper, "--out", shared / "flat")
+         record = read(shared / "flat/paper.orm.flattening.json")
+-        owners = {row["element_id"]: row["id_path"] for row in record["origins"]}
++        owners = {row["element_id"]: {k: row[k] for k in ("id_path", "owner_sha256")} for row in record["origins"]}
+         chain = [shared / edge["path"] for edge in record["includes"]]
+         for edge in record["includes"]:
+             if digest(independent / edge["path"]) != edge["sha256"]:
+@@ -64,11 +79,11 @@ def run():
+         general["object_types"].append({"id": "edition_name", "name": "EditionName",
+                                         "kind": "value", "primitive": "String"})
+         write(vocabulary, general)
+-        stale = gnd("validate", paper, expected=3, reason="include:hash-mismatch")
++        stale = refusal(paper, 'includes[["cluster","area","general"]]', "include:hash-mismatch", "include:hash-mismatch")
+         for parent in (area, cluster, paper):
+             refresh(parent)
+         repaired = gnd("validate", paper)
+-        gnd("validate", second, expected=3, reason="include:hash-mismatch")
++        refusal(second, 'includes[["cluster"]]', "include:hash-mismatch", "include:hash-mismatch")
+         refresh(second)
+         gnd("validate", second)
+         gnd("validate", copied)
+@@ -77,11 +92,13 @@ def run():
+         trial = shared / "projection-consumer.json"
+         write(trial, {"version": 6, "includes": [{"id": "projected",
+               "path": projection.relative_to(shared).as_posix(), "sha256": digest(projection)}]})
+-        rejected = gnd("validate", trial, expected=3, reason="include:forbidden-section")
++        rejected = refusal(trial, 'includes[["projected"]]', "include:forbidden-section",
++                           "include:forbidden-section: rejected_proposals")
+         return {"record_format": record["format"], "edges_per_paper": len(chain),
+-                "declaring_paths": owners, "validate_shared_papers": statuses,
+-                "validate_disjoint_copy": copied_status, "stale_leaf": {"exit": stale, "reason": "include:hash-mismatch"},
+-                "valid_after_repin": repaired, "flattened_child": {"exit": rejected, "reason": "include:forbidden-section"}}
++                "owners": owners, "edge_paths": [{k: edge[k] for k in ("declared_path", "path")}
++                                               for edge in record["includes"]], "validate_shared_papers": statuses,
++                "validate_disjoint_copy": copied_status, "stale_leaf": stale,
++                "valid_after_repin": repaired, "flattened_child": rejected}
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/test_layered_vocabulary_example.py b/tests/test_layered_vocabulary_example.py
+index 2aca8806..0dbb9a0c 100644
+--- a/tests/test_layered_vocabulary_example.py
++++ b/tests/test_layered_vocabulary_example.py
+@@ -25,8 +25,8 @@ def test_public_walkthrough_from_a_fresh_directory(tmp_path):
+     assert run.returncode == 0, run.stderr
+     observed = json.loads(run.stdout)
+     expected = json.loads(ANSWERS.read_bytes())
+-    owners = expected.pop("declaring_paths")
+-    all_owners = observed.pop("declaring_paths")
++    owners = expected.pop("owners")
++    all_owners = observed.pop("owners")
+     assert {name: all_owners[name] for name in owners} == owners
+     assert observed == expected
+     assert snapshot() == before

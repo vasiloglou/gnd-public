@@ -1,0 +1,20 @@
+{
+  "entry": "tree/paper.orm.json",
+  "validate_exit": 0,
+  "declaring_paths": {
+    "area_no_loops": [
+      "parent",
+      "parent"
+    ],
+    "cluster_no_loops": [
+      "parent"
+    ],
+    "paper_no_loops": []
+  },
+  "attachment_order": [
+    "area_no_loops",
+    "cluster_no_loops",
+    "paper_no_loops"
+  ],
+  "edges": 3
+}

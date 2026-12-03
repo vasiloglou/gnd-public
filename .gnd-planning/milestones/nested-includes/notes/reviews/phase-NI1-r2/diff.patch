@@ -1,0 +1,487 @@
+diff --git a/.gnd-planning/milestones/nested-includes/evidence/NI1/baseline-ruff.txt b/.gnd-planning/milestones/nested-includes/evidence/NI1/baseline-ruff.txt
+new file mode 100644
+index 00000000..39285a48
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/evidence/NI1/baseline-ruff.txt
+@@ -0,0 +1,18 @@
++.claude/skills/dev-handoff/scripts/handoff.py:27:1: I001 [*] Import block is un-sorted or un-formatted
++.claude/skills/dev-handoff/scripts/handoff.py:185:14: PLW1510 `subprocess.run` without explicit `check` argument
++.claude/skills/dev-handoff/scripts/handoff.py:1027:16: PLW1510 `subprocess.run` without explicit `check` argument
++.claude/skills/dev-handoff/scripts/handoff.py:1170:13: TRY004 Prefer `TypeError` exception for invalid type
++.claude/skills/dev-handoff/scripts/handoff.py:1238:26: PLW1510 `subprocess.run` without explicit `check` argument
++.claude/skills/dev-handoff/scripts/handoff.py:1300:22: PLW1510 `subprocess.run` without explicit `check` argument
++.claude/skills/process-phase/scripts/review_tool.py:521:22: C408 Unnecessary `dict()` call (rewrite as a literal)
++.codex/skills/dev-handoff/scripts/handoff.py:27:1: I001 [*] Import block is un-sorted or un-formatted
++.codex/skills/dev-handoff/scripts/handoff.py:185:14: PLW1510 `subprocess.run` without explicit `check` argument
++.codex/skills/dev-handoff/scripts/handoff.py:1027:16: PLW1510 `subprocess.run` without explicit `check` argument
++.codex/skills/dev-handoff/scripts/handoff.py:1170:13: TRY004 Prefer `TypeError` exception for invalid type
++.codex/skills/dev-handoff/scripts/handoff.py:1238:26: PLW1510 `subprocess.run` without explicit `check` argument
++.codex/skills/dev-handoff/scripts/handoff.py:1300:22: PLW1510 `subprocess.run` without explicit `check` argument
++.codex/skills/process-phase/scripts/review_tool.py:521:22: C408 Unnecessary `dict()` call (rewrite as a literal)
++tools/check_skill_upgrade.py:3:1: I001 [*] Import block is un-sorted or un-formatted
++tools/check_skill_upgrade.py:34:18: PLW1510 `subprocess.run` without explicit `check` argument
++Found 16 errors.
++[*] 3 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).
+diff --git a/.gnd-planning/milestones/nested-includes/evidence/NI1/static_shapes.py b/.gnd-planning/milestones/nested-includes/evidence/NI1/static_shapes.py
+new file mode 100644
+index 00000000..ef2ac704
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/evidence/NI1/static_shapes.py
+@@ -0,0 +1,26 @@
++"""Measure serialized example declarations without invoking a v6 resolver."""
++import hashlib
++import json
++
++
++def tree(name, fanout, depth=0):
++    document = {"version": 4, "model_id": name, "object_types": [], "fact_types": []}
++    descendants = []
++    if fanout:
++        document = {"version": 6, "model_id": name, "includes": []}
++        for index in range(fanout[0]):
++            child = f"{name}-{index}"
++            raw, rows = tree(child, fanout[1:], depth + 1)
++            descendants.extend(rows)
++            document["includes"].append({
++                "id": child, "path": child + ".json", "sha256": hashlib.sha256(raw).hexdigest()
++            })
++    raw = (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode()
++    return raw, [(depth, len(raw)), *descendants]
++
++
++if __name__ == "__main__":
++    for name, fanout in [("chain", (1, 1, 1)), ("wide", (8, 7))]:
++        _, rows = tree("paper", fanout)
++        print(name, len(rows) - 1, max(depth for depth, _ in rows), max(fanout),
++              sum(size for depth, size in rows if depth))
+diff --git a/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md b/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md
+index dd13f4d5..79069b63 100644
+--- a/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md
++++ b/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md
+@@ -16,7 +16,7 @@ Baseline d53a80f1. The canonical schema and packaged copy both admit model versi
+ | Rooted witness and replay | witness/flattening.py and test_lx2_witness_flattening.py | Re-derive flattened bytes and bind full capture. Keep unsupported certificate refusals. |
+ | Other closed-format routes | MC1 guard inventory and MC2 consumer fixtures | Preserve established admission boundaries. Exercise a v6 include at each actual positive and negative entry point when lifting the shared guard. |
+ 
+-Case A uses MC1's composed and attachment origin cases. Cases B–D use test_layered_vocabulary_v5_flatten_and_reinclude with fixed root, vocabulary, projection and record SHA-256 values. E uses VG3's T1 and T4 controls. F uses MC1 T10 and T21. G uses MC1 T25. H uses IR2 T1, T10 and T11 plus the new wire digest assertions. The proposed v6 opt-in takes the next unused integer at this baseline. The imported source policy reuses the existing forbidden-section check at each depth.
++Case A uses MC1's composed and attachment origin cases. Cases B–D use test_layered_vocabulary_v5_flatten_and_reinclude with fixed root, vocabulary, projection and record SHA-256 values. E uses VG3's T1 and T4 controls. F uses test_same_malformed_child_hash_precedes_parse on the same child bytes. G uses MC1 T25. H uses IR2 T1, T10 and T11 plus the new wire digest assertions. The proposed v6 opt-in takes the next unused integer at this baseline. The imported source policy reuses the existing forbidden-section check at each depth.
+ 
+ ## Static workload measurements
+ 
+@@ -25,3 +25,21 @@ The following shapes measure UTF-8 JSON byte lengths and topology only. Each syn
+ * chain: 3 edges, depth 3, peak fan-out 1, 413 included bytes.
+ 
+ * wide: 64 edges, depth 2, peak fan-out 8, 11024 included bytes.
++
++Regenerate both rows with `python3 .gnd-planning/milestones/nested-includes/evidence/NI1/static_shapes.py`. The current resolver caps each file at 10 MiB (10,485,760 bytes) and the direct include set at 32 MiB (33,554,432 bytes). The four-layer and wide measurements count included bytes only.
++
++## Route identities and rollout witnesses
++
++The following entries specify the NI3 test cases to author. On today's version-aware rooted loader, a v6 include declaration refuses at `parse_declarations` before model construction. Unrooted bytes already refuse through `include:unresolved`. Closed-format guards reject the presence of includes before version parsing. A route with a separate intake contract can wrap a refusal in its own result type. The interim NI2 gate for each unadapted v6 route is refusal before output or mutation.
++
++| Entry point | Identity to preserve for v5 | Required NI3 witness |
++|---|---|---|
++| Rooted validation, check, coverage and verbalization | Composed model digest where exposed, authored and composed coordinates on diagnostics and rendered statements | Validate the same four-layer root by path and rooted bytes, compare check and coverage with the flat model and inspect a grandparent-owned diagnostic. |
++| Compose and bound check replay | Raw model hash, population hash and composition-record hash | Change only a grandparent, assert stale binding, re-pin through the chain and replay with a newly bound record. |
++| Extract, flatten and verify | Source-model hash, flat bytes/hash, canonical flattening record and artifact index | Verify fresh output, reject a substituted descendant and verify the unchanged NI1 v5 wire pair. |
++| PyRel default, DuckDB and LQP | Flattening-record hash and model pin list | Check each emission mode on the same tree, and test temporal refusal where already required. |
++| Judgments check | subject.model_sha256 of authored root and separately bound reference input | Re-pin a grandparent; reject the earlier judgment receipt against the new root. |
++| Discovery and evolution preview/apply/finalize | Proposal bindings to authored root bytes, include snapshots and output pins | Propose a root-owned attachment on a grandparent fact, replay after deleting an intermediate directory and compare unchanged included files. |
++| Consolidation | Source and candidate owner_sha256 and transitive historical bytes | Distinguish two locally identical edge ids and verify declaration ownership under their distinct paths. |
++| Rooted witness and certificate replay | Model, certificate and flattening binding | Re-derive using historical and live inputs. An incomplete historical capture must not claim a valid certificate. |
++| Unrooted/guarded APIs, commands and standalone readers | Existing refusal status, code or wrapped reason; no positive wire artifact | Reuse each R-numbered entry point in test_mc1_guards with a v6 root. Assert refusal and absence of output before any route is individually enabled. |
+diff --git a/.gnd-planning/milestones/nested-includes/notes/review-selection.md b/.gnd-planning/milestones/nested-includes/notes/review-selection.md
+new file mode 100644
+index 00000000..a63fc529
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/review-selection.md
+@@ -0,0 +1,3 @@
++# Independent review selection
++
++On 2026-12-03 the owner selected Claude Code for the NI1–NI4 phase diffs and the full GND panel for milestone close, and continued the existing nested-includes auto delegation. The DVT review helper binds each phase diff to its base and reviewed files. The close panel reviews the milestone closure evidence after all four phase records exist. The coordinator retains the delegated plan, spec and close rulings.
+diff --git a/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/BRIEF.md b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/BRIEF.md
+new file mode 100644
+index 00000000..c3a314f2
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/BRIEF.md
+@@ -0,0 +1,75 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Do the fixed-byte compatibility cases and inventory discharge the NI1 criteria for layered vocabularies?
++
++## Claims to test
++
++The author claims what follows. For each, try to show where it is false: a claim is
++met only if you looked for the case that breaks it and did not find one.
++
++- C1. The CLI distinguishes nested, projected and version-only refusals on genuine pins.
++
++## The change under review
++
++The work from `e97b986a` to the working tree at `3dc2778e2ad7`. Its diff is `.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch` | `bbc0b6e9e5d10ff10563daa2f7f9013cb73569dd3d836490589d3117e8825e52` |
++| `.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md` | `29be932c7670a96f501341452edaa477ffbc61dafec49f0dc631cda4972fc018` |
++| `tests/test_mc1_model_includes.py` | `d3cc26b4a0deb8727e7ea93d7a9852969f35fac0eb3faee87b9bd76f00b5125d` |
++| `.gnd-planning/milestones/nested-includes/notes/phase-NI1-spec.md` | `0061bd214d4a9c2403e72bc5d858e280f112fbf68e793889674448cf1c2afe6b` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/FINDINGS.md b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/FINDINGS.md
+new file mode 100644
+index 00000000..55e2fea1
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/FINDINGS.md
+@@ -0,0 +1,25 @@
++# Findings ledger: phase-NI1-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | Flatten record also trips the forbidden section | yes | hardening | fixed | da0dd412 | Added the independently pinned record as a fourth input. |
++| F2 | Route inventory omitted wire fields and activation witnesses | yes | blocking | fixed | da0dd412 | Appended route identities, common current v6 refusal paths and route-specific NI3 witnesses. |
++| F3 | Missing baseline caps | yes | hardening | fixed | da0dd412 | Verified both numbers in the loader and recorded their byte values. |
++| F4 | The inventory cited separate malformed and stale fixtures | yes | blocking | fixed | da0dd412 | New CLI test holds the malformed child bytes constant and changes only the pin. |
++| F5 | Static counts could not be regenerated from the note | yes | blocking | fixed | da0dd412 | Added the exact generator and ran it against both printed totals. |
++| F6 | Substring checks permitted additional output | yes | completeness | fixed | da0dd412 | Pin stdout and empty stderr so the recorded refusals are executable. |
++
++One confirmation round is budgeted over the repaired NI1 diff. Stop after that round and disposition concrete evidence. Apply the shared convergence thresholds to new findings.
+diff --git a/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/brief.json b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/brief.json
+new file mode 100644
+index 00000000..97df42b5
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/brief.json
+@@ -0,0 +1,34 @@
++{
++  "base": "e97b986a",
++  "claims": [
++    "The CLI distinguishes nested, projected and version-only refusals on genuine pins."
++  ],
++  "created": "2026-12-03T16:13:13.317584+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch",
++      "sha256": "bbc0b6e9e5d10ff10563daa2f7f9013cb73569dd3d836490589d3117e8825e52"
++    },
++    {
++      "path": ".gnd-planning/milestones/nested-includes/notes/NI1-inventory.md",
++      "sha256": "29be932c7670a96f501341452edaa477ffbc61dafec49f0dc631cda4972fc018"
++    },
++    {
++      "path": "tests/test_mc1_model_includes.py",
++      "sha256": "d3cc26b4a0deb8727e7ea93d7a9852969f35fac0eb3faee87b9bd76f00b5125d"
++    },
++    {
++      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI1-spec.md",
++      "sha256": "0061bd214d4a9c2403e72bc5d858e280f112fbf68e793889674448cf1c2afe6b"
++    }
++  ],
++  "head": "3dc2778e2ad7b46f8fa38ecaecc2ec1df15e61fa",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Do the fixed-byte compatibility cases and inventory discharge the NI1 criteria for layered vocabularies?",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch
+new file mode 100644
+index 00000000..af80c86e
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch
+@@ -0,0 +1,79 @@
++diff --git a/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md b/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md
++new file mode 100644
++index 00000000..dd13f4d5
++--- /dev/null
+++++ b/.gnd-planning/milestones/nested-includes/notes/NI1-inventory.md
++@@ -0,0 +1,27 @@
+++# NI1 compatibility inventory
+++
+++Baseline d53a80f1. The canonical schema and packaged copy both admit model versions 1–5. The operation and reference-population conditionals separately enumerate allowed versions. The includes conditional requires exactly 5. The induction token's version is unrelated. NI2 must update both schema copies and each applicable conditional in the same change. Runtime admission is independently restricted in model/_includes.py, parse_declarations and compose. The standalone scripts in gnd-model-from-text and gnd-adopt have their own unsupported-route behavior.
+++
+++| Consumer | Current v5 evidence or owner | V6 verification assigned to NI2/NI3 |
+++|---|---|---|
+++| Rooted load, validate and check | model/__init__.py, test_mc1_model_includes.py and test_vg3_unattended_includes.py | Guard ordinary loader paths until enabled. Compare declaration and diagnostic origins at each depth. |
+++| Unrooted bytes and unsupported commands | model/_includes.py, test_mc1_guards.py and test_mc2_consumers.py | Refuse before side effects. Cover existing dispatch inventory and the unrooted API. |
+++| Compose, check replay, model verbalization | api.py, checking_service.py and test_mc2_consumers.py | Bind transitive pins before reading dependent input. Verify rendered ownership and existing v5 identity. |
+++| Extract, flatten, verify | model/flattening.py, extract/service.py and extract/flatten_service.py | Existing equality between direct pins and model.includes cannot represent a closure. Verify the version-selected record including descendants and compare old wire digests. |
+++| PyRel default, DuckDB and LQP | export/include_roots.py and test_ir3_pyrel_includes.py | Compare flat projection and recorded pin closure. Preserve semantic refusal for unsupported temporal inputs. |
+++| Judgments | judgments.py and test_ir1_judgments_includes.py | Verify nested binding and unchanged separation of reference root. |
+++| Coverage and discovery | discover/service.py and representation-format route table | Attribute an inherited fact and its root-owned attachment separately. |
+++| Evolution preview, apply, finalize and historical replay | evolve/service.py, publication_checks.py and test_mc3_evolution.py | Refuse interim mutations. Verify pins, snapshot bytes and attachments including missing original directories. |
+++| Consolidation, deontic notes and publication ownership | evolve/consolidation_inputs.py and publication_checks.py | Replace direct lookup by local include id with lookup by full id path, including owner_sha256. |
+++| Rooted witness and replay | witness/flattening.py and test_lx2_witness_flattening.py | Re-derive flattened bytes and bind full capture. Keep unsupported certificate refusals. |
+++| Other closed-format routes | MC1 guard inventory and MC2 consumer fixtures | Preserve established admission boundaries. Exercise a v6 include at each actual positive and negative entry point when lifting the shared guard. |
+++
+++Case A uses MC1's composed and attachment origin cases. Cases B–D use test_layered_vocabulary_v5_flatten_and_reinclude with fixed root, vocabulary, projection and record SHA-256 values. E uses VG3's T1 and T4 controls. F uses MC1 T10 and T21. G uses MC1 T25. H uses IR2 T1, T10 and T11 plus the new wire digest assertions. The proposed v6 opt-in takes the next unused integer at this baseline. The imported source policy reuses the existing forbidden-section check at each depth.
+++
+++## Static workload measurements
+++
+++The following shapes measure UTF-8 JSON byte lengths and topology only. Each synthetic leaf is an empty v4 vocabulary with a distinct model id. Each intermediate declares v6 and pins its children by exact SHA-256. Serialize sorted keys with compact separators followed by one newline. Paper, cluster, area and vocabulary form a three-edge chain. The wide shape is a root with eight area children, each of which includes seven distinct leaves. Resolver time and RSS belong to NI2.
+++
+++* chain: 3 edges, depth 3, peak fan-out 1, 413 included bytes.
+++
+++* wide: 64 edges, depth 2, peak fan-out 8, 11024 included bytes.
++diff --git a/tests/test_mc1_model_includes.py b/tests/test_mc1_model_includes.py
++index 5358d592..70138d17 100644
++--- a/tests/test_mc1_model_includes.py
+++++ b/tests/test_mc1_model_includes.py
++@@ -755,3 +755,41 @@ def test_T17_yaml_nonfinite_description(tmp_path):
++     own['includes'][0]['sha256']=hashlib.sha256(raw).hexdigest()
++     save(path,own)
++     reason(path,'invalid-included-model')
+++
+++
+++def test_layered_vocabulary_v5_flatten_and_reinclude(tmp_path):
+++    """NI1: pin the v5 export wire and the three distinct admission outcomes."""
+++    from support.cli_runner import run_main
+++
+++    root, own, vocabulary_path = write_case(tmp_path)
+++    attach(root, own)
+++    out = tmp_path / 'flat'
+++    result = run_main(['flatten', str(root), '--out', str(out)])
+++    assert result.returncode == 0, result.stderr
+++    flat = out / 'project.orm.flat.orm.json'
+++    record = out / 'project.orm.flattening.json'
+++    for path, expected in (
+++        (root, '2aaa790abd3b5a60466e54027a0e37a26bd8597b0db010a8b8e001a98d7e2d8c'),
+++        (vocabulary_path, 'd136fc51cc62d018ed09bf91891073865fb38579dac67ee66751fb372e7f48f9'),
+++        (flat, '17eef09d7e0f9861c46d678597f4c8574b3a1dd34061b03629d4882c6d9dbf19'),
+++        (record, 'ee21b5dc890b11aee9b73412ad3601a7f616fdf20fcfe000f2970a6f1f5f7995'),
+++    ):
+++        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+++
+++    projected = json.loads(flat.read_bytes())
+++    assert projected['version'] == 5
+++    assert projected.pop('rejected_proposals') == []
+++    derivative = out / 'without-rejections.orm.json'
+++    save(derivative, projected)
+++    wrapper = tmp_path / 'paper.orm.json'
+++    for child, message in (
+++        (root, 'include:forbidden-section: includes'),
+++        (flat, 'include:forbidden-section: rejected_proposals'),
+++        (derivative, 'include:invalid-included-model: version'),
+++    ):
+++        edge = {'id': 'area', 'path': child.relative_to(tmp_path).as_posix(),
+++                'sha256': hashlib.sha256(child.read_bytes()).hexdigest()}
+++        save(wrapper, {'version': 5, 'includes': [edge]})
+++        result = run_main(['validate', str(wrapper)])
+++        assert result.returncode == 3
+++        assert message in (result.stdout + result.stderr).decode()
+diff --git a/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/review.md b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/review.md
+new file mode 100644
+index 00000000..f805338f
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/review.md
+@@ -0,0 +1,71 @@
++# NI1 review (phase-NI1-r1)
++
++**Answer:** Only partly. The claim C1 holds for the three refusals the test exercises. But the "nested" refusal is not specific to nested models, and the inventory leaves out several things the spec requires. I'm asking for changes.
++
++All four files match the SHA-256 values in the brief. Change under review: `e97b986a`..`3dc2778e`, which adds 65 lines: the inventory note and one test.
++
++## 1. Findings
++
++**F1 — the "nested" refusal is not specific to nesting, and the second emitted file was never included.**
++- **Where:** `tests/test_mc1_model_includes.py:785-795`, with the check itself at `src/gnd/model/_includes.py:224-230`.
++- **What's wrong:** The forbidden-section check runs before any structural check. So any JSON child with a top-level `includes` key is reported as `include:forbidden-section: includes`. That includes the flatten record `project.orm.flattening.json`, which is not a model at all.
++- **Spec gap:** Spec §6 asks for "re-inclusion of both emitted bytes". The test only re-includes the flat model, not the record.
++- **Consequence:** I pinned the record under the same `paper.orm.json` wrapper with its real SHA-256. `validate` and `check` both exited 3 with `ERROR at includes[area]: include:forbidden-section: includes [include:forbidden-section]`. That is byte-identical to the nested-root case. So this message cannot tell nesting apart from pinning the wrong kind of file. NI1 also leaves no baseline for how that refusal will change once NI2 allows `includes`.
++- **Reproduce:** Run the new test's steps with `child = out/'project.orm.flattening.json'`.
++
++**F2 — the route inventory is missing the per-route fields the spec requires.**
++- **Where:** `NI1-inventory.md:7-17`.
++- **What's wrong:** Spec §6 says "For every route record its current version behavior, wire identity, existing witness, interim v6 refusal and the NI3 test that would authorize support." The table has three columns: consumer, evidence/owner, and V6 verification.
++- **Consequence:** No row states what the route does today with a v6 input, which wire digest identifies it, or which NI3 test unlocks it. A contributor cannot rebuild the inventory to the spec's own exit test.
++
++**F3 — the current size caps are not recorded.**
++- **Where:** `NI1-inventory.md` as a whole.
++- **What's wrong:** Spec §4 says "Record the current per-file and set caps for NI2's at-limit and timed cases." The inventory gives neither value:
++  - 10 MiB per file (`src/gnd/model/_parsing.py:27`, `MAX_MODEL_BYTES`)
++  - 32 MiB per include set (`src/gnd/model/_includes.py:216`)
++- **Consequence:** NI2's at-limit cases have no recorded baseline.
++
++**F4 — the Case F mapping is wrong and ambiguous.**
++- **Where:** `NI1-inventory.md:19`.
++- **What's wrong:** Case F is "wrong pin on malformed child versus correct pin on the **same** malformed child".
++  - MC1 T10 corrupts a well-formed child by appending a newline. That child is not malformed.
++  - "T21" names four tests: lines 186, 298, 671 and 714.
++  - The correct-pin parse refusal is in `test_T12_parse` (line 156), which the inventory does not cite.
++  - No test uses one malformed child for both outcomes.
++  - The input-band-3 exit code is only covered by `test_refusal_cli_matrix`, which is also not cited.
++- **Consequence:** A reader following the inventory cannot find Case F's evidence.
++
++**F5 — the workload measurements cannot be regenerated.**
++- **Where:** `NI1-inventory.md:21-27`.
++- **What's wrong:** No generator is committed. The text does not fix the leaf's keys, the model ids, the include ids or the paths, and the byte counts depend on all of them.
++- **Consequence:** A literal reading gives a different number. Leaf `{version:4, model_id, object_types:[], fact_types:[]}`, with intermediates pinning `<id>.orm.json`, serialized as sorted, compact JSON plus a newline, gives 364 bytes for the chain, not 413. The exit test says "another contributor can regenerate…".
++
++**F6 (style) — refusals are checked as substrings, not verbatim.**
++- **Where:** `tests/test_mc1_model_includes.py:795`.
++- **What's wrong:** The test checks for a substring anywhere in stdout and stderr together. It does not check the verbatim refusal line, the stream it appears on, or the issue path `includes[area]`. Spec §6 asks for verbatim refusal output.
++- **Why only style:** With a single include I found no input where this lets a wrong result through.
++
++## 2. What I checked and found true
++
++- **The three refusals are distinct on genuine pins.** The pins are SHA-256 of the actual bytes, otherwise `hash-mismatch` would fire first. The nested root, the flat projection and the derivative give `forbidden-section: includes`, `forbidden-section: rejected_proposals` and `invalid-included-model: version`. All exit 3 under `validate`, and under `check` for the first two.
++- **The `version` detail really means "version only".** `_includes.py:237-238` emits the bare `version` detail only when there are no structural or semantic issues. Probes on the same derivative:
++  - version 4 is admitted (exit 0)
++  - version 6 or `"5"` → `jsonschema:enum at $.version`
++  - version removed → `jsonschema:required`
++  - version 5 with a bad role → `semantic:role-ref…`
++  
++  None of these match the Case D assertion, so it does discriminate.
++- **The record is consistent with the pinned files.** Its `flat_model_sha256` and its include `sha256` equal the pinned flat and vocabulary digests. The pinned record hash therefore fixes them, although the test does not derive them separately.
++- **The schema claims hold.** `src/gnd/schema/orm-meta.schema.json` and `src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json` are identical (`01368ad6…`). They allow versions 1–5. `operations` allows {2,3,4,5}, `reference_populations` allows {4,5}, and `includes` requires exactly 5.
++- **The cited cases exist and do what's claimed:** VG3 T1 and T4, MC1 T25, and IR2 T1, T10 and T11.
++- **Tests pass:** the new test plus MC1 T10, T21 and T25 (7 passed).
++- **Standing check (code fitted to its examples):** there is no production change. The new test adds no regex, split or slice over structured text; `relative_to(...).as_posix()` uses pathlib. The one matcher is the `message in output` substring. I tried it against v4, v6, string `"5"`, missing version and v5 with a bad role (all correct), and against the record re-inclusion, which is F1.
++
++## 3. What I could not check
++
++- **Phase record, owner rulings, full test runs.** I found no phase record, so I couldn't check:
++  - whether the owner rulings on the version number and on reusing unattended vocabularies (§7) are recorded as rulings or left open — the inventory only says "proposed";
++  - whether the full structural guard, `test_affected.py` and `ruff` were run. I did not run them myself, to keep the review read-only.
++- **Exact measurement shapes:** I couldn't confirm the shapes behind 413 and 11024 bytes (see F5).
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/run.json b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/run.json
+new file mode 100644
+index 00000000..decce726
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/run.json
+@@ -0,0 +1,26 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "opus",
++    "--permission-mode",
++    "plan",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "14da8cb702dfdd45e51ddc15470513691dfe935d84f92f4f5cc27716579d00cc",
++  "effort": "",
++  "exit": 0,
++  "finished": "2026-12-03T16:42:59+00:00",
++  "model": "opus",
++  "pid": 69024,
++  "review_sha256": "032df324c55c5fd9a0dcb50c57e02387793d08ed642d512502fa9d9c5b886657",
++  "reviewer": "claude",
++  "started": "2026-12-03T16:40:17+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60
++}
+diff --git a/tests/test_mc1_model_includes.py b/tests/test_mc1_model_includes.py
+index 70138d17..f3b6ecde 100644
+--- a/tests/test_mc1_model_includes.py
++++ b/tests/test_mc1_model_includes.py
+@@ -782,14 +782,31 @@ def test_layered_vocabulary_v5_flatten_and_reinclude(tmp_path):
+     derivative = out / 'without-rejections.orm.json'
+     save(derivative, projected)
+     wrapper = tmp_path / 'paper.orm.json'
+-    for child, message in (
+-        (root, 'include:forbidden-section: includes'),
+-        (flat, 'include:forbidden-section: rejected_proposals'),
+-        (derivative, 'include:invalid-included-model: version'),
++    for child, rule, detail in (
++        (root, 'include:forbidden-section', 'includes'),
++        (record, 'include:forbidden-section', 'includes'),
++        (flat, 'include:forbidden-section', 'rejected_proposals'),
++        (derivative, 'include:invalid-included-model', 'version'),
+     ):
+         edge = {'id': 'area', 'path': child.relative_to(tmp_path).as_posix(),
+                 'sha256': hashlib.sha256(child.read_bytes()).hexdigest()}
+         save(wrapper, {'version': 5, 'includes': [edge]})
+         result = run_main(['validate', str(wrapper)])
+         assert result.returncode == 3
+-        assert message in (result.stdout + result.stderr).decode()
++        assert result.stdout.decode() == f'ERROR at includes[area]: {rule}: {detail} [{rule}]\n'
++        assert result.stderr == b''
++
++
++def test_same_malformed_child_hash_precedes_parse(tmp_path):
++    from support.cli_runner import run_main
++
++    root, document, child = write_case(tmp_path)
++    child.write_bytes(b'{')
++    stale = run_main(['validate', str(root)])
++    assert (stale.returncode, stale.stdout, stale.stderr) == (
++        3, b'ERROR at $.includes[0]: include:hash-mismatch [include:hash-mismatch]\n', b'')
++    document['includes'][0]['sha256'] = hashlib.sha256(child.read_bytes()).hexdigest()
++    save(root, document)
++    pinned = run_main(['validate', str(root)])
++    assert (pinned.returncode, pinned.stdout, pinned.stderr) == (
++        3, b'ERROR at includes[vocab]: include:parse [include:parse]\n', b'')

@@ -1,0 +1,6 @@
+An EvictionMethod is a Method. Each benchmark is a named evaluation suite. Scores are percentages and settings describe the evaluation.
+Alpha outperforms Theta on Bench1.
+Gamma outperforms Eta on Bench2.
+Alpha achieves 90 percent on Bench1 under zero-shot.
+A Work denotes one research contribution indexed by the three catalogues.
+Alpha has the registered note calibration.

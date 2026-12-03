@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "subject": {
+    "origin_sha256": "ac3b091a13d6d8387f754d53c9d4304a63138870bfa1cd62bd4ee3f30aadbf1f",
+    "pins": [],
+    "roots": [
+      "674647d4300f83dc36bc39bd6dfd255ab527d8e8e918a31f79dee35a757a979d",
+      "c2333808f518c4b0c9eade75e93a93eb8558d0dc2ba0fe05458fed81b886ade5"
+    ]
+  },
+  "groups": [
+    {
+      "members": [
+        "gnd_a0e88661139809e0c46b0dd45204ea47b79d553e85bf5970a7473bc5741fe258",
+        "gnd_f3c5e17d90a25d788f12a7e6e3572a18afa9a347921d310a6f6aaaac728e0c72"
+      ],
+      "relation": "distinct",
+      "rationale": "Both entities are informally called 'press', but they denote fundamentally different kinds of individuals. PressMachine is an installed mechanical device that compacts clay, identified by a maintenance-register mark (LocalMark0). PressBusiness is a publishing firm identified by a directory entry and its own registry number (LocalMark1). A machine and a commercial organization occupy entirely different ontological categories, have different identity criteria, and share no membership population. The shared word is a homonym, not evidence of correspondence. No subtype or overlap relationship is plausible: an individual machine cannot be an instance of a business type or vice versa.",
+      "evidence": [
+        {
+          "member": "gnd_a0e88661139809e0c46b0dd45204ea47b79d553e85bf5970a7473bc5741fe258",
+          "declaration": "gnd_a0e88661139809e0c46b0dd45204ea47b79d553e85bf5970a7473bc5741fe258",
+          "bearing": "supports",
+          "span": null
+        },
+        {
+          "member": "gnd_f3c5e17d90a25d788f12a7e6e3572a18afa9a347921d310a6f6aaaac728e0c72",
+          "declaration": "gnd_f3c5e17d90a25d788f12a7e6e3572a18afa9a347921d310a6f6aaaac728e0c72",
+          "bearing": "supports",
+          "span": null
+        }
+      ]
+    }
+  ]
+}

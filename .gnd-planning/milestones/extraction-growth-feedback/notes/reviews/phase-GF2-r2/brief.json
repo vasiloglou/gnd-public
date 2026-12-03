@@ -1,0 +1,126 @@
+{
+  "base": "bc767685",
+  "claims": [
+    "Both sidecar versions again identify invalid fields without echoing rejected values; verified marks resolve fact types loaded from pinned includes."
+  ],
+  "created": "2026-12-01T21:03:23.416905+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/reviews/phase-GF2-r2/diff.patch",
+      "sha256": "475394c9a9382538d11b243fecc1151ea9bb3e730f949ac7b396cf55ec5be710"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/cli-successors.json",
+      "sha256": "4be3564df494703d1d67e0006003ec085c498746257a2ec0bbcd87a10008f86d"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/dynamic-query-successor.json",
+      "sha256": "7aaa346cef7fc92194293e278749a0c3cd471b16f1680b231ce648b8b44d85fe"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/proposal.json",
+      "sha256": "8b983407922092016a196d64e2a184d9e265233a0e451b975f54e5c5f05f7583"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF2/trace.json",
+      "sha256": "fabf5e7f6a81a0142894b9bb66dd67cd9b8cfa79b33b102b4bad2645c3567a86"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF2-spec.md",
+      "sha256": "9e2b95c6d81cd66805b6c6bdb2790caf3840f1c12452d361a94f578f30eae871"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "5d63f3240b54a06cf5bd3197af2ca81aa925062b9efe58fb3b300296163036f4"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "ac8c56b81af43c54c9135ba5b625a5b94b957265aae23b4fb85d9aaf5478f529"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "ad518414a5f3448bfe1aa6831b0e4ee42c2f678813232f0013e92a3cbd959547"
+    },
+    {
+      "path": "src/gnd/export/verification_service.py",
+      "sha256": "89f31285fa5463085e6ff3051bc65e9f5c125cc2bca27dca65ddb35b1429ad55"
+    },
+    {
+      "path": "src/gnd/extract/feedback.py",
+      "sha256": "e11180af7415c844b4a57cded2470c8050fa4bdf0fc3f1df2a73601c5a84189b"
+    },
+    {
+      "path": "src/gnd/extract/manifest.py",
+      "sha256": "87fe9d4ba365bf39eafd3f73024d343270e6c5a18b71522084ada39dc5e6522e"
+    },
+    {
+      "path": "src/gnd/output.py",
+      "sha256": "c1e2625a09b0f2e1c4dd7266bb556a71da28e34e6c312ddfb302cf40033f18b3"
+    },
+    {
+      "path": "src/gnd/report.schema.json",
+      "sha256": "6b645c2d7a16c4dc04cf13798d10bcb2928e10ce0d16c0f7f58ea2070d5edc77"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/SKILL.md",
+      "sha256": "13e879789d0a017ed39ba0b788a224d4bfe4ddacf7cd6ea53075256d77b33e60"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/references/extraction-contract.md",
+      "sha256": "ebeef463085b6d358c793e83b2f7e16d5534902243d2f786d6ac753eea178957"
+    },
+    {
+      "path": "tests/fixtures/extraction-feedback/document.txt",
+      "sha256": "f4640cf83c9dc4fa6b37c93bdf004ff0520040c86b597a9e4fb814251ece5544"
+    },
+    {
+      "path": "tests/fixtures/extraction-feedback/expected.json",
+      "sha256": "8aa45b1ccb077327ec756041205671515bd99d3bfcb13adb3333c6223c8e2325"
+    },
+    {
+      "path": "tests/fixtures/extraction-feedback/extracted.population.extraction.json",
+      "sha256": "c3c4bef3e5d93a49ba90c1833f2667eded557f0334b313d1199d70c0555ffd8d"
+    },
+    {
+      "path": "tests/fixtures/extraction-feedback/extracted.population.json",
+      "sha256": "b9fde280ea278a7b2f498921d620f65ca384f8fb6a529c00bf0b3d8a88df2afa"
+    },
+    {
+      "path": "tests/fixtures/extraction-feedback/host-decisions.json",
+      "sha256": "19950b51f1e683112132b2b491ad58940004608828be52d6723e7cc7dfa8e0b6"
+    },
+    {
+      "path": "tests/fixtures/extraction-feedback/model.orm.yaml",
+      "sha256": "fbe603624bf50b7c713792da7a5d96066adee1ded1b5f73550844f89c47449e3"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "b094e7a89796d1a94d94d79e5413b015efbb4f88d16522b3878d598231ebe87c"
+    },
+    {
+      "path": "tests/test_extraction_feedback.py",
+      "sha256": "4566aa4892df860f90116bfa744d9a6686f39fd219e6fd54debfb752ac0a1029"
+    },
+    {
+      "path": "tests/test_extraction_feedback_growth.py",
+      "sha256": "aa674368348cf368fbf3d35453204ce292b1bd7a4457c342b36ea3d666421b2e"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "1123f878e9518f9cec64b53057651b50e98d41d1413416a55329a3db1d4f569b"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "405db89bd5b6f9435c99fe988871d4df4519681299dd3a66584f8da1c604488d"
+    }
+  ],
+  "head": "c73d335cbabd352dbe17f96eb9b124ccbdcf5032",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Verify the GF2 F1 repair in c73d335c over previously reviewed d8e7f38d and decide whether the phase can be approved. Check the located error and privacy regressions for v1 and v2, including the fidelity consumer. The newly added include-backed test addresses the coverage limitation from round 1. Use only authorized GF2 material.",
+  "subject": "phase",
+  "version": 1
+}

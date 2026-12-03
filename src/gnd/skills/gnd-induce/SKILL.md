@@ -1,9 +1,15 @@
 ---
 name: gnd-induce
-description: Runs GND's induction loop over host-labelled populations and hands every proposal to review -- `gnd measure --labels` to score a model's rules against the host's labels, `gnd discover` to propose rules that hold in one population, `gnd export ilp` then `gnd import ilp-rules` to round-trip a rule learner the user names, with GND re-checking the learner's coverage claim, `gnd import mined-rules` for a rule miner over one unlabelled population, and `gnd check` to re-check a population after a rule is applied. Use when asked to "score our rules against the auditors' labels", "find the rule our reviewers are using", "suggest rules from this data", "run a rule learner", or "import learned rules". Every rule it produces is a proposal of induced, proposed, advisory constraints, reviewed and applied only through gnd-model-evolve; its reports stay reports. Not for judging the fact types `gnd discover --families fact-type` forms (gnd-judge-fact-types, gnd-model-multivalued), measuring a synth corpus (gnd-dev-session), derivation or Lean exports (gnd-export), applying or confirming a rule (gnd-model-evolve), or installing a learner.
+description: Legacy induce procedure for gnd-learn.
 ---
 
 # Induce rules from labelled data, and hand them to review
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-induce. Use gnd-learn for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+Every rule it produces is a proposal. This procedure hands every proposal to review.
+
+Canonical entry point for this procedure is [gnd-learn](../gnd-learn/SKILL.md).
 
 A host has a model and populations, and often a verdict on each population
 from the people who know the business: an auditor's "flagged" or "clean", a

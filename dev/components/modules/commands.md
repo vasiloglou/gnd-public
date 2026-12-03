@@ -57,8 +57,8 @@ Components: cli.discover_command
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `add_consolidate_parser(subparsers)` | function | 138 | (no docstring) |
-| `add_parsers(subparsers, *, command)` | function | 151 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 164 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 156 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 169 | (no docstring) |
 
 ## gnd.commands.doccheck — `src/gnd/commands/doccheck.py`
 Components: cli.doccheck_command
@@ -75,8 +75,8 @@ Components: cli.evolve_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 198 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 210 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 202 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 214 | (no docstring) |
 
 ## gnd.commands.exp — `src/gnd/commands/exp.py`
 Components: cli.exp_command
@@ -102,8 +102,8 @@ Components: cli.extract_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 45 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 56 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 50 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 61 | (no docstring) |
 
 ## gnd.commands.fidelity — `src/gnd/commands/fidelity.py`
 Components: cli.fidelity_command

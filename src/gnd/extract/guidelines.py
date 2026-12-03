@@ -5,8 +5,8 @@ per role the object type, its description core keys, how an entity is
 identified and the primitive. Constraint-blind by construction, like
 ``gnd.vocabulary.render_verbalization``: no constraint is read except the
 external uniqueness that IS an entity's composite reference scheme (through
-``gnd.refscheme.entity_reference``), and value constraints are omitted
-(MG-D6). The layout is normative in the gnd-extract extraction contract
+``gnd.refscheme.entity_reference``), and value constraints are omitted in blind mode
+(MG-D6). Opted-in callers supply a separately selected String dictionary. The layout is normative in the gnd-extract extraction contract
 ("Guideline file").
 
 Every model string passes through ``verbalize.neutralize_text`` inside quotes
@@ -19,6 +19,8 @@ text and never rendered (review R-F5). Model reads go through
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
 from typing import Any, Final
 
 from gnd.documents import Model
@@ -74,7 +76,74 @@ def _role_lines(index: ModelIndex, model: Model, role_name: str, object_type_id:
     return lines
 
 
-def render_guidelines(model: Model) -> str:
+def _type_wide_string_lists(index: ModelIndex) -> Iterator[tuple[str, dict[str, Any], str, list[Any]]]:
+    for location, rule, _owner in index.iter_constraints_shared():
+        if rule.get("type") != "value" or "role_ref" in rule:
+            continue
+        target = rule.get("object_type")
+        allowed = rule.get("allowed")
+        if not isinstance(target, str) or not isinstance(allowed, list) or not allowed:
+            continue
+        if (index.object_type(target) or {}).get("kind") == "value" and index.primitive(
+            target, variant="truthy"
+        ) == "String":
+            yield location, rule, target, allowed
+
+
+def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
+    """Intersect confirmed type-wide String enumerations on each declared target."""
+    index = ModelIndex.for_model(model)
+    values: dict[str, set[str]] = {}
+    declared: set[str] = set()
+    for _, rule, target, allowed in _type_wide_string_lists(index):
+        if rule.get("status") != "confirmed" or rule.get("modality", "alethic") != "alethic":
+            continue
+        strings = {code for code in allowed if isinstance(code, str)}
+        if all(isinstance(code, str) for code in allowed):
+            declared.add(target)
+        if target in values:
+            values[target].intersection_update(strings)
+        else:
+            values[target] = strings
+    # Only directly declared vocabularies are disclosed. Supertype constraints
+    # can narrow them because the checker counts values on descendant roles.
+    for parent, allowed_codes in values.items():
+        for child in index.descendants(parent) & declared:
+            if child != parent:
+                values[child].intersection_update(allowed_codes)
+    return {target: tuple(sorted(values[target])) for target in sorted(declared)}
+
+
+def labelled_code_lines(model: Model) -> tuple[str, ...]:
+    """Render each directly declared proposed or deontic String list independently."""
+    lines = []
+    for location, rule, target, allowed in _type_wide_string_lists(ModelIndex.for_model(model)):
+        status, modality = rule.get("status"), rule.get("modality")
+        if (status, modality) not in (("proposed", "deontic"), ("proposed", "alethic"), ("confirmed", "deontic")):
+            continue
+        if not all(isinstance(code, str) for code in allowed):
+            continue
+        reference = rule.get("id") or location
+        label = "constraint" if rule.get("id") else "location"
+        line = (
+            f"String vocabulary for {json.dumps(target)} ({label} {json.dumps(reference)}, "
+            f"status {status}, modality {modality}): {json.dumps(sorted(set(allowed)))}"
+        )
+        lines.append((target, reference, location, line))
+    return tuple(line for _, _, _, line in sorted(lines))
+
+
+def code_dictionary(code_lists: dict[str, tuple[str, ...]], *, labelled_lines: tuple[str, ...] = ()) -> str:
+    lines = ["String code vocabulary"]
+    for target, codes in code_lists.items():
+        lines.append(f"String codes for {json.dumps(target)}: {json.dumps(codes)}")
+    lines.extend(labelled_lines)
+    return "\n".join(lines) + "\n"
+
+
+def render_guidelines(
+    model: Model, *, code_lists: dict[str, tuple[str, ...]] | None = None, labelled_lines: tuple[str, ...] = (),
+) -> str:
     """The guideline file for one loaded model; deterministic bytes."""
 
     index = ModelIndex.for_model(model)
@@ -88,12 +157,20 @@ def render_guidelines(model: Model) -> str:
         "# Extraction guidelines",
         "",
         "Derived mechanically from the ORM model by `gnd extract --guidelines`.",
-        "Constraint-blind: readings, role players, object-type descriptions,",
-        "reference modes and primitives only. A description is the modeller's",
-        "prose and can restate a rule; it is guidance about meaning, never a rule",
-        "to enforce. Extract what the document says, even when it breaks a rule.",
-        "",
     ]
+    if code_lists is None:
+        lines.extend([
+            "Constraint-blind: readings, role players, object-type descriptions,",
+            "reference modes and primitives only. A description is the modeller's",
+            "prose and can restate a rule; it is guidance about meaning, never a rule",
+            "to enforce. Extract what the document says, even when it breaks a rule.",
+        ])
+    else:
+        lines.extend([
+            "Use each role's type ID to look up String labels in the vocabulary.",
+            "Extract what the document says, even when it breaks a rule.",
+        ])
+    lines.append("")
     for fact_type in index.iter_fact_types_shared():
         fact_type_id = str(fact_type.get("id"))
         lines.extend([f"## Fact type {_code(fact_type_id)}", ""])
@@ -109,6 +186,8 @@ def render_guidelines(model: Model) -> str:
         lines.append("")
         for role_name, object_type_id in role_players.get(fact_type_id, {}).items():
             lines.extend(_role_lines(index, model, role_name, object_type_id, identities))
+    if code_lists is not None:
+        lines.extend(code_dictionary(code_lists, labelled_lines=labelled_lines).splitlines())
     return "\n".join(line_text(line) for line in lines).rstrip("\n") + "\n"
 
 

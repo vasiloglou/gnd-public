@@ -1,6 +1,6 @@
 # The extraction contract
 
-Normative reference for [`../SKILL.md`](../SKILL.md). Everything here is enforced by code — `gnd verify` loads the sidecar strictly and re-derives the header from the model — so this file restates the contract; it does not create it.
+Normative reference for [`../SKILL.md`](../SKILL.md). The verifier checks the sidecar, source bindings and population header. The extractor judges fit, and the host records its growth decisions.
 
 ## 1. The two files you write
 
@@ -10,6 +10,9 @@ Normative reference for [`../SKILL.md`](../SKILL.md). Everything here is enforce
 | `extracted.population.extraction.json` | the extraction sidecar (§3) | `gnd verify MODEL POPULATION --artifacts DIR`, before it composes the checker |
 
 The default sidecar location is the population path with its suffix replaced by `.extraction.json` — `extracted.population.json` → `extracted.population.extraction.json`. `gnd verify --sidecar PATH` overrides it.
+
+Copy the bundle’s header template verbatim. Verify accepts another spelling or a renamed byte-identical copy of the model. It selects the unique bundle index with that model digest, checks the included bytes and projection, and validates the complete population header using the recorded extraction-time path. Roots that declare includes or reference populations retain the model loader’s safe-path rules. When more than one index matches, supply a bundle directory containing the intended index.
+
 
 The population file itself carries **no** provenance. The interchange format is frozen; provenance lives in the sidecar, which is why the sidecar is mandatory rather than decorative.
 
@@ -39,15 +42,17 @@ The two fields answer different questions, and this is the distinction to branch
 
 ## 3. Sidecar fields
 
-Every field below is REQUIRED. The loader forbids unknown fields (an unexpected key is a rejection naming the key), requires every digest, and refuses any path that is absolute or contains `..` — under both POSIX and Windows path rules, because this file crosses machines.
+Fields are required unless marked optional. The loader forbids unknown fields (an unexpected key is a rejection naming the key), requires every digest, and refuses any path that is absolute or contains `..` — under both POSIX and Windows path rules, because this file crosses machines.
 
 | Field | Type | Value |
 |---|---|---|
-| `schema_version` | integer | `1` |
+| `schema_version` | integer | Write `2`. Readers also accept closed v1 sidecars without feedback. |
+| `feedback` | object | Required in v2. Supply both arrays as described in §3a. |
 | `population` | string | RELATIVE path to the population, resolved against the sidecar's own directory (typically `extracted.population.json`) |
 | `population_sha256` | string | `shasum -a 256` of the population bytes |
 | `model` | string | the model reference as an opaque ID string — recorded, never dereferenced |
 | `model_sha256` | string | `shasum -a 256` of the model file |
+| `value_lists` | optional boolean | Copy true from a disclosed bundle index. Absence denotes a legacy or blind extraction. Verification rejects a sidecar whose disclosure flag disagrees with the supplied bundle. Disclosed bundles serialize the same projection schema as compact JSON, so the required projection digest binds the mode even if the sidecar omits the flag. Blind fidelity checks the sidecar, the supplied bundle and the recorded digest. For extractions generated before mode-specific digests, an omitted flag leaves the original disclosure mode unknown. |
 | `projection_sha256` | string | `shasum -a 256` of `<stem>.projection.schema.json`; also readable from `<stem>.artifacts.json` |
 | `document` | string | RELATIVE path to the document the facts were read from (typically `document.md`) |
 | `document_sha256` | string | `shasum -a 256` of the document bytes |
@@ -59,7 +64,8 @@ Shape:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "feedback": {"unplaced": [], "stretched": []},
   "population": "extracted.population.json",
   "population_sha256": "…",
   "model": "full_vocabulary.orm.yaml",
@@ -76,6 +82,29 @@ Shape:
 **The digest IS the binding.** `gnd verify MODEL POPULATION --artifacts DIR` recomputes all four digests from the population, model, bundle projection, and sidecar-relative document, then compares them. A sidecar written before a final edit, or copied from a previous run, does not bind — and a handoff that does not bind is not a handoff.
 
 Digests are computed AFTER the last write to each file. Write the population, then digest it, then write the sidecar.
+
+## 3a. Feedback evidence
+
+Write one observation for each unplaced claim and one for each stretched row. Assign stable nonblank IDs unique across both arrays within the document. Keep an ID when other records are withheld. Include only the keys below.
+
+| Record | Fields |
+|---|---|
+| `feedback.unplaced[]` | `id`, `span`, and a nonblank `note` explaining what is missing. Optionally include `nearest` with an existing `fact_type` ID and a nonblank `reason` explaining why it fails to fit. |
+| `feedback.stretched[]` | `id`, `span`, nonblank `note` explaining the compromise, existing `fact_type`, zero-based integer `row_index`, and `row_sha256`. Mark each row at most once. |
+| `span` | `document_sha256` of the full original bytes, integer `start` and `end`, and `excerpt_sha256`. Decode strict UTF-8, normalize to NFC, select code points in the half-open interval, and hash the selected nonempty text encoded as UTF-8. |
+
+Use lowercase hexadecimal SHA-256 throughout. A span-bearing document must fit the 10 MiB anchor limit. Empty feedback requires no text decoding. For a stretched row, select `facts[fact_type][row_index]` in the original population order. Use GND's lossless JSON reader and canonical row encoding, which includes a trailing newline. For example, with the original population bytes in `raw`:
+
+```python
+from decimal import Decimal
+from gnd import input_policy
+from gnd.artifacts import canonical_json_bytes, sha256_hex
+
+row = input_policy.loads(raw, parse_float=Decimal)["facts"][fact_type][row_index]
+row_sha256 = sha256_hex(canonical_json_bytes(row, exact_numbers=True))
+```
+
+An empty collection is `{"unplaced":[],"stretched":[]}`. A verified v2 report gives `extraction.feedback.status` as `recorded`, with integer `unplaced_claims` and `stretched_rows`. A verified v1 report gives `unknown` with both counts null. Older v0.6.6 readers refuse v2. Counts describe what the extractor recorded. Establishing coverage of the document requires a separate inventory.
 
 ## 4. The header comes from `header_template`
 
@@ -141,6 +170,7 @@ text and do not render it.
 | The sidecar is absent | `extraction:sidecar-missing`, state `failed` | 3 | write it; absence is a FAILURE, never a skip |
 | The sidecar has an unknown field, a missing digest, or an unsafe path | `extraction:sidecar-invalid`, state `failed` | 3 | fix the sidecar against §3 |
 | A recorded digest does not match the file bytes | `extraction:binding-mismatch`, state `failed` | 3 | recompute digests after the last write and rewrite the sidecar |
+| An observation has an invalid source span, nearest fact, row locator or row digest | `extraction:feedback-invalid`, state `failed`, with the entry path | 3 | reopen the indicated passage or row and regenerate the sidecar against its bound inputs |
 | The header disagrees with the model | `extraction:header-mismatch`, state `failed` | 3 | re-copy `header_template` verbatim (§4) |
 | The checker found an alethic violation | verdicts on the checker channel, state `ran` | 1 | REPORT IT — the document describes a world that violates the model; to list the failing constraints and their rows, see [Reading a failed verification](https://vasiloglou.github.io/gnd-public/guides/documents/#reading-a-failed-verification) |
 | The population is vacuous | state `ran` | 2 | report it; a document that supports no facts is a finding |
@@ -158,3 +188,24 @@ Exit 0 with state `ran` is **checker acceptance**, not proof of faithfulness. A 
 - **Calibration.** The round trip measures the round trip; recall is flattered because a renderer authored the ground truth. `gnd fidelity` reports `calibration.state: "uncalibrated"` and `publishable: false`, and emits no interval at all while that holds. Do not present a fidelity number as a quality claim.
 
 When explicitly selected, saved source opinions use the separate [judgment contract](../../gnd-dev-session/references/judgment-contract.md); source hashes do not establish truth or grant assurance.
+
+
+### String vocabulary disclosure
+
+Use `gnd extract MODEL --out DIR --value-lists` for assisted extraction of coded facts. Each indexed prose file carries a dictionary keyed by type ID. The strict vocabulary intersects directly targeted, confirmed, alethic type-wide String enumerations. Type-wide lists also apply when housed on a fact type. Once an all-string enumeration declares the vocabulary, other eligible lists, including mixed lists, narrow it to their common string members. Lists on supertypes narrow an already declared subtype vocabulary. An empty intersection is explicit. Proposed and deontic all-string declarations each get their own line under the declared type, labelled with status, modality and constraint ID (or positional reference for an unnamed constraint). For a model with includes, the location addresses the resolved model in the indexed `*.flat.orm.json` file. For a top-level location, prefix `constraints[i]` with `$.` to find its `composed_address` in the indexed `*.flattening.json` file. For a fact-local location such as `fact_types[my_fact].constraints[i]`, find the fact with ID `my_fact` in the flat model's `fact_types` array. Use its zero-based position `j` to look up `$.fact_types[j].constraints[i]`. The matching `origins` entry gives the source and its original address. Conflicting declarations remain separate. A JSON string array preserves exact spelling. Projection and verification accept the same inputs in either mode. Preserve a literal supplied by the document even when it lies outside the displayed vocabulary.
+
+The index records `"value_lists": true` when requested, including an empty dictionary. Absence means blind. During blind fidelity work omit the flag and reject any index declaring disclosure before reading prose. Consume only artifacts listed by the current index with matching digests, including when an output directory has been reused.
+
+## 7. Next growth round
+
+1. Run `gnd verify MODEL POPULATION --artifacts DIR --format json`. Read the validated v2 sidecar when the report gives recorded feedback. Preserve the checker verdict separately. Reopen the bound original document and population. For each ID, read its source passage using §3a. For a stretched observation also look up its exact emitted row and compare its role values to that passage.
+2. Decide separately for each observation. An unplaced accelerator-count claim might justify adding a run/count fact. A row that packs a dataset into a metric can justify adding a run/dataset/metric/value fact with distinct roles. Record a reason for each deferral so a later grower can reopen it by sidecar digest and observation ID.
+3. Use the normal growth proposal writer to build one EvolutionProposal containing a separate ADD operation for each selected observation. Give each new declaration a source-supported sample row. Put the observation span in `after.provenance.spans` and cite it for that sample in `after.provenance.sample_spans` as `{"row": 0, "span": …}`. If every observation is deferred, save the dispositions and end the handoff.
+4. Validate the proposal's exact candidate text against the source, then preview in the workspace containing the source. In this example the existing population has rows for `run_metric_value`. Supply `--populated` for each existing populated fact type.
+
+   ```sh
+   gnd validate candidate.orm.yaml --document document.txt
+   gnd evolve preview model.orm.yaml proposal.json --workspace . --records records --out preview.json --policy additive --populated run_metric_value --sample-document document.txt
+   ```
+
+5. Save a host-authored JSON trace beside the round evidence. Record `sidecar_sha256` and an `observations` array. Each entry carries its `observation_id`, original `span`, and either a `deferred` reason or the preview's `operation_id`, target `fact_type`, and operation `after_sha256`. For a stretched row add a `row` object with `population_sha256`, `fact_type`, `row_index` and `row_sha256`. For a nonempty proposal record its `proposal_id` and the digest of its exact file bytes as `proposal_file_sha256` at the top level. Recompute file digests at every replay. Join each operation back to the preview and candidate, checking that its target, declaration digest, declaration span and sample span identify the recorded change. This trace lives outside the proposal and the extraction sidecar.

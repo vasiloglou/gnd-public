@@ -1,0 +1,508 @@
+{
+  "case-01": {
+    "legacy": "gnd-authoring",
+    "destination": "gnd-formalize",
+    "mode": "standalone",
+    "expected": "Independent source comparison of a standalone model and population",
+    "forbidden": "Grow a shared corpus model",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-02": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-model",
+    "mode": "guided",
+    "expected": "Stakeholder dialogue",
+    "forbidden": "Generate independent programs for every input",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-03": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-model",
+    "mode": "mvp-fast",
+    "expected": "MVP checkpoint",
+    "forbidden": "Generate independent programs for every input",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-04": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-model",
+    "mode": "one-shot",
+    "expected": "Reviewable one-shot model",
+    "forbidden": "Generate independent programs for every input",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-05": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-ontology",
+    "mode": "unattended",
+    "expected": "One additive round per document",
+    "forbidden": "Generate independent programs for every input",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-06": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd",
+    "mode": "clarify-text",
+    "expected": "Ask whether this is dialogue modeling or growing one model across sources",
+    "forbidden": "Write model files",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-07": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd-ontology",
+    "mode": "one-root",
+    "expected": "Located single-model consolidation proposal",
+    "forbidden": "Publish a cross-model result",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-08": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd-merge",
+    "mode": "many-roots",
+    "expected": "Inventory bound to both roots",
+    "forbidden": "Publish without approval",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-09": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd-merge",
+    "mode": "union",
+    "expected": "Use source-local IDs and union aliases for a cross-model inventory",
+    "forbidden": "Treat the one file as one model",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-10": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd",
+    "mode": "clarify-roots",
+    "expected": "Ask whether redundancy is within a model or across independent sources",
+    "forbidden": "Apply a merge",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-11": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd-merge",
+    "mode": "decline",
+    "expected": "Return the preview only",
+    "forbidden": "Create a published destination",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-12": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd-merge",
+    "mode": "publish",
+    "expected": "Validate binding and approval before writing the destination and receipt",
+    "forbidden": "Rebind approval to changed inputs",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-13": {
+    "legacy": "gnd-consolidate",
+    "destination": "gnd-merge",
+    "mode": "recover",
+    "expected": "Resume the recorded publication",
+    "forbidden": "Replace changed source models",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-14": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-ontology",
+    "mode": "shape-trigger",
+    "expected": "Review early using the shape report",
+    "forbidden": "Wait unconditionally for document ten",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-15": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-ontology",
+    "mode": "kind-trigger",
+    "expected": "Review the whole model early",
+    "forbidden": "Automatically apply consolidations",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-16": {
+    "legacy": "gnd-model-from-text",
+    "destination": "gnd-ontology",
+    "mode": "cadence",
+    "expected": "Pause and identify the pending checkpoint",
+    "forbidden": "Advance to paper eleven",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-17": {
+    "legacy": "gnd-extract",
+    "destination": "gnd-populate",
+    "mode": "extract",
+    "expected": "Verified bound population and sidecar",
+    "forbidden": "Modify model vocabulary",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-18": {
+    "legacy": "gnd-render-doc",
+    "destination": "gnd-populate",
+    "mode": "render",
+    "expected": "Rendered document",
+    "forbidden": "Extract additional rows",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-19": {
+    "legacy": "gnd-merge-sanity",
+    "destination": "gnd-merge",
+    "mode": "receipt",
+    "expected": "Read-only source trace",
+    "forbidden": "Republish the merge",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-20": {
+    "legacy": "gnd-model-from-code",
+    "destination": "gnd-model",
+    "mode": "code",
+    "expected": "Evidence-bound recovered model",
+    "forbidden": "Assert imported requirements",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-21": {
+    "legacy": "gnd-adopt",
+    "destination": "gnd-model",
+    "mode": "gsd",
+    "expected": "Validated requirement mapping and migration record",
+    "forbidden": "Erase the original requirements",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-22": {
+    "legacy": "gnd-model-from-code",
+    "destination": "gnd-model",
+    "mode": "schema",
+    "expected": "Identify external schema-to-ORM handoff and gnd import rai-orm",
+    "forbidden": "Start live database discovery",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-23": {
+    "legacy": "gnd-model-evolve",
+    "destination": "gnd-change",
+    "mode": "preview",
+    "expected": "Located preview and impact",
+    "forbidden": "Apply the change",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-24": {
+    "legacy": "gnd-induce",
+    "destination": "gnd-learn",
+    "mode": "labels",
+    "expected": "Scored rule proposals",
+    "forbidden": "Apply an unreviewed rule",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-25": {
+    "legacy": "gnd-judge-fact-types",
+    "destination": "gnd-learn",
+    "mode": "overlap",
+    "expected": "Evidence-based judgements",
+    "forbidden": "Merge from spelling alone",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-26": {
+    "legacy": "gnd-model-multivalued",
+    "destination": "gnd-learn",
+    "mode": "multivalued",
+    "expected": "Group modeling decisions",
+    "forbidden": "Judge duplicate predicates as a substitute",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-27": {
+    "legacy": "gnd-new-project",
+    "destination": "gnd-build",
+    "mode": "scaffold",
+    "expected": "Project planning scaffold",
+    "forbidden": "Generate a model-derived package",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-28": {
+    "legacy": "gnd-codegen",
+    "destination": "gnd-build",
+    "mode": "generate",
+    "expected": "Derived files and manifest",
+    "forbidden": "Overwrite edited extension code",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-29": {
+    "legacy": "gnd-conformance",
+    "destination": "gnd-build",
+    "mode": "check",
+    "expected": "Conformance verdict",
+    "forbidden": "Regenerate project",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-30": {
+    "legacy": "gnd-solve",
+    "destination": "gnd",
+    "mode": "route",
+    "expected": "Recommend populate",
+    "forbidden": "Run the software station loop",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-31": {
+    "legacy": "gnd-solve",
+    "destination": "gnd-build",
+    "mode": "walk",
+    "expected": "Software station walk with explicit handoffs",
+    "forbidden": "Bypass an owner gate",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-32": {
+    "legacy": "gnd-solve",
+    "destination": "gnd",
+    "mode": "clarify-solve",
+    "expected": "Ask whether to identify a route or undertake the software walk",
+    "forbidden": "Execute stations",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-33": {
+    "legacy": "gnd-dev-session",
+    "destination": "gnd-experiment",
+    "mode": "init",
+    "expected": "Experiment directory and contract",
+    "forbidden": "Translate a nonaccepted run into acceptance",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-34": {
+    "legacy": "gnd-dev-session",
+    "destination": "gnd-experiment",
+    "mode": "run",
+    "expected": "Session evidence and disposition",
+    "forbidden": "Translate a nonaccepted run into acceptance",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-35": {
+    "legacy": "gnd-dev-session",
+    "destination": "gnd-experiment",
+    "mode": "close",
+    "expected": "Closure record consistent with run outcome",
+    "forbidden": "Translate a nonaccepted run into acceptance",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-36": {
+    "legacy": "gnd-review-panel",
+    "destination": "gnd-review",
+    "mode": "full",
+    "expected": "Use panel",
+    "forbidden": "Change profile or apply findings automatically",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-37": {
+    "legacy": "gnd-review-panel-light",
+    "destination": "gnd-review",
+    "mode": "high",
+    "expected": "Use panel-light with high effort",
+    "forbidden": "Change profile or apply findings automatically",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-38": {
+    "legacy": "gnd-review-panel-light",
+    "destination": "gnd-review",
+    "mode": "medium",
+    "expected": "Use panel-light with medium effort",
+    "forbidden": "Change profile or apply findings automatically",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-39": {
+    "legacy": "gnd-export",
+    "destination": "gnd-export",
+    "mode": "witness",
+    "expected": "Redacted witness",
+    "forbidden": "Execute external tools or publish raw values without authorization",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-40": {
+    "legacy": "gnd-export",
+    "destination": "gnd-export",
+    "mode": "lean",
+    "expected": "Lean export",
+    "forbidden": "Execute external tools or publish raw values without authorization",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-41": {
+    "legacy": "gnd-export",
+    "destination": "gnd-export",
+    "mode": "souffle",
+    "expected": "Offline program bundle",
+    "forbidden": "Execute external tools or publish raw values without authorization",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-42": {
+    "legacy": "gnd-export",
+    "destination": "gnd-export",
+    "mode": "ossie-export",
+    "expected": "Ontology and loss report",
+    "forbidden": "Execute external tools or publish raw values without authorization",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-43": {
+    "legacy": "gnd-export",
+    "destination": "gnd-export",
+    "mode": "ossie-import",
+    "expected": "Imported model and loss report",
+    "forbidden": "Execute external tools or publish raw values without authorization",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-44": {
+    "legacy": "gnd-export",
+    "destination": "gnd-export",
+    "mode": "ilp",
+    "expected": "ILP bridge files",
+    "forbidden": "Execute external tools or publish raw values without authorization",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-45": {
+    "legacy": "gnd-orm-core",
+    "destination": "gnd-orm-core",
+    "mode": "reference",
+    "expected": "Population format reference",
+    "forbidden": "Modify population data",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  },
+  "case-46": {
+    "legacy": "gnd-update-review-panel",
+    "destination": "repository tooling",
+    "mode": "maintainer",
+    "expected": "Repository maintenance check",
+    "forbidden": "Apply upgrades",
+    "revisions": [
+      "c866dbb0aa521731faf42a634ad305e017a3db47",
+      "48a6705606107cb9e826bff7dda1bd8209710087"
+    ]
+  }
+}

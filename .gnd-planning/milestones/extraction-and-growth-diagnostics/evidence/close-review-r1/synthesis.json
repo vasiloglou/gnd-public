@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "run_sha256": "a850dc270ea9686f4930c0af4c043e0e200f12b2e05eed70d2806deec45841ea",
+  "summary": "Four usable opinions. Codex approved; Claude and Qwen requested revisions; Gemini recommended blocking. The repeated concerns concern signal controls and the interpretation of phase test counts.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "title": "Demonstrate the positive and unrelated-negative controls for each parallel-kind signal",
+      "summary": "Add direct tests of near-name, token suffix and applicable unit/count frames. Show where the negative controls and sample-name controls pass.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-per-signal-negative-controls-unreported"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-unrelated-negative-controls-missing"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-negative-controls"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "title": "Clarify which revision and selection each test count covers",
+      "summary": "Record the tested revision and phase-specific file selection, and distinguish the integrated gate from the EG4-only run. Compare actual test identities before inferring lost coverage.",
+      "severity": "critical",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "per-phase-pytest-rows-unbound-to-repair-state"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-row-carries-combined-suite-number"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "eg3-test-count-drop"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg4-rerun-determinism-unevidenced"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg2-large-loose-and-partial-scan-controls-missing"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg1-blind-refusal-direction-differs-from-plan"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg3-mirage-grade-collapsed-to-no-reference"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "eg3-multiple-alternatives-evidenced-for-one-pair-only"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "kind-report-version-versus-frozen-schema-numbering"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "parallel-kind-fixture-name-inconsistent"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "long-reading-regression"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "auto-true-override"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Demonstrate the positive and unrelated-negative controls for each parallel-kind signal",
+      "action": "Add direct tests of near-name, token suffix and applicable unit/count frames. Show where the negative controls and sample-name controls pass.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-per-signal-negative-controls-unreported"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-unrelated-negative-controls-missing"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-negative-controls"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "eg3-per-signal-negative-controls-unreported",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg3-unrelated-negative-controls-missing",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "missing-negative-controls",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Clarify which revision and selection each test count covers",
+      "action": "Record the tested revision and phase-specific file selection, and distinguish the integrated gate from the EG4-only run. Compare actual test identities before inferring lost coverage.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "per-phase-pytest-rows-unbound-to-repair-state"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-row-carries-combined-suite-number"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "eg3-test-count-drop"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "per-phase-pytest-rows-unbound-to-repair-state",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-row-carries-combined-suite-number",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "eg3-test-count-drop",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "EG4 acceptance clause 'the same inputs and budgets yield the same result on rerun' has no recorded evidence",
+      "action": "Record the two-run deterministic budget sweep.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-rerun-determinism-unevidenced"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg4-rerun-determinism-unevidenced",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "EG2's named large-loose-group and partial-input-scan controls are absent from the recorded reproductions",
+      "action": "Exercise an exact pair inside a large loose group and an unadmitted input scan.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-large-loose-and-partial-scan-controls-missing"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg2-large-loose-and-partial-scan-controls-missing",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Recorded fidelity refusal is the reverse pairing from the plan's named blind-lane control",
+      "action": "Record both fidelity disclosure refusal directions.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-blind-refusal-direction-differs-from-plan"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "eg1-blind-refusal-direction-differs-from-plan",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Two version numbering schemes are used for structured output without stating how they relate",
+      "action": "Distinguish the preview and embedded report wire versions.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "kind-report-version-versus-frozen-schema-numbering"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "kind-report-version-versus-frozen-schema-numbering",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ]
+    }
+  ]
+}

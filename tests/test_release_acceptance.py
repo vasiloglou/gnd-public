@@ -124,7 +124,9 @@ def test_candidate_identity_negative_controls(candidate, tmp_path, mutation):
         verify_files(copy)
 
 
-@pytest.fixture(scope='module', params=['release', 'comparison'])
+@pytest.fixture(scope='module', params=[
+    'release', pytest.param('comparison', marks=pytest.mark.comparison_wheel),
+])
 def installed(candidate, tmp_path_factory, request):
     outside = tmp_path_factory.mktemp('candidate-' + request.param).resolve()
     env = {k: v for k, v in os.environ.items()
@@ -196,8 +198,9 @@ def dev_environment(installed):
     venv = outside / 'dev'
     if not venv.exists():
         run(['uv', 'venv', '--python', sys.executable, venv], outside, env)
-        run(['uv', 'pip', 'install', '--python', venv / 'bin/python', str(wheel) + '[synth]',
-             'pytest==9.1.1', 'duckdb==1.5.5'], outside, env)
+        # Read the test dependencies from the archived source and install GND from the wheel.
+        run(['uv', 'pip', 'install', '--python', venv / 'bin/python', '--group', 'dev',
+             str(wheel) + '[synth]'], checkout, env)
     env = {**env, 'PATH': str(venv / 'bin') + os.pathsep + env.get('PATH', '')}
     return checkout, venv / 'bin/python', env, prefix
 

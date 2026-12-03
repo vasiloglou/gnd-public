@@ -1,5 +1,7 @@
 # Model a domain by dialogue
 
+Use `gnd-model` for new modeling prompts. Guided is the general default. MVP-fast batches decisions for a prototype slice. One-shot uses a rich brief. For unattended growth across documents, use `gnd-ontology`.
+
 The `gnd-model-from-text` skill turns a conversation into an executable ontology. It
 follows Halpin's **Conceptual Schema Design Procedure (CSDP)**. Your agent asks for
 concrete examples, verbalizes each elementary fact back to you, and then asks about

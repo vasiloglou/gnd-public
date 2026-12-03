@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "subject": {
+    "roots": [
+      "116bad305dbebabd9d2ba170fb25fba17d667e9f7bef13697395fdded7fe1a96",
+      "17644526a94676351bb9b5dbde54a11997a9bf5393eb493f0b975cc07b3061d3"
+    ],
+    "pins": [
+      "2375993e1704096aef234fa2bf8e102551b44ef228e9bc2eb2aee9a5dc42feaa"
+    ],
+    "origin_sha256": "cc37c872a37cf22e9e144681b2b1cc66323234ae5a38ca2b91a4780c09965d57"
+  },
+  "identity_pairs": [
+    {
+      "left": {
+        "origin": "116bad305dbebabd9d2ba170fb25fba17d667e9f7bef13697395fdded7fe1a96",
+        "fact": "gnd_fa20939f7e7d3d5fb13f7949c0cfcf6e9b9b017158d57d85d70181d1a5f2df71",
+        "row": 0,
+        "role": "winner"
+      },
+      "right": {
+        "origin": "17644526a94676351bb9b5dbde54a11997a9bf5393eb493f0b975cc07b3061d3",
+        "fact": "gnd_e6c324d9ebe3d7a02e408cc72ed2c3d440862dbd1304cf13803b805db452aa64",
+        "row": 0,
+        "role": "method"
+      },
+      "rationale": "Reviewed matching Method keys across the fixture reports."
+    },
+    {
+      "left": {
+        "origin": "116bad305dbebabd9d2ba170fb25fba17d667e9f7bef13697395fdded7fe1a96",
+        "fact": "gnd_fa20939f7e7d3d5fb13f7949c0cfcf6e9b9b017158d57d85d70181d1a5f2df71",
+        "row": 0,
+        "role": "opponent"
+      },
+      "right": {
+        "origin": "17644526a94676351bb9b5dbde54a11997a9bf5393eb493f0b975cc07b3061d3",
+        "fact": "gnd_7691775de5f46652e1a98b6108b27cb87245e771d5ca18398286ab3743a9efd9",
+        "row": 1,
+        "role": "winner"
+      },
+      "rationale": "Reviewed matching Method keys across the fixture reports."
+    }
+  ],
+  "same_results": [],
+  "lift_constraints": []
+}

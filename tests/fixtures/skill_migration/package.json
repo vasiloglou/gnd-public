@@ -1,0 +1,230 @@
+{
+  "revisions": [
+    "c866dbb0aa521731faf42a634ad305e017a3db47",
+    "48a6705606107cb9e826bff7dda1bd8209710087"
+  ],
+  "names": [
+    "gnd-adopt",
+    "gnd-authoring",
+    "gnd-codegen",
+    "gnd-conformance",
+    "gnd-consolidate",
+    "gnd-dev-session",
+    "gnd-export",
+    "gnd-extract",
+    "gnd-induce",
+    "gnd-judge-fact-types",
+    "gnd-merge-sanity",
+    "gnd-model-evolve",
+    "gnd-model-from-code",
+    "gnd-model-from-text",
+    "gnd-model-multivalued",
+    "gnd-new-project",
+    "gnd-orm-core",
+    "gnd-render-doc",
+    "gnd-review-panel",
+    "gnd-review-panel-light",
+    "gnd-solve",
+    "gnd-update-review-panel"
+  ],
+  "files": [
+    "gnd-adopt/SKILL.md",
+    "gnd-adopt/migration.schema.json",
+    "gnd-adopt/references/gsd-environment-cleanup.md",
+    "gnd-adopt/references/gsd-mapping.md",
+    "gnd-adopt/scripts/verify_migration.py",
+    "gnd-authoring/SKILL.md",
+    "gnd-authoring/review.md",
+    "gnd-codegen/SKILL.md",
+    "gnd-codegen/references/architecture-contract.md",
+    "gnd-codegen/references/codegen-contract.md",
+    "gnd-conformance/SKILL.md",
+    "gnd-conformance/references/conformance-contract.md",
+    "gnd-consolidate/SKILL.md",
+    "gnd-consolidate/references/cross-model-inputs.md",
+    "gnd-consolidate/references/nominations.md",
+    "gnd-dev-session/SKILL.md",
+    "gnd-dev-session/references/judgment-contract.md",
+    "gnd-dev-session/references/session-v7-contract.md",
+    "gnd-export/SKILL.md",
+    "gnd-export/references/count-witness-contract.md",
+    "gnd-export/references/export-contract.md",
+    "gnd-export/references/witness-contract.md",
+    "gnd-export/references/witness.schema.json",
+    "gnd-extract/SKILL.md",
+    "gnd-extract/references/extraction-contract.md",
+    "gnd-induce/SKILL.md",
+    "gnd-judge-fact-types/SKILL.md",
+    "gnd-merge-sanity/SKILL.md",
+    "gnd-merge-sanity/scripts/trace_row.py",
+    "gnd-model-evolve/SKILL.md",
+    "gnd-model-evolve/references/evolution-contract.md",
+    "gnd-model-from-code/SKILL.md",
+    "gnd-model-from-code/references/recovery-contract.md",
+    "gnd-model-from-text/SKILL.md",
+    "gnd-model-from-text/USAGE.md",
+    "gnd-model-from-text/evals/README.md",
+    "gnd-model-from-text/evals/cases.json",
+    "gnd-model-from-text/evals/expected/synthetic_good_user.orm.yaml",
+    "gnd-model-from-text/evals/fixtures/synthetic_good_user/README.md",
+    "gnd-model-from-text/evals/fixtures/synthetic_good_user/dialogue.md",
+    "gnd-model-from-text/evals/reviewability_checklist.md",
+    "gnd-model-from-text/examples/library_with_subtypes.dialogue.md",
+    "gnd-model-from-text/examples/library_with_subtypes.orm.yaml",
+    "gnd-model-from-text/examples/movie_catalog.dialogue.md",
+    "gnd-model-from-text/examples/movie_catalog.orm.yaml",
+    "gnd-model-from-text/examples/objectification_in_enrollment.dialogue.md",
+    "gnd-model-from-text/examples/objectification_in_enrollment.orm.yaml",
+    "gnd-model-from-text/examples/reference_scheme_elicitation.dialogue.md",
+    "gnd-model-from-text/examples/reference_scheme_elicitation.orm.yaml",
+    "gnd-model-from-text/references/csdp-workflow.md",
+    "gnd-model-from-text/references/dialogue-patterns.md",
+    "gnd-model-from-text/references/unattended-growth.md",
+    "gnd-model-from-text/scripts/validate_model.py",
+    "gnd-model-multivalued/SKILL.md",
+    "gnd-new-project/SKILL.md",
+    "gnd-orm-core/SKILL.md",
+    "gnd-orm-core/references/constraint-inference.md",
+    "gnd-orm-core/references/constraint-reference.md",
+    "gnd-orm-core/references/coverage-and-element-addressing.md",
+    "gnd-orm-core/references/halpin-posture.md",
+    "gnd-orm-core/references/labels.schema.json",
+    "gnd-orm-core/references/milestone-record-format.md",
+    "gnd-orm-core/references/orm-meta.schema.json",
+    "gnd-orm-core/references/population-format.md",
+    "gnd-orm-core/references/population.schema.json",
+    "gnd-orm-core/references/provenance-and-modality.md",
+    "gnd-orm-core/references/representation-format.md",
+    "gnd-orm-core/references/steps.schema.json",
+    "gnd-orm-core/references/type-evidence.schema.json",
+    "gnd-orm-core/references/type-judgements.schema.json",
+    "gnd-orm-core/references/verbalization-patterns.md",
+    "gnd-render-doc/SKILL.md",
+    "gnd-render-doc/references/rendering-contract.md",
+    "gnd-review-panel-light/SKILL.md",
+    "gnd-review-panel/SKILL.md",
+    "gnd-review-panel/references/review-contract.md",
+    "gnd-solve/SKILL.md",
+    "gnd-update-review-panel/SKILL.md",
+    "gnd-update-review-panel/agents/openai.yaml",
+    "gnd-update-review-panel/scripts/update_harnesses.py"
+  ],
+  "helpers": {
+    "gnd-adopt/migration.schema.json": "Validate GSD migration record against this schema",
+    "gnd-adopt/scripts/verify_migration.py": "python gnd-adopt/scripts/verify_migration.py --migration model.migration.json --requirements .planning/REQUIREMENTS.md --model model.orm.yaml --root .",
+    "gnd-export/references/witness.schema.json": "Validate exported witness certificate against this schema",
+    "gnd-merge-sanity/scripts/trace_row.py": "python gnd-merge-sanity/scripts/trace_row.py DEST FACT_ID ROW --source A.json --source B.json --document A.txt --document B.txt",
+    "gnd-model-from-text/scripts/validate_model.py": "python gnd-model-from-text/scripts/validate_model.py model.orm.yaml",
+    "gnd-orm-core/references/labels.schema.json": "Validate induction labels against this schema",
+    "gnd-orm-core/references/orm-meta.schema.json": "Validate ORM model against this schema",
+    "gnd-orm-core/references/population.schema.json": "Validate population document against this schema",
+    "gnd-orm-core/references/steps.schema.json": "Validate operation steps against this schema",
+    "gnd-orm-core/references/type-evidence.schema.json": "Validate discovery evidence against this schema",
+    "gnd-orm-core/references/type-judgements.schema.json": "Validate discovery judgements against this schema",
+    "gnd-update-review-panel/scripts/update_harnesses.py": "python gnd-update-review-panel/scripts/update_harnesses.py --check"
+  },
+  "plugin_roots": {
+    ".claude-plugin/plugin.json": "./src/gnd/skills/",
+    ".codex-plugin/plugin.json": "./src/gnd/skills/"
+  },
+  "legacy_modes": {
+    "gnd-adopt": [
+      "gsd"
+    ],
+    "gnd-authoring": [
+      "standalone"
+    ],
+    "gnd-codegen": [
+      "generate"
+    ],
+    "gnd-conformance": [
+      "check"
+    ],
+    "gnd-consolidate": [
+      "clarify-roots",
+      "decline",
+      "many-roots",
+      "one-root",
+      "publish",
+      "recover",
+      "union"
+    ],
+    "gnd-dev-session": [
+      "close",
+      "init",
+      "run"
+    ],
+    "gnd-export": [
+      "ilp",
+      "lean",
+      "ossie-export",
+      "ossie-import",
+      "souffle",
+      "witness"
+    ],
+    "gnd-extract": [
+      "extract"
+    ],
+    "gnd-induce": [
+      "labels"
+    ],
+    "gnd-judge-fact-types": [
+      "overlap"
+    ],
+    "gnd-merge-sanity": [
+      "receipt"
+    ],
+    "gnd-model-evolve": [
+      "preview"
+    ],
+    "gnd-model-from-code": [
+      "code",
+      "schema"
+    ],
+    "gnd-model-from-text": [
+      "cadence",
+      "clarify-text",
+      "guided",
+      "kind-trigger",
+      "mvp-fast",
+      "one-shot",
+      "shape-trigger",
+      "unattended"
+    ],
+    "gnd-model-multivalued": [
+      "multivalued"
+    ],
+    "gnd-new-project": [
+      "scaffold"
+    ],
+    "gnd-orm-core": [
+      "reference"
+    ],
+    "gnd-render-doc": [
+      "render"
+    ],
+    "gnd-review-panel": [
+      "full"
+    ],
+    "gnd-review-panel-light": [
+      "high",
+      "medium"
+    ],
+    "gnd-solve": [
+      "clarify-solve",
+      "route",
+      "walk"
+    ],
+    "gnd-update-review-panel": [
+      "maintainer"
+    ]
+  },
+  "bookmark_files": [
+    "v0.6.5-bookmarks.json",
+    "48a67056-bookmarks.json"
+  ],
+  "bookmark_digests": {
+    "v0.6.5-bookmarks.json": "5071de3b70d53bda476337f15c1200bef00fd07664629bb6c493167c2b90566e",
+    "48a67056-bookmarks.json": "581d51621ba43b0bf304aad07105fa3b0c4fba28211534f4d2574de43d0b9d3f"
+  }
+}

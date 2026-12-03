@@ -1,0 +1,11 @@
+# Scope and residuals for close review
+
+The accepted plan and delegated plan gate define nested includes for authored v6 outer roots. The version change is deliberate. V5-root direct admission remains the compatibility control. An eligible authored v5 intermediate can keep its original version and pins under a v6 parent. Flat projections do not provide reusable vocabulary snapshots. Imported unattended layers, remote paths and shared-file diamonds remain outside the scope.
+
+NI2 initially enabled the resolver for validation only. NI3 enabled the supported rooted consumers after adding the versioned record and history contracts, and reused the existing route guards. Explicit v6 re-pinning through evolution is refused. The author updates pinned files bottom-up. Historical replay checks the captured closure and any existing path components. It cannot reconstruct a historical inode. Publication authenticates the current candidate. The witness certificate binds the versioned record through its existing field. This milestone adds no public witness history-import CLI.
+
+Consolidation moves the direct file and its descendants together, preserving original basenames and parse modes. It does not prepend the entire original path to the output directory. That repair keeps the declaration within the per-edge path limit. The final fix was tested after the last independent NI3 diff review. A v6 note with no optional rationale can be flattened. The pre-existing v5 refusal for that case stays unchanged.
+
+No new Ruff diagnostic is waived. The selected historical and census lanes were not run, no live PyRel engine was exercised, and the host timings do not establish a cross-machine performance guarantee. The full default suite is owned by the integration workflow. The milestone is not merged, released or certified. Run-specific advisory findings and dispositions belong in the close record.
+
+NI4 used both authorized Claude rounds. The final wording correction concerns symlinks on an absolute input path. The published 0.7.1 CLI can have the same version string as the checkout and cannot run the example. Use a checkout containing the v6 implementation. The projection refusal demonstrates a forbidden section in this fixture. An edited and re-pinned projection can validate without preserving its original layer identities.

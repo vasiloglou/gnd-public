@@ -1,0 +1,36 @@
+{
+  "reviewed_head": "1d7557a250c8e0082079a4e95d6e9d19f2f211ff",
+  "gnd_version": "0.6.0",
+  "scope": "The final diff as submitted to Fable.",
+  "gates": [
+    {
+      "command": "python -m pytest -q tests/test_consolidation_publication.py tests/test_consolidation_measurement_review.py --tb=short",
+      "exit": 0,
+      "output": "42 passed in 23.67s"
+    },
+    {
+      "command": "python -m pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py tests/test_consolidation_measurement_review.py tests/test_consolidation_nominations.py tests/test_cross_model_consolidation.py tests/test_consolidation_publication.py tests/test_consolidation_candidates.py tests/test_consolidation_loop.py --tb=short",
+      "exit": 1,
+      "output": "1 failed, 1028 passed, 2 deselected in 166.42s (0:02:46)",
+      "finding": "Only the historical broken source-to-theory link recorded in evidence/guard-baseline.json."
+    },
+    {
+      "command": "ruff check --no-cache --output-format json",
+      "exit": 1,
+      "output": "All fourteen entries match the baseline by path, code, location and message."
+    },
+    {
+      "command": "python scripts/components_index.py --no-cache changed --base 95cdb4cf --strict",
+      "exit": 0,
+      "output": "0 to fix, 0 warning(s), 0 to reread"
+    }
+  ],
+  "layer_comparison": "The complete measured layer inventory matches the pinned baseline byte for byte, including the historical five-module import cycle.",
+  "single_root_compatibility": "All frozen CC1 fields reproduced.",
+  "discovery_work_on_issue_fixture_with_role_proposals": {
+    "forms": 4,
+    "items_per_form": 755,
+    "pairs_per_form": 19,
+    "exit_per_form": 0
+  }
+}

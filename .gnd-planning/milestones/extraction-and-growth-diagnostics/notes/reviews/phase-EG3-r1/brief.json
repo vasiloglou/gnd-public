@@ -1,0 +1,108 @@
+{
+  "base": "14ac031c",
+  "claims": [
+    "Partial sample scans cannot establish a singleton and complete scans retain structural reference distinctions. Both selected reports survive CLI replay."
+  ],
+  "created": "2026-12-01T17:18:08.198043+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/reviews/phase-EG3-r1/diff.patch",
+      "sha256": "9fb1701a78d8f6ea5502ab6b9b38a3c7646dce9c2219954f825cdc036c6bbad8"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3/cli-successors.json",
+      "sha256": "97afb7e73b848bf7278634ed84896960f607f4752d5f693c92ec7a28439033a8"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3/dynamic-query-successor.json",
+      "sha256": "65ae71914c5a10a2ebbdb74e40d5f047cbe1f872c4e0300e2d0482b2e89128f4"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "64d23f0bfa234d726dc606f444241d3e00619e6fadf3608826cfceaf9c4d7623"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "9f39000cdace14c63346a4d3e3294c4b42997611d512ef41fb6e1d7d7db758bf"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "ea9ad6fc56d55292771baf5b262be304f5561906a527c40622bb66262da7326c"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "b15f289791fae9fa7912d865b0e43feffc169a970c543b6c29dbc5e1152c46c8"
+    },
+    {
+      "path": "src/gnd/commands/evolve.py",
+      "sha256": "18e11b1d26291a3909f79f3a1457b53499346c495626221d44c19e28e764eb66"
+    },
+    {
+      "path": "src/gnd/evolve/candidates.py",
+      "sha256": "1e4dd30cb7576f0640b3c19dd5ec80e039e35eb8104e6cc5944abd032c37f2cd"
+    },
+    {
+      "path": "src/gnd/evolve/cli_service.py",
+      "sha256": "a82301c91fd446015034593d7fd687b8e2713e5523682f90ee863a3b6384588d"
+    },
+    {
+      "path": "src/gnd/evolve/kinds.py",
+      "sha256": "89734427e0d488ab702df44bfad129340bb8c44398d546f79a2a6c31234e84c5"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "3069cb8390d9e1c37b3b2ac46173d217a1455f2cc71a89343d44bcad47fd7496"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "ab57a3f7f27677df8d289a76bd18a984f69877c44fdfe96f1a87e056b739aa6b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-evolve/references/evolution-contract.md",
+      "sha256": "00eaa63350d8fdbae1ebdeaab54e03022dd3cb9822aab715b24f73d5ce828cc8"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/references/unattended-growth.md",
+      "sha256": "62db96d24a5956c35ee6e37144a3210e4ac647da6619a16745c5f2657919d802"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "625dff13979f331490f22e02500930f2074c161779f3c169dbd27cc6cc0cd09f"
+    },
+    {
+      "path": "tests/test_evolve_kind_report.py",
+      "sha256": "32105dce1b333b406e148da6ea8384563cf923c6b8bc04651892838789119e54"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "6fe2403442f972e4afb046eed15466aa4653a1068b7b53c11947caf065a29933"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "0128f2fab7a5d7f66c5107f70c6a14d73b8226666b3fa2ff560ba24e1bfcacf5"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "0ad1b5c14735d5d27164a7956806c9c37d0723717f78f5b417e69f57fc36a48a"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG4-spec.md",
+      "sha256": "8f6f43e4d0aab5dfb8b1fe925dc97a7c13116a23faa275b36df00fc254719756"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG3-spec.md",
+      "sha256": "73484de036711593ba60b7a56bdfacdb3d5ad4f936fe51afc4c7a400d4237452"
+    }
+  ],
+  "head": "9e832d384212e7b5d3668486fcc541b726428718",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/extraction-and-growth-diagnostics/notes/phase-EG4-spec.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Can legal models refute the new kind report, declared edge scope, budget, replay or compatibility? Exercise a legal input not covered by the fixtures for new token operations and branches.",
+  "subject": "phase",
+  "version": 1
+}

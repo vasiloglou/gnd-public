@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "reason": "EG4-review reviewed typed collections and runtime lookup changes",
+  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json",
+  "predecessor_sha256": "547b1fb1d2393744a19662dcebc5c91cc6a47636d97c735229ac7c3568d194eb",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/evolve/substitutions.py",
+      "fact_witnesses",
+      "final.get(current_id)",
+      1
+    ],
+    [
+      "src/gnd/evolve/substitutions.py",
+      "fact_witnesses",
+      "survivors.get(fact_id)",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9193,
+  "result_occurrences": 11339
+}

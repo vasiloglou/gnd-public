@@ -1,9 +1,13 @@
 ---
 name: gnd-conformance
-description: Checks generated-project agreement with `gnd conformance MODEL DIR` and records the evidence a codegen experiment needs before close. Use for model-code drift checks, conformance runs, or committed conformance evidence. Four assertions cover recorded derived-file digests, model currency, the constructor surface (asserted and legacy-opaque fact types present; structured-derived constructors absent), and bounded static architecture observations. Green is structural only; it establishes no extension-file integrity, tool-body behavior, or derivation-semantic correctness. Not for generation (gnd-codegen), population verification (`gnd verify`), or model authoring (gnd-model-from-text).
+description: Legacy conformance procedure for gnd-build.
 ---
 
 # GND Conformance
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-conformance. Use gnd-build for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+Canonical entry point for this procedure is [gnd-build](../gnd-build/SKILL.md).
 
 ## Summary
 
@@ -132,8 +136,8 @@ A conformance run worth citing -- close evidence for an experiment, or a drift f
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-This workflow currently refuses temporal models at exit 3 before publishing output. Use the reference above to identify the supported ordinary check/transition route; a route is an explicit user-selected handoff.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+This command refuses temporal models at exit 3 before publishing output.
 
 
 ## Fixed reference populations

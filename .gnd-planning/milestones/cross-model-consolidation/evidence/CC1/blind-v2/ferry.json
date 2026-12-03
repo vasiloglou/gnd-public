@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "terminalref0",
+      "name": "TerminalRef0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "landing",
+      "name": "Landing",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "terminalref0"
+      },
+      "description": {
+        "summary": "One arrival of a ferry at its destination terminal. Each arrival has its own identity, regardless of the number of passengers."
+      }
+    },
+    {
+      "id": "terminalref1",
+      "name": "TerminalRef1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "dockingevent",
+      "name": "DockingEvent",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "terminalref1"
+      },
+      "description": {
+        "summary": "One ferry arrival at the destination terminal. Cargo and passenger counts are properties of that arrival."
+      }
+    },
+    {
+      "id": "terminalref2",
+      "name": "TerminalRef2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "arrivalcall",
+      "name": "ArrivalCall",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "terminalref2"
+      },
+      "description": {
+        "summary": "One event recorded when a ferry arrives at the destination terminal, with a separate entry for every arrival."
+      }
+    },
+    {
+      "id": "terminalref3",
+      "name": "TerminalRef3",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "ticketscan",
+      "name": "TicketScan",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "terminalref3"
+      },
+      "description": {
+        "summary": "One scan of one passenger ticket. Several ticket scans can be associated with the same arrival."
+      }
+    }
+  ],
+  "fact_types": []
+}

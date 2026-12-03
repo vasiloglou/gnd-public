@@ -54,6 +54,11 @@ def roster_digest(observed):
 def measure(version, tmp_path, monkeypatch, selector="portable-v1", trials=None):
     # The fixture includes the external command, its state and its policy.
     # Rebuild each trial from the same pristine tree at the same absolute path.
+    # The retained coordinate matrix includes each of the four entries in the
+    # v7/v8 adapter environment (PATH, TMPDIR, LANG and LC_ALL).
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("LANG", "C")
+    monkeypatch.setenv("LC_ALL", "C")
     work = tmp_path / "work"
     work.mkdir()
     built = BUILDERS[version](work, monkeypatch)

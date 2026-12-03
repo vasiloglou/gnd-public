@@ -59,6 +59,7 @@ Both can be said in plain words ("take over the cache work from the build machin
    If the inventory is missing or its digest differs, recover the matching
    note and inventory from the leaving checkout. With GND, the receiver
    verifies the extracted prose against the current note and the shipped model.
+   For a v2 extraction sidecar, use GND 0.6.7 or later on the receiving machine.
    A waived path still appears among missing paths. When GND or the checker is
    unavailable, the report explains which optional checks ran.
    - The note's commit is missing or not in this branch: fetch, or ask which

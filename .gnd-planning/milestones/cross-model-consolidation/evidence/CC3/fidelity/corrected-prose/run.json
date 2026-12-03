@@ -1,0 +1,23 @@
+{
+  "duration_ms": 455927,
+  "total_cost_usd": 0.712377,
+  "modelUsage": {
+    "claude-sonnet-4-6": {
+      "inputTokens": 2,
+      "outputTokens": 27951,
+      "cacheReadInputTokens": 3420,
+      "cacheCreationInputTokens": 48680,
+      "webSearchRequests": 0,
+      "costUSD": 0.712377,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 20804,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 48680,
+      "canonicalModel": "claude-sonnet-4-6",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result_sha256": "d4cee067866e08439f82bd55a7f25ce880fd0b6daa536e33b122b616af6f5648"
+}

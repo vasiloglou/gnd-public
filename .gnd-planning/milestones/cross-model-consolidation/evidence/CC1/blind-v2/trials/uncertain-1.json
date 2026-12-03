@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "model_sha256": "6438b76620ef1e393fcd1fc7d7e2ed0934718b9385aa8fe66d7761ef1dc7da9a",
+  "groups": [
+    {
+      "members": ["intakeitem", "registryunit"],
+      "relation": "uncertain",
+      "rationale": "Both entities carry a single unary fact asserting an assigned author, making their observed role structures identical. However, their names suggest different administrative contexts (intake processing vs. a registry), each holds a distinct key value type with no shared identity encoding, and RegistryUnit's description explicitly states that its correspondence to any other registry is unspecified. A shared authored-item attribute alone is insufficient to establish equivalence, a subtype direction, or overlap; no supplied documents or additional role evidence resolve the ambiguity.",
+      "evidence": [
+        {
+          "member": "intakeitem",
+          "declaration": "claim_intakeitem",
+          "bearing": "supports"
+        },
+        {
+          "member": "registryunit",
+          "declaration": "claim_registryunit",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

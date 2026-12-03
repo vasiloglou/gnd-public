@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "model_sha256": "04877f93c90233c88bffbbc5bcc2c86723e71d4936701c8bd601ef7e7d52149c",
+  "groups": [
+    {
+      "members": [
+        "paper",
+        "publication",
+        "work"
+      ],
+      "relation": "equivalent",
+      "rationale": "The source text explicitly states that 'the archive calls it a work, the university a publication and the library a paper,' naming the same intellectual research contribution under three institutional labels. Each description confirms the shared identity criterion: a single research contribution indexed exactly once. Different local key encodings (local_key_0, local_key_1, local_key_2) reflect separate registry schemes, not distinct individuals. The spelling differences are purely institutional and provide no contrary evidence.",
+      "evidence": [
+        {
+          "member": "paper",
+          "declaration": "claim_paper",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        },
+        {
+          "member": "publication",
+          "declaration": "claim_publication",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        },
+        {
+          "member": "work",
+          "declaration": "claim_work",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        }
+      ]
+    },
+    {
+      "members": [
+        "edition",
+        "paper"
+      ],
+      "relation": "distinct",
+      "rationale": "The source text establishes a one-to-many relationship: 'One contribution may appear in several distinct printed editions.' An edition is a particular printed form issued on a date; a paper is the intellectual contribution itself. They denote different kinds of individual \u2014 a physical manifestation versus the work it embodies \u2014 and an edition cannot be identified with the contribution it instantiates.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        },
+        {
+          "member": "paper",
+          "declaration": "claim_paper",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        }
+      ]
+    },
+    {
+      "members": [
+        "edition",
+        "publication"
+      ],
+      "relation": "distinct",
+      "rationale": "The source text establishes a one-to-many relationship: 'One contribution may appear in several distinct printed editions.' An edition is a particular printed form issued on a date; a publication is the intellectual contribution itself as recorded by the university. They denote different kinds of individual and an edition cannot be identified with the contribution it instantiates.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        },
+        {
+          "member": "publication",
+          "declaration": "claim_publication",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        }
+      ]
+    },
+    {
+      "members": [
+        "edition",
+        "work"
+      ],
+      "relation": "distinct",
+      "rationale": "The source text establishes a one-to-many relationship: 'One contribution may appear in several distinct printed editions.' An edition is a particular printed form issued on a date; a work is the intellectual contribution itself as indexed by the archive. They denote different kinds of individual and an edition cannot be identified with the contribution it instantiates.",
+      "evidence": [
+        {
+          "member": "edition",
+          "declaration": "claim_edition",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        },
+        {
+          "member": "work",
+          "declaration": "claim_work",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "8ffdeee3ee211a788c3ebd8d8caa57da97d8d707b566562b0a1de654db86c9e7",
+            "start": 0,
+            "end": 225
+          }
+        }
+      ]
+    }
+  ]
+}

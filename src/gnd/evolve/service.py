@@ -39,6 +39,7 @@ from gnd.safefs import (
 )
 
 from . import outcomes as _outcomes
+from .kinds import DEFAULT_KIND_LIMIT, kind_evidence
 from .models import (
     EVOLUTION_READ_ONLY_PENDING,
     EVOLUTION_SCHEMA_VERSION,
@@ -67,6 +68,7 @@ from .models import (
     PopulationCheckRecord,
     ProjectLocator,
     RoleLocator,
+    SeedLocator,
     SourceDocumentLocator,
     ValidationEvidence,
     ValidationFinding,
@@ -1656,6 +1658,22 @@ class EvolutionService:
         )
         return model, document, _validation_for(model, candidate)
 
+    def seed_snapshot(self, locator, outputs=()):
+        from gnd.model import load_model_bytes_composed
+
+        from ._includes import exclude_input_outputs
+
+        path = self.allowed_project_root / locator.path
+        relative = workspace_relative(self.allowed_project_root, path, label="seed model")
+        raw = _regular_bytes(self.allowed_project_root, relative, label="seed model")
+        if sha256_hex(raw) != locator.sha256:
+            raise EvolutionError("invalid seed model digest")
+        model = _include_input(load_model_bytes_composed, raw, source=path, root=path.parent)
+        # The root and every authenticated include must survive publication.
+        root_leaf = SeedLocator(path=path.name, sha256=locator.sha256)
+        _include_input(exclude_input_outputs, path, (root_leaf, *model._included), outputs)
+        return locator, model
+
     @parse_scoped  # GO1: re-entrant, so the command line opens one scope
     def preview(
         self,
@@ -1665,6 +1683,11 @@ class EvolutionService:
         policy: str | None = None,
         populated: Sequence[str] = (),
         shape_report: bool = False,
+        kind_report: bool = False,
+        kind_limit: int = DEFAULT_KIND_LIMIT,
+        kind_version: int = 3,
+        seed=None,
+        report_collisions: bool = True,
         check_population: str | None = None,
         expected_population_sha256: str | None = None,
         previous_includes=None,
@@ -1727,18 +1750,19 @@ class EvolutionService:
         except UnicodeDecodeError as error:
             raise EvolutionError(f"model is not UTF-8: {error}") from error
 
-        # The CURRENT model is validated first, and nothing reads its parsed
-        # form before this line. `load_model` is what runs the alias/event guard
-        # (T-01-02) and the two validation layers, so parsing the live bytes
-        # ahead of it would both construct alias-bearing input the guard exists
-        # to refuse and hand the gate below a document whose shapes nothing has
-        # checked -- where `parameters: 1` raises TypeError instead of returning
-        # a refusal.
-        from ._includes import enforce_ownership, provided_history
+        # The guarded parser can identify an unsupported operation before
+        # reading dependency history. Model validation still precedes candidate
+        # processing and any inspection that assumes valid declaration shapes.
+        from ._includes import enforce_ownership, guard_nested_repin, provided_history
 
         stage = "current-model"
         before_document = None
         try:
+            if previous_includes is not None:
+                from gnd.model import parse_model_document
+
+                previous_doc = _include_input(parse_model_document, before_bytes, source=self._model_path)
+                _include_input(guard_nested_repin, previous_doc, proposal.operations)
             history = _include_input(provided_history, proposal, previous_includes)
             before_loaded_model, before_document = _load_model_document(
                 before_bytes,
@@ -1809,14 +1833,7 @@ class EvolutionService:
                 expected_population_sha256,
             ),
         )
-        # After the policy and every refusal, and read by nothing below: the
-        # report is advice (MG-R4), so it can neither pre-empt nor change one.
-        shape_values = (
-            {"shape_matches": shape_matches(before_loaded_model, candidate_model, proposal)}
-            if shape_report
-            else {}
-        )
-        # GO2: read by nothing below; a policy issue is its operation's refusal.
+        # Bind policy verdicts for either the preview or a whole-proposal refusal.
         outcome_values = (
             {"operation_outcomes": _outcomes.outcomes(proposal.operations, {
                 issue.operation_index: ("refused-by-policy", issue.cell)
@@ -1825,6 +1842,37 @@ class EvolutionService:
             else {}
         )
 
+        if canonical_sha256(before_document) == canonical_sha256(candidate_document):
+            error = EvolutionError("invalid proposal: evolve:no-change: proposal changes nothing")
+            if operation_outcomes:
+                error.outcome_refusal = OutcomeRefusalPending(
+                    gate="no-change", operation_outcomes=outcome_values["operation_outcomes"],
+                    before_model=CommittedText.from_text(before_text, media_type="application/yaml"),
+                    proposal=proposal,
+                )
+            raise error
+        # After the policy and every refusal, and read by nothing below: the
+        # report is advice (MG-R4), so it can neither pre-empt nor change one.
+        shape_values = (
+            {"shape_matches": shape_matches(before_loaded_model, candidate_model, proposal)}
+            if shape_report
+            else {}
+        )
+        if kind_report:
+            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version, seed=seed)
+        if report_collisions:
+            from gnd.vocabulary import reading_collisions
+
+            renames = (
+                (operation.locator.element_id, operation.after["id"])
+                for operation in proposal.operations
+                if isinstance(operation.locator, ElementLocator)
+                and operation.locator.collection == "fact_types"
+                and operation.kind is EvolutionOperationKind.RENAME
+            )
+            collisions = reading_collisions(candidate_model, before=before_loaded_model, renames=renames)
+            if collisions:
+                shape_values["reading_collisions"] = collisions
         verbalization_text = render_model_verbalization(candidate_model)
         before_verbalization_text = render_model_verbalization(before_loaded_model)
         before_blob = CommittedText.from_text(before_text, media_type="application/yaml")
@@ -2326,6 +2374,9 @@ class EvolutionService:
             raise EvolutionError(
                 "invalid request: --check-population differs from the reviewed preview"
             )
+        reuse = getattr(preview.kind_report, "seed_reuse", None)
+        if reuse and reuse.seed:
+            self.seed_snapshot(reuse.seed, (self.model_path,))
         proposal = preview.proposal
         proposal_id = proposal.proposal_id
         # Re-run the gate here rather than trusting the preview that carried it:

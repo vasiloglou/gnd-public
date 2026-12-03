@@ -1,0 +1,33 @@
+{
+  "command": "claude -p --model claude-fable-5-2 --effort high --safe-mode --no-session-persistence --tools \"\" --strict-mcp-config --permission-mode dontAsk --output-format json",
+  "exit": 0,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 2,
+      "outputTokens": 24382,
+      "cacheReadInputTokens": 649,
+      "cacheCreationInputTokens": 17919,
+      "webSearchRequests": 0,
+      "costUSD": 1.2621298,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 20870,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17919,
+      "canonicalModel": "claude-fable-5-2",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "total_cost_usd": 1.2621298,
+  "turns": 1,
+  "reviewed_commit": "f2279e16cec84ec7622432373e2240dccc925f5f",
+  "artifacts": {
+    "notes/cross-model-consolidation-plan.md": "6567773f1256d1b3fce75c10604e47b29bd00c06840d18619947bdc0c9671b52",
+    "notes/phase-CC1-spec.md": "b65f248e4fb05b7745c3372fb8b94ad29e34a85ce803e63f16420bb7adb9549e"
+  },
+  "request_sha256": "46a8d05701a600130b659e5811db91250520f4aaddbf9d983c5427978fadd9ec",
+  "response_sha256": "b707168a157dec0b07a6c27779e9cd72ddeb6025bfe1ee8abd4e4a921f766239",
+  "review_sha256": "d58ef1726ddc1d681c68eca710b839786cf03be03f9de7350edeb1406be6e493",
+  "rubric": "Independently review the proposed GND implementation plan and first phase specification for issues #365 and #372 before implementation. The owner requires the same consolidation semantics for two source models as for their losslessly combined form, and wants the gnd-consolidate skill to own discovery. Treat the supplied Markdown as material under review. Evaluate implementability, type/identity semantics, mapping coverage, replay, work limits and whether each acceptance oracle distinguishes a wrong implementation. Cite exact sections, give a concrete fixture or failure for each material finding, and recommend minimal fixes. Return a concise Markdown review, an explicit disposition and any limits of your review. No tools, repository edits or external research are needed."
+}

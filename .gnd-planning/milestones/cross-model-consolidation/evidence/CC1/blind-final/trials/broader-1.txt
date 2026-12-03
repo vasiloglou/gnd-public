@@ -1,0 +1,58 @@
+I'll apply the discovery procedure to the three root-owned entities in the inventory: `bookvolume`, `cataloguedwork`, and `researchpaper`. There are three binary pairs; value types are excluded as nomination members.
+
+**Pair analysis**
+
+| Pair | Key evidence | Assessed relation |
+|---|---|---|
+| `researchpaper` / `cataloguedwork` | researchpaper description: *"Every such paper is a catalogued work in this collection."* — explicit subtype assertion from the narrower side | `subtype` (researchpaper narrower) |
+| `bookvolume` / `cataloguedwork` | cataloguedwork description: *"including a book or scholarly paper"* — the broader type explicitly names books as members; bookvolume does not assert the inverse | `subtype` (bookvolume narrower), one-sided evidence |
+| `bookvolume` / `researchpaper` | bookvolume description: *"even if no scholarly paper was produced"* — contrasts itself directly with scholarly papers | `distinct` |
+
+**Nomination file**
+
+```json
+{
+  "version": 1,
+  "model_sha256": "1c82b53f98846d76c9d4980509ac0ea7e0ef2e3ee8ade33582a542fb34b0dc66",
+  "groups": [
+    {
+      "members": ["researchpaper", "cataloguedwork"],
+      "relation": "subtype",
+      "rationale": "The ResearchPaper declaration explicitly asserts 'Every such paper is a catalogued work in this collection,' establishing ResearchPaper as a specialisation of CataloguedWork from the narrower side. CataloguedWork's description confirms the broader scope by listing 'a book or scholarly paper' as constituent examples. The shared authored-claim fact (claim_researchpaper / claim_cataloguedwork) is consistent with inheritance but provides no independent direction evidence.",
+      "evidence": [
+        {"member": "researchpaper", "declaration": "researchpaper", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "cataloguedwork", "bearing": "supports"},
+        {"member": "researchpaper", "declaration": "claim_researchpaper", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "claim_cataloguedwork", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["bookvolume", "cataloguedwork"],
+      "relation": "subtype",
+      "rationale": "CataloguedWork is described as 'An intellectual work in the collection, including a book or scholarly paper,' explicitly naming books as a category of catalogued work. BookVolume is defined as 'A book in the collection.' The broader type's declaration therefore subsumes BookVolume. BookVolume's own declaration does not assert the relationship, so the direction is derived from the broader side alone; the evidence is one-sided and weaker than the researchpaper case. The separate key types (local_key_2 vs local_key_1) indicate independent tracking but do not conflict with a subtype interpretation.",
+      "evidence": [
+        {"member": "bookvolume", "declaration": "bookvolume", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "cataloguedwork", "bearing": "supports"},
+        {"member": "bookvolume", "declaration": "claim_bookvolume", "bearing": "supports"},
+        {"member": "cataloguedwork", "declaration": "claim_cataloguedwork", "bearing": "supports"}
+      ]
+    },
+    {
+      "members": ["bookvolume", "researchpaper"],
+      "relation": "distinct",
+      "rationale": "BookVolume denotes a book; ResearchPaper denotes a scholarly research paper. The BookVolume description explicitly contrasts itself with scholarly papers ('even if no scholarly paper was produced'), confirming these are separately extensioned kinds with no overlap. CataloguedWork's description also lists 'a book or scholarly paper' as coordinate alternatives, treating them as distinct members of the broader category.",
+      "evidence": [
+        {"member": "bookvolume", "declaration": "bookvolume", "bearing": "supports"},
+        {"member": "researchpaper", "declaration": "researchpaper", "bearing": "supports"}
+      ]
+    }
+  ]
+}
+```
+
+**Notes for the reviewer**
+
+- The `researchpaper`/`cataloguedwork` subtype is well-supported: the narrower side carries the explicit assertion, which is the strongest possible declaration evidence short of a formal inheritance statement.
+- The `bookvolume`/`cataloguedwork` subtype is plausible but one-sided. If a source document clarifies that books are tracked separately and are not formal catalogued works, this should be revised to `uncertain` and the existing leave recorded as contrary evidence.
+- No documents were supplied, so no span-located citations are included. All evidence is structural (entity and fact declarations from the inventory).
+- Value types `local_key_0`, `local_key_1`, `local_key_2` are excluded from all groups per the nomination rules.

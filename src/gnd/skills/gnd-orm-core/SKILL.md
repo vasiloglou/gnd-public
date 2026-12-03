@@ -14,13 +14,16 @@ validate the resulting `model.orm.yaml`.
 
 ## Workflow index
 
+Choose a [goal](../gnd/SKILL.md), [formalize one source](../gnd-formalize/SKILL.md), [grow one ontology](../gnd-ontology/SKILL.md), [populate or render](../gnd-populate/SKILL.md), or [work with independent roots](../gnd-merge/SKILL.md).
+
 Routing only. This skill acquires no workflow steps by listing them, and none of these skills may copy spec text out of `references/` — they link to it, so spec text keeps one home (D-07). Each row names the claim that workflow emits and the authority it does **not** hold, because a reader arriving from here is deciding which workflow to enter.
 
 | Workflow | Enter it when | The claim it emits — and what it never does |
 |---|---|---|
 | [`../gnd-new-project/SKILL.md`](../gnd-new-project/SKILL.md) | a repository is becoming a GND project and has no `.gnd-planning/` | a one-time scaffold — `.gnd-planning/` with its `PROJECT.md` and first milestone directory, committed. It never re-scaffolds, never writes a station record, and never touches a `.planning/` another framework owns |
 | [Author a GND theory from text](../gnd-authoring/SKILL.md) | formalize one document, independently compare its rendering, and check compression | candidate model, source-backed rows and fidelity findings |
-| [`../gnd-model-from-text/SKILL.md`](../gnd-model-from-text/SKILL.md) | no model exists yet and the source is natural language | a new `model.orm.yaml` + verbalization. It never edits an existing model — that is evolution |
+| [`../gnd-model-from-text/SKILL.md`](../gnd-model-from-text/SKILL.md) | no model exists yet and the source is natural language | a new `model.orm.yaml` + verbalization. Corpus growth can resume an existing root via gnd-ontology |
+| [`../gnd-merge-sanity/SKILL.md`](../gnd-merge-sanity/SKILL.md) | a question depends on a published merge | scoped exceptions and verified lineage back to the sources |
 | [`../gnd-consolidate/SKILL.md`](../gnd-consolidate/SKILL.md) | one grown model has redundant types or facts | located candidate groups, reviewed evolution decisions and a recoverable journal |
 | [`../gnd-model-evolve/SKILL.md`](../gnd-model-evolve/SKILL.md) | one valid model must change | a staged proposal, an accepted blast-radius report, a model CAS, and an immutable change record — four separate claims. It never regenerates linked code; a conformance drift finding is information, not permission (D-24) |
 | [`../gnd-adopt/SKILL.md`](../gnd-adopt/SKILL.md) | a GSD project is migrating to GND | a recovered model whose mapped requirements carry `imported` provenance, a verified `model.migration.json`, and a printed manual cleanup checklist. It never re-runs incrementally, never writes into `.planning/`, and never automates environment cleanup |
@@ -65,3 +68,7 @@ One reference library, and every packaged workflow skill indexed above. No row m
 The model, population and walk `.schema.json` files in `references/` are the **canonical** machine specs. The `gnd` package vendors byte-identical copies at `src/gnd/schema/`; `tests/test_schema_sync.py` asserts byte equality. To change one of them: edit the canonical copy here, then regenerate the vendored copy from it — never the other way around. The two type schemas run the other way: `gnd discover` owns `src/gnd/type-evidence.schema.json` and `src/gnd/type-judgements.schema.json`, and the copies here are read-only, regenerated from those and held byte-identical by the same test. So does the label manifest schema: `gnd measure` owns `src/gnd/labels.schema.json`, and `references/labels.schema.json` is its read-only copy.
 
 When the user selects saved external opinions, see the separate [judgment contract](../gnd-dev-session/references/judgment-contract.md); confidence grants no mechanical assurance.
+
+Goal-based workflows include [gnd-model](../gnd-model/SKILL.md), [gnd-change](../gnd-change/SKILL.md), [gnd-learn](../gnd-learn/SKILL.md), [gnd-build](../gnd-build/SKILL.md), [gnd-experiment](../gnd-experiment/SKILL.md), [gnd-review](../gnd-review/SKILL.md).
+
+For a repository upgrading to 0.7.0, use [gnd-migrate](../gnd-migrate/SKILL.md).

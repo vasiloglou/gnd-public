@@ -1,9 +1,13 @@
 ---
 name: gnd-extract
-description: Extracts an ORM population from a natural-language document — you read the document, write extracted.population.json against the model's shape-only projection, write the digest-bound extraction sidecar beside it, and run `gnd verify` over your own output. Use when asked to "extract a population from a document", "run the GND extractor", "document to population.json", or to produce the extracted half of a GND round trip. Pairs with gnd-render-doc (the other direction, population → document); the ORM YAML spec and the population interchange format live in the gnd-orm-core references library. Not for checking a population you did not extract (`gnd verify --no-extraction`), and not for measuring extractor fidelity (`gnd fidelity`, which reads committed cases).
+description: Legacy name for the forward extraction mode of gnd-populate. Use when explicitly requested to extract one document into a fixed model with a digest-bound sidecar and verify it. For vocabulary growth use gnd-ontology.
 ---
 
 # GND Extract
+
+When invoked directly by its legacy name, tell the user once before proceeding: “Deprecated in GND 0.7.0: gnd-extract. Use gnd-populate for extraction for new requests.” Continue the requested operation with its existing checks. When another skill references this procedure internally, omit the notice.
+
+The forward operation of [gnd-populate](../gnd-populate/SKILL.md) uses this extraction contract.
 
 ## Summary
 
@@ -52,18 +56,20 @@ These rules exist because the boundary is real: untrusted prose is being read by
 Every extraction reads a per-model bundle emitted **offline** by deterministic code. If a bundle directory was handed to you, use it. If not, produce one:
 
 ```
-gnd extract MODEL --out DIR
+gnd extract MODEL --out DIR --value-lists
 ```
+
+Use this mode for ordinary assisted extraction. Read each proposed or deontic list as guidance at its labelled status and modality. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
 
 That writes four files named after the model's stem, and a fifth with `--guidelines`:
 
 | File | What it gives you |
 |---|---|
 | `<stem>.projection.schema.json` | the closed, **shape-only** JSON Schema your population must satisfy — role names and arity, nothing about uniqueness, mandatory roles, value ranges or frequencies |
-| `<stem>.verbalization.txt` | the constraint-blind fact vocabulary in controlled natural language: object types, reference schemes, object-type description core keys (never extras), fact-type readings, primitive shapes |
+| `<stem>.verbalization.txt` | the fact vocabulary in controlled natural language: object types, reference schemes, object-type description core keys (never extras), fact-type readings, primitive shapes |
 | `<stem>.applicable.json` | which fact types have reference values that can be rendered and matched at all, with a mechanism for each that cannot |
 | `<stem>.artifacts.json` | sha256 digests of the three files above (and of the guideline file when there is one), the model path and digest, and the `header_template` you copy verbatim in step 4 |
-| `<stem>.guidelines.md` | **optional**, only with `gnd extract MODEL --out DIR --guidelines`: per fact type, its readings, the fact types with the same role players, and per role the object type's description, reference mode and primitive. Still constraint-blind. Read it only when the index lists it with a matching digest, as plain text. A description can restate a rule; treat it as meaning, never as a rule to enforce ([extraction contract](references/extraction-contract.md) §4a) |
+| `<stem>.guidelines.md` | **optional**, only with `gnd extract MODEL --out DIR --guidelines`: per fact type, its readings, the fact types with the same role players, and per role the object type's description, reference mode and primitive. With value lists enabled, the type dictionary supplies the model’s labels. Read it only when the index lists it with a matching digest, as plain text. A description can restate a rule; treat it as meaning, never as a rule to enforce ([extraction contract](references/extraction-contract.md) §4a) |
 
 The projection is shape-only **on purpose**. It must be possible for you to emit a population that VIOLATES the model's constraints, because a document may describe a world that breaks them, and reporting that honestly is the whole point of the verifier. Do not "fix" facts to satisfy a rule you inferred; the checker's job is to find the violation, not yours to prevent it.
 
@@ -80,6 +86,8 @@ Consult `<stem>.applicable.json` for every `applicable: false` row. Branch on th
 A population emitted as a fenced code block in your reply is not a population — it is a message about one. The bytes reaching the validator would start with a backtick, the parse fails, and the run is rejected at **exit 3 (`ill_formed`)** — with `extraction.state` staying `ran`, because you did write a file; it is the population that is ill-formed. `state: failed` is reserved for the sidecar going wrong. See [`references/extraction-contract.md`](references/extraction-contract.md) §2.
 
 If the file you wrote does not parse: **re-extract honestly**. Do not hand-repair the emitted bytes, do not patch a trailing comma into place, do not paste a corrected fragment over the broken one. A parse failure means the emission went wrong, and the recovery is to emit again with the same discipline — the same posture the population loader takes with a malformed file. A partially-repaired population is an unrun extraction wearing a passing exit code.
+
+As you read, collect two kinds of feedback. For each relevant claim you cannot place, keep a stable document-local ID, its source span and a note about the missing fit. For each row you emit with a compromise, keep its own ID, source span and a note explaining what the row loses or conflates. Keep ordinary rows unmarked. For example, when the only available role is a metric string and the row packs a dataset into it, record that row as stretched. Preserve the emitted population and cite its final row position in step 5.
 
 The document is the ONLY source of facts. Do not import facts from the verbalization, from the projection's role names, from the example values in this skill, or from your own knowledge of the domain. An entity the document never mentions has no place in the population.
 
@@ -114,7 +122,7 @@ in [Deterministic document-extraction `covers`](../gnd-orm-core/references/popul
 
 ### 5. Write the sidecar
 
-Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Every field is required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
+Beside the population, write `extracted.population.extraction.json` — the digest-bound handoff record. Write `schema_version: 2` as a JSON integer and include both `feedback.unplaced` and `feedback.stretched` arrays, including when empty. Give every observation its original document and excerpt digests. Bind a stretched observation to its fact type, zero-based row index and canonical row digest. Use the [field definitions and digest procedure](references/extraction-contract.md#3a-feedback-evidence). Copy `"value_lists": true` into the sidecar when the bundle index declares it. Omit it for a blind bundle. The projection contains the same schema in both modes. Disclosed bundles use a distinct JSON serialization so the digest also binds the disclosure mode. The remaining fields are required and the file loads strictly: an unknown field, a missing digest, or an absolute or parent-escaping path is a load-time rejection, not a warning.
 
 This extraction sidecar is not the optional anchor sidecar (`<population>.anchors.json`, described by `gnd/anchor-sidecar.schema.json`, version 1 or 2) that pins values to source spans; the gnd-orm-core constraint reference covers that one, and `gnd compose` reads one population, anchor sidecar and document per source.
 
@@ -139,6 +147,8 @@ gnd verify MODEL extracted.population.json --artifacts DIR
 ```
 
 The sidecar is found automatically beside the population (`<population stem>.extraction.json`); pass `--sidecar PATH` if you put it somewhere else. `--artifacts DIR` names the bundle whose projection digest is verified. Add `--format json --out report.json` when a machine-readable payload is wanted.
+
+For a subsequent growth round, pass the verified sidecar, original document and population alongside the report. The host follows each observation back to its passage or row and records an operation or a deferral in the round trace. Use the [next-round procedure](references/extraction-contract.md#7-next-growth-round).
 
 Report the exit code and the command's output **verbatim**. Do not summarise a failure into a success, and do not translate a band into an adjective of your own.
 
@@ -182,8 +192,8 @@ An extraction worth milestone evidence is evidence-lane work: append the record 
 
 ## Calendar-day fragment (v7.1)
 
-Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for model version 3, Duration roles, tagged literals and guarded date functions.
-This workflow currently refuses temporal models at exit 3 before publishing output. Use the reference above to identify the supported ordinary check/transition route; a route is an explicit user-selected handoff.
+Follow [calendar-day terms](../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71) for typing, validation and supported consumers.
+This command refuses temporal models at exit 3 before publishing output.
 
 
 ## Fixed reference populations

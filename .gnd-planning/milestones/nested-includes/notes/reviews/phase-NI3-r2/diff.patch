@@ -1,0 +1,1021 @@
+diff --git a/.gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json b/.gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json
+new file mode 100644
+index 00000000..68eb8ac9
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json
+@@ -0,0 +1,114 @@
++{
++  "schema_version": 1,
++  "reason": "NI3 indexes typed include-id paths, captured file metadata, and per-source publication owners. The fact and role query budget is unchanged.",
++  "predecessor": ".gnd-planning/maintenance/2026-12-02-linux-ci/admission-dynamic-query-successor.json",
++  "predecessor_sha256": "27e1a95459dad0d1e4be16dbb298cda5cfd842a61f6a42c3280d4bdc129ad3c9",
++  "added": [
++    [
++      "src/gnd/documents.py",
++      "NestedIncludedFile",
++      "tuple[str, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/_includes.py",
++      "include_snapshots",
++      "tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/consolidation_inputs.py",
++      "_seed_model",
++      "p.id_path[:len(pin.id_path)]",
++      1
++    ],
++    [
++      "src/gnd/evolve/consolidation_inputs.py",
++      "_seed_model",
++      "p.id_path[len(pin.id_path):]",
++      1
++    ],
++    [
++      "src/gnd/evolve/consolidation_inputs.py",
++      "load_bundle",
++      "root.aliases[local]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "EvolutionPreview",
++      "tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]",
++      2
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "NestedIncludeSnapshot",
++      "tuple[str, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "_EvolutionPreviewV3",
++      "tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]",
++      2
++    ],
++    [
++      "src/gnd/evolve/publication_checks.py",
++      "_publication_pins",
++      "files[p['path']]",
++      1
++    ],
++    [
++      "src/gnd/evolve/publication_model.py",
++      "build",
++      "child.id_path[:1]",
++      1
++    ],
++    [
++      "src/gnd/evolve/publication_model.py",
++      "build",
++      "mounts[outer]",
++      1
++    ]
++  ],
++  "removed": [
++    [
++      "src/gnd/evolve/_includes.py",
++      "include_snapshots",
++      "tuple[IncludeSnapshot, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "EvolutionPreview",
++      "tuple[IncludeSnapshot, ...]",
++      2
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "_EvolutionPreviewV3",
++      "tuple[IncludeSnapshot, ...]",
++      2
++    ],
++    [
++      "src/gnd/evolve/publication_checks.py",
++      "_published_schema",
++      "files[p['path']]",
++      1
++    ],
++    [
++      "src/gnd/evolve/publication_checks.py",
++      "validate_destination",
++      "files[p['path']]",
++      1
++    ],
++    [
++      "src/gnd/model_verbalization.py",
++      "_check_resolved_includes",
++      "entry.get(key)",
++      1
++    ]
++  ],
++  "result_distinct_rows": 9240,
++  "result_occurrences": 11401
++}
+diff --git a/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json b/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json
+new file mode 100644
+index 00000000..6a3f4088
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/evidence/NI4/expected.json
+@@ -0,0 +1,15 @@
++{
++  "record_format": "gnd-flattening/2",
++  "edges_per_paper": 3,
++  "declaring_paths": {
++    "paper_repository": [],
++    "benchmark_name": ["cluster"],
++    "venue_name": ["cluster", "area"],
++    "work_cites_work": ["cluster", "area", "general"]
++  },
++  "validate_shared_papers": [0, 0],
++  "validate_disjoint_copy": 0,
++  "stale_leaf": {"exit": 3, "reason": "include:hash-mismatch"},
++  "valid_after_repin": 0,
++  "flattened_child": {"exit": 3, "reason": "include:forbidden-section"}
++}
+diff --git a/.gnd-planning/milestones/nested-includes/notes/NI3-consumers.md b/.gnd-planning/milestones/nested-includes/notes/NI3-consumers.md
+new file mode 100644
+index 00000000..15498988
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/NI3-consumers.md
+@@ -0,0 +1,17 @@
++# NI3 consumer checks
++
++| Public operation | Evidence and observed binding |
++|---|---|
++| Validate, coverage and check | The four-layer paper validates. An authenticated rooted compose/check fixture also runs coverage. Check accepts the same population against a freshly flattened projection. A changed grandchild with an unchanged pin exits 3. |
++| Compose and replay | The ordinary compose entry produces the bound record from the v6 root. The checker reopens its sources and reports the independently computed record digest. |
++| Flatten | The paper record and projection satisfy the oracle committed before implementation. Updating only leaf whitespace changes all pin digests on that chain. Flat bytes, unaffected coordinates and an unedited sibling digest stay unchanged. |
++| Extract and verify | A genuine extraction bundle, header, completion sidecar and projection verify against the nested root. Mutating the grandchild invalidates verification. |
++| Witness and replay | A rooted witness binds the actual v6 flattening record and names the grandchild fact owner. Replay succeeds on the fresh pair and refuses after a descendant changes. |
++| PyRel | Default, DuckDB and LQP exports bind the independently hashed flattening record and the three-edge inventory. Each refuses a stale descendant without creating output. |
++| Judgments | A nested temporal root with a reference population accepts the original receipts. A stale child yields a binding error. Updating the intermediate and root pins invalidates the old receipt subject. |
++| Discovery and evolution | Discovery creates an authored attachment against an inherited fact. Preview, apply and finalize retain the imported vocabulary bytes. An explicit v6 re-pin proposal refuses before creating the records directory. |
++| Historical closure | Two different parents may reuse a local edge id. The complete capture reopens after deleting the temporary source directory. A missing edge, surplus edge or substituted bytes refuses. |
++| Consolidation and publication | Descendant declaration owners agree between the live finder and an inline-only union after removing the live files. Deontic notes in published source views bind the declaring grandparent's digest. |
++| Unsupported consumers | The MC1 dispatch inventory runs each fixture-driven route on both v5 and v6. Closed routes retain their original refusal and no-output checks. |
++
++Original v5 wire hashes remain covered by the NI1 pinned pair. NI3 does not introduce a v6 witness certificate version or a new public history-import CLI. The witness binds the new flat record using its existing certificate binding. Live publication requires the current candidate dependencies to verify.
+diff --git a/.gnd-planning/milestones/nested-includes/notes/phase-NI4-spec.md b/.gnd-planning/milestones/nested-includes/notes/phase-NI4-spec.md
+new file mode 100644
+index 00000000..31413cb6
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/notes/phase-NI4-spec.md
+@@ -0,0 +1,13 @@
++# NI4 · Worked example and author guidance
++
++Draft dependent on NI3 closure. The approved plan, the issue addendum, the NI1 source inventory and NI3's record contract supply the requirements. This phase changes example files, author documentation and tests. It does not change the format.
++
++## Deliverables
++
++Ship a small four-file example under examples/layered-vocabularies. The paper, cluster, area and general vocabulary each contribute named declarations. The general vocabulary owns a binary citation fact. The area can remain a v5 authoring file with its original standalone-vocabulary pin. The two higher layers use v6. A paper can mention an inherited concept directly. The example must validate and flatten with the installed CLI from a scratch directory. It must be possible to identify which layer authored each example declaration by reading the sidecar.
++
++The walk-through shows two paper roots consuming a common subtree in one directory and a paper in a disjoint directory using a byte-identical copy. Show the root-relative and declaring-file-relative paths. Use a concrete edit to the general vocabulary, show the stale-pin refusal, update the pins from the leaf outward and validate again. Preserve the original files in this demonstration by working in a fresh temporary directory. Show that importing the flattened projection refuses when it contains a forbidden section. Bind the authored layer and its descendants instead. Explain the supported use of an unattended root and the restriction on importing unattended work. Link to the normative representation reference, the CLI guide and the ordinary evolution guidance.
++
++## Exit checks
++
++The independent expected outcomes are in evidence/NI4/expected.json. Compare the CLI statuses and the v6 record fields with those outcomes. Run the documented commands from a clean temporary copy. Keep the original input files byte-identical. The demonstration should require only the installed GND command and a Python standard library. Verify the linked guidance exists. Run affected tests, the structural guards and the milestone Ruff gate. Use the selected Claude Code phase review, one round with up to one confirmation for a material repair. Milestone closure uses a separate full panel and measured evidence from all four phases.
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index f5075722..c139ec32 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1004,14 +1004,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### evolve.service
+-- does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService]. verify_nested_snapshots authenticates complete historical trees before replay.
++- does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService]. Replay supplies the authenticated before-model captures for nested dependencies.
+ - verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings, revalidate the baseline seed before apply, unchanged proposal refusal, bind requested outcomes to no-change refusals
+ - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
+ - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
+ - status: canonical
+ - modules: src/gnd/evolve/service.py, src/gnd/evolve/__init__.py, src/gnd/evolve/_includes.py
+ - uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
+-- used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, evolve.schema, examples.expense_evolution, export.ilp_service
++- used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
+ - part_of: subsystem.evolve
+ - tests: tests/test_growth_feedback_repairs.py, tests/test_model_evolution.py, tests/test_evolution_conformance.py, tests/test_evolve_loading.py, tests/test_public_evolution_legacy_readers.py, tests/test_public_evolution_drift_readers.py
+ - checked: partial
+@@ -1019,13 +1019,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### evolve.schema
+-- does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records. NestedIncludeSnapshot records a full include-id path and authenticated content.
++- does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records. NestedIncludeSnapshot records a full include-id path and authenticated content. nested_snapshot_bytes and verify_nested_snapshots check the bounded tree.
+ - verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings, KindCitation, KindPurpose, KindReportV3, SeedFinding, SeedLocator, SeedReuse, name the no-change outcome refusal gate
+ - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
+ - out: Closed frozen Pydantic evidence records and canonical identity digests.
+ - status: canonical
+ - modules: src/gnd/evolve/models.py
+-- uses: evolve.service, infra.errors, infra.input_policy, model.loading
++- uses: infra.errors, infra.input_policy, model.loading, model.validation
+ - used_by: discover.fact_types, discover.output, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
+ - part_of: subsystem.evolve
+ - tests: tests/test_model_evolution.py, tests/test_public_evolution_version_graph.py, tests/test_public_evolution_legacy_readers.py, tests/test_evolve_shape_matches.py, tests/test_evolve_additive_policy.py
+@@ -1127,7 +1127,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### evolve.command
+-- does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
++- does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance. Reject v6 re-pin proposals before reading previous-include files.
+ - verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons, display the seed comparison reference type
+ - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
+ - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
+@@ -1958,21 +1958,21 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - status: canonical
+ - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
+ - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+-- used_by: evolve.candidates, evolve.command, evolve.consolidation, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
++- used_by: evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
+ - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py
+ - checked: partial
+ - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.
+ 
+ 
+ ### model.json_document
+-- does: Normalize parsed model values and serialize validated models for byte intake [json_document, model_wire].
++- does: Normalize parsed model values and serialize validated models for byte intake [json_document, model_wire]. Preserve an omitted optional note rationale in the v6 re-entry document.
+ - verbs: model wire, model re-entry serialization, json_document, plain document, JSON values, YAML conversion, canonical input, nonfinite float, string keys, tagged scalar, timestamp refusal, binary refusal, encodable document, model value error, normalize collections, preserve YAML values
+ - in: Parsed model document; refusal and JSON-encodable compatibility switches.
+ - out: Plain Python document or ModelValueError naming the offending path and value kind.
+ - status: canonical
+ - modules: src/gnd/model/_documents.py
+ - uses: (none)
+-- used_by: export.ossie, model.loading, model.ossie_import, witness.schema
++- used_by: cli.api, export.ossie, model.loading, model.ossie_import, witness.schema
+ - tests: tests/test_evolve_loading.py
+ - notes: Strict JSON-domain conversion, permissive YAML preservation and JSON-encoder compatibility share one recursive walk with explicit switches. gnd.model re-exports json_document. model_wire omits loader-only defaults for re-entry and preserves the historical witness import.
+ 
+@@ -2282,7 +2282,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - out: report dictionaries or complete model review text; optional in-process receipt or session feedback
+ - status: canonical
+ - modules: src/gnd/api.py
+-- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
++- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ - part_of: subsystem.check
+ - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index 45a42f39..3c2461f0 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -728,7 +728,7 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/checker/_reports.py -> src/gnd/proof_kernel.py`
+ 
+ ### cli.api
+-- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
++- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ 
+ #### cli.api -> api.graph_paths
+@@ -802,6 +802,9 @@ Generated by `scripts/components_index.py`.
+ #### cli.api -> model.extraction_vocabulary
+ - `src/gnd/api.py -> src/gnd/vocabulary.py`
+ 
++#### cli.api -> model.json_document
++- `src/gnd/api.py -> src/gnd/model/_documents.py`
++
+ #### cli.api -> model.loading
+ - `src/gnd/api.py -> src/gnd/model/__init__.py`
+ - `src/gnd/api.py -> src/gnd/model/_includes.py`
+@@ -2143,12 +2146,9 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/evolve/summary.py -> src/gnd/input_policy.py`
+ 
+ ### evolve.schema
+-- uses: evolve.service, infra.errors, infra.input_policy, model.loading
++- uses: infra.errors, infra.input_policy, model.loading, model.validation
+ - used_by: discover.fact_types, discover.output, evolve.command, evolve.consolidation, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.round_summary, evolve.service, evolve.shape_matches, examples.expense_evolution
+ 
+-#### evolve.schema -> evolve.service
+-- `src/gnd/evolve/models.py -> src/gnd/evolve/_includes.py`
+-
+ #### evolve.schema -> infra.errors
+ - `src/gnd/evolve/models.py -> src/gnd/errors.py`
+ 
+@@ -2159,9 +2159,12 @@ Generated by `scripts/components_index.py`.
+ - `src/gnd/evolve/models.py -> src/gnd/model/__init__.py`
+ - `src/gnd/evolve/models.py -> src/gnd/model/_includes.py`
+ 
++#### evolve.schema -> model.validation
++- `src/gnd/evolve/models.py -> src/gnd/model/_validation.py`
++
+ ### evolve.service
+ - uses: conformance.report, conformance.service, evolve.operation_outcomes, evolve.policy, evolve.population_check, evolve.schema, evolve.shape_matches, infra.artifacts, infra.errors, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, model.document, model.extraction_vocabulary, model.loading, model.query_index, model.reference_binding, model.reference_resolution, model.validation, model.verbalization
+-- used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, evolve.schema, examples.expense_evolution, export.ilp_service
++- used_by: discover.narrow, discover.output, discover.service, evolve.command, evolve.consolidation, examples.expense_evolution, export.ilp_service
+ 
+ #### evolve.service -> conformance.report
+ - `src/gnd/evolve/service.py -> src/gnd/conformance/report.py`
+@@ -4570,7 +4573,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.json_document
+ - uses: (none)
+-- used_by: export.ossie, model.loading, model.ossie_import, witness.schema
++- used_by: cli.api, export.ossie, model.loading, model.ossie_import, witness.schema
+ 
+ ### model.labels
+ - uses: (none)
+@@ -4854,7 +4857,7 @@ Generated by `scripts/components_index.py`.
+ 
+ ### model.validation
+ - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
+-- used_by: evolve.candidates, evolve.command, evolve.consolidation, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
++- used_by: evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, model.loading, model.operation_obligations, semantics.extensions, witness.service
+ 
+ #### model.validation -> check.universe
+ - `src/gnd/model/_guarded.py -> src/gnd/universe.py`
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 391cbcb4..dbac8416 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -115,28 +115,28 @@ Stable in-process access to GND validation and checking reports.
+ | `CheckReceipt` | class | 138 | Proof, held in this process only, that GND checked a population against a model. |
+ | `ReceiptRefused` | class(ValueError) | 166 | A checked pre-state receipt cannot be reused for this transition. |
+ | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
+-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 682 | Validate a model path or reuse a loaded model, returning its report. |
+-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 694 | Check one population and return the same payload emitted by the CLI. |
+-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 767 | Count bounded directed paths in explicitly covered asserted graph relations. |
+-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 775 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 783 | Check a snapshot and select bounded derived rows from that execution. |
+-| `snapshot_verdict(report) -> dict[str, Any]` | function | 848 | Interpret an existing versioned check report without evaluating a population. |
+-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 903 | Read two models and optionally one directory of population documents. |
+-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1095 | Public population sentence view; applied redaction is the default. |
+-| `compose(model, directory) -> dict[str, Any]` | function | 1123 | Compose a composition directory's sources into one population (CT2). |
+-| `verbalize_model(model, *, for_growth) -> str` | function | 1184 | Render the complete model for review, or its canonical growth-prompt inventory. |
+-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1206 | Render derived fact types' rules in GND's controlled language. |
+-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1249 | Audit a declared post, or compute it when ``post`` is omitted. |
+-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1278 | Evaluate saved opinions without obtaining any external judgment. |
+-| `EvaluationSession` | class | 1395 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1419 | (no docstring) |
+-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1434 | (no docstring) |
+-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1442 | (no docstring) |
+-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1452 | Validate whole ordered relation replacements between evaluations. |
+-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1461 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+-| `EvaluationSession.reset(self) -> None` | method | 1473 | (no docstring) |
+-| `EvaluationSession.close(self) -> None` | method | 1476 | (no docstring) |
+-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1479 | (no docstring) |
++| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 684 | Validate a model path or reuse a loaded model, returning its report. |
++| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 696 | Check one population and return the same payload emitted by the CLI. |
++| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 769 | Count bounded directed paths in explicitly covered asserted graph relations. |
++| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 777 | Check supported constraints against an existing read-only local DuckDB snapshot. |
++| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 785 | Check a snapshot and select bounded derived rows from that execution. |
++| `snapshot_verdict(report) -> dict[str, Any]` | function | 850 | Interpret an existing versioned check report without evaluating a population. |
++| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 905 | Read two models and optionally one directory of population documents. |
++| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1097 | Public population sentence view; applied redaction is the default. |
++| `compose(model, directory) -> dict[str, Any]` | function | 1125 | Compose a composition directory's sources into one population (CT2). |
++| `verbalize_model(model, *, for_growth) -> str` | function | 1186 | Render the complete model for review, or its canonical growth-prompt inventory. |
++| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1208 | Render derived fact types' rules in GND's controlled language. |
++| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1251 | Audit a declared post, or compute it when ``post`` is omitted. |
++| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1280 | Evaluate saved opinions without obtaining any external judgment. |
++| `EvaluationSession` | class | 1397 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
++| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1421 | (no docstring) |
++| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1436 | (no docstring) |
++| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1444 | (no docstring) |
++| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1454 | Validate whole ordered relation replacements between evaluations. |
++| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1463 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
++| `EvaluationSession.reset(self) -> None` | method | 1475 | (no docstring) |
++| `EvaluationSession.close(self) -> None` | method | 1478 | (no docstring) |
++| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1481 | (no docstring) |
+ 
+ ## gnd.applicability — `src/gnd/applicability.py`
+ Components: check.applicability
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index a39283d5..181e3f4e 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -16,20 +16,20 @@ Ownership and authenticated evolution history; resolution stays in model.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `IncludeInputError` | class(Exception) | 25 | An include evolution input, rather than a stale model CAS, was refused. |
+-| `enforce_ownership(model, document, operations) -> None` | function | 29 | (no docstring) |
+-| `owned_impact(document, changed_ids, *, all_roots) -> tuple` | function | 96 | Conservative semantic dependencies, with one iterative policy for every owned root. |
+-| `include_snapshots(model) -> tuple[IncludeSnapshot \| NestedIncludeSnapshot, ...]` | function | 144 | (no docstring) |
+-| `verify_nested_snapshots(document, snapshots)` | function | 174 | (no docstring) |
+-| `historical_bytes(proposal, snapshots) -> dict[str, bytes]` | function | 181 | (no docstring) |
+-| `previous_bindings(document, bindings) -> dict[str, str]` | function | 203 | (no docstring) |
+-| `AttachmentReplay` | class | 219 | Index authored attachment constraints once; materialize deletions only at the end. |
+-| `AttachmentReplay.apply(self, operation)` | method | 247 | (no docstring) |
+-| `AttachmentReplay.finish(self)` | method | 291 | (no docstring) |
+-| `included_delta(before, candidate) -> frozenset[str]` | function | 303 | (no docstring) |
+-| `augment_radius(radius, proposal, before, candidate, changed_ids)` | function | 340 | (no docstring) |
+-| `provided_history(proposal, values)` | function | 368 | (no docstring) |
+-| `exclude_input_outputs(model_path, declarations, outputs)` | function | 382 | Refuse declared dependency spellings and existing aliases before writing. |
+-| `included_hosts(model)` | function | 407 | Verified included fact-type identities for replay and proposal writers. |
++| `guard_nested_repin(document, operations)` | function | 29 | (no docstring) |
++| `enforce_ownership(model, document, operations) -> None` | function | 35 | (no docstring) |
++| `owned_impact(document, changed_ids, *, all_roots) -> tuple` | function | 100 | Conservative semantic dependencies, with one iterative policy for every owned root. |
++| `include_snapshots(model) -> tuple[IncludeSnapshot \| NestedIncludeSnapshot, ...]` | function | 148 | (no docstring) |
++| `historical_bytes(proposal, snapshots) -> dict[str, bytes]` | function | 166 | (no docstring) |
++| `previous_bindings(document, bindings) -> dict[str, str]` | function | 188 | (no docstring) |
++| `AttachmentReplay` | class | 204 | Index authored attachment constraints once; materialize deletions only at the end. |
++| `AttachmentReplay.apply(self, operation)` | method | 232 | (no docstring) |
++| `AttachmentReplay.finish(self)` | method | 276 | (no docstring) |
++| `included_delta(before, candidate) -> frozenset[str]` | function | 288 | (no docstring) |
++| `augment_radius(radius, proposal, before, candidate, changed_ids)` | function | 325 | (no docstring) |
++| `provided_history(proposal, values)` | function | 353 | (no docstring) |
++| `exclude_input_outputs(model_path, declarations, outputs)` | function | 367 | Refuse declared dependency spellings and existing aliases before writing. |
++| `included_hosts(model)` | function | 392 | Verified included fact-type identities for replay and proposal writers. |
+ 
+ ## gnd.evolve.candidates — `src/gnd/evolve/candidates.py`
+ Components: evolve.candidates
+@@ -138,77 +138,79 @@ Closed evidence models for staged ORM evolution.
+ | `IncludeLocator.reference(self) -> str` | method | 231 | (no docstring) |
+ | `IncludeSnapshot` | class(_ClosedFrozenModel) | 245 | (no docstring) |
+ | `NestedIncludeSnapshot` | class(_ClosedFrozenModel) | 259 | (no docstring) |
+-| `ElementLocator` | class(_ClosedFrozenModel) | 272 | One top-level, id-addressed model element. |
+-| `ElementLocator.reference(self) -> str` | method | 284 | (no docstring) |
+-| `RoleLocator` | class(_ClosedFrozenModel) | 288 | (no docstring) |
+-| `RoleLocator.reference(self) -> str` | method | 293 | (no docstring) |
+-| `ConstraintLocator` | class(_ClosedFrozenModel) | 297 | (no docstring) |
+-| `ConstraintLocator.reference(self) -> str` | method | 313 | (no docstring) |
+-| `ModelIdentityLocator` | class(_ClosedFrozenModel) | 320 | The atomic top-level ``version``/``model_id`` identity pair. |
+-| `ModelIdentityLocator.reference(self) -> str` | method | 325 | (no docstring) |
+-| `SourceDocumentLocator` | class(_ClosedFrozenModel) | 329 | One declared ``source.documents`` entry of an unattended model, by its digest (UG3). |
+-| `SourceDocumentLocator.reference(self) -> str` | method | 338 | (no docstring) |
+-| `EvolutionOperation` | class(_ClosedFrozenModel) | 367 | (no docstring) |
+-| `EvolutionOperation.reference(self) -> str` | method | 462 | (no docstring) |
+-| `breaking_operations(operations) -> bool` | function | 466 | (no docstring) |
+-| `EvolutionOperationAudit` | class(_ClosedFrozenModel) | 471 | Who requested an operation; never a constraint provenance source. |
+-| `ArtifactLocator` | class(_ClosedFrozenModel) | 498 | A digest-bound, explicitly supplied downstream artifact reference. |
+-| `ArtifactLocator.reference(self) -> str` | method | 534 | (no docstring) |
+-| `LinkedProject` | class(_ClosedFrozenModel) | 588 | Normalized linked-project view preserving its selected wire coordinate. |
+-| `NarrowedFrom` | class(_ClosedFrozenModel) | 629 | GO3 (#227): the proposal a narrowed proposal was cut from, by id and sha256. |
+-| `EvolutionProposal` | class(_ClosedFrozenModel) | 669 | (no docstring) |
+-| `EvolutionProposal.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 684 | (no docstring) |
+-| `EvolutionProposal.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 700 | (no docstring) |
+-| `EvolutionProposal.proposal_sha256(self) -> str` | method | 747 | (no docstring) |
+-| `ValidationFinding` | class(_ClosedFrozenModel) | 751 | (no docstring) |
+-| `ValidationEvidence` | class(_ClosedFrozenModel) | 758 | (no docstring) |
+-| `BlastRadiusEntry` | class(_ClosedFrozenModel) | 764 | (no docstring) |
+-| `BlastRadiusReport` | class(_ClosedFrozenModel) | 816 | (no docstring) |
+-| `ReadingCollision` | class(_ClosedFrozenModel) | 838 | (no docstring) |
+-| `EvolutionPolicyGapError` | class(Exception) | 913 | A locator kind the additive policy has no rule for (UG3, exit 3 by type). |
+-| `PolicyIssue` | class(_ClosedFrozenModel) | 925 | One operation the additive policy refused, by index, locator and cell. |
+-| `OperationOutcome` | class(_ClosedFrozenModel) | 963 | One operation's outcome (GO2). ``detail`` names ids, rule ids and verdict |
+-| `OutcomeRefusal` | class(_ClosedFrozenModel) | 996 | The refusal that stopped a preview (GO2): its gate, its exit and its |
+-| `EvolutionOutcomeReport` | class(_ClosedFrozenModel) | 1005 | GO2: the outcome of every operation of a proposal no preview was written |
+-| `read_evolution_outcome_report_document(document) -> EvolutionOutcomeReport` | function | 1023 | The closed reader of an outcome report: any other JSON is a named refusal. |
+-| `PopulationAdmission` | class(_ClosedFrozenModel) | 1045 | One populated-constraint operation the supplied population cleared (UG2). |
+-| `PopulationCheckRecord` | class(_ClosedFrozenModel) | 1053 | What a `--check-population` admission rested on: digests and ids only (UG2). |
+-| `ShapeMember` | class(_ClosedFrozenModel) | 1071 | One fact type in a shape group: its id and readings (MG3). |
+-| `ShapeAdded` | class(ShapeMember) | 1079 | A fact type the proposal adds, with the operation that adds it. |
+-| `ShapeReference` | class(_ClosedFrozenModel) | 1085 | How one entity role player is identified, from ``reference_identity``. |
+-| `ShapeGroup` | class(_ClosedFrozenModel) | 1099 | Every fact type sharing one role-player signature with an added one. |
+-| `KindWork` | class(_ClosedFrozenModel) | 1147 | (no docstring) |
+-| `KindEntity` | class(_ClosedFrozenModel) | 1153 | (no docstring) |
+-| `KindAlternative` | class(_ClosedFrozenModel) | 1164 | (no docstring) |
+-| `KindReport` | class(_ClosedFrozenModel) | 1170 | (no docstring) |
+-| `SubstitutionWork` | class(KindWork) | 1179 | (no docstring) |
+-| `FactMatch` | class(_ClosedFrozenModel) | 1183 | (no docstring) |
+-| `KindReportV2` | class(KindReport) | 1197 | (no docstring) |
+-| `SeedLocator` | class(_ClosedFrozenModel) | 1203 | (no docstring) |
+-| `KindCitation` | class(_ClosedFrozenModel) | 1214 | (no docstring) |
+-| `KindPurpose` | class(_ClosedFrozenModel) | 1221 | (no docstring) |
+-| `SeedFinding` | class(_ClosedFrozenModel) | 1227 | (no docstring) |
+-| `SeedReuse` | class(_ClosedFrozenModel) | 1239 | (no docstring) |
+-| `KindReportV3` | class(KindReportV2) | 1246 | (no docstring) |
+-| `EvolutionPreview` | class(_ClosedFrozenModel) | 1267 | (no docstring) |
+-| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1293 | (no docstring) |
+-| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1311 | (no docstring) |
+-| `EvolutionIntent` | class(_ClosedFrozenModel) | 1453 | Normalized staged intent selected by its enclosing schema version. |
+-| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1473 | (no docstring) |
+-| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1489 | (no docstring) |
+-| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1516 | Durable identity required to finish exact post-CAS leaves. |
+-| `CASEvidence` | class(_ClosedFrozenModel) | 1561 | (no docstring) |
+-| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1630 | Normalized conformance leaf; its caller owns the wire-version choice. |
+-| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1657 | (no docstring) |
+-| `EvolutionRecord` | class(_EvolutionRecordBase) | 1724 | (no docstring) |
+-| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1729 | (no docstring) |
+-| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1747 | (no docstring) |
+-| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1785 | Read one proposal after selecting its closed wire graph by envelope version. |
+-| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1791 | Read one preview after selecting its closed wire graph by envelope version. |
+-| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1797 | Read one staged intent through its explicit enclosing version. |
+-| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1803 | Read one pending-finalization claim through its closed envelope. |
+-| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1819 | Read one record after selecting its nested conformance graph by version. |
+-| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1825 | Read a standalone leaf using only its caller-supplied envelope version. |
++| `nested_snapshot_bytes(snapshots)` | function | 272 | (no docstring) |
++| `verify_nested_snapshots(document, snapshots)` | function | 296 | (no docstring) |
++| `ElementLocator` | class(_ClosedFrozenModel) | 305 | One top-level, id-addressed model element. |
++| `ElementLocator.reference(self) -> str` | method | 317 | (no docstring) |
++| `RoleLocator` | class(_ClosedFrozenModel) | 321 | (no docstring) |
++| `RoleLocator.reference(self) -> str` | method | 326 | (no docstring) |
++| `ConstraintLocator` | class(_ClosedFrozenModel) | 330 | (no docstring) |
++| `ConstraintLocator.reference(self) -> str` | method | 346 | (no docstring) |
++| `ModelIdentityLocator` | class(_ClosedFrozenModel) | 353 | The atomic top-level ``version``/``model_id`` identity pair. |
++| `ModelIdentityLocator.reference(self) -> str` | method | 358 | (no docstring) |
++| `SourceDocumentLocator` | class(_ClosedFrozenModel) | 362 | One declared ``source.documents`` entry of an unattended model, by its digest (UG3). |
++| `SourceDocumentLocator.reference(self) -> str` | method | 371 | (no docstring) |
++| `EvolutionOperation` | class(_ClosedFrozenModel) | 400 | (no docstring) |
++| `EvolutionOperation.reference(self) -> str` | method | 495 | (no docstring) |
++| `breaking_operations(operations) -> bool` | function | 499 | (no docstring) |
++| `EvolutionOperationAudit` | class(_ClosedFrozenModel) | 504 | Who requested an operation; never a constraint provenance source. |
++| `ArtifactLocator` | class(_ClosedFrozenModel) | 531 | A digest-bound, explicitly supplied downstream artifact reference. |
++| `ArtifactLocator.reference(self) -> str` | method | 567 | (no docstring) |
++| `LinkedProject` | class(_ClosedFrozenModel) | 621 | Normalized linked-project view preserving its selected wire coordinate. |
++| `NarrowedFrom` | class(_ClosedFrozenModel) | 662 | GO3 (#227): the proposal a narrowed proposal was cut from, by id and sha256. |
++| `EvolutionProposal` | class(_ClosedFrozenModel) | 702 | (no docstring) |
++| `EvolutionProposal.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 717 | (no docstring) |
++| `EvolutionProposal.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 733 | (no docstring) |
++| `EvolutionProposal.proposal_sha256(self) -> str` | method | 780 | (no docstring) |
++| `ValidationFinding` | class(_ClosedFrozenModel) | 784 | (no docstring) |
++| `ValidationEvidence` | class(_ClosedFrozenModel) | 791 | (no docstring) |
++| `BlastRadiusEntry` | class(_ClosedFrozenModel) | 797 | (no docstring) |
++| `BlastRadiusReport` | class(_ClosedFrozenModel) | 849 | (no docstring) |
++| `ReadingCollision` | class(_ClosedFrozenModel) | 871 | (no docstring) |
++| `EvolutionPolicyGapError` | class(Exception) | 946 | A locator kind the additive policy has no rule for (UG3, exit 3 by type). |
++| `PolicyIssue` | class(_ClosedFrozenModel) | 958 | One operation the additive policy refused, by index, locator and cell. |
++| `OperationOutcome` | class(_ClosedFrozenModel) | 996 | One operation's outcome (GO2). ``detail`` names ids, rule ids and verdict |
++| `OutcomeRefusal` | class(_ClosedFrozenModel) | 1029 | The refusal that stopped a preview (GO2): its gate, its exit and its |
++| `EvolutionOutcomeReport` | class(_ClosedFrozenModel) | 1038 | GO2: the outcome of every operation of a proposal no preview was written |
++| `read_evolution_outcome_report_document(document) -> EvolutionOutcomeReport` | function | 1056 | The closed reader of an outcome report: any other JSON is a named refusal. |
++| `PopulationAdmission` | class(_ClosedFrozenModel) | 1078 | One populated-constraint operation the supplied population cleared (UG2). |
++| `PopulationCheckRecord` | class(_ClosedFrozenModel) | 1086 | What a `--check-population` admission rested on: digests and ids only (UG2). |
++| `ShapeMember` | class(_ClosedFrozenModel) | 1104 | One fact type in a shape group: its id and readings (MG3). |
++| `ShapeAdded` | class(ShapeMember) | 1112 | A fact type the proposal adds, with the operation that adds it. |
++| `ShapeReference` | class(_ClosedFrozenModel) | 1118 | How one entity role player is identified, from ``reference_identity``. |
++| `ShapeGroup` | class(_ClosedFrozenModel) | 1132 | Every fact type sharing one role-player signature with an added one. |
++| `KindWork` | class(_ClosedFrozenModel) | 1180 | (no docstring) |
++| `KindEntity` | class(_ClosedFrozenModel) | 1186 | (no docstring) |
++| `KindAlternative` | class(_ClosedFrozenModel) | 1197 | (no docstring) |
++| `KindReport` | class(_ClosedFrozenModel) | 1203 | (no docstring) |
++| `SubstitutionWork` | class(KindWork) | 1212 | (no docstring) |
++| `FactMatch` | class(_ClosedFrozenModel) | 1216 | (no docstring) |
++| `KindReportV2` | class(KindReport) | 1230 | (no docstring) |
++| `SeedLocator` | class(_ClosedFrozenModel) | 1236 | (no docstring) |
++| `KindCitation` | class(_ClosedFrozenModel) | 1247 | (no docstring) |
++| `KindPurpose` | class(_ClosedFrozenModel) | 1254 | (no docstring) |
++| `SeedFinding` | class(_ClosedFrozenModel) | 1260 | (no docstring) |
++| `SeedReuse` | class(_ClosedFrozenModel) | 1272 | (no docstring) |
++| `KindReportV3` | class(KindReportV2) | 1279 | (no docstring) |
++| `EvolutionPreview` | class(_ClosedFrozenModel) | 1300 | (no docstring) |
++| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1326 | (no docstring) |
++| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1344 | (no docstring) |
++| `EvolutionIntent` | class(_ClosedFrozenModel) | 1484 | Normalized staged intent selected by its enclosing schema version. |
++| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1504 | (no docstring) |
++| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1520 | (no docstring) |
++| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1547 | Durable identity required to finish exact post-CAS leaves. |
++| `CASEvidence` | class(_ClosedFrozenModel) | 1592 | (no docstring) |
++| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1661 | Normalized conformance leaf; its caller owns the wire-version choice. |
++| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1688 | (no docstring) |
++| `EvolutionRecord` | class(_EvolutionRecordBase) | 1755 | (no docstring) |
++| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1760 | (no docstring) |
++| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1778 | (no docstring) |
++| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1816 | Read one proposal after selecting its closed wire graph by envelope version. |
++| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1822 | Read one preview after selecting its closed wire graph by envelope version. |
++| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1828 | Read one staged intent through its explicit enclosing version. |
++| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1834 | Read one pending-finalization claim through its closed envelope. |
++| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1850 | Read one record after selecting its nested conformance graph by version. |
++| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1856 | Read a standalone leaf using only its caller-supplied envelope version. |
+ 
+ ## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
+ Components: evolve.candidates
+@@ -299,12 +301,12 @@ Build a destination ORM model and reversible occurrence mappings in memory.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Destination` | class | 31 | (no docstring) |
+-| `Destination.allocate(self, proposed)` | method | 221 | (no docstring) |
+-| `Destination.generated(self, kind, *parts)` | method | 229 | (no docstring) |
+-| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 510 | (no docstring) |
+-| `Destination.mapped(self, group)` | method | 613 | (no docstring) |
+-| `Destination.build(self, groups)` | method | 850 | (no docstring) |
++| `Destination` | class | 32 | (no docstring) |
++| `Destination.allocate(self, proposed)` | method | 222 | (no docstring) |
++| `Destination.generated(self, kind, *parts)` | method | 230 | (no docstring) |
++| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 511 | (no docstring) |
++| `Destination.mapped(self, group)` | method | 614 | (no docstring) |
++| `Destination.build(self, groups)` | method | 851 | (no docstring) |
+ 
+ ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
+ Components: evolve.consolidation
+@@ -343,12 +345,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
+ | `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
+ | `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
+ | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
+-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2270 | Report one staged pending finalization that has no completed record. |
+-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2324 | Refuse to start a *new* evolution over an incomplete published one. |
+-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2346 | Stage immutable evidence and publish only the candidate model CAS. |
+-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2607 | (no docstring) |
+-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2613 | (no docstring) |
+-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2617 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
++| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2275 | Report one staged pending finalization that has no completed record. |
++| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2329 | Refuse to start a *new* evolution over an incomplete published one. |
++| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2351 | Stage immutable evidence and publish only the candidate model CAS. |
++| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2612 | (no docstring) |
++| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2618 | (no docstring) |
++| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2622 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+ 
+ ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
+ Components: evolve.shape_matches
+diff --git a/src/gnd/api.py b/src/gnd/api.py
+index 3f95cca3..a7c6af2c 100644
+--- a/src/gnd/api.py
++++ b/src/gnd/api.py
+@@ -307,7 +307,9 @@ def _run_validate_raw(
+         if coordinate is None:
+             document = model.model_dump(exclude={"warnings"})
+             if model.version == 6 and model.includes:
+-                issues = model_module._model_warnings(document, model._provenance)
++                from gnd.model._documents import model_wire
++
++                issues = model_module._model_warnings(model_wire(model), model._provenance)
+             else:
+                 issues = model_module.semantic_validate(document)
+             errors = [issue for issue in issues if issue.severity == "error"]
+diff --git a/src/gnd/evolve/_includes.py b/src/gnd/evolve/_includes.py
+index 9009e42a..09253059 100644
+--- a/src/gnd/evolve/_includes.py
++++ b/src/gnd/evolve/_includes.py
+@@ -1,12 +1,11 @@
+ """Ownership and authenticated evolution history; resolution stays in model."""
+ from __future__ import annotations
+ 
+-import json
+ from collections import Counter
+ from collections.abc import Mapping, Sequence
+ 
+ from gnd.documents import Model, NestedIncludedFile
+-from gnd.model._includes import compose, direct_declarations, parse_declarations
++from gnd.model._includes import direct_declarations, parse_declarations
+ from gnd.model_index import ModelIndex
+ 
+ from .models import (
+@@ -19,6 +18,7 @@ from .models import (
+     NestedIncludeSnapshot,
+     RoleLocator,
+     canonical_sha256,
++    nested_snapshot_bytes,
+ )
+ 
+ 
+@@ -26,6 +26,12 @@ class IncludeInputError(Exception):
+     """An include evolution input, rather than a stale model CAS, was refused."""
+ 
+ 
++def guard_nested_repin(document, operations):
++    if isinstance(document, Mapping) and document.get('version') == 6 and any(
++            isinstance(op, EvolutionOperation) and isinstance(op.locator, IncludeLocator) for op in operations):
++        raise IncludeInputError('include:unsupported-route: nested re-pin')
++
++
+ def enforce_ownership(model, document, operations) -> None:
+     if not isinstance(model, Model) or not isinstance(document, Mapping) or not isinstance(operations, (list, tuple)):
+         raise IncludeInputError('invalid include ownership input')
+@@ -39,9 +45,7 @@ def enforce_ownership(model, document, operations) -> None:
+             if isinstance(item, EvolutionOperation) and isinstance(item.locator, IncludeLocator):
+                 raise IncludeInputError('evolve:unattended-repin: ' + item.reference())
+     declared = parse_declarations(document)
+-    if model.version == 6 and any(isinstance(op, EvolutionOperation) and isinstance(op.locator, IncludeLocator)
+-                                  for op in operations):
+-        raise IncludeInputError('include:unsupported-route: nested re-pin')
++    guard_nested_repin(document, operations)
+     if declared != direct_declarations(model._included):
+         raise IncludeInputError('include:unresolved')
+     origins = {entry.composed_address: entry for entry in model._provenance}
+@@ -159,25 +163,6 @@ class _VerifiedNestedHistory(dict):
+     """Full-path captures from a validated evolution record."""
+ 
+ 
+-def _nested_history(snapshots):
+-    result = _VerifiedNestedHistory()
+-    for row in snapshots:
+-        if not isinstance(row, NestedIncludeSnapshot):
+-            raise IncludeInputError('invalid nested snapshot')
+-        key = json.dumps(row.id_path, ensure_ascii=True, separators=(',', ':'))
+-        if key in result:
+-            raise IncludeInputError('duplicate nested snapshot')
+-        result[key] = row.content.text.encode('utf-8')
+-    return result
+-
+-
+-def verify_nested_snapshots(document, snapshots):
+-    history = _nested_history(snapshots)
+-    _, _, pins = compose(document, descriptor=None, source='model.orm.yaml', historical=history)
+-    if [(p.id_path, p.path, p.sha256) for p in pins] != [(s.id_path, s.path, s.sha256) for s in snapshots]:
+-        raise IncludeInputError('captures differ from the declared nested closure')
+-
+-
+ def historical_bytes(proposal, snapshots) -> dict[str, bytes]:
+     if not isinstance(proposal, EvolutionProposal) or not isinstance(snapshots, (list, tuple, type(None))):
+         raise IncludeInputError('invalid historical include input')
+@@ -186,7 +171,7 @@ def historical_bytes(proposal, snapshots) -> dict[str, bytes]:
+     if snapshots and isinstance(snapshots[0], NestedIncludeSnapshot):
+         if selected:
+             raise IncludeInputError('include:unsupported-route: nested re-pin')
+-        return _nested_history(snapshots)
++        return _VerifiedNestedHistory(nested_snapshot_bytes(snapshots))
+     values = {}
+     for snapshot in snapshots or ():
+         if not isinstance(snapshot, IncludeSnapshot):
+diff --git a/src/gnd/evolve/cli_service.py b/src/gnd/evolve/cli_service.py
+index 36c6ee1a..6450c45b 100644
+--- a/src/gnd/evolve/cli_service.py
++++ b/src/gnd/evolve/cli_service.py
+@@ -632,7 +632,7 @@ def _evolve_previous_includes(workspace, model, relative, proposal, flags):
+         return None
+     from gnd.artifacts import sha256_hex
+     from gnd.evolve import EvolutionIncludeError
+-    from gnd.evolve._includes import previous_bindings, provided_history
++    from gnd.evolve._includes import guard_nested_repin, previous_bindings, provided_history
+     from gnd.evolve.service import _include_input, _regular_bytes
+     from gnd.model import parse_model_document
+ 
+@@ -640,6 +640,7 @@ def _evolve_previous_includes(workspace, model, relative, proposal, flags):
+     if sha256_hex(raw) != proposal.expected_model_sha256:
+         raise _EvolutionCLIError(EXIT_COLLISION, 'stale expected model identity before preview')
+     document = _include_input(parse_model_document, raw, source=model)
++    _include_input(guard_nested_repin, document, proposal.operations)
+     paths = _include_input(previous_bindings, document, flags)
+     _include_input(provided_history, proposal, {identifier: b'' for identifier in paths})
+     snapshots = {}
+diff --git a/src/gnd/evolve/consolidation_inputs.py b/src/gnd/evolve/consolidation_inputs.py
+index bd4ad84a..7ac959db 100644
+--- a/src/gnd/evolve/consolidation_inputs.py
++++ b/src/gnd/evolve/consolidation_inputs.py
+@@ -279,17 +279,19 @@ def load_bundle(paths, envelope=None):
+     for identity, (path, raw) in sorted(roots.items()):
+         doc = parse_model_document(raw, source=path)
+         includes = parse_declarations(doc) if declares_includes(doc) else []
++        declared_digests = {entry["sha256"] for entry in includes}
++        if doc.get("version") != 6 and (common is not None and common[0] != declared_digests
++                                       or supplied is not None and set(supplied) != declared_digests):
++            raise ValueError("source roots have incompatible pinned includes")
+         if supplied is None or not includes:
+             history = None
+         elif doc.get("version") == 6:
+             history = CapturedFiles(supplied, by_digest=True)
+         else:
+-            if set(supplied) != {e["sha256"] for e in includes}:
+-                raise ValueError("source roots have incompatible pinned includes")
+             history = {e["id"]: supplied[e["sha256"]] for e in includes}
+         model = _composed_view(raw, source=path, root=path.parent, historical=history)
+         pin_set = {p.sha256 for p in model._included}
+-        signature = ({e['sha256'] for e in includes}, pin_set)
++        signature = (declared_digests, pin_set)
+         if common is None:
+             common = signature
+         if common != signature or supplied is not None and set(supplied) != pin_set:
+diff --git a/src/gnd/evolve/models.py b/src/gnd/evolve/models.py
+index f3310eaf..596bc486 100644
+--- a/src/gnd/evolve/models.py
++++ b/src/gnd/evolve/models.py
+@@ -269,6 +269,39 @@ class NestedIncludeSnapshot(_ClosedFrozenModel):
+         return self
+ 
+ 
++def nested_snapshot_bytes(snapshots):
++    from gnd.model._validation import MAX_MODEL_BYTES
++
++    if len(snapshots) > 64:
++        raise ValueError('too many nested snapshots')
++    result = {}
++    remaining = 32 * 1024 * 1024
++    for row in snapshots:
++        if not isinstance(row, NestedIncludeSnapshot):
++            raise TypeError('invalid nested snapshot')
++        limit = min(MAX_MODEL_BYTES, remaining)
++        if len(row.content.text) > limit:
++            raise ValueError('nested snapshots exceed the captured byte limit')
++        raw = row.content.text.encode('utf-8')
++        if len(raw) > limit:
++            raise ValueError('nested snapshots exceed the captured byte limit')
++        remaining -= len(raw)
++        key = json.dumps(row.id_path, ensure_ascii=True, separators=(',', ':'))
++        if key in result:
++            raise ValueError('duplicate nested snapshot')
++        result[key] = raw
++    return result
++
++
++def verify_nested_snapshots(document, snapshots):
++    from gnd.model._includes import compose
++
++    history = nested_snapshot_bytes(snapshots)
++    _, _, pins = compose(document, descriptor=None, source='model.orm.yaml', historical=history)
++    if [(p.id_path, p.path, p.sha256) for p in pins] != [(s.id_path, s.path, s.sha256) for s in snapshots]:
++        raise ValueError('captures differ from the declared nested closure')
++
++
+ class ElementLocator(_ClosedFrozenModel):
+     """One top-level, id-addressed model element.
+ 
+@@ -1343,8 +1376,6 @@ class EvolutionPreview(_ClosedFrozenModel):
+                 try:
+                     document = parse_model_document(blob.text.encode("utf-8"), source="model.orm.yaml")
+                     if document.get("version") == 6:
+-                        from gnd.evolve._includes import verify_nested_snapshots
+-
+                         verify_nested_snapshots(document, snapshots)
+                         continue
+                     entries = parse_declarations(document)
+diff --git a/src/gnd/evolve/publication_model.py b/src/gnd/evolve/publication_model.py
+index 9c10809c..84c1cc70 100644
+--- a/src/gnd/evolve/publication_model.py
++++ b/src/gnd/evolve/publication_model.py
+@@ -2,6 +2,7 @@
+ 
+ from collections import defaultdict
+ from copy import deepcopy
++from pathlib import PurePosixPath
+ 
+ from gnd.address import positional_constraint_ref
+ from gnd.artifacts import canonical_json_bytes, sha256_hex
+@@ -982,13 +983,25 @@ class Destination:
+         pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
+         from gnd.documents import NestedIncludedFile
+ 
+-        prefixes = {}
+-        for i, pin in enumerate(self.bundle.sources[0].model._included):
++        mounts = {}
++        inventory = self.bundle.sources[0].model._included
++        for i, pin in enumerate(inventory):
+             if isinstance(pin, NestedIncludedFile):
+                 outer = pin.id_path[0]
++                original = PurePosixPath(pin.path)
+                 if len(pin.id_path) == 1:
+-                    prefixes[outer] = f"pins/seed{i}/"
+-                path = prefixes[outer] + pin.path
++                    mount = PurePosixPath("pins", f"seed{i}")
++                    mounts[outer] = (original.parent, mount)
++                    occupied = {PurePosixPath(child.path).relative_to(original.parent).parts[0]
++                                for child in inventory if child.id_path[:1] == (outer,) and len(child.id_path) > 1}
++                    suffix = ".json" if original.suffix.lower() == ".json" else ".yaml"
++                    slot = 0
++                    while (name := f"source{slot}{suffix}") in occupied:
++                        slot += 1
++                    path = (mount / name).as_posix()
++                else:
++                    parent, mount = mounts[outer]
++                    path = (mount / original.relative_to(parent)).as_posix()
+                 self.files[path] = pin.raw
+                 if len(pin.id_path) > 1:
+                     continue
+diff --git a/src/gnd/evolve/service.py b/src/gnd/evolve/service.py
+index b6d8cb41..a69b9a08 100644
+--- a/src/gnd/evolve/service.py
++++ b/src/gnd/evolve/service.py
+@@ -1757,11 +1757,16 @@ class EvolutionService:
+         # to refuse and hand the gate below a document whose shapes nothing has
+         # checked -- where `parameters: 1` raises TypeError instead of returning
+         # a refusal.
+-        from ._includes import enforce_ownership, provided_history
++        from ._includes import enforce_ownership, guard_nested_repin, provided_history
+ 
+         stage = "current-model"
+         before_document = None
+         try:
++            if previous_includes is not None:
++                from gnd.model import parse_model_document
++
++                previous_doc = _include_input(parse_model_document, before_bytes, source=self._model_path)
++                _include_input(guard_nested_repin, previous_doc, proposal.operations)
+             history = _include_input(provided_history, proposal, previous_includes)
+             before_loaded_model, before_document = _load_model_document(
+                 before_bytes,
+diff --git a/src/gnd/model/_documents.py b/src/gnd/model/_documents.py
+index 55ae7dbc..89cfd849 100644
+--- a/src/gnd/model/_documents.py
++++ b/src/gnd/model/_documents.py
+@@ -124,6 +124,8 @@ def model_wire(model):
+     that declares none.
+     """
+     document = model.model_dump(mode="json", exclude={"warnings"})
++    if model.version == 6 and model.deontic_notes:
++        document["deontic_notes"] = [note.model_dump(exclude_unset=True) for note in model.deontic_notes]
+     if document.get("model_id") is None:
+         document.pop("model_id", None)
+     if not document.get("operations"):
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index 67fa896c..690a220f 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -225,6 +225,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/model-growth-and-consolidation/evidence/MGC2/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/admission-dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_consolidation_publication.py b/tests/test_consolidation_publication.py
+index ae9af072..690f8e91 100644
+--- a/tests/test_consolidation_publication.py
++++ b/tests/test_consolidation_publication.py
+@@ -1648,9 +1648,14 @@ def test_publication_keeps_review_notes_in_source_views(tmp_path, capsys, includ
+     pin_sha = hashlib.sha256(pin.read_bytes()).hexdigest()
+     edge = {"id": "base", "path": pin.name, "sha256": pin_sha}
+     if include_seed == "nested":
+-        middle = tmp_path / "higher.json"
+-        middle.write_text(json.dumps({"version": 5, "includes": [edge]}))
+-        edge = {"id": "base", "path": middle.name, "sha256": hashlib.sha256(middle.read_bytes()).hexdigest()}
++        directory = tmp_path.joinpath(*(["d"] * 31))
++        directory.mkdir(parents=True)
++        child = directory / "source0.json"
++        child.write_bytes(pin.read_bytes())
++        middle = directory / "higher.json"
++        middle.write_text(json.dumps({"version": 5, "includes": [{**edge, "path": child.name}]}))
++        edge = {"id": "base", "path": middle.relative_to(tmp_path).as_posix(),
++                "sha256": hashlib.sha256(middle.read_bytes()).hexdigest()}
+     expected = {}
+     for path in inputs:
+         root = json_file(path)
+diff --git a/tests/test_mc3_evolution.py b/tests/test_mc3_evolution.py
+index 2e61e917..01604286 100644
+--- a/tests/test_mc3_evolution.py
++++ b/tests/test_mc3_evolution.py
+@@ -83,7 +83,13 @@ def test_nested_repin_refuses_before_writing(work):
+     payload['expected_model_sha256'] = sha(path.read_bytes())
+     with pytest.raises(EvolutionIncludeError, match='nested re-pin'):
+         service(work).preview(read_evolution_proposal_document(payload))
++    with pytest.raises(EvolutionIncludeError, match='nested re-pin'):
++        service(work).preview(read_evolution_proposal_document(payload), previous_includes={'components': b''})
++    write(work / 'repin-only.proposal.json', payload)
++    result = preview(work, 'repin-only.proposal.json', '--previous-include', 'components=missing-input.json')
++    assert result.returncode == 3 and b'nested re-pin' in result.stdout + result.stderr
+     assert not (work / 'records').exists()
++    assert not (work / 'preview.json').exists()
+ 
+ 
+ def test_C01_retained_source_states(work):
+diff --git a/tests/test_nested_include_consumers.py b/tests/test_nested_include_consumers.py
+index bb4f6480..81062a6d 100644
+--- a/tests/test_nested_include_consumers.py
++++ b/tests/test_nested_include_consumers.py
+@@ -25,7 +25,8 @@ def wrap_declarations(path):
+ 
+ 
+ def test_complete_history_survives_missing_intermediate(tmp_path):
+-    from gnd.evolve._includes import include_snapshots, verify_nested_snapshots
++    from gnd.evolve._includes import include_snapshots
++    from gnd.evolve.models import verify_nested_snapshots
+ 
+     chunks = tmp_path / 'layers'
+     chunks.mkdir()
+@@ -166,3 +167,46 @@ def test_verify_nested_extraction(tmp_path):
+     with (folder / 'components.orm.json').open('ab') as handle:
+         handle.write(b' ')
+     assert verify((model, bundle, pop)) != 0
++
++
++def test_consolidation_descendant_owners_survive_inline_transport(tmp_path):
++    import base64
++
++    from test_cross_model_consolidation import FIXTURE, finder
++
++    folder = tmp_path / 'models'
++    folder.mkdir()
++    for name in ('A.json', 'B.json', 'seed.json'):
++        shutil.copyfile(FIXTURE / name, folder / name)
++    roots = [folder / name for name in ('A.json', 'B.json')]
++    for root in roots:
++        middle = wrap_declarations(root)
++    run = finder(*roots, '--inventory')
++    assert run.returncode == 0, run.stdout + run.stderr
++    report = json.loads(run.stdout)
++    seed = folder / 'seed.json'
++    owner = sha(seed.read_bytes())
++    assert any(row['origin'] == owner for row in report['origin_table']['declarations'])
++    def capture(path):
++        raw = path.read_bytes()
++        return {'sha256': sha(raw), 'base64': base64.b64encode(raw).decode('ascii')}
++    bundle = {'version': 2, 'format': 'gnd-consolidation-union', 'origin_table': report['origin_table'],
++              'roots': [capture(root) for root in roots], 'pins': [capture(seed), capture(middle)]}
++    path = write(tmp_path / 'union.json', bundle)
++    shutil.rmtree(folder)
++    verified = finder(path, '--inventory')
++    assert verified.returncode == 0, verified.stdout + verified.stderr
++    assert json.loads(verified.stdout)['origin_table'] == report['origin_table']
++    bundle['pins'].pop(0)
++    write(path, bundle)
++    assert finder(path, '--inventory').returncode != 0
++
++
++def test_nested_note_without_optional_rationale_round_trips(tmp_path):
++    from gnd import api
++
++    note = {'text': 'Review this assumption with the author.'}
++    seed = write(tmp_path / 'seed.json', {'version': 4, 'object_types': [], 'fact_types': [], 'deontic_notes': [note]})
++    model = load_model(layer(tmp_path / 'root.json', [('seed', seed)]))
++    assert api.validate(model)['exit_code'] == 0
++    assert json.loads(flatten_model(model).model_bytes)['deontic_notes'] == [note]
+diff --git a/tests/test_rf1_cli_pins.py b/tests/test_rf1_cli_pins.py
+index 97ad6a67..3c732a30 100644
+--- a/tests/test_rf1_cli_pins.py
++++ b/tests/test_rf1_cli_pins.py
+@@ -371,8 +371,8 @@ def _flatten_successor():
+     reference = cli._BandSafeParser(prog="gnd")
+     children = reference.add_subparsers(dest="command", required=True)
+     flatten = children.add_parser("flatten", help=FLATTEN_HELP, description=(
+-        "Resolve a version-5 model's includes, as gnd check does, and write "
+-        "<stem>.flat.orm.json and <stem>.flattening.json (gnd-flattening/1) "
++        "Resolve a version-5 or version-6 model's includes, as gnd check does, and write "
++        "<stem>.flat.orm.json and <stem>.flattening.json (gnd-flattening/1 or /2) "
+         "into --out, both files or neither. Temporal models are accepted. "
+         "Reference paths in the flat model stay relative to the root model's "
+         "directory. Exits 0 when both files are written, 3 when the model is "

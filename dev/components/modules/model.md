@@ -10,20 +10,20 @@ Model loading with two-layer validation.
 | --- | --- | --- | --- |
 | `load_model_bytes(data, *, source) -> Model` | function | 291 | Validate one immutable bounded buffer; source is diagnostic metadata. |
 | `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 384 | Resolve the authored model and bind references under one retained root. |
-| `load_model(path) -> Model` | function | 449 | Read model and reference bytes beneath a single retained directory. |
-| `ReferenceOrigin` | class | 509 | (no docstring) |
-| `OccurrenceOrigin` | class | 515 | (no docstring) |
-| `BoundReferenceContext` | class | 521 | (no docstring) |
-| `BoundPopulationView` | class | 531 | (no docstring) |
-| `validate_reference_structure(document) -> None` | function | 538 | (no docstring) |
-| `validate_declarations(model) -> dict[str, str]` | function | 553 | (no docstring) |
-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 660 | (no docstring) |
-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 666 | Bind a model's declared reference populations at ``root``, or return None |
-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 681 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
-| `resolve_context(model, references) -> BoundReferenceContext` | function | 690 | (no docstring) |
-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 722 | (no docstring) |
-| `candidate_fact_count(view) -> int` | function | 798 | (no docstring) |
-| `is_bound_population(model, population, context) -> bool` | function | 802 | Recognize only a current combined population created by this binder. |
+| `load_model(path) -> Model` | function | 456 | Read model and reference bytes beneath a single retained directory. |
+| `ReferenceOrigin` | class | 516 | (no docstring) |
+| `OccurrenceOrigin` | class | 522 | (no docstring) |
+| `BoundReferenceContext` | class | 528 | (no docstring) |
+| `BoundPopulationView` | class | 538 | (no docstring) |
+| `validate_reference_structure(document) -> None` | function | 545 | (no docstring) |
+| `validate_declarations(model) -> dict[str, str]` | function | 560 | (no docstring) |
+| `bind_references(model, *, root) -> BoundReferenceContext` | function | 667 | (no docstring) |
+| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 673 | Bind a model's declared reference populations at ``root``, or return None |
+| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 688 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+| `resolve_context(model, references) -> BoundReferenceContext` | function | 697 | (no docstring) |
+| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 729 | (no docstring) |
+| `candidate_fact_count(view) -> int` | function | 805 | (no docstring) |
+| `is_bound_population(model, population, context) -> bool` | function | 809 | Recognize only a current combined population created by this binder. |
 
 ## gnd.model._authoring — `src/gnd/model/_authoring.py`
 Components: model.loading
@@ -36,8 +36,7 @@ Expand opt-in authoring forms before validating a single source document.
 | `default_origins(document)` | function | 53 | (no docstring) |
 | `default_hint(path, document)` | function | 69 | (no docstring) |
 | `explain_defaults(issues, document)` | function | 73 | (no docstring) |
-| `load_meta_schema()` | function | 83 | (no docstring) |
-| `expand(document, source, byte_limit)` | function | 118 | (no docstring) |
+| `expand(document, source, byte_limit)` | function | 121 | (no docstring) |
 
 ## gnd.model._documents — `src/gnd/model/_documents.py`
 Components: model.json_document
@@ -62,21 +61,23 @@ One resolver and admission guards for pinned version-5 model includes.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `CompositionView` | class | 38 | (no docstring) |
-| `refuse_unresolved() -> NoReturn` | function | 52 | Refuse a consumer's include Model without matching resolver metadata. |
-| `declares_includes(document) -> bool` | function | 57 | (no docstring) |
-| `parse_declarations(document) -> Declarations` | function | 62 | (no docstring) |
-| `parse_included(raw, *, include_id, path) -> dict` | function | 92 | (no docstring) |
-| `include_reason(error) -> str \| None` | function | 118 | (no docstring) |
-| `compose(document, *, descriptor, source, historical, issues)` | function | 183 | (no docstring) |
-| `included_rows(document, origins) -> frozenset[int]` | function | 250 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
-| `include_attribution(model) -> list[dict[str, Any]]` | function | 268 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
-| `remap_issues(issues, origins)` | function | 294 | (no docstring) |
-| `refuse_unsupported(route) -> NoReturn` | function | 332 | (no docstring) |
-| `guard_document(document, route)` | function | 336 | (no docstring) |
-| `bytes_declare_includes(raw, *, source) -> bool` | function | 341 | True when RAW parses and declares includes or attachments. |
-| `guard_bytes(raw, *, source, route)` | function | 356 | (no docstring) |
-| `guard_path(path, route)` | function | 361 | (no docstring) |
+| `CompositionView` | class | 40 | (no docstring) |
+| `refuse_unresolved() -> NoReturn` | function | 54 | Refuse a consumer's include Model without matching resolver metadata. |
+| `declares_includes(document) -> bool` | function | 59 | (no docstring) |
+| `parse_declarations(document) -> Declarations` | function | 64 | (no docstring) |
+| `parse_included(raw, *, include_id, path) -> dict` | function | 94 | (no docstring) |
+| `include_reason(error) -> str \| None` | function | 120 | (no docstring) |
+| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 195 | (no docstring) |
+| `included_rows(document, origins) -> frozenset[int]` | function | 267 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+| `direct_declarations(pins)` | function | 285 | Recover the outer document's declarations from either resolver format. |
+| `include_attribution(model) -> list[dict[str, Any]]` | function | 295 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+| `remap_issues(issues, origins)` | function | 324 | (no docstring) |
+| `refuse_unsupported(route) -> NoReturn` | function | 362 | (no docstring) |
+| `guard_document(document, route)` | function | 366 | (no docstring) |
+| `bytes_declare_includes(raw, *, source) -> bool` | function | 371 | True when RAW parses and declares includes or attachments. |
+| `guard_bytes(raw, *, source, route)` | function | 386 | (no docstring) |
+| `guard_path(path, route)` | function | 391 | (no docstring) |
+| `CapturedFiles` | class | 401 | Authenticated transport indexed by digest or by published relative path. |
 
 ## gnd.model._induction — `src/gnd/model/_induction.py`
 Components: model.validation
@@ -103,6 +104,7 @@ Bounded model-document parsing, shared by model loading and include resolution.
 | `parse_scope() -> Iterator[None]` | function | 89 | Remember each document ``parse_model_document`` builds, for one public call. |
 | `parse_scoped(function) -> _F` | function | 115 | Run ``function`` inside a parse scope: the decorator ``gnd evolve`` uses. |
 | `parse_model_document(data, *, source) -> Any` | function | 124 | Parse one bounded model buffer exactly as ``load_model_bytes`` does: strict |
+| `yaml_stream_guard_error(path) -> str \| None` | function | 184 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
 
 ## gnd.model._paths — `src/gnd/model/_paths.py`
 Components: model.loading
@@ -132,21 +134,20 @@ Model loading with two-layer validation.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `yaml_stream_guard_error(path) -> str \| None` | function | 121 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
-| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2179 | Do the roles the SUBJECT BINDS determine at most one value? |
-| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2896 | Present legacy sugar and every explicit clause without changing model bytes. |
-| `AggregateAnalysis` | class | 3063 | The one shared, total interpretation of a structured aggregate. |
-| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3077 | Analyze an aggregate without assuming schema-valid input. |
-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3353 | Use the one aggregate policy walk with declared body-role primitives. |
-| `body_components(rule) -> list[frozenset[str]]` | function | 3374 | The connected components of a rule body's join graph, canonically ordered. |
-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3434 | Fact type -> the fact types its rule reads. |
-| `DerivationEdge` | class | 3453 | (no docstring) |
-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3461 | Keep every labelled atom edge, including duplicate and mixed edges. |
-| `DerivationClassification` | class | 3485 | One structured fact type's stability under the declared operations. |
-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3498 | Return asserted leaves beneath one structured head, failing closed. |
-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3589 | Classify every structured fact type against every operation touch. |
-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3716 | SCC-condensed, dependency-first deterministic structured strata. |
-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4841 | Run every layer-2 semantic rule over a parsed model document. |
+| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2129 | Do the roles the SUBJECT BINDS determine at most one value? |
+| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2846 | Present legacy sugar and every explicit clause without changing model bytes. |
+| `AggregateAnalysis` | class | 3013 | The one shared, total interpretation of a structured aggregate. |
+| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3027 | Analyze an aggregate without assuming schema-valid input. |
+| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3303 | Use the one aggregate policy walk with declared body-role primitives. |
+| `body_components(rule) -> list[frozenset[str]]` | function | 3324 | The connected components of a rule body's join graph, canonically ordered. |
+| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3384 | Fact type -> the fact types its rule reads. |
+| `DerivationEdge` | class | 3403 | (no docstring) |
+| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3411 | Keep every labelled atom edge, including duplicate and mixed edges. |
+| `DerivationClassification` | class | 3435 | One structured fact type's stability under the declared operations. |
+| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3448 | Return asserted leaves beneath one structured head, failing closed. |
+| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3539 | Classify every structured fact type against every operation touch. |
+| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3666 | SCC-condensed, dependency-first deterministic structured strata. |
+| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4791 | Run every layer-2 semantic rule over a parsed model document. |
 
 ## gnd.model.flattening — `src/gnd/model/flattening.py`
 Components: model.loading
@@ -154,6 +155,6 @@ Canonical re-entry bytes and provenance for a resolved model include root.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `FlatteningError` | class(ValueError) | 15 | A resolved model cannot be represented within the flat wire contract. |
-| `FlattenedModel` | class | 20 | (no docstring) |
-| `flatten_model(model) -> FlattenedModel` | function | 26 | Serialize an include snapshot made by the model loader. |
+| `FlatteningError` | class(ValueError) | 16 | A resolved model cannot be represented within the flat wire contract. |
+| `FlattenedModel` | class | 21 | (no docstring) |
+| `flatten_model(model) -> FlattenedModel` | function | 27 | Serialize an include snapshot made by the model loader. |

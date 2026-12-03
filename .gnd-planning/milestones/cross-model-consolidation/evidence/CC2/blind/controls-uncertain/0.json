@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "local_key_0",
+      "name": "Key0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "intakeitem",
+      "name": "IntakeItem",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "local_key_0"
+      },
+      "description": {
+        "summary": "An item with an assigned author. The archive records no membership definition."
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "claim_intakeitem",
+      "reading": "{IntakeItem} has an assigned author",
+      "roles": [
+        {
+          "object_type": "intakeitem",
+          "role_name": "subject"
+        }
+      ]
+    }
+  ]
+}

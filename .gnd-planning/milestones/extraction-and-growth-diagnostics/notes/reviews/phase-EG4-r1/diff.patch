@@ -1,0 +1,711 @@
+diff --git a/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/cli-successors.json b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/cli-successors.json
+new file mode 100644
+index 00000000..3c36ceae
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/cli-successors.json
+@@ -0,0 +1,12 @@
++{
++  "_evolve_emit_claim": {
++    "home": "gnd.evolve.cli_service",
++    "before": "cea70e192cb189956f46c2ccccb0a82199a147de90afe3bc596bc0eae754184a",
++    "after": "47895cbb81aab5128f40b2f045a345a440e3abc0f1b21badb3b877993f1105c6"
++  },
++  "_cmd_evolve_apply": {
++    "home": "gnd.evolve.cli_service",
++    "before": "a0bab438859eb6ddbce0b5874e5325aa261749a60b6a955ae07a88bf93bbc158",
++    "after": "db7dc3b2abb5099932ac65038bd925bbf2b81adf59f17ed8d24a0c4f90f96df0"
++  }
++}
+diff --git a/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json
+new file mode 100644
+index 00000000..79ad4019
+--- /dev/null
++++ b/.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json
+@@ -0,0 +1,95 @@
++{
++  "schema_version": 1,
++  "reason": "EG4 reviewed typed collections and runtime lookup changes",
++  "predecessor": ".gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3-review/dynamic-query-successor.json",
++  "predecessor_sha256": "610ff99454702dd018b762024344c24218470286fd3e0b68587153f84ebb2b96",
++  "removed": [],
++  "added": [
++    [
++      "src/gnd/evolve/kinds.py",
++      "kind_evidence",
++      "all_origins[i]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "FactMatch",
++      "dict[StableId, StableId]",
++      1
++    ],
++    [
++      "src/gnd/evolve/models.py",
++      "KindReportV2",
++      "tuple[FactMatch, ...]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "choices[variables[0]]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "choices[variables[depth + 1]]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "counts[source]",
++      3
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "remaining[candidate]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "stack[-1]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "variables[depth + 1]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "_assignments",
++      "variables[depth]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "fact_witnesses",
++      "choices[row['added']]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "fact_witnesses",
++      "current_ids[p]",
++      1
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "fact_witnesses",
++      "targets[len(signature)]",
++      2
++    ],
++    [
++      "src/gnd/evolve/substitutions.py",
++      "fact_witnesses",
++      "targets[len(signature)][target]",
++      1
++    ]
++  ],
++  "result_distinct_rows": 9191,
++  "result_occurrences": 11337
++}
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index f7cfe22d..33cfbf9c 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1005,7 +1005,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.service
+ - does: Preview explicit authored model changes, authenticate shared vocabulary snapshots and ownership, publish a model CAS, and finalize evidence [EvolutionService].
+-- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report
++- verbs: evolve model, preview proposal, apply evolution, finalize evolution, compare and swap, blast radius, breaking change, replay operations, pending finalization, linked conformance, resume interrupted apply, immutable evidence, model drift, read evolution record, population check, constraint placement, declare source document, read_evolution_outcome_report, OutcomeRefusalPending, operation outcomes, outcome report, outcome refusal, refusing gate, unattended repin, comparing before and candidate fact readings, kind evidence report, substituted fact readings
+ - in: Current model bytes, explicit EvolutionProposal or reviewed EvolutionPreview, evidence root, allowed project root.
+ - out: EvolutionPreview, pending EvolutionFinalizationState, immutable EvolutionRecord and staged publication evidence.
+ - status: canonical
+@@ -1020,7 +1020,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.schema
+ - does: Validate versioned evolution proposals, stable operation locators, preview digests, pending states, and final records.
+-- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report
++- verbs: evolution schema, proposal contract, narrowed_from, NarrowedFrom, OperationOutcome, stable locator, operation identity, committed text, tracked roster, project coordinate, preview digest, finalization state, record binding, legacy reader, wire version, canonical_sha256, EvolutionProposal, EvolutionPreview, PopulationCheckRecord, PopulationOutcome, SourceDocumentLocator, source document, EvolutionPolicyGapError, compact reading-collision claims, kind evidence report, substituted fact readings
+ - in: Evolution JSON documents, operation before and after values, exact UTF-8 text, versioned linked-project records.
+ - out: Closed frozen Pydantic evidence records and canonical identity digests.
+ - status: canonical
+@@ -1084,11 +1084,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.shape_matches
+ - does: Group added fact types with existing fact types sharing role-player signatures for duplicate-shape advice [shape_matches].
+-- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, kind evidence report
++- verbs: shape matches, duplicate fact types, role player signature, fact type signature, structural similarity, compare readings, inverse reading, entity reference, added fact type, shape report, group signatures, candidate shape, kind evidence report, substituted fact readings
+ - in: Before-model, candidate-model, and explicit EvolutionProposal.
+ - out: Ordered ShapeGroup tuples with added and existing readings and entity reference descriptions.
+ - status: canonical
+-- modules: src/gnd/evolve/kinds.py, src/gnd/evolve/shapes.py
++- modules: src/gnd/evolve/kinds.py, src/gnd/evolve/shapes.py, src/gnd/evolve/substitutions.py
+ - uses: check.population_structure, evolve.candidates, evolve.schema, model.document, model.query_index, model.reference_resolution, model.reference_schemes, model.scalar_identity
+ - used_by: evolve.service
+ - part_of: subsystem.evolve
+@@ -1128,7 +1128,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ ### evolve.command
+ - does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
+-- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report
++- verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings
+ - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
+ - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
+ - status: canonical
+@@ -3996,6 +3996,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - structural check: cli.conformance_command, conformance.service
+ - structural validation: model.validation, skills.model_structure
+ - structured derivation: model.verbalization, semantics.snapshot_ir
++- substituted fact readings: evolve.command, evolve.schema, evolve.service, evolve.shape_matches
+ - subtype partition: semantics.snapshot_spec, synth.prediction
+ - success marker: assurance.claim_graph, assurance.claims
+ - symlink refusal: assurance.evidence, exp.junit, extract.manifest, measure.labels
+diff --git a/dev/components/graph.md b/dev/components/graph.md
+index ef99c537..54204230 100644
+--- a/dev/components/graph.md
++++ b/dev/components/graph.md
+@@ -2229,6 +2229,7 @@ Generated by `scripts/components_index.py`.
+ #### evolve.shape_matches -> evolve.schema
+ - `src/gnd/evolve/kinds.py -> src/gnd/evolve/models.py`
+ - `src/gnd/evolve/shapes.py -> src/gnd/evolve/models.py`
++- `src/gnd/evolve/substitutions.py -> src/gnd/evolve/models.py`
+ 
+ #### evolve.shape_matches -> model.document
+ - `src/gnd/evolve/shapes.py -> src/gnd/documents.py`
+@@ -2239,10 +2240,12 @@ Generated by `scripts/components_index.py`.
+ 
+ #### evolve.shape_matches -> model.reference_resolution
+ - `src/gnd/evolve/kinds.py -> src/gnd/model_queries.py`
++- `src/gnd/evolve/substitutions.py -> src/gnd/model_queries.py`
+ 
+ #### evolve.shape_matches -> model.reference_schemes
+ - `src/gnd/evolve/kinds.py -> src/gnd/refscheme.py`
+ - `src/gnd/evolve/shapes.py -> src/gnd/refscheme.py`
++- `src/gnd/evolve/substitutions.py -> src/gnd/refscheme.py`
+ 
+ #### evolve.shape_matches -> model.scalar_identity
+ - `src/gnd/evolve/kinds.py -> src/gnd/values.py`
+diff --git a/dev/components/modules/evolve.md b/dev/components/modules/evolve.md
+index aaad5edf..04d83a3f 100644
+--- a/dev/components/modules/evolve.md
++++ b/dev/components/modules/evolve.md
+@@ -115,8 +115,8 @@ Bounded evidence about entity additions and newly declared subtype links.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `object_origins(base_ids, proposal)` | function | 118 | Map surviving current entity IDs to the preimage IDs they represent. |
+-| `kind_evidence(before, candidate, proposal, *, limit)` | function | 134 | (no docstring) |
++| `object_origins(base_ids, proposal)` | function | 119 | Map surviving current entity IDs to the preimage IDs they represent. |
++| `kind_evidence(before, candidate, proposal, *, limit, version)` | function | 135 | (no docstring) |
+ 
+ ## gnd.evolve.models — `src/gnd/evolve/models.py`
+ Components: evolve.schema
+@@ -177,25 +177,28 @@ Closed evidence models for staged ORM evolution.
+ | `KindEntity` | class(_ClosedFrozenModel) | 1140 | (no docstring) |
+ | `KindAlternative` | class(_ClosedFrozenModel) | 1151 | (no docstring) |
+ | `KindReport` | class(_ClosedFrozenModel) | 1157 | (no docstring) |
+-| `EvolutionPreview` | class(_ClosedFrozenModel) | 1182 | (no docstring) |
+-| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1208 | (no docstring) |
+-| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1226 | (no docstring) |
+-| `EvolutionIntent` | class(_ClosedFrozenModel) | 1363 | Normalized staged intent selected by its enclosing schema version. |
+-| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1383 | (no docstring) |
+-| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1399 | (no docstring) |
+-| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1426 | Durable identity required to finish exact post-CAS leaves. |
+-| `CASEvidence` | class(_ClosedFrozenModel) | 1471 | (no docstring) |
+-| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1540 | Normalized conformance leaf; its caller owns the wire-version choice. |
+-| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1567 | (no docstring) |
+-| `EvolutionRecord` | class(_EvolutionRecordBase) | 1634 | (no docstring) |
+-| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1639 | (no docstring) |
+-| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1657 | (no docstring) |
+-| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1695 | Read one proposal after selecting its closed wire graph by envelope version. |
+-| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1701 | Read one preview after selecting its closed wire graph by envelope version. |
+-| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1707 | Read one staged intent through its explicit enclosing version. |
+-| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1713 | Read one pending-finalization claim through its closed envelope. |
+-| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1729 | Read one record after selecting its nested conformance graph by version. |
+-| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1735 | Read a standalone leaf using only its caller-supplied envelope version. |
++| `SubstitutionWork` | class(KindWork) | 1166 | (no docstring) |
++| `FactMatch` | class(_ClosedFrozenModel) | 1170 | (no docstring) |
++| `KindReportV2` | class(KindReport) | 1182 | (no docstring) |
++| `EvolutionPreview` | class(_ClosedFrozenModel) | 1204 | (no docstring) |
++| `EvolutionPreview.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1230 | (no docstring) |
++| `EvolutionPreview.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1248 | (no docstring) |
++| `EvolutionIntent` | class(_ClosedFrozenModel) | 1385 | Normalized staged intent selected by its enclosing schema version. |
++| `EvolutionIntent.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1405 | (no docstring) |
++| `EvolutionIntent.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1421 | (no docstring) |
++| `EvolutionFinalizationState` | class(_ClosedFrozenModel) | 1448 | Durable identity required to finish exact post-CAS leaves. |
++| `CASEvidence` | class(_ClosedFrozenModel) | 1493 | (no docstring) |
++| `LinkedProjectConformance` | class(_LinkedProjectConformanceBase) | 1562 | Normalized conformance leaf; its caller owns the wire-version choice. |
++| `AffectedCodeEvidence` | class(_ClosedFrozenModel) | 1589 | (no docstring) |
++| `EvolutionRecord` | class(_EvolutionRecordBase) | 1656 | (no docstring) |
++| `EvolutionRecord.model_validate(cls, obj, *args, **kwargs) -> Self` | method | 1661 | (no docstring) |
++| `EvolutionRecord.model_validate_json(cls, json_data, *args, **kwargs) -> Self` | method | 1679 | (no docstring) |
++| `read_evolution_proposal_document(document) -> EvolutionProposal` | function | 1717 | Read one proposal after selecting its closed wire graph by envelope version. |
++| `read_evolution_preview_document(document) -> EvolutionPreview` | function | 1723 | Read one preview after selecting its closed wire graph by envelope version. |
++| `read_evolution_intent_document(document) -> EvolutionIntent` | function | 1729 | Read one staged intent through its explicit enclosing version. |
++| `read_evolution_finalization_state_document(document) -> EvolutionFinalizationState` | function | 1735 | Read one pending-finalization claim through its closed envelope. |
++| `read_evolution_record_document(document) -> EvolutionRecord` | function | 1751 | Read one record after selecting its nested conformance graph by version. |
++| `read_linked_project_conformance_document(document, *, envelope_version) -> LinkedProjectConformance` | function | 1757 | Read a standalone leaf using only its caller-supplied envelope version. |
+ 
+ ## gnd.evolve.nominations — `src/gnd/evolve/nominations.py`
+ Components: evolve.candidates
+@@ -329,12 +332,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
+ | `read_linked_project_conformance(path, *, envelope_version, anchor, relative) -> LinkedProjectConfor…` | function | 1530 | Read one bounded standalone conformance leaf for an explicit envelope. |
+ | `EvolutionService` | class | 1551 | Preview, apply, and finalize one explicit model evolution proposal. |
+ | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1661 | Validate and bind a proposal without changing any publication leaf. |
+-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2242 | Report one staged pending finalization that has no completed record. |
+-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2296 | Refuse to start a *new* evolution over an incomplete published one. |
+-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2318 | Stage immutable evidence and publish only the candidate model CAS. |
+-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2576 | (no docstring) |
+-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2582 | (no docstring) |
+-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2586 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
++| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2243 | Report one staged pending finalization that has no completed record. |
++| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2297 | Refuse to start a *new* evolution over an incomplete published one. |
++| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2319 | Stage immutable evidence and publish only the candidate model CAS. |
++| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2577 | (no docstring) |
++| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2583 | (no docstring) |
++| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2587 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+ 
+ ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
+ Components: evolve.shape_matches
+@@ -344,6 +347,14 @@ The duplicate-shape report of ``gnd evolve preview --shape-report`` (MG3).
+ | --- | --- | --- | --- |
+ | `shape_matches(before, candidate, proposal, *, bucket_factory) -> tuple[ShapeGroup, ...]` | function | 77 | One group per signature that an added fact type has (spec r2). |
+ 
++## gnd.evolve.substitutions — `src/gnd/evolve/substitutions.py`
++Components: evolve.shape_matches
++Bounded witnesses for existing fact readings under candidate kind replacements.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `fact_witnesses(base_facts, final_facts, proposal, origins, report, meter)` | function | 57 | (no docstring) |
++
+ ## gnd.evolve.summary — `src/gnd/evolve/summary.py`
+ Components: evolve.round_summary
+ GO5 (#227): one summary per growth round that a host can log and compare.
+diff --git a/src/gnd/evolve/cli_service.py b/src/gnd/evolve/cli_service.py
+index 6870c097..e8289738 100644
+--- a/src/gnd/evolve/cli_service.py
++++ b/src/gnd/evolve/cli_service.py
+@@ -384,6 +384,8 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
+                       f" added supertypes={','.join(entity.new_supertypes)}")
+             for alt in report.alternatives:
+                 print(f"  {alt.added} resembles {alt.existing}: {', '.join(alt.signals)}")
++            for match in getattr(report, "fact_matches", ()):
++                print(f"  {match.added} matches {match.existing} {match.reading!r} via {dict(match.substitutions)}")
+         for collision in claim.reading_collisions or ():
+             print(f"  identical reading: {', '.join(collision.members)}")
+         for group in claim.shape_matches or ():
+@@ -915,7 +917,8 @@ def _cmd_evolve_apply(
+         # The shape report is advice with no apply option (MG3 D6): the fresh
+         # preview carries it exactly when the reviewed one does, so the
+         # equality below still binds every reviewed byte.
+-        kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit}
++        kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit,
++                         "kind_version": reviewed.kind_report.version}
+                         if reviewed.kind_report is not None else {})
+         shape_report = reviewed.shape_matches is not None
+         from gnd.evolve._includes import historical_bytes
+diff --git a/src/gnd/evolve/kinds.py b/src/gnd/evolve/kinds.py
+index 4905d2cb..e55e21bd 100644
+--- a/src/gnd/evolve/kinds.py
++++ b/src/gnd/evolve/kinds.py
+@@ -11,6 +11,7 @@ from gnd.values import Scalar, canonical_scalar
+ 
+ from .candidates import _tokens, counted_noun, name_grams
+ from .models import ElementLocator, EvolutionOperationKind
++from .substitutions import fact_witnesses
+ 
+ DEFAULT_KIND_LIMIT = 100_000
+ 
+@@ -131,22 +132,27 @@ def object_origins(base_ids, proposal):
+     return origins
+ 
+ 
+-def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT):
++def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT, version=2):
+     meter = _Meter(limit)
+     entities, alternatives = [], []
+     result = {
+-        "version": 1,
++        "version": version,
+         "complete": False,
+         "limit": limit,
+         "work": meter.work,
+         "entities": entities,
+         "alternatives": alternatives,
+     }
++    if version == 2:
++        result["fact_matches"] = []
++        meter.work["substitutions"] = 0
++    elif version != 1:
++        raise ValueError("unsupported kind report version")
+     observations = defaultdict(dict)
+     try:
+         meter.charge("declarations", sum(map(ModelIndex.declaration_count, (before, candidate))))
+         base_index, final_index = map(ModelIndex.for_model, (before, candidate))
+-        base_objects, _ = base_index.sorted_vocabulary()
++        base_objects, base_facts = base_index.sorted_vocabulary()
+         objects, facts = final_index.sorted_vocabulary()
+         old = {i: obj for i, obj in base_objects if obj.get("kind") == "entity"}
+         current = {i: obj for i, obj in objects if obj.get("kind") == "entity"}
+@@ -219,6 +225,11 @@ def kind_evidence(before, candidate, proposal=None, *, limit=DEFAULT_KIND_LIMIT)
+                     signals = _signals(left, profiles[j])
+                     if signals:
+                         alternatives.append({"added": i, "existing": j, "signals": signals})
++        if version == 2:
++            meter.charge("substitutions", len(proposal.operations) if proposal is not None else 0)
++            all_origins = object_origins((i for i, _ in base_objects), proposal)
++            surviving = {i: all_origins[i] for i, _ in objects if i in all_origins}
++            fact_witnesses(base_facts, facts, proposal, surviving, result, meter)
+     except _Exhausted:
+         pass
+     else:
+diff --git a/src/gnd/evolve/models.py b/src/gnd/evolve/models.py
+index efed1d35..513793b2 100644
+--- a/src/gnd/evolve/models.py
++++ b/src/gnd/evolve/models.py
+@@ -1163,8 +1163,30 @@ class KindReport(_ClosedFrozenModel):
+     alternatives: tuple[KindAlternative, ...]
+ 
+ 
++class SubstitutionWork(KindWork):
++    substitutions: int = Field(ge=0)
++
++
++class FactMatch(_ClosedFrozenModel):
++    added: StableId
++    existing: StableId
++    reading: str
++    substitutions: dict[StableId, StableId]
++
++    @field_validator("substitutions")
++    @classmethod
++    def _freeze_substitutions(cls, value):
++        return _freeze_json(value)
++
++
++class KindReportV2(KindReport):
++    version: Literal[2]
++    work: SubstitutionWork
++    fact_matches: tuple[FactMatch, ...]
++
++
+ class _EvolutionPreviewV3(_EvolutionPreviewV2):
+-    kind_report: KindReport | None = None
++    kind_report: KindReportV2 | KindReport | None = None
+     reading_collisions: tuple[ReadingCollision, ...] | None = None
+     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
+     proposal: _EvolutionProposalV3
+@@ -1187,7 +1209,7 @@ class EvolutionPreview(_ClosedFrozenModel):
+     candidate_model: CommittedText
+     verbalization: CommittedText
+     validation: ValidationEvidence
+-    kind_report: KindReport | None = None
++    kind_report: KindReportV2 | KindReport | None = None
+     reading_collisions: tuple[ReadingCollision, ...] | None = None
+     affected_references: tuple[NonEmptyString, ...]
+     breaking: bool
+diff --git a/src/gnd/evolve/service.py b/src/gnd/evolve/service.py
+index 40308d77..aaa3669c 100644
+--- a/src/gnd/evolve/service.py
++++ b/src/gnd/evolve/service.py
+@@ -1668,6 +1668,7 @@ class EvolutionService:
+         shape_report: bool = False,
+         kind_report: bool = False,
+         kind_limit: int = DEFAULT_KIND_LIMIT,
++        kind_version: int = 2,
+         report_collisions: bool = True,
+         check_population: str | None = None,
+         expected_population_sha256: str | None = None,
+@@ -1821,7 +1822,7 @@ class EvolutionService:
+             else {}
+         )
+         if kind_report:
+-            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit)
++            shape_values["kind_report"] = kind_evidence(before_loaded_model, candidate_model, proposal, limit=kind_limit, version=kind_version)
+         if report_collisions:
+             from gnd.vocabulary import reading_collisions
+ 
+diff --git a/src/gnd/evolve/substitutions.py b/src/gnd/evolve/substitutions.py
+new file mode 100644
+index 00000000..88090dbc
+--- /dev/null
++++ b/src/gnd/evolve/substitutions.py
+@@ -0,0 +1,97 @@
++"""Bounded witnesses for existing fact readings under candidate kind replacements."""
++
++from collections import Counter, defaultdict
++
++from gnd.model_queries import ordered_declared_roles
++from gnd.refscheme import role_player_signature
++
++from .models import ElementLocator, EvolutionOperationKind
++
++
++def _surviving_additions(proposal, meter):
++    added = set()
++    for op in proposal.operations:
++        meter.charge("substitutions")
++        loc = op.locator
++        if not isinstance(loc, ElementLocator) or loc.collection != "fact_types":
++            continue
++        if op.kind is EvolutionOperationKind.ADD:
++            added.add(loc.element_id)
++        elif loc.element_id in added and op.kind in (EvolutionOperationKind.RENAME, EvolutionOperationKind.DELETE):
++            added.remove(loc.element_id)
++            if op.kind is EvolutionOperationKind.RENAME:
++                added.add(op.after["id"])
++    return added
++
++
++def _signature(fact, meter):
++    roles = ordered_declared_roles(fact)
++    meter.charge("substitutions", 1 + len(roles))
++    return role_player_signature({role["role_name"]: role["object_type"] for role in roles})
++
++
++def _assignments(variables, choices, counts, remaining, meter):
++    """Depth-first enumeration with one iterator and one assigned value per depth."""
++    stack = [iter(choices[variables[0]])]
++    selected = {}
++    while stack:
++        depth = len(stack) - 1
++        source = variables[depth]
++        if source in selected:
++            remaining[selected.pop(source)] += counts[source]
++        candidate = next(stack[-1], None)
++        if candidate is None:
++            stack.pop()
++            continue
++        meter.charge("substitutions")
++        if remaining[candidate] < counts[source]:
++            continue
++        selected[source] = candidate
++        remaining[candidate] -= counts[source]
++        if depth + 1 == len(variables):
++            yield selected
++        else:
++            stack.append(iter(choices[variables[depth + 1]]))
++
++
++def fact_witnesses(base_facts, final_facts, proposal, origins, report, meter):
++    if proposal is None:
++        return
++    added = _surviving_additions(proposal, meter)
++    if not added or not report["alternatives"]:
++        return
++    new_entities = {row["id"] for row in report["entities"] if row["added"]}
++    choices = defaultdict(list)
++    for row in report["alternatives"]:
++        meter.charge("substitutions")
++        choices[row["added"]].append(row["existing"])
++    # Search in final ID space. Retired base entity IDs cannot fill an extant role.
++    current_ids = {old: current for current, old in origins.items()}
++    targets = defaultdict(lambda: defaultdict(list))
++    for fact_id, fact in base_facts:
++        signature = _signature(fact, meter)
++        if all(p in current_ids for p in signature):
++            target = tuple(sorted(current_ids[p] for p in signature))
++            targets[len(signature)][target].append((fact_id, fact))
++    for fact_id, fact in final_facts:
++        if fact_id not in added:
++            continue
++        signature = _signature(fact, meter)
++        counts = Counter(signature)
++        variables = sorted(new_entities.intersection(counts))
++        if not variables or any(v not in choices for v in variables):
++            continue
++        fixed = Counter({p: n for p, n in counts.items() if p not in new_entities})
++        for target, members in targets[len(signature)].items():
++            meter.charge("substitutions", 1 + len(target))
++            remaining = Counter(target)
++            if not fixed <= remaining:
++                continue
++            remaining.subtract(fixed)
++            for mapping in _assignments(variables, choices, counts, remaining, meter):
++                for existing, member in members:
++                    meter.charge("substitutions", 1 + len(mapping))
++                    report["fact_matches"].append({
++                        "added": fact_id, "existing": existing, "reading": member["reading"],
++                        "substitutions": dict(mapping),
++                    })
+diff --git a/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md b/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
+index 7aff0a9f..ff60dd4a 100644
+--- a/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
++++ b/src/gnd/skills/gnd-model-evolve/references/evolution-contract.md
+@@ -771,3 +771,5 @@ Use `gnd evolve preview --kind-report` to examine added entities and newly decla
+ The alternatives name added and existing entity IDs and give the signals behind each comparison. Whole-token suffix, near-name, and applicable unit and counted-noun signals support inspection. Both report switches can be selected together. The default work budget is 100000 declarations, bindings and comparisons in total. A partial report marks incomplete sample scans explicitly. Missing witnesses in a partial result cannot establish absence.
+ 
+ A complete scan distinguishes zero observed references from sample bindings it cannot resolve. The latter carry an unresolved count and withhold lexical grades. Direct references use their declared population primitive, so numeric 1 and 1.0 denote one Number. The report follows explicit renames and compares surviving pre-existing entities by their original names and reference schemes.
++
++Version 2 of the kind report includes `fact_matches`. Each witness names the added fact, an existing fact with its original reading, and the substitution of new player IDs into surviving existing kinds. For example, replacing GoldCustomer with Customer and LargeOrder with Order can match “Customer prepares Order”. “GoldCustomer collects LargeOrder” can still mean a different relation. Repeated occurrences of one new kind share a substitution. Several different new kinds may map to one existing kind. Each compatible mapping is reported on a complete scan. The shared work counters include substitution search, including attempted assignments and the mappings emitted. Inspect `complete` before interpreting an empty or apparently unique result. Version 1 previews retain their historical interpretation during apply.
+diff --git a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+index 96cf143f..ada60ee7 100644
+--- a/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
++++ b/src/gnd/skills/gnd-model-from-text/references/unattended-growth.md
+@@ -494,3 +494,5 @@ non-additive proposal (`gnd evolve preview` without `--policy`).
+ *Checks adapted from the rai-agent-skills ORM skills (branch an-orm-skill) and `rai-ontology-design`.*
+ 
+ During preview, add `--kind-report` to inspect sample scope and candidate existing kinds. If CoffeeBench is the one observed reference and the source describes an individual benchmark, record CoffeeBench as a row of Benchmark and cite the passage. Keep a legitimate subtype such as ClinicalBenchmark when the source declares a distinct eligibility rule and provides several separate benchmark references. Record the passage and reason beside the decision. A shared suffix or a singleton in a small sample alone cannot settle that choice.
++
++The kind report's fact matches show existing readings that would have the same role players after substituting candidate kinds. Compare the meanings in the source. A customer collecting an order and a customer preparing an order can justify two distinct relations with the same players. Retain both when the text supports the distinction. Record the evidence and inspect the report's completeness before treating the search as exhaustive.
+diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
+index ae8591a3..10acca41 100644
+--- a/tests/support/pyrel_application_successors.py
++++ b/tests/support/pyrel_application_successors.py
+@@ -214,6 +214,7 @@ DYNAMIC_SUCCESSORS = [
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG2-review/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3/dynamic-query-successor.json',
+     ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG3-review/dynamic-query-successor.json',
++    ROOT / '.gnd-planning/milestones/extraction-and-growth-diagnostics/evidence/EG4/dynamic-query-successor.json',
+ ]
+ 
+ 
+diff --git a/tests/test_evolve_substitutions.py b/tests/test_evolve_substitutions.py
+new file mode 100644
+index 00000000..11d9fb22
+--- /dev/null
++++ b/tests/test_evolve_substitutions.py
+@@ -0,0 +1,105 @@
++import json
++from collections import Counter
++from itertools import product
++from types import SimpleNamespace
++
++import pytest
++from support.cli_runner import run_main
++from test_evolve_kind_report import entity
++from test_evolve_shape_matches import (
++    _apply_argv,
++    _cli_workspace,
++    _doc,
++    _fact_type,
++    _op,
++    _preview_argv,
++    _rewrite,
++)
++
++from gnd.evolve.kinds import _Exhausted, _Meter
++from gnd.evolve.substitutions import fact_witnesses
++
++
++def table(identifier, players):
++    return _fact_type(identifier, "a reading", *((f"r{i}", p) for i, p in enumerate(players)))
++
++
++def scan(new, old, choices, limit=100_000):
++    fact = table("added", new)
++    ops = (_op("add", "fact_types", "added", after=fact),)
++    report = {
++        "entities": [{"added": True, "id": x} for x in choices],
++        "alternatives": [{"added": x, "existing": v} for x in choices for v in choices[x]],
++        "fact_matches": [],
++    }
++    meter = _Meter(limit)
++    meter.work["substitutions"] = 0
++    identities = {x: x for x in old}
++    facts = [(x, table(x, old)) for x in ("first", "second")]
++    try:
++        fact_witnesses(facts, [("added", fact)], SimpleNamespace(operations=ops), identities, report, meter)
++    except _Exhausted:
++        complete = False
++    else:
++        complete = True
++    return complete, meter.work["substitutions"], report["fact_matches"]
++
++
++@pytest.mark.parametrize(("new", "old"), [
++    (("n", "m"), ("a", "b")), (("n", "m"), ("a", "a")), (("n", "n"), ("a", "b")),
++    (("n", "n", "fixed"), ("a", "a", "fixed")), (("n", "m", "fixed"), ("a", "b", "other")),
++    (("n", "m"), ("a",)), (("n", "unmapped"), ("a", "b")),
++])
++def test_product_oracle(new, old):
++    choices = {"n": ["a", "b"], "m": ["a", "b"], "unmapped": []}
++    variables = sorted(set(new) & choices.keys())
++    expected = set()
++    for selected in product(*(choices[p] for p in variables)):
++        mapping = dict(zip(variables, selected, strict=True))
++        if Counter(mapping.get(p, p) for p in new) == Counter(old):
++            expected.update((i, tuple(sorted(mapping.items()))) for i in ("first", "second"))
++    complete, _, matches = scan(new, old, choices)
++    got = [(m["existing"], tuple(sorted(m["substitutions"].items()))) for m in matches]
++    assert complete and set(got) == expected and len(got) == len(expected)
++
++
++def test_prefix_preserved_when_budget_expires():
++    args = (("n", "m"), ("a", "b"), {"n": ["a", "b"], "m": ["a", "b"]})
++    complete, total, expected = scan(*args)
++    assert complete and len(expected) == 4
++    prefixes = []
++    for limit in range(total + 1):
++        done, work, rows = scan(*args, limit=limit)
++        assert done == (total == limit) and work <= limit and rows == expected[:len(rows)]
++        assert (done, work, rows) == scan(*args, limit=limit)
++        prefixes.append(len(rows))
++    assert set(prefixes) == set(range(5))
++
++
++@pytest.mark.parametrize("version", [1, 2])
++def test_public_substitution_and_historical_apply(tmp_path, version):
++    doc = _doc()
++    c, o = entity("gold_customer", "GoldCustomer"), entity("large_order", "LargeOrder")
++    existing = _fact_type("customer_prepares_order", "{Customer} prepares {Order}",
++                          ("customer", "customer"), ("order", "order"))
++    doc["fact_types"].append(existing)
++    added = _fact_type("customer_collects_order", "{GoldCustomer} collects {LargeOrder}",
++                       ("customer", c["id"]), ("order", o["id"]))
++    ops = tuple(_op("add", coll, item["id"], after=item, operation_id=item["id"])
++                for coll, item in (("object_types", c), ("object_types", o), ("fact_types", added)))
++    paths = _cli_workspace(tmp_path, ops, before_text=json.dumps(doc))
++    result = run_main(_preview_argv(paths, "--shape-report", "--kind-report"))
++    assert result.returncode == 0, result.stdout + result.stderr
++    report = json.loads(paths["preview"].read_bytes())["kind_report"]
++    assert report["version"] == 2 and report["complete"]
++    match, = report["fact_matches"]
++    assert match == {"existing": existing["id"], "added": added["id"], "reading": existing["reading"],
++                     "substitutions": {c["id"]: "customer", o["id"]: "order"}}
++    if version == 1:
++        def downgrade(doc):
++            kind = doc["kind_report"]
++            kind["version"] = 1
++            del kind["fact_matches"], kind["work"]["substitutions"]
++        _rewrite(paths, downgrade)
++    result = run_main(_apply_argv(paths))
++    assert result.returncode == 0, result.stdout + result.stderr
+diff --git a/tests/test_rf5_commands.py b/tests/test_rf5_commands.py
+index d460f739..a9fa777e 100644
+--- a/tests/test_rf5_commands.py
++++ b/tests/test_rf5_commands.py
+@@ -71,6 +71,7 @@ def test_relocated_algorithm_and_qualification_are_unchanged(name):
+         ('extraction-and-growth-diagnostics/evidence/EG2', 'EG2 public diagnostic changes'),
+         ('extraction-and-growth-diagnostics/evidence/EG3', 'EG3 public diagnostic changes'),
+         ('extraction-and-growth-diagnostics/evidence/EG3-review', 'EG3-review public diagnostic changes'),
++        ('extraction-and-growth-diagnostics/evidence/EG4', 'EG4 public diagnostic changes'),
+     ):
+         intake = json.loads((milestones / directory / 'cli-successors.json').read_text()).get(name)
+         if not intake:
+diff --git a/tools/gnd_layers.json b/tools/gnd_layers.json
+index 8885a21f..b11a491e 100644
+--- a/tools/gnd_layers.json
++++ b/tools/gnd_layers.json
+@@ -494,6 +494,10 @@
+       "lane": "evolve",
+       "layer": "lanes"
+     },
++    "gnd.evolve.substitutions": {
++      "lane": "evolve",
++      "layer": "lanes"
++    },
+     "gnd.evolve.summary": {
+       "lane": "evolve",
+       "layer": "lanes"

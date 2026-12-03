@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from support.cli_runner import run_main
+from support.pyrel_runtime_history import before_composite_refusal
 from test_mc1_model_includes import write_case
 
 MODES = ("default", "duckdb", "lqp")
@@ -187,7 +188,7 @@ def test_T5_a_repinned_include_changes_the_recorded_digest(case, tmp_path):
 # rules programs were recorded again after the pyrel-rules-coverage milestone
 # changed the program every model gets (RP2 6e04fe7f, RP1 1350db9a, RP3 33bd03db,
 # close 825078c8): they are that close's bytes, and nothing since has changed
-# them. The default program's golden is the original.
+# them. The default golden predates MA4's explicit refusal of composite values.
 
 
 def _include_free_programs(case, tmp_path):
@@ -200,7 +201,10 @@ def _include_free_programs(case, tmp_path):
         out = tmp_path / f"{key}.py"
         code, text = export(model, out, mode)
         assert code == 0, text
-        programs[key] = (out.read_text().replace(str(case), "<case>")
+        program = out.read_text()
+        if mode == "default":
+            program = before_composite_refusal(program)
+        programs[key] = (program.replace(str(case), "<case>")
                          .replace(str(tmp_path), "<tmp>"))
     return programs
 

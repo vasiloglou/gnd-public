@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "run_sha256": "94159c476148921ce9e9622ff4a94fe7a37956aabb063a340afe4cd7f2fee746",
+  "summary": "Four seats requested revision and Gemini blocked. Five of six seats succeeded. GLM retained six of seven concerns. Gemini had no machine-anchored concern. The primary open decision is source attribution for later rows of genuinely shared inputs. The plan-only review checkout excluded the earlier review and phase spec, which are available in the owner workspace.",
+  "agreed_concerns": [
+    {
+      "group_id": "g1",
+      "severity": "critical",
+      "summary": "Specify an enforceable source membership witness for future rows, or refuse the shared-input case. Test both source-owned and genuinely shared relations.",
+      "title": "Define membership for subsequent rows of a multi-root relation",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-multi-root-relation-isolation-undefined"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-infeasible-source-isolation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-source-scope-mechanism-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "g2",
+      "severity": "high",
+      "summary": "List the admitted internal uniqueness case and define how to classify every attached constraint, including guarded and unknown kinds.",
+      "title": "Make constraint admission decidable",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac2-population-sensitive-contradiction"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-ac2-population-sensitivity-classifier-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g3",
+      "severity": "high",
+      "summary": "Replay the no-selection builder case and state which public route admits it. Require its expected derived answers.",
+      "title": "Demonstrate the unselected derived-fact repair",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "ac3-no-selected-groups-replay"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-baseline-unrepresented-carried-fact-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "g4",
+      "severity": "high",
+      "summary": "Specify identities, relation ownership and how source-qualified derived outputs contribute to the merged result. Include coincident answers.",
+      "title": "Define the rate fixture topology",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rate-fixture-underdetermined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-multi-root-derivation-merge-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "g5",
+      "severity": "high",
+      "summary": "Give a source-scoped negation case where another root changes the merged answer, or specify and exercise the refusal.",
+      "title": "Exercise negated dependencies",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-negated-inputs-no-fixture"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-ac3-negation-witness-and-membership-unoperationalized"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g6",
+      "severity": "high",
+      "summary": "Compare structured rules under a stated renaming map, preserving bindings, ordered expressions and aggregates. Include a changed-rule negative control.",
+      "title": "Define equality of recovered rules",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-recovery-qualified-renaming-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-recovery-renaming-equivalence-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g7",
+      "severity": "medium",
+      "summary": "Record the expected value, empty answer or unavailable verdict for empty groups and zero divisors against the standalone evaluator.",
+      "title": "Pin arithmetic edge-case outcomes",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-zero-divisor-oracle-not-preregistered"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-evaluator-status-expectation-unpinned"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "g8",
+      "severity": "high",
+      "summary": "Verify the archived first plan against its digest and link round one and the AC1 spec for the owner. The second panel received only the revised plan.",
+      "title": "Make historical evidence available at the owner gate",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "dangling-review-and-spec-links"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-round1-panel-evidence-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "issue-379-public-baseline-missing"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-ac1-parity-normalization-unfalsifiable"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-ac1-locator-forms-and-entrypoint-disagreement"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-ac4-required-positives-not-enumerated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-ac2-scalar-compatibility-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-immutability-vs-numerator-change"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-ac2-mandatory-lift-replay-assumed"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "r2-ac4-order-reversal-equality-vs-root-identity"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "r2-closure-denominator-omits-section-6-controls"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "f1",
+      "rank": 1,
+      "action": "Specify an enforceable source membership witness for future rows, or refuse the shared-input case. Test both source-owned and genuinely shared relations.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-multi-root-relation-isolation-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-infeasible-source-isolation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-source-scope-mechanism-unspecified",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Define membership for subsequent rows of a multi-root relation",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ac3-multi-root-relation-isolation-undefined"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-infeasible-source-isolation"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-source-scope-mechanism-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "f2",
+      "rank": 2,
+      "action": "List the admitted internal uniqueness case and define how to classify every attached constraint, including guarded and unknown kinds.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac2-population-sensitive-contradiction",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-ac2-population-sensitivity-classifier-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Make constraint admission decidable",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac2-population-sensitive-contradiction"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-ac2-population-sensitivity-classifier-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f3",
+      "rank": 3,
+      "action": "Replay the no-selection builder case and state which public route admits it. Require its expected derived answers.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "ac3-no-selected-groups-replay",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-baseline-unrepresented-carried-fact-disposition",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Demonstrate the unselected derived-fact repair",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "ac3-no-selected-groups-replay"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-baseline-unrepresented-carried-fact-disposition"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "f4",
+      "rank": 4,
+      "action": "Specify identities, relation ownership and how source-qualified derived outputs contribute to the merged result. Include coincident answers.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rate-fixture-underdetermined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-multi-root-derivation-merge-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Define the rate fixture topology",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "rate-fixture-underdetermined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-multi-root-derivation-merge-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "f5",
+      "rank": 5,
+      "action": "Give a source-scoped negation case where another root changes the merged answer, or specify and exercise the refusal.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-negated-inputs-no-fixture",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-ac3-negation-witness-and-membership-unoperationalized",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Exercise negated dependencies",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-ac3-negated-inputs-no-fixture"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-ac3-negation-witness-and-membership-unoperationalized"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f6",
+      "rank": 6,
+      "action": "Compare structured rules under a stated renaming map, preserving bindings, ordered expressions and aggregates. Include a changed-rule negative control.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-recovery-qualified-renaming-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-recovery-renaming-equivalence-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Define equality of recovered rules",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-recovery-qualified-renaming-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-recovery-renaming-equivalence-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f7",
+      "rank": 7,
+      "action": "Record the expected value, empty answer or unavailable verdict for empty groups and zero divisors against the standalone evaluator.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-zero-divisor-oracle-not-preregistered",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-evaluator-status-expectation-unpinned",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Pin arithmetic edge-case outcomes",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "r2-zero-divisor-oracle-not-preregistered"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-evaluator-status-expectation-unpinned"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "f8",
+      "rank": 8,
+      "action": "Verify the archived first plan against its digest and link round one and the AC1 spec for the owner. The second panel received only the revised plan.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "dangling-review-and-spec-links",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-round1-panel-evidence-absent",
+          "evidence_index": 0
+        }
+      ],
+      "title": "Make historical evidence available at the owner gate",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "dangling-review-and-spec-links"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r2-round1-panel-evidence-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    }
+  ]
+}

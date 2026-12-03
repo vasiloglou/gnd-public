@@ -375,6 +375,27 @@ def _evolve_emit_claim(claim: Any, output_format: str, *, stage: str) -> None:
                 print(f"  population: {claim.population_check.sha256}")
                 for row in claim.population_check.admitted:
                     print(f"  population-admitted: {row.operation_index} {row.reference}")
+        if claim.kind_report is not None:
+            report = claim.kind_report
+            print(f"  kind-report complete={report.complete} work={report.work.model_dump()} limit={report.limit}")
+            reuse = getattr(report, "seed_reuse", None)
+            if reuse:
+                print(f"  seed reuse: {reuse.status} ({reuse.reason or 'authenticated seed'})")
+                for finding in reuse.findings:
+                    print(f"  {finding.seed_kind} ({finding.seed_uses} facts) and {finding.grown_kind} "
+                          f"({finding.grown_uses} facts): {finding.basis.row_meaning!r} "
+                          f"({finding.basis.reference_mode} reference to {finding.basis.value_type})")
+            for entity in report.entities:
+                print(f"  {entity.id}: {entity.evidence_grade}, {entity.distinct_references} distinct"
+                      f" ({entity.sample_source}), unresolved={entity.unresolved_bindings}, reference={entity.singleton_reference!r},"
+                      f" added supertypes={','.join(entity.new_supertypes)}")
+            for alt in report.alternatives:
+                print(f"  {alt.added} resembles {alt.existing}: {', '.join(alt.signals)}")
+            for match in getattr(report, "fact_matches", ()):
+                print(f"  {match.added} matches base {match.existing} {match.reading!r} via {dict(match.substitutions)}"
+                      f" (candidate={match.candidate_fact}, same reading and players={match.candidate_reading_and_players_match})")
+        for collision in claim.reading_collisions or ():
+            print(f"  identical reading: {', '.join(collision.members)}")
         for group in claim.shape_matches or ():
             added = ",".join(member.fact_type for member in group.added)
             existing = ",".join(member.fact_type for member in group.existing) or "-"
@@ -611,7 +632,7 @@ def _evolve_previous_includes(workspace, model, relative, proposal, flags):
         return None
     from gnd.artifacts import sha256_hex
     from gnd.evolve import EvolutionIncludeError
-    from gnd.evolve._includes import previous_bindings, provided_history
+    from gnd.evolve._includes import guard_nested_repin, previous_bindings, provided_history
     from gnd.evolve.service import _include_input, _regular_bytes
     from gnd.model import parse_model_document
 
@@ -619,6 +640,7 @@ def _evolve_previous_includes(workspace, model, relative, proposal, flags):
     if sha256_hex(raw) != proposal.expected_model_sha256:
         raise _EvolutionCLIError(EXIT_COLLISION, 'stale expected model identity before preview')
     document = _include_input(parse_model_document, raw, source=model)
+    _include_input(guard_nested_repin, document, proposal.operations)
     paths = _include_input(previous_bindings, document, flags)
     _include_input(provided_history, proposal, {identifier: b'' for identifier in paths})
     snapshots = {}
@@ -643,6 +665,9 @@ def _cmd_evolve_preview(
     policy: str | None = None,
     populated: list[str] | None = None,
     shape_report: bool = False,
+    kind_report: bool = False,
+    seed_model: str | None = None,
+    seed_sha256: str | None = None,
     check_population: str | None = None,
     sample_documents: tuple[str, ...] = (),
     previous_include: list[str] | None = None,
@@ -691,10 +716,23 @@ def _cmd_evolve_preview(
             allowed_project_root=workspace,
             sample_documents=tuple(os.path.abspath(path) for path in sample_documents),
         )
+        seed = None
+        if seed_model is not None or seed_sha256 is not None:
+            if not kind_report or seed_model is None or seed_sha256 is None:
+                raise _EvolutionCLIError(64, "--seed-model and --seed-sha256 require each other and --kind-report")
+            from gnd.artifacts import is_sha256_hex
+            from gnd.evolve.models import SeedLocator
+
+            if not is_sha256_hex(seed_sha256):
+                raise _EvolutionCLIError(3, "invalid seed model digest")
+            _, relative = _evolve_workspace_path(workspace, str(workspace / seed_model),
+                                                  label="seed model", required=True)
+            outputs = (model, preview_file) if report_target is None else (model, preview_file, report_target[1])
+            seed = service.seed_snapshot(SeedLocator(path=relative, sha256=seed_sha256), outputs)
         history = _evolve_previous_includes(workspace, model, _model_relative, proposal, previous_include)
         try:
             preview = service.preview(
-                proposal, policy=policy, populated=populated or (), shape_report=shape_report,
+                proposal, policy=policy, populated=populated or (), shape_report=shape_report, kind_report=kind_report, seed=seed,
                 check_population=population_relative, previous_includes=history,
                 operation_outcomes=operation_outcomes,
             )
@@ -903,6 +941,12 @@ def _cmd_evolve_apply(
         # The shape report is advice with no apply option (MG3 D6): the fresh
         # preview carries it exactly when the reviewed one does, so the
         # equality below still binds every reviewed byte.
+        kind_options = ({"kind_report": True, "kind_limit": reviewed.kind_report.limit,
+                         "kind_version": reviewed.kind_report.version}
+                        if reviewed.kind_report is not None else {})
+        reuse = getattr(reviewed.kind_report, "seed_reuse", None)
+        if reuse and reuse.seed:
+            kind_options["seed"] = service.seed_snapshot(reuse.seed, (model,))
         shape_report = reviewed.shape_matches is not None
         from gnd.evolve._includes import historical_bytes
         from gnd.evolve.service import _include_input
@@ -913,7 +957,8 @@ def _cmd_evolve_apply(
             proposal,
             policy=policy,
             populated=populated_args,
-            shape_report=shape_report,
+            shape_report=shape_report, **kind_options,
+            report_collisions=reviewed.reading_collisions is not None,
             check_population=population_relative,
             expected_population_sha256=_reviewed_population_sha256(reviewed),
             previous_includes=history,
@@ -941,7 +986,8 @@ def _cmd_evolve_apply(
                 accepted_blast_radius_sha256=accepted_digest,
                 policy=policy,
                 populated=populated_args,
-                shape_report=shape_report,
+                shape_report=shape_report, **kind_options,
+                report_collisions=reviewed.reading_collisions is not None,
                 check_population=population_relative,
                 expected_population_sha256=_reviewed_population_sha256(reviewed),
             previous_includes=history,

@@ -1,0 +1,56 @@
+{
+  "chain": {
+    "overlaps": [
+      [
+        "lowerplot",
+        "middleplot"
+      ],
+      [
+        "middleplot",
+        "upperplot"
+      ]
+    ],
+    "no_equivalences": true,
+    "disjoint": [
+      "lowerplot",
+      "upperplot"
+    ]
+  },
+  "annealing": {
+    "required_equivalent_pairs": [
+      [
+        "annealingcycle",
+        "coolingrun"
+      ],
+      [
+        "annealingcycle",
+        "lehrpass"
+      ],
+      [
+        "coolingrun",
+        "lehrpass"
+      ]
+    ],
+    "exclude_from_equivalences": [
+      "thermalreading",
+      "localmark0",
+      "localmark1",
+      "localmark2",
+      "localmark3"
+    ]
+  },
+  "overlap": {
+    "relation": "overlap",
+    "members": [
+      "certifiedwelder",
+      "overnightinspector"
+    ]
+  },
+  "homonym": {
+    "relation": "distinct",
+    "members": [
+      "pressbusiness",
+      "pressmachine"
+    ]
+  }
+}

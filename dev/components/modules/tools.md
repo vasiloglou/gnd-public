@@ -157,6 +157,18 @@ Build two wheel origins and run actual tutorial Markdown outside the checkout.
 | `check_origin(installed, venv, root) -> None` | function | 29 | (no docstring) |
 | `main()` | function | 34 | (no docstring) |
 
+## tools.check_skill_upgrade — `tools/check_skill_upgrade.py`
+Components: unassigned
+Exercise project-scope upgrades using two installed gnd executables.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `snapshot(roots)` | function | 11 | Track file timestamps and link identities, including the receipts. |
+| `owned(root)` | function | 20 | (no docstring) |
+| `installed(root)` | function | 24 | (no docstring) |
+| `trial(legacy, candidate, project, mode)` | function | 28 | (no docstring) |
+| `main()` | function | 127 | (no docstring) |
+
 ## tools.claude_bash_hook — `tools/claude_bash_hook.py`
 Components: unassigned
 A Claude Code hook that appends its whole input, as one JSON line, to the log file it is given.
@@ -249,9 +261,9 @@ Measure the architecture of ``src/gnd`` for the code-refactoring milestone.
 | `load_layer_map(path) -> dict` | function | 87 | (no docstring) |
 | `discover_modules(root, excluded) -> dict[str, str]` | function | 189 | Map dotted module name -> repository-relative path. |
 | `measure(root, layers_path) -> dict` | function | 640 | (no docstring) |
-| `entrypoint_rule(metrics, policy) -> dict` | function | 809 | Check the nonempty RF5 entry scope against explicit import boundaries. |
-| `compare(root, base, head) -> dict` | function | 885 | (no docstring) |
-| `main(argv) -> int` | function | 955 | (no docstring) |
+| `entrypoint_rule(metrics, policy) -> dict` | function | 810 | Check the nonempty RF5 entry scope against explicit import boundaries. |
+| `compare(root, base, head) -> dict` | function | 886 | (no docstring) |
+| `main(argv) -> int` | function | 956 | (no docstring) |
 
 ## tools.ilp_comparison — `tools/ilp_comparison.py`
 Components: unassigned
@@ -557,13 +569,13 @@ Publication-day text: move the pages from "prepared" to "published", and check t
 | `rendered_replays(root) -> set[str]` | function | 209 | (no docstring) |
 | `page_files(root) -> list[str]` | function | 218 | README.md and every text file under docs/, except the release notes and the rendered replays. |
 | `stale_lines(root, declared, released) -> list[str]` | function | 229 | Lines that name an older version or use prepared-state wording and are not standing. |
-| `notes_problems(root, declared, released, tagged) -> list[str]` | function | 257 | (no docstring) |
-| `presence_problems(root, declared) -> list[str]` | function | 282 | The pins, the links and the support row name the declared version. |
-| `tag_problems(root, declared, released) -> list[str]` | function | 310 | A tag-only version: newer than every published one, with its own notes heading and install command. |
-| `subject_version(root) -> str \| None` | function | 329 | The version the pages are held to: the declared one, or the latest published one while |
-| `problems(root) -> list[str]` | function | 339 | Everything that still describes the state before the declared version was published. |
-| `publish(root, *, date, built, profile) -> list[str]` | function | 356 | Make the publication-day edits for the declared version. Return the files changed. |
-| `main(argv) -> int` | function | 433 | (no docstring) |
+| `notes_problems(root, declared, released, tagged) -> list[str]` | function | 266 | (no docstring) |
+| `presence_problems(root, declared) -> list[str]` | function | 291 | The pins, the links and the support row name the declared version. |
+| `tag_problems(root, declared, released) -> list[str]` | function | 319 | A tag-only version: newer than every published one, with its own notes heading and install command. |
+| `subject_version(root) -> str \| None` | function | 338 | The version the pages are held to: the declared one, or the latest published one while |
+| `problems(root) -> list[str]` | function | 348 | Everything that still describes the state before the declared version was published. |
+| `publish(root, *, date, built, profile) -> list[str]` | function | 365 | Make the publication-day edits for the declared version. Return the files changed. |
+| `main(argv) -> int` | function | 442 | (no docstring) |
 
 ## tools.render_replay — `tools/render_replay.py`
 Components: unassigned

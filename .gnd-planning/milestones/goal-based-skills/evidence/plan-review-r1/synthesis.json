@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "run_sha256": "4a571453ee5cd1b3a215fa13020853e30d9fe29cba2a81f4c23257059057e994",
+  "summary": "Five complete responses requested revision. Claude, Codex and GLM had anchored concerns. The automated anchor check matched none for Qwen or Gemini. Kimi exited nonzero. The revised plan specifies deterministic compatibility and workflow gates.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "summary": "Verify a disjoint held-out document at the reviewed digest. Check exact fixture counts, including empty denominators. Report field ratios without a universal threshold.",
+      "title": "Held-out verification",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "heldout-gate-thresholds"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "held-out-acceptance"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "heldout-metrics-no-threshold"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-heldout-no-threshold"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "severity": "high",
+      "summary": "Record checkpoint position and review disposition in host evidence and assert the paused, overdue and resumed states.",
+      "title": "Checkpoint outcomes",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "checkpoint-state-home"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "checkpoint-assertions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "G3",
+      "severity": "high",
+      "summary": "Freeze labelled scenarios and measure correct routes with canonical and compatibility entries co-installed.",
+      "title": "Discovery from descriptions",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "routing-gate-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "measured-discovery-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "routing-sample-size-unbounded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G4",
+      "severity": "high",
+      "summary": "Exercise each branch, with one distinguishing question for ambiguous input and explicit permission for consequential actions.",
+      "title": "Split routes and handoffs",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "clarify-and-handoff-untested"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "split-route-coverage"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ambiguous-route-branch-unverified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-handoff-authorization-unverified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-clarifying-question-path-untested"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G5",
+      "severity": "medium",
+      "summary": "Keep old entry points and documented helper paths, with mode-specific redirects and side-effect checks.",
+      "title": "Legacy entry behavior",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-alias-mechanism-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "split-legacy-stub-contract-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "G6",
+      "severity": "medium",
+      "summary": "Compare the frozen page and fragment inventory with rendered candidate HTML.",
+      "title": "Public bookmarks",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bookmark-redirect-owner"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "bookmark-comparator"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "bookmark-baseline-not-enumerated"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-anchor-check-inspection-only"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G7",
+      "severity": "medium",
+      "summary": "Assign each finding to a named phase and define its closure evidence. GR5 owns the public catalog and GR4 its installed source inventory.",
+      "title": "Finding ownership",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "f-number-traceability"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "f11-no-implementation-phase"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f11-missing-execution"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "G8",
+      "severity": "medium",
+      "summary": "Verify marketplace candidates and the local strict site before the distinct publication decision.",
+      "title": "Candidate versus publication",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gr5-public-site-vs-publication-scope"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-gr4-ship-vs-no-publication"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "maintainer-move-pruned-on-upgrade"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "split-across-phases"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "legacy-contract-parity"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "marketplace-package-gate"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "premigration-state-continuity-ungated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "catalog-count-and-name-collision"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "isolated-legacy-execution-unbound"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "deprecation-signal-vs-frozen-contract"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "no-rollback-or-abort-criteria"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "missing-upgrade-receipts-check"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Held-out verification",
+      "action": "Verify a disjoint held-out document at the reviewed digest. Check exact fixture counts, including empty denominators. Report field ratios without a universal threshold.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "heldout-gate-thresholds"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "held-out-acceptance"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "heldout-metrics-no-threshold"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-heldout-no-threshold"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "heldout-gate-thresholds",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "held-out-acceptance",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "heldout-metrics-no-threshold",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-heldout-no-threshold",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Checkpoint outcomes",
+      "action": "Record checkpoint position and review disposition in host evidence and assert the paused, overdue and resumed states.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "checkpoint-state-home"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "checkpoint-assertions"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "checkpoint-state-home",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "checkpoint-assertions",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Discovery from descriptions",
+      "action": "Freeze labelled scenarios and measure correct routes with canonical and compatibility entries co-installed.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "routing-gate-unmeasured"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "measured-discovery-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "routing-sample-size-unbounded"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "routing-gate-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "measured-discovery-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "routing-sample-size-unbounded",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Split routes and handoffs",
+      "action": "Exercise each branch, with one distinguishing question for ambiguous input and explicit permission for consequential actions.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "clarify-and-handoff-untested"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "split-route-coverage"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ambiguous-route-branch-unverified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-handoff-authorization-unverified"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-clarifying-question-path-untested"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "clarify-and-handoff-untested",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "split-route-coverage",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ambiguous-route-branch-unverified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-handoff-authorization-unverified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-clarifying-question-path-untested",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Legacy entry behavior",
+      "action": "Keep old entry points and documented helper paths, with mode-specific redirects and side-effect checks.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-alias-mechanism-undefined"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "split-legacy-stub-contract-unspecified"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "legacy-alias-mechanism-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "split-legacy-stub-contract-unspecified",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Public bookmarks",
+      "action": "Compare the frozen page and fragment inventory with rendered candidate HTML.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bookmark-redirect-owner"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "bookmark-comparator"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "bookmark-baseline-not-enumerated"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-anchor-check-inspection-only"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "bookmark-redirect-owner",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "bookmark-comparator",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "bookmark-baseline-not-enumerated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-anchor-check-inspection-only",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Finding ownership",
+      "action": "Assign each finding to a named phase and define its closure evidence. GR5 owns the public catalog and GR4 its installed source inventory.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "f-number-traceability"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "f11-no-implementation-phase"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f11-missing-execution"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "f-number-traceability",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "f11-no-implementation-phase",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f11-missing-execution",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F8",
+      "rank": 8,
+      "title": "Candidate versus publication",
+      "action": "Verify marketplace candidates and the local strict site before the distinct publication decision.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gr5-public-site-vs-publication-scope"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-gr4-ship-vs-no-publication"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gr5-public-site-vs-publication-scope",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gbs-plan-gr4-ship-vs-no-publication",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

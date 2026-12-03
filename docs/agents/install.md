@@ -34,10 +34,12 @@ Every installed skill is a self-contained folder:
 from pathlib import Path
 
 for root in (Path(".claude/skills"), Path(".codex/skills")):
-    skills = sorted(p.parent.name for p in root.glob("gnd-*/SKILL.md"))
+    skills = sorted(p.parent.name for p in root.glob("*/SKILL.md") if p.parent.name == "gnd" or p.parent.name.startswith("gnd-"))
     print(root, len(skills), "skills:", ", ".join(skills))
     assert skills and "gnd-model-from-text" in skills and "gnd-dev-session" in skills
 ```
+
+After upgrading the runtime, run `gnd install --sync` to refresh receipt-managed installations. Run `gnd doctor --project` to inspect local edits before reconciling them. Both hosts expose the [goal-based names and the retained legacy names](skill-migration.md).
 
 ## Choose where to install
 

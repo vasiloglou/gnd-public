@@ -1,0 +1,28 @@
+{
+  "population": {
+    "model": "credit.orm.yaml",
+    "source": "synthetic",
+    "covers": [
+      "strategic",
+      "net60",
+      "credit_ok"
+    ]
+  },
+  "facts": {
+    "strategic": [
+      {
+        "a": "a"
+      }
+    ],
+    "net60": [
+      {
+        "a": "a"
+      }
+    ],
+    "credit_ok": [
+      {
+        "a": "a"
+      }
+    ]
+  }
+}

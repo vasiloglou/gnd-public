@@ -1,6 +1,6 @@
 ---
 name: gnd-export
-description: Exports and imports pinned Apache Ossie ontologies with loss reports, and exports their semantic model and mapping, optionally over delivered tables. Exports finite Lean models with unproved obligations, finite grounded witnesses, or explicitly selected bounded standalone Souffle derivation programs. Native compilation/execution and positive proof replay are separate optional claims; never source truth, completeness or assurance.
+description: Exports and imports pinned Apache Ossie ontologies with loss reports, and exports their semantic model and mapping, optionally over delivered tables. Exports labelled populations as ILP bridge files for an external learner. Exports finite Lean models with unproved obligations, finite grounded witnesses, or explicitly selected bounded standalone Souffle derivation programs. Native compilation/execution and positive proof replay are separate optional claims; never source truth, completeness or assurance.
 ---
 
 # Derivation program and finite witness export
@@ -10,6 +10,8 @@ Read the [export boundary](references/export-contract.md) and
 [certificate schema](references/witness.schema.json) pins versions 1 and 2.
 Version 2 is for a population made by `gnd compose`: add `--composition RECORD`
 to both `gnd witness` and `gnd replay`, as the certificate contract describes.
+
+When reasoning with a published consolidation, check the premises of the requested conclusion against the original sources using [gnd-merge-sanity](../gnd-merge-sanity/SKILL.md). A replay establishes what follows from the supplied merged inputs.
 
 1. Select the model, candidate population, fixed-reference root and a nonempty
    version-1 target request. Preserve exact input bytes.

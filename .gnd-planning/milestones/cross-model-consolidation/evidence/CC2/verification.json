@@ -1,0 +1,81 @@
+{
+  "implementation": "994f522f",
+  "cross_model_focused": "34 passed in 2.48s",
+  "regression_and_structure": {
+    "summary": "1 failed, 1056 passed, 2 deselected in 155.47s (0:02:35)",
+    "failures": [
+      "FAILED tests/test_development_scaffold.py::test_reference_closure_and_declared_bootstrap"
+    ],
+    "accepted_baseline_link": "source-to-theory/notes/close-review/closure-results.md -> 001-plan-gate.md"
+  },
+  "ruff": {
+    "exit": 1,
+    "findings": 14,
+    "matches_exact_baseline": true
+  },
+  "components": {
+    "exit": 0,
+    "fixes": 0,
+    "warnings": 0,
+    "rereads": 0
+  },
+  "ordinary_single_model": "verified all frozen compatibility fields",
+  "architecture": {
+    "complete_measurement_same_as_baseline": true,
+    "core_cycles_outside_pin": [
+      [
+        "gnd.model",
+        "gnd.model._includes",
+        "gnd.model._operations",
+        "gnd.model._parsing",
+        "gnd.model._validation"
+      ]
+    ],
+    "parent_initialization_sccs": [
+      [
+        "gnd.assurance",
+        "gnd.assurance.core"
+      ],
+      [
+        "gnd.checker",
+        "gnd.checker._composed",
+        "gnd.checker._core",
+        "gnd.compiled_obligations"
+      ],
+      [
+        "gnd.evolve",
+        "gnd.evolve._includes",
+        "gnd.evolve.outcomes",
+        "gnd.evolve.policy",
+        "gnd.evolve.population_check",
+        "gnd.evolve.service",
+        "gnd.evolve.shapes"
+      ],
+      [
+        "gnd.model",
+        "gnd.model._includes",
+        "gnd.model._operations",
+        "gnd.model._parsing",
+        "gnd.model._validation"
+      ],
+      [
+        "gnd.recovery",
+        "gnd.recovery.inventory",
+        "gnd.recovery.verify"
+      ],
+      [
+        "gnd.review",
+        "gnd.review.report",
+        "gnd.review.runner"
+      ],
+      [
+        "gnd.synth.oracle",
+        "gnd.synth.oracle.mutations",
+        "gnd.synth.oracle.state"
+      ]
+    ],
+    "new_wrong_way_pairs": [],
+    "pytest_summary": "1 failed, 30 passed in 3.08s"
+  },
+  "post_boundary_regressions": "235 passed in 35.81s"
+}

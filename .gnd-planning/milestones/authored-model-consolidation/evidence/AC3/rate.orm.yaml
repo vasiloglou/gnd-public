@@ -1,0 +1,31 @@
+version: 2
+model_id: ac3_rate
+object_types:
+  - {id: group_key, kind: value, name: Group, primitive: String}
+  - {id: sample, kind: value, name: Sample, primitive: String}
+  - {id: amount, kind: value, name: Amount, primitive: Integer}
+  - {id: measure, kind: value, name: Measure, primitive: Float}
+fact_types:
+  - id: numerator
+    reading: "{Group} has numerator {Amount}"
+    roles: [{role_name: group, object_type: group_key}, {role_name: n, object_type: amount}]
+  - id: part
+    reading: "{Group} has sample {Sample} contributing {Amount}"
+    roles: [{role_name: group, object_type: group_key}, {role_name: sample, object_type: sample}, {role_name: value, object_type: amount}]
+  - id: denominator
+    reading: "{Group} has denominator {Amount}"
+    roles: [{role_name: group, object_type: group_key}, {role_name: d, object_type: amount}]
+    derivation: derived
+    derivation_rule:
+      body: [{fact_type: part, bind: {group: "$g", sample: "$s", value: "$v"}}]
+      aggregate: {fn: sum, of: "$v", over: ["$s"], as: "$sum"}
+      head: {group: "$g", d: "$sum"}
+  - id: rate
+    reading: "{Group} has rate {Measure}"
+    roles: [{role_name: group, object_type: group_key}, {role_name: rate, object_type: measure}]
+    derivation: derived
+    derivation_rule:
+      body:
+        - {fact_type: numerator, bind: {group: "$g", n: "$n"}}
+        - {fact_type: denominator, bind: {group: "$g", d: "$d"}}
+      head: {group: "$g", rate: {fn: round, args: [{fn: div, args: ["$n", "$d"]}, 2]}}

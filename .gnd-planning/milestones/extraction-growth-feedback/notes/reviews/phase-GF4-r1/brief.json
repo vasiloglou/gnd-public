@@ -1,0 +1,87 @@
+{
+  "base": "20457ea6",
+  "claims": [
+    "A valid no-op refuses before radius construction, including cancelling operations.",
+    "Byte-identical roots verify across spellings while changed includes, headers, projections and ambiguous indexes refuse."
+  ],
+  "created": "2026-12-01T21:31:14.307753+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/reviews/phase-GF4-r1/diff.patch",
+      "sha256": "b06c2be501305dea2cc7057e10a75b24410c5437e6f6efaa08e41ec0faa06d44"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF4/cli-successors.json",
+      "sha256": "78c07325ce431793614be9871cf5bf718684605a2baf414760c110c7b37a1bd6"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF4/dynamic-query-successor.json",
+      "sha256": "ca513a100f2ec53567c9ca41bb194258ff76e8aac5c1b4665e069c77a11065be"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF4/local-verification.md",
+      "sha256": "7dfae3a380a590028b18fc3ce188bce3f4ae385b2db1cb4ca734929a85dbad50"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "7fe0837340bdfc152f65b934e216870273b8f9ef7d488185dc4b901384f0c93c"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "fdec17123852d2a82f9a84561826c76a904ed7e05cd8e9ea79bb582886cb857f"
+    },
+    {
+      "path": "dev/components/modules/extract.md",
+      "sha256": "2ed08c5c4841e262f45fa48d3625183a19a5e202cbe5494e7b647a33f00965d3"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "a0e1edcc6b5cd30791c8cd5c9785f47ea4ec045d6fa234876354591c1bd5e858"
+    },
+    {
+      "path": "src/gnd/export/verification_service.py",
+      "sha256": "e5c1e3e488e5eeda1b202941fe456cf39dfb2538026d317beeec2d455fbacff2"
+    },
+    {
+      "path": "src/gnd/extract/service.py",
+      "sha256": "2a6b713dd2273090d8403b662a7a37b2c77aad5c5551c66dc41174211f6a461d"
+    },
+    {
+      "path": "src/gnd/skills/gnd-extract/references/extraction-contract.md",
+      "sha256": "40e90ffbeebda601949afe5193a4c78a46dd7214e347924bab6cbb4c94685d4d"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-evolve/references/evolution-contract.md",
+      "sha256": "1ee2a7fe7aee24bde402392fb52835bf84c5b8bfd10f602efbaf536b5a3015ca"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "ce2793850b820c97f5a44d89e678b3bb96ea790acda92cac412014549cda12ac"
+    },
+    {
+      "path": "tests/test_growth_feedback_repairs.py",
+      "sha256": "e75daef5f574106d4fa45ffec2a0fdd42aebdae499796fc08475a11bd3369aad"
+    },
+    {
+      "path": "tests/test_lx1_flattening.py",
+      "sha256": "0a25138c5a07c6789dde8aa682127baf7d6f8f344e6aebe1811100505b2ada19"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "8dffa1fad993a0f9069adcf027a1f1b01b9420b69febe32873d4a4d0074da8ef"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF4-spec.md",
+      "sha256": "8a542b5da38a4452489281b1e1eec4354321624cb31a443d3a42aadbbd875c24"
+    }
+  ],
+  "head": "e4d7b31ce2dd66cd88ce0d8d985f629610a2754a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the no-change refusal and digest-bound verifier meet A1\u2013B5, preserve refusal precedence, and retain existing integrity checks?",
+  "subject": "phase",
+  "version": 1
+}

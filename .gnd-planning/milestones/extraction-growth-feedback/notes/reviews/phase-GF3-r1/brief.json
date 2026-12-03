@@ -1,0 +1,119 @@
+{
+  "base": "8b06be44",
+  "claims": [
+    "Distinct one-slot reading templates support a cited, bounded suggestion.",
+    "Seed neglect uses cited seed/grown origin and distinct fact usage independently of reading overlap."
+  ],
+  "created": "2026-12-01T21:31:11.376630+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/reviews/phase-GF3-r1/diff.patch",
+      "sha256": "d907f91f80b103c1cdafaa4c9c72b5dea6f14cbcaea8b6cc1ddd987e7aa86cbd"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/cli-successors.json",
+      "sha256": "9e2646752aece8f0fd88784da85101fd8648011541f0971fed01520bbfee4d19"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/evidence/GF3/dynamic-query-successor.json",
+      "sha256": "404c4c7d0ac46310be9ccf4e333a763541198f4d5941af1f7f347a4692a09d2b"
+    },
+    {
+      "path": ".gnd-planning/milestones/extraction-growth-feedback/notes/phase-GF3-spec.md",
+      "sha256": "652d0baf3fb6e63f58a93869d63bad332d84fa45af736eb8d18f85551e276855"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "d41f177fbc018a2ebc4add94b38865f79feba91c644526e6f23e848cf00756c7"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "bed60094742f1091c7661d36ddc48319118a556f0132e71c8a5edf4f51be4919"
+    },
+    {
+      "path": "dev/components/modules/commands.md",
+      "sha256": "e1ea178b3d706533257012d98033c40a4f928820ca571222f9b987f900f5d83a"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "bfdeebd509d4826d2b747209d59e9202ee7a2ab0931ef2853ee9bb3c2870daa9"
+    },
+    {
+      "path": "src/gnd/commands/evolve.py",
+      "sha256": "a4cf68a60aa028ec802dfbbd82b338c18955e56e1259b3f086c58822d4f8b502"
+    },
+    {
+      "path": "src/gnd/evolve/candidates.py",
+      "sha256": "95f300f45a441e31ac8e344979b371ec7dfef8fe8a81f137d82b08e401007538"
+    },
+    {
+      "path": "src/gnd/evolve/cli_service.py",
+      "sha256": "447b6bf036b81e3eae842f1a5065244352a786e4ccdfafd08afd59e987bcfa50"
+    },
+    {
+      "path": "src/gnd/evolve/kinds.py",
+      "sha256": "f0b6802b28a6648c7a5c4c2bb0f3d8f627f5fd90693e994fa03e52abe8da6652"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "49ca86f567e2f2fa9cc8d61eaca4269c5e3999a47dc0ef04b0e72dda7b0a7ce1"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "4196d509d9b6fd81e1cba502f91c675bde19cc5aa8428c4b07aaf6346d236255"
+    },
+    {
+      "path": "src/gnd/skills/gnd-consolidate/SKILL.md",
+      "sha256": "eecdcef1fb8e285646dc037cb801a1a6f5226543f0c99a32c4fbc2c4a06bfd29"
+    },
+    {
+      "path": "src/gnd/skills/gnd-model-from-text/references/unattended-growth.md",
+      "sha256": "16e6d4b07a07cd46bd544f62c38ed58c992664ffedc8921dfb0575af20a07117"
+    },
+    {
+      "path": "tests/fixtures/kind-growth-feedback/expected.json",
+      "sha256": "751868d1fc549d12c2c5e35fecaed8f7cc12486da03747f35410ef6791336327"
+    },
+    {
+      "path": "tests/fixtures/kind-growth-feedback/grown.orm.json",
+      "sha256": "c59b2e0fbcdce7172754662c0948a5bf630edf45a9628993491d3ec9d9e14e80"
+    },
+    {
+      "path": "tests/fixtures/kind-growth-feedback/seed.orm.json",
+      "sha256": "6371518f01090338184e0ac41cceeb4476de67b3a3f7631b15c6b2a2b1e18f3a"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "ec8ab37a84dccde9a7e514bc78753fffb8e5b16482a2b8766b869afd5c55f4be"
+    },
+    {
+      "path": "tests/test_consolidation_loop.py",
+      "sha256": "df9e25afee5f56f1c28d3739529456b11c62b2009d36ab702e444ebe9fda8f38"
+    },
+    {
+      "path": "tests/test_evolve_substitutions.py",
+      "sha256": "d102916627355f87ae042882a30248ff02f6737211021e61889b09c397b720e6"
+    },
+    {
+      "path": "tests/test_kind_growth_feedback.py",
+      "sha256": "db77529c6c9043d020c3ca2585f09a8992408d301c8e6e0294e541694b05bd3f"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "1722cf95699dd3dd97741e155765e79ec8fc1a08d296c8e05aae3c87c42e1c78"
+    },
+    {
+      "path": "tests/test_rf5_commands.py",
+      "sha256": "fc92a8e6e0269d3b710a2b4fb9f80e601f96baf208cb60f54d0b70082b8b04ab"
+    }
+  ],
+  "head": "275ed6b8c2a117a591dd6c5e44f57e860ddd3bd9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the single-model candidate and seed-reuse report satisfy the phase spec across supported readings, provenance states and replay versions?",
+  "subject": "phase",
+  "version": 1
+}

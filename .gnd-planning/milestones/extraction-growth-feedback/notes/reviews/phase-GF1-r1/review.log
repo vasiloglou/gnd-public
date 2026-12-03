@@ -1,0 +1,3 @@
+"Read /Users/nikolaosvasiloglou/.codex/w…" was read as a value of --add-dir, not as a prompt · put a prompt before --add-dir or after --
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 5 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+Error: Input must be provided either through stdin or as a prompt argument when using --print

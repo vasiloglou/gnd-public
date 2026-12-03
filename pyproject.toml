@@ -3,7 +3,7 @@
 # `get-nick-done`. The import package and the console script both stay `gnd` —
 # only the name users type after `uv tool install` changes.
 name = "get-nick-done"
-version = "0.6.0"
+version = "0.7.1"
 description = "GND — Get Nick Done: ORM-grounded agentic development runtime (model authoring, population checking)"
 # Issue 175: without this key the wheel and sdist carry no long description and
 # the PyPI project page shows no text. PYPI.md is a short description written
@@ -83,6 +83,7 @@ markers = [
   "derivation_oracle: opt-in derivation_oracle lane; not selected by the default public development gate",
   "ossie_oracle: opt-in pinned Ossie validator and parser lane",
   "pyrel_oracle: opt-in pyrel_oracle lane; not selected by the default public development gate",
+  "comparison_wheel: acceptance cases using the wheel rebuilt from the source distribution",
   "distribution: opt-in distribution lane; not selected by the default public development gate",
   "evidence: opt-in evidence lane; not selected by the default public development gate",
   "census: opt-in census lane; not selected by the default public development gate",
@@ -148,6 +149,7 @@ dev = [
     # widening the three-package base install.
     "duckdb==1.5.5",
     "faker==40.36.0",
+    "markdown==3.11",
     "pytest==9.1.1",
     "ruff==0.16.2",
 ]

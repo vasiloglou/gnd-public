@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "localmark1",
+      "kind": "value",
+      "name": "LocalMark1",
+      "primitive": "String"
+    },
+    {
+      "id": "pressbusiness",
+      "name": "PressBusiness",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "localmark1"
+      },
+      "description": {
+        "summary": "One publishing business; the directory calls it a press. The firm has its own registry number."
+      }
+    }
+  ],
+  "fact_types": []
+}

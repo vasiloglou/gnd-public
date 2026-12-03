@@ -117,21 +117,21 @@ def mc1_definition(module, name):
 def test_original_definition_body_is_verbatim(row):
     mc1 = mc1_definition(row['module'], row['name'])
     module = mc1['home'] if mc1 else homes().get((row['module'], row['name']), row['module'])
-    relative = module.replace('.', '/')
+    from support.rf9_ci_sources import definition_successor, retired_names
+    successor = definition_successor(row['module'], row['name'])
+    source_home = successor.get('current_home', module) if successor else module
+    relative = source_home.replace('.', '/')
     path = ROOT / 'src' / (relative + '.py')
     if not path.is_file():
         path = ROOT / 'src' / relative / '__init__.py'
     source = path.read_text()
     definitions = [n for n in ast.parse(source).body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == row['name']]
-    from support.rf9_ci_sources import retired_names
     if (row['module'], row['name']) in retired_names():
         assert definitions == []
         return
     assert len(definitions) == 1
     from support.definition_source import definition_source
     body = definition_source(source, definitions[0])
-    from support.rf9_ci_sources import definition_successor
-    successor = definition_successor(row['module'], row['name'])
     if successor:
         assert successor['home'] == (mc1['historical_home'] if mc1 else module)
         assert successor['before'] == row['sha256'] and successor['reason']
@@ -146,6 +146,7 @@ def test_original_definition_body_is_verbatim(row):
             expected = change["after"]
     assert hashlib.sha256(body.encode()).hexdigest() == expected
     value = getattr(importlib.import_module(row['module']), row['name'])
+    assert value is getattr(importlib.import_module(source_home), row['name'])
     assert pickle.loads(pickle.dumps(value)) is value
 
 
@@ -181,7 +182,7 @@ def split_homes():
         'model/flattening.py',
         # CI repair (2026-11-16): the GW/GC guarded validation additions and the
         # bounded model-document parser, split out at the size ceiling.
-        'model/_guarded.py', 'model/_parsing.py',
+        'model/_guarded.py', 'model/_parsing.py', 'model/_authoring.py',
         'checker/__init__.py', 'checker/_reports.py', 'checker/_core.py',
         # CI repair (2026-11-06): the CT2 composed-anchor check, split out at the size ceiling.
         'checker/_composed.py')}

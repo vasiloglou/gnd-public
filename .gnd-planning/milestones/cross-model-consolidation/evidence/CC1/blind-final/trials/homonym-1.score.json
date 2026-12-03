@@ -1,0 +1,28 @@
+{
+  "case": "homonym",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "94c5d60683ef86b8996592d5e78fc34433da1fd72eae3c638f1431a49ba0ad8b",
+  "input_model_sha256": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+  "response_text_sha256": "e528da17c9b25dd0fdf5723717f9adb3648d99bc13dd2b2b0a5a6f4ec0505fc3",
+  "cost_usd": 0.10086300000000001,
+  "pass": false,
+  "finder_exit": 3,
+  "driver_exit": 3,
+  "error": "ERROR: consolidation refused: nomination requires entities including a root-owned member",
+  "grading_error": "finder refused the submission",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.10086300000000001,
+      "duration_ms": 79816,
+      "is_error": false,
+      "raw_response_sha256": "47c01a8c0280159a51ab86d3bd48dc5b1cd15aec8e230579e11f02af6c4e9773"
+    }
+  ]
+}

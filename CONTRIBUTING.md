@@ -17,6 +17,16 @@ Ordinary development uses this checkout's editable package. Final acceptance
 will additionally exercise the exact installed candidate in a fresh target-only
 tree, with actual module/tool/link paths recorded.
 
+On pushes to `main`, four Linux runners share the default pytest suite. To
+reproduce one runner, use `uv run python -m pytest -p scripts.ci_shards --ci-shard 1`
+with a shard number from 1 through 4. Use `uv run pytest` for the whole suite.
+Pytest applies the usual markers before assigning whole modules to runners.
+The scheduling weights in `scripts/ci_module_seconds.json` sum the slow cases
+from two Ubuntu `--durations=20` reports (repair commits `e124ca53` and
+`45aeddfe`), averaging repeat observations of the same case and phase. The repository
+scan uses its 11-second measurement after removing the repeated work.
+Every collected module also receives a weight based on its test count.
+
 Use [start-milestone](.codex/skills/start-milestone/SKILL.md) to prepare or resume
 a milestone plan and its first draft phase spec in `.gnd-planning`. It checks
 obligation ownership, dependencies and implementability before execution; it does
@@ -35,7 +45,19 @@ and [sample record](docs/development/examples/phase-record.md) are non-authorita
 exercises. Source-owned runtime units await explicit handoff; changes here do not
 silently transfer authority. Phase 3 final acceptance is pending.
 
-Run focused affected tests with the default lane exclusions. Historical broad,
+During development, run `uv run python scripts/test_affected.py` from your branch.
+It compares committed, staged, unstaged and untracked changes against the merge
+base with `origin/main`. It runs the smoke checks, changed test modules and the
+tests listed for changed components. Use `--list` to preview the selection.
+For shared fixtures, CLI behavior and other indirect effects, append relevant
+test paths or node IDs. The default pytest lane exclusions apply.
+
+Pull requests run the selector on Linux and macOS. Each push to main runs the
+full default suite once on Linux, with the platform-sensitive subset on macOS.
+Candidate installation checks run on both platforms. Use the focused command
+between edits and let the integrated workflow collect the full-suite result.
+
+Historical broad,
 provider/native and certification lanes require separate selection. Never source
 repository .env files; optional live review needs trusted credentials and explicit
 selection. [Bootstrap history](docs/development/bootstrap.md) is historical;
@@ -108,3 +130,5 @@ shape selection use gnd.constraint_families.FAMILIES. Keep shared refusal and
 vacuity precedence outside family-specific algorithms. The production branch
 evidence registry remains a separate inventory. Preserve every historical import
 shim until a separately approved retirement after the first release following RF6.
+
+When changing skill discovery, update the [goal-based catalog and migration table](docs/agents/skill-migration.md). Verify the wheel and both marketplace manifests against the same inventory.

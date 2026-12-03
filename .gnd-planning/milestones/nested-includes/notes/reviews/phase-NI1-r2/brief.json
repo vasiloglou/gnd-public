@@ -1,0 +1,68 @@
+{
+  "base": "3dc2778e",
+  "claims": [],
+  "created": "2026-12-03T16:44:25.844338+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r2/diff.patch",
+      "sha256": "5f348222504a46cbb39db02d904e3f053472968de49d4f57e2d63e4b4c08c1e8"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/evidence/NI1/baseline-ruff.txt",
+      "sha256": "82a2e925c25a9f3727dd50d582306cdaa19c9d4e738114ebe56bb7ce3577a78e"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/evidence/NI1/static_shapes.py",
+      "sha256": "d1085ce533bd8fead8ed85623599a4740d958968636dd217ff2228e381c8b6e3"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/NI1-inventory.md",
+      "sha256": "a9939e659acd153b0476b3a902cd8fd6fb72e990e99a590bbbdcf576624b8bdb"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/review-selection.md",
+      "sha256": "03a2da0270d1a416f6fe9a08ae64bcb0cc9af8390f9862c2ce3e034b9364ecfc"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/BRIEF.md",
+      "sha256": "14da8cb702dfdd45e51ddc15470513691dfe935d84f92f4f5cc27716579d00cc"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/FINDINGS.md",
+      "sha256": "b2af461972a2f72fe8194f87ae5a999ac34c6c20bcaa4243c3b9f3405ab431da"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/brief.json",
+      "sha256": "87183942260bde488d927e2ceeebcd43d4fceed2ee1b665d55c97819e842ecf4"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch",
+      "sha256": "bbc0b6e9e5d10ff10563daa2f7f9013cb73569dd3d836490589d3117e8825e52"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/review.md",
+      "sha256": "032df324c55c5fd9a0dcb50c57e02387793d08ed642d512502fa9d9c5b886657"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/run.json",
+      "sha256": "e1c7e8afe1be0dfd6e885f42f35c9604ae46d9d015996d72da9d28ac65883b58"
+    },
+    {
+      "path": "tests/test_mc1_model_includes.py",
+      "sha256": "2557213fad7e0fe43fedf1da1dfaaefb796882e197a8cb5725865841d8fd5c75"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI1-spec.md",
+      "sha256": "0061bd214d4a9c2403e72bc5d858e280f112fbf68e793889674448cf1c2afe6b"
+    }
+  ],
+  "head": "86168f453ed41afef102e995f7495fbb372a0eb6",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which NI1 acceptance criteria or prior F1\u2013F6 dispositions, if any, remain unsupported by the repaired diff?",
+  "subject": "phase",
+  "version": 1
+}

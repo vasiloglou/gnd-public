@@ -1,0 +1,52 @@
+{
+  "base": "599f4098",
+  "claims": [],
+  "created": "2026-12-03T17:49:38.363970+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI2-r1/diff.patch",
+      "sha256": "6102735f6b4638c19e5d6de7510c4715c5f85918a8fddea92d428436d18a2042"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "66cd71752a02fe99b23b8fb2e1ec9c56a59dd9e870c27202a17db06ff6c6bfa2"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "0ab8e661ce3d8ba553f48a1e593580ea065401940db8551d1701498c93867854"
+    },
+    {
+      "path": "src/gnd/model/_includes.py",
+      "sha256": "1ebe1dbf6b5768445eb8c91cf035ae1814eb5a98546cc4e84bfa4e7356e626e0"
+    },
+    {
+      "path": "src/gnd/schema/orm-meta.schema.json",
+      "sha256": "da0d9f7a7b22c3a89b6037b4f64a881a19ac22dd0e41eb40f912302268509c5b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json",
+      "sha256": "da0d9f7a7b22c3a89b6037b4f64a881a19ac22dd0e41eb40f912302268509c5b"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+      "sha256": "d29aacaf0a5f8c199b3ee152113082b0f891914e5dfa8e9d80abb1ff9daeb4d6"
+    },
+    {
+      "path": "tests/test_nested_model_includes.py",
+      "sha256": "c7d7315972540dc23ec2b636adb2a05699c41805e762126dbaf6e08b8cec13be"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI2-spec.md",
+      "sha256": "580929610cc1ec9153092329909e4a0f6b64b6449e2e42f0c4bc2e6b6277233f"
+    }
+  ],
+  "head": "3863df48e8e65836183512c04d39cc269cac667c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the v6 resolver implement authenticated bounded composition while preserving the v5 contract and refusing unadapted consumers?",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "model_sha256": "dc624c8a0315864c206ec6666f5d16c0376caf102ea641341075e817a398935d",
+  "groups": [
+    {
+      "members": ["certifiedwelder", "overnightinspector"],
+      "relation": "overlap",
+      "rationale": "Both denote staff members, but each set contains members excluded from the other. The CertifiedWelder description states that some perform night inspections (the intersection) while others work exclusively on the day shift (CertifiedWelder-only members). The OvernightInspector description states that some are certified welders (the intersection) while others hold only optical-inspection certification (OvernightInspector-only members). Neither is a subset of the other, so a subtype link in either direction is unsupported. The reference schemes differ — CertifiedWelder keys on LocalMark1 and OvernightInspector keys on LocalMark0 — consistent with two separately maintained populations that share individuals holding both roles.",
+      "evidence": [
+        {
+          "member": "certifiedwelder",
+          "declaration": "certifiedwelder",
+          "bearing": "supports"
+        },
+        {
+          "member": "overnightinspector",
+          "declaration": "overnightinspector",
+          "bearing": "supports"
+        }
+      ]
+    }
+  ]
+}

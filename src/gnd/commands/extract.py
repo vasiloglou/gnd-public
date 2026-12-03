@@ -39,6 +39,11 @@ def _register_extract(subparsers):
         ),
     )
 
+    extract_parser.add_argument(
+        "--value-lists", action="store_true",
+        help="show type-wide String codes and label each all-string proposed or deontic list",
+    )
+
     return {'extract_parser': extract_parser}
 
 
@@ -55,7 +60,9 @@ def add_parsers(subparsers, *, command: str | None = None):
 
 def handle(args, parsers) -> int:
     if args.command == "extract":
-        return _handler_extract_service._cmd_extract(args.model, args.out, guidelines=args.guidelines)
+        return _handler_extract_service._cmd_extract(
+            args.model, args.out, guidelines=args.guidelines, value_lists=args.value_lists
+        )
 
     raise ValueError(f"unsupported command: {args.command}")
 

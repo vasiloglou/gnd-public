@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "registrycode0",
+      "name": "RegistryCode0",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "admission",
+      "name": "Admission",
+      "kind": "entity",
+      "description": {
+        "summary": "One entry of a person through a staffed museum gate. For every actual entry the admissions register has exactly one event and each event denotes exactly that entry. A person returning later makes a new entry."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode0"
+      }
+    },
+    {
+      "id": "registrycode1",
+      "name": "RegistryCode1",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "turnstiletransit",
+      "name": "TurnstileTransit",
+      "kind": "entity",
+      "description": {
+        "summary": "One physical entry of a person through the staffed museum gate. The turnstile record is in one-to-one correspondence with actual entries, including repeat visits by one person."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode1"
+      }
+    },
+    {
+      "id": "registrycode2",
+      "name": "RegistryCode2",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "entryoccurrence",
+      "name": "EntryOccurrence",
+      "kind": "entity",
+      "description": {
+        "summary": "One entry of a person through the staffed museum gate. Each crossing into the museum is recorded once and every record denotes one such crossing."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode2"
+      }
+    },
+    {
+      "id": "registrycode3",
+      "name": "RegistryCode3",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "membershipcard",
+      "name": "MembershipCard",
+      "kind": "entity",
+      "description": {
+        "summary": "One reusable physical membership card. A person can use it for many different gate entries."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode3"
+      }
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "recorded0",
+      "reading": "{Admission} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "admission"
+        }
+      ]
+    },
+    {
+      "id": "recorded1",
+      "reading": "{TurnstileTransit} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "turnstiletransit"
+        }
+      ]
+    },
+    {
+      "id": "recorded2",
+      "reading": "{EntryOccurrence} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "entryoccurrence"
+        }
+      ]
+    },
+    {
+      "id": "recorded3",
+      "reading": "{MembershipCard} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "membershipcard"
+        }
+      ]
+    }
+  ]
+}

@@ -124,6 +124,8 @@ def model_wire(model):
     that declares none.
     """
     document = model.model_dump(mode="json", exclude={"warnings"})
+    if model.version == 6 and model.deontic_notes:
+        document["deontic_notes"] = [note.model_dump(exclude_unset=True) for note in model.deontic_notes]
     if document.get("model_id") is None:
         document.pop("model_id", None)
     if not document.get("operations"):

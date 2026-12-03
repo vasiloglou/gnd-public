@@ -1,0 +1,136 @@
+{
+  "commit": "bee0334e57ee2210c82d4cc86feeaa19e3d63891",
+  "ruff": [
+    {
+      "path": ".claude/skills/dev-handoff/scripts/handoff.py",
+      "code": "I001",
+      "location": {
+        "column": 1,
+        "row": 27
+      },
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "path": ".claude/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 14,
+        "row": 185
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".claude/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 16,
+        "row": 1027
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".claude/skills/dev-handoff/scripts/handoff.py",
+      "code": "TRY004",
+      "location": {
+        "column": 13,
+        "row": 1170
+      },
+      "message": "Prefer `TypeError` exception for invalid type"
+    },
+    {
+      "path": ".claude/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 26,
+        "row": 1238
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".claude/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 22,
+        "row": 1288
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".claude/skills/process-phase/scripts/review_tool.py",
+      "code": "C408",
+      "location": {
+        "column": 22,
+        "row": 521
+      },
+      "message": "Unnecessary `dict()` call (rewrite as a literal)"
+    },
+    {
+      "path": ".codex/skills/dev-handoff/scripts/handoff.py",
+      "code": "I001",
+      "location": {
+        "column": 1,
+        "row": 27
+      },
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "path": ".codex/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 14,
+        "row": 185
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".codex/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 16,
+        "row": 1027
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".codex/skills/dev-handoff/scripts/handoff.py",
+      "code": "TRY004",
+      "location": {
+        "column": 13,
+        "row": 1170
+      },
+      "message": "Prefer `TypeError` exception for invalid type"
+    },
+    {
+      "path": ".codex/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 26,
+        "row": 1238
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".codex/skills/dev-handoff/scripts/handoff.py",
+      "code": "PLW1510",
+      "location": {
+        "column": 22,
+        "row": 1288
+      },
+      "message": "`subprocess.run` without explicit `check` argument"
+    },
+    {
+      "path": ".codex/skills/process-phase/scripts/review_tool.py",
+      "code": "C408",
+      "location": {
+        "column": 22,
+        "row": 521
+      },
+      "message": "Unnecessary `dict()` call (rewrite as a literal)"
+    }
+  ],
+  "pytest": {
+    "node": "tests/test_development_scaffold.py::test_reference_closure_and_declared_bootstrap",
+    "path": ".gnd-planning/milestones/source-to-theory/notes/close-review/closure-results.md",
+    "broken_link": "001-plan-gate.md"
+  }
+}

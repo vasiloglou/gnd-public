@@ -84,8 +84,8 @@ def test_quadratic_join_mutation_reds(monkeypatch: pytest.MonkeyPatch) -> None:
     expected = vars(_python_extension_calculator(model, relations).counted_operations).copy()
     original = extensions._joined_bindings
 
-    def nested_rescan(atoms: Any, facts: Any, *, variable_of: Any, work: Any):
-        bindings = original(atoms, facts, variable_of=variable_of, work=work)
+    def nested_rescan(atoms: Any, facts: Any, *, variable_of: Any, work: Any, row_limit=None):
+        bindings = original(atoms, facts, variable_of=variable_of, work=work, row_limit=row_limit)
         if work is not None:
             for atom in atoms:
                 rows = facts.get(str(atom.get('fact_type')), ())

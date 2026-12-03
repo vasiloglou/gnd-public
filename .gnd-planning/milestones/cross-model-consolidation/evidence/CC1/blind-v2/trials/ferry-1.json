@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "model_sha256": "bac00ac77fc35adb4975ccdc0f4fcf6a0ae3d9b0ae97b116119466384f512022",
+  "groups": [
+    {
+      "members": ["arrivalcall", "dockingevent", "landing"],
+      "relation": "uncertain",
+      "rationale": "All three descriptions converge on the same referent: one ferry arrival at the destination terminal, with a distinct identity per arrival. ArrivalCall states 'one event recorded when a ferry arrives at the destination terminal, with a separate entry for every arrival.' DockingEvent states 'one ferry arrival at the destination terminal' and adds that cargo and passenger counts are properties of that arrival. Landing states 'one arrival of a ferry at its destination terminal' and emphasises that each arrival has its own identity. The names differ but the core membership definition is shared across all three. DockingEvent's mention of cargo and passenger counts may indicate additional attributes that set it apart structurally, but no role or constraint evidence is available to confirm whether those counts constitute a genuine structural distinction or merely contextual emphasis in the description. Each entity carries its own TerminalRef value type (TerminalRef0, TerminalRef1, TerminalRef2), all of which are pairwise near-name matches at score 90, consistent with the three entities being independently introduced for the same concept. No source documents were supplied to resolve the overlap. The convergent descriptions support correspondence but do not independently establish equivalence.",
+      "evidence": [
+        {"member": "arrivalcall", "declaration": "arrivalcall", "bearing": "supports"},
+        {"member": "dockingevent", "declaration": "dockingevent", "bearing": "supports"},
+        {"member": "landing", "declaration": "landing", "bearing": "supports"}
+      ]
+    }
+  ]
+}

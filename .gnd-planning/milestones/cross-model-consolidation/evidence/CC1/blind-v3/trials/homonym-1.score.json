@@ -1,0 +1,44 @@
+{
+  "case": "homonym",
+  "model": [
+    "claude-sonnet-4-6"
+  ],
+  "effort": "high",
+  "prompt_sha256": "cd2a26c19eabbdc9a763ce72aadd34bd9f4baa6079062bff75f7da9e316dade8",
+  "input_model_sha256": "b82cc05b7b5b3ffd567becb5e15a5eaa629e1a81d612a6499ab8995b3783f269",
+  "response_text_sha256": "0150deb1a4ed5790f0fddb9b569088fb6550af65603f6dd3cc2e99114b0f8d32",
+  "cost_usd": 0.086334,
+  "pass": true,
+  "finder_exit": 0,
+  "driver_exit": 0,
+  "error": "",
+  "claims": [
+    [
+      "distinct",
+      [
+        "pressbusiness",
+        "pressmachine"
+      ]
+    ]
+  ],
+  "pairs_retrieved": 0,
+  "pairs_required": 0,
+  "false_equivalences": 0,
+  "work": {
+    "items": 125,
+    "pairs": 2
+  },
+  "driver_reason": "needs-decision",
+  "receipts": [
+    {
+      "number": 1,
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "cost_usd": 0.086334,
+      "duration_ms": 36755,
+      "is_error": false,
+      "raw_response_sha256": "e87fa3045a549f72439cb336f613b369f4c53f71caaae6189a935672e02cacae"
+    }
+  ]
+}

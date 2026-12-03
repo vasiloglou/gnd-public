@@ -1,0 +1,19 @@
+version: 4
+model_id: urn:example:dup-reading-repro@1
+source: {confidence: standard, kind: text-conversation, mode: one-shot}
+object_types:
+  - {id: paper, kind: entity, name: ResearchPaper, reference: {mode: popular, value_type: paper_title}}
+  - {id: paper_title, kind: value, name: PaperTitle, primitive: String}
+  - {id: framework, kind: entity, name: Framework, reference: {mode: popular, value_type: framework_name}}
+  - {id: framework_name, kind: value, name: FrameworkName, primitive: String}
+fact_types:
+  - id: research_paper_introduces_framework
+    reading: '{ResearchPaper} introduces {Framework}'
+    roles:
+      - {object_type: paper, role_name: paper}
+      - {object_type: framework, role_name: framework}
+  - id: research_paper_introduces_shopgym
+    reading: '{ResearchPaper} introduces {Framework}'
+    roles:
+      - {object_type: paper, role_name: paper}
+      - {object_type: framework, role_name: framework}

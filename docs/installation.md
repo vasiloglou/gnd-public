@@ -4,13 +4,15 @@ Install the Python runtime from PyPI, then choose how your coding agent receives
 GND's skills. Python 3.11 or newer is required. The package is **get-nick-done**;
 the command and Python import are **gnd**.
 
+To upgrade a 0.6.x repository to GND 0.7.0 or later, review the skill migration before changing runtime or plugin pins. [Repository upgrade guide](upgrades/0.7.0.md)
+
 ## 1. Install the Python runtime from PyPI
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/), install GND as
 a command-line tool:
 
 ```sh
-uv tool install get-nick-done==0.6.0
+uv tool install get-nick-done==0.7.1
 uv tool update-shell
 ```
 
@@ -22,7 +24,7 @@ Alternatively, use pip in a virtual environment:
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install get-nick-done==0.6.0
+python -m pip install get-nick-done==0.7.1
 gnd --help
 ```
 
@@ -111,11 +113,11 @@ runtime versions aligned.
 ## Install a release artifact
 
 You can instead download the wheel and checksums from the
-[v0.6.0 release](https://github.com/vasiloglou/gnd-public/releases/tag/v0.6.0).
+[v0.7.1 release](https://github.com/vasiloglou/gnd-public/releases/tag/v0.7.1).
 Install it in an activated virtual environment:
 
 ```sh
-python -m pip install /path/to/get_nick_done-0.6.0-py3-none-any.whl
+python -m pip install /path/to/get_nick_done-0.7.1-py3-none-any.whl
 ```
 
 ## Contributor checkout

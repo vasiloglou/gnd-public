@@ -256,6 +256,52 @@ class IncludeSnapshot(_ClosedFrozenModel):
         return self
 
 
+class NestedIncludeSnapshot(_ClosedFrozenModel):
+    id_path: tuple[str, ...] = Field(min_length=1, max_length=8)
+    path: str
+    sha256: Sha256String
+    content: CommittedText
+
+    @model_validator(mode="after")
+    def _bound(self) -> NestedIncludeSnapshot:
+        if any(not 1 <= len(part) <= 128 for part in self.id_path) or self.sha256 != self.content.sha256:
+            raise ValueError("invalid nested include snapshot")
+        return self
+
+
+def nested_snapshot_bytes(snapshots):
+    from gnd.model._validation import MAX_MODEL_BYTES
+
+    if len(snapshots) > 64:
+        raise ValueError('too many nested snapshots')
+    result = {}
+    remaining = 32 * 1024 * 1024
+    for row in snapshots:
+        if not isinstance(row, NestedIncludeSnapshot):
+            raise TypeError('invalid nested snapshot')
+        limit = min(MAX_MODEL_BYTES, remaining)
+        if len(row.content.text) > limit:
+            raise ValueError('nested snapshots exceed the captured byte limit')
+        raw = row.content.text.encode('utf-8')
+        if len(raw) > limit:
+            raise ValueError('nested snapshots exceed the captured byte limit')
+        remaining -= len(raw)
+        key = json.dumps(row.id_path, ensure_ascii=True, separators=(',', ':'))
+        if key in result:
+            raise ValueError('duplicate nested snapshot')
+        result[key] = raw
+    return result
+
+
+def verify_nested_snapshots(document, snapshots):
+    from gnd.model._includes import compose
+
+    history = nested_snapshot_bytes(snapshots)
+    _, _, pins = compose(document, descriptor=None, source='model.orm.yaml', historical=history)
+    if [(p.id_path, p.path, p.sha256) for p in pins] != [(s.id_path, s.path, s.sha256) for s in snapshots]:
+        raise ValueError('captures differ from the declared nested closure')
+
+
 class ElementLocator(_ClosedFrozenModel):
     """One top-level, id-addressed model element.
 
@@ -822,6 +868,14 @@ class BlastRadiusReport(_ClosedFrozenModel):
         return self
 
 
+class ReadingCollision(_ClosedFrozenModel):
+    reading: str
+    players: tuple[StableId, ...]
+    members: tuple[StableId, ...]
+    added: tuple[StableId, ...]
+    prior_groups: tuple[tuple[StableId, ...], ...]
+
+
 class _EvolutionPreviewV1(_ClosedFrozenModel):
     schema_version: Literal[LEGACY_EVOLUTION_SCHEMA_VERSION] = (
         LEGACY_EVOLUTION_SCHEMA_VERSION
@@ -885,7 +939,7 @@ _POLICY_FIELDS = ("policy", "populated_args", "populated", "policy_issues")
 #: Every optional preview field omitted when unset: the policy's four, the
 #: shape report's one (MG3) and the population check's one (UG2), under the
 #: same rule.
-_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "shape_matches", "population_check",
+_OPTIONAL_PREVIEW_FIELDS = (*_POLICY_FIELDS, "kind_report", "reading_collisions", "shape_matches", "population_check",
                             "before_includes", "candidate_includes", "operation_outcomes")
 
 
@@ -976,7 +1030,7 @@ class OutcomeRefusal(_ClosedFrozenModel):
     """The refusal that stopped a preview (GO2): its gate, its exit and its
     message exactly as `gnd evolve preview` printed it."""
 
-    gate: OutcomeGate
+    gate: OutcomeGate | Literal["no-change"]
     exit: int = Field(ge=1, le=255)
     message: NonEmptyString
 
@@ -1123,7 +1177,113 @@ def _check_shape_matches(groups: tuple[ShapeGroup, ...], proposal: EvolutionProp
         raise ValueError("shape_matches names an operation that adds no fact type")
 
 
+class KindWork(_ClosedFrozenModel):
+    declarations: int = Field(ge=0)
+    bindings: int = Field(ge=0)
+    comparisons: int = Field(ge=0)
+
+
+class KindEntity(_ClosedFrozenModel):
+    id: StableId
+    added: bool
+    new_supertypes: tuple[StableId, ...]
+    sample_source: Literal["proposed", "candidate-including-retained"]
+    distinct_references: int = Field(ge=0)
+    unresolved_bindings: int = Field(ge=0)
+    evidence_grade: Literal["incomplete", "insufficient", "unresolved", "multiple", "singleton", "exact", "modifier"]
+    singleton_reference: str | None
+
+
+class KindAlternative(_ClosedFrozenModel):
+    added: StableId
+    existing: StableId
+    signals: tuple[Literal["near-name", "whole-token-suffix", "unit", "counted-noun"], ...]
+
+
+class KindReport(_ClosedFrozenModel):
+    version: Literal[1]
+    complete: bool
+    limit: int = Field(ge=0)
+    work: KindWork
+    entities: tuple[KindEntity, ...]
+    alternatives: tuple[KindAlternative, ...]
+
+
+class SubstitutionWork(KindWork):
+    substitutions: int = Field(ge=0)
+
+
+class FactMatch(_ClosedFrozenModel):
+    candidate_fact: StableId | None
+    candidate_reading_and_players_match: bool
+    added: StableId
+    existing: StableId
+    reading: str
+    substitutions: dict[StableId, StableId]
+
+    @field_validator("substitutions")
+    @classmethod
+    def _freeze_substitutions(cls, value):
+        return _freeze_json(value)
+
+
+class KindReportV2(KindReport):
+    version: Literal[2]
+    work: SubstitutionWork
+    fact_matches: tuple[FactMatch, ...]
+
+
+class SeedLocator(_ClosedFrozenModel):
+    path: NonEmptyString
+    sha256: Sha256String
+
+
+    @field_validator("path")
+    @classmethod
+    def _seed_relative(cls, value):
+        return _relative_posix(value, "seed model path")
+
+
+class KindCitation(_ClosedFrozenModel):
+    snapshot_sha256: Sha256String
+    object_id: StableId
+    origin: NonEmptyString
+    fields: tuple[str, ...]
+
+
+class KindPurpose(_ClosedFrozenModel):
+    reference_mode: Literal["popular"]
+    value_type: StableId
+    row_meaning: NonEmptyString
+
+
+class SeedFinding(_ClosedFrozenModel):
+    seed_kind: StableId
+    grown_kind: StableId
+    seed_uses: int = Field(ge=0)
+    grown_uses: int = Field(ge=0)
+    seed_fact_ids: tuple[StableId, ...]
+    grown_fact_ids: tuple[StableId, ...]
+    basis: KindPurpose
+    seed_declaration: KindCitation
+    grown_declaration: KindCitation
+
+
+class SeedReuse(_ClosedFrozenModel):
+    status: Literal["complete", "incomplete", "unavailable"]
+    reason: Literal["seed-not-supplied", "seed-lineage-mismatch", "kind-limit"] | None
+    seed: SeedLocator | None
+    findings: tuple[SeedFinding, ...]
+
+
+class KindReportV3(KindReportV2):
+    version: Literal[3]
+    seed_reuse: SeedReuse
+
+
 class _EvolutionPreviewV3(_EvolutionPreviewV2):
+    kind_report: KindReportV3 | KindReportV2 | KindReport | None = None
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     schema_version: Literal[EVOLUTION_SCHEMA_VERSION] = EVOLUTION_SCHEMA_VERSION
     proposal: _EvolutionProposalV3
     policy: Literal["additive"] | None = None
@@ -1132,8 +1292,8 @@ class _EvolutionPreviewV3(_EvolutionPreviewV2):
     policy_issues: tuple[PolicyIssue, ...] | None = None
     shape_matches: tuple[ShapeGroup, ...] | None = None
     population_check: PopulationCheckRecord | None = None
-    before_includes: tuple[IncludeSnapshot, ...] | None = None
-    candidate_includes: tuple[IncludeSnapshot, ...] | None = None
+    before_includes: tuple[IncludeSnapshot | NestedIncludeSnapshot, ...] | None = None
+    candidate_includes: tuple[IncludeSnapshot | NestedIncludeSnapshot, ...] | None = None
     operation_outcomes: tuple[OperationOutcome, ...] | None = None
 
 
@@ -1145,6 +1305,8 @@ class EvolutionPreview(_ClosedFrozenModel):
     candidate_model: CommittedText
     verbalization: CommittedText
     validation: ValidationEvidence
+    kind_report: KindReportV3 | KindReportV2 | KindReport | None = None
+    reading_collisions: tuple[ReadingCollision, ...] | None = None
     affected_references: tuple[NonEmptyString, ...]
     breaking: bool
     blast_radius: BlastRadiusReport
@@ -1155,8 +1317,8 @@ class EvolutionPreview(_ClosedFrozenModel):
     policy_issues: tuple[PolicyIssue, ...] | None = None
     shape_matches: tuple[ShapeGroup, ...] | None = None
     population_check: PopulationCheckRecord | None = None
-    before_includes: tuple[IncludeSnapshot, ...] | None = None
-    candidate_includes: tuple[IncludeSnapshot, ...] | None = None
+    before_includes: tuple[IncludeSnapshot | NestedIncludeSnapshot, ...] | None = None
+    candidate_includes: tuple[IncludeSnapshot | NestedIncludeSnapshot, ...] | None = None
     operation_outcomes: tuple[OperationOutcome, ...] | None = None
     preview_sha256: Sha256String
 
@@ -1212,11 +1374,14 @@ class EvolutionPreview(_ClosedFrozenModel):
             for blob, snapshots in ((self.before_model, self.before_includes),
                                     (self.candidate_model, self.candidate_includes)):
                 try:
-                    entries = parse_declarations(parse_model_document(
-                        blob.text.encode("utf-8"), source="model.orm.yaml"))
+                    document = parse_model_document(blob.text.encode("utf-8"), source="model.orm.yaml")
+                    if document.get("version") == 6:
+                        verify_nested_snapshots(document, snapshots)
+                        continue
+                    entries = parse_declarations(document)
                 except Exception as error:
                     raise ValueError("invalid include snapshot declarations") from error
-                if [(s.id, s.path, s.sha256) for s in snapshots] != [
+                if any(not isinstance(s, IncludeSnapshot) for s in snapshots) or [(s.id, s.path, s.sha256) for s in snapshots] != [
                         (entry['id'], entry['path'], entry['sha256']) for entry in entries]:
                     raise ValueError("include snapshots differ from authored declarations")
         policy_values = (self.policy, self.populated_args, self.populated, self.policy_issues)

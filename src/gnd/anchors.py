@@ -235,6 +235,11 @@ def canonical_document_text(raw: bytes) -> str:
         raise AnchorError(f"anchor:sidecar-invalid: {error}") from error
 
 
+def excerpt_matches(text: str, start: int, end: int, expected_sha256: str) -> bool:
+    """Verify a half-open locator against already canonicalized document text."""
+    return 0 <= start < end <= len(text) and sha256_hex(text[start:end].encode("utf-8")) == expected_sha256
+
+
 def bind_anchors(
     sidecar: AnchorSidecar,
     model: Any,
@@ -266,7 +271,7 @@ def bind_anchors(
         if fact_type not in declared or set(roles) != declared[fact_type] or anchor["role"] not in roles or (population is not None and identity not in admitted.get(fact_type, set())):
             raise AnchorError("anchor:sidecar-invalid: fact key or role is not an admitted population row")
         span = anchor["span"]
-        if span["end"] > len(source) or sha256_hex(source[span["start"]:span["end"]].encode("utf-8")) != anchor["excerpt_sha256"]:
+        if not excerpt_matches(source, span["start"], span["end"], anchor["excerpt_sha256"]):
             raise AnchorError("anchor:binding-mismatch: source span or excerpt differs")
     return source
 

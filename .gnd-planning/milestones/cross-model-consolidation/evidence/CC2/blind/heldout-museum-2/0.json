@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "object_types": [
+    {
+      "id": "membershipcard",
+      "name": "MembershipCard",
+      "kind": "entity",
+      "description": {
+        "summary": "One reusable physical membership card. A person can use it for many different gate entries."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode3"
+      }
+    },
+    {
+      "id": "registrycode3",
+      "name": "RegistryCode3",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "turnstiletransit",
+      "name": "TurnstileTransit",
+      "kind": "entity",
+      "description": {
+        "summary": "One physical entry of a person through the staffed museum gate. The turnstile record is in one-to-one correspondence with actual entries, including repeat visits by one person."
+      },
+      "reference": {
+        "mode": "popular",
+        "value_type": "registrycode1"
+      }
+    },
+    {
+      "id": "registrycode1",
+      "name": "RegistryCode1",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "recorded3",
+      "reading": "{MembershipCard} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "membershipcard"
+        }
+      ]
+    },
+    {
+      "id": "recorded1",
+      "reading": "{TurnstileTransit} was recorded",
+      "roles": [
+        {
+          "role_name": "record",
+          "object_type": "turnstiletransit"
+        }
+      ]
+    }
+  ]
+}

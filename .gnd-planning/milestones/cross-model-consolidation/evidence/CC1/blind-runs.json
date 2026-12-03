@@ -1,0 +1,250 @@
+[
+  {
+    "version": "blind-final",
+    "trials": [
+      {
+        "trial": "annealing-1",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.2188431
+      },
+      {
+        "trial": "annealing-2",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.1863711
+      },
+      {
+        "trial": "broader-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.09154109999999999
+      },
+      {
+        "trial": "chain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.11667
+      },
+      {
+        "trial": "documents-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.065655
+      },
+      {
+        "trial": "documents-2",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.063675
+      },
+      {
+        "trial": "homonym-1",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.10086300000000001
+      },
+      {
+        "trial": "overlap-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.08849700000000002
+      },
+      {
+        "trial": "uncertain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.08250299999999999
+      }
+    ],
+    "passed": 6,
+    "total": 9,
+    "usd": 1.0146183
+  },
+  {
+    "version": "blind-v2",
+    "trials": [
+      {
+        "trial": "broader-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.09434700000000001
+      },
+      {
+        "trial": "chain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.079491
+      },
+      {
+        "trial": "documents-1",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.160383
+      },
+      {
+        "trial": "documents-2",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.173706
+      },
+      {
+        "trial": "ferry-1",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.103851
+      },
+      {
+        "trial": "ferry-2",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.130536
+      },
+      {
+        "trial": "homonym-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.051809999999999995
+      },
+      {
+        "trial": "overlap-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.07078799999999999
+      },
+      {
+        "trial": "uncertain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.0516
+      }
+    ],
+    "passed": 5,
+    "total": 9,
+    "usd": 0.916512
+  },
+  {
+    "version": "blind-v3",
+    "trials": [
+      {
+        "trial": "broader-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.114045
+      },
+      {
+        "trial": "chain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.107307
+      },
+      {
+        "trial": "documents-1",
+        "pass": false,
+        "attempts": 1,
+        "cost_usd": 0.169404
+      },
+      {
+        "trial": "documents-2",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.168405
+      },
+      {
+        "trial": "homonym-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.086334
+      },
+      {
+        "trial": "overlap-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.095418
+      },
+      {
+        "trial": "translation-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.22086900000000004
+      },
+      {
+        "trial": "translation-2",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.19146300000000002
+      },
+      {
+        "trial": "uncertain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.082203
+      }
+    ],
+    "passed": 8,
+    "total": 9,
+    "usd": 1.235448
+  },
+  {
+    "version": "blind-v4",
+    "trials": [
+      {
+        "trial": "broader-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.104124
+      },
+      {
+        "trial": "chain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.099771
+      },
+      {
+        "trial": "documents-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.14497500000000002
+      },
+      {
+        "trial": "documents-2",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.129411
+      },
+      {
+        "trial": "homonym-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.081378
+      },
+      {
+        "trial": "museum-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.153333
+      },
+      {
+        "trial": "museum-2",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.17175600000000002
+      },
+      {
+        "trial": "overlap-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.087537
+      },
+      {
+        "trial": "uncertain-1",
+        "pass": true,
+        "attempts": 1,
+        "cost_usd": 0.080577
+      }
+    ],
+    "passed": 9,
+    "total": 9,
+    "usd": 1.052862
+  }
+]

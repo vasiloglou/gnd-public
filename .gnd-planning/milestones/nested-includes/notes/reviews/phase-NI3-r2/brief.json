@@ -1,0 +1,110 @@
+{
+  "base": "0c2212b2",
+  "claims": [
+    "Both material findings from NI3 r1 have focused controls."
+  ],
+  "created": "2026-12-03T18:30:05.381189+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI3-r2/diff.patch",
+      "sha256": "1c908a5a1e67884389412761f82e74bdc2fee71807213713dffc6b7fab991211"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json",
+      "sha256": "13a9818e3a113716fdf526d8b0a11c097fdcd2b0420ff7fdab196212dc335bae"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/evidence/NI4/expected.json",
+      "sha256": "077c6fb80b084585f80a41e734c953d437135f34568ebb174be07f6826b247bd"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/NI3-consumers.md",
+      "sha256": "634f6dd515fe8c37daafe2d3f0f6cb9a7065c18ff50663f24fbd8db4fc471d6c"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI4-spec.md",
+      "sha256": "1563bfd0c50fbe8edc9481376af84e231d66f6cebe93ea1105b59ca4b6a5077d"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "df662ff2b721f2228fcb664b22678567aed2e3ae83dda461d506fe438da8b6f8"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "4cb27a19b5247e5f371b24e94a0d2d05d54d4bdb2f228d44276c6e897bbf6d5f"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "41e9f31305155a9adc2af88a84d954274aadb29b3d1b0fcad94b0656d62ced62"
+    },
+    {
+      "path": "dev/components/modules/evolve.md",
+      "sha256": "ce1599e69de4163e2e721867e34f0b7eaa30966b6ce8d670061c132f46257067"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "6d499827fdaa181e4f2155798e84de00e57a24bdedbdeb55eef194b8ae4c7272"
+    },
+    {
+      "path": "src/gnd/evolve/_includes.py",
+      "sha256": "76b590b71abe1f458c6014d6d36ac83a2aebe2e6132aca1b0d2c336604c689c4"
+    },
+    {
+      "path": "src/gnd/evolve/cli_service.py",
+      "sha256": "74a37c3a75cff380e07494d41a640e3e1c8684885b8aadc96c079464c3c5a548"
+    },
+    {
+      "path": "src/gnd/evolve/consolidation_inputs.py",
+      "sha256": "bc3d015e821e86879873e6417cc22d1754d068a283b91aa003fb3719c2cc2c0a"
+    },
+    {
+      "path": "src/gnd/evolve/models.py",
+      "sha256": "4660cd0c3b66460377f8b74bdaee023d6237c0a42e041b8178879e4986db9a12"
+    },
+    {
+      "path": "src/gnd/evolve/publication_model.py",
+      "sha256": "86301125b1628ad7aadc0233151b003dc4673965d3f05386097217f0d9da3847"
+    },
+    {
+      "path": "src/gnd/evolve/service.py",
+      "sha256": "012702715dd31ef8dca5276d582b2055875edca9271b6173dc0c469dbe80c3be"
+    },
+    {
+      "path": "src/gnd/model/_documents.py",
+      "sha256": "ecc4dd40e434baea4ef5f4d9e38ca84d1f9834ffd06b3c25e4df59a6cb6a86c4"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "c84022fde6fd9ccf86e22c3ff879ba0135cf577087a98358f3a9f2db24e048f1"
+    },
+    {
+      "path": "tests/test_consolidation_publication.py",
+      "sha256": "8488089009f8ba655c8967e6108f2e7725c9b66b52224fa2f1773b6472b2fe39"
+    },
+    {
+      "path": "tests/test_mc3_evolution.py",
+      "sha256": "8d676ae5d6e0a925b711f9820312f7be72e1f02f49eb82ea04c0ff91dd64e10e"
+    },
+    {
+      "path": "tests/test_nested_include_consumers.py",
+      "sha256": "a3efdf1e468c570816a77c5c2bc5265654b837ad021d93861b2574ab77684fd9"
+    },
+    {
+      "path": "tests/test_rf1_cli_pins.py",
+      "sha256": "04eb4d3277497a542d10a54a57055747877a5d905cb94d7b92cabed9ad10d9d5"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI3-spec.md",
+      "sha256": "d318b7caae0d616b5fe945e74f53ea7e05c2f02f1ffe9af7be5d7c5467ccb367"
+    }
+  ],
+  "head": "87da3a427764005d4058bd90d4cc5c01c4ef9afe",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Confirm the deterministic v6 re-pin refusal and deep path publication repairs, including the existing tests for a colliding filename. Check remaining material regressions in the NI3 diff, the versioned wire and v5 controls using defensive source review and existing tests.",
+  "subject": "phase",
+  "version": 1
+}

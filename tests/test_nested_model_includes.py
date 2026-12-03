@@ -166,3 +166,66 @@ def test_interim_flatten_refuses_before_publication(tmp_path):
     assert result.returncode == 3
     assert b'include:unsupported-route' in result.stderr + result.stdout
     assert not output.exists()
+
+
+def test_unattended_root_with_reviewed_descendants(tmp_path):
+    import vg3_cases
+
+    root = vg3_cases.write(tmp_path)
+    doc = json.loads(root.read_bytes())
+    middle = layer(tmp_path / 'middle.json', [('seed', tmp_path / vg3_cases.SEED)])
+    doc.update(version=6, includes=[edge(middle, 'middle')])
+    write(root, doc)
+    status, out = vg3_cases.validate(root, '--document', str(tmp_path / vg3_cases.DOC), '--require-documents')
+    assert status == 0, out
+
+
+def test_breadth_first_pin_before_deeper_bad_input(tmp_path):
+    stale = leaf(tmp_path / 'stale.json')
+    inner = layer(tmp_path / 'inner.json', [('stale', stale)])
+    other = leaf(tmp_path / 'other.json')
+    first = layer(tmp_path / 'first.json', [('inner', inner)])
+    second = layer(tmp_path / 'second.json', [('other', other)])
+    root = layer(tmp_path / 'paper.json', [('first', first), ('second', second)])
+    stale.write_bytes(b'{')
+    other.write_bytes(b' ')
+    with pytest.raises(ModelValidationError) as exc:
+        resolve(root)
+    assert (exc.value.issues[0].rule_id, exc.value.issues[0].path) == (
+        'include:hash-mismatch', 'includes[["second","other"]]')
+
+
+def test_duration_vocabulary_remains_valid_in_v6(tmp_path):
+    document = {'version': 3, 'fact_types': [], 'object_types': [
+        {'id': 'elapsed', 'name': 'Elapsed', 'kind': 'value', 'primitive': 'Duration'}]}
+    path = write(tmp_path / 'durations.json', document)
+    assert resolve(layer(tmp_path / 'root.json', [('durations', path)])).object_types == document['object_types']
+
+
+def test_nested_attachment_refusal_names_its_declaring_layer(tmp_path):
+    folder = tmp_path / 'tree'
+    shutil.copytree(CORPUS / 'tree', folder)
+    paper = folder / 'paper.orm.json'
+    root = json.loads(paper.read_bytes())
+    cluster = folder / root['includes'][0]['path']
+    doc = json.loads(cluster.read_bytes())
+    doc['fact_type_constraints'][0]['fact_type'] = 'missing_fact'
+    write(cluster, doc)
+    root['includes'] = [edge(cluster, 'cluster')]
+    write(paper, root)
+    with pytest.raises(ModelValidationError) as exc:
+        resolve(paper)
+    assert (exc.value.issues[0].rule_id, exc.value.issues[0].path) == (
+        'include:unknown-target', 'includes[["cluster"]]:$.fact_type_constraints[0]')
+
+
+def test_rooted_buffer_diagnostic_name_and_resolution_directory(tmp_path):
+    from gnd.model import load_model_bytes_composed
+
+    child = leaf(tmp_path / 'vocabulary.json')
+    source = tmp_path / 'authored' / child.name
+    source.parent.mkdir()
+    data = json.dumps({'version': 6, 'includes': [edge(child, 'vocabulary')]}).encode()
+    with nested_resolution():
+        model = load_model_bytes_composed(data, source=source, root=tmp_path)
+    assert model._included[0].path == child.name

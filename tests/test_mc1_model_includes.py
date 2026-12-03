@@ -458,6 +458,7 @@ def test_T49_legacy_exception_spelling(tmp_path):
 def test_T22_scaling_and_quadratic_mutant():
     import statistics
     import time
+    import timeit
 
     from gnd.model._includes import _merge
     def document(n):
@@ -470,12 +471,10 @@ def test_T22_scaling_and_quadratic_mutant():
                 ids = [r['id'] for r in doc['object_types']]
                 assert not any(a == b for i, a in enumerate(ids) for b in ids[i+1:])
         run()
-        samples = []
-        for _ in range(3):
-            start = time.perf_counter()
-            run()
-            samples.append(time.perf_counter() - start)
-        return statistics.median(samples)
+        # Measure the merge worker itself. The timer excludes scheduler delays
+        # and timeit keeps unrelated cyclic garbage out of each sample.
+        timer = timeit.Timer(run, timer=time.thread_time)
+        return statistics.median(timer.repeat(repeat=3, number=1))
     # Gate tests the new merge/index layer, independent of old semantic rules.
     linear = [measured(n, False) for n in (1000, 4000, 16000)]
     assert linear[2] <= 6*linear[1], linear

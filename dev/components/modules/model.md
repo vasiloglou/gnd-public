@@ -10,20 +10,20 @@ Model loading with two-layer validation.
 | --- | --- | --- | --- |
 | `load_model_bytes(data, *, source) -> Model` | function | 291 | Validate one immutable bounded buffer; source is diagnostic metadata. |
 | `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 384 | Resolve the authored model and bind references under one retained root. |
-| `load_model(path) -> Model` | function | 449 | Read model and reference bytes beneath a single retained directory. |
-| `ReferenceOrigin` | class | 509 | (no docstring) |
-| `OccurrenceOrigin` | class | 515 | (no docstring) |
-| `BoundReferenceContext` | class | 521 | (no docstring) |
-| `BoundPopulationView` | class | 531 | (no docstring) |
-| `validate_reference_structure(document) -> None` | function | 538 | (no docstring) |
-| `validate_declarations(model) -> dict[str, str]` | function | 553 | (no docstring) |
-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 660 | (no docstring) |
-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 666 | Bind a model's declared reference populations at ``root``, or return None |
-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 681 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
-| `resolve_context(model, references) -> BoundReferenceContext` | function | 690 | (no docstring) |
-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 722 | (no docstring) |
-| `candidate_fact_count(view) -> int` | function | 798 | (no docstring) |
-| `is_bound_population(model, population, context) -> bool` | function | 802 | Recognize only a current combined population created by this binder. |
+| `load_model(path) -> Model` | function | 456 | Read model and reference bytes beneath a single retained directory. |
+| `ReferenceOrigin` | class | 516 | (no docstring) |
+| `OccurrenceOrigin` | class | 522 | (no docstring) |
+| `BoundReferenceContext` | class | 528 | (no docstring) |
+| `BoundPopulationView` | class | 538 | (no docstring) |
+| `validate_reference_structure(document) -> None` | function | 545 | (no docstring) |
+| `validate_declarations(model) -> dict[str, str]` | function | 560 | (no docstring) |
+| `bind_references(model, *, root) -> BoundReferenceContext` | function | 667 | (no docstring) |
+| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 673 | Bind a model's declared reference populations at ``root``, or return None |
+| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 688 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+| `resolve_context(model, references) -> BoundReferenceContext` | function | 697 | (no docstring) |
+| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 729 | (no docstring) |
+| `candidate_fact_count(view) -> int` | function | 805 | (no docstring) |
+| `is_bound_population(model, population, context) -> bool` | function | 809 | Recognize only a current combined population created by this binder. |
 
 ## gnd.model._authoring — `src/gnd/model/_authoring.py`
 Components: model.loading
@@ -61,21 +61,22 @@ One resolver and admission guards for pinned version-5 model includes.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `CompositionView` | class | 38 | (no docstring) |
-| `refuse_unresolved() -> NoReturn` | function | 52 | Refuse a consumer's include Model without matching resolver metadata. |
-| `declares_includes(document) -> bool` | function | 57 | (no docstring) |
-| `parse_declarations(document) -> Declarations` | function | 62 | (no docstring) |
-| `parse_included(raw, *, include_id, path) -> dict` | function | 92 | (no docstring) |
-| `include_reason(error) -> str \| None` | function | 118 | (no docstring) |
-| `compose(document, *, descriptor, source, historical, issues)` | function | 183 | (no docstring) |
-| `included_rows(document, origins) -> frozenset[int]` | function | 250 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
-| `include_attribution(model) -> list[dict[str, Any]]` | function | 268 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
-| `remap_issues(issues, origins)` | function | 294 | (no docstring) |
-| `refuse_unsupported(route) -> NoReturn` | function | 332 | (no docstring) |
-| `guard_document(document, route)` | function | 336 | (no docstring) |
-| `bytes_declare_includes(raw, *, source) -> bool` | function | 341 | True when RAW parses and declares includes or attachments. |
-| `guard_bytes(raw, *, source, route)` | function | 356 | (no docstring) |
-| `guard_path(path, route)` | function | 361 | (no docstring) |
+| `CompositionView` | class | 42 | (no docstring) |
+| `refuse_unresolved() -> NoReturn` | function | 56 | Refuse a consumer's include Model without matching resolver metadata. |
+| `declares_includes(document) -> bool` | function | 61 | (no docstring) |
+| `parse_declarations(document) -> Declarations` | function | 66 | (no docstring) |
+| `parse_included(raw, *, include_id, path) -> dict` | function | 96 | (no docstring) |
+| `include_reason(error) -> str \| None` | function | 122 | (no docstring) |
+| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 195 | (no docstring) |
+| `included_rows(document, origins) -> frozenset[int]` | function | 268 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+| `include_attribution(model) -> list[dict[str, Any]]` | function | 286 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+| `remap_issues(issues, origins)` | function | 315 | (no docstring) |
+| `refuse_unsupported(route) -> NoReturn` | function | 353 | (no docstring) |
+| `guard_document(document, route)` | function | 357 | (no docstring) |
+| `bytes_declare_includes(raw, *, source) -> bool` | function | 362 | True when RAW parses and declares includes or attachments. |
+| `guard_bytes(raw, *, source, route)` | function | 377 | (no docstring) |
+| `guard_path(path, route)` | function | 382 | (no docstring) |
+| `nested_resolution()` | function | 395 | Enable tree composition only around a consumer that handles its metadata. |
 
 ## gnd.model._induction — `src/gnd/model/_induction.py`
 Components: model.validation

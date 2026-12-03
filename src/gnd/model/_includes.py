@@ -33,7 +33,7 @@ REASONS = ('include:declaration', 'include:path', 'include:unreadable',
            'include:size', 'include:hash-mismatch', 'include:parse',
            'include:forbidden-section', 'include:invalid-included-model',
            'include:unknown-target', 'include:collision', 'include:unresolved',
-           'include:unsupported-route')
+           'include:unsupported-route', 'include:cycle', 'include:shared-dependency')
 Declarations = list[dict[str, Any]]
 SECTIONS = (*ID_SECTIONS[:2], 'constraints', 'deontic_notes')
 
@@ -133,7 +133,7 @@ def _ids(document):
                     yield f'{address}.constraints[{j}]', constraint
 
 
-def _merge(document, included, declarations, *, issues=None, inherited=None):
+def _merge(document, included, declarations, *, issues=None, inherited=None, owner="model"):
     result = _clone(dict(document))
     origins = {address: ElementOrigin('model', address, address, element.get('id'))
                for address, element in _ids(document)}
@@ -160,7 +160,7 @@ def _merge(document, included, declarations, *, issues=None, inherited=None):
         if target is None:
             address = f'$.fact_type_constraints[{i}]'
             if issues is None:
-                _refuse('unknown-target', address)
+                _refuse('unknown-target', address if owner == 'model' else f'{owner}:{address}')
             issues.append(ValidationIssue(path=address, message='include:unknown-target',
                                           rule_id='include:unknown-target'))
             for j, constraint in enumerate(attachment['constraints']):
@@ -181,17 +181,24 @@ def _merge(document, included, declarations, *, issues=None, inherited=None):
             if identifier in seen:
                 prior = origins[seen[identifier]]
                 current = origins[address]
-                _refuse('collision', current.original_address,
+                location = current.original_address
+                if inherited is not None:
+                    declaring = owner if current.origin == 'model' else current.origin
+                    if declaring != 'model':
+                        location = f'{declaring}:{location}'
+                _refuse('collision', location,
                         f'{prior.origin} and {current.origin}; {address.split("[")[0]}')
             seen[identifier] = address
     return result, tuple(origins.values())
 
 
-def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None):
+def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None,
+            root_path=None, root_inode=None):
     if isinstance(document, Mapping) and document.get('version') == 6:
         if not _NESTED.get():
             refuse_unsupported('nested model includes')
-        return _compose_tree(document, descriptor=descriptor, source=source, historical=historical, issues=issues)
+        return _compose_tree(document, descriptor=descriptor, historical=historical, issues=issues,
+                             root_path=root_path, root_inode=root_inode)
     declarations = parse_declarations(document)
     if historical is not None and (not isinstance(historical, Mapping)
                                   or set(historical) - {entry['id'] for entry in declarations}):
@@ -286,6 +293,9 @@ def include_attribution(model) -> list[dict[str, Any]]:
     for included in getattr(model, '_included', ()) or ():
         doc = parse_included(included.raw, include_id=included.id, path=included.path)
         constraints = [constraint for _, constraint in _iter_constraints(doc)]
+        if model.version == 6:
+            constraints.extend(rule for attachment in doc.get('fact_type_constraints', [])
+                               for rule in attachment['constraints'])
         fact_types = [row for row in doc.get('fact_types') or [] if isinstance(row, Mapping)]
         rows.append({
             'id': included.id, 'sha256': included.sha256,
@@ -401,20 +411,29 @@ class _Layer:
 
     @property
     def key(self):
-        return json.dumps(self.ids, ensure_ascii=False, separators=(',', ':'))
+        return json.dumps(self.ids, ensure_ascii=True, separators=(',', ':'))
 
     @property
     def owner(self):
         return f'includes[{self.key}]' if self.ids else 'model'
 
 
-def _compose_tree(document, *, descriptor, source, historical, issues):
-    root = _Layer((), Path(Path(source).name), document)
+def _compose_tree(document, *, descriptor, historical, issues, root_path, root_inode):
+    root = _Layer((), Path(), document)
     pending = deque([root])
     layers = []
     pins = []
-    seen_paths = {root.path: ()}
-    seen_inodes = set()
+    seen_paths = {root_path: ()} if root_path is not None else {}
+    if historical is None and root_path is not None and root_inode is None:
+        # A rooted buffer may name an existing file or a virtual source.
+        try:
+            stat = artifacts.stat_leaf_at(descriptor, root_path.as_posix())
+        except artifacts.ArtifactError as error:
+            if not isinstance(error.__cause__, FileNotFoundError):
+                _refuse('unreadable', detail='source identity')
+        else:
+            root_inode = (stat.st_dev, stat.st_ino)
+    seen_inodes = {root_inode} if root_inode is not None else set()
     total = 0
     if historical is not None and not isinstance(historical, Mapping):
         _refuse('declaration')
@@ -422,18 +441,18 @@ def _compose_tree(document, *, descriptor, source, historical, issues):
         parent = pending.popleft()
         layers.append(parent)
         doc = parent.document
-        if structural := _structural(doc):
-            if not parent.ids:
-                raise ModelValidationError(structural)
-            _refuse('invalid-included-model', parent.owner, structural[0].rule_id)
-        if 'includes' not in doc:
-            continue
         try:
-            entries = parse_declarations(doc)
+            entries = parse_declarations(doc) if declares_includes(doc) else []
         except ModelValidationError as error:
             if not parent.ids:
                 raise
             _refuse('declaration', parent.owner, error.issues[0].path)
+        if structural := _structural(doc):
+            if not parent.ids:
+                raise ModelValidationError(structural)
+            _refuse('invalid-included-model', parent.owner, f'{structural[0].rule_id} at {structural[0].path}')
+        if not entries:
+            continue
         if len(parent.ids) >= 8 or len(pins) + len(entries) > 64:
             _refuse('size', parent.owner, 'include tree exceeds depth or edge limit')
         children = []
@@ -504,13 +523,16 @@ def _compose_tree(document, *, descriptor, source, historical, issues):
             entries = doc['includes']
             inherited = {entry['id']: ch.origins for entry, ch in zip(entries, layer.children, strict=True)}
             doc, origins = _merge(doc, [ch.document for ch in layer.children], entries,
-                                  inherited=inherited, issues=issues if not layer.ids else None)
+                                  inherited=inherited, issues=issues if not layer.ids else None, owner=layer.owner)
         else:
             origins = [ElementOrigin('model', addr, addr, obj.get('id')) for addr, obj in _ids(doc)]
         if layer.ids:
             errors = [i for i in semantic_validate(doc) if i.severity == 'error']
             if errors:
-                _refuse('invalid-included-model', layer.owner, errors[0].rule_id)
+                from gnd.model._authoring import default_hint
+                issue = remap_issues(errors[:1], origins)[0]
+                detail = f'{issue.rule_id} at {issue.path}' + default_hint(errors[0].path, doc)
+                _refuse('invalid-included-model', layer.owner, detail)
         layer.document = doc
         layer.origins = {o.composed_address: ElementOrigin(
             layer.owner if o.origin == 'model' else o.origin, o.composed_address,

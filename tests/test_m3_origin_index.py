@@ -75,6 +75,16 @@ class CountingOrigins(Sequence[ValueOrigin]):
         return iter(self.values)
 
 
+def test_empty_witness_does_not_walk_origins() -> None:
+    value = scalar()
+    origins = CountingOrigins((origin(value),))
+    obs = SnapshotObservation(origins, (), (), ())
+    decision = c.SnapshotDecision((finding(value, rows=0),), 0, False, "refuse")
+    result = c.project_snapshot(decision, obs)
+    assert result.findings[0].fact_refs == result.findings[0].witness == ()
+    assert origins.walks == 0
+
+
 def test_snapshot_walks_origins_once_and_resets_used_per_finding(monkeypatch) -> None:
     value = scalar()
     origins = CountingOrigins((origin(value, 1), origin(value, 1.0, row=1)))

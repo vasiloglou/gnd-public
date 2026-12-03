@@ -1,0 +1,529 @@
+diff --git a/.gnd-planning/milestones/nested-includes/evidence/NI1/check_ruff.py b/.gnd-planning/milestones/nested-includes/evidence/NI1/check_ruff.py
+new file mode 100644
+index 00000000..43c58ac5
+--- /dev/null
++++ b/.gnd-planning/milestones/nested-includes/evidence/NI1/check_ruff.py
+@@ -0,0 +1,34 @@
++"""Milestone-only gate for the owner's exact inherited Ruff findings."""
++from collections import Counter
++from hashlib import sha256
++from pathlib import Path
++import subprocess
++import sys
++
++
++def main():
++    baseline = Path(__file__).with_name("baseline-ruff.txt").read_bytes()
++    if sha256(baseline).hexdigest() != "82a2e925c25a9f3727dd50d582306cdaa19c9d4e738114ebe56bb7ce3577a78e":
++        sys.exit("Authorized baseline differs from the NI1 gate record")
++    rows = baseline.decode().splitlines()
++    allowed = Counter(rows[:16])
++    root = Path(__file__).resolve().parents[5]
++    result = subprocess.run(
++        [sys.executable, "-m", "ruff", "check", "--output-format", "concise",
++         "--no-fix", "--no-show-fixes", "--quiet", "."],
++        cwd=root, stdout=subprocess.PIPE, text=True, check=False,
++    )
++    if result.returncode not in (0, 1):
++        sys.exit(result.returncode)
++    actual = Counter(result.stdout.splitlines())
++    if result.returncode and not actual:
++        sys.exit("Ruff failed without reporting diagnostics")
++    extra = actual - allowed
++    for row in extra.elements():
++        print(row)
++    print(f"{sum(actual.values())} findings, {sum(extra.values())} outside the milestone baseline")
++    return int(bool(extra))
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 926f2f7d..5bf7aba7 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1936,7 +1936,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - tests: tests/test_growth_rows.py
+ 
+ ### model.loading
+-- does: Load bounded models, compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
++- does: Load bounded models, resolve version-6 vocabulary trees for enabled consumers [nested_resolution], compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
+ - verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes, iter_constraint_lists
+ - in: Model path or immutable bytes; optional composition/reference root, declared content hashes and validated candidate population.
+ - out: Validated Model with warnings, include provenance/private authored-byte binding and compiled side table; bound reference context or combined population.
+@@ -1951,7 +1951,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### model.validation
+-- does: Parse bounded model bytes, remembering each parse for one public call inside a parse scope, validate schema and semantic rules; analyze aggregate scope and derivation dependencies [semantic_validate, parse_scope]. The unattended rules exempt included elements from U2-U6 and keep U7 and U8 as the include rule says.
++- does: Parse bounded model bytes, remembering each parse for one public call inside a parse scope, validate schema and semantic rules; analyze aggregate scope and derivation dependencies [semantic_validate, parse_scope]. Temporal syntax is available in versions 3 through 6. The unattended rules exempt included elements from U2-U6 and keep U7 and U8 as the include rule says.
+ - verbs: validate model, structural validation, semantic validation, guarded literal domain, guarded antecedent filter validation, validate membership lists, declared value domains, JSON schema, cross references, role references, provenance, induced knowledge, support counts, confirmation review, modality policy, analyze_aggregate, aggregate scope, derivation dependencies, derivation classification, dependency closure, derivation strata, body components, YAML guard, YAML depth cap, nesting depth limit, unattended spans, span coverage, unchecked spans, SpanCoverage, unattended_span_coverage, parse once, parse scope, parse cache, parse_scoped, remembered document, write check, flat_without_root_issue, flattened model without root hint, first document pending, include-only root, block scalar trailing whitespace, verify unattended excerpts against canonical document text
+ - in: Parsed model document; aggregate rules and variable primitives for analysis helpers.
+ - out: Ordered ValidationIssue errors or warnings; aggregate analyses, labelled dependency edges, classifications and strata.
+@@ -2276,7 +2276,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### cli.api
+-- does: Expose complete review or compact growth-prompt text and in-process checking reports with receipts and reusable evaluation sessions.
++- does: Validate pinned vocabulary trees and expose complete review or compact growth-prompt text and in-process checking reports with receipts and reusable evaluation sessions.
+ - verbs: validate, validate with source documents, check, snapshot_verdict, check_with_extensions, transition, diff, verbalize, verbalize_rules, verbalize_model, compose, judgments, check_with_receipt, CheckReceipt, ReceiptRefused, EvaluationSession, witness, replay, why_not, check_with_feedback, observe, in process API, identical-reading validation warnings
+ - in: paths or loaded GND objects; per-operation options
+ - out: report dictionaries or complete model review text; optional in-process receipt or session feedback
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 1aa55e70..dd920d3a 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -115,28 +115,28 @@ Stable in-process access to GND validation and checking reports.
+ | `CheckReceipt` | class | 138 | Proof, held in this process only, that GND checked a population against a model. |
+ | `ReceiptRefused` | class(ValueError) | 166 | A checked pre-state receipt cannot be reused for this transition. |
+ | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
+-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 679 | Validate a model path or reuse a loaded model, returning its report. |
+-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 691 | Check one population and return the same payload emitted by the CLI. |
+-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 764 | Count bounded directed paths in explicitly covered asserted graph relations. |
+-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 772 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 780 | Check a snapshot and select bounded derived rows from that execution. |
+-| `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
+-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
+-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1092 | Public population sentence view; applied redaction is the default. |
+-| `compose(model, directory) -> dict[str, Any]` | function | 1120 | Compose a composition directory's sources into one population (CT2). |
+-| `verbalize_model(model, *, for_growth) -> str` | function | 1181 | Render the complete model for review, or its canonical growth-prompt inventory. |
+-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1203 | Render derived fact types' rules in GND's controlled language. |
+-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1246 | Audit a declared post, or compute it when ``post`` is omitted. |
+-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1275 | Evaluate saved opinions without obtaining any external judgment. |
+-| `EvaluationSession` | class | 1392 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1416 | (no docstring) |
+-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1431 | (no docstring) |
+-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1439 | (no docstring) |
+-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1449 | Validate whole ordered relation replacements between evaluations. |
+-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1458 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+-| `EvaluationSession.reset(self) -> None` | method | 1470 | (no docstring) |
+-| `EvaluationSession.close(self) -> None` | method | 1473 | (no docstring) |
+-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1476 | (no docstring) |
++| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 682 | Validate a model path or reuse a loaded model, returning its report. |
++| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 694 | Check one population and return the same payload emitted by the CLI. |
++| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 767 | Count bounded directed paths in explicitly covered asserted graph relations. |
++| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 775 | Check supported constraints against an existing read-only local DuckDB snapshot. |
++| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 783 | Check a snapshot and select bounded derived rows from that execution. |
++| `snapshot_verdict(report) -> dict[str, Any]` | function | 848 | Interpret an existing versioned check report without evaluating a population. |
++| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 903 | Read two models and optionally one directory of population documents. |
++| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1095 | Public population sentence view; applied redaction is the default. |
++| `compose(model, directory) -> dict[str, Any]` | function | 1123 | Compose a composition directory's sources into one population (CT2). |
++| `verbalize_model(model, *, for_growth) -> str` | function | 1184 | Render the complete model for review, or its canonical growth-prompt inventory. |
++| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1206 | Render derived fact types' rules in GND's controlled language. |
++| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1249 | Audit a declared post, or compute it when ``post`` is omitted. |
++| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1278 | Evaluate saved opinions without obtaining any external judgment. |
++| `EvaluationSession` | class | 1395 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
++| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1419 | (no docstring) |
++| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1434 | (no docstring) |
++| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1442 | (no docstring) |
++| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1452 | Validate whole ordered relation replacements between evaluations. |
++| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1461 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
++| `EvaluationSession.reset(self) -> None` | method | 1473 | (no docstring) |
++| `EvaluationSession.close(self) -> None` | method | 1476 | (no docstring) |
++| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1479 | (no docstring) |
+ 
+ ## gnd.applicability — `src/gnd/applicability.py`
+ Components: check.applicability
+diff --git a/dev/components/modules/model.md b/dev/components/modules/model.md
+index 08a287ba..d00a84b4 100644
+--- a/dev/components/modules/model.md
++++ b/dev/components/modules/model.md
+@@ -10,20 +10,20 @@ Model loading with two-layer validation.
+ | --- | --- | --- | --- |
+ | `load_model_bytes(data, *, source) -> Model` | function | 291 | Validate one immutable bounded buffer; source is diagnostic metadata. |
+ | `load_model_bytes_composed(data, *, source, root, bind_references) -> Model` | function | 384 | Resolve the authored model and bind references under one retained root. |
+-| `load_model(path) -> Model` | function | 449 | Read model and reference bytes beneath a single retained directory. |
+-| `ReferenceOrigin` | class | 509 | (no docstring) |
+-| `OccurrenceOrigin` | class | 515 | (no docstring) |
+-| `BoundReferenceContext` | class | 521 | (no docstring) |
+-| `BoundPopulationView` | class | 531 | (no docstring) |
+-| `validate_reference_structure(document) -> None` | function | 538 | (no docstring) |
+-| `validate_declarations(model) -> dict[str, str]` | function | 553 | (no docstring) |
+-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 660 | (no docstring) |
+-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 666 | Bind a model's declared reference populations at ``root``, or return None |
+-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 681 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+-| `resolve_context(model, references) -> BoundReferenceContext` | function | 690 | (no docstring) |
+-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 722 | (no docstring) |
+-| `candidate_fact_count(view) -> int` | function | 798 | (no docstring) |
+-| `is_bound_population(model, population, context) -> bool` | function | 802 | Recognize only a current combined population created by this binder. |
++| `load_model(path) -> Model` | function | 456 | Read model and reference bytes beneath a single retained directory. |
++| `ReferenceOrigin` | class | 516 | (no docstring) |
++| `OccurrenceOrigin` | class | 522 | (no docstring) |
++| `BoundReferenceContext` | class | 528 | (no docstring) |
++| `BoundPopulationView` | class | 538 | (no docstring) |
++| `validate_reference_structure(document) -> None` | function | 545 | (no docstring) |
++| `validate_declarations(model) -> dict[str, str]` | function | 560 | (no docstring) |
++| `bind_references(model, *, root) -> BoundReferenceContext` | function | 667 | (no docstring) |
++| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 673 | Bind a model's declared reference populations at ``root``, or return None |
++| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 688 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
++| `resolve_context(model, references) -> BoundReferenceContext` | function | 697 | (no docstring) |
++| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 729 | (no docstring) |
++| `candidate_fact_count(view) -> int` | function | 805 | (no docstring) |
++| `is_bound_population(model, population, context) -> bool` | function | 809 | Recognize only a current combined population created by this binder. |
+ 
+ ## gnd.model._authoring — `src/gnd/model/_authoring.py`
+ Components: model.loading
+@@ -61,21 +61,22 @@ One resolver and admission guards for pinned version-5 model includes.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `CompositionView` | class | 38 | (no docstring) |
+-| `refuse_unresolved() -> NoReturn` | function | 52 | Refuse a consumer's include Model without matching resolver metadata. |
+-| `declares_includes(document) -> bool` | function | 57 | (no docstring) |
+-| `parse_declarations(document) -> Declarations` | function | 62 | (no docstring) |
+-| `parse_included(raw, *, include_id, path) -> dict` | function | 92 | (no docstring) |
+-| `include_reason(error) -> str \| None` | function | 118 | (no docstring) |
+-| `compose(document, *, descriptor, source, historical, issues)` | function | 183 | (no docstring) |
+-| `included_rows(document, origins) -> frozenset[int]` | function | 250 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
+-| `include_attribution(model) -> list[dict[str, Any]]` | function | 268 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
+-| `remap_issues(issues, origins)` | function | 294 | (no docstring) |
+-| `refuse_unsupported(route) -> NoReturn` | function | 332 | (no docstring) |
+-| `guard_document(document, route)` | function | 336 | (no docstring) |
+-| `bytes_declare_includes(raw, *, source) -> bool` | function | 341 | True when RAW parses and declares includes or attachments. |
+-| `guard_bytes(raw, *, source, route)` | function | 356 | (no docstring) |
+-| `guard_path(path, route)` | function | 361 | (no docstring) |
++| `CompositionView` | class | 42 | (no docstring) |
++| `refuse_unresolved() -> NoReturn` | function | 56 | Refuse a consumer's include Model without matching resolver metadata. |
++| `declares_includes(document) -> bool` | function | 61 | (no docstring) |
++| `parse_declarations(document) -> Declarations` | function | 66 | (no docstring) |
++| `parse_included(raw, *, include_id, path) -> dict` | function | 96 | (no docstring) |
++| `include_reason(error) -> str \| None` | function | 122 | (no docstring) |
++| `compose(document, *, descriptor, source, historical, issues, root_path, root_inode)` | function | 195 | (no docstring) |
++| `included_rows(document, origins) -> frozenset[int]` | function | 268 | ``id()`` of every element of DOCUMENT whose origin is an include (VG3). |
++| `include_attribution(model) -> list[dict[str, Any]]` | function | 286 | One row per include of MODEL: its id, sha256 and what its file declares (VG3, D5). |
++| `remap_issues(issues, origins)` | function | 315 | (no docstring) |
++| `refuse_unsupported(route) -> NoReturn` | function | 353 | (no docstring) |
++| `guard_document(document, route)` | function | 357 | (no docstring) |
++| `bytes_declare_includes(raw, *, source) -> bool` | function | 362 | True when RAW parses and declares includes or attachments. |
++| `guard_bytes(raw, *, source, route)` | function | 377 | (no docstring) |
++| `guard_path(path, route)` | function | 382 | (no docstring) |
++| `nested_resolution()` | function | 395 | Enable tree composition only around a consumer that handles its metadata. |
+ 
+ ## gnd.model._induction — `src/gnd/model/_induction.py`
+ Components: model.validation
+diff --git a/src/gnd/model/__init__.py b/src/gnd/model/__init__.py
+index 6406c16d..fb22fcba 100644
+--- a/src/gnd/model/__init__.py
++++ b/src/gnd/model/__init__.py
+@@ -347,14 +347,14 @@ def _finish_model(doc, origins=(), included=(), *, _warnings=None, _references_v
+ 
+ 
+ 
+-def _load_model_at(data, *, source, descriptor, historical=None, analysis=False):
++def _load_model_at(data, *, source, descriptor, historical=None, analysis=False, root_path=None, root_inode=None):
+     from gnd.model._includes import CompositionView, _refuse, compose, declares_includes
+ 
+     doc = parse_model_document(data, source=source)
+     if declares_includes(doc):
+         issues = [] if analysis else None
+         doc, origins, included = compose(doc, descriptor=descriptor, source=source,
+-                                         historical=historical, issues=issues)
++                                         historical=historical, issues=issues, root_path=root_path, root_inode=root_inode)
+         if analysis:
+             warnings = []
+             try:
+@@ -396,8 +396,14 @@ def load_model_bytes_composed(data: bytes, *, source: str | Path, root: str | Pa
+ def _composed_view(data, *, source, root, historical=None, analysis=False,
+                    bind_references=True):
+     with retained_root(root) as descriptor:
++        coordinate = Path(source)
++        if coordinate.parent == Path('.'):
++            root_path = coordinate
++        else:
++            root_path = (coordinate.absolute().relative_to(Path(root).absolute())
++                         if coordinate.absolute().is_relative_to(Path(root).absolute()) else None)
+         result = _load_model_at(data, source=source, descriptor=descriptor,
+-                                historical=historical, analysis=analysis)
++                                historical=historical, analysis=analysis, root_path=root_path)
+         model = result.model if analysis else result
+         if model is None:
+             return result
+@@ -432,10 +438,11 @@ def _load_model_no_follow(path: Path) -> Model:
+     from gnd import artifacts
+ 
+     with retained_root(path.parent) as descriptor:
+-        data, _ = artifacts.read_regular_bounded_at(
++        data, snapshot = artifacts.read_regular_bounded_at(
+             descriptor, path.name, max_bytes=MAX_MODEL_BYTES
+         )
+-        model = _load_model_at(data, source=path, descriptor=descriptor)
++        model = _load_model_at(data, source=path, descriptor=descriptor, root_path=Path(path.name),
++                               root_inode=(snapshot.device, snapshot.inode))
+         if model.reference_populations:
+             try:
+                 model._references = _bind_at(model, descriptor)
+diff --git a/src/gnd/model/_includes.py b/src/gnd/model/_includes.py
+index fff3259d..53250518 100644
+--- a/src/gnd/model/_includes.py
++++ b/src/gnd/model/_includes.py
+@@ -33,7 +33,7 @@ REASONS = ('include:declaration', 'include:path', 'include:unreadable',
+            'include:size', 'include:hash-mismatch', 'include:parse',
+            'include:forbidden-section', 'include:invalid-included-model',
+            'include:unknown-target', 'include:collision', 'include:unresolved',
+-           'include:unsupported-route')
++           'include:unsupported-route', 'include:cycle', 'include:shared-dependency')
+ Declarations = list[dict[str, Any]]
+ SECTIONS = (*ID_SECTIONS[:2], 'constraints', 'deontic_notes')
+ 
+@@ -133,7 +133,7 @@ def _ids(document):
+                     yield f'{address}.constraints[{j}]', constraint
+ 
+ 
+-def _merge(document, included, declarations, *, issues=None, inherited=None):
++def _merge(document, included, declarations, *, issues=None, inherited=None, owner="model"):
+     result = _clone(dict(document))
+     origins = {address: ElementOrigin('model', address, address, element.get('id'))
+                for address, element in _ids(document)}
+@@ -160,7 +160,7 @@ def _merge(document, included, declarations, *, issues=None, inherited=None):
+         if target is None:
+             address = f'$.fact_type_constraints[{i}]'
+             if issues is None:
+-                _refuse('unknown-target', address)
++                _refuse('unknown-target', address if owner == 'model' else f'{owner}:{address}')
+             issues.append(ValidationIssue(path=address, message='include:unknown-target',
+                                           rule_id='include:unknown-target'))
+             for j, constraint in enumerate(attachment['constraints']):
+@@ -181,17 +181,24 @@ def _merge(document, included, declarations, *, issues=None, inherited=None):
+             if identifier in seen:
+                 prior = origins[seen[identifier]]
+                 current = origins[address]
+-                _refuse('collision', current.original_address,
++                location = current.original_address
++                if inherited is not None:
++                    declaring = owner if current.origin == 'model' else current.origin
++                    if declaring != 'model':
++                        location = f'{declaring}:{location}'
++                _refuse('collision', location,
+                         f'{prior.origin} and {current.origin}; {address.split("[")[0]}')
+             seen[identifier] = address
+     return result, tuple(origins.values())
+ 
+ 
+-def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None):
++def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None,
++            root_path=None, root_inode=None):
+     if isinstance(document, Mapping) and document.get('version') == 6:
+         if not _NESTED.get():
+             refuse_unsupported('nested model includes')
+-        return _compose_tree(document, descriptor=descriptor, source=source, historical=historical, issues=issues)
++        return _compose_tree(document, descriptor=descriptor, historical=historical, issues=issues,
++                             root_path=root_path, root_inode=root_inode)
+     declarations = parse_declarations(document)
+     if historical is not None and (not isinstance(historical, Mapping)
+                                   or set(historical) - {entry['id'] for entry in declarations}):
+@@ -286,6 +293,9 @@ def include_attribution(model) -> list[dict[str, Any]]:
+     for included in getattr(model, '_included', ()) or ():
+         doc = parse_included(included.raw, include_id=included.id, path=included.path)
+         constraints = [constraint for _, constraint in _iter_constraints(doc)]
++        if model.version == 6:
++            constraints.extend(rule for attachment in doc.get('fact_type_constraints', [])
++                               for rule in attachment['constraints'])
+         fact_types = [row for row in doc.get('fact_types') or [] if isinstance(row, Mapping)]
+         rows.append({
+             'id': included.id, 'sha256': included.sha256,
+@@ -401,20 +411,29 @@ class _Layer:
+ 
+     @property
+     def key(self):
+-        return json.dumps(self.ids, ensure_ascii=False, separators=(',', ':'))
++        return json.dumps(self.ids, ensure_ascii=True, separators=(',', ':'))
+ 
+     @property
+     def owner(self):
+         return f'includes[{self.key}]' if self.ids else 'model'
+ 
+ 
+-def _compose_tree(document, *, descriptor, source, historical, issues):
+-    root = _Layer((), Path(Path(source).name), document)
++def _compose_tree(document, *, descriptor, historical, issues, root_path, root_inode):
++    root = _Layer((), Path(), document)
+     pending = deque([root])
+     layers = []
+     pins = []
+-    seen_paths = {root.path: ()}
+-    seen_inodes = set()
++    seen_paths = {root_path: ()} if root_path is not None else {}
++    if historical is None and root_path is not None and root_inode is None:
++        # A rooted buffer may name an existing file or a virtual source.
++        try:
++            stat = artifacts.stat_leaf_at(descriptor, root_path.as_posix())
++        except artifacts.ArtifactError as error:
++            if not isinstance(error.__cause__, FileNotFoundError):
++                _refuse('unreadable', detail='source identity')
++        else:
++            root_inode = (stat.st_dev, stat.st_ino)
++    seen_inodes = {root_inode} if root_inode is not None else set()
+     total = 0
+     if historical is not None and not isinstance(historical, Mapping):
+         _refuse('declaration')
+@@ -422,18 +441,18 @@ def _compose_tree(document, *, descriptor, source, historical, issues):
+         parent = pending.popleft()
+         layers.append(parent)
+         doc = parent.document
+-        if structural := _structural(doc):
+-            if not parent.ids:
+-                raise ModelValidationError(structural)
+-            _refuse('invalid-included-model', parent.owner, structural[0].rule_id)
+-        if 'includes' not in doc:
+-            continue
+         try:
+-            entries = parse_declarations(doc)
++            entries = parse_declarations(doc) if declares_includes(doc) else []
+         except ModelValidationError as error:
+             if not parent.ids:
+                 raise
+             _refuse('declaration', parent.owner, error.issues[0].path)
++        if structural := _structural(doc):
++            if not parent.ids:
++                raise ModelValidationError(structural)
++            _refuse('invalid-included-model', parent.owner, f'{structural[0].rule_id} at {structural[0].path}')
++        if not entries:
++            continue
+         if len(parent.ids) >= 8 or len(pins) + len(entries) > 64:
+             _refuse('size', parent.owner, 'include tree exceeds depth or edge limit')
+         children = []
+@@ -504,13 +523,16 @@ def _compose_tree(document, *, descriptor, source, historical, issues):
+             entries = doc['includes']
+             inherited = {entry['id']: ch.origins for entry, ch in zip(entries, layer.children, strict=True)}
+             doc, origins = _merge(doc, [ch.document for ch in layer.children], entries,
+-                                  inherited=inherited, issues=issues if not layer.ids else None)
++                                  inherited=inherited, issues=issues if not layer.ids else None, owner=layer.owner)
+         else:
+             origins = [ElementOrigin('model', addr, addr, obj.get('id')) for addr, obj in _ids(doc)]
+         if layer.ids:
+             errors = [i for i in semantic_validate(doc) if i.severity == 'error']
+             if errors:
+-                _refuse('invalid-included-model', layer.owner, errors[0].rule_id)
++                from gnd.model._authoring import default_hint
++                issue = remap_issues(errors[:1], origins)[0]
++                detail = f'{issue.rule_id} at {issue.path}' + default_hint(errors[0].path, doc)
++                _refuse('invalid-included-model', layer.owner, detail)
+         layer.document = doc
+         layer.origins = {o.composed_address: ElementOrigin(
+             layer.owner if o.origin == 'model' else o.origin, o.composed_address,
+diff --git a/src/gnd/model/_validation.py b/src/gnd/model/_validation.py
+index fe42a0b9..278c1ea4 100644
+--- a/src/gnd/model/_validation.py
++++ b/src/gnd/model/_validation.py
+@@ -4647,7 +4647,7 @@ def _rule_temporal_language(doc: dict[str, Any]) -> list[ValidationIssue]:
+     for path, node in temporal_nodes(doc):
+         if node.get("primitive") == "Duration" or is_temporal_node(node):
+             reason = None
+-            if doc.get("version") not in {3, 4, 5}:
++            if doc.get("version") not in {3, 4, 5, 6}:
+                 reason = "temporal syntax requires model version 3"
+             elif is_temporal_node(node) and id(node) not in allowed:
+                 reason = "temporal terms are supported only in guarded comparison operands"
+diff --git a/src/gnd/skills/gnd-orm-core/references/representation-format.md b/src/gnd/skills/gnd-orm-core/references/representation-format.md
+index 4857fbb5..4fbe12ea 100644
+--- a/src/gnd/skills/gnd-orm-core/references/representation-format.md
++++ b/src/gnd/skills/gnd-orm-core/references/representation-format.md
+@@ -2058,7 +2058,7 @@ Sibling include ids are unique within the declaring file. The full sequence of i
+ 
+ Confined paths use the v5 path rules at each edge. Reaching an ancestor path refuses with `include:cycle`. A repeated file or hard-linked dependency refuses with `include:shared-dependency`. Distinct copies with equal bytes remain subject to ordinary declaration collisions. The limits per resolution are eight edges on a path, eight children per layer, 64 visited edges, 10 MiB per included file and 32 MiB of included bytes in total. The root is separately subject to the model input cap.
+ 
+-Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids. The rooted validation route supports v6. Consumers without nested-model support refuse with `include:unsupported-route`.
++Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids. The rooted validation route supports v6. Consumers without nested-model support refuse before writing output. Some commands wrap the underlying refusal in their existing diagnostic format. For example, `gnd diff` reports `diff:invalid-model:ModelValidationError`.
+ 
+ ## Relational mapping (Rmap)
+ 
+diff --git a/tests/test_mc1_model_includes.py b/tests/test_mc1_model_includes.py
+index ff6d50a9..47c20696 100644
+--- a/tests/test_mc1_model_includes.py
++++ b/tests/test_mc1_model_includes.py
+@@ -458,6 +458,7 @@ def test_T49_legacy_exception_spelling(tmp_path):
+ def test_T22_scaling_and_quadratic_mutant():
+     import statistics
+     import time
++    import timeit
+ 
+     from gnd.model._includes import _merge
+     def document(n):
+@@ -470,12 +471,10 @@ def test_T22_scaling_and_quadratic_mutant():
+                 ids = [r['id'] for r in doc['object_types']]
+                 assert not any(a == b for i, a in enumerate(ids) for b in ids[i+1:])
+         run()
+-        samples = []
+-        for _ in range(3):
+-            start = time.perf_counter()
+-            run()
+-            samples.append(time.perf_counter() - start)
+-        return statistics.median(samples)
++        # Measure the merge worker itself. The timer excludes scheduler delays
++        # and timeit keeps unrelated cyclic garbage out of each sample.
++        timer = timeit.Timer(run, timer=time.thread_time)
++        return statistics.median(timer.repeat(repeat=3, number=1))
+     # Gate tests the new merge/index layer, independent of old semantic rules.
+     linear = [measured(n, False) for n in (1000, 4000, 16000)]
+     assert linear[2] <= 6*linear[1], linear
+diff --git a/tests/test_nested_model_includes.py b/tests/test_nested_model_includes.py
+index baeb4c55..39209347 100644
+--- a/tests/test_nested_model_includes.py
++++ b/tests/test_nested_model_includes.py
+@@ -166,3 +166,66 @@ def test_interim_flatten_refuses_before_publication(tmp_path):
+     assert result.returncode == 3
+     assert b'include:unsupported-route' in result.stderr + result.stdout
+     assert not output.exists()
++
++
++def test_unattended_root_with_reviewed_descendants(tmp_path):
++    import vg3_cases
++
++    root = vg3_cases.write(tmp_path)
++    doc = json.loads(root.read_bytes())
++    middle = layer(tmp_path / 'middle.json', [('seed', tmp_path / vg3_cases.SEED)])
++    doc.update(version=6, includes=[edge(middle, 'middle')])
++    write(root, doc)
++    status, out = vg3_cases.validate(root, '--document', str(tmp_path / vg3_cases.DOC), '--require-documents')
++    assert status == 0, out
++
++
++def test_breadth_first_pin_before_deeper_bad_input(tmp_path):
++    stale = leaf(tmp_path / 'stale.json')
++    inner = layer(tmp_path / 'inner.json', [('stale', stale)])
++    other = leaf(tmp_path / 'other.json')
++    first = layer(tmp_path / 'first.json', [('inner', inner)])
++    second = layer(tmp_path / 'second.json', [('other', other)])
++    root = layer(tmp_path / 'paper.json', [('first', first), ('second', second)])
++    stale.write_bytes(b'{')
++    other.write_bytes(b' ')
++    with pytest.raises(ModelValidationError) as exc:
++        resolve(root)
++    assert (exc.value.issues[0].rule_id, exc.value.issues[0].path) == (
++        'include:hash-mismatch', 'includes[["second","other"]]')
++
++
++def test_duration_vocabulary_remains_valid_in_v6(tmp_path):
++    document = {'version': 3, 'fact_types': [], 'object_types': [
++        {'id': 'elapsed', 'name': 'Elapsed', 'kind': 'value', 'primitive': 'Duration'}]}
++    path = write(tmp_path / 'durations.json', document)
++    assert resolve(layer(tmp_path / 'root.json', [('durations', path)])).object_types == document['object_types']
++
++
++def test_nested_attachment_refusal_names_its_declaring_layer(tmp_path):
++    folder = tmp_path / 'tree'
++    shutil.copytree(CORPUS / 'tree', folder)
++    paper = folder / 'paper.orm.json'
++    root = json.loads(paper.read_bytes())
++    cluster = folder / root['includes'][0]['path']
++    doc = json.loads(cluster.read_bytes())
++    doc['fact_type_constraints'][0]['fact_type'] = 'missing_fact'
++    write(cluster, doc)
++    root['includes'] = [edge(cluster, 'cluster')]
++    write(paper, root)
++    with pytest.raises(ModelValidationError) as exc:
++        resolve(paper)
++    assert (exc.value.issues[0].rule_id, exc.value.issues[0].path) == (
++        'include:unknown-target', 'includes[["cluster"]]:$.fact_type_constraints[0]')
++
++
++def test_rooted_buffer_diagnostic_name_and_resolution_directory(tmp_path):
++    from gnd.model import load_model_bytes_composed
++
++    child = leaf(tmp_path / 'vocabulary.json')
++    source = tmp_path / 'authored' / child.name
++    source.parent.mkdir()
++    data = json.dumps({'version': 6, 'includes': [edge(child, 'vocabulary')]}).encode()
++    with nested_resolution():
++        model = load_model_bytes_composed(data, source=source, root=tmp_path)
++    assert model._included[0].path == child.name

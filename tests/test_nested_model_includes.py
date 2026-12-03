@@ -239,3 +239,16 @@ def test_rooted_buffer_can_use_a_virtual_source_label(tmp_path):
     with nested_resolution():
         model = load_model_bytes_composed(data, source=child / 'revision.json', root=tmp_path)
     assert model._included[0].sha256 == edge(child, 'vocabulary')['sha256']
+
+
+def test_nested_collision_names_both_authors(tmp_path):
+    row = {'id': 'elapsed', 'name': 'Elapsed', 'kind': 'value', 'primitive': 'Integer'}
+    vocabulary = write(tmp_path / 'vocabulary.json', {'version': 4, 'object_types': [row], 'fact_types': []})
+    area = write(tmp_path / 'area.json', {'version': 6, 'object_types': [row],
+                                         'includes': [edge(vocabulary, 'vocabulary')]})
+    root = layer(tmp_path / 'paper.json', [('area', area)])
+    with pytest.raises(ModelValidationError) as exc:
+        resolve(root)
+    issue = exc.value.issues[0]
+    assert issue.rule_id == 'include:collision'
+    assert 'includes[["area"]] and includes[["area","vocabulary"]]' in issue.message

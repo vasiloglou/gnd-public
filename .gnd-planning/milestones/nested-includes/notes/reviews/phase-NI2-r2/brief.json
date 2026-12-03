@@ -1,0 +1,66 @@
+{
+  "base": "3863df48",
+  "claims": [
+    "Version 5 outputs remain stable and nested review repairs satisfy the NI2 contract."
+  ],
+  "created": "2026-12-03T18:00:42.039027+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI2-r2/diff.patch",
+      "sha256": "67d32fa01a040c727432e1e989dd0cceed7c2d61343b284734859e571802df31"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/evidence/NI1/check_ruff.py",
+      "sha256": "0f55bc3c7af2bc2b1e5fcd1a462a6412d4bc5d0b40129ad9afa0428c8e4508cf"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "d180110749c110ecaa214a0da32b7dba52aeef704510353d3ee45ddbcbd43c70"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "64a0b62caa3d8f261ba8df3b7c77a8645564d9f147220fad7d9f887245e3636a"
+    },
+    {
+      "path": "dev/components/modules/model.md",
+      "sha256": "551eec8f6dfe7e49908c10edfe422ebd03173c6017ca7f8f42dff1e4d4404832"
+    },
+    {
+      "path": "src/gnd/model/__init__.py",
+      "sha256": "5454eac038bcba4b7a6035deb544d4f780395e7b59b53fa2733f43ef6deca50d"
+    },
+    {
+      "path": "src/gnd/model/_includes.py",
+      "sha256": "d97137aabcd0ab607fed58739a88cf40443941afe62138cc3e628d311e644de2"
+    },
+    {
+      "path": "src/gnd/model/_validation.py",
+      "sha256": "f5d8d161cc4ae2b686415fca4f44803a4a8daf102a2803130e4565af5c6c66f5"
+    },
+    {
+      "path": "src/gnd/skills/gnd-orm-core/references/representation-format.md",
+      "sha256": "3128e335c2e511da9435e2dc0faaf083e3386db3dea121a75c32882819a2906d"
+    },
+    {
+      "path": "tests/test_mc1_model_includes.py",
+      "sha256": "4075df4b4ecfa753c5d4b863e7778342b27e96ab938f53c7f93d3a1044d64854"
+    },
+    {
+      "path": "tests/test_nested_model_includes.py",
+      "sha256": "0a604a14001ac61bb107672b0ecd9a3481d7795a191626d0ab1a3d79a2eeb259"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI2-spec.md",
+      "sha256": "580929610cc1ec9153092329909e4a0f6b64b6449e2e42f0c4bc2e6b6277233f"
+    }
+  ],
+  "head": "71e0a906becebf1b82891705a632dbf029595c06",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Confirm the NI2 root identity, declaring-layer coordinates, rooted buffer resolution, temporal vocabulary and diagnostic documentation repairs. Use read-only defensive source review and existing project tests. Report material regressions.",
+  "subject": "phase",
+  "version": 1
+}

@@ -74,6 +74,13 @@ def _resolve_model(
     value: str | os.PathLike[str] | Model, *, safe: bool = False
 ) -> tuple[Model, str | None]:
     if isinstance(value, Model):
+        if value.version == 6 and (value.includes or value.fact_type_constraints or value._included):
+            from gnd.model._includes import direct_declarations, refuse_unresolved
+            from gnd.values import vocabulary_digest
+
+            if (not value._included or direct_declarations(value._included) != value.includes
+                    or value._composed_vocabulary_digest != vocabulary_digest(value)):
+                refuse_unresolved()
         return value, None
     coordinate = _path(value, name="model")
     return (

@@ -7,8 +7,6 @@ import json
 import re
 from collections import deque
 from collections.abc import Mapping
-from contextlib import contextmanager
-from contextvars import ContextVar
 from dataclasses import dataclass, field
 from itertools import chain
 from pathlib import Path
@@ -17,9 +15,9 @@ from typing import Any, NoReturn
 from ruamel.yaml.error import YAMLError
 
 from gnd import artifacts
-from gnd.documents import ElementOrigin, IncludedFile
+from gnd.documents import ElementOrigin, IncludedFile, NestedIncludedFile
 from gnd.errors import ModelLoadError, ModelValidationError, ReferenceInputError, ValidationIssue
-from gnd.model._paths import _relative, historical_path_at
+from gnd.model._paths import _historical_parts_at, _relative, historical_path_at
 from gnd.model._validation import (
     ID_SECTIONS,
     MAX_MODEL_BYTES,
@@ -197,8 +195,6 @@ def _merge(document, included, declarations, *, issues=None, inherited=None, own
 def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None,
             root_path=None, root_inode=None):
     if isinstance(document, Mapping) and document.get('version') == 6:
-        if not _NESTED.get():
-            refuse_unsupported('nested model includes')
         return _compose_tree(document, descriptor=descriptor, historical=historical, issues=issues,
                              root_path=root_path, root_inode=root_inode)
     declarations = parse_declarations(document)
@@ -218,7 +214,8 @@ def compose(document: object, *, descriptor: int, source: str | Path, historical
         path = entry['path']
         try:
             if historical is not None and entry['id'] in historical:
-                historical_path_at(descriptor, path)
+                if descriptor is not None:
+                    historical_path_at(descriptor, path)
                 raw = historical[entry['id']]
                 if not isinstance(raw, bytes):
                     _refuse('declaration', f'$.includes[{i}]')
@@ -283,6 +280,16 @@ def included_rows(document: Mapping, origins) -> frozenset[int]:
                          if by_address.get(address, 'model') != 'model')
     except (AttributeError, TypeError):
         return frozenset()
+
+
+def direct_declarations(pins):
+    """Recover the outer document's declarations from either resolver format."""
+    return [
+        {'id': p.id_path[-1] if isinstance(p, NestedIncludedFile) else p.id,
+         'path': p.declared_path if isinstance(p, NestedIncludedFile) else p.path,
+         'sha256': p.sha256}
+        for p in pins if not isinstance(p, NestedIncludedFile) or len(p.id_path) == 1
+    ]
 
 
 def include_attribution(model) -> list[dict[str, Any]]:
@@ -390,17 +397,11 @@ def guard_path(path, route):
     guard_bytes(raw, source=path, route=route)
 
 
-_NESTED = ContextVar('nested_resolution', default=False)
-
-
-@contextmanager
-def nested_resolution():
-    """Enable tree composition only around a consumer that handles its metadata."""
-    token = _NESTED.set(True)
-    try:
-        yield
-    finally:
-        _NESTED.reset(token)
+@dataclass(frozen=True)
+class CapturedFiles:
+    """Authenticated transport indexed by digest or by published relative path."""
+    files: Mapping
+    by_digest: bool
 
 
 @dataclass
@@ -438,7 +439,7 @@ def _compose_tree(document, *, descriptor, historical, issues, root_path, root_i
             root_inode = (stat.st_dev, stat.st_ino)
     seen_inodes = {root_inode} if root_inode is not None else set()
     total = 0
-    if historical is not None and not isinstance(historical, Mapping):
+    if historical is not None and not isinstance(historical, (Mapping, CapturedFiles)):
         _refuse('declaration')
     while pending:
         parent = pending.popleft()
@@ -469,15 +470,20 @@ def _compose_tree(document, *, descriptor, historical, issues, root_path, root_i
                 _refuse('path', child.owner)
             children.append(child)
         buffers = []
-        for child in children:
+        for entry, child in zip(entries, children, strict=True):
             cap = min(MAX_MODEL_BYTES, 32 * 1024 * 1024 - total)
             try:
                 if historical is None:
                     raw, snapshot = artifacts.read_regular_bounded_at(descriptor, child.path.as_posix(), max_bytes=cap)
                     inode = (snapshot.device, snapshot.inode)
                 else:
-                    historical_path_at(descriptor, child.path.as_posix())
-                    raw = historical.get(child.key)
+                    if descriptor is not None:
+                        _historical_parts_at(descriptor, child.path.parts)
+                    if isinstance(historical, CapturedFiles):
+                        key = entry['sha256'] if historical.by_digest else child.path.as_posix()
+                        raw = historical.files.get(key)
+                    else:
+                        raw = historical.get(child.key)
                     if not isinstance(raw, bytes):
                         _refuse('unresolved', child.owner, 'missing captured dependency')
                     if len(raw) > cap:
@@ -514,11 +520,15 @@ def _compose_tree(document, *, descriptor, historical, issues, root_path, root_i
             if doc.get('version') == 5 and loaded.get('version') not in (1, 2, 3, 4):
                 _refuse('invalid-included-model', child.owner, 'version')
             child.document = loaded
-            pins.append(IncludedFile(child.key, child.path.as_posix(), entry['sha256'],
-                                     loaded.get('version'), loaded.get('model_id'), _clone(mode), raw))
+            pins.append(NestedIncludedFile(child.key, child.path.as_posix(), entry['sha256'],
+                                     loaded.get('version'), loaded.get('model_id'), _clone(mode), raw,
+                                     child.ids, entry['path']))
         parent.children = children
         pending.extend(children)
-    if historical is not None and set(historical) != {pin.id for pin in pins}:
+    if isinstance(historical, CapturedFiles):
+        if historical.by_digest and set(historical.files) != {p.sha256 for p in pins}:
+            _refuse('declaration', detail='unexpected captured digest')
+    elif historical is not None and set(historical) != {pin.id for pin in pins}:
         _refuse('declaration', detail='unexpected captured dependency')
     for layer in reversed(layers):
         doc = layer.document

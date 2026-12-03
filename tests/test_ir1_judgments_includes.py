@@ -223,6 +223,21 @@ def test_T4_repinned_include_edit_makes_receipts_stale(case):
     assert out["error"] == {"reason": "binding", "message": "stale judgment subject"}
 
 
+def test_nested_receipt_requires_new_root_after_a_descendant_changes(case):
+    from test_nested_include_consumers import wrap_declarations
+
+    root = case / "checking.orm.json"
+    middle = wrap_declarations(root)
+    bind(case, root.name)
+    code, output = judge(case, root.name)
+    assert code == 0, output.get("error")
+    edit_include(case, extra_types(1))
+    assert judge(case, root.name)[1]["error"]["message"] == "include:hash-mismatch"
+    repin(case, middle.name, "chronology")
+    repin(case, root.name, "middle")
+    assert judge(case, root.name)[1]["error"]["message"] == "stale judgment subject"
+
+
 def test_T5_nested_include_refuses(case):
     literature = (case / "vocabulary/literature.orm.json").read_bytes()
     edit_include(case, lambda doc: doc.update(includes=[

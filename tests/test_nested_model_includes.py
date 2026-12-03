@@ -11,7 +11,6 @@ from support.cli_runner import run_main
 
 from gnd.errors import ModelValidationError
 from gnd.model import load_model
-from gnd.model._includes import nested_resolution
 from gnd.model._validation import MAX_MODEL_BYTES
 
 CORPUS = Path(__file__).resolve().parents[1] / '.gnd-planning/milestones/nested-includes/evidence/NI2'
@@ -35,8 +34,7 @@ def leaf(path, version=4):
 
 
 def resolve(path):
-    with nested_resolution():
-        return load_model(path)
+    return load_model(path)
 
 
 def test_layered_corpus(tmp_path):
@@ -155,17 +153,18 @@ def test_ancestor_path_guard_after_authentication(tmp_path):
 
     child = leaf(tmp_path / 'paper.json')
     root = {'version': 6, 'includes': [edge(child, 'loop')]}
-    with nested_resolution(), pytest.raises(ModelValidationError, match='include:cycle'):
+    with pytest.raises(ModelValidationError, match='include:cycle'):
         load_model_bytes_composed(json.dumps(root).encode(), source=child, root=tmp_path)
 
 
-def test_interim_flatten_refuses_before_publication(tmp_path):
+def test_flatten_publishes_nested_record(tmp_path):
     paper = CORPUS / 'tree/paper.orm.json'
     output = tmp_path / 'out'
     result = run_main(['flatten', str(paper), '--out', str(output)])
-    assert result.returncode == 3
-    assert b'include:unsupported-route' in result.stderr + result.stdout
-    assert not output.exists()
+    assert result.returncode == 0, result.stderr + result.stdout
+    from runpy import run_path
+    check = run_path(str(CORPUS.parent / 'NI3/check_record.py'))['check']
+    check(output / 'paper.orm.flattening.json', output / 'paper.orm.flat.orm.json')
 
 
 def test_unattended_root_with_reviewed_descendants(tmp_path):
@@ -226,8 +225,7 @@ def test_rooted_buffer_diagnostic_name_and_resolution_directory(tmp_path):
     source = tmp_path / 'authored' / child.name
     source.parent.mkdir()
     data = json.dumps({'version': 6, 'includes': [edge(child, 'vocabulary')]}).encode()
-    with nested_resolution():
-        model = load_model_bytes_composed(data, source=source, root=tmp_path)
+    model = load_model_bytes_composed(data, source=source, root=tmp_path)
     assert model._included[0].path == child.name
 
 
@@ -236,8 +234,7 @@ def test_rooted_buffer_can_use_a_virtual_source_label(tmp_path):
 
     child = leaf(tmp_path / 'vocabulary.json')
     data = json.dumps({'version': 6, 'includes': [edge(child, 'vocabulary')]}).encode()
-    with nested_resolution():
-        model = load_model_bytes_composed(data, source=child / 'revision.json', root=tmp_path)
+    model = load_model_bytes_composed(data, source=child / 'revision.json', root=tmp_path)
     assert model._included[0].sha256 == edge(child, 'vocabulary')['sha256']
 
 

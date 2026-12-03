@@ -980,9 +980,21 @@ class Destination:
                         )
         pins = []
         pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
+        from gnd.documents import NestedIncludedFile
+
+        prefixes = {}
         for i, pin in enumerate(self.bundle.sources[0].model._included):
-            path = "pins/" + pin.sha256 + (".json" if pin.path.endswith(".json") else ".yaml")
-            self.files[path] = pin.raw
+            if isinstance(pin, NestedIncludedFile):
+                outer = pin.id_path[0]
+                if len(pin.id_path) == 1:
+                    prefixes[outer] = f"pins/seed{i}/"
+                path = prefixes[outer] + pin.path
+                self.files[path] = pin.raw
+                if len(pin.id_path) > 1:
+                    continue
+            else:
+                path = "pins/" + pin.sha256 + (".json" if pin.path.endswith(".json") else ".yaml")
+                self.files[path] = pin.raw
             pins.append({"id": "seed" + str(i), "path": path, "sha256": pin.sha256})
         document = {
             "version": max(

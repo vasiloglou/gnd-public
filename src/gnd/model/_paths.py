@@ -44,7 +44,12 @@ def retained_root(root: str | Path):
 
 def historical_path_at(descriptor: int, relative: str) -> None:
     """Check existing path parts without following links; authenticated history permits absence."""
-    parts = _relative(relative).split('/')
+    _historical_parts_at(descriptor, _relative(relative).split('/'))
+
+
+def _historical_parts_at(descriptor: int, parts):
+    # Each component was validated at its declaring edge. A complete tree
+    # path can have more components than an individual declaration allows.
     current = os.dup(descriptor)
     try:
         for index, part in enumerate(parts):

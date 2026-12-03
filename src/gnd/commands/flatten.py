@@ -6,8 +6,8 @@ def _register_flatten(subparsers):
         "flatten",
         help="write an include root's flat model and its record",
         description=(
-            "Resolve a version-5 model's includes, as gnd check does, and write "
-            "<stem>.flat.orm.json and <stem>.flattening.json (gnd-flattening/1) "
+            "Resolve a version-5 or version-6 model's includes, as gnd check does, and write "
+            "<stem>.flat.orm.json and <stem>.flattening.json (gnd-flattening/1 or /2) "
             "into --out, both files or neither. Temporal models are accepted. "
             "Reference paths in the flat model stay relative to the root model's "
             "directory. Exits 0 when both files are written, 3 when the model is "

@@ -11,7 +11,7 @@ The inline `anchored` family uses the common constraint fields plus an optional 
 ## Top-level structure
 
 ```yaml
-version: 1                                    # mandatory; first field. 1, 2, 3, 4 or 5 (calendar terms, references and includes below).
+version: 1                                    # mandatory; first field. 1 through 6 (calendar terms, references and includes below).
 
 model_id: urn:example:movies@3                # optional; stable opaque identifier for this model
 
@@ -2058,7 +2058,13 @@ Sibling include ids are unique within the declaring file. The full sequence of i
 
 Confined paths use the v5 path rules at each edge. Reaching an ancestor path refuses with `include:cycle`. A repeated file or hard-linked dependency refuses with `include:shared-dependency`. Distinct copies with equal bytes remain subject to ordinary declaration collisions. The limits per resolution are eight edges on a path, eight children per layer, 64 visited edges, 10 MiB per included file and 32 MiB of included bytes in total. The root is separately subject to the model input cap.
 
-Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids. The rooted validation route supports v6. Consumers without nested-model support refuse before writing output. Some commands wrap the underlying refusal in their existing diagnostic format. For example, `gnd diff` reports `diff:invalid-model:ModelValidationError`.
+Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids.
+
+The rooted consumers listed for v5 also authenticate the v6 tree. The same closed-format consumers keep their refusal. A v6 re-pin operation in an evolution proposal refuses before mutation. To revise the tree, edit authored pins from the changed leaf outward.
+
+A v6 include root writes `gnd-flattening/2`. The flat model keeps version 6. The record binds the raw root hash, the flat model hash and every authenticated edge in breadth-first order. Each edge gives its local `id`, ordered `id_path`, file-local `declared_path`, root-relative `path`, raw `sha256` and `source_mode`. Each origin gives the declaring `id_path`, `owner_sha256` and `source_mode` alongside its original and composed addresses. The root has an empty id path. A missing source mode is null. A version-5 root still writes the original record.
+
+Saved v6 evolution snapshots carry the full id path, root-relative path, digest and authenticated content. Historical reads require the exact complete closure. Publication still authenticates the live candidate. Consolidation retains descendant file bytes and their relative paths when packaging the result.
 
 ## Relational mapping (Rmap)
 

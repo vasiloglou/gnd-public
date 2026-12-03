@@ -106,9 +106,11 @@ def _seed_scope_trials(builder, model, projections):
             rules.append((pins[owner], positional_constraint_ref(None, position), rule, None))
     for pin in model._included:
         seed = builder.bundle.seed_sources[pin.sha256]
-        for ref, rule, host in seed.index.iter_constraints_shared():
-            if host is not None:
-                rules.append((pin.sha256, ref, rule, host["id"]))
+        for i, host in enumerate(seed.index.iter_fact_types_shared()):
+            for j, rule in enumerate(host.get("constraints", [])):
+                if seed.owns(f"$.fact_types[{i}].constraints[{j}]"):
+                    ref = positional_constraint_ref(host["id"], j)
+                    rules.append((pin.sha256, ref, rule, host["id"]))
 
     # Several rules may quantify over the same player.
     changed = {}

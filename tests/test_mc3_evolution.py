@@ -72,6 +72,20 @@ def accept(work):
     return accepted
 
 
+def test_nested_repin_refuses_before_writing(work):
+    from gnd.evolve import EvolutionIncludeError, read_evolution_proposal_document
+
+    path = work / 'project.orm.json'
+    model = read(path)
+    model['version'] = 6
+    write(path, model)
+    payload = read(work / 'repin-only.proposal.json')
+    payload['expected_model_sha256'] = sha(path.read_bytes())
+    with pytest.raises(EvolutionIncludeError, match='nested re-pin'):
+        service(work).preview(read_evolution_proposal_document(payload))
+    assert not (work / 'records').exists()
+
+
 def test_C01_retained_source_states(work):
     """Existing loader/check controls, already green before MC3."""
     for population, code in [('clean.pop.json', 0), ('cycle.pop.json', 1)]:
@@ -301,7 +315,8 @@ def test_additive_repin_is_an_explicit_policy_refusal(work):
     assert any(issue.cell == 'include.repin-include' for issue in reviewed.policy_issues)
 
 
-def test_discovery_preserves_authored_root_and_attaches_to_included_host(tmp_path):
+@pytest.mark.parametrize('version', [5, 6])
+def test_discovery_preserves_authored_root_and_attaches_to_included_host(tmp_path, version):
     from gnd.discover.service import _proposal_bytes, discover
     from gnd.evolve import read_evolution_proposal_document
     from gnd.model import load_model, parse_model_document
@@ -310,8 +325,12 @@ def test_discovery_preserves_authored_root_and_attaches_to_included_host(tmp_pat
     vocabulary = tmp_path / 'staff-shared.orm.yaml'
     shutil.copyfile(corpus / 'staff.orm.yaml', vocabulary)
     model = tmp_path / 'staff.orm.yaml'
-    authored = {'version': 5, 'model_id': 'ik4-staff', 'includes': [
-        {'id': 'staff', 'path': vocabulary.name, 'sha256': sha(vocabulary.read_bytes())}]}
+    pin = {'id': 'staff', 'path': vocabulary.name, 'sha256': sha(vocabulary.read_bytes())}
+    if version == 6:
+        parent = tmp_path / 'area.json'
+        write(parent, {'version': 5, 'includes': [pin]})
+        pin = {'id': 'area', 'path': parent.name, 'sha256': sha(parent.read_bytes())}
+    authored = {'version': version, 'model_id': 'ik4-staff', 'includes': [pin]}
     write(model, authored)
     population = tmp_path / 'staff.population.yaml'
     shutil.copyfile(corpus / population.name, population)

@@ -20,6 +20,7 @@ from gnd.model import (
     unattended_span_coverage,
     unattended_span_issues,
 )
+from gnd.model._includes import CapturedFiles
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles, reference_fact_ids
 from gnd.model_verbalization import render_model_verbalization
@@ -337,6 +338,12 @@ def _render_publication_model(model, builder, source=None):
     return rendered.encode()
 
 
+def _publication_pins(document, files):
+    if document.get("version") == 6 and document.get("includes"):
+        return CapturedFiles(files, by_digest=False)
+    return {p["id"]: files[p["path"]] for p in document.get("includes", [])}
+
+
 def _published_schema(builder, source, model, document, files, attributions, directory):
     """Render the destination vocabulary and observations attributable to one root."""
     view = deepcopy(document)
@@ -409,7 +416,7 @@ def _published_schema(builder, source, model, document, files, attributions, dir
         ]
         if not view["reference_populations"]:
             del view["reference_populations"]
-    pins = {p["id"]: files[p["path"]] for p in document.get("includes", [])}
+    pins = _publication_pins(document, files)
     model = _composed_view(
         canonical_json_bytes(view, exact_numbers=True),
         source=directory / "model.orm.json",
@@ -465,7 +472,7 @@ def _verify_carried_derivations(builder, files, index, model, population):
 def validate_destination(builder, files, document_paths, directory):
     raw = files["model.orm.json"]
     doc = input_policy.loads(raw)
-    pins = {p["id"]: files[p["path"]] for p in doc.get("includes", [])}
+    pins = _publication_pins(doc, files)
     if doc.get("reference_populations"):
         with TemporaryDirectory(dir=directory) as temp:
             root = Path(temp)
@@ -533,6 +540,8 @@ def validate_destination(builder, files, document_paths, directory):
                     original = pin.index.fact_type(fact)
                     if (
                         original
+                        and (not pin.model._included or any(o.element_id == fact and o.origin == "model"
+                                                           for o in pin.model._provenance))
                         and i < len(pin.samples(original))
                         and pin.samples(original)[i] == row
                     ):

@@ -35,6 +35,12 @@ class IncludedFile:
     raw: bytes = field(default=b"", repr=False, compare=False)
 
 
+@dataclass(frozen=True)
+class NestedIncludedFile(IncludedFile):
+    id_path: tuple[str, ...] = ()
+    declared_path: str = ""
+
+
 class Model(BaseModel):
     """A loaded, validated ORM conceptual model."""
 

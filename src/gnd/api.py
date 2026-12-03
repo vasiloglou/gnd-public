@@ -299,17 +299,17 @@ def _run_validate_raw(
         )
 
     try:
-        from gnd.model._includes import nested_resolution
-
-        with nested_resolution():
-            model, _ = _resolve_model(model_input)
+        model, _ = _resolve_model(model_input)
         if model.reference_populations:
             from gnd.references import resolve_context
 
             model._references = resolve_context(model, references)
         if coordinate is None:
             document = model.model_dump(exclude={"warnings"})
-            issues = model_module.semantic_validate(document)
+            if model.version == 6 and model.includes:
+                issues = model_module._model_warnings(document, model._provenance)
+            else:
+                issues = model_module.semantic_validate(document)
             errors = [issue for issue in issues if issue.severity == "error"]
             if errors:
                 raise ModelValidationError(

@@ -324,7 +324,7 @@ def _model_warnings(doc, origins, *, flat_root=False):
     errors = [issue for issue in issues if issue.severity == "error"]
     warnings = [issue for issue in issues if issue.severity == "warning"]
     if errors:
-        if doc.get("version") == 5 and not (flat_root or doc.get("includes")):
+        if doc.get("version") in (5, 6) and not (flat_root or doc.get("includes")):
             hint = flat_without_root_issue(errors)
             if hint is not None:
                 errors.append(hint)
@@ -573,7 +573,7 @@ def _validate_reference_document(document) -> dict[str, str]:
             i.severity == "error" for i in semantic_validate(document)
         ):
             raise ReferenceInputError("reference-bearing model structure or semantics are invalid")
-    if declarations and document.get("version") not in {4, 5}:
+    if declarations and document.get("version") not in {4, 5, 6}:
         raise ReferenceInputError("reference_populations requires model version 4")
     if len(declarations) > 32:
         raise ReferenceInputError("reference file count exceeds 32")

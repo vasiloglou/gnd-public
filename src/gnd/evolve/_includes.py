@@ -1,11 +1,12 @@
 """Ownership and authenticated evolution history; resolution stays in model."""
 from __future__ import annotations
 
+import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
 
-from gnd.documents import Model
-from gnd.model._includes import parse_declarations
+from gnd.documents import Model, NestedIncludedFile
+from gnd.model._includes import compose, direct_declarations, parse_declarations
 from gnd.model_index import ModelIndex
 
 from .models import (
@@ -15,6 +16,7 @@ from .models import (
     EvolutionProposal,
     IncludeLocator,
     IncludeSnapshot,
+    NestedIncludeSnapshot,
     RoleLocator,
     canonical_sha256,
 )
@@ -37,8 +39,10 @@ def enforce_ownership(model, document, operations) -> None:
             if isinstance(item, EvolutionOperation) and isinstance(item.locator, IncludeLocator):
                 raise IncludeInputError('evolve:unattended-repin: ' + item.reference())
     declared = parse_declarations(document)
-    if [(e['id'], e['path'], e['sha256']) for e in declared] != [
-            (e.id, e.path, e.sha256) for e in model._included]:
+    if model.version == 6 and any(isinstance(op, EvolutionOperation) and isinstance(op.locator, IncludeLocator)
+                                  for op in operations):
+        raise IncludeInputError('include:unsupported-route: nested re-pin')
+    if declared != direct_declarations(model._included):
         raise IncludeInputError('include:unresolved')
     origins = {entry.composed_address: entry for entry in model._provenance}
     readonly = {entry.element_id for entry in origins.values()
@@ -137,15 +141,41 @@ def owned_impact(document, changed_ids: frozenset[str], *, all_roots=False) -> t
     return tuple(affected)
 
 
-def include_snapshots(model) -> tuple[IncludeSnapshot, ...]:
+def include_snapshots(model) -> tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]:
     from .models import CommittedText
 
     if not isinstance(model, Model):
         raise IncludeInputError('invalid include snapshot model')
-    return tuple(IncludeSnapshot(id=e.id, path=e.path, sha256=e.sha256,
-                                 content=CommittedText.from_text(e.raw.decode('utf-8'),
-                                                                media_type='application/yaml'))
-                 for e in model._included)
+    rows = []
+    for pin in model._included:
+        content = CommittedText.from_text(pin.raw.decode('utf-8'), media_type='application/yaml')
+        fields = {'path': pin.path, 'sha256': pin.sha256, 'content': content}
+        rows.append(NestedIncludeSnapshot(id_path=pin.id_path, **fields)
+                    if isinstance(pin, NestedIncludedFile) else IncludeSnapshot(id=pin.id, **fields))
+    return tuple(rows)
+
+
+class _VerifiedNestedHistory(dict):
+    """Full-path captures from a validated evolution record."""
+
+
+def _nested_history(snapshots):
+    result = _VerifiedNestedHistory()
+    for row in snapshots:
+        if not isinstance(row, NestedIncludeSnapshot):
+            raise IncludeInputError('invalid nested snapshot')
+        key = json.dumps(row.id_path, ensure_ascii=True, separators=(',', ':'))
+        if key in result:
+            raise IncludeInputError('duplicate nested snapshot')
+        result[key] = row.content.text.encode('utf-8')
+    return result
+
+
+def verify_nested_snapshots(document, snapshots):
+    history = _nested_history(snapshots)
+    _, _, pins = compose(document, descriptor=None, source='model.orm.yaml', historical=history)
+    if [(p.id_path, p.path, p.sha256) for p in pins] != [(s.id_path, s.path, s.sha256) for s in snapshots]:
+        raise IncludeInputError('captures differ from the declared nested closure')
 
 
 def historical_bytes(proposal, snapshots) -> dict[str, bytes]:
@@ -153,6 +183,10 @@ def historical_bytes(proposal, snapshots) -> dict[str, bytes]:
         raise IncludeInputError('invalid historical include input')
     selected = {operation.locator.include_id for operation in proposal.operations
                 if isinstance(operation.locator, IncludeLocator)}
+    if snapshots and isinstance(snapshots[0], NestedIncludeSnapshot):
+        if selected:
+            raise IncludeInputError('include:unsupported-route: nested re-pin')
+        return _nested_history(snapshots)
     values = {}
     for snapshot in snapshots or ():
         if not isinstance(snapshot, IncludeSnapshot):
@@ -332,6 +366,8 @@ def augment_radius(radius, proposal, before, candidate, changed_ids):
 
 
 def provided_history(proposal, values):
+    if isinstance(values, _VerifiedNestedHistory):
+        return values
     if values is None:
         return None
     if not isinstance(values, Mapping) or len(values) > 8:

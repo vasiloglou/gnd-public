@@ -533,7 +533,7 @@ def command(name: str, settings: dict) -> tuple[list[str], str]:
                  "-o", "{dir}/review.md", PROMPT]
         return argv, "review.log"
     return ["claude", "-p", "--model", settings["claude_model"], "--permission-mode", "plan",
-            "--add-dir", "{dir}", PROMPT], "review.md"
+            "--add-dir", "{dir}", "--", PROMPT], "review.md"
 
 
 def preconditions(name: str) -> list[str]:

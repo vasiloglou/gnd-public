@@ -32,17 +32,17 @@ moved the catalog finds them there.
    `--allow-vacuous`):
 
    ```bash
-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
+   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
    ```
 
-   The search requirement is tested with the tagged GND 0.6.0. Release 0.3.1
+   The search requirement is tested with GND 0.7.1. Release 0.3.1
    introduced the checks of a rule itself and the suggestion command. The `synth`
    extra is needed only for the cases GND builds from a rule. The script asks each
    command's `--help` whether a check is there and works as before when it is not, so
    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
    The opt-in search rules use the pin above. A project that would
    rather not install it sets
-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"`. The script
+   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"`. The script
    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
    version it does not know.
 2. Write the starter files (neither is overwritten if it exists):
@@ -176,7 +176,7 @@ population, runs `gnd check` with `--rule-ids --allow-vacuous`, and with `--base
 `--baseline` so that GND marks each violation new or standing. GND's own account of
 those flags: <https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/adopt-rules-with-a-baseline.md>.
 
-In GND 0.6.0 the positive `antecedent` atoms bind the variables. A
+In a guarded rule the positive `antecedent` atoms bind the variables. A
 `negate` list beside the antecedent excludes a binding when one of its
 atoms matches. A `where` list keeps bindings that satisfy its comparisons.
 Both filters use variables already bound by positive atoms. Declare the
@@ -417,7 +417,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
 A violation reports the rule and remedy. `rules_check.py test --handoff --require`
 exits 0 when each required rule produces both expected example verdicts.
 The hand-off command uses the installed GND executable. The tested pin is
-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0`.
+`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52`.
 
 ## Search requirements
 

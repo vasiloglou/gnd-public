@@ -72,7 +72,7 @@ from pathlib import Path
 DEFAULT_SETTINGS = {
     'index_script': 'scripts/components_index.py',
     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd".
+    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd".
     'gnd_command': 'gnd',
     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
@@ -101,7 +101,7 @@ PLAN_KEYS = ['autonomous', 'gap_closure', 'golden_impact', 'llm_dependency', 'pr
 BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
 USES = ('component_uses', 'component_uses_in_cycle')
 MODEL_ID = 'urn:devtools:component-rules@1'
-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.6.0
+GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.1
 
 STARTER_RULES = {'rules': [
     {'id': 'no_forbidden_area_use', 'level': 'must',
@@ -956,7 +956,7 @@ SEARCH_RULE_IDS = {
 def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
     """Judge each pair of populations in its view, or exercise the shipped examples."""
     gnd = shlex.split(SETTINGS['gnd_command'])
-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
+    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
     if not gnd or not shutil.which(gnd[0]):
         raise Problem(f'require_search needs GND: {install}')
     built_in = Path(__file__).resolve().parents[1] / 'references/search-rules.json'
@@ -1061,7 +1061,7 @@ def trial_gnd_command():
 def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
     """Judge the supplied phase observations or exercise the installed rules' examples."""
     gnd, available = trial_gnd_command()
-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
+    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
     if not available:
         raise Problem(f'{kind} rules require GND: {install}')
     path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'

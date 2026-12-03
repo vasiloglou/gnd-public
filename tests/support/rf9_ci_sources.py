@@ -27,6 +27,7 @@ PHASE_SUCCESSORS = (
     EVIDENCE.parents[4] / '.gnd-planning/milestones/refactoring-followups/evidence/close-repair/rf5-source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/milestones/cross-document-growth/evidence/CG1/source-successors.json',
     LINUX_CI / 'source-successors.json',
+    EVIDENCE.parents[4] / '.gnd-planning/milestones/nested-includes/evidence/source-successors.json',
 )
 
 

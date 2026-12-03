@@ -1,9 +1,20 @@
 # Release notes and milestones
 
 Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
-0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Releases follow the
-[release procedure](releasing.md). Changes on `main` after a release are listed
-in an `Unreleased:` section until the next one.
+0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.7.2 is a GitHub
+tag only and is not published on the package index. Releases follow the [release
+procedure](releasing.md). Changes on `main` after a release are listed in an
+`Unreleased:` section until the next one.
+
+## 0.7.2 (tagged 2026-12-03, not published on PyPI)
+
+Model version 6 supports nested, digest-pinned vocabularies. Flattening preserves the path and original owner of each declaration. Version 5 keeps its existing direct-include behavior. The [four-layer example](https://github.com/vasiloglou/gnd-public/tree/v0.7.2/examples/layered-vocabularies) demonstrates shared vocabulary files and bottom-up pin updates.
+
+Install the GitHub version with this command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.2"
+```
 
 ## 0.7.1 (2026-12-02)
 

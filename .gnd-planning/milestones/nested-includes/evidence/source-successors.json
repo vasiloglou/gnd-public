@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reason": "Record the model version 6 nested-includes changes shipped in PR 418.",
+  "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+  "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+  "successors": [
+    {
+      "kind": "RF4",
+      "old": "gnd.api",
+      "name": "_resolve_model",
+      "home": "gnd.checking_service",
+      "before": {
+        "algorithm_sha256": "e928fe80ea4d7bf71e2e65e209b8bfa96cab570d339eb98fef9e2e58f2aa53aa",
+        "imports": []
+      },
+      "after": {
+        "algorithm_sha256": "b7a6c8b0ce29570e2a88da7c0b4829162cb47999806ebc50234260f5aba8bc58",
+        "imports": [
+          "direct_declarations",
+          "refuse_unresolved",
+          "vocabulary_digest"
+        ]
+      },
+      "reason": "A supplied v6 Model must retain its authenticated include declarations and matching composed vocabulary digest before checking."
+    }
+  ]
+}

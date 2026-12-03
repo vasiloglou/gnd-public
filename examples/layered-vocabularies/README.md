@@ -17,12 +17,11 @@ Use a checkout containing the v6 nested-includes implementation. A standalone 0.
 uv run python examples/layered-vocabularies/walkthrough.py
 ```
 
-To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time. The CLI requires a physical path without symlinked ancestors, which is why the example uses `pwd -P`.
+To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time. If you supply an absolute input model path, use its physical path. A symlinked ancestor can cause `include:unreadable`.
 
 ```sh
 uv run gnd validate examples/layered-vocabularies/paper.orm.json
 output=$(mktemp -d)
-output=$(cd "$output" && pwd -P)
 uv run gnd flatten examples/layered-vocabularies/paper.orm.json --out "$output/flat"
 cat "$output/flat/paper.orm.flattening.json"
 ```

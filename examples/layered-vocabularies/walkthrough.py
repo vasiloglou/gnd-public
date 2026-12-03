@@ -19,16 +19,31 @@ def write(path, doc):
     path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
-def gnd(*args, expected=0, reason=None):
+def invoke(*args, expected=0):
     result = subprocess.run(["gnd", *map(str, args)], capture_output=True, text=True, check=False)
     output = result.stdout + result.stderr
-    if result.returncode != expected or reason is not None and reason not in output:
+    if result.returncode != expected:
         raise RuntimeError(f"gnd {args[0]} returned {result.returncode}\n{output}")
-    return result.returncode
+    return result
+
+
+def gnd(*args):
+    return invoke(*args).returncode
+
+
+def refusal(model, path, rule, message):
+    result = invoke("validate", model, "--format", "json", expected=3)
+    issues = json.loads(result.stdout)["issues"]
+    if len(issues) != 1 or any(issues[0][k] != v for k, v in
+                               (("path", path), ("rule_id", rule), ("message", message))):
+        raise RuntimeError(f"Unexpected validation issues: {issues}")
+    issue = issues[0]
+    return {"exit": result.returncode, "reason": issue["rule_id"], "path": issue["path"],
+            "message": issue["message"]}
 
 
 def refresh(parent):
-    """Update only the hashes declared in one file, after reviewing its children."""
+    """Update only the hashes declared in one file."""
     doc = read(parent)
     for edge in doc["includes"]:
         edge["sha256"] = digest(parent.parent / edge["path"])
@@ -53,7 +68,7 @@ def run():
         copied_status = gnd("validate", copied)
         gnd("flatten", paper, "--out", shared / "flat")
         record = read(shared / "flat/paper.orm.flattening.json")
-        owners = {row["element_id"]: row["id_path"] for row in record["origins"]}
+        owners = {row["element_id"]: {k: row[k] for k in ("id_path", "owner_sha256")} for row in record["origins"]}
         chain = [shared / edge["path"] for edge in record["includes"]]
         for edge in record["includes"]:
             if digest(independent / edge["path"]) != edge["sha256"]:
@@ -64,11 +79,11 @@ def run():
         general["object_types"].append({"id": "edition_name", "name": "EditionName",
                                         "kind": "value", "primitive": "String"})
         write(vocabulary, general)
-        stale = gnd("validate", paper, expected=3, reason="include:hash-mismatch")
+        stale = refusal(paper, 'includes[["cluster","area","general"]]', "include:hash-mismatch", "include:hash-mismatch")
         for parent in (area, cluster, paper):
             refresh(parent)
         repaired = gnd("validate", paper)
-        gnd("validate", second, expected=3, reason="include:hash-mismatch")
+        refusal(second, 'includes[["cluster"]]', "include:hash-mismatch", "include:hash-mismatch")
         refresh(second)
         gnd("validate", second)
         gnd("validate", copied)
@@ -77,11 +92,13 @@ def run():
         trial = shared / "projection-consumer.json"
         write(trial, {"version": 6, "includes": [{"id": "projected",
               "path": projection.relative_to(shared).as_posix(), "sha256": digest(projection)}]})
-        rejected = gnd("validate", trial, expected=3, reason="include:forbidden-section")
+        rejected = refusal(trial, 'includes[["projected"]]', "include:forbidden-section",
+                           "include:forbidden-section: rejected_proposals")
         return {"record_format": record["format"], "edges_per_paper": len(chain),
-                "declaring_paths": owners, "validate_shared_papers": statuses,
-                "validate_disjoint_copy": copied_status, "stale_leaf": {"exit": stale, "reason": "include:hash-mismatch"},
-                "valid_after_repin": repaired, "flattened_child": {"exit": rejected, "reason": "include:forbidden-section"}}
+                "owners": owners, "edge_paths": [{k: edge[k] for k in ("declared_path", "path")}
+                                               for edge in record["includes"]], "validate_shared_papers": statuses,
+                "validate_disjoint_copy": copied_status, "stale_leaf": stale,
+                "valid_after_repin": repaired, "flattened_child": rejected}
 
 
 if __name__ == "__main__":

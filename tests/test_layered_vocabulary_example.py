@@ -25,8 +25,8 @@ def test_public_walkthrough_from_a_fresh_directory(tmp_path):
     assert run.returncode == 0, run.stderr
     observed = json.loads(run.stdout)
     expected = json.loads(ANSWERS.read_bytes())
-    owners = expected.pop("declaring_paths")
-    all_owners = observed.pop("declaring_paths")
+    owners = expected.pop("owners")
+    all_owners = observed.pop("owners")
     assert {name: all_owners[name] for name in owners} == owners
     assert observed == expected
     assert snapshot() == before

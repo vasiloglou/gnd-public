@@ -11,13 +11,13 @@ Two papers in the same directory can use the same cluster model. Each paper pins
 
 ## Run it
 
-From a repository checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
+Use a checkout containing the v6 nested-includes implementation. A standalone 0.7.1 installation can report the same version as this checkout and still reject the first model. From the checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
 
 ```sh
 uv run python examples/layered-vocabularies/walkthrough.py
 ```
 
-To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time.
+To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time. The CLI requires a physical path without symlinked ancestors, which is why the example uses `pwd -P`.
 
 ```sh
 uv run gnd validate examples/layered-vocabularies/paper.orm.json
@@ -50,7 +50,7 @@ Use a copy of the complete subtree for papers in disjoint directories. Each decl
 
 To reuse an existing v5 area, pin its authored file and keep its original vocabulary in place. The example does this without changing the area's version. A v5 paper that needs nested dependencies should be saved as a separate v6 revision and validated before updating its callers.
 
-Keep a flattened projection and its record together for extraction, verification or export. This example’s flat file contains an empty `rejected_proposals` section. Trying to import it as a vocabulary exits 3 with `include:forbidden-section`. Removing fields from that output would change the authenticated bytes. If the outer root has reference populations, its reference paths still resolve relative to the authored root.
+Keep a flattened projection and its record together for extraction, verification or export. This example’s flat file contains an empty `rejected_proposals` section. Trying to import it as a vocabulary exits 3 with `include:forbidden-section`. Removing that key and pinning the edited file can produce an accepted vocabulary with different bytes and no original layer ownership. To preserve ownership, pin the authored layer with its descendants. If the outer root has reference populations, its reference paths still resolve relative to the authored root.
 
 An unattended paper may import eligible reviewed vocabularies. Imported layers may not declare unattended mode, operations, reference populations or rejected proposals, including empty sections. Ordinary root-owned evolution edits are supported. A v6 evolution re-pin proposal refuses before writing. Use the manual update above for planned dependency changes.
 

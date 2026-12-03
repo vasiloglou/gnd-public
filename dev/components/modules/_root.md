@@ -115,28 +115,28 @@ Stable in-process access to GND validation and checking reports.
 | `CheckReceipt` | class | 138 | Proof, held in this process only, that GND checked a population against a model. |
 | `ReceiptRefused` | class(ValueError) | 166 | A checked pre-state receipt cannot be reused for this transition. |
 | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
-| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 679 | Validate a model path or reuse a loaded model, returning its report. |
-| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 691 | Check one population and return the same payload emitted by the CLI. |
-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 764 | Count bounded directed paths in explicitly covered asserted graph relations. |
-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 772 | Check supported constraints against an existing read-only local DuckDB snapshot. |
-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 780 | Check a snapshot and select bounded derived rows from that execution. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 845 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 900 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1092 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1120 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1181 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1203 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1246 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1275 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1392 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1416 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1431 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1439 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1449 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1458 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1470 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1473 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1476 | (no docstring) |
+| `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 684 | Validate a model path or reuse a loaded model, returning its report. |
+| `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 696 | Check one population and return the same payload emitted by the CLI. |
+| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 769 | Count bounded directed paths in explicitly covered asserted graph relations. |
+| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 777 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 785 | Check a snapshot and select bounded derived rows from that execution. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 850 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 905 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1097 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1125 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1186 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1208 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1251 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1280 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1397 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1421 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1436 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1444 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1454 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1463 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1475 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1478 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1481 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -309,7 +309,7 @@ Shared checking, admission and report orchestration below entry points.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `compare_rule_editions(head_path, population_path, base_path) -> tuple[int, dict[str, Any]]` | function | 975 | Evaluate one captured population under two editions and compare rule findings. |
+| `compare_rule_editions(head_path, population_path, base_path) -> tuple[int, dict[str, Any]]` | function | 982 | Evaluate one captured population under two editions and compare rule findings. |
 
 ## gnd.cli — `src/gnd/cli.py`
 Components: cli.dispatch
@@ -473,11 +473,12 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DeonticNote` | class(BaseModel) | 12 | A retained top-level deontic note from the ORM document. |
 | `ElementOrigin` | class | 20 | (no docstring) |
 | `IncludedFile` | class | 28 | (no docstring) |
-| `Model` | class(BaseModel) | 38 | A loaded, validated ORM conceptual model. |
-| `Model.constraint_default_origins(self) -> tuple` | method | 71 | Per-rule source, original address and fields supplied by file-local defaults. |
-| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 96 | (no docstring) |
-| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 110 | The compiled and retained obligations of one operation, in order. |
-| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 126 | Ids of fact types whose ``derivation_rule`` is the structured object |
+| `NestedIncludedFile` | class(IncludedFile) | 39 | (no docstring) |
+| `Model` | class(BaseModel) | 44 | A loaded, validated ORM conceptual model. |
+| `Model.constraint_default_origins(self) -> tuple` | method | 77 | Per-rule source, original address and fields supplied by file-local defaults. |
+| `Model.model_dump(self, *args, **kwargs) -> dict[str, Any]` | method | 102 | (no docstring) |
+| `Model.compiled_obligations(self, operation_id) -> list[dict[str, Any]]` | method | 116 | The compiled and retained obligations of one operation, in order. |
+| `structured_derivation_ids(model) -> tuple[str, ...]` | function | 132 | Ids of fact types whose ``derivation_rule`` is the structured object |
 
 ## gnd.duckdb_check — `src/gnd/duckdb_check.py`
 Components: check.duckdb
@@ -812,11 +813,11 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `VerbalizationError` | class(ValueError) | 39 | The caller supplied a value that is not a validated ORM model. |
-| `render_growth_view(model) -> str` | function | 604 | Render a versioned, evidence-free vocabulary for an unattended host. |
-| `render_model_verbalization(model) -> str` | function | 631 | Render all model semantics in stable-id order with one final newline. |
-| `RuleVerbalization` | class | 765 | One derived fact type's rule, rendered or reported as not renderable. |
-| `check_fact_type_selection(fact_types) -> None` | function | 774 | The one argument check for a fact-type selection: None or a list or tuple of str. |
-| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 783 | Render each selected derived fact type's rule in stable id order. |
+| `render_growth_view(model) -> str` | function | 599 | Render a versioned, evidence-free vocabulary for an unattended host. |
+| `render_model_verbalization(model) -> str` | function | 626 | Render all model semantics in stable-id order with one final newline. |
+| `RuleVerbalization` | class | 760 | One derived fact type's rule, rendered or reported as not renderable. |
+| `check_fact_type_selection(fact_types) -> None` | function | 769 | The one argument check for a fact-type selection: None or a list or tuple of str. |
+| `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 778 | Render each selected derived fact type's rule in stable id order. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import

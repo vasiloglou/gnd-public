@@ -1637,7 +1637,7 @@ def test_carried_key_with_reviewed_mapping(tmp_path, capsys, restricted, on_mapp
         approve_and_publish(capsys, args, out, tmp_path)
 
 
-@pytest.mark.parametrize("include_seed", [False, True])
+@pytest.mark.parametrize("include_seed", [False, True, "nested"])
 def test_publication_keeps_review_notes_in_source_views(tmp_path, capsys, include_seed):
     inputs = carried_key_sources(tmp_path, "json")
     shared = {"text": "Check units.", "rationale": "Quoted in the seed."}
@@ -1646,13 +1646,23 @@ def test_publication_keeps_review_notes_in_source_views(tmp_path, capsys, includ
         json.dumps({"version": 1, "object_types": [], "fact_types": [], "deontic_notes": [shared]})
     )
     pin_sha = hashlib.sha256(pin.read_bytes()).hexdigest()
+    edge = {"id": "base", "path": pin.name, "sha256": pin_sha}
+    if include_seed == "nested":
+        directory = tmp_path.joinpath(*(["d"] * 31))
+        directory.mkdir(parents=True)
+        child = directory / "Source0.json"
+        child.write_bytes(pin.read_bytes())
+        middle = directory / "higher.JSON"
+        middle.write_text("---\n" + json.dumps({"version": 5, "includes": [{**edge, "path": child.name}]}))
+        edge = {"id": "base", "path": middle.relative_to(tmp_path).as_posix(),
+                "sha256": hashlib.sha256(middle.read_bytes()).hexdigest()}
     expected = {}
     for path in inputs:
         root = json_file(path)
         own = [{"text": path.stem}, shared, shared] if path == inputs[0] else []
         root["deontic_notes"] = own
         if include_seed:
-            root.update(version=5, includes=[{"id": "base", "path": pin.name, "sha256": pin_sha}])
+            root.update(version=6 if include_seed == "nested" else 5, includes=[edge])
         path.write_text(json.dumps(root))
         origin = hashlib.sha256(path.read_bytes()).hexdigest()
         expected[origin] = [

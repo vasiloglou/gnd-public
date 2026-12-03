@@ -553,18 +553,13 @@ def _refuse_values_outside_json(loaded: Model) -> None:
 
 
 def _check_resolved_includes(loaded: Model) -> None:
-    from gnd.model._includes import refuse_unresolved
+    from gnd.model._includes import direct_declarations, refuse_unresolved
 
     if loaded.fact_type_constraints and not loaded.includes:
         refuse_unresolved()
     if not loaded.includes:
         return
-    metadata = loaded._included
-    if len(metadata) != len(loaded.includes) or any(
-        tuple(entry.get(key) for key in ('id', 'path', 'sha256')) !=
-        (included.id, included.path, included.sha256)
-        for entry, included in zip(loaded.includes, metadata, strict=True)
-    ):
+    if direct_declarations(loaded._included) != loaded.includes:
         refuse_unresolved()
 
 

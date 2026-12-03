@@ -632,7 +632,7 @@ def _evolve_previous_includes(workspace, model, relative, proposal, flags):
         return None
     from gnd.artifacts import sha256_hex
     from gnd.evolve import EvolutionIncludeError
-    from gnd.evolve._includes import previous_bindings, provided_history
+    from gnd.evolve._includes import guard_nested_repin, previous_bindings, provided_history
     from gnd.evolve.service import _include_input, _regular_bytes
     from gnd.model import parse_model_document
 
@@ -640,6 +640,7 @@ def _evolve_previous_includes(workspace, model, relative, proposal, flags):
     if sha256_hex(raw) != proposal.expected_model_sha256:
         raise _EvolutionCLIError(EXIT_COLLISION, 'stale expected model identity before preview')
     document = _include_input(parse_model_document, raw, source=model)
+    _include_input(guard_nested_repin, document, proposal.operations)
     paths = _include_input(previous_bindings, document, flags)
     _include_input(provided_history, proposal, {identifier: b'' for identifier in paths})
     snapshots = {}

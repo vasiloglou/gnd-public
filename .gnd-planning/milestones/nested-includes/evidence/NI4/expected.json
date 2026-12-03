@@ -1,0 +1,63 @@
+{
+  "record_format": "gnd-flattening/2",
+  "edges_per_paper": 3,
+  "validate_shared_papers": [
+    0,
+    0
+  ],
+  "validate_disjoint_copy": 0,
+  "stale_leaf": {
+    "exit": 3,
+    "reason": "include:hash-mismatch",
+    "path": "includes[[\"cluster\",\"area\",\"general\"]]",
+    "message": "include:hash-mismatch"
+  },
+  "valid_after_repin": 0,
+  "flattened_child": {
+    "exit": 3,
+    "reason": "include:forbidden-section",
+    "path": "includes[[\"projected\"]]",
+    "message": "include:forbidden-section: rejected_proposals"
+  },
+  "owners": {
+    "paper_repository": {
+      "id_path": [],
+      "owner_sha256": "7876755b2a1ed75c494f143ee28242319bc9752ed27287ab3ff7b57ab68a3272"
+    },
+    "benchmark_name": {
+      "id_path": [
+        "cluster"
+      ],
+      "owner_sha256": "2b323fb7ddb8ddcce8336856ddeaec9cf9d8a90693cf90b3ca7f0ef47f5403e7"
+    },
+    "venue_name": {
+      "id_path": [
+        "cluster",
+        "area"
+      ],
+      "owner_sha256": "6984143fb6aeb68f67284c80e786d031cb4ee3309269ce88b0bd013375bac455"
+    },
+    "work_cites_work": {
+      "id_path": [
+        "cluster",
+        "area",
+        "general"
+      ],
+      "owner_sha256": "527c2c75e5de206d3d2d076bd2944466a0d62404c4813c66ba5f398d07351227"
+    }
+  },
+  "edge_paths": [
+    {
+      "path": "cluster/cluster.orm.json",
+      "declared_path": "cluster/cluster.orm.json"
+    },
+    {
+      "path": "cluster/area/area.orm.json",
+      "declared_path": "area/area.orm.json"
+    },
+    {
+      "path": "cluster/area/vocabulary/general.orm.json",
+      "declared_path": "vocabulary/general.orm.json"
+    }
+  ]
+}

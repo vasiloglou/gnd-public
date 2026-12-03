@@ -1,0 +1,35 @@
+{
+  "version": 6,
+  "model_id": "benchmark-research",
+  "includes": [
+    {
+      "id": "area",
+      "path": "area/area.orm.json",
+      "sha256": "6984143fb6aeb68f67284c80e786d031cb4ee3309269ce88b0bd013375bac455"
+    }
+  ],
+  "object_types": [
+    {
+      "id": "benchmark_name",
+      "name": "BenchmarkName",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "work_evaluates_benchmark",
+      "reading": "{WorkId} evaluates {BenchmarkName}",
+      "roles": [
+        {
+          "object_type": "work_id",
+          "role_name": "work"
+        },
+        {
+          "object_type": "benchmark_name",
+          "role_name": "benchmark"
+        }
+      ]
+    }
+  ]
+}

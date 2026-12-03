@@ -4647,7 +4647,7 @@ def _rule_temporal_language(doc: dict[str, Any]) -> list[ValidationIssue]:
     for path, node in temporal_nodes(doc):
         if node.get("primitive") == "Duration" or is_temporal_node(node):
             reason = None
-            if doc.get("version") not in {3, 4, 5}:
+            if doc.get("version") not in {3, 4, 5, 6}:
                 reason = "temporal syntax requires model version 3"
             elif is_temporal_node(node) and id(node) not in allowed:
                 reason = "temporal terms are supported only in guarded comparison operands"

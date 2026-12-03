@@ -458,6 +458,7 @@ def test_T49_legacy_exception_spelling(tmp_path):
 def test_T22_scaling_and_quadratic_mutant():
     import statistics
     import time
+    import timeit
 
     from gnd.model._includes import _merge
     def document(n):
@@ -470,12 +471,10 @@ def test_T22_scaling_and_quadratic_mutant():
                 ids = [r['id'] for r in doc['object_types']]
                 assert not any(a == b for i, a in enumerate(ids) for b in ids[i+1:])
         run()
-        samples = []
-        for _ in range(3):
-            start = time.perf_counter()
-            run()
-            samples.append(time.perf_counter() - start)
-        return statistics.median(samples)
+        # Measure the merge worker itself. The timer excludes scheduler delays
+        # and timeit keeps unrelated cyclic garbage out of each sample.
+        timer = timeit.Timer(run, timer=time.thread_time)
+        return statistics.median(timer.repeat(repeat=3, number=1))
     # Gate tests the new merge/index layer, independent of old semantic rules.
     linear = [measured(n, False) for n in (1000, 4000, 16000)]
     assert linear[2] <= 6*linear[1], linear
@@ -755,3 +754,72 @@ def test_T17_yaml_nonfinite_description(tmp_path):
     own['includes'][0]['sha256']=hashlib.sha256(raw).hexdigest()
     save(path,own)
     reason(path,'invalid-included-model')
+
+
+def test_layered_vocabulary_v5_flatten_and_reinclude(tmp_path):
+    """NI1: pin the v5 export wire and the three distinct admission outcomes."""
+    from support.cli_runner import run_main
+
+    root, own, vocabulary_path = write_case(tmp_path)
+    attach(root, own)
+    out = tmp_path / 'flat'
+    result = run_main(['flatten', str(root), '--out', str(out)])
+    assert result.returncode == 0, result.stderr
+    flat = out / 'project.orm.flat.orm.json'
+    record = out / 'project.orm.flattening.json'
+    for path, expected in (
+        (root, '2aaa790abd3b5a60466e54027a0e37a26bd8597b0db010a8b8e001a98d7e2d8c'),
+        (vocabulary_path, 'd136fc51cc62d018ed09bf91891073865fb38579dac67ee66751fb372e7f48f9'),
+        (flat, '17eef09d7e0f9861c46d678597f4c8574b3a1dd34061b03629d4882c6d9dbf19'),
+        (record, 'ee21b5dc890b11aee9b73412ad3601a7f616fdf20fcfe000f2970a6f1f5f7995'),
+    ):
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+
+    other = tmp_path / 'second-flat'
+    second = run_main(['flatten', str(root), '--out', str(other)])
+    assert second.returncode == 0, second.stderr
+    for emitted in (flat, record):
+        assert (other / emitted.name).read_bytes() == emitted.read_bytes()
+    sidecar = json.loads(record.read_bytes())
+    assert sidecar['root_sha256'] == hashlib.sha256(root.read_bytes()).hexdigest()
+    assert sidecar['includes'][0]['sha256'] == hashlib.sha256(vocabulary_path.read_bytes()).hexdigest()
+    assert sidecar['flat_model_sha256'] == hashlib.sha256(flat.read_bytes()).hexdigest()
+    origins = {row['element_id']: row for row in sidecar['origins']}
+    assert origins['component_imports_component']['origin'] == 'includes[vocab]'
+    assert origins['project_no_loops']['origin'] == 'model'
+    assert origins['project_no_loops']['original_address'] == '$.fact_type_constraints[0].constraints[0]'
+
+    projected = json.loads(flat.read_bytes())
+    assert projected['version'] == 5
+    assert projected.pop('rejected_proposals') == []
+    derivative = out / 'without-rejections.orm.json'
+    save(derivative, projected)
+    wrapper = tmp_path / 'paper.orm.json'
+    for child, rule, detail in (
+        (root, 'include:forbidden-section', 'includes'),
+        (record, 'include:forbidden-section', 'includes'),
+        (flat, 'include:forbidden-section', 'rejected_proposals'),
+        (derivative, 'include:invalid-included-model', 'version'),
+    ):
+        edge = {'id': 'area', 'path': child.relative_to(tmp_path).as_posix(),
+                'sha256': hashlib.sha256(child.read_bytes()).hexdigest()}
+        save(wrapper, {'version': 5, 'includes': [edge]})
+        result = run_main(['validate', str(wrapper)])
+        assert result.returncode == 3
+        assert result.stdout.decode() == f'ERROR at includes[area]: {rule}: {detail} [{rule}]\n'
+        assert result.stderr == b''
+
+
+def test_same_malformed_child_hash_precedes_parse(tmp_path):
+    from support.cli_runner import run_main
+
+    root, document, child = write_case(tmp_path)
+    child.write_bytes(b'{')
+    stale = run_main(['validate', str(root)])
+    assert (stale.returncode, stale.stdout, stale.stderr) == (
+        3, b'ERROR at $.includes[0]: include:hash-mismatch [include:hash-mismatch]\n', b'')
+    document['includes'][0]['sha256'] = hashlib.sha256(child.read_bytes()).hexdigest()
+    save(root, document)
+    pinned = run_main(['validate', str(root)])
+    assert (pinned.returncode, pinned.stdout, pinned.stderr) == (
+        3, b'ERROR at includes[vocab]: include:parse [include:parse]\n', b'')

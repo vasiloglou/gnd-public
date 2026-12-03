@@ -1,0 +1,35 @@
+{
+  "version": 5,
+  "model_id": "research-area",
+  "includes": [
+    {
+      "id": "general",
+      "path": "vocabulary/general.orm.json",
+      "sha256": "527c2c75e5de206d3d2d076bd2944466a0d62404c4813c66ba5f398d07351227"
+    }
+  ],
+  "object_types": [
+    {
+      "id": "venue_name",
+      "name": "VenueName",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "work_appears_at_venue",
+      "reading": "{WorkId} appears at {VenueName}",
+      "roles": [
+        {
+          "object_type": "work_id",
+          "role_name": "work"
+        },
+        {
+          "object_type": "venue_name",
+          "role_name": "venue"
+        }
+      ]
+    }
+  ]
+}

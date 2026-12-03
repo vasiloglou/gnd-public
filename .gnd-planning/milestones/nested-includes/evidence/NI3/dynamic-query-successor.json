@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "reason": "NI3 indexes typed include-id paths, captured file metadata, and per-source publication owners. The fact and role query budget is unchanged.",
+  "predecessor": ".gnd-planning/maintenance/2026-12-02-linux-ci/admission-dynamic-query-successor.json",
+  "predecessor_sha256": "27e1a95459dad0d1e4be16dbb298cda5cfd842a61f6a42c3280d4bdc129ad3c9",
+  "added": [
+    [
+      "src/gnd/documents.py",
+      "NestedIncludedFile",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/_includes.py",
+      "include_snapshots",
+      "tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/consolidation_inputs.py",
+      "_seed_model",
+      "p.id_path[:len(pin.id_path)]",
+      1
+    ],
+    [
+      "src/gnd/evolve/consolidation_inputs.py",
+      "_seed_model",
+      "p.id_path[len(pin.id_path):]",
+      1
+    ],
+    [
+      "src/gnd/evolve/consolidation_inputs.py",
+      "load_bundle",
+      "root.aliases[local]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "EvolutionPreview",
+      "tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]",
+      2
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "NestedIncludeSnapshot",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "_EvolutionPreviewV3",
+      "tuple[IncludeSnapshot | NestedIncludeSnapshot, ...]",
+      2
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_publication_pins",
+      "files[p['path']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_model.py",
+      "build",
+      "mounts[outer]",
+      1
+    ]
+  ],
+  "removed": [
+    [
+      "src/gnd/evolve/_includes.py",
+      "include_snapshots",
+      "tuple[IncludeSnapshot, ...]",
+      1
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "EvolutionPreview",
+      "tuple[IncludeSnapshot, ...]",
+      2
+    ],
+    [
+      "src/gnd/evolve/models.py",
+      "_EvolutionPreviewV3",
+      "tuple[IncludeSnapshot, ...]",
+      2
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "_published_schema",
+      "files[p['path']]",
+      1
+    ],
+    [
+      "src/gnd/evolve/publication_checks.py",
+      "validate_destination",
+      "files[p['path']]",
+      1
+    ],
+    [
+      "src/gnd/model_verbalization.py",
+      "_check_resolved_includes",
+      "entry.get(key)",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9239,
+  "result_occurrences": 11400
+}

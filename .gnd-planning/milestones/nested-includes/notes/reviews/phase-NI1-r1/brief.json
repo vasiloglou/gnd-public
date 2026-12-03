@@ -1,0 +1,34 @@
+{
+  "base": "e97b986a",
+  "claims": [
+    "The CLI distinguishes nested, projected and version-only refusals on genuine pins."
+  ],
+  "created": "2026-12-03T16:13:13.317584+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/reviews/phase-NI1-r1/diff.patch",
+      "sha256": "bbc0b6e9e5d10ff10563daa2f7f9013cb73569dd3d836490589d3117e8825e52"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/NI1-inventory.md",
+      "sha256": "29be932c7670a96f501341452edaa477ffbc61dafec49f0dc631cda4972fc018"
+    },
+    {
+      "path": "tests/test_mc1_model_includes.py",
+      "sha256": "d3cc26b4a0deb8727e7ea93d7a9852969f35fac0eb3faee87b9bd76f00b5125d"
+    },
+    {
+      "path": ".gnd-planning/milestones/nested-includes/notes/phase-NI1-spec.md",
+      "sha256": "0061bd214d4a9c2403e72bc5d858e280f112fbf68e793889674448cf1c2afe6b"
+    }
+  ],
+  "head": "3dc2778e2ad7b46f8fa38ecaecc2ec1df15e61fa",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the fixed-byte compatibility cases and inventory discharge the NI1 criteria for layered vocabularies?",
+  "subject": "phase",
+  "version": 1
+}

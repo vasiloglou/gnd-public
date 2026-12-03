@@ -1,0 +1,429 @@
+diff --git a/docs/guides/documents.md b/docs/guides/documents.md
+index f1cdb730..6437ab7e 100644
+--- a/docs/guides/documents.md
++++ b/docs/guides/documents.md
+@@ -35,7 +35,7 @@ uniqueness, mandatory, or other domain rules. If a document describes an
+ invalid application state, the extraction should preserve that state so the
+ checker can reveal it.
+ 
+-For a version-5 model with pinned includes, use the authored root in both
++For a v5 or v6 model with pinned includes, use the authored root in both
+ `gnd extract` and `gnd verify`. Keep the flat model and flattening record
+ with the bundle for verification. Give the extraction agent the shape-only
+ schema and verbalization as usual. Verification checks the bundle against the
+@@ -88,7 +88,7 @@ model.
+    file you wrote. For a model with includes, the root's constraints and the
+    included ones are composed into one list, so the position can differ from
+    the file that declared the constraint. `gnd flatten MODEL --out DIR`
+-   writes a `gnd-flattening/1` record whose `origins` map each composed
++   writes a versioned record (v5 uses `gnd-flattening/1`, v6 uses `gnd-flattening/2`) whose `origins` map each composed
+    address to the file that declared it (`origin`), its address there
+    (`original_address`) and its `id` (`element_id`); a fact type's composed
+    position is the origin whose `element_id` is the fact type
+diff --git a/docs/how-to/grow-a-model.md b/docs/how-to/grow-a-model.md
+index 7a50fcd0..7f8ad234 100644
+--- a/docs/how-to/grow-a-model.md
++++ b/docs/how-to/grow-a-model.md
+@@ -389,3 +389,7 @@ deleted or constrained behind the program's back.
+ - Extracted facts are checked with `gnd verify`; see
+   [evolution and recovery](../guides/evolution-and-recovery.md) for the whole
+   model-change workflow.
++
++## Layered vocabularies
++
++The [four-layer research paper example](https://github.com/vasiloglou/gnd-public/tree/main/examples/layered-vocabularies) shows how to share an authored vocabulary across papers, identify the owner of an inherited fact and update pins after an approved change.
+diff --git a/docs/how-to/share-a-vocabulary.md b/docs/how-to/share-a-vocabulary.md
+index d61ce836..fec683df 100644
+--- a/docs/how-to/share-a-vocabulary.md
++++ b/docs/how-to/share-a-vocabulary.md
+@@ -7,3 +7,7 @@ Its [commands page](shared-expense-policies-commands.md) reproduces the checks.
+ !!! info "Files on GitHub"
+ 
+     [Current example files](https://github.com/vasiloglou/gnd-public/tree/main/src/gnd/examples/expense/teams)
++
++## Layered vocabularies
++
++The [four-layer research paper example](https://github.com/vasiloglou/gnd-public/tree/main/examples/layered-vocabularies) shows how to share an authored vocabulary across papers, identify the owner of an inherited fact and update pins after an approved change.
+diff --git a/docs/reference/cli.md b/docs/reference/cli.md
+index 83c0a839..ca0adc59 100644
+--- a/docs/reference/cli.md
++++ b/docs/reference/cli.md
+@@ -75,7 +75,7 @@ automatic side effects of validation. See [evolution and recovery](../guides/evo
+ | `gnd import ilp-rules MODEL CLAUSES --labels MANIFEST --reported-coverage RUN --target popper --out PROPOSAL` | Learned clauses as induced, advisory guarded constraints, admitted only when GND's coverage equals the learner's; `--target` is `popper`, `neutral`, `ilasp`, `llm` or `rules` ([contract](ilp-bridge.md)) |
+ | `gnd import mined-rules MODEL RULES --population POPULATION --reported REPORTED --target amie --out PROPOSAL` | A rule miner's rules as induced, advisory guarded constraints, admitted only when every count equals the miner's and every rule holds ([contract](ilp-bridge.md#amie-style-miner)) |
+ | `gnd extract MODEL --out ARTIFACTS [--guidelines]` | Offline schema/vocabulary bundle for a separate extraction workflow; `--guidelines` adds a constraint-blind per-fact-type guideline file |
+-| `gnd flatten MODEL --out DIR [--format json]` | Write an include root's flat model and its `gnd-flattening/1` record, temporal roots included ([include routes](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md)) |
++| `gnd flatten MODEL --out DIR [--format json]` | Write an include root's flat model and its versioned record (`gnd-flattening/1` for v5, `gnd-flattening/2` for v6), temporal roots included ([include routes](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md)) |
+ | `gnd verify MODEL POPULATION --artifacts ARTIFACTS --format json` | Bound extraction-handoff validation followed by checking |
+ | `gnd verify MODEL POPULATION --no-extraction --format json` | Explicitly check directly authored, unextracted facts |
+ | `gnd doccheck MODEL MANIFEST --artifacts ARTIFACTS` | Validation of a rendered document's obligations |
+diff --git a/docs/runtimes/pyrel.md b/docs/runtimes/pyrel.md
+index 2e7df013..35bc352e 100644
+--- a/docs/runtimes/pyrel.md
++++ b/docs/runtimes/pyrel.md
+@@ -378,10 +378,10 @@ execution is also unavailable through this GND exporter. Unsupported results mus
+ not become satisfied or violated verdicts. The default program refuses temporal
+ models at export; the `--rules duckdb` and `--rules lqp` programs accept them.
+ 
+-A version-5 model with includes is exported through its flat model, the bytes
++A v5 or v6 model with includes is exported through its flat model, the bytes
+ `gnd flatten` writes. The program then carries two constants:
+-`FLATTENING_RECORD_SHA256`, the SHA-256 of the `gnd-flattening/1` record, and
+-`MODEL_INCLUDES`, each include's `(id, path, sha256)` pin. An include changed
++`FLATTENING_RECORD_SHA256`, the SHA-256 of the version-selected flattening record, and
++`MODEL_INCLUDES`, each include's `(id, path, sha256)` pin. For v6, the id encodes the ordered include-id path as JSON and the path starts at the outer root. An include changed
+ and pinned again gives a different record digest. A program that is already
+ exported does not notice later changes to its includes.
+ 
+diff --git a/examples/layered-vocabularies/README.md b/examples/layered-vocabularies/README.md
+new file mode 100644
+index 00000000..fd4eb5cd
+--- /dev/null
++++ b/examples/layered-vocabularies/README.md
+@@ -0,0 +1,57 @@
++# Share a research vocabulary across papers
++
++Two papers in the same directory can use the same cluster model. Each paper pins the cluster. The cluster pins its research area, and the area pins the general bibliography. A paper can use `work_id` in its own facts without redeclaring it.
++
++| File | Version | What it contributes |
++|---|---|---|
++| [General bibliography](cluster/area/vocabulary/general.orm.json) | 4 | A work identifier and the fact that one work cites another |
++| [Research area](cluster/area/area.orm.json) | 5 | The venue where an inherited work appears |
++| [Benchmark cluster](cluster/cluster.orm.json) | 6 | The benchmark an inherited work evaluates |
++| [Paper](paper.orm.json) | 6 | The repository where an inherited work publishes its code |
++
++## Run it
++
++From a repository checkout, run the following command. It uses the checkout's installed GND CLI and copies the models to a temporary directory. It validates two paper roots with one shared subtree and a third paper with a separate byte-identical copy. It also exercises a stale pin, a bottom-up update and a refused projection. The original four files stay unchanged.
++
++```sh
++uv run python examples/layered-vocabularies/walkthrough.py
++```
++
++To inspect the record yourself, run these commands from the repository root. Use a fresh output directory each time.
++
++```sh
++uv run gnd validate examples/layered-vocabularies/paper.orm.json
++output=$(mktemp -d)
++output=$(cd "$output" && pwd -P)
++uv run gnd flatten examples/layered-vocabularies/paper.orm.json --out "$output/flat"
++cat "$output/flat/paper.orm.flattening.json"
++```
++
++The `gnd-flattening/2` record contains three edges. For the citation fact, `id_path` is `["cluster", "area", "general"]`. Its `owner_sha256` is the SHA-256 of the exact bytes of the general bibliography. The repository fact has an empty id path and the paper’s digest. An edge's `declared_path` starts at the declaring file’s directory. Its `path` starts at the paper’s directory.
++
++## Update a shared layer
++
++The [walk-through](walkthrough.py) adds an edition name to the general vocabulary. At this point validating the paper exits 3 with `include:hash-mismatch`. Review the new declaration before accepting the change.
++
++1. Compute the new general file's SHA-256. Replace the digest in the area's `general` entry.
++2. Hash the updated area file. Replace the digest in the cluster's `area` entry.
++3. Hash the updated cluster file. Replace the digest in each paper that should accept the revision. Validate each updated root. A paper that still pins the old digest refuses the changed shared cluster.
++4. Keep old versions of the complete tree alongside any receipts you need to replay. A copy in another directory keeps working while its own files remain unchanged.
++
++To calculate the first digest with the Python standard library, run this command from the example directory.
++
++```sh
++python -c 'from pathlib import Path; import hashlib; print(hashlib.sha256(Path("cluster/area/vocabulary/general.orm.json").read_bytes()).hexdigest())'
++```
++
++Use a copy of the complete subtree for papers in disjoint directories. Each declared path must descend from the file declaring it. Parent-directory references, shared-file diamonds within one paper and remote URLs are outside the format.
++
++## Choose the authored input
++
++To reuse an existing v5 area, pin its authored file and keep its original vocabulary in place. The example does this without changing the area's version. A v5 paper that needs nested dependencies should be saved as a separate v6 revision and validated before updating its callers.
++
++Keep a flattened projection and its record together for extraction, verification or export. This example’s flat file contains an empty `rejected_proposals` section. Trying to import it as a vocabulary exits 3 with `include:forbidden-section`. Removing fields from that output would change the authenticated bytes. If the outer root has reference populations, its reference paths still resolve relative to the authored root.
++
++An unattended paper may import eligible reviewed vocabularies. Imported layers may not declare unattended mode, operations, reference populations or rejected proposals, including empty sections. Ordinary root-owned evolution edits are supported. A v6 evolution re-pin proposal refuses before writing. Use the manual update above for planned dependency changes.
++
++See the [format and limits](../../src/gnd/skills/gnd-orm-core/references/representation-format.md#model-includes-version-6), [CLI reference](../../docs/reference/cli.md), and [growth guidance](../../docs/how-to/grow-a-model.md).
+diff --git a/examples/layered-vocabularies/cluster/area/area.orm.json b/examples/layered-vocabularies/cluster/area/area.orm.json
+new file mode 100644
+index 00000000..7f99a9ca
+--- /dev/null
++++ b/examples/layered-vocabularies/cluster/area/area.orm.json
+@@ -0,0 +1,35 @@
++{
++  "version": 5,
++  "model_id": "research-area",
++  "includes": [
++    {
++      "id": "general",
++      "path": "vocabulary/general.orm.json",
++      "sha256": "527c2c75e5de206d3d2d076bd2944466a0d62404c4813c66ba5f398d07351227"
++    }
++  ],
++  "object_types": [
++    {
++      "id": "venue_name",
++      "name": "VenueName",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "work_appears_at_venue",
++      "reading": "{WorkId} appears at {VenueName}",
++      "roles": [
++        {
++          "object_type": "work_id",
++          "role_name": "work"
++        },
++        {
++          "object_type": "venue_name",
++          "role_name": "venue"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/examples/layered-vocabularies/cluster/area/vocabulary/general.orm.json b/examples/layered-vocabularies/cluster/area/vocabulary/general.orm.json
+new file mode 100644
+index 00000000..a176b626
+--- /dev/null
++++ b/examples/layered-vocabularies/cluster/area/vocabulary/general.orm.json
+@@ -0,0 +1,28 @@
++{
++  "version": 4,
++  "model_id": "general-bibliography",
++  "object_types": [
++    {
++      "id": "work_id",
++      "name": "WorkId",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "work_cites_work",
++      "reading": "{WorkId} cites {WorkId}",
++      "roles": [
++        {
++          "object_type": "work_id",
++          "role_name": "citing"
++        },
++        {
++          "object_type": "work_id",
++          "role_name": "cited"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/examples/layered-vocabularies/cluster/cluster.orm.json b/examples/layered-vocabularies/cluster/cluster.orm.json
+new file mode 100644
+index 00000000..42e66def
+--- /dev/null
++++ b/examples/layered-vocabularies/cluster/cluster.orm.json
+@@ -0,0 +1,35 @@
++{
++  "version": 6,
++  "model_id": "benchmark-research",
++  "includes": [
++    {
++      "id": "area",
++      "path": "area/area.orm.json",
++      "sha256": "6984143fb6aeb68f67284c80e786d031cb4ee3309269ce88b0bd013375bac455"
++    }
++  ],
++  "object_types": [
++    {
++      "id": "benchmark_name",
++      "name": "BenchmarkName",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "work_evaluates_benchmark",
++      "reading": "{WorkId} evaluates {BenchmarkName}",
++      "roles": [
++        {
++          "object_type": "work_id",
++          "role_name": "work"
++        },
++        {
++          "object_type": "benchmark_name",
++          "role_name": "benchmark"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/examples/layered-vocabularies/paper.orm.json b/examples/layered-vocabularies/paper.orm.json
+new file mode 100644
+index 00000000..36c50e84
+--- /dev/null
++++ b/examples/layered-vocabularies/paper.orm.json
+@@ -0,0 +1,35 @@
++{
++  "version": 6,
++  "model_id": "paper-study",
++  "includes": [
++    {
++      "id": "cluster",
++      "path": "cluster/cluster.orm.json",
++      "sha256": "2b323fb7ddb8ddcce8336856ddeaec9cf9d8a90693cf90b3ca7f0ef47f5403e7"
++    }
++  ],
++  "object_types": [
++    {
++      "id": "paper_repository",
++      "name": "RepositoryUrl",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "work_publishes_repository",
++      "reading": "{WorkId} publishes code at {RepositoryUrl}",
++      "roles": [
++        {
++          "object_type": "work_id",
++          "role_name": "work"
++        },
++        {
++          "object_type": "paper_repository",
++          "role_name": "repository"
++        }
++      ]
++    }
++  ]
++}
+diff --git a/examples/layered-vocabularies/walkthrough.py b/examples/layered-vocabularies/walkthrough.py
+new file mode 100644
+index 00000000..911e3438
+--- /dev/null
++++ b/examples/layered-vocabularies/walkthrough.py
+@@ -0,0 +1,88 @@
++"""Run the paper example against an installed GND CLI in a disposable directory."""
++import hashlib
++import json
++import shutil
++import subprocess
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def read(path):
++    return json.loads(path.read_bytes())
++
++
++def write(path, doc):
++    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
++
++
++def gnd(*args, expected=0, reason=None):
++    result = subprocess.run(["gnd", *map(str, args)], capture_output=True, text=True, check=False)
++    output = result.stdout + result.stderr
++    if result.returncode != expected or reason is not None and reason not in output:
++        raise RuntimeError(f"gnd {args[0]} returned {result.returncode}\n{output}")
++    return result.returncode
++
++
++def refresh(parent):
++    """Update only the hashes declared in one file, after reviewing its children."""
++    doc = read(parent)
++    for edge in doc["includes"]:
++        edge["sha256"] = digest(parent.parent / edge["path"])
++    write(parent, doc)
++
++
++def run():
++    here = Path(__file__).resolve().parent
++    with TemporaryDirectory() as temporary:
++        scratch = Path(temporary).resolve(strict=True)
++        shared = scratch / "shared"
++        shared.mkdir()
++        shutil.copytree(here / "cluster", shared / "cluster")
++        paper = shared / "paper.orm.json"
++        shutil.copyfile(here / paper.name, paper)
++        second = shared / "second.orm.json"
++        write(second, {**read(paper), "model_id": "second-paper"})
++        statuses = [gnd("validate", model) for model in (paper, second)]
++        independent = scratch / "independent"
++        shutil.copytree(shared, independent)
++        copied = independent / paper.name
++        copied_status = gnd("validate", copied)
++        gnd("flatten", paper, "--out", shared / "flat")
++        record = read(shared / "flat/paper.orm.flattening.json")
++        owners = {row["element_id"]: row["id_path"] for row in record["origins"]}
++        chain = [shared / edge["path"] for edge in record["includes"]]
++        for edge in record["includes"]:
++            if digest(independent / edge["path"]) != edge["sha256"]:
++                raise RuntimeError("The copied subtree does not match its original pin")
++        cluster, area, vocabulary = chain
++        # Add a real concept to the general vocabulary, leaving all old pins in place.
++        general = read(vocabulary)
++        general["object_types"].append({"id": "edition_name", "name": "EditionName",
++                                        "kind": "value", "primitive": "String"})
++        write(vocabulary, general)
++        stale = gnd("validate", paper, expected=3, reason="include:hash-mismatch")
++        for parent in (area, cluster, paper):
++            refresh(parent)
++        repaired = gnd("validate", paper)
++        gnd("validate", second, expected=3, reason="include:hash-mismatch")
++        refresh(second)
++        gnd("validate", second)
++        gnd("validate", copied)
++
++        projection = shared / "flat/paper.orm.flat.orm.json"
++        trial = shared / "projection-consumer.json"
++        write(trial, {"version": 6, "includes": [{"id": "projected",
++              "path": projection.relative_to(shared).as_posix(), "sha256": digest(projection)}]})
++        rejected = gnd("validate", trial, expected=3, reason="include:forbidden-section")
++        return {"record_format": record["format"], "edges_per_paper": len(chain),
++                "declaring_paths": owners, "validate_shared_papers": statuses,
++                "validate_disjoint_copy": copied_status, "stale_leaf": {"exit": stale, "reason": "include:hash-mismatch"},
++                "valid_after_repin": repaired, "flattened_child": {"exit": rejected, "reason": "include:forbidden-section"}}
++
++
++if __name__ == "__main__":
++    print(json.dumps(run(), indent=2))
+diff --git a/tests/test_layered_vocabulary_example.py b/tests/test_layered_vocabulary_example.py
+new file mode 100644
+index 00000000..2aca8806
+--- /dev/null
++++ b/tests/test_layered_vocabulary_example.py
+@@ -0,0 +1,32 @@
++"""The checked-in paper example works independently of the repository layout."""
++import hashlib
++import json
++import os
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++EXAMPLE = ROOT / "examples/layered-vocabularies"
++ANSWERS = ROOT / ".gnd-planning/milestones/nested-includes/evidence/NI4/expected.json"
++
++
++def test_public_walkthrough_from_a_fresh_directory(tmp_path):
++    case = tmp_path / "example"
++    shutil.copytree(EXAMPLE, case)
++    def snapshot():
++        return {p.relative_to(case): hashlib.sha256(p.read_bytes()).hexdigest()
++                for p in case.rglob("*") if p.is_file()}
++    before = snapshot()
++    env = {**os.environ, "PATH": os.pathsep.join((str(Path(sys.executable).parent), os.environ["PATH"]))}
++    run = subprocess.run([sys.executable, str(case / "walkthrough.py")], cwd=tmp_path,
++                         capture_output=True, env=env, check=False, text=True)
++    assert run.returncode == 0, run.stderr
++    observed = json.loads(run.stdout)
++    expected = json.loads(ANSWERS.read_bytes())
++    owners = expected.pop("declaring_paths")
++    all_owners = observed.pop("declaring_paths")
++    assert {name: all_owners[name] for name in owners} == owners
++    assert observed == expected
++    assert snapshot() == before

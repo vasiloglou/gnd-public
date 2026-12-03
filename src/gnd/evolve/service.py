@@ -1750,18 +1750,19 @@ class EvolutionService:
         except UnicodeDecodeError as error:
             raise EvolutionError(f"model is not UTF-8: {error}") from error
 
-        # The CURRENT model is validated first, and nothing reads its parsed
-        # form before this line. `load_model` is what runs the alias/event guard
-        # (T-01-02) and the two validation layers, so parsing the live bytes
-        # ahead of it would both construct alias-bearing input the guard exists
-        # to refuse and hand the gate below a document whose shapes nothing has
-        # checked -- where `parameters: 1` raises TypeError instead of returning
-        # a refusal.
-        from ._includes import enforce_ownership, provided_history
+        # The guarded parser can identify an unsupported operation before
+        # reading dependency history. Model validation still precedes candidate
+        # processing and any inspection that assumes valid declaration shapes.
+        from ._includes import enforce_ownership, guard_nested_repin, provided_history
 
         stage = "current-model"
         before_document = None
         try:
+            if previous_includes is not None:
+                from gnd.model import parse_model_document
+
+                previous_doc = _include_input(parse_model_document, before_bytes, source=self._model_path)
+                _include_input(guard_nested_repin, previous_doc, proposal.operations)
             history = _include_input(provided_history, proposal, previous_includes)
             before_loaded_model, before_document = _load_model_document(
                 before_bytes,

@@ -225,6 +225,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/model-growth-and-consolidation/evidence/MGC2/dynamic-query-successor.json',
     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/dynamic-query-successor.json',
     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/admission-dynamic-query-successor.json',
+    ROOT / '.gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json',
 ]
 
 

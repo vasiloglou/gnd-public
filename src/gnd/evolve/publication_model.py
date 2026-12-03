@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from copy import deepcopy
+from pathlib import PurePosixPath
 
 from gnd.address import positional_constraint_ref
 from gnd.artifacts import canonical_json_bytes, sha256_hex
@@ -980,9 +981,29 @@ class Destination:
                         )
         pins = []
         pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
-        for i, pin in enumerate(self.bundle.sources[0].model._included):
-            path = "pins/" + pin.sha256 + (".json" if pin.path.endswith(".json") else ".yaml")
-            self.files[path] = pin.raw
+        from gnd.documents import NestedIncludedFile
+
+        mounts = {}
+        inventory = self.bundle.sources[0].model._included
+        for i, pin in enumerate(inventory):
+            if isinstance(pin, NestedIncludedFile):
+                outer = pin.id_path[0]
+                original = PurePosixPath(pin.path)
+                if len(pin.id_path) == 1:
+                    mount = PurePosixPath("pins", f"seed{i}")
+                    mounts[outer] = (original.parent, mount)
+                    # Move the directory, keeping each filename and its parser
+                    # mode. Authored siblings already coexist in that directory.
+                    path = (mount / original.name).as_posix()
+                else:
+                    parent, mount = mounts[outer]
+                    path = (mount / original.relative_to(parent)).as_posix()
+                self.files[path] = pin.raw
+                if len(pin.id_path) > 1:
+                    continue
+            else:
+                path = "pins/" + pin.sha256 + (".json" if pin.path.endswith(".json") else ".yaml")
+                self.files[path] = pin.raw
             pins.append({"id": "seed" + str(i), "path": path, "sha256": pin.sha256})
         document = {
             "version": max(

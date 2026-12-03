@@ -1,0 +1,31 @@
+{
+  "version": 6,
+  "model_id": "cluster",
+  "includes": [
+    {
+      "id": "parent",
+      "path": "area.orm.json",
+      "sha256": "8af083cf13450426cf0d8b795e796b96e65cd3e8aa692685d2a3f4dc6ebed04f"
+    }
+  ],
+  "fact_type_constraints": [
+    {
+      "fact_type": "component_imports_component",
+      "constraints": [
+        {
+          "id": "cluster_no_loops",
+          "type": "ring",
+          "variant": "acyclic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "modality": "alethic",
+          "rationale": "Project imports must form a DAG",
+          "remedy": "Break the import loop.",
+          "provenance": {
+            "user_quote": "No import loops."
+          }
+        }
+      ]
+    }
+  ]
+}

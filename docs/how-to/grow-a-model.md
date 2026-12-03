@@ -389,3 +389,7 @@ deleted or constrained behind the program's back.
 - Extracted facts are checked with `gnd verify`; see
   [evolution and recovery](../guides/evolution-and-recovery.md) for the whole
   model-change workflow.
+
+## Layered vocabularies
+
+The [four-layer research paper example](https://github.com/vasiloglou/gnd-public/tree/main/examples/layered-vocabularies) shows how to share an authored vocabulary across papers, identify the owner of an inherited fact and update pins after an approved change.

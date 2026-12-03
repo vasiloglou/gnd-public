@@ -19,11 +19,17 @@ from gnd.artifacts import (
     sha256_hex,
     stat_leaf_at,
 )
-from gnd.documents import Model
+from gnd.documents import Model, NestedIncludedFile
 from gnd.evolve.nominations import _digest as digest
 from gnd.evolve.population_check import _sample_identity
-from gnd.model import _composed_view, bind_population, load_model_bytes, parse_model_document
-from gnd.model._includes import declares_includes, parse_declarations
+from gnd.model import (
+    _composed_view,
+    _load_model_at,
+    bind_population,
+    load_model_bytes,
+    parse_model_document,
+)
+from gnd.model._includes import CapturedFiles, declares_includes, parse_declarations
 from gnd.model._paths import _relative, retained_root
 from gnd.model._unattended import _is_int
 from gnd.model_index import ModelIndex
@@ -109,6 +115,13 @@ class Source:
     @cached_property
     def index(self):
         return ModelIndex.for_model(self.model)
+
+    @cached_property
+    def authored_addresses(self):
+        return {o.composed_address for o in self.model._provenance if o.origin == "model"}
+
+    def owns(self, address):
+        return not self.model._included or address in self.authored_addresses
 
     @cached_property
     def reference_owners(self):
@@ -207,6 +220,20 @@ def _transport(envelope, directory):
     return sources["roots"], {k: v[1] for k, v in sources["pins"].items()}
 
 
+def _seed_model(pin, pins):
+    if not isinstance(pin, NestedIncludedFile):
+        return load_model_bytes(pin.raw, source=pin.path)
+    descendants = {p.id_path[len(pin.id_path):]: p.raw for p in pins
+                   if p.id_path[:len(pin.id_path)] == pin.id_path and p.id_path != pin.id_path}
+    if not descendants:
+        return load_model_bytes(pin.raw, source=pin.path)
+    history = {(ids[0] if pin.version == 5 else json.dumps(ids, separators=(',', ':'))): raw
+               for ids, raw in descendants.items()}
+    # The enclosing resolver has authenticated and confined this complete
+    # subtree. Reopen its immutable bytes without consulting live files.
+    return _load_model_at(pin.raw, source=pin.path, descriptor=None, historical=history)
+
+
 def load_bundle(paths, envelope=None):
     paths = sorted(Path(p).absolute() for p in paths)
     if envelope is not None and len(paths) != 1:
@@ -252,22 +279,32 @@ def load_bundle(paths, envelope=None):
     for identity, (path, raw) in sorted(roots.items()):
         doc = parse_model_document(raw, source=path)
         includes = parse_declarations(doc) if declares_includes(doc) else []
-        pin_set = {e["sha256"] for e in includes}
-        if common is None:
-            common = pin_set
-        if common != pin_set or supplied is not None and set(supplied) != pin_set:
+        declared_digests = {entry["sha256"] for entry in includes}
+        if doc.get("version") != 6 and (common is not None and common[0] != declared_digests
+                                       or supplied is not None and set(supplied) != declared_digests):
             raise ValueError("source roots have incompatible pinned includes")
-        history = None if supplied is None or not includes else {e["id"]: supplied[e["sha256"]] for e in includes}
+        if supplied is None or not includes:
+            history = None
+        elif doc.get("version") == 6:
+            history = CapturedFiles(supplied, by_digest=True)
+        else:
+            history = {e["id"]: supplied[e["sha256"]] for e in includes}
         model = _composed_view(raw, source=path, root=path.parent, historical=history)
+        pin_set = {p.sha256 for p in model._included}
+        signature = (declared_digests, pin_set)
+        if common is None:
+            common = signature
+        if common != signature or supplied is not None and set(supplied) != pin_set:
+            raise ValueError("source roots have incompatible pinned includes")
         for pin in model._included:
             if pin.sha256 not in pins:
                 sources_bytes += len(pin.raw)
                 pins[pin.sha256] = pin.sha256
-                seed_model = load_model_bytes(pin.raw, source=pin.path)
+                seed_model = _seed_model(pin, model._included)
                 seed_sources[pin.sha256] = Source(pin.sha256, seed_model, {}, [])
         if sources_bytes > DEFAULT_MAX_TOTAL_BYTES:
             raise ValueError("logical union exceeds byte limit")
-        owners = {f"includes[{e['id']}]": e["sha256"] for e in includes}
+        owners = {f"includes[{p.id}]": p.sha256 for p in model._included}
         if any(r.origin != "model" and r.origin not in owners for r in model._provenance):
             raise ValueError("unrecognized declaration ownership")
         ownership = {r.element_id: owners[r.origin] for r in model._provenance if r.origin in owners}
@@ -325,7 +362,15 @@ def load_bundle(paths, envelope=None):
     for seed in seed_sources.values():
         for rows in seed.index.sorted_vocabulary():
             for local, declaration in rows:
-                lookup[seed.aliases[local]] = declaration
+                if local in seed.aliases:
+                    lookup[seed.aliases[local]] = declaration
+        # Rule references may cross from an intermediate to its imports.
+        for root in sources:
+            if any(p.sha256 == seed.sha256 for p in root.model._included):
+                for rows in seed.index.sorted_vocabulary():
+                    for local, _ in rows:
+                        seed.aliases.setdefault(local, root.aliases[local])
+                break
     preparation = {"logical_bytes": sources_bytes, "metadata_bytes": metadata_size,
                    "transport_bytes": sources_bytes if transport_size is None else transport_size}
     return Bundle(sources, table, lookup, sorted(pins), preparation, seed_sources)

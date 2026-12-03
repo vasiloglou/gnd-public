@@ -782,14 +782,31 @@ def test_layered_vocabulary_v5_flatten_and_reinclude(tmp_path):
     derivative = out / 'without-rejections.orm.json'
     save(derivative, projected)
     wrapper = tmp_path / 'paper.orm.json'
-    for child, message in (
-        (root, 'include:forbidden-section: includes'),
-        (flat, 'include:forbidden-section: rejected_proposals'),
-        (derivative, 'include:invalid-included-model: version'),
+    for child, rule, detail in (
+        (root, 'include:forbidden-section', 'includes'),
+        (record, 'include:forbidden-section', 'includes'),
+        (flat, 'include:forbidden-section', 'rejected_proposals'),
+        (derivative, 'include:invalid-included-model', 'version'),
     ):
         edge = {'id': 'area', 'path': child.relative_to(tmp_path).as_posix(),
                 'sha256': hashlib.sha256(child.read_bytes()).hexdigest()}
         save(wrapper, {'version': 5, 'includes': [edge]})
         result = run_main(['validate', str(wrapper)])
         assert result.returncode == 3
-        assert message in (result.stdout + result.stderr).decode()
+        assert result.stdout.decode() == f'ERROR at includes[area]: {rule}: {detail} [{rule}]\n'
+        assert result.stderr == b''
+
+
+def test_same_malformed_child_hash_precedes_parse(tmp_path):
+    from support.cli_runner import run_main
+
+    root, document, child = write_case(tmp_path)
+    child.write_bytes(b'{')
+    stale = run_main(['validate', str(root)])
+    assert (stale.returncode, stale.stdout, stale.stderr) == (
+        3, b'ERROR at $.includes[0]: include:hash-mismatch [include:hash-mismatch]\n', b'')
+    document['includes'][0]['sha256'] = hashlib.sha256(child.read_bytes()).hexdigest()
+    save(root, document)
+    pinned = run_main(['validate', str(root)])
+    assert (pinned.returncode, pinned.stdout, pinned.stderr) == (
+        3, b'ERROR at includes[vocab]: include:parse [include:parse]\n', b'')

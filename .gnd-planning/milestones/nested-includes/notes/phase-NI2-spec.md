@@ -1,6 +1,6 @@
 # NI2 · Resolve a bounded tree of model includes
 
-Implementable once NI1 closes and the corpus-first NI2 gate is recorded.
+Delegated approval (auto=true), 2026-12-03. NI1 is closed and the committed corpus at f3c415af is the phase approval instrument.
 
 ## Provenance and obligations
 
@@ -22,9 +22,9 @@ Process sibling sets in authored order. At each set validate declarations and pa
 * Assert imported source restrictions on a v5 intermediate's child, on a nested v6 child and on a supervised root above an unattended child. Allow an unattended root with all required provenance.
 * Test owner coordinates with a constraint attached to a grandparent fact in three layers. Check duplicate global declaration ids and duplicate local include ids separately. Include legal ids with punctuation and repeated ids under different parents.
 * Verify stale pin before parse, cumulative size before digest, confined path, hard-linked alias, repeated path and a cycle guard with a controlled read seam. Use only synthetic files in the test directory. Check refusal locations include the declaring path and faulting edge.
-* Keep eight edges per path, eight per file, 64 visits, 10 MiB per file and 32 MiB cumulative included bytes. Exercise equality and first excess separately. Run the NI1 shape generator before timing. Measure wall time and peak memory on depth eight with multiple large leaves as well as a single large leaf. Define the time bound before executing the timing case.
+* Keep eight edges per path, eight per file, 64 visits, 10 MiB per file and 32 MiB cumulative included bytes. Exercise equality and first excess separately. Run the NI1 shape generator before timing. Measure wall time and peak memory on depth eight with multiple large leaves as well as a single large leaf. Set a 30-second wall-clock ceiling per measured shape on this development host.
 * Run changed tests, guard selection, whole-repository Ruff and the v5 compatibility tests. Record the effect on supported and closed-format routes. Capture elapsed time and project version for reproducibility.
 
 ## Scope, estimate and approval
 
-Estimate 200–400 production lines and 180–350 test lines, subject to the public loader census. Wire publication, historical replay and public example work depend on the later phases. Retain the current schema and tree inventory as controls. The NI2 approval instrument is the committed corpus with independent expected outcomes. This draft authorizes no phase execution.
+Estimate 200–400 production lines and 180–350 test lines, subject to the public loader census. Wire publication, historical replay and public example work depend on the later phases. Retain the current schema and tree inventory as controls. The NI2 approval instrument is the committed corpus with independent expected outcomes. The coordinator approves implementation within this scope.

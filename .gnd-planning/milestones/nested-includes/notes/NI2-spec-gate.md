@@ -1,0 +1,1 @@
+Delegated approval (auto=true), 2026-12-03. Approved phase-NI2-spec.md SHA-256 580929610cc1ec9153092329909e4a0f6b64b6449e2e42f0c4bc2e6b6277233f and the corpus committed in f3c415af. Existing v5 area validates and all three raw pins match. The current v6 paper refuses at declaration intake. Runtime scope and bounds follow the spec. Claude Code will review the diff.

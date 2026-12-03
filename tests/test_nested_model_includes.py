@@ -249,3 +249,44 @@ def test_nested_collision_names_both_authors(tmp_path):
     issue = exc.value.issues[0]
     assert issue.rule_id == 'include:collision'
     assert 'includes[["area"]] and includes[["area","vocabulary"]]' in issue.message
+
+
+def test_subtree_cannot_borrow_an_object_from_a_sibling(tmp_path):
+    vocabulary = json.loads((Path(__file__).resolve().parents[1] / 'examples'
+                            / 'layered-vocabularies/cluster/area/vocabulary/general.orm.json').read_bytes())
+    objects = write(tmp_path / 'objects.json', {**vocabulary, 'fact_types': []})
+    facts = write(tmp_path / 'facts.json', {**vocabulary, 'object_types': []})
+    root = layer(tmp_path / 'root.json', [('objects', objects), ('facts', facts)])
+    with pytest.raises(ModelValidationError) as exc:
+        resolve(root)
+    issue = exc.value.issues[0]
+    assert (issue.rule_id, issue.path) == ('include:invalid-included-model', 'includes[["facts"]]')
+    # The same fact is valid once its own layer declares the dependency.
+    write(facts, {**vocabulary, 'version': 6, 'object_types': [], 'includes': [edge(objects, 'types')]})
+    assert resolve(layer(root, [('facts', facts)])).fact_types[0]['id'] == 'work_cites_work'
+
+
+def test_per_file_fanout_and_one_validation_per_import(tmp_path, monkeypatch):
+    from gnd.model import _includes
+
+    calls = []
+    validate = _includes.semantic_validate
+
+    def record(document):
+        calls.append(document['model_id'])
+        return validate(document)
+
+    monkeypatch.setattr(_includes, 'semantic_validate', record)
+    children = [(str(i), write(tmp_path / f'{i}.json', {'version': 4, 'model_id': f'child-{i}',
+                 'object_types': [], 'fact_types': []})) for i in range(9)]
+    parent = write(tmp_path / 'parent.json', {'version': 6, 'model_id': 'parent',
+                   'includes': [edge(path, name) for name, path in children[:8]]})
+    root = layer(tmp_path / 'root.json', [('parent', parent)])
+    assert len(resolve(root)._included) == 9
+    assert sorted(calls) == sorted(['parent', *(f'child-{i}' for i in range(8))])
+    document = json.loads(parent.read_bytes())
+    document['includes'].append(edge(children[8][1], '8'))
+    write(parent, document)
+    with pytest.raises(ModelValidationError) as exc:
+        resolve(layer(root, [('parent', parent)]))
+    assert exc.value.issues[0].rule_id == 'include:declaration'

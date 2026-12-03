@@ -1,0 +1,31 @@
+{
+  "version": 5,
+  "model_id": "area",
+  "includes": [
+    {
+      "id": "parent",
+      "path": "vocabulary.orm.json",
+      "sha256": "553a9383136e872c9581c10f6b98e3c26e9a4381e4fa3030cc8cbf96edb7ecee"
+    }
+  ],
+  "fact_type_constraints": [
+    {
+      "fact_type": "component_imports_component",
+      "constraints": [
+        {
+          "id": "area_no_loops",
+          "type": "ring",
+          "variant": "acyclic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "modality": "alethic",
+          "rationale": "Project imports must form a DAG",
+          "remedy": "Break the import loop.",
+          "provenance": {
+            "user_quote": "No import loops."
+          }
+        }
+      ]
+    }
+  ]
+}

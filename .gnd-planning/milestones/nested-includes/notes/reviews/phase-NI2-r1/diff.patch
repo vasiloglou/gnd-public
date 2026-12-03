@@ -1,0 +1,522 @@
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 642a3c73..926f2f7d 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -1945,8 +1945,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
+ - used_by: assurance.policy, check.admission, check.applicability, check.batch, check.duckdb, check.element_coverage, check.incremental_reuse, check.service, checker.evaluate, cli.api, cli.checking_command, cli.dispatch, … +87 more (graph.md)
+ - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
+-- tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py
+-- notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns one pinned-model resolver and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
++- tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py, tests/test_nested_model_includes.py
++- notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns v5 direct composition, bounded v6 tree resolution and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
+ - reread: 2026-11-26, beside the diff of its modules since 6034a65 (code at a223ac7); still accurate.
+ 
+ 
+diff --git a/src/gnd/api.py b/src/gnd/api.py
+index bcde0210..bee43ba7 100644
+--- a/src/gnd/api.py
++++ b/src/gnd/api.py
+@@ -299,7 +299,10 @@ def _run_validate_raw(
+         )
+ 
+     try:
+-        model, _ = _resolve_model(model_input)
++        from gnd.model._includes import nested_resolution
++
++        with nested_resolution():
++            model, _ = _resolve_model(model_input)
+         if model.reference_populations:
+             from gnd.references import resolve_context
+ 
+diff --git a/src/gnd/model/_includes.py b/src/gnd/model/_includes.py
+index 4479785b..fff3259d 100644
+--- a/src/gnd/model/_includes.py
++++ b/src/gnd/model/_includes.py
+@@ -3,9 +3,13 @@ from __future__ import annotations
+ 
+ import copy
+ import hashlib
++import json
+ import re
++from collections import deque
+ from collections.abc import Mapping
+-from dataclasses import dataclass
++from contextlib import contextmanager
++from contextvars import ContextVar
++from dataclasses import dataclass, field
+ from itertools import chain
+ from pathlib import Path
+ from typing import Any, NoReturn
+@@ -60,7 +64,7 @@ def declares_includes(document: object) -> bool:
+ 
+ 
+ def parse_declarations(document: object) -> Declarations:
+-    if not isinstance(document, Mapping) or document.get('version') != 5:
++    if not isinstance(document, Mapping) or document.get('version') not in (5, 6):
+         _refuse('declaration')
+     entries = document.get('includes')
+     if not isinstance(entries, list) or not 1 <= len(entries) <= 8:
+@@ -129,7 +133,7 @@ def _ids(document):
+                     yield f'{address}.constraints[{j}]', constraint
+ 
+ 
+-def _merge(document, included, declarations, *, issues=None):
++def _merge(document, included, declarations, *, issues=None, inherited=None):
+     result = _clone(dict(document))
+     origins = {address: ElementOrigin('model', address, address, element.get('id'))
+                for address, element in _ids(document)}
+@@ -142,7 +146,10 @@ def _merge(document, included, declarations, *, issues=None):
+             match = re.match(r'^\$\.([a-z_]+)\[(\d+)\](.*)$', address)
+             section, index, rest = match.groups()
+             composed = f'$.{section}[{int(index) + offsets[section]}]{rest}'
+-            origins[composed] = ElementOrigin(f"includes[{entry['id']}]", composed, address, element.get('id'))
++            prior = inherited[entry['id']][address] if inherited is not None else None
++            origins[composed] = ElementOrigin(
++                prior.origin if prior else f"includes[{entry['id']}]", composed,
++                prior.original_address if prior else address, element.get('id'))
+         for i, ft in enumerate(doc.get('fact_types', [])):
+             targets[ft['id']] = i + offsets['fact_types']
+     result.setdefault('object_types', [])
+@@ -181,6 +188,10 @@ def _merge(document, included, declarations, *, issues=None):
+ 
+ 
+ def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None):
++    if isinstance(document, Mapping) and document.get('version') == 6:
++        if not _NESTED.get():
++            refuse_unsupported('nested model includes')
++        return _compose_tree(document, descriptor=descriptor, source=source, historical=historical, issues=issues)
+     declarations = parse_declarations(document)
+     if historical is not None and (not isinstance(historical, Mapping)
+                                   or set(historical) - {entry['id'] for entry in declarations}):
+@@ -365,3 +376,143 @@ def guard_path(path, route):
+     except OSError:
+         return  # Original route retains its missing/unreadable-input refusal.
+     guard_bytes(raw, source=path, route=route)
++
++
++_NESTED = ContextVar('nested_resolution', default=False)
++
++
++@contextmanager
++def nested_resolution():
++    """Enable tree composition only around a consumer that handles its metadata."""
++    token = _NESTED.set(True)
++    try:
++        yield
++    finally:
++        _NESTED.reset(token)
++
++
++@dataclass
++class _Layer:
++    ids: tuple[str, ...]
++    path: Path
++    document: dict
++    children: list = field(default_factory=list)
++    origins: dict = field(default_factory=dict)
++
++    @property
++    def key(self):
++        return json.dumps(self.ids, ensure_ascii=False, separators=(',', ':'))
++
++    @property
++    def owner(self):
++        return f'includes[{self.key}]' if self.ids else 'model'
++
++
++def _compose_tree(document, *, descriptor, source, historical, issues):
++    root = _Layer((), Path(Path(source).name), document)
++    pending = deque([root])
++    layers = []
++    pins = []
++    seen_paths = {root.path: ()}
++    seen_inodes = set()
++    total = 0
++    if historical is not None and not isinstance(historical, Mapping):
++        _refuse('declaration')
++    while pending:
++        parent = pending.popleft()
++        layers.append(parent)
++        doc = parent.document
++        if structural := _structural(doc):
++            if not parent.ids:
++                raise ModelValidationError(structural)
++            _refuse('invalid-included-model', parent.owner, structural[0].rule_id)
++        if 'includes' not in doc:
++            continue
++        try:
++            entries = parse_declarations(doc)
++        except ModelValidationError as error:
++            if not parent.ids:
++                raise
++            _refuse('declaration', parent.owner, error.issues[0].path)
++        if len(parent.ids) >= 8 or len(pins) + len(entries) > 64:
++            _refuse('size', parent.owner, 'include tree exceeds depth or edge limit')
++        children = []
++        for entry in entries:
++            ids = (*parent.ids, entry['id'])
++            child = _Layer(ids, parent.path.parent / entry['path'], {})
++            try:
++                entry['path'].encode('utf-8')
++                _relative(entry['path'])
++            except (ReferenceInputError, UnicodeError):
++                _refuse('path', child.owner)
++            children.append(child)
++        buffers = []
++        for child in children:
++            cap = min(MAX_MODEL_BYTES, 32 * 1024 * 1024 - total)
++            try:
++                if historical is None:
++                    raw, snapshot = artifacts.read_regular_bounded_at(descriptor, child.path.as_posix(), max_bytes=cap)
++                    inode = (snapshot.device, snapshot.inode)
++                else:
++                    historical_path_at(descriptor, child.path.as_posix())
++                    raw = historical.get(child.key)
++                    if not isinstance(raw, bytes):
++                        _refuse('unresolved', child.owner, 'missing captured dependency')
++                    if len(raw) > cap:
++                        _refuse('size', child.owner)
++                    inode = None
++            except artifacts.ArtifactSizeError:
++                _refuse('size', child.owner)
++            except (artifacts.ArtifactError, ReferenceInputError, OSError):
++                _refuse('unreadable', child.owner)
++            total += len(raw)
++            buffers.append((raw, inode))
++        for child, entry, (raw, _) in zip(children, entries, buffers, strict=True):
++            if hashlib.sha256(raw).hexdigest() != entry['sha256']:
++                _refuse('hash-mismatch', child.owner)
++        for child, entry, (raw, inode) in zip(children, entries, buffers, strict=True):
++            if child.path in seen_paths:
++                prior = seen_paths[child.path]
++                reason = 'cycle' if child.ids[:len(prior)] == prior else 'shared-dependency'
++                _refuse(reason, child.owner)
++            if inode is not None and inode in seen_inodes:
++                _refuse('shared-dependency', child.owner)
++            seen_paths[child.path] = child.ids
++            seen_inodes.add(inode)
++            loaded = parse_included(raw, include_id=child.key, path=str(child.path))
++            mode = loaded.get('source')
++            forbidden = ('reference_populations', 'operations', 'rejected_proposals')
++            if doc.get('version') == 5:
++                forbidden += ('includes', 'fact_type_constraints')
++            for name in forbidden:
++                if name in loaded:
++                    _refuse('forbidden-section', child.owner, name)
++            if isinstance(mode, Mapping) and mode.get('mode') == 'unattended':
++                _refuse('forbidden-section', child.owner, 'unattended source')
++            if doc.get('version') == 5 and loaded.get('version') not in (1, 2, 3, 4):
++                _refuse('invalid-included-model', child.owner, 'version')
++            child.document = loaded
++            pins.append(IncludedFile(child.key, child.path.as_posix(), entry['sha256'],
++                                     loaded.get('version'), loaded.get('model_id'), _clone(mode), raw))
++        parent.children = children
++        pending.extend(children)
++    if historical is not None and set(historical) != {pin.id for pin in pins}:
++        _refuse('declaration', detail='unexpected captured dependency')
++    for layer in reversed(layers):
++        doc = layer.document
++        if layer.children:
++            entries = doc['includes']
++            inherited = {entry['id']: ch.origins for entry, ch in zip(entries, layer.children, strict=True)}
++            doc, origins = _merge(doc, [ch.document for ch in layer.children], entries,
++                                  inherited=inherited, issues=issues if not layer.ids else None)
++        else:
++            origins = [ElementOrigin('model', addr, addr, obj.get('id')) for addr, obj in _ids(doc)]
++        if layer.ids:
++            errors = [i for i in semantic_validate(doc) if i.severity == 'error']
++            if errors:
++                _refuse('invalid-included-model', layer.owner, errors[0].rule_id)
++        layer.document = doc
++        layer.origins = {o.composed_address: ElementOrigin(
++            layer.owner if o.origin == 'model' else o.origin, o.composed_address,
++            o.original_address, o.element_id) for o in origins}
++    return root.document, tuple(root.origins.values()), tuple(pins)
+diff --git a/src/gnd/schema/orm-meta.schema.json b/src/gnd/schema/orm-meta.schema.json
+index 7e286ec3..ae718e34 100644
+--- a/src/gnd/schema/orm-meta.schema.json
++++ b/src/gnd/schema/orm-meta.schema.json
+@@ -15,7 +15,8 @@
+         2,
+         3,
+         4,
+-        5
++        5,
++        6
+       ]
+     },
+     "model_id": {
+@@ -186,7 +187,8 @@
+               2,
+               3,
+               4,
+-              5
++              5,
++              6
+             ]
+           }
+         }
+@@ -203,7 +205,8 @@
+           "version": {
+             "enum": [
+               4,
+-              5
++              5,
++              6
+             ]
+           }
+         }
+@@ -218,7 +221,10 @@
+       "then": {
+         "properties": {
+           "version": {
+-            "const": 5
++            "enum": [
++              5,
++              6
++            ]
+           }
+         }
+       },
+diff --git a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+index 7e286ec3..ae718e34 100644
+--- a/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
++++ b/src/gnd/skills/gnd-orm-core/references/orm-meta.schema.json
+@@ -15,7 +15,8 @@
+         2,
+         3,
+         4,
+-        5
++        5,
++        6
+       ]
+     },
+     "model_id": {
+@@ -186,7 +187,8 @@
+               2,
+               3,
+               4,
+-              5
++              5,
++              6
+             ]
+           }
+         }
+@@ -203,7 +205,8 @@
+           "version": {
+             "enum": [
+               4,
+-              5
++              5,
++              6
+             ]
+           }
+         }
+@@ -218,7 +221,10 @@
+       "then": {
+         "properties": {
+           "version": {
+-            "const": 5
++            "enum": [
++              5,
++              6
++            ]
+           }
+         }
+       },
+diff --git a/src/gnd/skills/gnd-orm-core/references/representation-format.md b/src/gnd/skills/gnd-orm-core/references/representation-format.md
+index a9752f72..4857fbb5 100644
+--- a/src/gnd/skills/gnd-orm-core/references/representation-format.md
++++ b/src/gnd/skills/gnd-orm-core/references/representation-format.md
+@@ -2050,6 +2050,16 @@ sidecar. The command uses the resolved model snapshot for verification. A missin
+ a pair of forged artifacts with mutually consistent digests refuses in input
+ band 3. The root and its includes are required to establish current binding.
+ 
++## Model includes (version 6)
++
++A version-6 paper can import a cluster that imports an area that imports a vocabulary. Use the same three-field include declaration as version 5. Each path is relative to the declaring file's directory. Hash the exact authored bytes of the child. A v6 document may import standalone v1–6 vocabularies and eligible v5 or v6 include-bearing layers. A v5 layer still imports only standalone v1–4 vocabularies. Imported documents must omit operations, rejected proposals and reference populations. At every depth an imported source with unattended mode refuses. An unattended outer root uses the ordinary unattended-root rules.
++
++Sibling include ids are unique within the declaring file. The full sequence of ids identifies an edge. All model declaration ids share the composed namespace. Own declarations precede each child subtree in authored order. An intermediate can use inherited declarations and attach constraints to inherited facts. The original constraints come first, then attachments from the innermost layer out to the paper.
++
++Confined paths use the v5 path rules at each edge. Reaching an ancestor path refuses with `include:cycle`. A repeated file or hard-linked dependency refuses with `include:shared-dependency`. Distinct copies with equal bytes remain subject to ordinary declaration collisions. The limits per resolution are eight edges on a path, eight children per layer, 64 visited edges, 10 MiB per included file and 32 MiB of included bytes in total. The root is separately subject to the model input cap.
++
++Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids. The rooted validation route supports v6. Consumers without nested-model support refuse with `include:unsupported-route`.
++
+ ## Relational mapping (Rmap)
+ 
+ `gnd.rmap.map_model(model)` maps a loaded model to a relational schema by
+diff --git a/tests/test_nested_model_includes.py b/tests/test_nested_model_includes.py
+new file mode 100644
+index 00000000..baeb4c55
+--- /dev/null
++++ b/tests/test_nested_model_includes.py
+@@ -0,0 +1,168 @@
++"""Version 6 tree admission, authenticated origins and bounded resolution."""
++import hashlib
++import json
++import os
++import shutil
++import time
++from pathlib import Path
++
++import pytest
++from support.cli_runner import run_main
++
++from gnd.errors import ModelValidationError
++from gnd.model import load_model
++from gnd.model._includes import nested_resolution
++from gnd.model._validation import MAX_MODEL_BYTES
++
++CORPUS = Path(__file__).resolve().parents[1] / '.gnd-planning/milestones/nested-includes/evidence/NI2'
++
++
++def write(path, document):
++    path.write_text(json.dumps(document))
++    return path
++
++
++def edge(path, identifier):
++    return {'id': identifier, 'path': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
++
++
++def layer(path, children):
++    return write(path, {'version': 6, 'includes': [edge(p, i) for i, p in children]})
++
++
++def leaf(path, version=4):
++    return write(path, {'version': version, 'object_types': [], 'fact_types': []})
++
++
++def resolve(path):
++    with nested_resolution():
++        return load_model(path)
++
++
++def test_layered_corpus(tmp_path):
++    folder = tmp_path / 'tree'
++    shutil.copytree(CORPUS / 'tree', folder)
++    answers = json.loads((CORPUS / 'expected.json').read_bytes())
++    paper = folder / 'paper.orm.json'
++    assert run_main(['validate', str(paper)]).returncode == 0
++    model = resolve(paper)
++    assert len(model._included) == answers['edges']
++    ft = next(ft for ft in model.fact_types if ft['id'] == 'component_imports_component')
++    assert [c['id'] for c in ft['constraints']] == answers['attachment_order']
++    origins = {o.element_id: o for o in model._provenance}
++    for rule, ids in answers['declaring_paths'].items():
++        key = json.dumps(ids, separators=(',', ':'))
++        assert origins[rule].origin == (f'includes[{key}]' if ids else 'model')
++        assert origins[rule].original_address == '$.fact_type_constraints[0].constraints[0]'
++
++
++@pytest.mark.parametrize('version', [1, 2, 3, 4, 5, 6])
++def test_standalone_vocabulary(tmp_path, version):
++    path = leaf(tmp_path / 'leaf.json', version)
++    model = resolve(layer(tmp_path / 'root.json', [('id[]', path)]))
++    assert model._included[0].version == version
++
++
++@pytest.mark.parametrize(('section', 'value'), [('operations', []), ('source', {'mode': 'unattended'})])
++def test_v5_child_cannot_import_forbidden_content(tmp_path, section, value):
++    path = write(tmp_path / 'leaf.json', {'version': 4, 'object_types': [], 'fact_types': [], section: value})
++    area = write(tmp_path / 'area.json', {'version': 5, 'includes': [edge(path, 'child')]})
++    with pytest.raises(ModelValidationError) as exc:
++        resolve(layer(tmp_path / 'paper.json', [('area', area)]))
++    assert exc.value.issues[0].rule_id == 'include:forbidden-section'
++    assert exc.value.issues[0].path == 'includes[["area","child"]]'
++
++
++def test_path_alias_and_distinct_identical_files(tmp_path):
++    a = leaf(tmp_path / 'a.json')
++    b = leaf(tmp_path / 'b.json')
++    root = layer(tmp_path / 'root.json', [('a', a), ('b', b)])
++    assert len(resolve(root)._included) == 2
++    b.unlink()
++    os.link(a, b)
++    with pytest.raises(ModelValidationError, match='include:shared-dependency'):
++        resolve(root)
++    with pytest.raises(ModelValidationError, match='include:shared-dependency'):
++        resolve(layer(root, [('a', a), ('other', a)]))
++
++
++def test_pins_precede_parsing_across_siblings(tmp_path):
++    a = tmp_path / 'a.json'
++    a.write_bytes(b'{')
++    b = leaf(tmp_path / 'b.json')
++    root = layer(tmp_path / 'root.json', [('a', a), ('b', b)])
++    b.write_bytes(b' ')
++    with pytest.raises(ModelValidationError, match='include:hash-mismatch'):
++        resolve(root)
++
++
++def test_depth_and_visit_limits(tmp_path):
++    child = leaf(tmp_path / '0.json')
++    for i in range(1, 10):
++        child = layer(tmp_path / f'{i}.json', [('next', child)])
++        if i == 8:
++            assert len(resolve(child)._included) == 8
++    with pytest.raises(ModelValidationError, match='include:size'):
++        resolve(child)
++    parents = []
++    for i in range(8):
++        children = [(str(j), leaf(tmp_path / f'leaf-{i}-{j}.json')) for j in range(7)]
++        parents.append((str(i), layer(tmp_path / f'area-{i}.json', children)))
++    root = layer(tmp_path / 'paper.json', parents)
++    assert len(resolve(root)._included) == 64
++    first = parents[0][1]
++    doc = json.loads(first.read_bytes())
++    doc['includes'].append(edge(leaf(tmp_path / 'extra.json'), 'extra'))
++    write(first, doc)
++    with pytest.raises(ModelValidationError, match='include:size'):
++        resolve(layer(root, parents))
++
++
++def test_byte_budgets_and_timed_deep_tree(tmp_path):
++    leaves = []
++    for i in range(4):
++        path = leaf(tmp_path / f'pad-{i}.json')
++        with path.open('ab') as stream:
++            stream.write(b' ' * (8 * 1024 * 1024 - path.stat().st_size))
++        leaves.append((str(i), path))
++    direct = layer(tmp_path / 'direct.json', leaves)
++    assert len(resolve(direct)._included) == 4
++    with leaves[0][1].open('ab') as stream:
++        stream.write(b' ')
++    with pytest.raises(ModelValidationError, match='include:size'):
++        resolve(layer(direct, leaves))
++    big = leaves[0][1]
++    with big.open('ab') as stream:
++        stream.write(b' ' * (MAX_MODEL_BYTES - big.stat().st_size))
++    assert resolve(layer(direct, [('only', big)])).version == 6
++    with big.open('ab') as stream:
++        stream.write(b' ')
++    with pytest.raises(ModelValidationError, match='include:size'):
++        resolve(direct)
++    for group in (leaves[1:2], leaves[1:]):
++        child = layer(direct, group)
++        for i in range(7):
++            child = layer(tmp_path / f'n{i}.json', [('below', child)])
++        start = time.monotonic()
++        assert resolve(child).version == 6
++        assert time.monotonic() - start < 30
++
++
++def test_ancestor_path_guard_after_authentication(tmp_path):
++    # Rooted bytes can describe a root whose historical path is reused for a
++    # child. The hash is over the genuine on-disk child, with no fixed point.
++    from gnd.model import load_model_bytes_composed
++
++    child = leaf(tmp_path / 'paper.json')
++    root = {'version': 6, 'includes': [edge(child, 'loop')]}
++    with nested_resolution(), pytest.raises(ModelValidationError, match='include:cycle'):
++        load_model_bytes_composed(json.dumps(root).encode(), source=child, root=tmp_path)
++
++
++def test_interim_flatten_refuses_before_publication(tmp_path):
++    paper = CORPUS / 'tree/paper.orm.json'
++    output = tmp_path / 'out'
++    result = run_main(['flatten', str(paper), '--out', str(output)])
++    assert result.returncode == 3
++    assert b'include:unsupported-route' in result.stderr + result.stdout
++    assert not output.exists()

@@ -279,17 +279,19 @@ def load_bundle(paths, envelope=None):
     for identity, (path, raw) in sorted(roots.items()):
         doc = parse_model_document(raw, source=path)
         includes = parse_declarations(doc) if declares_includes(doc) else []
+        declared_digests = {entry["sha256"] for entry in includes}
+        if doc.get("version") != 6 and (common is not None and common[0] != declared_digests
+                                       or supplied is not None and set(supplied) != declared_digests):
+            raise ValueError("source roots have incompatible pinned includes")
         if supplied is None or not includes:
             history = None
         elif doc.get("version") == 6:
             history = CapturedFiles(supplied, by_digest=True)
         else:
-            if set(supplied) != {e["sha256"] for e in includes}:
-                raise ValueError("source roots have incompatible pinned includes")
             history = {e["id"]: supplied[e["sha256"]] for e in includes}
         model = _composed_view(raw, source=path, root=path.parent, historical=history)
         pin_set = {p.sha256 for p in model._included}
-        signature = ({e['sha256'] for e in includes}, pin_set)
+        signature = (declared_digests, pin_set)
         if common is None:
             common = signature
         if common != signature or supplied is not None and set(supplied) != pin_set:

@@ -1757,11 +1757,16 @@ class EvolutionService:
         # to refuse and hand the gate below a document whose shapes nothing has
         # checked -- where `parameters: 1` raises TypeError instead of returning
         # a refusal.
-        from ._includes import enforce_ownership, provided_history
+        from ._includes import enforce_ownership, guard_nested_repin, provided_history
 
         stage = "current-model"
         before_document = None
         try:
+            if previous_includes is not None:
+                from gnd.model import parse_model_document
+
+                previous_doc = _include_input(parse_model_document, before_bytes, source=self._model_path)
+                _include_input(guard_nested_repin, previous_doc, proposal.operations)
             history = _include_input(provided_history, proposal, previous_includes)
             before_loaded_model, before_document = _load_model_document(
                 before_bytes,

@@ -307,7 +307,9 @@ def _run_validate_raw(
         if coordinate is None:
             document = model.model_dump(exclude={"warnings"})
             if model.version == 6 and model.includes:
-                issues = model_module._model_warnings(document, model._provenance)
+                from gnd.model._documents import model_wire
+
+                issues = model_module._model_warnings(model_wire(model), model._provenance)
             else:
                 issues = model_module.semantic_validate(document)
             errors = [issue for issue in issues if issue.severity == "error"]

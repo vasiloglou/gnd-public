@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from copy import deepcopy
+from pathlib import PurePosixPath
 
 from gnd.address import positional_constraint_ref
 from gnd.artifacts import canonical_json_bytes, sha256_hex
@@ -982,13 +983,25 @@ class Destination:
         pin_ids = {self.names[a] for a, c in self.coords.items() if c["origin"] in self.bundle.pins}
         from gnd.documents import NestedIncludedFile
 
-        prefixes = {}
-        for i, pin in enumerate(self.bundle.sources[0].model._included):
+        mounts = {}
+        inventory = self.bundle.sources[0].model._included
+        for i, pin in enumerate(inventory):
             if isinstance(pin, NestedIncludedFile):
                 outer = pin.id_path[0]
+                original = PurePosixPath(pin.path)
                 if len(pin.id_path) == 1:
-                    prefixes[outer] = f"pins/seed{i}/"
-                path = prefixes[outer] + pin.path
+                    mount = PurePosixPath("pins", f"seed{i}")
+                    mounts[outer] = (original.parent, mount)
+                    occupied = {PurePosixPath(child.path).relative_to(original.parent).parts[0]
+                                for child in inventory if child.id_path[:1] == (outer,) and len(child.id_path) > 1}
+                    suffix = ".json" if original.suffix.lower() == ".json" else ".yaml"
+                    slot = 0
+                    while (name := f"source{slot}{suffix}") in occupied:
+                        slot += 1
+                    path = (mount / name).as_posix()
+                else:
+                    parent, mount = mounts[outer]
+                    path = (mount / original.relative_to(parent)).as_posix()
                 self.files[path] = pin.raw
                 if len(pin.id_path) > 1:
                     continue

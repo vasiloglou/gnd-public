@@ -1648,9 +1648,14 @@ def test_publication_keeps_review_notes_in_source_views(tmp_path, capsys, includ
     pin_sha = hashlib.sha256(pin.read_bytes()).hexdigest()
     edge = {"id": "base", "path": pin.name, "sha256": pin_sha}
     if include_seed == "nested":
-        middle = tmp_path / "higher.json"
-        middle.write_text(json.dumps({"version": 5, "includes": [edge]}))
-        edge = {"id": "base", "path": middle.name, "sha256": hashlib.sha256(middle.read_bytes()).hexdigest()}
+        directory = tmp_path.joinpath(*(["d"] * 31))
+        directory.mkdir(parents=True)
+        child = directory / "source0.json"
+        child.write_bytes(pin.read_bytes())
+        middle = directory / "higher.json"
+        middle.write_text(json.dumps({"version": 5, "includes": [{**edge, "path": child.name}]}))
+        edge = {"id": "base", "path": middle.relative_to(tmp_path).as_posix(),
+                "sha256": hashlib.sha256(middle.read_bytes()).hexdigest()}
     expected = {}
     for path in inputs:
         root = json_file(path)

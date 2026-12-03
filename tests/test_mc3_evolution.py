@@ -83,7 +83,13 @@ def test_nested_repin_refuses_before_writing(work):
     payload['expected_model_sha256'] = sha(path.read_bytes())
     with pytest.raises(EvolutionIncludeError, match='nested re-pin'):
         service(work).preview(read_evolution_proposal_document(payload))
+    with pytest.raises(EvolutionIncludeError, match='nested re-pin'):
+        service(work).preview(read_evolution_proposal_document(payload), previous_includes={'components': b''})
+    write(work / 'repin-only.proposal.json', payload)
+    result = preview(work, 'repin-only.proposal.json', '--previous-include', 'components=missing-input.json')
+    assert result.returncode == 3 and b'nested re-pin' in result.stdout + result.stderr
     assert not (work / 'records').exists()
+    assert not (work / 'preview.json').exists()
 
 
 def test_C01_retained_source_states(work):

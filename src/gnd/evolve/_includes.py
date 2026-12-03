@@ -26,6 +26,12 @@ class IncludeInputError(Exception):
     """An include evolution input, rather than a stale model CAS, was refused."""
 
 
+def guard_nested_repin(document, operations):
+    if isinstance(document, Mapping) and document.get('version') == 6 and any(
+            isinstance(op, EvolutionOperation) and isinstance(op.locator, IncludeLocator) for op in operations):
+        raise IncludeInputError('include:unsupported-route: nested re-pin')
+
+
 def enforce_ownership(model, document, operations) -> None:
     if not isinstance(model, Model) or not isinstance(document, Mapping) or not isinstance(operations, (list, tuple)):
         raise IncludeInputError('invalid include ownership input')
@@ -39,9 +45,7 @@ def enforce_ownership(model, document, operations) -> None:
             if isinstance(item, EvolutionOperation) and isinstance(item.locator, IncludeLocator):
                 raise IncludeInputError('evolve:unattended-repin: ' + item.reference())
     declared = parse_declarations(document)
-    if model.version == 6 and any(isinstance(op, EvolutionOperation) and isinstance(op.locator, IncludeLocator)
-                                  for op in operations):
-        raise IncludeInputError('include:unsupported-route: nested re-pin')
+    guard_nested_repin(document, operations)
     if declared != direct_declarations(model._included):
         raise IncludeInputError('include:unresolved')
     origins = {entry.composed_address: entry for entry in model._provenance}

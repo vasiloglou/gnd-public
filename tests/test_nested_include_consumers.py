@@ -200,3 +200,13 @@ def test_consolidation_descendant_owners_survive_inline_transport(tmp_path):
     bundle['pins'].pop(0)
     write(path, bundle)
     assert finder(path, '--inventory').returncode != 0
+
+
+def test_nested_note_without_optional_rationale_round_trips(tmp_path):
+    from gnd import api
+
+    note = {'text': 'Review this assumption with the author.'}
+    seed = write(tmp_path / 'seed.json', {'version': 4, 'object_types': [], 'fact_types': [], 'deontic_notes': [note]})
+    model = load_model(layer(tmp_path / 'root.json', [('seed', seed)]))
+    assert api.validate(model)['exit_code'] == 0
+    assert json.loads(flatten_model(model).model_bytes)['deontic_notes'] == [note]

@@ -1127,7 +1127,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### evolve.command
-- does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance.
+- does: Run file-based evolution preview, apply, and finalize commands with reviewed identity checks and exact breaking acceptance. Reject v6 re-pin proposals before reading previous-include files.
 - verbs: evolve preview command, evolve apply command, evolve finalize command, evolve summary command, outcome report file, reviewed preview, interactive acceptance, blast radius digest, workspace paths, records root, claim output, preview collision, policy arguments, retry apply, exit code, check-population option, displaying new reading collisions, kind evidence report, substituted fact readings, authenticate and display seed reuse comparisons, display the seed comparison reference type
 - in: Explicit model, proposal, preview or pending paths; workspace and records roots; format and policy options.
 - out: Published preview claims or completed evolution claims, stdout diagnostics, and classified exit codes.
@@ -1965,14 +1965,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### model.json_document
-- does: Normalize parsed model values and serialize validated models for byte intake [json_document, model_wire].
+- does: Normalize parsed model values and serialize validated models for byte intake [json_document, model_wire]. Preserve an omitted optional note rationale in the v6 re-entry document.
 - verbs: model wire, model re-entry serialization, json_document, plain document, JSON values, YAML conversion, canonical input, nonfinite float, string keys, tagged scalar, timestamp refusal, binary refusal, encodable document, model value error, normalize collections, preserve YAML values
 - in: Parsed model document; refusal and JSON-encodable compatibility switches.
 - out: Plain Python document or ModelValueError naming the offending path and value kind.
 - status: canonical
 - modules: src/gnd/model/_documents.py
 - uses: (none)
-- used_by: export.ossie, model.loading, model.ossie_import, witness.schema
+- used_by: cli.api, export.ossie, model.loading, model.ossie_import, witness.schema
 - tests: tests/test_evolve_loading.py
 - notes: Strict JSON-domain conversion, permissive YAML preservation and JSON-encoder compatibility share one recursive walk with explicit switches. gnd.model re-exports json_document. model_wire omits loader-only defaults for re-entry and preserves the historical witness import.
 
@@ -2282,7 +2282,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - out: report dictionaries or complete model review text; optional in-process receipt or session feedback
 - status: canonical
 - modules: src/gnd/api.py
-- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+- uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
 - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
 - part_of: subsystem.check
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py

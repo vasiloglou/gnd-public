@@ -16,19 +16,20 @@ Ownership and authenticated evolution history; resolution stays in model.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `IncludeInputError` | class(Exception) | 25 | An include evolution input, rather than a stale model CAS, was refused. |
-| `enforce_ownership(model, document, operations) -> None` | function | 29 | (no docstring) |
-| `owned_impact(document, changed_ids, *, all_roots) -> tuple` | function | 96 | Conservative semantic dependencies, with one iterative policy for every owned root. |
-| `include_snapshots(model) -> tuple[IncludeSnapshot \| NestedIncludeSnapshot, ...]` | function | 144 | (no docstring) |
-| `historical_bytes(proposal, snapshots) -> dict[str, bytes]` | function | 162 | (no docstring) |
-| `previous_bindings(document, bindings) -> dict[str, str]` | function | 184 | (no docstring) |
-| `AttachmentReplay` | class | 200 | Index authored attachment constraints once; materialize deletions only at the end. |
-| `AttachmentReplay.apply(self, operation)` | method | 228 | (no docstring) |
-| `AttachmentReplay.finish(self)` | method | 272 | (no docstring) |
-| `included_delta(before, candidate) -> frozenset[str]` | function | 284 | (no docstring) |
-| `augment_radius(radius, proposal, before, candidate, changed_ids)` | function | 321 | (no docstring) |
-| `provided_history(proposal, values)` | function | 349 | (no docstring) |
-| `exclude_input_outputs(model_path, declarations, outputs)` | function | 363 | Refuse declared dependency spellings and existing aliases before writing. |
-| `included_hosts(model)` | function | 388 | Verified included fact-type identities for replay and proposal writers. |
+| `guard_nested_repin(document, operations)` | function | 29 | (no docstring) |
+| `enforce_ownership(model, document, operations) -> None` | function | 35 | (no docstring) |
+| `owned_impact(document, changed_ids, *, all_roots) -> tuple` | function | 100 | Conservative semantic dependencies, with one iterative policy for every owned root. |
+| `include_snapshots(model) -> tuple[IncludeSnapshot \| NestedIncludeSnapshot, ...]` | function | 148 | (no docstring) |
+| `historical_bytes(proposal, snapshots) -> dict[str, bytes]` | function | 166 | (no docstring) |
+| `previous_bindings(document, bindings) -> dict[str, str]` | function | 188 | (no docstring) |
+| `AttachmentReplay` | class | 204 | Index authored attachment constraints once; materialize deletions only at the end. |
+| `AttachmentReplay.apply(self, operation)` | method | 232 | (no docstring) |
+| `AttachmentReplay.finish(self)` | method | 276 | (no docstring) |
+| `included_delta(before, candidate) -> frozenset[str]` | function | 288 | (no docstring) |
+| `augment_radius(radius, proposal, before, candidate, changed_ids)` | function | 325 | (no docstring) |
+| `provided_history(proposal, values)` | function | 353 | (no docstring) |
+| `exclude_input_outputs(model_path, declarations, outputs)` | function | 367 | Refuse declared dependency spellings and existing aliases before writing. |
+| `included_hosts(model)` | function | 392 | Verified included fact-type identities for replay and proposal writers. |
 
 ## gnd.evolve.candidates — `src/gnd/evolve/candidates.py`
 Components: evolve.candidates
@@ -300,12 +301,12 @@ Build a destination ORM model and reversible occurrence mappings in memory.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Destination` | class | 31 | (no docstring) |
-| `Destination.allocate(self, proposed)` | method | 221 | (no docstring) |
-| `Destination.generated(self, kind, *parts)` | method | 229 | (no docstring) |
-| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 510 | (no docstring) |
-| `Destination.mapped(self, group)` | method | 613 | (no docstring) |
-| `Destination.build(self, groups)` | method | 850 | (no docstring) |
+| `Destination` | class | 32 | (no docstring) |
+| `Destination.allocate(self, proposed)` | method | 222 | (no docstring) |
+| `Destination.generated(self, kind, *parts)` | method | 230 | (no docstring) |
+| `Destination.carried(self, source, alias, keep, *, witness_rows, target)` | method | 511 | (no docstring) |
+| `Destination.mapped(self, group)` | method | 614 | (no docstring) |
+| `Destination.build(self, groups)` | method | 851 | (no docstring) |
 
 ## gnd.evolve.publication_rules — `src/gnd/evolve/publication_rules.py`
 Components: evolve.consolidation
@@ -344,12 +345,12 @@ Validated, evidence-first model evolution with a raw-byte CAS commit point.
 | `EvolutionService` | class | 1552 | Preview, apply, and finalize one explicit model evolution proposal. |
 | `EvolutionService.seed_snapshot(self, locator, outputs)` | method | 1661 | (no docstring) |
 | `EvolutionService.preview(self, proposal, *, accepted_blast_radius_sha256, policy, populated, shape_…` | method | 1678 | Validate and bind a proposal without changing any publication leaf. |
-| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2270 | Report one staged pending finalization that has no completed record. |
-| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2324 | Refuse to start a *new* evolution over an incomplete published one. |
-| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2346 | Stage immutable evidence and publish only the candidate model CAS. |
-| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2607 | (no docstring) |
-| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2613 | (no docstring) |
-| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2617 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
+| `EvolutionService.pending_finalization(self, proposal_id) -> EvolutionFinalizationState \| None` | method | 2275 | Report one staged pending finalization that has no completed record. |
+| `EvolutionService.refuse_inherited_pending_finalization(self, proposal_id) -> None` | method | 2329 | Refuse to start a *new* evolution over an incomplete published one. |
+| `EvolutionService.apply(self, preview, *, check_population) -> EvolutionFinalizationState` | method | 2351 | Stage immutable evidence and publish only the candidate model CAS. |
+| `EvolutionService.record_path(self, proposal_id) -> Path` | method | 2612 | (no docstring) |
+| `EvolutionService.final_record_file_sha256(self, record) -> str` | method | 2618 | (no docstring) |
+| `EvolutionService.finalize(self, state) -> EvolutionRecord` | method | 2622 | Complete exact post-CAS leaves and publish the immutable D-13 record last. |
 
 ## gnd.evolve.shapes — `src/gnd/evolve/shapes.py`
 Components: evolve.shape_matches

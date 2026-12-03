@@ -1,0 +1,18 @@
+.claude/skills/dev-handoff/scripts/handoff.py:27:1: I001 [*] Import block is un-sorted or un-formatted
+.claude/skills/dev-handoff/scripts/handoff.py:185:14: PLW1510 `subprocess.run` without explicit `check` argument
+.claude/skills/dev-handoff/scripts/handoff.py:1027:16: PLW1510 `subprocess.run` without explicit `check` argument
+.claude/skills/dev-handoff/scripts/handoff.py:1170:13: TRY004 Prefer `TypeError` exception for invalid type
+.claude/skills/dev-handoff/scripts/handoff.py:1238:26: PLW1510 `subprocess.run` without explicit `check` argument
+.claude/skills/dev-handoff/scripts/handoff.py:1300:22: PLW1510 `subprocess.run` without explicit `check` argument
+.claude/skills/process-phase/scripts/review_tool.py:521:22: C408 Unnecessary `dict()` call (rewrite as a literal)
+.codex/skills/dev-handoff/scripts/handoff.py:27:1: I001 [*] Import block is un-sorted or un-formatted
+.codex/skills/dev-handoff/scripts/handoff.py:185:14: PLW1510 `subprocess.run` without explicit `check` argument
+.codex/skills/dev-handoff/scripts/handoff.py:1027:16: PLW1510 `subprocess.run` without explicit `check` argument
+.codex/skills/dev-handoff/scripts/handoff.py:1170:13: TRY004 Prefer `TypeError` exception for invalid type
+.codex/skills/dev-handoff/scripts/handoff.py:1238:26: PLW1510 `subprocess.run` without explicit `check` argument
+.codex/skills/dev-handoff/scripts/handoff.py:1300:22: PLW1510 `subprocess.run` without explicit `check` argument
+.codex/skills/process-phase/scripts/review_tool.py:521:22: C408 Unnecessary `dict()` call (rewrite as a literal)
+tools/check_skill_upgrade.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+tools/check_skill_upgrade.py:34:18: PLW1510 `subprocess.run` without explicit `check` argument
+Found 16 errors.
+[*] 3 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

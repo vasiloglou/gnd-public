@@ -83,7 +83,56 @@ OS_HOME = Path('.gnd-planning/milestones/ossie-interchange')
 AC_HOME = Path('.gnd-planning/milestones/authored-model-consolidation')
 AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
 GR_HOME = Path('.gnd-planning/milestones/goal-based-skills')
+NJ_HOME = Path('.gnd-planning/milestones/numeric-join-discovery')
 RETAINED_DOCUMENT_ORIGINS = {
+    NJ_HOME / 'evidence/benchmark-review-r1-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        '9d6858f71a969d5976c3699488307d5259be5ddf3333183cdec4e667b3d3afeb'),
+    NJ_HOME / 'evidence/benchmark-review-r1-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '8209d813bc60ffcd197a06003c412c28fead455170e6bbf6e33aa8d175ea4512'),
+    NJ_HOME / 'evidence/benchmark-review-r2-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        'da9cfb372c61c05c6c21a3853940a428f5455f15e416189fe9c96a06f59240df'),
+    NJ_HOME / 'evidence/benchmark-review-r2-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '22dc4b2cc7ff68be0d7da8f47938d4eaa350d24611f192d9947850b1ec7c2683'),
+    NJ_HOME / 'evidence/benchmark-review-r3-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        '5f31be29aa387d25b70a7f9a183bec1eb124e21aad4a4563981468a65c789699'),
+    NJ_HOME / 'evidence/benchmark-review-r3-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '9e557e454cd80291fb1cd777d2c7fa9270abaac2ed3325ea00ecaf25fa679036'),
+    NJ_HOME / 'evidence/benchmark-review-r4-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        'df8f130bf3ab444927e27c854340c72f34f432b4011cf9bb883f5070a2ccd4e7'),
+    NJ_HOME / 'evidence/benchmark-review-r4-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '418c3aa67bb3d1776c9cf07b535d1ddfcff33d54ab6330602ec3989ee27bba73'),
+    NJ_HOME / 'evidence/benchmark-review-r5-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        '0baa9b9040607ab7d448a017f91ec6587cf17fe8c4d3775e85846b8a60f5d38c'),
+    NJ_HOME / 'evidence/benchmark-review-r5-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '80ce79c6a3aac85f8eae7c8abee6cb0a066cea7ef399342c46f07182d2c13742'),
+    NJ_HOME / 'evidence/benchmark-review-r6-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        'f8a5157421be8bcb1af14ed622acd715602a3ea71d96d76494fb079cc11039f2'),
+    NJ_HOME / 'evidence/benchmark-review-r6-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '4933386df0cbfdac1fe0e92c7f8898c508b2eef57e0c0936a03aaf87fdd27788'),
+    NJ_HOME / 'evidence/benchmark-review-r7-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        '8c312f78916f0b4bf32f63e422ad4bfcb853136acf6389c185f8ea2ebf07adb7'),
+    NJ_HOME / 'evidence/benchmark-review-r7-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '98a0ec228ec505e0ad6f355b323ce1d616c348f09290bdb2d926bf217b12f2e1'),
+    NJ_HOME / 'evidence/benchmark-review-r9-inputs/numeric-join-discovery-plan.md': (
+        NJ_HOME / 'notes/numeric-join-discovery-plan.md',
+        'e3952358461268fa2cf305baf233236f4df1f8e38d0cddcd0f12cec9a8ef6c4c'),
+    NJ_HOME / 'evidence/benchmark-review-r9-inputs/phase-NJ1-spec.md': (
+        NJ_HOME / 'notes/phase-NJ1-spec.md',
+        '05f4035bd469db1afc7ef4ac2ddc0766f5cf022e1f0fc4588c090ea6372c128f'),
     GR_HOME / 'evidence/plan-review-r1/reviewed-plan.md': (
         GR_HOME / 'notes/goal-based-skills-plan.md',
         '1378efc92b0fb3f75112ef447a35bf4509f91e77cc8e6f1ced70b8aa1276afa3'),

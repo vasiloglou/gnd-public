@@ -1,0 +1,149 @@
+{
+  "versions": {
+    "z3-solver": "5.4.1.0",
+    "python-sat": "1.9.dev25"
+  },
+  "question_pilot": {
+    "training_decisions": [
+      [
+        false,
+        8000,
+        false
+      ],
+      [
+        true,
+        12000,
+        true
+      ]
+    ],
+    "pairs_checked": 6,
+    "enumerated_orders_per_pair": 400,
+    "simulated_interviews": {
+      "gold": [
+        {
+          "tier": "Silver",
+          "dollars": 12000,
+          "simulated_allows_18_percent": false,
+          "remaining": [
+            "gold",
+            "both"
+          ]
+        },
+        {
+          "tier": "Gold",
+          "dollars": 8000,
+          "simulated_allows_18_percent": true,
+          "remaining": [
+            "gold"
+          ]
+        }
+      ],
+      "large_order": [
+        {
+          "tier": "Silver",
+          "dollars": 12000,
+          "simulated_allows_18_percent": true,
+          "remaining": [
+            "large_order",
+            "either"
+          ]
+        },
+        {
+          "tier": "Gold",
+          "dollars": 8000,
+          "simulated_allows_18_percent": false,
+          "remaining": [
+            "large_order"
+          ]
+        }
+      ],
+      "either": [
+        {
+          "tier": "Silver",
+          "dollars": 12000,
+          "simulated_allows_18_percent": true,
+          "remaining": [
+            "large_order",
+            "either"
+          ]
+        },
+        {
+          "tier": "Gold",
+          "dollars": 8000,
+          "simulated_allows_18_percent": true,
+          "remaining": [
+            "either"
+          ]
+        }
+      ],
+      "both": [
+        {
+          "tier": "Silver",
+          "dollars": 12000,
+          "simulated_allows_18_percent": false,
+          "remaining": [
+            "gold",
+            "both"
+          ]
+        },
+        {
+          "tier": "Gold",
+          "dollars": 8000,
+          "simulated_allows_18_percent": false,
+          "remaining": [
+            "both"
+          ]
+        }
+      ]
+    }
+  },
+  "credit_pilot": {
+    "enumerated_states": 1208,
+    "queries": {
+      "base_consistent": {
+        "status": "sat",
+        "enumerated_matches": 506,
+        "generated_witness": {
+          "strategic": true,
+          "net60": true,
+          "review": false,
+          "score": 744
+        }
+      },
+      "reachable_strategic_account": {
+        "status": "sat",
+        "enumerated_matches": 102,
+        "generated_witness": {
+          "strategic": true,
+          "net60": true,
+          "review": false,
+          "score": 700
+        }
+      },
+      "counterexample_to_strategic_requires_700": {
+        "status": "unsat",
+        "enumerated_matches": 0
+      },
+      "reachable_guard_strategic_below_680": {
+        "status": "unsat",
+        "enumerated_matches": 0
+      },
+      "counterexample_to_net60_requires_720": {
+        "status": "sat",
+        "enumerated_matches": 80,
+        "generated_witness": {
+          "strategic": false,
+          "net60": true,
+          "review": false,
+          "score": 700
+        }
+      }
+    },
+    "deletion_checked_conflict": [
+      "account_is_strategic",
+      "account_score_640",
+      "net60_requires_700",
+      "strategic_gets_net60"
+    ]
+  }
+}

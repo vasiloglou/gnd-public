@@ -98,6 +98,7 @@ DEFAULT_SETTINGS = {
     "timeout_minutes": 60,
 }
 SUBJECTS = {
+    "dedup": "independent duplication audit",
     "plan": "the milestone plan",
     "spec": "a phase spec",
     "phase": "a phase's diff",
@@ -299,6 +300,8 @@ def cmd_brief(args, settings) -> int:
         raise Stop("--question is empty")
     if args.base and args.pr is not None:
         raise Stop("--base and --pr are two different diffs: pass one")
+    if args.subject == "dedup" and (len(args.file) != 1 or args.base or args.pr or args.claim):
+        raise Stop("a duplication audit needs exactly one packet file")
     if args.subject == "pr" and args.pr is None:
         raise Stop("--subject pr needs --pr N")
     if args.subject == "phase" and not args.base:
@@ -401,6 +404,14 @@ def cmd_brief(args, settings) -> int:
 
 
 def brief_text(root: Path, out: Path, brief: dict) -> str:
+    if brief["subject"] == "dedup":
+        packet, = brief["files"]
+        return ("# Independent duplication audit\n\n" + brief["question"] +
+                "\n\nRead the packet at `" + packet["path"] + "`. Verify its SHA-256 is `" + packet["sha256"] +
+                "` before relying on it. Inspect only this packet and source definitions needed to identify "
+                "counterparts, using git show at the named candidate commit. Do not read planning records other than the named packet, "
+                "implementation conversations, credential files or environment variables. Do not change files "
+                "or run project code. Return the single fenced JSON object requested above.\n")
     lines = ["# Review brief: {}".format(SUBJECTS[brief["subject"]]), "",
              "You are an independent reviewer, working in a different tool from the one that produced",
              "this work. Nothing here asks you to agree with it. Answer from the files themselves, not",

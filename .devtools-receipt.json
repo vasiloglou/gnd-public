@@ -163,7 +163,7 @@
     ".claude/skills/process-phase/scripts/review_tool.py": {
       "mode": "0o755",
       "origin": "skills/milestone/process-phase/scripts/review_tool.py",
-      "sha256": "4d11f779087fb9172e7bb71f8fad7311d3121e8f95780c9867f95e57e424ad1a"
+      "sha256": "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6"
     },
     ".claude/skills/review-pr/SKILL.md": {
       "mode": "0o644",
@@ -348,7 +348,7 @@
     ".codex/skills/process-phase/scripts/review_tool.py": {
       "mode": "0o755",
       "origin": "skills/milestone/process-phase/scripts/review_tool.py",
-      "sha256": "4d11f779087fb9172e7bb71f8fad7311d3121e8f95780c9867f95e57e424ad1a"
+      "sha256": "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6"
     },
     ".codex/skills/review-pr/SKILL.md": {
       "mode": "0o644",
@@ -398,7 +398,7 @@
     "skills/phase/pytest/phase_selection.py"
   ],
   "source": {
-    "commit": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+    "commit": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
     "dirty": false
   }
 }

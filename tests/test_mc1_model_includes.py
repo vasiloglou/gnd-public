@@ -776,6 +776,20 @@ def test_layered_vocabulary_v5_flatten_and_reinclude(tmp_path):
     ):
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
 
+    other = tmp_path / 'second-flat'
+    second = run_main(['flatten', str(root), '--out', str(other)])
+    assert second.returncode == 0, second.stderr
+    for emitted in (flat, record):
+        assert (other / emitted.name).read_bytes() == emitted.read_bytes()
+    sidecar = json.loads(record.read_bytes())
+    assert sidecar['root_sha256'] == hashlib.sha256(root.read_bytes()).hexdigest()
+    assert sidecar['includes'][0]['sha256'] == hashlib.sha256(vocabulary_path.read_bytes()).hexdigest()
+    assert sidecar['flat_model_sha256'] == hashlib.sha256(flat.read_bytes()).hexdigest()
+    origins = {row['element_id']: row for row in sidecar['origins']}
+    assert origins['component_imports_component']['origin'] == 'includes[vocab]'
+    assert origins['project_no_loops']['origin'] == 'model'
+    assert origins['project_no_loops']['original_address'] == '$.fact_type_constraints[0].constraints[0]'
+
     projected = json.loads(flat.read_bytes())
     assert projected['version'] == 5
     assert projected.pop('rejected_proposals') == []

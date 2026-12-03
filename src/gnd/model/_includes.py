@@ -3,9 +3,13 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import re
+from collections import deque
 from collections.abc import Mapping
-from dataclasses import dataclass
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from itertools import chain
 from pathlib import Path
 from typing import Any, NoReturn
@@ -60,7 +64,7 @@ def declares_includes(document: object) -> bool:
 
 
 def parse_declarations(document: object) -> Declarations:
-    if not isinstance(document, Mapping) or document.get('version') != 5:
+    if not isinstance(document, Mapping) or document.get('version') not in (5, 6):
         _refuse('declaration')
     entries = document.get('includes')
     if not isinstance(entries, list) or not 1 <= len(entries) <= 8:
@@ -129,7 +133,7 @@ def _ids(document):
                     yield f'{address}.constraints[{j}]', constraint
 
 
-def _merge(document, included, declarations, *, issues=None):
+def _merge(document, included, declarations, *, issues=None, inherited=None):
     result = _clone(dict(document))
     origins = {address: ElementOrigin('model', address, address, element.get('id'))
                for address, element in _ids(document)}
@@ -142,7 +146,10 @@ def _merge(document, included, declarations, *, issues=None):
             match = re.match(r'^\$\.([a-z_]+)\[(\d+)\](.*)$', address)
             section, index, rest = match.groups()
             composed = f'$.{section}[{int(index) + offsets[section]}]{rest}'
-            origins[composed] = ElementOrigin(f"includes[{entry['id']}]", composed, address, element.get('id'))
+            prior = inherited[entry['id']][address] if inherited is not None else None
+            origins[composed] = ElementOrigin(
+                prior.origin if prior else f"includes[{entry['id']}]", composed,
+                prior.original_address if prior else address, element.get('id'))
         for i, ft in enumerate(doc.get('fact_types', [])):
             targets[ft['id']] = i + offsets['fact_types']
     result.setdefault('object_types', [])
@@ -181,6 +188,10 @@ def _merge(document, included, declarations, *, issues=None):
 
 
 def compose(document: object, *, descriptor: int, source: str | Path, historical=None, issues=None):
+    if isinstance(document, Mapping) and document.get('version') == 6:
+        if not _NESTED.get():
+            refuse_unsupported('nested model includes')
+        return _compose_tree(document, descriptor=descriptor, source=source, historical=historical, issues=issues)
     declarations = parse_declarations(document)
     if historical is not None and (not isinstance(historical, Mapping)
                                   or set(historical) - {entry['id'] for entry in declarations}):
@@ -365,3 +376,143 @@ def guard_path(path, route):
     except OSError:
         return  # Original route retains its missing/unreadable-input refusal.
     guard_bytes(raw, source=path, route=route)
+
+
+_NESTED = ContextVar('nested_resolution', default=False)
+
+
+@contextmanager
+def nested_resolution():
+    """Enable tree composition only around a consumer that handles its metadata."""
+    token = _NESTED.set(True)
+    try:
+        yield
+    finally:
+        _NESTED.reset(token)
+
+
+@dataclass
+class _Layer:
+    ids: tuple[str, ...]
+    path: Path
+    document: dict
+    children: list = field(default_factory=list)
+    origins: dict = field(default_factory=dict)
+
+    @property
+    def key(self):
+        return json.dumps(self.ids, ensure_ascii=False, separators=(',', ':'))
+
+    @property
+    def owner(self):
+        return f'includes[{self.key}]' if self.ids else 'model'
+
+
+def _compose_tree(document, *, descriptor, source, historical, issues):
+    root = _Layer((), Path(Path(source).name), document)
+    pending = deque([root])
+    layers = []
+    pins = []
+    seen_paths = {root.path: ()}
+    seen_inodes = set()
+    total = 0
+    if historical is not None and not isinstance(historical, Mapping):
+        _refuse('declaration')
+    while pending:
+        parent = pending.popleft()
+        layers.append(parent)
+        doc = parent.document
+        if structural := _structural(doc):
+            if not parent.ids:
+                raise ModelValidationError(structural)
+            _refuse('invalid-included-model', parent.owner, structural[0].rule_id)
+        if 'includes' not in doc:
+            continue
+        try:
+            entries = parse_declarations(doc)
+        except ModelValidationError as error:
+            if not parent.ids:
+                raise
+            _refuse('declaration', parent.owner, error.issues[0].path)
+        if len(parent.ids) >= 8 or len(pins) + len(entries) > 64:
+            _refuse('size', parent.owner, 'include tree exceeds depth or edge limit')
+        children = []
+        for entry in entries:
+            ids = (*parent.ids, entry['id'])
+            child = _Layer(ids, parent.path.parent / entry['path'], {})
+            try:
+                entry['path'].encode('utf-8')
+                _relative(entry['path'])
+            except (ReferenceInputError, UnicodeError):
+                _refuse('path', child.owner)
+            children.append(child)
+        buffers = []
+        for child in children:
+            cap = min(MAX_MODEL_BYTES, 32 * 1024 * 1024 - total)
+            try:
+                if historical is None:
+                    raw, snapshot = artifacts.read_regular_bounded_at(descriptor, child.path.as_posix(), max_bytes=cap)
+                    inode = (snapshot.device, snapshot.inode)
+                else:
+                    historical_path_at(descriptor, child.path.as_posix())
+                    raw = historical.get(child.key)
+                    if not isinstance(raw, bytes):
+                        _refuse('unresolved', child.owner, 'missing captured dependency')
+                    if len(raw) > cap:
+                        _refuse('size', child.owner)
+                    inode = None
+            except artifacts.ArtifactSizeError:
+                _refuse('size', child.owner)
+            except (artifacts.ArtifactError, ReferenceInputError, OSError):
+                _refuse('unreadable', child.owner)
+            total += len(raw)
+            buffers.append((raw, inode))
+        for child, entry, (raw, _) in zip(children, entries, buffers, strict=True):
+            if hashlib.sha256(raw).hexdigest() != entry['sha256']:
+                _refuse('hash-mismatch', child.owner)
+        for child, entry, (raw, inode) in zip(children, entries, buffers, strict=True):
+            if child.path in seen_paths:
+                prior = seen_paths[child.path]
+                reason = 'cycle' if child.ids[:len(prior)] == prior else 'shared-dependency'
+                _refuse(reason, child.owner)
+            if inode is not None and inode in seen_inodes:
+                _refuse('shared-dependency', child.owner)
+            seen_paths[child.path] = child.ids
+            seen_inodes.add(inode)
+            loaded = parse_included(raw, include_id=child.key, path=str(child.path))
+            mode = loaded.get('source')
+            forbidden = ('reference_populations', 'operations', 'rejected_proposals')
+            if doc.get('version') == 5:
+                forbidden += ('includes', 'fact_type_constraints')
+            for name in forbidden:
+                if name in loaded:
+                    _refuse('forbidden-section', child.owner, name)
+            if isinstance(mode, Mapping) and mode.get('mode') == 'unattended':
+                _refuse('forbidden-section', child.owner, 'unattended source')
+            if doc.get('version') == 5 and loaded.get('version') not in (1, 2, 3, 4):
+                _refuse('invalid-included-model', child.owner, 'version')
+            child.document = loaded
+            pins.append(IncludedFile(child.key, child.path.as_posix(), entry['sha256'],
+                                     loaded.get('version'), loaded.get('model_id'), _clone(mode), raw))
+        parent.children = children
+        pending.extend(children)
+    if historical is not None and set(historical) != {pin.id for pin in pins}:
+        _refuse('declaration', detail='unexpected captured dependency')
+    for layer in reversed(layers):
+        doc = layer.document
+        if layer.children:
+            entries = doc['includes']
+            inherited = {entry['id']: ch.origins for entry, ch in zip(entries, layer.children, strict=True)}
+            doc, origins = _merge(doc, [ch.document for ch in layer.children], entries,
+                                  inherited=inherited, issues=issues if not layer.ids else None)
+        else:
+            origins = [ElementOrigin('model', addr, addr, obj.get('id')) for addr, obj in _ids(doc)]
+        if layer.ids:
+            errors = [i for i in semantic_validate(doc) if i.severity == 'error']
+            if errors:
+                _refuse('invalid-included-model', layer.owner, errors[0].rule_id)
+        layer.document = doc
+        layer.origins = {o.composed_address: ElementOrigin(
+            layer.owner if o.origin == 'model' else o.origin, o.composed_address,
+            o.original_address, o.element_id) for o in origins}
+    return root.document, tuple(root.origins.values()), tuple(pins)

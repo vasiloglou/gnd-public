@@ -299,7 +299,10 @@ def _run_validate_raw(
         )
 
     try:
-        model, _ = _resolve_model(model_input)
+        from gnd.model._includes import nested_resolution
+
+        with nested_resolution():
+            model, _ = _resolve_model(model_input)
         if model.reference_populations:
             from gnd.references import resolve_context
 

@@ -1,0 +1,168 @@
+"""Version 6 tree admission, authenticated origins and bounded resolution."""
+import hashlib
+import json
+import os
+import shutil
+import time
+from pathlib import Path
+
+import pytest
+from support.cli_runner import run_main
+
+from gnd.errors import ModelValidationError
+from gnd.model import load_model
+from gnd.model._includes import nested_resolution
+from gnd.model._validation import MAX_MODEL_BYTES
+
+CORPUS = Path(__file__).resolve().parents[1] / '.gnd-planning/milestones/nested-includes/evidence/NI2'
+
+
+def write(path, document):
+    path.write_text(json.dumps(document))
+    return path
+
+
+def edge(path, identifier):
+    return {'id': identifier, 'path': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def layer(path, children):
+    return write(path, {'version': 6, 'includes': [edge(p, i) for i, p in children]})
+
+
+def leaf(path, version=4):
+    return write(path, {'version': version, 'object_types': [], 'fact_types': []})
+
+
+def resolve(path):
+    with nested_resolution():
+        return load_model(path)
+
+
+def test_layered_corpus(tmp_path):
+    folder = tmp_path / 'tree'
+    shutil.copytree(CORPUS / 'tree', folder)
+    answers = json.loads((CORPUS / 'expected.json').read_bytes())
+    paper = folder / 'paper.orm.json'
+    assert run_main(['validate', str(paper)]).returncode == 0
+    model = resolve(paper)
+    assert len(model._included) == answers['edges']
+    ft = next(ft for ft in model.fact_types if ft['id'] == 'component_imports_component')
+    assert [c['id'] for c in ft['constraints']] == answers['attachment_order']
+    origins = {o.element_id: o for o in model._provenance}
+    for rule, ids in answers['declaring_paths'].items():
+        key = json.dumps(ids, separators=(',', ':'))
+        assert origins[rule].origin == (f'includes[{key}]' if ids else 'model')
+        assert origins[rule].original_address == '$.fact_type_constraints[0].constraints[0]'
+
+
+@pytest.mark.parametrize('version', [1, 2, 3, 4, 5, 6])
+def test_standalone_vocabulary(tmp_path, version):
+    path = leaf(tmp_path / 'leaf.json', version)
+    model = resolve(layer(tmp_path / 'root.json', [('id[]', path)]))
+    assert model._included[0].version == version
+
+
+@pytest.mark.parametrize(('section', 'value'), [('operations', []), ('source', {'mode': 'unattended'})])
+def test_v5_child_cannot_import_forbidden_content(tmp_path, section, value):
+    path = write(tmp_path / 'leaf.json', {'version': 4, 'object_types': [], 'fact_types': [], section: value})
+    area = write(tmp_path / 'area.json', {'version': 5, 'includes': [edge(path, 'child')]})
+    with pytest.raises(ModelValidationError) as exc:
+        resolve(layer(tmp_path / 'paper.json', [('area', area)]))
+    assert exc.value.issues[0].rule_id == 'include:forbidden-section'
+    assert exc.value.issues[0].path == 'includes[["area","child"]]'
+
+
+def test_path_alias_and_distinct_identical_files(tmp_path):
+    a = leaf(tmp_path / 'a.json')
+    b = leaf(tmp_path / 'b.json')
+    root = layer(tmp_path / 'root.json', [('a', a), ('b', b)])
+    assert len(resolve(root)._included) == 2
+    b.unlink()
+    os.link(a, b)
+    with pytest.raises(ModelValidationError, match='include:shared-dependency'):
+        resolve(root)
+    with pytest.raises(ModelValidationError, match='include:shared-dependency'):
+        resolve(layer(root, [('a', a), ('other', a)]))
+
+
+def test_pins_precede_parsing_across_siblings(tmp_path):
+    a = tmp_path / 'a.json'
+    a.write_bytes(b'{')
+    b = leaf(tmp_path / 'b.json')
+    root = layer(tmp_path / 'root.json', [('a', a), ('b', b)])
+    b.write_bytes(b' ')
+    with pytest.raises(ModelValidationError, match='include:hash-mismatch'):
+        resolve(root)
+
+
+def test_depth_and_visit_limits(tmp_path):
+    child = leaf(tmp_path / '0.json')
+    for i in range(1, 10):
+        child = layer(tmp_path / f'{i}.json', [('next', child)])
+        if i == 8:
+            assert len(resolve(child)._included) == 8
+    with pytest.raises(ModelValidationError, match='include:size'):
+        resolve(child)
+    parents = []
+    for i in range(8):
+        children = [(str(j), leaf(tmp_path / f'leaf-{i}-{j}.json')) for j in range(7)]
+        parents.append((str(i), layer(tmp_path / f'area-{i}.json', children)))
+    root = layer(tmp_path / 'paper.json', parents)
+    assert len(resolve(root)._included) == 64
+    first = parents[0][1]
+    doc = json.loads(first.read_bytes())
+    doc['includes'].append(edge(leaf(tmp_path / 'extra.json'), 'extra'))
+    write(first, doc)
+    with pytest.raises(ModelValidationError, match='include:size'):
+        resolve(layer(root, parents))
+
+
+def test_byte_budgets_and_timed_deep_tree(tmp_path):
+    leaves = []
+    for i in range(4):
+        path = leaf(tmp_path / f'pad-{i}.json')
+        with path.open('ab') as stream:
+            stream.write(b' ' * (8 * 1024 * 1024 - path.stat().st_size))
+        leaves.append((str(i), path))
+    direct = layer(tmp_path / 'direct.json', leaves)
+    assert len(resolve(direct)._included) == 4
+    with leaves[0][1].open('ab') as stream:
+        stream.write(b' ')
+    with pytest.raises(ModelValidationError, match='include:size'):
+        resolve(layer(direct, leaves))
+    big = leaves[0][1]
+    with big.open('ab') as stream:
+        stream.write(b' ' * (MAX_MODEL_BYTES - big.stat().st_size))
+    assert resolve(layer(direct, [('only', big)])).version == 6
+    with big.open('ab') as stream:
+        stream.write(b' ')
+    with pytest.raises(ModelValidationError, match='include:size'):
+        resolve(direct)
+    for group in (leaves[1:2], leaves[1:]):
+        child = layer(direct, group)
+        for i in range(7):
+            child = layer(tmp_path / f'n{i}.json', [('below', child)])
+        start = time.monotonic()
+        assert resolve(child).version == 6
+        assert time.monotonic() - start < 30
+
+
+def test_ancestor_path_guard_after_authentication(tmp_path):
+    # Rooted bytes can describe a root whose historical path is reused for a
+    # child. The hash is over the genuine on-disk child, with no fixed point.
+    from gnd.model import load_model_bytes_composed
+
+    child = leaf(tmp_path / 'paper.json')
+    root = {'version': 6, 'includes': [edge(child, 'loop')]}
+    with nested_resolution(), pytest.raises(ModelValidationError, match='include:cycle'):
+        load_model_bytes_composed(json.dumps(root).encode(), source=child, root=tmp_path)
+
+
+def test_interim_flatten_refuses_before_publication(tmp_path):
+    paper = CORPUS / 'tree/paper.orm.json'
+    output = tmp_path / 'out'
+    result = run_main(['flatten', str(paper), '--out', str(output)])
+    assert result.returncode == 3
+    assert b'include:unsupported-route' in result.stderr + result.stdout
+    assert not output.exists()

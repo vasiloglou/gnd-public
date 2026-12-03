@@ -2050,6 +2050,16 @@ sidecar. The command uses the resolved model snapshot for verification. A missin
 a pair of forged artifacts with mutually consistent digests refuses in input
 band 3. The root and its includes are required to establish current binding.
 
+## Model includes (version 6)
+
+A version-6 paper can import a cluster that imports an area that imports a vocabulary. Use the same three-field include declaration as version 5. Each path is relative to the declaring file's directory. Hash the exact authored bytes of the child. A v6 document may import standalone v1–6 vocabularies and eligible v5 or v6 include-bearing layers. A v5 layer still imports only standalone v1–4 vocabularies. Imported documents must omit operations, rejected proposals and reference populations. At every depth an imported source with unattended mode refuses. An unattended outer root uses the ordinary unattended-root rules.
+
+Sibling include ids are unique within the declaring file. The full sequence of ids identifies an edge. All model declaration ids share the composed namespace. Own declarations precede each child subtree in authored order. An intermediate can use inherited declarations and attach constraints to inherited facts. The original constraints come first, then attachments from the innermost layer out to the paper.
+
+Confined paths use the v5 path rules at each edge. Reaching an ancestor path refuses with `include:cycle`. A repeated file or hard-linked dependency refuses with `include:shared-dependency`. Distinct copies with equal bytes remain subject to ordinary declaration collisions. The limits per resolution are eight edges on a path, eight children per layer, 64 visited edges, 10 MiB per included file and 32 MiB of included bytes in total. The root is separately subject to the model input cap.
+
+Resolve sibling sets breadth-first in authored order. Check paths, read bounded bytes and verify every sibling digest before parsing those siblings. Validate the complete subtree before incorporating its declarations into its parent. A stale descendant pin reports `include:hash-mismatch` with the full sequence of include ids. The rooted validation route supports v6. Consumers without nested-model support refuse with `include:unsupported-route`.
+
 ## Relational mapping (Rmap)
 
 `gnd.rmap.map_model(model)` maps a loaded model to a relational schema by

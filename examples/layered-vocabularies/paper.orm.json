@@ -1,0 +1,35 @@
+{
+  "version": 6,
+  "model_id": "paper-study",
+  "includes": [
+    {
+      "id": "cluster",
+      "path": "cluster/cluster.orm.json",
+      "sha256": "2b323fb7ddb8ddcce8336856ddeaec9cf9d8a90693cf90b3ca7f0ef47f5403e7"
+    }
+  ],
+  "object_types": [
+    {
+      "id": "paper_repository",
+      "name": "RepositoryUrl",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "work_publishes_repository",
+      "reading": "{WorkId} publishes code at {RepositoryUrl}",
+      "roles": [
+        {
+          "object_type": "work_id",
+          "role_name": "work"
+        },
+        {
+          "object_type": "paper_repository",
+          "role_name": "repository"
+        }
+      ]
+    }
+  ]
+}

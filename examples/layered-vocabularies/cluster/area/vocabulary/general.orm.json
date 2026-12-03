@@ -1,0 +1,28 @@
+{
+  "version": 4,
+  "model_id": "general-bibliography",
+  "object_types": [
+    {
+      "id": "work_id",
+      "name": "WorkId",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "work_cites_work",
+      "reading": "{WorkId} cites {WorkId}",
+      "roles": [
+        {
+          "object_type": "work_id",
+          "role_name": "citing"
+        },
+        {
+          "object_type": "work_id",
+          "role_name": "cited"
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Awaiting owner review.
 
 ## 2. Provenance
 
-Draft r1, 2026-12-03, based on main at `d53a80f1`, [milestone plan](nested-includes-plan.md) §§0–4 and 9–10, issue 416 and its addendum. Project plan review and concrete spec approval are pending.
+Draft r2, 2026-12-03, based on main at `d53a80f1`, [milestone plan](nested-includes-plan.md) §§0–4 and 9–10, issue 416 and its addendum. The full panel reviewed the r1 plan. This updated spec implements its NI1 inventory and evidence recommendations and awaits owner approval.
 
 On the planning baseline, a temporary directory under `/private/tmp` held the pair created by `test_mc1_model_includes.write_case`. The public loader accepted that pair. A fresh v5 wrapper pinned to its root refused `include:forbidden-section: includes`. Running `python -m gnd flatten ROOT --out OUT` returned 0. Pointing the wrapper at the emitted flat bytes with a fresh SHA-256 refused `include:forbidden-section: rejected_proposals`. Removing just the empty rejected-proposals list from the emitted JSON and re-pinning refused `include:invalid-included-model: version`. These are planning observations. NI1 will turn them into regression cases.
 
@@ -34,7 +34,9 @@ Capture executable evidence on the pre-feature baseline and make the version, pr
 | Distinguish root/descendant provenance | `tests/test_vg3_unattended_includes.py`, `model.loading` | Reuse proven fixtures for source status and attachment ownership. |
 | Trace consumers | Representation reference route table, `export.include_roots`, actual Python call sites and CLI dispatch | Record route, version checks, identity/record reader, historical input, existing test and proposed NI3 test for each. |
 
-Add test functions to the two existing direct/flatten suites as needed. Inputs use the current entry shape `{"id":"area","path":"vocab/area.orm.json","sha256":"<64 lowercase hex>"}`. Construct every real digest after serializing bytes. The in-memory derivative for D changes one field at a time, is written as a new test input, and receives a fresh pin. Use existing public loader and CLI signatures. Inventory the format schema, version bounds, version defaults, standalone skill readers, digest producers, validators and consumer refusals in a milestone-local NI1 note. Track unsupported entry points explicitly. Include any relevant cross-model consolidation overlap.
+Add test functions to the two existing direct/flatten suites as needed. Inputs use the current entry shape `{"id":"area","path":"vocab/area.orm.json","sha256":"<64 lowercase hex>"}`. Construct every real digest after serializing bytes. The in-memory derivative for D changes one field at a time, is written as a new test input, and receives a fresh pin. Use existing public loader and CLI signatures. Inventory the format schema, version bounds, version defaults, standalone skill readers, digest producers, validators and consumer refusals in a milestone-local NI1 note. Track unsupported entry points explicitly. Include consolidation ownership and every consumer of origin paths and owner digests. Reconcile the component index with actual call sites. For every route record its current version behavior, wire identity, existing witness, interim v6 refusal and the NI3 test that would authorize support.
+
+Commit the exact fixture bytes or a deterministic generator with pinned byte hashes for cases A–D, the literal edit, CLI invocations and verbatim refusal output. Record a v5 input/record pair for replay. For each §10 decision link evidence and label the ruling or dependency still open. Report observed bytes, depth, fan-out and total edges for the four-layer layout and a representative wide layout. Separate workload measurements from proposed limit tests. NI1 exits when another contributor can regenerate the hashes and refusals, reproduce the route inventory and locate the evidence for each owner decision.
 
 ## 7. Decisions
 

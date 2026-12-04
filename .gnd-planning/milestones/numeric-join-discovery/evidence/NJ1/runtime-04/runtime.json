@@ -1,0 +1,18 @@
+{
+  "archive_sha256": "a88df241e1e842984d700005abc445685a68859b99f95d8bc8aeb61823412eca",
+  "entrypoint": "import sys; sys.path.insert(0,sys.argv.pop(1)); import runpy; runpy.run_module('worker',run_name='__main__',alter_sys=True)",
+  "host": {
+    "hardware": "Apple M5 Max",
+    "interpreter": "493ad32b1020ad9d3bb76e230451f694464d6723cc6c31ed26eb3d2634895a5c",
+    "libpython": "3b3f3eeb5b150aa6ad381cc025d05d8ecb41074b44648b7844795d71af214103",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "stdlib": "c124996b11d8c3cb00be894f67df71a32629a2069fbe0ef4d08e58d2ea3039c7"
+  },
+  "method": "policy",
+  "prefix": 8,
+  "python_flags": [
+    "-I",
+    "-S"
+  ],
+  "row_order": "first occurrence on left"
+}

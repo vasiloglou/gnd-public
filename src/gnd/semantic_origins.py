@@ -26,7 +26,13 @@ class OriginIndex:
         self.exact: dict[tuple[int, Role], _Bucket] = {}
         self.canonical: dict[tuple[tuple[str, str], Role], _Bucket] = {}
         self.paths: dict[int, list[tuple[str | int, ...]]] = {}
-        for index, origin in enumerate(origins):
+        self._indexed = False
+
+    def ensure_indexed(self) -> None:
+        """Build once, on the first lookup that actually needs a witness."""
+        if self._indexed:
+            return
+        for index, origin in enumerate(self.origins):
             self.values.append(origin)
             identity = id(origin.scalar)
             path = origin.path
@@ -51,7 +57,12 @@ class OriginIndex:
                 self.exact.setdefault((identity, role), _Bucket()).indices.append(index)
                 self.canonical.setdefault((canonical, role), _Bucket()).indices.append(index)
 
+        self._indexed = True
+
     def coordinates(self, witness: tuple[tuple[Scalar, ...], ...]) -> set[tuple[str, int]]:
+        if not any(witness):
+            return set()
+        self.ensure_indexed()
         result: set[tuple[str, int]] = set()
         for identity in {id(value) for row in witness for value in row}:
             for path in self.paths.get(identity, ()):
@@ -81,6 +92,7 @@ class OriginSelection:
         return self.index.values[index].admitted_value
 
     def value(self, scalar: Scalar, witness_key: str | None) -> tuple[bool, PublicScalar]:
+        self.index.ensure_indexed()
         role = None if witness_key is None or witness_key.startswith("$") else witness_key
         exact = self.index.exact.get((id(scalar), role))
         if exact is not None:

@@ -2214,7 +2214,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: check.population_structure, check.universe, checker.evaluate, infra.artifacts, infra.bounded_json, infra.report_payloads, model.address, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, semantics.snapshot_adapter, semantics.snapshot_ir
 - used_by: check.service, exp.session_replay, exp.session_runtime, semantics.saved_judgments
 - part_of: subsystem.check
-- tests: tests/test_v71_phase4_successors.py, tests/test_public_v72_status.py
+- tests: tests/test_v71_phase4_successors.py, tests/test_public_v72_status.py, tests/test_lh3_admission_shape.py, tests/test_lh4_admission_rules.py, tests/test_public_admission_schema_mutations.py
 - notes: Validation trusts supplied mechanical judgments and checks their partition against bound facts; it does not reevaluate constraints.
 - reread: 2026-11-26, beside the diff of its modules since bedba9a (code at c304885); still accurate.
 
@@ -2950,7 +2950,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/semantic_origins.py
 - uses: semantics.indexed_rows, semantics.snapshot_adapter, semantics.snapshot_ir
 - used_by: check.snapshot_decision
-- tests: tests/test_m3_origin_index.py
+- tests: tests/test_m3_origin_index.py, tests/test_guarded_corpus.py, tests/test_guarded_timing_batches.py
 - notes: Coordinate indexing and admissible-value selection deliberately use different provenance policies.
 
 

@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-29",
+  "reviewer": "Claude Code",
+  "model": "opus",
+  "mode": "plan",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+  ],
+  "transport": "BRIEF.md on stdin",
+  "approved_scope": "26 files listed in brief.json, owner authorized this Claude review",
+  "brief_sha256": "5b4d5d273c8ef90c9f56d51e6f5b2f71402588ad522c4239ee001a661ce20a31",
+  "review": "independent-review.md",
+  "review_sha256": "c4cfece34505c78b6f3c0386f1052cf6a91d8b2013d842890af866a57a4fb67c",
+  "exit": 0,
+  "verdict": "CHANGES_REQUESTED",
+  "first_attempt": "run.json"
+}

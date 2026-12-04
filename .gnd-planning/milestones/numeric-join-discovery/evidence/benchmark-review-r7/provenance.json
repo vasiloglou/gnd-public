@@ -1,0 +1,8 @@
+{
+  "panel_commit": "6560f4400d0b8273a8e50cf02494313956f72b7c",
+  "plan_sha256": "8c312f78916f0b4bf32f63e422ad4bfcb853136acf6389c185f8ea2ebf07adb7",
+  "context_spec_sha256": "98a0ec228ec505e0ad6f355b323ce1d616c348f09290bdb2d926bf217b12f2e1",
+  "context_spec_is_named_artifact": false,
+  "context_spec_transport": "Separate path and verbatim rubric context for all seats",
+  "prior_panel_run_sha256": "7e9526a5f2b583bfbb8bd8f67aa682ff4cd60dd362b5851e9f8d150a4a28d619"
+}

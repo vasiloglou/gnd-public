@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "reason": "Admission caches role types and stores sparse propagation state, report row views stream, and witness-origin indexing is deferred until lookup. The exact syntax inventory follows these changed expressions and owners.",
+  "predecessor": ".gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json",
+  "predecessor_sha256": "5a837d0e3624c72a4e091472075d426b9e1d56677ac9e859ef3524db49b48b08",
+  "removed": [
+    [
+      "src/gnd/admission.py",
+      "_typed_key",
+      "set[str]",
+      1
+    ],
+    [
+      "src/gnd/admission.py",
+      "build_admission",
+      "blockers[node]",
+      1
+    ],
+    [
+      "src/gnd/admission.py",
+      "build_admission",
+      "opaque_deps[node]",
+      1
+    ],
+    [
+      "src/gnd/admission.py",
+      "build_admission",
+      "own_opaque.get(node, ())",
+      1
+    ],
+    [
+      "src/gnd/output.py",
+      "_row_views",
+      "list[SimpleNamespace]",
+      1
+    ],
+    [
+      "src/gnd/semantic_origins.py",
+      "__init__",
+      "path[-1]",
+      2
+    ],
+    [
+      "src/gnd/semantic_origins.py",
+      "__init__",
+      "tuple[Role, ...]",
+      1
+    ]
+  ],
+  "added": [
+    [
+      "src/gnd/admission.py",
+      "build_admission",
+      "blockers.get(node)",
+      1
+    ],
+    [
+      "src/gnd/admission.py",
+      "build_admission",
+      "opaque_deps.get(node, ())",
+      1
+    ],
+    [
+      "src/gnd/admission.py",
+      "build_admission",
+      "population.facts[node[0]]",
+      1
+    ],
+    [
+      "src/gnd/admission.py",
+      "reference_role",
+      "tuple[str | None, str | None]",
+      1
+    ],
+    [
+      "src/gnd/output.py",
+      "_row_views",
+      "Iterator[SimpleNamespace]",
+      1
+    ],
+    [
+      "src/gnd/semantic_origins.py",
+      "ensure_indexed",
+      "path[-1]",
+      2
+    ],
+    [
+      "src/gnd/semantic_origins.py",
+      "ensure_indexed",
+      "tuple[Role, ...]",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9240,
+  "result_occurrences": 11400
+}

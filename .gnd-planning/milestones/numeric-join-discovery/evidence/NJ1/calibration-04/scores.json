@@ -1,0 +1,1274 @@
+{
+  "descriptive-grid-2-100-0": {
+    "status": "pass",
+    "a_ns": 197700833,
+    "b_ns": 201357375,
+    "normalized": 0.14626168
+  },
+  "descriptive-grid-2-1000-0": {
+    "status": "pass",
+    "a_ns": 271706708,
+    "b_ns": 271461209,
+    "normalized": 0.00981996
+  },
+  "descriptive-grid-2-10000-0": {
+    "status": "pass",
+    "a_ns": 1000139375,
+    "b_ns": 1034118292,
+    "normalized": 0.6794836369680975
+  },
+  "descriptive-grid-4-100-0": {
+    "status": "pass",
+    "a_ns": 214271792,
+    "b_ns": 208458541,
+    "normalized": 0.23253004
+  },
+  "descriptive-grid-4-1000-0": {
+    "status": "pass",
+    "a_ns": 316373791,
+    "b_ns": 316118417,
+    "normalized": 0.01021496
+  },
+  "descriptive-grid-4-10000-0": {
+    "status": "failed",
+    "a_ns": 1329965375,
+    "b_ns": 1422343292,
+    "normalized": 1.3891777746469527
+  },
+  "descriptive-grid-8-100-0": {
+    "status": "pass",
+    "a_ns": 221370833,
+    "b_ns": 208464417,
+    "normalized": 0.51625664
+  },
+  "descriptive-grid-8-1000-0": {
+    "status": "pass",
+    "a_ns": 385460417,
+    "b_ns": 380762625,
+    "normalized": 0.18791168
+  },
+  "descriptive-grid-8-10000-0": {
+    "status": "pass",
+    "a_ns": 2040045416,
+    "b_ns": 1984031917,
+    "normalized": 0.5646431241357898
+  },
+  "descriptive-grid-12-100-0": {
+    "status": "pass",
+    "a_ns": 273752292,
+    "b_ns": 273339542,
+    "normalized": 0.01651
+  },
+  "descriptive-grid-12-1000-0": {
+    "status": "pass",
+    "a_ns": 475405292,
+    "b_ns": 468989250,
+    "normalized": 0.25664168
+  },
+  "descriptive-grid-12-10000-0": {
+    "status": "pass",
+    "a_ns": 2548802417,
+    "b_ns": 2525944708,
+    "normalized": 0.1809834469266617
+  },
+  "narrow-fit-2-100-0": {
+    "status": "pass",
+    "a_ns": 268690917,
+    "b_ns": 258493042,
+    "normalized": 0.407915
+  },
+  "narrow-fit-2-100-1": {
+    "status": "pass",
+    "a_ns": 244317125,
+    "b_ns": 246461375,
+    "normalized": 0.08577
+  },
+  "narrow-fit-2-100-2": {
+    "status": "pass",
+    "a_ns": 275953625,
+    "b_ns": 271209375,
+    "normalized": 0.18977
+  },
+  "narrow-fit-2-100-3": {
+    "status": "pass",
+    "a_ns": 263293583,
+    "b_ns": 263542042,
+    "normalized": 0.00993836
+  },
+  "narrow-fit-2-100-4": {
+    "status": "pass",
+    "a_ns": 280836334,
+    "b_ns": 263778958,
+    "normalized": 0.68229504
+  },
+  "narrow-fit-2-100-5": {
+    "status": "pass",
+    "a_ns": 262541833,
+    "b_ns": 273540000,
+    "normalized": 0.43992668
+  },
+  "narrow-fit-2-100-6": {
+    "status": "pass",
+    "a_ns": 277482625,
+    "b_ns": 263925667,
+    "normalized": 0.54227832
+  },
+  "narrow-fit-2-100-7": {
+    "status": "pass",
+    "a_ns": 265517166,
+    "b_ns": 254879666,
+    "normalized": 0.4255
+  },
+  "narrow-fit-2-100-8": {
+    "status": "pass",
+    "a_ns": 260291042,
+    "b_ns": 260700458,
+    "normalized": 0.01637664
+  },
+  "narrow-fit-2-100-9": {
+    "status": "pass",
+    "a_ns": 254910750,
+    "b_ns": 266399417,
+    "normalized": 0.45954668
+  },
+  "narrow-inconsistent-2-100-0": {
+    "status": "pass",
+    "a_ns": 260863417,
+    "b_ns": 276385542,
+    "normalized": 0.620885
+  },
+  "narrow-inconsistent-2-100-1": {
+    "status": "pass",
+    "a_ns": 269285958,
+    "b_ns": 268905458,
+    "normalized": 0.01522
+  },
+  "narrow-inconsistent-2-100-2": {
+    "status": "pass",
+    "a_ns": 263645000,
+    "b_ns": 270269500,
+    "normalized": 0.26498
+  },
+  "narrow-inconsistent-2-100-3": {
+    "status": "pass",
+    "a_ns": 257074458,
+    "b_ns": 253604708,
+    "normalized": 0.13879
+  },
+  "narrow-inconsistent-2-100-4": {
+    "status": "pass",
+    "a_ns": 281295917,
+    "b_ns": 260853875,
+    "normalized": 0.81768168
+  },
+  "narrow-inconsistent-2-100-5": {
+    "status": "pass",
+    "a_ns": 267169625,
+    "b_ns": 266011917,
+    "normalized": 0.04630832
+  },
+  "narrow-inconsistent-2-100-6": {
+    "status": "pass",
+    "a_ns": 285514000,
+    "b_ns": 279531292,
+    "normalized": 0.23930832
+  },
+  "narrow-inconsistent-2-100-7": {
+    "status": "pass",
+    "a_ns": 279087333,
+    "b_ns": 294481000,
+    "normalized": 0.61574668
+  },
+  "narrow-inconsistent-2-100-8": {
+    "status": "pass",
+    "a_ns": 312906625,
+    "b_ns": 310328584,
+    "normalized": 0.10312164
+  },
+  "narrow-inconsistent-2-100-9": {
+    "status": "pass",
+    "a_ns": 312975292,
+    "b_ns": 306123875,
+    "normalized": 0.27405668
+  },
+  "narrow-fit-2-1000-0": {
+    "status": "pass",
+    "a_ns": 420708458,
+    "b_ns": 410974792,
+    "normalized": 0.38934664
+  },
+  "narrow-fit-2-1000-1": {
+    "status": "failed",
+    "a_ns": 461880958,
+    "b_ns": 430925000,
+    "normalized": 1.23823832
+  },
+  "narrow-fit-2-1000-2": {
+    "status": "pass",
+    "a_ns": 460264708,
+    "b_ns": 459180791,
+    "normalized": 0.04335668
+  },
+  "narrow-fit-2-1000-3": {
+    "status": "pass",
+    "a_ns": 471215125,
+    "b_ns": 477509666,
+    "normalized": 0.25178164
+  },
+  "narrow-fit-2-1000-4": {
+    "status": "pass",
+    "a_ns": 450421250,
+    "b_ns": 458206208,
+    "normalized": 0.31139832
+  },
+  "narrow-fit-2-1000-5": {
+    "status": "pass",
+    "a_ns": 436151666,
+    "b_ns": 429513791,
+    "normalized": 0.265515
+  },
+  "narrow-fit-2-1000-6": {
+    "status": "pass",
+    "a_ns": 405284166,
+    "b_ns": 401045250,
+    "normalized": 0.16955664
+  },
+  "narrow-fit-2-1000-7": {
+    "status": "pass",
+    "a_ns": 416739250,
+    "b_ns": 419155875,
+    "normalized": 0.096665
+  },
+  "narrow-fit-2-1000-8": {
+    "status": "pass",
+    "a_ns": 408580958,
+    "b_ns": 411630709,
+    "normalized": 0.12199004
+  },
+  "narrow-fit-2-1000-9": {
+    "status": "pass",
+    "a_ns": 446022583,
+    "b_ns": 435104583,
+    "normalized": 0.43672
+  },
+  "narrow-inconsistent-2-1000-0": {
+    "status": "pass",
+    "a_ns": 399573542,
+    "b_ns": 395404459,
+    "normalized": 0.16676332
+  },
+  "narrow-inconsistent-2-1000-1": {
+    "status": "pass",
+    "a_ns": 384963834,
+    "b_ns": 396741500,
+    "normalized": 0.47110664
+  },
+  "narrow-inconsistent-2-1000-2": {
+    "status": "failed",
+    "a_ns": 369353375,
+    "b_ns": 335321750,
+    "normalized": 1.361265
+  },
+  "narrow-inconsistent-2-1000-3": {
+    "status": "pass",
+    "a_ns": 343043584,
+    "b_ns": 340155709,
+    "normalized": 0.115515
+  },
+  "narrow-inconsistent-2-1000-4": {
+    "status": "pass",
+    "a_ns": 326946958,
+    "b_ns": 336571042,
+    "normalized": 0.38496336
+  },
+  "narrow-inconsistent-2-1000-5": {
+    "status": "pass",
+    "a_ns": 434264917,
+    "b_ns": 430858167,
+    "normalized": 0.13627
+  },
+  "narrow-inconsistent-2-1000-6": {
+    "status": "pass",
+    "a_ns": 442662625,
+    "b_ns": 448352125,
+    "normalized": 0.22758
+  },
+  "narrow-inconsistent-2-1000-7": {
+    "status": "pass",
+    "a_ns": 436602584,
+    "b_ns": 419575792,
+    "normalized": 0.68107168
+  },
+  "narrow-inconsistent-2-1000-8": {
+    "status": "pass",
+    "a_ns": 454405000,
+    "b_ns": 437975042,
+    "normalized": 0.65719832
+  },
+  "narrow-inconsistent-2-1000-9": {
+    "status": "pass",
+    "a_ns": 473141250,
+    "b_ns": 473182709,
+    "normalized": 0.00165836
+  },
+  "narrow-fit-4-100-0": {
+    "status": "pass",
+    "a_ns": 400622833,
+    "b_ns": 408791667,
+    "normalized": 0.32675336
+  },
+  "narrow-fit-4-100-1": {
+    "status": "pass",
+    "a_ns": 417741792,
+    "b_ns": 421576875,
+    "normalized": 0.15340332
+  },
+  "narrow-fit-4-100-2": {
+    "status": "pass",
+    "a_ns": 402219500,
+    "b_ns": 385547250,
+    "normalized": 0.66689
+  },
+  "narrow-fit-4-100-3": {
+    "status": "pass",
+    "a_ns": 335041042,
+    "b_ns": 352336042,
+    "normalized": 0.6918
+  },
+  "narrow-fit-4-100-4": {
+    "status": "pass",
+    "a_ns": 251978000,
+    "b_ns": 258806250,
+    "normalized": 0.27313
+  },
+  "narrow-fit-4-100-5": {
+    "status": "pass",
+    "a_ns": 256852042,
+    "b_ns": 265399250,
+    "normalized": 0.34188832
+  },
+  "narrow-fit-4-100-6": {
+    "status": "pass",
+    "a_ns": 339039125,
+    "b_ns": 327744125,
+    "normalized": 0.4518
+  },
+  "narrow-fit-4-100-7": {
+    "status": "pass",
+    "a_ns": 363134042,
+    "b_ns": 368573708,
+    "normalized": 0.21758664
+  },
+  "narrow-fit-4-100-8": {
+    "status": "pass",
+    "a_ns": 408547542,
+    "b_ns": 410054000,
+    "normalized": 0.06025832
+  },
+  "narrow-fit-4-100-9": {
+    "status": "pass",
+    "a_ns": 372149375,
+    "b_ns": 377311750,
+    "normalized": 0.206495
+  },
+  "narrow-inconsistent-4-100-0": {
+    "status": "pass",
+    "a_ns": 391478167,
+    "b_ns": 400313125,
+    "normalized": 0.35339832
+  },
+  "narrow-inconsistent-4-100-1": {
+    "status": "pass",
+    "a_ns": 397654500,
+    "b_ns": 402440875,
+    "normalized": 0.191455
+  },
+  "narrow-inconsistent-4-100-2": {
+    "status": "pass",
+    "a_ns": 399652333,
+    "b_ns": 379081833,
+    "normalized": 0.82282
+  },
+  "narrow-inconsistent-4-100-3": {
+    "status": "pass",
+    "a_ns": 310994625,
+    "b_ns": 298482750,
+    "normalized": 0.500475
+  },
+  "narrow-inconsistent-4-100-4": {
+    "status": "pass",
+    "a_ns": 208978709,
+    "b_ns": 216046875,
+    "normalized": 0.28272664
+  },
+  "narrow-inconsistent-4-100-5": {
+    "status": "pass",
+    "a_ns": 242555958,
+    "b_ns": 232957166,
+    "normalized": 0.38395168
+  },
+  "narrow-inconsistent-4-100-6": {
+    "status": "pass",
+    "a_ns": 217183833,
+    "b_ns": 208221917,
+    "normalized": 0.35847664
+  },
+  "narrow-inconsistent-4-100-7": {
+    "status": "pass",
+    "a_ns": 219024500,
+    "b_ns": 220981333,
+    "normalized": 0.07827332
+  },
+  "narrow-inconsistent-4-100-8": {
+    "status": "pass",
+    "a_ns": 253680625,
+    "b_ns": 252451625,
+    "normalized": 0.04916
+  },
+  "narrow-inconsistent-4-100-9": {
+    "status": "pass",
+    "a_ns": 228542083,
+    "b_ns": 219828375,
+    "normalized": 0.34854832
+  },
+  "narrow-fit-4-1000-0": {
+    "status": "pass",
+    "a_ns": 343865583,
+    "b_ns": 331551333,
+    "normalized": 0.49257
+  },
+  "narrow-fit-4-1000-1": {
+    "status": "pass",
+    "a_ns": 353032000,
+    "b_ns": 360647167,
+    "normalized": 0.30460668
+  },
+  "narrow-fit-4-1000-2": {
+    "status": "pass",
+    "a_ns": 345928417,
+    "b_ns": 358098042,
+    "normalized": 0.486785
+  },
+  "narrow-fit-4-1000-3": {
+    "status": "pass",
+    "a_ns": 347390875,
+    "b_ns": 347120750,
+    "normalized": 0.010805
+  },
+  "narrow-fit-4-1000-4": {
+    "status": "pass",
+    "a_ns": 352642833,
+    "b_ns": 366181333,
+    "normalized": 0.54154
+  },
+  "narrow-fit-4-1000-5": {
+    "status": "pass",
+    "a_ns": 352341417,
+    "b_ns": 355131125,
+    "normalized": 0.11158832
+  },
+  "narrow-fit-4-1000-6": {
+    "status": "pass",
+    "a_ns": 340386250,
+    "b_ns": 338797250,
+    "normalized": 0.06356
+  },
+  "narrow-fit-4-1000-7": {
+    "status": "pass",
+    "a_ns": 349041167,
+    "b_ns": 348852625,
+    "normalized": 0.00754168
+  },
+  "narrow-fit-4-1000-8": {
+    "status": "pass",
+    "a_ns": 337687709,
+    "b_ns": 342136958,
+    "normalized": 0.17796996
+  },
+  "narrow-fit-4-1000-9": {
+    "status": "pass",
+    "a_ns": 323434667,
+    "b_ns": 323817250,
+    "normalized": 0.01530332
+  },
+  "narrow-inconsistent-4-1000-0": {
+    "status": "pass",
+    "a_ns": 279891916,
+    "b_ns": 284577167,
+    "normalized": 0.18741004
+  },
+  "narrow-inconsistent-4-1000-1": {
+    "status": "pass",
+    "a_ns": 286018625,
+    "b_ns": 285379834,
+    "normalized": 0.02555164
+  },
+  "narrow-inconsistent-4-1000-2": {
+    "status": "pass",
+    "a_ns": 280078959,
+    "b_ns": 284934125,
+    "normalized": 0.19420664
+  },
+  "narrow-inconsistent-4-1000-3": {
+    "status": "pass",
+    "a_ns": 309472625,
+    "b_ns": 324208334,
+    "normalized": 0.58942836
+  },
+  "narrow-inconsistent-4-1000-4": {
+    "status": "pass",
+    "a_ns": 330158375,
+    "b_ns": 323809792,
+    "normalized": 0.25394332
+  },
+  "narrow-inconsistent-4-1000-5": {
+    "status": "pass",
+    "a_ns": 297085500,
+    "b_ns": 297068791,
+    "normalized": 0.00066836
+  },
+  "narrow-inconsistent-4-1000-6": {
+    "status": "pass",
+    "a_ns": 252211292,
+    "b_ns": 251662000,
+    "normalized": 0.02197168
+  },
+  "narrow-inconsistent-4-1000-7": {
+    "status": "pass",
+    "a_ns": 240495917,
+    "b_ns": 240199875,
+    "normalized": 0.01184168
+  },
+  "narrow-inconsistent-4-1000-8": {
+    "status": "pass",
+    "a_ns": 245813417,
+    "b_ns": 251926875,
+    "normalized": 0.24453832
+  },
+  "narrow-inconsistent-4-1000-9": {
+    "status": "pass",
+    "a_ns": 252948000,
+    "b_ns": 251688167,
+    "normalized": 0.05039332
+  },
+  "wide-fit-8-1000-0": {
+    "status": "failed",
+    "a_ns": 345679209,
+    "b_ns": 391180708,
+    "normalized": 1.82005996
+  },
+  "wide-fit-8-1000-1": {
+    "status": "pass",
+    "a_ns": 328493584,
+    "b_ns": 330578542,
+    "normalized": 0.08339832
+  },
+  "wide-fit-8-1000-2": {
+    "status": "pass",
+    "a_ns": 327220709,
+    "b_ns": 329657959,
+    "normalized": 0.09749
+  },
+  "wide-fit-8-1000-3": {
+    "status": "pass",
+    "a_ns": 326415291,
+    "b_ns": 333491458,
+    "normalized": 0.28304668
+  },
+  "wide-fit-8-1000-4": {
+    "status": "pass",
+    "a_ns": 331368417,
+    "b_ns": 329327042,
+    "normalized": 0.081655
+  },
+  "wide-fit-8-1000-5": {
+    "status": "pass",
+    "a_ns": 491700875,
+    "b_ns": 514574500,
+    "normalized": 0.914945
+  },
+  "wide-fit-8-1000-6": {
+    "status": "pass",
+    "a_ns": 339129791,
+    "b_ns": 363266292,
+    "normalized": 0.96546004
+  },
+  "wide-fit-8-1000-7": {
+    "status": "pass",
+    "a_ns": 369944375,
+    "b_ns": 362491750,
+    "normalized": 0.298105
+  },
+  "wide-fit-8-1000-8": {
+    "status": "failed",
+    "a_ns": 419581875,
+    "b_ns": 375191375,
+    "normalized": 1.77562
+  },
+  "wide-fit-8-1000-9": {
+    "status": "pass",
+    "a_ns": 328439959,
+    "b_ns": 331929583,
+    "normalized": 0.13958496
+  },
+  "wide-inconsistent-8-1000-0": {
+    "status": "pass",
+    "a_ns": 300358542,
+    "b_ns": 304201084,
+    "normalized": 0.15370168
+  },
+  "wide-inconsistent-8-1000-1": {
+    "status": "pass",
+    "a_ns": 336983750,
+    "b_ns": 324600834,
+    "normalized": 0.49531664
+  },
+  "wide-inconsistent-8-1000-2": {
+    "status": "pass",
+    "a_ns": 347406125,
+    "b_ns": 361085875,
+    "normalized": 0.54719
+  },
+  "wide-inconsistent-8-1000-3": {
+    "status": "failed",
+    "a_ns": 507714500,
+    "b_ns": 454362291,
+    "normalized": 2.13408836
+  },
+  "wide-inconsistent-8-1000-4": {
+    "status": "pass",
+    "a_ns": 314913291,
+    "b_ns": 339617083,
+    "normalized": 0.98815168
+  },
+  "wide-inconsistent-8-1000-5": {
+    "status": "pass",
+    "a_ns": 329129208,
+    "b_ns": 335646166,
+    "normalized": 0.26067832
+  },
+  "wide-inconsistent-8-1000-6": {
+    "status": "pass",
+    "a_ns": 326495375,
+    "b_ns": 331703917,
+    "normalized": 0.20834168
+  },
+  "wide-inconsistent-8-1000-7": {
+    "status": "pass",
+    "a_ns": 312838000,
+    "b_ns": 302238542,
+    "normalized": 0.42397832
+  },
+  "wide-inconsistent-8-1000-8": {
+    "status": "pass",
+    "a_ns": 301266083,
+    "b_ns": 308897292,
+    "normalized": 0.30524836
+  },
+  "wide-inconsistent-8-1000-9": {
+    "status": "pass",
+    "a_ns": 308435458,
+    "b_ns": 314449791,
+    "normalized": 0.24057332
+  },
+  "wide-fit-8-10000-0": {
+    "status": "pass",
+    "a_ns": 1630444125,
+    "b_ns": 1614458833,
+    "normalized": 0.19802662877809038
+  },
+  "wide-fit-8-10000-1": {
+    "status": "pass",
+    "a_ns": 3125697834,
+    "b_ns": 3071162334,
+    "normalized": 0.3551456684412437
+  },
+  "wide-fit-8-10000-2": {
+    "status": "pass",
+    "a_ns": 3308495959,
+    "b_ns": 3300682209,
+    "normalized": 0.04734627271110304
+  },
+  "wide-fit-8-10000-3": {
+    "status": "failed",
+    "a_ns": 3723763666,
+    "b_ns": 3930856542,
+    "normalized": 1.1122772258125364
+  },
+  "wide-fit-8-10000-4": {
+    "status": "pass",
+    "a_ns": 3478496625,
+    "b_ns": 3524449042,
+    "normalized": 0.26420848978112776
+  },
+  "wide-fit-8-10000-5": {
+    "status": "pass",
+    "a_ns": 3606029250,
+    "b_ns": 3549279542,
+    "normalized": 0.3197815631508238
+  },
+  "wide-fit-8-10000-6": {
+    "status": "pass",
+    "a_ns": 3252624458,
+    "b_ns": 3317256792,
+    "normalized": 0.39741651601391237
+  },
+  "wide-fit-8-10000-7": {
+    "status": "failed",
+    "a_ns": 2319691125,
+    "b_ns": 2530251709,
+    "normalized": 1.8154191455123148
+  },
+  "wide-fit-8-10000-8": {
+    "status": "failed",
+    "a_ns": 2098684708,
+    "b_ns": 2310027917,
+    "normalized": 2.0140539281043828
+  },
+  "wide-fit-8-10000-9": {
+    "status": "failed",
+    "a_ns": 1975193625,
+    "b_ns": 1790096208,
+    "normalized": 2.068016413562505
+  },
+  "wide-inconsistent-8-10000-0": {
+    "status": "pass",
+    "a_ns": 1581537792,
+    "b_ns": 1567210750,
+    "normalized": 0.18283491227966628
+  },
+  "wide-inconsistent-8-10000-1": {
+    "status": "pass",
+    "a_ns": 1593520292,
+    "b_ns": 1525124500,
+    "normalized": 0.8969207694191523
+  },
+  "wide-inconsistent-8-10000-2": {
+    "status": "pass",
+    "a_ns": 1461750875,
+    "b_ns": 1461576459,
+    "normalized": 0.0023866832135396344
+  },
+  "wide-inconsistent-8-10000-3": {
+    "status": "failed",
+    "a_ns": 1563276208,
+    "b_ns": 1422310041,
+    "normalized": 1.9822143265035137
+  },
+  "wide-inconsistent-8-10000-4": {
+    "status": "pass",
+    "a_ns": 1428601000,
+    "b_ns": 1438368792,
+    "normalized": 0.1367462573524728
+  },
+  "wide-inconsistent-8-10000-5": {
+    "status": "pass",
+    "a_ns": 1274998375,
+    "b_ns": 1240342917,
+    "normalized": 0.5588044648784817
+  },
+  "wide-inconsistent-8-10000-6": {
+    "status": "pass",
+    "a_ns": 1270400791,
+    "b_ns": 1259967750,
+    "normalized": 0.16560806417465843
+  },
+  "wide-inconsistent-8-10000-7": {
+    "status": "pass",
+    "a_ns": 1234251417,
+    "b_ns": 1230849833,
+    "normalized": 0.055272120266843305
+  },
+  "wide-inconsistent-8-10000-8": {
+    "status": "failed",
+    "a_ns": 1421545583,
+    "b_ns": 1531543250,
+    "normalized": 1.5475784711435454
+  },
+  "wide-inconsistent-8-10000-9": {
+    "status": "failed",
+    "a_ns": 1605633834,
+    "b_ns": 1757048542,
+    "normalized": 1.886042817406151
+  },
+  "wide-fit-12-1000-0": {
+    "status": "pass",
+    "a_ns": 467805709,
+    "b_ns": 476972584,
+    "normalized": 0.366675
+  },
+  "wide-fit-12-1000-1": {
+    "status": "failed",
+    "a_ns": 507892750,
+    "b_ns": 482413208,
+    "normalized": 1.01918168
+  },
+  "wide-fit-12-1000-2": {
+    "status": "pass",
+    "a_ns": 424831209,
+    "b_ns": 411804541,
+    "normalized": 0.52106672
+  },
+  "wide-fit-12-1000-3": {
+    "status": "pass",
+    "a_ns": 372567625,
+    "b_ns": 373584083,
+    "normalized": 0.04065832
+  },
+  "wide-fit-12-1000-4": {
+    "status": "pass",
+    "a_ns": 416534708,
+    "b_ns": 418386709,
+    "normalized": 0.07408004
+  },
+  "wide-fit-12-1000-5": {
+    "status": "pass",
+    "a_ns": 432054708,
+    "b_ns": 415267917,
+    "normalized": 0.67147164
+  },
+  "wide-fit-12-1000-6": {
+    "status": "pass",
+    "a_ns": 411357166,
+    "b_ns": 418352833,
+    "normalized": 0.27982668
+  },
+  "wide-fit-12-1000-7": {
+    "status": "pass",
+    "a_ns": 405227750,
+    "b_ns": 409160166,
+    "normalized": 0.15729664
+  },
+  "wide-fit-12-1000-8": {
+    "status": "pass",
+    "a_ns": 417969750,
+    "b_ns": 401994000,
+    "normalized": 0.63903
+  },
+  "wide-fit-12-1000-9": {
+    "status": "pass",
+    "a_ns": 416919083,
+    "b_ns": 417926917,
+    "normalized": 0.04031336
+  },
+  "wide-inconsistent-12-1000-0": {
+    "status": "pass",
+    "a_ns": 364988584,
+    "b_ns": 376836875,
+    "normalized": 0.47393164
+  },
+  "wide-inconsistent-12-1000-1": {
+    "status": "pass",
+    "a_ns": 359764125,
+    "b_ns": 360426167,
+    "normalized": 0.02648168
+  },
+  "wide-inconsistent-12-1000-2": {
+    "status": "pass",
+    "a_ns": 363110792,
+    "b_ns": 358994458,
+    "normalized": 0.16465336
+  },
+  "wide-inconsistent-12-1000-3": {
+    "status": "pass",
+    "a_ns": 387049958,
+    "b_ns": 378139666,
+    "normalized": 0.35641168
+  },
+  "wide-inconsistent-12-1000-4": {
+    "status": "pass",
+    "a_ns": 370466125,
+    "b_ns": 367675792,
+    "normalized": 0.11161332
+  },
+  "wide-inconsistent-12-1000-5": {
+    "status": "pass",
+    "a_ns": 368912208,
+    "b_ns": 367492625,
+    "normalized": 0.05678332
+  },
+  "wide-inconsistent-12-1000-6": {
+    "status": "pass",
+    "a_ns": 359998959,
+    "b_ns": 365240125,
+    "normalized": 0.20964664
+  },
+  "wide-inconsistent-12-1000-7": {
+    "status": "pass",
+    "a_ns": 365800083,
+    "b_ns": 355093166,
+    "normalized": 0.42827668
+  },
+  "wide-inconsistent-12-1000-8": {
+    "status": "pass",
+    "a_ns": 360680500,
+    "b_ns": 359756125,
+    "normalized": 0.036975
+  },
+  "wide-inconsistent-12-1000-9": {
+    "status": "pass",
+    "a_ns": 353235250,
+    "b_ns": 375117500,
+    "normalized": 0.87529
+  },
+  "wide-fit-12-10000-0": {
+    "status": "pass",
+    "a_ns": 1961187417,
+    "b_ns": 1943915333,
+    "normalized": 0.1777040769912997
+  },
+  "wide-fit-12-10000-1": {
+    "status": "pass",
+    "a_ns": 1938751458,
+    "b_ns": 1915326333,
+    "normalized": 0.24460714183685794
+  },
+  "wide-fit-12-10000-2": {
+    "status": "pass",
+    "a_ns": 1939241209,
+    "b_ns": 1928587291,
+    "normalized": 0.11048416682737541
+  },
+  "wide-fit-12-10000-3": {
+    "status": "pass",
+    "a_ns": 1910016583,
+    "b_ns": 1934939375,
+    "normalized": 0.2609693781909955
+  },
+  "wide-fit-12-10000-4": {
+    "status": "pass",
+    "a_ns": 1924258416,
+    "b_ns": 1923747334,
+    "normalized": 0.00531340047590678
+  },
+  "wide-fit-12-10000-5": {
+    "status": "pass",
+    "a_ns": 1926368958,
+    "b_ns": 1920388958,
+    "normalized": 0.06227905003398796
+  },
+  "wide-fit-12-10000-6": {
+    "status": "pass",
+    "a_ns": 1967208875,
+    "b_ns": 1950775542,
+    "normalized": 0.1684799983000812
+  },
+  "wide-fit-12-10000-7": {
+    "status": "pass",
+    "a_ns": 1939122959,
+    "b_ns": 1977923791,
+    "normalized": 0.40018949618346505
+  },
+  "wide-fit-12-10000-8": {
+    "status": "pass",
+    "a_ns": 1916650833,
+    "b_ns": 1949309042,
+    "normalized": 0.3407841265368339
+  },
+  "wide-fit-12-10000-9": {
+    "status": "pass",
+    "a_ns": 1915556958,
+    "b_ns": 1920757125,
+    "normalized": 0.05429404725641157
+  },
+  "wide-inconsistent-12-10000-0": {
+    "status": "pass",
+    "a_ns": 1610090750,
+    "b_ns": 1601277375,
+    "normalized": 0.11007930465513509
+  },
+  "wide-inconsistent-12-10000-1": {
+    "status": "pass",
+    "a_ns": 1554222291,
+    "b_ns": 1559450416,
+    "normalized": 0.06727641252186879
+  },
+  "wide-inconsistent-12-10000-2": {
+    "status": "pass",
+    "a_ns": 1556844958,
+    "b_ns": 1553041791,
+    "normalized": 0.04897700785696372
+  },
+  "wide-inconsistent-12-10000-3": {
+    "status": "pass",
+    "a_ns": 1613295375,
+    "b_ns": 1605472750,
+    "normalized": 0.09744948956623524
+  },
+  "wide-inconsistent-12-10000-4": {
+    "status": "pass",
+    "a_ns": 1530471167,
+    "b_ns": 1561461292,
+    "normalized": 0.40497496023719604
+  },
+  "wide-inconsistent-12-10000-5": {
+    "status": "pass",
+    "a_ns": 1559094583,
+    "b_ns": 1551885208,
+    "normalized": 0.09291118908583604
+  },
+  "wide-inconsistent-12-10000-6": {
+    "status": "pass",
+    "a_ns": 1553735667,
+    "b_ns": 1551521916,
+    "normalized": 0.0285365095674227
+  },
+  "wide-inconsistent-12-10000-7": {
+    "status": "pass",
+    "a_ns": 1606290375,
+    "b_ns": 1605946416,
+    "normalized": 0.004283567578259722
+  },
+  "wide-inconsistent-12-10000-8": {
+    "status": "pass",
+    "a_ns": 1625086625,
+    "b_ns": 1616073000,
+    "normalized": 0.111549725785902
+  },
+  "wide-inconsistent-12-10000-9": {
+    "status": "pass",
+    "a_ns": 1622350625,
+    "b_ns": 1624626667,
+    "normalized": 0.02805857087767325
+  },
+  "decision-S1-8-1000-0": {
+    "status": "pass",
+    "a_ns": 332932083,
+    "b_ns": 334695334,
+    "normalized": 0.07053004
+  },
+  "decision-S1-8-1000-1": {
+    "status": "pass",
+    "a_ns": 334116417,
+    "b_ns": 336109875,
+    "normalized": 0.07973832
+  },
+  "decision-S1-8-1000-2": {
+    "status": "pass",
+    "a_ns": 337158167,
+    "b_ns": 332504166,
+    "normalized": 0.18616004
+  },
+  "decision-S1-8-1000-3": {
+    "status": "pass",
+    "a_ns": 330928917,
+    "b_ns": 329259625,
+    "normalized": 0.06677168
+  },
+  "decision-S1-8-1000-4": {
+    "status": "pass",
+    "a_ns": 323686875,
+    "b_ns": 325390083,
+    "normalized": 0.06812832
+  },
+  "decision-S1-8-1000-5": {
+    "status": "pass",
+    "a_ns": 320710750,
+    "b_ns": 321316583,
+    "normalized": 0.02423332
+  },
+  "decision-S1-8-1000-6": {
+    "status": "pass",
+    "a_ns": 321161375,
+    "b_ns": 323036000,
+    "normalized": 0.074985
+  },
+  "decision-S1-8-1000-7": {
+    "status": "pass",
+    "a_ns": 322764917,
+    "b_ns": 322678708,
+    "normalized": 0.00344836
+  },
+  "decision-S1-8-1000-8": {
+    "status": "pass",
+    "a_ns": 320669667,
+    "b_ns": 321327375,
+    "normalized": 0.02630832
+  },
+  "decision-S1-8-1000-9": {
+    "status": "pass",
+    "a_ns": 323028750,
+    "b_ns": 323309458,
+    "normalized": 0.01122832
+  },
+  "decision-S2-12-1000-0": {
+    "status": "pass",
+    "a_ns": 370923625,
+    "b_ns": 370520417,
+    "normalized": 0.01612832
+  },
+  "decision-S2-12-1000-1": {
+    "status": "pass",
+    "a_ns": 360075166,
+    "b_ns": 363023959,
+    "normalized": 0.11795172
+  },
+  "decision-S2-12-1000-2": {
+    "status": "pass",
+    "a_ns": 369163500,
+    "b_ns": 368425667,
+    "normalized": 0.02951332
+  },
+  "decision-S2-12-1000-3": {
+    "status": "pass",
+    "a_ns": 369661375,
+    "b_ns": 369075500,
+    "normalized": 0.023435
+  },
+  "decision-S2-12-1000-4": {
+    "status": "pass",
+    "a_ns": 370360167,
+    "b_ns": 366032167,
+    "normalized": 0.17312
+  },
+  "decision-S2-12-1000-5": {
+    "status": "pass",
+    "a_ns": 369761125,
+    "b_ns": 367529583,
+    "normalized": 0.08926168
+  },
+  "decision-S2-12-1000-6": {
+    "status": "pass",
+    "a_ns": 371385458,
+    "b_ns": 369211416,
+    "normalized": 0.08696168
+  },
+  "decision-S2-12-1000-7": {
+    "status": "pass",
+    "a_ns": 363889709,
+    "b_ns": 370368042,
+    "normalized": 0.25913332
+  },
+  "decision-S2-12-1000-8": {
+    "status": "pass",
+    "a_ns": 373746500,
+    "b_ns": 374089458,
+    "normalized": 0.01371832
+  },
+  "decision-S2-12-1000-9": {
+    "status": "pass",
+    "a_ns": 380664583,
+    "b_ns": 376352875,
+    "normalized": 0.17246832
+  },
+  "decision-C1-12-10000-0": {
+    "status": "pass",
+    "a_ns": 414826125,
+    "b_ns": 412051709,
+    "normalized": 0.11097664
+  },
+  "decision-C1-12-10000-1": {
+    "status": "pass",
+    "a_ns": 419244875,
+    "b_ns": 418273958,
+    "normalized": 0.03883668
+  },
+  "decision-C1-12-10000-2": {
+    "status": "pass",
+    "a_ns": 419798792,
+    "b_ns": 414566417,
+    "normalized": 0.209295
+  },
+  "decision-C1-12-10000-3": {
+    "status": "pass",
+    "a_ns": 420868000,
+    "b_ns": 412141084,
+    "normalized": 0.34907664
+  },
+  "decision-C1-12-10000-4": {
+    "status": "pass",
+    "a_ns": 423742375,
+    "b_ns": 422169833,
+    "normalized": 0.06290168
+  },
+  "decision-C1-12-10000-5": {
+    "status": "pass",
+    "a_ns": 408287333,
+    "b_ns": 408097250,
+    "normalized": 0.00760332
+  },
+  "decision-C1-12-10000-6": {
+    "status": "pass",
+    "a_ns": 409302375,
+    "b_ns": 413890208,
+    "normalized": 0.18351332
+  },
+  "decision-C1-12-10000-7": {
+    "status": "pass",
+    "a_ns": 419737958,
+    "b_ns": 415936250,
+    "normalized": 0.15206832
+  },
+  "decision-C1-12-10000-8": {
+    "status": "pass",
+    "a_ns": 411906375,
+    "b_ns": 413469500,
+    "normalized": 0.062525
+  },
+  "decision-C1-12-10000-9": {
+    "status": "pass",
+    "a_ns": 417148375,
+    "b_ns": 415008334,
+    "normalized": 0.08560164
+  },
+  "decision-C2-12-10000-0": {
+    "status": "failed",
+    "a_ns": 2273618041,
+    "b_ns": 2485860166,
+    "normalized": 1.8669989520900359
+  },
+  "decision-C2-12-10000-1": {
+    "status": "pass",
+    "a_ns": 2414629167,
+    "b_ns": 2416361583,
+    "normalized": 0.014349333832924747
+  },
+  "decision-C2-12-10000-2": {
+    "status": "pass",
+    "a_ns": 2512147208,
+    "b_ns": 2507602666,
+    "normalized": 0.0362461091752564
+  },
+  "decision-C2-12-10000-3": {
+    "status": "pass",
+    "a_ns": 2806294750,
+    "b_ns": 2830091666,
+    "normalized": 0.1695966968544555
+  },
+  "decision-C2-12-10000-4": {
+    "status": "failed",
+    "a_ns": 2805260708,
+    "b_ns": 2608692916,
+    "normalized": 1.5070213193310944
+  },
+  "decision-C2-12-10000-5": {
+    "status": "pass",
+    "a_ns": 2881990250,
+    "b_ns": 2847247417,
+    "normalized": 0.2440450576410164
+  },
+  "decision-C2-12-10000-6": {
+    "status": "pass",
+    "a_ns": 2785540833,
+    "b_ns": 2724592292,
+    "normalized": 0.4473956795587969
+  },
+  "decision-C2-12-10000-7": {
+    "status": "pass",
+    "a_ns": 2679209166,
+    "b_ns": 2679266417,
+    "normalized": 0.0004273723808244093
+  },
+  "decision-C2-12-10000-8": {
+    "status": "pass",
+    "a_ns": 2464511458,
+    "b_ns": 2455748750,
+    "normalized": 0.07136485766306508
+  },
+  "decision-C2-12-10000-9": {
+    "status": "pass",
+    "a_ns": 2477131250,
+    "b_ns": 2372410833,
+    "normalized": 0.8828185704039904
+  }
+}

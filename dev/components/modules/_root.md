@@ -39,7 +39,7 @@ Read-only occurrence admission projection for a completed check report.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `build_admission(model, population, report, *, max_cells) -> dict[str, list[dict[str, Any]]]` | function | 69 | Partition asserted occurrences using typed joins and completed verdicts. |
-| `wire_verdicts(payload, report, population, model) -> None` | function | 207 | Put typed occurrence addresses on v10 without touching old report rows. |
+| `wire_verdicts(payload, report, population, model) -> None` | function | 217 | Put typed occurrence addresses on v10 without touching old report rows. |
 
 ## gnd.admission_validation — `src/gnd/admission_validation.py`
 Components: check.admission
@@ -837,9 +837,9 @@ Components: infra.text_output
 | --- | --- | --- | --- |
 | `print_baseline(block) -> None` | function | 238 | The ``--baseline`` summary, with the warning for keys that move when rules are inserted. |
 | `print_vacuous_acceptance(payload) -> None` | function | 254 | The ``--allow-vacuous`` closing line, when the option accepted a vacuous rule. |
-| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 336 | The check layout from a payload's rows: the one home of this text. |
-| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 522 | The walk layout from a ``transition`` block's rows: the one home of this text. |
-| `extraction_line(extraction) -> str` | function | 583 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
+| `render_check_rows(payload, declared, *, show_reason) -> list[str]` | function | 332 | The check layout from a payload's rows: the one home of this text. |
+| `render_transition_rows(block, *, post, show_reason) -> list[str]` | function | 512 | The walk layout from a ``transition`` block's rows: the one home of this text. |
+| `extraction_line(extraction) -> str` | function | 573 | ``EXTRACTION: state=<state>[ (<reason>)]``: the one home of verify's extraction line. |
 
 ## gnd.patterns — `src/gnd/patterns.py`
 Components: semantics.ground_atoms
@@ -1114,9 +1114,10 @@ Ephemeral ordered witness-origin indexes over typed snapshot observations.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `OriginIndex` | class | 22 | (no docstring) |
-| `OriginIndex.coordinates(self, witness) -> set[tuple[str, int]]` | method | 54 | (no docstring) |
-| `OriginSelection` | class | 63 | (no docstring) |
-| `OriginSelection.value(self, scalar, witness_key) -> tuple[bool, PublicScalar]` | method | 83 | (no docstring) |
+| `OriginIndex.ensure_indexed(self) -> None` | method | 31 | Build once, on the first lookup that actually needs a witness. |
+| `OriginIndex.coordinates(self, witness) -> set[tuple[str, int]]` | method | 62 | (no docstring) |
+| `OriginSelection` | class | 74 | (no docstring) |
+| `OriginSelection.value(self, scalar, witness_key) -> tuple[bool, PublicScalar]` | method | 94 | (no docstring) |
 
 ## gnd.semantic_registry — `src/gnd/semantic_registry.py`
 Components: check.branches

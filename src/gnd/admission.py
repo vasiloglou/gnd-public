@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict, deque
+from functools import cache
 from typing import Any
 
 from gnd.checker import CheckReport
@@ -25,12 +26,11 @@ def _fact_ref(node: Coordinate) -> dict[str, Any]:
 
 
 def _typed_key(
-    value: Any, object_type: str, model: Model, reference_value_types: set[str],
+    value: Any, value_type: str | None, primitive: str | None,
 ) -> TypedKey | None:
-    value_type = resolve_reference_value_type(object_type, model)
-    if value_type is None or value_type not in reference_value_types:
+    if value_type is None:
         return None
-    scalar = canonical_scalar(value, resolve_primitive(value_type, model))
+    scalar = canonical_scalar(value, primitive)
     if scalar is None or isinstance(scalar, Opaque):
         return None
     return value_type, scalar.identity_kind, scalar.token
@@ -80,6 +80,14 @@ def build_admission(
         for row in model.object_types
         if isinstance(row.get("reference"), dict) and row["reference"].get("value_type") is not None
     }
+
+    @cache
+    def reference_role(object_type: str) -> tuple[str | None, str | None]:
+        value_type = resolve_reference_value_type(object_type, model)
+        if value_type not in reference_value_types:
+            return None, None
+        return value_type, resolve_primitive(value_type, model)
+
     nodes = sorted(
         (fact_type_id, index)
         for fact_type_id, rows in population.facts.items()
@@ -105,7 +113,7 @@ def build_admission(
             if isinstance(value, dict) and set(value) == {"$opaque"}:
                 opaque.add((fact_type_id, index, role_name))
                 continue
-            key = _typed_key(value, object_type, model, reference_value_types)
+            key = _typed_key(value, *reference_role(object_type))
             if key is None:
                 continue
             node_keys.add(key)
@@ -113,8 +121,10 @@ def build_admission(
                 value_index[key].add(node)
             else:
                 entity_keys[node].add(key)
-        keys[node] = node_keys
-        own_opaque[node] = opaque
+        if node_keys:
+            keys[node] = node_keys
+        if opaque:
+            own_opaque[node] = opaque
         for key in node_keys:
             typed_index[(fact_type_id, key)].add(node)
 
@@ -139,8 +149,8 @@ def build_admission(
         for source in sources:
             source_groups[source].add(group)
 
-    blockers: dict[Coordinate, set[str]] = {node: set() for node in nodes}
-    opaque_deps = {node: set(own_opaque.get(node, ())) for node in nodes}
+    blockers: dict[Coordinate, set[str]] = defaultdict(set)
+    opaque_deps = defaultdict(set, own_opaque)
     for verdict, refs in _verdict_refs(report, population, model):
         if verdict.verdict not in {"fail", "unchecked"}:
             continue
@@ -148,14 +158,14 @@ def build_admission(
             continue
         for ref in refs:
             node = (str(ref["fact_type"]), int(ref["index"]))
-            if node in blockers:
+            if node[0] in population.facts and 0 <= node[1] < len(population.facts[node[0]]):
                 blockers[node].add(verdict.constraint_ref)
 
     cells = sum(len(v) for v in blockers.values()) + sum(len(v) for v in opaque_deps.values())
     if max_cells is not None and cells > max_cells:
         raise ValueError("admission propagation exceeds cell cap")
-    queue = deque(nodes)
-    queued = set(nodes)
+    queue = deque(dict.fromkeys((*blockers, *opaque_deps)))
+    queued = set(queue)
     group_blockers: dict[GroupKey, set[str]] = defaultdict(set)
     group_opaque: dict[GroupKey, set[OpaqueLocation]] = defaultdict(set)
     while queue:
@@ -184,7 +194,7 @@ def build_admission(
     admitted: list[dict[str, Any]] = []
     blocked: list[dict[str, Any]] = []
     for node in nodes:
-        if blockers[node]:
+        if blockers.get(node):
             blocked.append(
                 {
                     "fact_ref": _fact_ref(node),
@@ -197,7 +207,7 @@ def build_admission(
                     "fact_ref": _fact_ref(node),
                     "opaque_deps": [
                         {"fact_ref": _fact_ref((fact_type_id, index)), "role": role}
-                        for fact_type_id, index, role in sorted(opaque_deps[node])
+                        for fact_type_id, index, role in sorted(opaque_deps.get(node, ()))
                     ],
                 }
             )

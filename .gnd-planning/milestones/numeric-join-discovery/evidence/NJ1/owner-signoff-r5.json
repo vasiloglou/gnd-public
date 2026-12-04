@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "authority": "owner, in this conversation",
+  "decision": "approved",
+  "approved_manifest": "701e85688b5bf0f16458d446373f0669f4254f18e95c7894efa1cc55b50e84f2",
+  "signoff_brief_sha256": "e7165bd2c4f3a75d6fb3c05536e84d08b8f73d869796e750edf307bdb4e243c5",
+  "certificate_bundle_sha256": "9cb10028722a21ca521cb921a6b45c0bfb3c284fc23f92f705b88991d1b62773",
+  "approved_cells": [
+    "S1",
+    "S2",
+    "C1",
+    "C2"
+  ],
+  "workloads": [
+    "refund/payment",
+    "ledger reconciliation"
+  ],
+  "caps": {
+    "rss_bytes": 536870912,
+    "wall_ns": 30000000000
+  },
+  "owner_statement": "I approve the held-out manifest 701e8568, the refund/payment and ledger-reconciliation workloads, all four decision cells, and the 30-second / 512 MiB limits."
+}

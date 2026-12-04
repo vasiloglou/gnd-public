@@ -3055,9 +3055,6 @@
                   }
                 }
               ]
-            },
-            "admission": {
-              "$ref": "#/$defs/admission"
             }
           },
           "not": {
@@ -4909,9 +4906,6 @@
                   }
                 }
               ]
-            },
-            "admission": {
-              "$ref": "#/$defs/admission"
             }
           },
           "not": {

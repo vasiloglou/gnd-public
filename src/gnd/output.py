@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from itertools import islice
 from types import SimpleNamespace
 from typing import Any
@@ -283,14 +283,13 @@ def _text(value: Any) -> str:
     return "<non-text>"
 
 
-def _row_views(rows: Any) -> list[SimpleNamespace]:
+def _row_views(rows: Any) -> Iterator[SimpleNamespace]:
     """Verdict rows as attribute views, total over any payload value.
 
     The line formatters read attributes; a payload row is a mapping that may be
     missing keys or carry non-text values (the renderer is total over any
     mapping, design rule 1). Anything that is not a mapping is skipped.
     """
-    views = []
     for row in _rows(rows):
         if not isinstance(row, Mapping):
             continue
@@ -300,25 +299,22 @@ def _row_views(rows: Any) -> list[SimpleNamespace]:
             if isinstance(f, Mapping)
         ]
         ref = row.get("constraint_ref", "")
-        views.append(
-            SimpleNamespace(
-                verdict=_text(row.get("verdict")),
-                modality=_text(row.get("modality")),
-                # Kept as supplied when it is a plain key, so a ``declared`` lookup
-                # by the caller's own reference still finds its entry.
-                # (An integer too long to print becomes the placeholder.)
-                constraint_ref=(
-                    ref
-                    if isinstance(ref, str) or (isinstance(ref, int) and _text(ref) != "<number>")
-                    else _text(ref)
-                ),
-                derivation_ref=_text(row.get("derivation_ref")),
-                message=_text(row.get("message")),
-                reason_code=_text(row.get("reason_code")),
-                findings=findings,
-            )
+        yield SimpleNamespace(
+            verdict=_text(row.get("verdict")),
+            modality=_text(row.get("modality")),
+            # Kept as supplied when it is a plain key, so a ``declared`` lookup
+            # by the caller's own reference still finds its entry.
+            # (An integer too long to print becomes the placeholder.)
+            constraint_ref=(
+                ref
+                if isinstance(ref, str) or (isinstance(ref, int) and _text(ref) != "<number>")
+                else _text(ref)
+            ),
+            derivation_ref=_text(row.get("derivation_ref")),
+            message=_text(row.get("message")),
+            reason_code=_text(row.get("reason_code")),
+            findings=findings,
         )
-    return views
 
 
 def _with_reason(lines: list[str], view: SimpleNamespace, show_reason: bool) -> list[str]:
@@ -347,24 +343,18 @@ def render_check_rows(
     ``counts`` and ``coverage`` and nothing else, never the unprojected report
     object, and is total over any mapping.
     """
-    views = _row_views(payload.get("verdicts"))
-    blocking = [v for v in views if v.modality == "alethic" and v.verdict != "pass"]
-    advisory = [v for v in views if v.modality == "deontic" and v.verdict != "pass"]
-    lines = ["BLOCKING (alethic)"]
-    for verdict in blocking:
-        lines.extend(_with_reason(_identified_verdict_lines(verdict, declared), verdict, show_reason))
-    if not blocking:
-        lines.append("  (none)")
-    lines.append("ADVISORY (deontic)")
-    for verdict in advisory:
-        lines.extend(_with_reason(_identified_verdict_lines(verdict, declared), verdict, show_reason))
-    if not advisory:
-        lines.append("  (none)")
-    derivations = _row_views(payload.get("derivations"))
-    if derivations:
-        lines.append("DERIVATIONS (alethic)")
-        for verdict in derivations:
-            lines.extend(_with_reason(_derivation_verdict_lines(verdict), verdict, show_reason))
+    blocking, advisory = [], []
+    for verdict in _row_views(payload.get("verdicts")):
+        if verdict.verdict == "pass" or verdict.modality not in ("alethic", "deontic"):
+            continue
+        section = blocking if verdict.modality == "alethic" else advisory
+        section.extend(_with_reason(_identified_verdict_lines(verdict, declared), verdict, show_reason))
+    lines = ["BLOCKING (alethic)", *(blocking or ["  (none)"]),
+             "ADVISORY (deontic)", *(advisory or ["  (none)"])]
+    for index, verdict in enumerate(_row_views(payload.get("derivations"))):
+        if index == 0:
+            lines.append("DERIVATIONS (alethic)")
+        lines.extend(_with_reason(_derivation_verdict_lines(verdict), verdict, show_reason))
     counts = payload.get("counts")
     counts = counts if isinstance(counts, Mapping) else {}
     count = {key: _text(counts.get(key, 0)) for key in ("pass", "fail", "warning", "unchecked", "vacuous")}

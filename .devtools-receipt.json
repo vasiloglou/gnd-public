@@ -414,6 +414,16 @@
       "mode": "0o644",
       "origin": "settings",
       "sha256": "6709d595912c0983dd74f7b0f33f845402e2c885c0e2ad72b18c0e1b2beb8a8a"
+    },
+    "scripts/python_reach.orm.json": {
+      "mode": "0o644",
+      "origin": "skills/components/scripts/python_reach.orm.json",
+      "sha256": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1"
+    },
+    "scripts/python_reach.py": {
+      "mode": "0o644",
+      "origin": "skills/components/scripts/python_reach.py",
+      "sha256": "d095246b0c5c5e3e7cc47d5db21f929f226e64446c8991e095a8fb01323271c6"
     }
   },
   "shipped": [

@@ -119,3 +119,11 @@ extra_source_dirs = ["tools"]
 docs_dir = "dev/components"
 script_path = "scripts/components_index.py"
 verb_list = "shared"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.py"
+dest = "scripts/python_reach.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.orm.json"
+dest = "scripts/python_reach.orm.json"

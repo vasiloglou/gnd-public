@@ -219,12 +219,18 @@ LOCAL_SKILL_FILES: frozenset[str] = frozenset(
         # Later dev-tools deliveries: the components rules check, the
         # process-phase review tool, and the handle-issue skill (PR 198).
         ".claude/skills/components/references/rules.md",
+        ".claude/skills/components/references/reach.md",
+        ".claude/skills/components/scripts/python_reach.py",
+        ".claude/skills/components/scripts/python_reach.orm.json",
         ".claude/skills/components/scripts/rules_check.py",
         ".claude/skills/process-phase/references/review-tool.md",
         ".claude/skills/process-phase/scripts/review_tool.py",
         ".claude/skills/handle-issue/SKILL.md",
         ".claude/skills/handle-issue/agents/openai.yaml",
         ".codex/skills/components/references/rules.md",
+        ".codex/skills/components/references/reach.md",
+        ".codex/skills/components/scripts/python_reach.py",
+        ".codex/skills/components/scripts/python_reach.orm.json",
         ".codex/skills/components/scripts/rules_check.py",
         ".codex/skills/process-phase/references/review-tool.md",
         ".codex/skills/process-phase/scripts/review_tool.py",

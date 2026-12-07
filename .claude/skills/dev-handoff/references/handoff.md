@@ -27,9 +27,9 @@ the script records it, marks the sections that level needs, and sets how strict
 `check` is.
 
 ```bash
-python3 <tool> write --from claude --to claude --machine same    # level 1
-python3 <tool> write --from claude --to codex --machine same     # level 2
-python3 <tool> write --from claude --to codex --machine new      # level 3
+.devtools/bin/dvt-python <tool> write --from claude --to claude --machine same    # level 1
+.devtools/bin/dvt-python <tool> write --from claude --to codex --machine same     # level 2
+.devtools/bin/dvt-python <tool> write --from claude --to codex --machine new      # level 3
 ```
 
 `--to` is `claude`, `codex`, `gemini`, `human` or `any`. `--from` names who is
@@ -84,10 +84,10 @@ checkout directly, over ssh with rsync for another machine. Nothing ignored is
 ever added to git.
 
 ```bash
-python3 <tool> ignored                                   # what exists here, by kind
-python3 <tool> carry --dest buildbox:~/work/app          # the plan (dry run)
-python3 <tool> carry --dest buildbox:~/work/app --yes    # copy with rsync over ssh
-python3 <tool> carry --dest ../app-second --yes          # another checkout, same machine
+.devtools/bin/dvt-python <tool> ignored                                   # what exists here, by kind
+.devtools/bin/dvt-python <tool> carry --dest buildbox:~/work/app          # the plan (dry run)
+.devtools/bin/dvt-python <tool> carry --dest buildbox:~/work/app --yes    # copy with rsync over ssh
+.devtools/bin/dvt-python <tool> carry --dest ../app-second --yes          # another checkout, same machine
 ```
 
 | Kind | Meaning | Carried |
@@ -173,7 +173,7 @@ The note adds to a workflow's own records; it replaces none of them.
 ## New machine
 
 Clone, switch to the work branch, run the project's setup command, then
-`python3 <tool> takeover`, which includes the machine checks (`doctor` runs them
+`.devtools/bin/dvt-python <tool> takeover`, which includes the machine checks (`doctor` runs them
 alone). It reports the git remote, the base branch, which assistants are on
 PATH, and what the project's settings name: tools, the environment the checkout
 needs, and key files. It reports only whether a key file exists and never reads

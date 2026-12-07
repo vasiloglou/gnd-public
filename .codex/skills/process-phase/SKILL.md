@@ -1,13 +1,17 @@
 ---
 name: process-phase
-description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and stop for its owner gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
 ---
 
 # Process Phase
 
-At the start of work, when the project takes the `coders` skill, run
-`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+Resolve auto intake before optional coder maintenance. In auto mode, skip the version
+probe unless maintenance was selected. Nested phases reuse the milestone's choice
+and probe result. In manual mode, or for selected maintenance when due, run
+the following if the project takes the `coders` skill:
+`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
 Run an update only with the owner's explicit choice of tool and command. A probe
@@ -25,6 +29,18 @@ searched and reused (step 1), the index changes with the code (step 3), and its
 check against the phase's changed files is a gate in the record (step 6). A
 project with no index skips all three; nothing else in this skill depends on it.
 
+## Reachability evidence for enabled projects
+
+Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
+
+A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
+
+## Python safety contract evidence
+
+For projects with an enabled `.devtools/python-safety.json`, run the delivered `python_contracts.py begin --target TARGET --state PHASE-SAFETY-START.json --trusted` before edits. Retain the exact start file and its Git ref with the phase. Stage the intended product and verification inputs before `python_contracts.py phase --target TARGET --state PHASE-SAFETY-START.json --output PHASE-SAFETY-REPORT.json --trusted`. Use the project test interpreter through `--python`. List this command and its exit in the phase record.
+
+A previous report is a recovery hint. A fresh checkout can inspect it with `--inspect --prior REPORT`; inspection does not execute the cases and cannot satisfy the phase gate. Restore a missing start ref from the originating checkout. A standalone PR uses its own cumulative merge base.
+
 ## Summary
 
 **What:** one phase of a milestone, executed end to end under the plan's
@@ -37,8 +53,8 @@ names; this table is the contract.
 | # | Step | Produces | Stops? |
 |---|---|---|---|
 | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
-| 1 | **Spec** | `notes/phase-N-spec.md` | **STOP** |
-| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | **STOP** |
+| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
+| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
 | 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
 | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
 | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
@@ -64,6 +80,39 @@ names; this table is the contract.
 - Work that one of the project's own workflow skills owns
   (`references/project.md` names any). A phase record's `skill:` field says so
   explicitly
+
+## Auto intake
+
+Resolve the named milestone or standalone phase and read the owner’s current
+instructions. An existing intake for that scope, or evidence the scoped run already
+started, makes this a resume. Use the resume rule below even in a new chat.
+For a fresh scope, take intake once. List required external actions and genuinely relevant
+optional ones together (for example the review tool, packet, recipients and budget).
+Use choices the owner already made for this scope. If choices remain, offer one
+bundled intake with a local-only option before any external action. A project default
+suggests an instrument; only explicit owner authorization permits its use. An
+unanswered intake grants nothing. Continue independent local work while waiting.
+
+Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
+scope, owner instruction or verifiable source, selected actions and limits, and
+any declined actions. Omitted optional actions stay off. Honor a later owner
+amendment or revocation immediately and append it. On handoff or resume use the
+latest applicable decision and check its scope and limits against the owner’s
+message in the chat or an owner-authenticated handoff containing that message.
+An agent-written note or a commit alone cannot grant permission. Without a verifiable prior choice on resume,
+continue local-only. A milestone intake covers nested phases; a direct phase
+intake ends with that phase. A new, wider invocation gets its own intake.
+
+After intake, resolve in-scope workflow choices under delegation without further
+approval prompts, including prompts in linked references. Use the selected
+reviewer within its limits and work sequentially when optional helpers were
+omitted. If a mandatory external action is unavailable or a required gate still
+fails after in-scope repair, report the unmet prerequisite in a status
+entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
+to resume. Read these entries on takeover. Continue independent work and leave
+the affected completion record pending.
+Only a new owner instruction can expand the grant. Project and host restrictions
+continue to apply.
 
 ## Invocation and delegated approval
 
@@ -96,6 +145,14 @@ delegated owner dispositions separately; this skill remains a phase workflow.
 
 ## Step 0 — Harvest the obligations
 
+Before phase work, run the delivered commit-checks inspector with
+`.devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --phase-readiness --root . --target <target-ref>`.
+Use the configured sync destination if it differs. In a plugin installation use
+`.devtools/bin/dvt-python <release>/skills/commit-checks/scripts/install.py` with the same arguments.
+Record its JSON and exit in the phase evidence. Exit 0 permits entry. Exit 1 requires installation
+or a phase-scoped owner exception. Exit 2 requires fixing the inspection error. Record an exception
+beside the original exit. Before completion, report reachability readiness and retain any required gate result.
+
 **A phase's obligations are not in one place, and the plan is deliberate about
 that.** A spec that reads only the phase's own bullets in section 4 will ship
 missing half of what binds it. Collect all of it, by name, before writing prose.
@@ -123,7 +180,7 @@ brings back.
 **Output:** an obligations table at the head of the spec note. Never a pointer —
 "see the plan" is how an obligation goes unmet without anyone noticing.
 
-## Step 1 — The spec note, then STOP
+## Step 1 — Prepare the spec for its gate
 
 Expand the phase's plan section into a scannable spec at
 `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
@@ -149,20 +206,20 @@ and its named failure shapes are in
 [`references/review-convergence.md`](references/review-convergence.md);
 implementability is a gate precondition, not a review discovery.
 
-**Then stop.** No implementation file is created, edited, or sketched before
+Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
 step 2 clears. This is the protocol's one hard ordering rule.
 
 ## Step 2 — The owner gate
 
-The owner approves or amends. Three things are decided here, and the skill asks
-rather than assumes:
+In manual mode the owner decides the following three items. In auto mode the driver
+records its decisions for this phase under the existing delegation.
 
 1. **The approval instrument.** Either the spec prose, or a committed fixture
    corpus authored first with narrated expected outcomes — the corpus-first
    pattern, where the owner approves by reading the fixture stories and the
    spec stands as the design record. Corpus-first costs an authoring session
    before implementation, and a phase adopts it only if it earns that cost —
-   **so it is asked, never inherited.** The ask is not neutral, though: for the
+   so choose and record the instrument for each phase. For the
    three phase shapes named in
    [`references/review-convergence.md`](references/review-convergence.md) —
    serialized formats, exit-code contracts, validation predicates — that
@@ -185,7 +242,7 @@ rather than assumes:
    are the project's (`references/project.md`); a precondition that fails stops
    the run before any reviewer is launched.
 3. **Every ledger row harvested at step 0.** Each gets a ruling, marked in the
-   spec with an owner mark and a date, so a later reader can tell a decision
+   spec with the owner or delegated mark and a date, so a later reader can tell a decision
    from a draft.
 
 **Opt-in gates.** Read
@@ -196,7 +253,8 @@ a new run. The owner must explicitly request one for a named subject and
 scope. Focused verification still follows the phase's impact boundary; earlier
 evidence never becomes evidence about changed bytes.
 
-**Then stop again.** Implementation begins on explicit go-ahead.
+In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
+as soon as the verified spec has its recorded delegated ruling.
 
 ## Step 3 — Implement + verify
 
@@ -299,7 +357,7 @@ before writing the record, and list it among the record's gates with its
 command and exit verbatim:
 
 ```bash
-python scripts/components_index.py changed --base <the phase's base commit> --strict
+.devtools/bin/dvt-python scripts/components_index.py changed --base <the phase's base commit> --strict
 ```
 
 Fix every `fail:`. For each `reread:` line, read the entry beside the diff; the
@@ -315,7 +373,7 @@ caller of a retired component), call the replacement, or record the reason in
 the boundary section and, once no component's `reread:` line is left, rerun
 without `--strict`, saying so. In a
 project with rules of its own (`docs/components/rules.json`), also run
-`python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
+`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
 and list it the same way: fix every `fail:`, record the reason for a `warn:`
 that stays, and record a `skip:` (the checker is not installed) or an exit 2
 (the check did not run) as not run, never as passed. Duplicates
@@ -384,5 +442,5 @@ each **by name** or argues it inapplicable; silence on one is a review finding.
   back empty. Only the convergence measures in
   [`references/review-convergence.md`](references/review-convergence.md)
   distinguish progress from churn; a finding count alone never does.
-- **This skill never edits the milestone plan**, records owner decisions or explicitly delegated auto rulings, and never
-  proceeds past a STOP on inference.
+- **This skill never edits the milestone plan.** Record the owner decision or delegated
+  ruling before proceeding beyond its gate.

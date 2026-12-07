@@ -32,7 +32,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 2. **Choose the branch.** If the user named one, use it. If not:
 
    ```bash
-   python3 <tool> list
+   .devtools/bin/dvt-python <tool> list
    ```
 
    Show the user every hand-off it prints (branch, date, from and to, goal, next
@@ -46,7 +46,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 4. **Run the takeover report.**
 
    ```bash
-   python3 <tool> takeover
+   .devtools/bin/dvt-python <tool> takeover
    ```
 
    In one pass it reports the note and its level, whether this checkout contains
@@ -67,8 +67,8 @@ Both can be said in plain words ("take over the cache work from the build machin
    - Ignored paths are missing and the next step needs them:
 
      ```bash
-     python3 <tool> pull --from-checkout <path or host:path>
-     python3 <tool> pull --from-checkout <path or host:path> --yes
+     .devtools/bin/dvt-python <tool> pull --from-checkout <path or host:path>
+     .devtools/bin/dvt-python <tool> pull --from-checkout <path or host:path> --yes
      ```
 
      The first prints the plan, the second copies. For another machine it needs
@@ -82,7 +82,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 6. **Read the whole note.**
 
    ```bash
-   python3 <tool> show
+   .devtools/bin/dvt-python <tool> show
    ```
 
    Then read the project's instruction files it names, and the planning state
@@ -111,3 +111,5 @@ Both can be said in plain words ("take over the cache work from the build machin
   fresh one from the plan and the note.
 - A preference that should hold for every assistant from now on belongs in the
   project's instruction file (`AGENTS.md`), with the user's approval.
+
+For a Python safety phase, pass `--safety-target TARGET --safety-state PHASE-SAFETY-START.json --safety-checkpoint PHASE-SAFETY-REPORT.json --safety-python PROJECT_TEST_PYTHON` to takeover. Transfer the original start ref along with its recorded file. The view reports the previous revision as a hint and supplies the replay command. Execute the current case before accepting a required result.

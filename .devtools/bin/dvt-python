@@ -1,0 +1,12 @@
+#!/bin/sh
+# Select the dev-tools interpreter before loading the requested script.
+python=${DVT_PYTHON-python3}
+if [ -z "$python" ] || ! command -v "$python" >/dev/null 2>&1; then
+    printf '%s\n' "dvt-python: cannot find '$python'. Set DVT_PYTHON to Python 3.11 or newer." >&2
+    exit 2
+fi
+if [ "$("$python" -I -c 'import sys; print("dvt-python" if sys.version_info >= (3, 11) else "")')" != dvt-python ]; then
+    printf '%s\n' "dvt-python: '$python' needs Python 3.11 or newer. Set DVT_PYTHON to a supported executable." >&2
+    exit 2
+fi
+exec "$python" "$@"

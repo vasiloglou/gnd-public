@@ -16,14 +16,14 @@ when the `review` command's first group has grown long.
 ## 1. Get the leads
 
 ```bash
-python3 scripts/components_index.py write
-python3 scripts/components_index.py --check --strict
-python3 scripts/components_index.py review
+.devtools/bin/dvt-python scripts/components_index.py write
+.devtools/bin/dvt-python scripts/components_index.py --check --strict
+.devtools/bin/dvt-python scripts/components_index.py review
 ```
 
 The first two print nothing when all is well; fix anything they report before going on.
 In a project with rules of its own (`docs/components/rules.json`), also run
-`python3 .claude/skills/components/scripts/rules_check.py check` with no base: every
+`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check` with no base: every
 `fail:` and `warn:` line is a lead of the kind "Rule broken" ([`rules.md`](rules.md)).
 Ten are printed for a rule; `--format json` has the rest.
 Note the commit you are reading the code at (`git rev-parse --short HEAD`) for the
@@ -61,7 +61,7 @@ a lead proves nothing either.
 The leads cover what a script can see. The main work is to read each entry beside its
 code, including the entries no lead names.
 
-For each component, run `python3 scripts/components_index.py show <id>`: it prints the
+For each component, run `.devtools/bin/dvt-python scripts/components_index.py show <id>`: it prints the
 entry, and for each module its names, what it imports, what imports it, and the tests
 and scripts that use it. Then open the modules. Read the imports first (they show
 whether the module belongs to this component), then the public functions the entry's
@@ -89,7 +89,7 @@ a main path through the system has no subsystem entry, add one as in
 
 Repair as you go: edit the hand-written fields, split an entry that holds two
 capabilities, merge two that are one, assign unclaimed modules. Regenerate after each
-batch (`python3 scripts/components_index.py write`). Splitting or merging entries
+batch (`.devtools/bin/dvt-python scripts/components_index.py write`). Splitting or merging entries
 rewrites the generated `uses` and `used_by` lines of every entry that touches them and
 much of `graph.md`, so expect a wide diff from a small repair.
 
@@ -170,7 +170,7 @@ Code read at commit <HEAD before this review>. <N> components and <S> subsystems
 
 ## 6. Finish
 
-1. `python3 scripts/components_index.py write`, then `--check --strict`: clean.
+1. `.devtools/bin/dvt-python scripts/components_index.py write`, then `--check --strict`: clean.
 2. Commit the index and the report only (`docs/components/`). No source file is in the
    commit.
 3. Show the user the suggestions, most valuable first, and ask which to take up. (When

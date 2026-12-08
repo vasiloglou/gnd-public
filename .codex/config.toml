@@ -1,5 +1,5 @@
-[plugins."dvt-milestone@dvt"]
+[plugins."dvtm@dvt"]
 enabled = true
 
-[plugins."dvt-phase@dvt"]
+[plugins."dvtp@dvt"]
 enabled = false

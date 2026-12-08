@@ -40,7 +40,7 @@ project where every module has a component:
 | `docs/components/layers.toml` | Which areas may use which: a rank for each area and forbidden pairs. Optional; `facts` reads it (see "Project rules" below) | By hand |
 | `docs/components/unassigned-baseline.txt` | The package modules no component covers | Only with `stats --write-baseline` |
 
-Commands are written `python3 scripts/components_index.py …`. Any Python 3.11 or newer
+Commands are written `.devtools/bin/dvt-python scripts/components_index.py …`. Any Python 3.11 or newer
 runs it; the script parses source files and never imports the project's package. A
 project that lists libraries in `external.toml` runs it with the interpreter those
 libraries are installed in (usually `.venv/bin/python`; in a worktree without `.venv`,
@@ -51,6 +51,7 @@ the main checkout's), because writing and checking read their installed versions
 | Command | What it does |
 |---|---|
 | no command, or `write` | Validates the catalog, then writes `modules/`, `external/`, `graph.md` and the generated parts of `COMPONENTS.md`, and deletes generated pages it no longer produces. An invalid entry prints the errors, writes nothing and exits 1 |
+| `reach forward\|reverse\|candidates` | Query Python paths from named entries using GND. Results include source evidence and uncertainty. See [Python reachability](references/reach.md). |
 | `init` | Writes a starter `COMPONENTS.md` with the entry format; never overwrites one. `write` does the same on its first run in a project that has no catalog |
 | `--check` | Writes nothing. Prints `stale or missing: <path>` for each generated file that differs, plus every validation error; exits 1 if there is any. With `--strict` it also prints `no component: <path>` for each package module that no entry covers and is not in `unassigned-baseline.txt`, and exits 1; with `allow_baseline` false the baseline excuses nothing, and a `baseline refused:` line names the file while it exists. Use `--check --strict` when closing a phase. Cannot be combined with a command |
 | `search <words> [--limit N] [--explain] [--no-cache]` | Ranks subsystems, components, recorded dependency names and modules by the number of query words they share (5 hits by default). Prints `<kind> <id>: <summary>` (a retired component shows its status after the id and, on a tie, comes after the others), a `flow:` line under a subsystem, under a module hit one indented `symbol <module>.<name> (line N): <summary>` line for each class, function or method whose name, signature or docstring shares a word with the query, a private one marked `(line N, private)` (those sharing the most words first, the first 5, then `+N more symbol(s)`), `no component matched: …` when no component or subsystem matched, and the coverage line. `--explain` adds the matched words after the id (`component fs.scan [file, hidden]: …`, also on symbol lines), which shows a hit that matched on one common word only |
@@ -147,7 +148,7 @@ Do this for every capability you are about to build, not once per phase.
 1. **Name the capability by what it does**, as verbs and data: "format a byte count for
    display", "read orders from a file". Not by the name you would give your new class.
 2. **Search, twice with different words.**
-   `python3 scripts/components_index.py search format size human readable` and again with
+   `.devtools/bin/dvt-python scripts/components_index.py search format size human readable` and again with
    synonyms (`render`, `humanize`, `display`). Read the top component entries in full.
 3. **Check the dependencies explicitly.** Read the external hits, and grep
    `docs/components/external/` for your verbs. The external list is a selection, not the
@@ -232,15 +233,15 @@ The index must change in the same commit as the code.
   should have found it do. The shipped script has no retrieval-case file or check; a
   project that keeps one (for example `retrieval-cases.toml`) describes it in its
   `.claude/skills/process-phase/references/project.md`.
-- **Regenerate** after any change: `python3 scripts/components_index.py` (writes the module
+- **Regenerate** after any change: `.devtools/bin/dvt-python scripts/components_index.py` (writes the module
   inventory, external pages, graph, generated lines and verb block), then
-  `python3 scripts/components_index.py --check`. After a dependency upgrade the recorded
+  `.devtools/bin/dvt-python scripts/components_index.py --check`. After a dependency upgrade the recorded
   external page is kept (see `external.toml` above): remove it, regenerate, and review the
   diff for removed or renamed names.
 - **Before a PR.** Run the check against the branch the change will merge into:
 
   ```bash
-  python3 scripts/components_index.py changed --base <base branch>
+  .devtools/bin/dvt-python scripts/components_index.py changed --base <base branch>
   ```
 
   - `fail:` Fix each one: regenerate, correct the entry, or give the new module a
@@ -314,7 +315,7 @@ forbidden pairs of its areas in `docs/components/layers.toml`. Where the project
 `rules.json`, run this before a PR, after `changed`:
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py check --base <base branch>
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
 ```
 
 It reports only what the change added: fix each `fail:`, and fix or justify each `warn:`.
@@ -338,3 +339,5 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
   inventory picks up.
 
 The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
+
+When commit checks compare the index with a base, a changed public Python function or method can produce a capability lead from the prior catalog. Three shared terms after filtering boilerplate prompt a recorded reuse/adapt/reject decision. This lead is advisory. An explicit project rule may enforce an ownership invariant, such as the direct allocation counter store in [the rules reference](references/rules.md#reserve-an-allocation-counter).

@@ -4,12 +4,12 @@
       "source": {
         "source": "github",
         "repo": "vasiloglou/dev-tools",
-        "ref": "plugins-v0.1.33"
+        "ref": "plugins-v0.1.67"
       }
     }
   },
   "enabledPlugins": {
-    "dvt-milestone@dvt": true
+    "dvtm@dvt": true
   },
   "skillOverrides": {
     "components": "off",

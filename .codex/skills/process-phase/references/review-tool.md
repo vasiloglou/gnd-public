@@ -27,7 +27,7 @@ A pull request that belongs to no milestone has its rounds under
 afterwards rewrites the brief: a second round is a second folder.
 
 ```bash
-python3 <skill>/scripts/review_tool.py brief <dir> --subject phase \
+.devtools/bin/dvt-python <skill>/scripts/review_tool.py brief <dir> --subject phase \
     --base <the phase's base commit> --question "<the question>" --claim "<a criterion>"
 ```
 
@@ -68,7 +68,7 @@ are prose.
 ## Running the reviewer
 
 ```bash
-python3 <skill>/scripts/review_tool.py run <dir>
+.devtools/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
 ```
 
 - **The other harness.** With `reviewer = "auto"` (the default setting), Claude
@@ -118,7 +118,7 @@ of `review-convergence.md` still decides whether another round pays.
 ## What is reviewed, and what is not
 
 ```bash
-python3 <skill>/scripts/review_tool.py status <the reviews folder>
+.devtools/bin/dvt-python <skill>/scripts/review_tool.py status <the reviews folder>
 ```
 
 `status` reports every round under the path: its run (a round not run or

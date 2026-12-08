@@ -22,7 +22,7 @@ round is one folder" says.
 ## 1. Write the brief
 
 ```bash
-python3 <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
+.devtools/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
 ```
 
 - **The question is neutral.** It asks what to judge, never states the answer:
@@ -39,7 +39,7 @@ python3 <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
 ## 2. Run it in the other harness
 
 ```bash
-python3 <tool> run <dir>
+.devtools/bin/dvt-python <tool> run <dir>
 ```
 
 `run` picks the other harness, checks its preconditions, and starts the review
@@ -87,7 +87,7 @@ whether it reproduced, and what the reviewer said it could not check.
 ## 4. Show the comment; post only on approval
 
 ```bash
-python3 <tool> post <dir>
+.devtools/bin/dvt-python <tool> post <dir>
 ```
 
 Without `--yes`, `post` prints the comment and posts nothing. Show the owner

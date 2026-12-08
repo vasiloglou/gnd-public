@@ -21,10 +21,10 @@ them is separate work.
    exclude it from the site. For a package of more than about 100 modules set
    `verb_list` to `shared`, so the generated verb list at the top of the catalog holds
    only the verbs two or more entries use.
-2. Run `python3 scripts/components_index.py write`. The first run writes the starter
+2. Run `.devtools/bin/dvt-python scripts/components_index.py write`. The first run writes the starter
    catalog; every run writes `docs/components/modules/`, one page per top-level folder,
    with every public class and function, its signature and its first docstring line.
-3. Run `python3 scripts/components_index.py stats`. The coverage line is your starting
+3. Run `.devtools/bin/dvt-python scripts/components_index.py stats`. The coverage line is your starting
    point (`0/N`), and the list under it is the work.
 
 ## 2. Read before you write
@@ -32,7 +32,7 @@ them is separate work.
 1. Read what the project says about itself: the README, any architecture or design
    document, the package's top-level `__init__.py`, the command-line entry points in
    `pyproject.toml`. Note the words the project uses for its own parts.
-2. Run `python3 scripts/components_index.py draft > <scratch file>`. It prints one stub
+2. Run `.devtools/bin/dvt-python scripts/components_index.py draft > <scratch file>`. It prints one stub
    per module with its docstring summary, public names, what it imports, what imports it
    and which tests use it. `--by-importers` puts the most-imported modules first, and
    `--only <path>` prints one folder. Keep it outside `docs/components/`; it is working
@@ -103,7 +103,7 @@ For each component:
      only those two fields are searched. Underscores, hyphens and dots split words, so
      `run_bounded_process` is found by "run", "bounded" or "process".
 3. After each batch (one folder, or about ten entries) run
-   `python3 scripts/components_index.py write`. It refuses to write while an entry is
+   `.devtools/bin/dvt-python scripts/components_index.py write`. It refuses to write while an entry is
    invalid and prints why: a path that does not exist, a `TODO` left in `does` or
    `verbs`, an id used twice. Fix and rerun, then run `stats` and watch the number rise.
 
@@ -116,7 +116,7 @@ Aim for every module to have a component. When the package is too large to finis
 one sitting, or a module is genuinely unclear:
 
 ```bash
-python3 scripts/components_index.py stats --write-baseline
+.devtools/bin/dvt-python scripts/components_index.py stats --write-baseline
 ```
 
 This records the modules still without a component in
@@ -140,7 +140,7 @@ flows start at one shared entry point (a command-line dispatcher that imports ev
 command), the generated `members_uses:` of each subsystem lists the other flows'
 components too; `flow:` is the line that says what this path reaches.
 
-Then run `python3 scripts/components_index.py review` once. Two of its groups check the
+Then run `.devtools/bin/dvt-python scripts/components_index.py review` once. Two of its groups check the
 build itself: a pair of components that import each other usually means a module was
 put under the wrong entry, and a flow step that no earlier step imports or runs means the
 order is wrong or the step is reached through a component the flow leaves out.
@@ -195,7 +195,7 @@ reference point here.
 1. Write down five to ten capabilities someone new to the project would ask for, in
    their words, not the code's. Take some from the README and from recent commit
    subjects.
-2. Run `python3 scripts/components_index.py search --explain <words>` for each. The right
+2. Run `.devtools/bin/dvt-python scripts/components_index.py search --explain <words>` for each. The right
    component should be the first component in the list, and the words in brackets should
    show it matched on more than a word every entry shares (such as the project's main
    noun). A module listed above it is fine: modules are found by their docstrings.
@@ -212,20 +212,20 @@ reference point here.
 
 ## 8. Finish
 
-1. `python3 scripts/components_index.py write`, then
-   `python3 scripts/components_index.py --check --strict`: both clean.
+1. `.devtools/bin/dvt-python scripts/components_index.py write`, then
+   `.devtools/bin/dvt-python scripts/components_index.py --check --strict`: both clean.
 2. Write what you noticed in the code to `REVIEW.md` in `docs/components/`, in the form
    [`review.md`](review.md) step 5 gives: capabilities written twice, modules nothing
    imports, files worth splitting, code with no tests. The groups that
-   `python3 scripts/components_index.py review` prints are the starting list. These are
+   `.devtools/bin/dvt-python scripts/components_index.py review` prints are the starting list. These are
    suggestions; do not act on them here.
 3. Show the user: the coverage line, the components by area
-   (`python3 scripts/components_index.py list`), the baseline count, how many modules
+   (`.devtools/bin/dvt-python scripts/components_index.py list`), the baseline count, how many modules
    were read in full and how many in part, the searches you tried and what each
    returned, and the suggestions.
 4. Commit the index files only (`docs/components/`), in one commit.
 5. Propose, and make only with the user's go-ahead, in a second commit, what keeps the
-   index current: `python3 scripts/components_index.py write` in the project's
+   index current: `.devtools/bin/dvt-python scripts/components_index.py write` in the project's
    `after_apply` in `.devtools.toml` (check whether it is already there); the `changed`
    check in the project's CI or pre-PR routine (`SKILL.md`, "Before a PR"); and a line
    naming the index in the project's agent instructions (`CLAUDE.md`, `AGENTS.md`) so

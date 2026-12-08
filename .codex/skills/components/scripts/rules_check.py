@@ -54,6 +54,13 @@ version 15).
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import datetime
 import fnmatch
@@ -64,7 +71,6 @@ import re
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -220,6 +226,9 @@ class SearchFinding(Exception):
     """The facts command reported a mandatory search finding."""
 
 
+GND_REVISION = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+
+
 def settings_error(message: str):
     """A settings file this script cannot use: say why on standard error and exit 2, the code for a command
     that could not run."""
@@ -301,7 +310,7 @@ def load_rules(root: Path) -> list[dict]:
     RULES = places(root)[0]
     path = root / RULES
     if not path.is_file():
-        raise Problem(f'{RULES} is missing: run `python3 {Path(sys.argv[0]).as_posix()} init` to write the starter rules')
+        raise Problem(f'{RULES} is missing: run `{shlex.quote(sys.executable)} {Path(sys.argv[0]).as_posix()} init` to write the starter rules')
     try:
         rules = json.loads(path.read_text(encoding='utf-8')).get('rules')
     except (ValueError, AttributeError) as exc:
@@ -956,7 +965,7 @@ SEARCH_RULE_IDS = {
 def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
     """Judge each pair of populations in its view, or exercise the shipped examples."""
     gnd = shlex.split(SETTINGS['gnd_command'])
-    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+    install = f'install get-nick-done[synth] from commit {GND_REVISION} of github.com/vasiloglou/gnd-public'
     if not gnd or not shutil.which(gnd[0]):
         raise Problem(f'require_search needs GND: {install}')
     built_in = Path(__file__).resolve().parents[1] / 'references/search-rules.json'
@@ -1061,7 +1070,7 @@ def trial_gnd_command():
 def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
     """Judge the supplied phase observations or exercise the installed rules' examples."""
     gnd, available = trial_gnd_command()
-    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+    install = f'install get-nick-done[synth] from commit {GND_REVISION} of github.com/vasiloglou/gnd-public'
     if not available:
         raise Problem(f'{kind} rules require GND: {install}')
     path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'

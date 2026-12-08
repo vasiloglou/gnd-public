@@ -48,7 +48,7 @@ moved the catalog finds them there.
 2. Write the starter files (neither is overwritten if it exists):
 
    ```bash
-   python3 .claude/skills/components/scripts/rules_check.py init
+   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py init
    ```
 
 3. Say in `layers.toml` which areas may use which. An area is the first part of a
@@ -72,7 +72,7 @@ moved the catalog finds them there.
 4. Run the check on the whole project once and read what it prints:
 
    ```bash
-   python3 .claude/skills/components/scripts/rules_check.py check
+   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check
    ```
 
    An existing project will not be clean. That is expected: from here on the check runs
@@ -81,7 +81,7 @@ moved the catalog finds them there.
 ## Before a PR
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py check --base <base branch>
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
 ```
 
 - `fail: <rule id>: <the components> (<one import behind them>)`, then `remedy:` with
@@ -188,7 +188,7 @@ The component a line's import is read from is the first `component_uses` (or
 The full constraint language is in GND's own reference, section "Guarded constraints":
 <https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md>.
 
-The facts a rule can name (`python3 scripts/components_index.py facts` prints them all):
+The facts a rule can name (`.devtools/bin/dvt-python scripts/components_index.py facts` prints them all):
 
 | Fact | Roles | Meaning |
 |---|---|---|
@@ -207,13 +207,24 @@ The facts a rule can name (`python3 scripts/components_index.py facts` prints th
 | `module_is_private` | `path` | The file's name, or a folder above it inside the package, starts with one `_` (`__init__.py` and `__main__.py` are not private) |
 | `module_runs` | `runner`, `run` | One file loads or starts another by its path, read from the code; a component holds each |
 
-The last four are facts about files (`facts --modules` prints them). `check` asks for them
+| `module_stores_attribute` | `path`, `attribute` | A Python module contains a direct attribute store, including augmented assignment |
+
+The module facts are facts about files (`facts --modules` prints them). `check` asks for them
 only when a rule it judges names one, so a project whose rules name no file is judged on
 the component facts alone, as before.
 
 After adding a rule, give it examples and run `test` ([Test a rule](#test-a-rule)), then run
 `check --format json` with no base and read what it reports: one that reports hundreds may
 say more than was meant.
+
+### Reserve an allocation counter
+
+The repository’s `examples/ledger-ownership.rules.json` shows a rule a project can put in its
+component catalog's `rules.json`. Assign the owning modules to `app.ledger` or change that
+component literal in the example. A statement such as `ledger.allocation_counter += 1` adds
+a `module_stores_attribute` fact for its source module, including a counted module without an owner. GND requires that module to belong
+to `app.ledger`. A read creates no store fact. The rule applies to a reserved attribute spelling
+and leaves receiver identity, reflective writes and computed attribute names outside its scope.
 
 ## Test a rule
 
@@ -236,7 +247,7 @@ Each of `fails` and `passes` is one set of facts, `{fact type: [rows]}`, or a li
 A fact type the set leaves out has no rows. Then:
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py test
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py test
 ```
 
 judges each rule alone on each set. `wrong:` a failing set that does not break the rule, a
@@ -281,7 +292,7 @@ meant: the examples do that.
 ## Suggest rules from the code
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py suggest
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py suggest
 ```
 
 It reads the code, not the rules: GND's `guarded-join` discovery (`gnd discover`, GND
@@ -312,7 +323,7 @@ of task an area needs. They are judged while the plans can still be edited, befo
 plan gate:
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py check --phase NN
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --phase NN
 ```
 
 - It judges the rules marked `"about": "plans"` and no others. There is no `--base`: a plan
@@ -453,3 +464,5 @@ An override is `<docs_dir>/overrides/<id>.json`. Record `version: 1`, a
 also record its decision id in `decision`. The check prints each applicable
 override. Commit it with the change. A scoped override excuses a missing or
 late search. Assignment and brief checks continue to apply.
+
+For existing adopter workflows, follow the [copied CI pin procedure](https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows).

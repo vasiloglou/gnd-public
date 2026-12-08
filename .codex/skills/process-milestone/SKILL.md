@@ -5,9 +5,13 @@ description: Execute or resume a named development milestone through its phases,
 
 # Process Milestone
 
-At the start of work, when the project takes the `coders` skill, run
-`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+Resolve auto intake before optional coder maintenance. In auto mode, skip the version
+probe unless maintenance was selected. Nested phases reuse the milestone's choice
+and probe result. In manual mode, or for selected maintenance when due, run
+the following if the project takes the `coders` skill:
+`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
 Run an update only with the owner's explicit choice of tool and command. A probe
@@ -41,7 +45,9 @@ With `auto=false`, prepare concrete artifacts and stop at outstanding owner
 gates required by the effective plan or process-phase. Honor already recorded
 approval rather than asking again for the same scope and bytes.
 
-With `auto=true`, explicit owner delegation covers plan/spec/close approval
+With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
+once for the named milestone and pass that decision to each nested phase.
+Explicit owner delegation covers plan/spec/close approval
 rulings and amendments within this named milestone. Complete each artifact's
 implementability/verification sweep before recording a **delegated approval
 (auto=true)** with date, authorization source, exact SHA-256, scope, decisions,
@@ -98,8 +104,8 @@ credential contract.
 Where the project names none, the instrument to offer is process-phase's
 [review helper](../process-phase/references/review-tool.md) (`--subject plan`,
 `phase`, `close` or `pr`).
-If no instrument is selected, finish reviewable preparation and request that
-specific missing choice; auto is not a tool selection. Follow the
+If a required instrument is missing after auto intake, report the affected gate
+as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
 [review convergence rules](../process-phase/references/review-convergence.md)
 and never relabel one reviewer as a multi-reviewer review.
 
@@ -130,9 +136,10 @@ findings through the phase protocol; do not silently rewrite the accepted plan.
 Any approved plan repair must identify its new bytes, invalidated claims and
 required rechecks before dependent execution resumes.
 
-Use topic branches and explicitly staged commits. Submit/attach PRs for changes;
-never push directly to main or merge without explicit owner authorization. Update
-the same PR for the named work when appropriate. Preserve unrelated user changes.
+Use topic branches and explicitly staged commits. Push, open or update a PR only
+when the owner authorized that action for this scope. A local-only run ends with
+the local record and commits. In every mode, never push directly to main or merge
+without explicit owner authorization for that action. Preserve unrelated user changes.
 
 ## Close the named milestone
 

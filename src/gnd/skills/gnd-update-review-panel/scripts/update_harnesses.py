@@ -287,12 +287,15 @@ def _https_bytes(url: str) -> bytes:
     return payload
 
 
+_VERSION_TOKEN = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
+
+
 def _native_kimi_latest() -> str:
     try:
         version = _https_bytes(NATIVE_KIMI_LATEST).decode("ascii").strip()
     except UnicodeDecodeError as error:
         raise UpdateError("Kimi latest endpoint returned non-ASCII bytes") from error
-    if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", version):
+    if not _VERSION_TOKEN.fullmatch(version):
         raise UpdateError(f"Kimi latest endpoint returned an invalid version: {version!r}")
     return version
 
@@ -302,7 +305,7 @@ def _command_version(command: str) -> str:
 
 
 def _normalized_version(raw: str) -> str | None:
-    match = re.search(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", raw)
+    match = _VERSION_TOKEN.search(raw)
     return match.group(0) if match else None
 
 

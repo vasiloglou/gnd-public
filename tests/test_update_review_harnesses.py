@@ -469,3 +469,21 @@ def test_snapshot_compares_complete_build_identity(
     entry = updater._snapshot("npm", root, inventory)["kimi"]
     assert (entry["source"], entry["installed"], entry["command_version"],
             entry["latest"], entry["current"]) == (source, installed, banner, advertised, current)
+
+
+@pytest.mark.parametrize("banner_version", ["1.2.3-rc.1+build.5", "1.2.3-rc.1+Build.5"])
+def test_npm_unadvertised_build_is_not_confirmed_current(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, banner_version: str,
+) -> None:
+    version = "1.2.3-rc.1"
+    package = "@moonshot-ai/kimi-code"
+    executable = tmp_path / package / "cli"
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    monkeypatch.setattr(updater.shutil, "which", lambda cmd: str(executable) if cmd == "kimi" else None)
+    monkeypatch.setattr(updater, "_command_version", lambda _: f"kimi {banner_version}")
+    monkeypatch.setattr(updater, "_text", lambda _: json.dumps(version))
+    entry = updater._snapshot("npm", tmp_path, {package: version})["kimi"]
+    assert entry["installed"] == entry["latest"] == version
+    assert entry["command_version"] == f"kimi {banner_version}"
+    assert entry["current"] is False

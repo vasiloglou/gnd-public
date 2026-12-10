@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "run_sha256": "bca3e93ee5d2577c45539a0c3663151e6d95a18b1198ad4c88a24ea93c57378f",
+  "summary": "Five valid opinions. Codex and Gemini approved. Claude, Qwen and GLM requested clarification or stronger close evidence. Three concerns attracted independent agreement.",
+  "agreed_concerns": [
+    {
+      "title": "Document when published versions cannot confirm exact build identity",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-npm-published-build-consequence-understated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-npm-goal-not-demonstrated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "g1",
+      "severity": "high",
+      "summary": "Document when published versions cannot confirm exact build identity"
+    },
+    {
+      "title": "Identify guard deselections and their default lane filters",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "c4-guard-deselections-unexplained"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-guard-deselections-unrun"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "group_id": "g2",
+      "severity": "medium",
+      "summary": "Identify guard deselections and their default lane filters"
+    },
+    {
+      "title": "Retain both complete lint outputs",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-lint-baseline-not-persisted"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sv1-close-lint-gate-output-not-retained"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "group_id": "g3",
+      "severity": "medium",
+      "summary": "Retain both complete lint outputs"
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-approval-chain-contradiction"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-c4-refactoring-review-unevidenced"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-npm-experiment-no-evidence"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-no-red-baseline-for-added-tests"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-full-string-assertion-control-untraced"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-ruff-output-hand-edited"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "gnd427-close-delta-review-history"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Document when published versions cannot confirm exact build identity",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-npm-published-build-consequence-understated"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-npm-goal-not-demonstrated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "fix_id": "f1",
+      "rank": 1,
+      "action": "Document when published versions cannot confirm exact build identity",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "close-npm-published-build-consequence-understated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-npm-goal-not-demonstrated",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Identify guard deselections and their default lane filters",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "c4-guard-deselections-unexplained"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-guard-deselections-unrun"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ],
+      "fix_id": "f2",
+      "rank": 2,
+      "action": "Identify guard deselections and their default lane filters",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "c4-guard-deselections-unexplained",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-guard-deselections-unrun",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Retain both complete lint outputs",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-lint-baseline-not-persisted"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sv1-close-lint-gate-output-not-retained"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "fix_id": "f3",
+      "rank": 3,
+      "action": "Retain both complete lint outputs",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "gnd427-lint-baseline-not-persisted",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sv1-close-lint-gate-output-not-retained",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

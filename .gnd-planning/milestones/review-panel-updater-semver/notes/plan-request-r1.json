@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/review-panel-updater-semver/notes/review-panel-updater-semver-plan.md",
+    "sha256": "6176f4861bd717567ad1798264178b02e2d06fa836709516035c0e105e786e68",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Issue 427 implementation plan",
+    "criteria": [
+      "Assess whether the proposed scope, offline checks, compatibility and exact build identity resolve issue 427. Cite concrete plan locations for any concerns."
+    ]
+  }
+}

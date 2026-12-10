@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "rubric": {
+    "name": "Close issue 427 milestone",
+    "criteria": [
+      "Assess C1\u2013C4 against measured results and approved scope. Identify unsupported claims or remaining observable regressions. Account for owner-accepted lint debt and exact npm build comparison."
+    ]
+  },
+  "spec": {
+    "path": ".gnd-planning/milestones/review-panel-updater-semver/notes/review-panel-updater-semver-plan.md",
+    "sha256": "6176f4861bd717567ad1798264178b02e2d06fa836709516035c0e105e786e68",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/review-panel-updater-semver/002-phase-SV1.md",
+    "sha256": "32a73cad7606b299f9b35e149857a71c87d33613f5e9f8e1871f2f216be7f5f1",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/review-panel-updater-semver/notes/close-delta.md",
+    "sha256": "d992fc20e4c3c87b2247bd7ccddd1178d6baa4fa389f0e4f1c89b5d29fe9c46f",
+    "media_type": "text/markdown"
+  }
+}

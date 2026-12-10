@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "run_sha256": "6184f4e6e676095a25db2f94aa45fcf57796ad5278e237a427e9057b9ca0ff30",
+  "summary": "Four reviewers returned valid responses. Codex, Gemini and GLM approved. Qwen raised five concerns, each retained separately.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "semver-427-recorded-baseline-migration"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "semver-427-token-grammar-unpinned"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "semver-427-banner-regression-set-unenumerated"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "semver-427-comparison-semantics-undefined"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "semver-427-offline-checks-delegated-out-of-review"
+    }
+  ],
+  "prioritized_fixes": []
+}

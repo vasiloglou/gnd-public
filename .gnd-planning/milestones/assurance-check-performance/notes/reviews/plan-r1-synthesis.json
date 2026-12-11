@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "run_sha256": "9e8be320dc3dfeaf534f399beaaacdd6497ff68f92b8fb0f431d77644ed0923a",
+  "summary": "Four complete reviews requested revisions to the acceptance criteria. All sixteen concerns have grounded citations.",
+  "agreed_concerns": [
+    {
+      "group_id": "timing",
+      "title": "Pin the timing rule and comparison revisions",
+      "summary": "Use a predeclared same-host comparison and record both revision identities.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ap2-latency-gate-not-reproducible"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AP-TIMING-GATE"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ap2-timing-gate-undecided"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "timing-pass-rule"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "mode",
+      "title": "Identify the workload that must improve",
+      "summary": "Bind the mandatory zero producer-walk gate to the default API and wheel evidence state.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ap1-optimized-mode-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ap1-gate-ambiguity"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "consumer",
+      "title": "Preserve the contract for consumers of execution",
+      "summary": "Name the consumers and prove observable parity on unavailable evidence.",
+      "severity": "high",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-consumers-unnamed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-mint-receipt-contract"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "binding-rule-minting-ambiguity"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "coverage",
+      "title": "Enumerate the installation states",
+      "summary": "Verify the release wheel and exercise available, stale, absent and restored evidence.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "evidence-modes-unenumerated"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "evidence-mode-enumeration"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "reported-workload-standin"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "warm",
+      "title": "Fix the warm-up and input sequence",
+      "summary": "Use one initial call, one warm-up and 200 checks on the reported population. Test varied inputs separately.",
+      "severity": "medium",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "warmup-and-population-variation-unspecified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ap1-walk-gate-protocol"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "fingerprint-roster-walk-unattributed"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "public-route-enumeration"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "timing",
+      "rank": 1,
+      "title": "Pin the timing rule and comparison revisions",
+      "action": "Use a predeclared same-host comparison and record both revision identities.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ap2-latency-gate-not-reproducible"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AP-TIMING-GATE"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ap2-timing-gate-undecided"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "timing-pass-rule"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ap2-latency-gate-not-reproducible",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "AP-TIMING-GATE",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ap2-timing-gate-undecided",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "timing-pass-rule",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "mode",
+      "rank": 2,
+      "title": "Identify the workload that must improve",
+      "action": "Bind the mandatory zero producer-walk gate to the default API and wheel evidence state.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ap1-optimized-mode-undefined"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ap1-gate-ambiguity"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "ap1-optimized-mode-undefined",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "ap1-gate-ambiguity",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "consumer",
+      "rank": 3,
+      "title": "Preserve the contract for consumers of execution",
+      "action": "Name the consumers and prove observable parity on unavailable evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-consumers-unnamed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-mint-receipt-contract"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "binding-rule-minting-ambiguity"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-consumers-unnamed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-mint-receipt-contract",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "binding-rule-minting-ambiguity",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "coverage",
+      "rank": 4,
+      "title": "Enumerate the installation states",
+      "action": "Verify the release wheel and exercise available, stale, absent and restored evidence.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "evidence-modes-unenumerated"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "evidence-mode-enumeration"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "reported-workload-standin"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "evidence-modes-unenumerated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "evidence-mode-enumeration",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "reported-workload-standin",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "warm",
+      "rank": 5,
+      "title": "Fix the warm-up and input sequence",
+      "action": "Use one initial call, one warm-up and 200 checks on the reported population. Test varied inputs separately.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "warmup-and-population-variation-unspecified"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ap1-walk-gate-protocol"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "warmup-and-population-variation-unspecified",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "ap1-walk-gate-protocol",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ]
+}

@@ -46,3 +46,7 @@ Run `uv run python scripts/test_affected.py tests/test_assurance_check_measureme
 ## Boundaries, size and approval
 
 No cache, new public parameter, production modification, release or certificate in AP0. Estimate 130 lines of measurement code and 90 test lines. The owner gates this prose and the two open rulings. AP1 depends on its findings.
+
+## Delegated AP0 gate, 2026-12-11
+
+AP-D1 and AP-D2 accepted under the owner's milestone-scoped auto=true instruction. Apply plan §11 to the timing threshold, installation states, named consumer tests and three roster attribution sites. Use a fresh child process for each primary batch and the same measurement program on both runtime revisions. The 30-call profile and counters run outside timed batches. Positive mode uses three batches of three warm calls per API. The broken counter control must catch a missing walk where fresh execution is required, while the candidate may legitimately have zero producer walks for report-only checks without evidence.

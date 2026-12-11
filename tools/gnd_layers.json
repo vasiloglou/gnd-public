@@ -685,6 +685,10 @@
       "lane": "export",
       "layer": "lanes"
     },
+    "gnd.export.souffle_integer": {
+      "lane": "export",
+      "layer": "lanes"
+    },
     "gnd.export.souffle_io": {
       "lane": "export",
       "layer": "lanes"

@@ -375,13 +375,13 @@ Deterministic offline lowering to Souffle's bounded relational fragment.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Unsupported` | class(ValueError) | 41 | Valid input outside the selected fragment. |
-| `wire(document)` | function | 45 | (no docstring) |
-| `digest(data)` | function | 49 | (no docstring) |
-| `parse(raw, fmt, limits)` | function | 53 | (no docstring) |
-| `token(value, primitive)` | function | 73 | (no docstring) |
-| `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 91 | (no docstring) |
-| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 226 | (no docstring) |
+| `Unsupported` | class(ValueError) | 42 | Valid input outside the selected fragment. |
+| `wire(document)` | function | 46 | (no docstring) |
+| `digest(data)` | function | 50 | (no docstring) |
+| `parse(raw, fmt, limits)` | function | 54 | (no docstring) |
+| `token(value, primitive)` | function | 74 | (no docstring) |
+| `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 92 | (no docstring) |
+| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 225 | (no docstring) |
 
 ## gnd.export.souffle_cli — `src/gnd/export/souffle_cli.py`
 Components: export.command
@@ -391,6 +391,20 @@ Thin explicit command surface for the optional Souffle lane.
 | --- | --- | --- | --- |
 | `add_parsers(targets)` | function | 8 | (no docstring) |
 | `dispatch(args)` | function | 28 | (no docstring) |
+
+## gnd.export.souffle_integer — `src/gnd/export/souffle_integer.py`
+Components: export.souffle_lowering
+Compile Integer predicates against closed, token-encoded Soufflé relations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `UnsupportedInteger` | class(ValueError) | 12 | A valid comparison outside the representable fragment. |
+| `WorkLimit` | class(ValueError) | 16 | Integer-filter compilation exhausted the existing emission budget. |
+| `IntegerFilters` | class | 20 | Propagate closed column ranges, then emit linear-size numeric expressions. |
+| `IntegerFilters.charge(self, units)` | method | 61 | (no docstring) |
+| `IntegerFilters.extend(self, column, interval)` | method | 66 | (no docstring) |
+| `IntegerFilters.bindings(self, clause)` | method | 72 | (no docstring) |
+| `IntegerFilters.compile(self, clause, variables)` | method | 81 | (no docstring) |
 
 ## gnd.export.souffle_io — `src/gnd/export/souffle_io.py`
 Components: export.souffle_bundle

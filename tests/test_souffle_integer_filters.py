@@ -212,11 +212,12 @@ def test_mixed_sign_absolute_values_execute_on_both_sides(tmp_path):
     assert result["extensions"] == {"item_is_long": [[{"primitive": "String", "value": "a"}]]}
 
 
-@pytest.mark.parametrize("name", ["add", "sub", "neg"])
-def test_deep_arithmetic_budget_is_independent_of_function(name):
+@pytest.mark.parametrize(("name", "right_nested"), [("add", False), ("sub", False), ("neg", False), ("sub", True)])
+def test_deep_arithmetic_budget_is_independent_of_function(name, right_nested):
     term = "$a"
     for _ in range(24):
-        term = {"fn": name, "args": [term] if name == "neg" else [term, 1]}
+        args = [term] if name == "neg" else ([1, term] if right_nested else [term, 1])
+        term = {"fn": name, "args": args}
     for comparisons in ([{"left": term, "operator": "=", "right": 5}],
                         [{"left": term, "operator": op, "right": 5} for op in ("<=", ">=")]):
         result = render(comparisons)
@@ -235,3 +236,24 @@ def test_native_equality_pays_for_both_ordered_bounds():
     assert render([bound], limits=budget).exit_code == 0
     equality = render([dict(bound, operator="=")], limits=budget)
     assert (equality.exit_code, equality.reason) == (4, "work-limit")
+
+
+def test_recursive_clause_expansion_consumes_budget_before_native_execution():
+    from copy import deepcopy
+
+    model = YAML(typ="safe").load((FIXTURE / "model.orm.yaml").read_bytes())
+    fact = deepcopy(model["fact_types"][0])
+    fact.update(id="reach", derivation="derived", storage="computed")
+    head = {"item": "$i", "start": "$a", "end": "$b"}
+    seed = {"fact_type": "item_spans", "bind": head}
+    body = [seed, *[{"fact_type": "reach", "bind": {
+        "item": "$i", "start": f"$x{i}", "end": f"$y{i}"}} for i in range(64)]]
+    where = [{"left": "$a", "operator": op, "right": sign * (100 + i)}
+             for op, sign in (("<=", 1), (">=", -1)) for i in range(160)]
+    fact["derivation_rule"] = {"clauses": [
+        {"body": [seed], "head": head}, {"body": body, "where": where, "head": head}]}
+    model["fact_types"].append(fact)
+    result = render(model=model, pop=mixed_sign_population())
+    assert (result.exit_code, result.reason) == (4, "work-limit")
+    del body[1:]
+    assert render(model=model, pop=mixed_sign_population()).exit_code == 0

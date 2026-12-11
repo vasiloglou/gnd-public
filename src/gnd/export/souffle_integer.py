@@ -156,6 +156,9 @@ class IntegerFilters:
             self.charge(cost)
             return name, lo, hi, cost
 
+        # Semi-naive evaluation may specialize a recursive rule for each body
+        # occurrence. The body length bounds that multiplicity without an SCC pass.
+        rule_copies = len(clause["body"])
         expanded_clause_size = 0
         for comparison in clause["where"]:
             operator = comparison["operator"]
@@ -177,7 +180,7 @@ class IntegerFilters:
             # Bound interactions between expanded constraints. Pay the increment
             # of the square at each step so a large clause is refused early.
             added = len(operators) * comparison_size
-            self.charge(added * (2 * expanded_clause_size + added))
+            self.charge(rule_copies * added * (2 * expanded_clause_size + added))
             expanded_clause_size += added
             statements.extend(f"{names[0]} {op} {names[1]}" for op in operators)
         return statements

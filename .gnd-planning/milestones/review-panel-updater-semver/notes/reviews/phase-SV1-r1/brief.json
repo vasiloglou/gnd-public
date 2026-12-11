@@ -1,0 +1,34 @@
+{
+  "base": "24bcf34a",
+  "claims": [
+    "Snapshot tests distinguish the exact installed build on both supported install sources."
+  ],
+  "created": "2026-12-10T14:22:33.568074+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/review-panel-updater-semver/notes/reviews/phase-SV1-r1/diff.patch",
+      "sha256": "784d17a8e9d35e8c5117a8919505b64e0fec6a3af5a4574171756c6efb09ecf0"
+    },
+    {
+      "path": "src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py",
+      "sha256": "47b531508f03cb611ce98e0b1b1813f73ef3ac42834bb6bc4e94d8e9f6d75d5d"
+    },
+    {
+      "path": "tests/test_update_review_harnesses.py",
+      "sha256": "b056fa9f8777d10b7f7cd7119273da79d3fefe94bcb724e9ed636510c35832dc"
+    },
+    {
+      "path": ".gnd-planning/milestones/review-panel-updater-semver/notes/phase-SV1-spec.md",
+      "sha256": "2ce36eb3cc222abc54a38fb3c3a46ebb305ced4202076f728107ebc76455e24a"
+    }
+  ],
+  "head": "edfc85bedc8c0a14d4fb52d32e9031bfe957467a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the shared token preserve pre-release and build parts in each supported reader without changing unrelated behavior?",
+  "subject": "phase",
+  "version": 1
+}

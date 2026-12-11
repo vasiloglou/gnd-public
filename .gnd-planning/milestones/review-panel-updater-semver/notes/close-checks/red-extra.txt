@@ -1,0 +1,10 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   assert True is False
+/private/tmp/gnd427-red.uyFRag/tests/test_update_review_harnesses.py:489: assert True is False
+E   assert True is False
+/private/tmp/gnd427-red.uyFRag/tests/test_update_review_harnesses.py:489: assert True is False
+=========================== short test summary info ============================
+FAILED ../../../../../../private/tmp/gnd427-red.uyFRag/tests/test_update_review_harnesses.py::test_npm_unadvertised_build_is_not_confirmed_current[1.2.3-rc.1+build.5]
+FAILED ../../../../../../private/tmp/gnd427-red.uyFRag/tests/test_update_review_harnesses.py::test_npm_unadvertised_build_is_not_confirmed_current[1.2.3-rc.1+Build.5]
+2 failed, 33 deselected in 0.05s

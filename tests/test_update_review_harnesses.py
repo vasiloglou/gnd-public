@@ -418,3 +418,72 @@ def test_command_versions_are_normalized_without_vendor_specific_parsing(
     expected: str | None,
 ) -> None:
     assert updater._normalized_version(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "version",
+    ["1.2.3", "1.2.3-rc.1", "1.2.3+build.5", "1.2.3-rc.1+build.5",
+     "10.20.30-beta-2.7+linux-x86.001"],
+)
+def test_complete_version_in_native_endpoint_and_banner(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, version: str,
+) -> None:
+    monkeypatch.setattr(updater, "_https_bytes", lambda _: (version + "\n").encode("ascii"))
+    assert updater._native_kimi_latest() == version
+    assert updater._normalized_version(f"kimi {version} (native)") == version
+
+
+@pytest.mark.parametrize("payload", [b"\xff", b"no version", b"1.2.3 extra", b"1.2.3-rc.1+"])
+def test_invalid_native_version(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, payload: bytes,
+) -> None:
+    monkeypatch.setattr(updater, "_https_bytes", lambda _: payload)
+    with pytest.raises(updater.UpdateError):
+        updater._native_kimi_latest()
+
+
+@pytest.mark.parametrize("source", ["npm", "native"])
+@pytest.mark.parametrize(
+    ("advertised", "current"),
+    [("1.2.3-rc.1+build.5", True), ("1.2.3-rc.1+build.6", False),
+     ("1.2.3-rc.2+build.5", False), ("1.2.3-rc.1+Build.5", False)],
+)
+def test_snapshot_compares_complete_build_identity(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    source: str, advertised: str, current: bool,
+) -> None:
+    installed = "1.2.3-rc.1+build.5"
+    banner = f"kimi {installed}"
+    kimi = next(h for h in updater.HARNESSES if h.reviewer == "kimi")
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    root = tmp_path / "node_modules"
+    executable = (root / kimi.npm_package / "cli" if source == "npm"
+                  else tmp_path / ".kimi-code" / "bin" / "kimi")
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    monkeypatch.setattr(updater.shutil, "which", lambda cmd: str(executable) if cmd == "kimi" else None)
+    monkeypatch.setattr(updater, "_command_version", lambda _: banner)
+    monkeypatch.setattr(updater, "_https_bytes", lambda _: advertised.encode("ascii"))
+    monkeypatch.setattr(updater, "_text", lambda _: json.dumps(advertised))
+    inventory = {kimi.npm_package: installed} if source == "npm" else {}
+    entry = updater._snapshot("npm", root, inventory)["kimi"]
+    assert (entry["source"], entry["installed"], entry["command_version"],
+            entry["latest"], entry["current"]) == (source, installed, banner, advertised, current)
+
+
+@pytest.mark.parametrize("banner_version", ["1.2.3-rc.1+build.5", "1.2.3-rc.1+Build.5"])
+def test_npm_unadvertised_build_is_not_confirmed_current(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, banner_version: str,
+) -> None:
+    version = "1.2.3-rc.1"
+    package = "@moonshot-ai/kimi-code"
+    executable = tmp_path / package / "cli"
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    monkeypatch.setattr(updater.shutil, "which", lambda cmd: str(executable) if cmd == "kimi" else None)
+    monkeypatch.setattr(updater, "_command_version", lambda _: f"kimi {banner_version}")
+    monkeypatch.setattr(updater, "_text", lambda _: json.dumps(version))
+    entry = updater._snapshot("npm", tmp_path, {package: version})["kimi"]
+    assert entry["installed"] == entry["latest"] == version
+    assert entry["command_version"] == f"kimi {banner_version}"
+    assert entry["current"] is False

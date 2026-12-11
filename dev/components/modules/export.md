@@ -401,10 +401,10 @@ Compile Integer predicates against closed, token-encoded Soufflé relations.
 | `UnsupportedInteger` | class(ValueError) | 13 | A valid comparison outside the representable fragment. |
 | `WorkLimit` | class(ValueError) | 17 | Integer-filter compilation exhausted the existing emission budget. |
 | `IntegerFilters` | class | 21 | Propagate closed column ranges, then emit linear-size numeric expressions. |
-| `IntegerFilters.charge(self, units)` | method | 62 | (no docstring) |
-| `IntegerFilters.extend(self, column, interval)` | method | 67 | (no docstring) |
-| `IntegerFilters.bindings(self, clause)` | method | 73 | (no docstring) |
-| `IntegerFilters.compile(self, clause, variables)` | method | 82 | (no docstring) |
+| `IntegerFilters.charge(self, units)` | method | 63 | (no docstring) |
+| `IntegerFilters.extend(self, column, interval)` | method | 68 | (no docstring) |
+| `IntegerFilters.bindings(self, clause)` | method | 74 | (no docstring) |
+| `IntegerFilters.compile(self, clause, variables)` | method | 83 | (no docstring) |
 
 ## gnd.export.souffle_io — `src/gnd/export/souffle_io.py`
 Components: export.souffle_bundle

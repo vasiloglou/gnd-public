@@ -52,14 +52,12 @@ axioms; only the positive finite Phase 3 fragment is mapped.
 
 Public relations/variables/helpers use generated ASCII ordinals. Semantic columns
 are symbols: String s: plus lowercase UTF-8 hex; Boolean b:0/b:1; Integer/integral
-Number n:decimal:1; Date d:canonical-ISO; Duration u:nonnegative-decimal. Supplied
-integer values never enter native arithmetic; only bounded internal count values
-do. Boolean/Duration/Date identities stay distinct. No normalization or rounding.
+Number n:decimal:1; Date d:canonical-ISO; Duration u:nonnegative-decimal. The original relational profile uses native arithmetic only for bounded internal counts. Boolean/Duration/Date identities stay distinct. No normalization or rounding.
 Source ordinals retain candidate/reference occurrence origins. All payload paths
 are generated and confined; unsupported input never publishes a success bundle.
 
 The closed manifest keys are version=1, kind=souffle-derivation-program,
-support_profile=souffle-relational-v1, encoding=souffle-token-v1, assurance=none,
+support_profile (relational or Integer-filter profile), encoding=souffle-token-v1, assurance=none,
 binding, input_formats, excluded, files and limits. Binding includes model_digest,
 candidate_digest, model_raw_sha256, candidate_raw_sha256 and sorted references
 (id/raw_sha256). Files are sorted path/bytes/sha256 records, excluding the manifest.

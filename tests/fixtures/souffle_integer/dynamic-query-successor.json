@@ -25,25 +25,31 @@
     [
       "src/gnd/export/souffle_integer.py",
       "__init__",
-      "successors[sources[term]]",
+      "successors[source]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "bindings",
+      "columns[term]",
       1
     ],
     [
       "src/gnd/export/souffle_integer.py",
       "compile",
-      "role_types[fid]",
-      1
-    ],
-    [
-      "src/gnd/export/souffle_integer.py",
-      "compile",
-      "role_types[fid][role]",
+      "self.bounds.get((fid, role))",
       1
     ],
     [
       "src/gnd/export/souffle_integer.py",
       "compile",
       "self.roles[fid]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "compile",
+      "self.roles[fid][role]",
       1
     ],
     [
@@ -55,13 +61,7 @@
     [
       "src/gnd/export/souffle_integer.py",
       "operand",
-      "self.bounds.get(column, (0, 0))",
-      1
-    ],
-    [
-      "src/gnd/export/souffle_integer.py",
-      "operand",
-      "sources[term]",
+      "intervals[term]",
       1
     ],
     [

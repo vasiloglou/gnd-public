@@ -24,7 +24,7 @@ class IntegerFilters:
     def __init__(self, model, roles, rows, remaining):
         self.visits = 0
         self.remaining = remaining
-        self.roles = roles
+        self.roles = {fid: dict(columns) for fid, columns in roles.items()}
         self.bounds = {}
         successors = defaultdict(set)
         for fid, values in rows.items():
@@ -46,8 +46,9 @@ class IntegerFilters:
                     elif type(term) is int:
                         self.extend(target, (term, term))
                     elif variable_name(term):
-                        # Any positive occurrence bounds the value of a joined variable.
-                        successors[sources[term]].add(target)
+                        for source in sources[term]:
+                            self.charge()
+                            successors[source].add(target)
         pending = deque(self.bounds)
         queued = set(pending)
         while pending:
@@ -71,18 +72,32 @@ class IntegerFilters:
         return new != old
 
     def bindings(self, clause):
-        columns = {}
+        columns = defaultdict(list)
         for atom in clause["body"]:
             for role, term in atom["bind"].items():
                 self.charge()
                 if variable_name(term):
-                    columns.setdefault(term, (atom["fact_type"], role))
+                    columns[term].append((atom["fact_type"], role))
         return columns
 
     def compile(self, clause, variables):
         sources = self.bindings(clause)
-        role_types = {fid: dict(self.roles[fid]) for fid, _ in set(sources.values())}
-        types = {variable_name(v): role_types[fid][role] for v, (fid, role) in sources.items()}
+        types = {}
+        intervals = {}
+        for variable, columns in sources.items():
+            kinds = set()
+            interval = None
+            for fid, role in columns:
+                self.charge()
+                kinds.add(self.roles[fid][role])
+                candidate = self.bounds.get((fid, role))
+                if candidate:
+                    interval = candidate if interval is None else (
+                        min(interval[0], candidate[0]), max(interval[1], candidate[1])
+                    )
+            if len(kinds) == 1:
+                types[variable_name(variable)] = kinds.pop()
+            intervals[variable] = interval or (0, 0)
         statements = []
         symbols = {}
 
@@ -93,10 +108,9 @@ class IntegerFilters:
 
         def operand(term):
             self.charge()
+            cost = 1
             if variable_name(term):
-                column = sources[term]
-                # With no seed or producing count, this column's relation is empty.
-                lo, hi = self.bounds.get(column, (0, 0))
+                lo, hi = intervals[term]
                 if term not in symbols:
                     token = variables[term]
                     symbols[term] = assign(f"to_number(substr({token}, 2, strlen({token}) - 4))")
@@ -106,9 +120,11 @@ class IntegerFilters:
                 name = str(term)
             elif is_function_term(term) and term["fn"] in {"add", "sub", "abs", "neg"}:
                 fn = term["fn"]
-                left, a, b = operand(term["args"][0])
+                left, a, b, left_cost = operand(term["args"][0])
+                cost += left_cost
                 if fn in {"add", "sub"}:
-                    right, c, d = operand(term["args"][1])
+                    right, c, d, right_cost = operand(term["args"][1])
+                    cost += right_cost
                     if fn == "add":
                         lo, hi = a + c, b + d
                         name = assign(f"({left} + {right})")
@@ -121,12 +137,21 @@ class IntegerFilters:
                 else:
                     lo = 0 if a <= 0 <= b else min(abs(a), abs(b))
                     hi = max(abs(a), abs(b))
-                    name = assign(f"max({left}, (0 - {left}))")
+                    if a >= 0:
+                        name = left
+                    elif b <= 0:
+                        name = assign(f"(0 - {left})")
+                    else:
+                        # Native alias expansion duplicates a mixed-sign operand.
+                        # Account conservatively for expansion in the optimizer too.
+                        cost = 1 + 4 * left_cost
+                        name = assign(f"max({left}, (0 - {left}))")
             else:
                 raise UnsupportedInteger
             if lo < MIN_INTEGER or hi > MAX_INTEGER:
                 raise UnsupportedInteger
-            return name, lo, hi
+            self.charge(cost)
+            return name, lo, hi, cost
 
         for comparison in clause["where"]:
             operator = comparison["operator"]
@@ -139,5 +164,8 @@ class IntegerFilters:
                 if analysis.issue or analysis.primitive != "Integer":
                     raise UnsupportedInteger
                 names.append(operand(term)[0])
-            statements.append(f"{names[0]} {operator} {names[1]}")
+            # Soufflé equality is unification and may create a cyclic alias
+            # when one side is computed from the other. Both sides are numbers.
+            operators = ("<=", ">=") if operator == "=" else (operator,)
+            statements.extend(f"{names[0]} {op} {names[1]}" for op in operators)
         return statements

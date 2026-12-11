@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from ruamel.yaml import YAML
 
 from gnd.export.souffle import render_souffle
@@ -98,3 +99,69 @@ def test_transitive_count_operands_preserve_the_full_numeric_range(tmp_path):
     write(path, model)
     result = export_souffle(path, base / "candidate.pop.json", reference_root=base)
     assert (result.exit_code, result.reason) == (2, "fragment-unsupported")
+
+
+def test_join_uses_all_positive_column_ranges_in_either_order():
+    from copy import deepcopy
+
+    model = YAML(typ="safe").load((FIXTURE / "model.orm.yaml").read_bytes())
+    pop = json.loads((FIXTURE / "base.pop.json").read_bytes())
+    wide = deepcopy(model["fact_types"][0])
+    wide["id"] = "wide_span"
+    model["fact_types"].append(wide)
+    pop["population"]["covers"].append("wide_span")
+    pop["facts"]["wide_span"] = [*pop["facts"]["item_spans"],
+                                 {"item": "x", "start": 0, "end": 10**20}]
+    rule = model["fact_types"][1]["derivation_rule"]
+    atom = deepcopy(rule["body"][0])
+    atom["fact_type"] = "wide_span"
+    rule["body"].append(atom)
+    for _ in range(2):
+        result = render(model=model, pop=pop)
+        assert (result.exit_code, result.reason) == (2, "fragment-unsupported")
+        rule["body"].reverse()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("operator", ["=", "!=", "<", "<=", ">", ">="])
+@pytest.mark.parametrize("operator_term", ["sub", "add", "abs", "neg"])
+def test_native_integer_operator_matrix(tmp_path, operator, operator_term):
+    from test_public_derivation_parity_tools import _souffle_extensions
+
+    from gnd.extensions import exact_extension_envelope
+    from gnd.model import load_model
+    from gnd.population import load_population
+
+    model = YAML(typ="safe").load((FIXTURE / "model.orm.yaml").read_bytes())
+    rule = model["fact_types"][1]["derivation_rule"]
+    if operator_term in {"abs", "neg"}:
+        # Shared operands on both sides exercise native equality grounding.
+        left = {"fn": operator_term, "args": [{"fn": operator_term, "args": ["$b"]}]}
+    else:
+        left = {"fn": operator_term, "args": ["$b", "$a"]}
+    rule["where"] = [{"left": left, "operator": operator, "right": "$b"}]
+    path = tmp_path / "model.orm.json"
+    path.write_text(json.dumps(model))
+    m = load_model(path)
+    pop = load_population(FIXTURE / "base.pop.json", model=m)
+    native = _souffle_extensions(m, pop, "souffle")
+    exact = exact_extension_envelope(m, pop)
+    assert exact["unavailable"] == {}
+    assert {k: [list(row) for row in rows] for k, rows in native.items()} == exact["relations"]
+
+
+def test_nested_abs_has_bounded_native_expression_size():
+    term = "$b"
+    for _ in range(20):
+        term = {"fn": "abs", "args": [term]}
+    result = render([{"left": term, "operator": "=", "right": "$b"}])
+    assert result.exit_code == 0
+    # The input column is nonnegative, so all twenty abs calls are identities.
+    assert b"max(" not in result.files["program.dl"]
+
+
+def test_legacy_bundle_bytes_still_verify():
+    from gnd.export.souffle_io import verify_souffle_bundle
+
+    golden = FIXTURE.parent / "v71" / "phase6" / "dispatch" / "golden"
+    assert verify_souffle_bundle(golden).exit_code == 0

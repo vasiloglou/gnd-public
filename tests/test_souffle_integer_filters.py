@@ -165,3 +165,48 @@ def test_legacy_bundle_bytes_still_verify():
 
     golden = FIXTURE.parent / "v71" / "phase6" / "dispatch" / "golden"
     assert verify_souffle_bundle(golden).exit_code == 0
+
+
+def mixed_sign_population():
+    pop = json.loads((FIXTURE / "base.pop.json").read_bytes())
+    pop["facts"]["item_spans"][0]["start"] = -9
+    pop["facts"]["item_spans"][1]["start"] = 10
+    return pop
+
+
+def folded_distance(levels):
+    term = "$a"
+    for _ in range(levels):
+        term = {"fn": "abs", "args": [{"fn": "sub", "args": [term, 1]}]}
+    return term
+
+
+def test_native_compilation_work_is_bounded_before_emission():
+    from time import monotonic
+
+    # Probe both constraints together as well as equality's two ordered bounds.
+    term = folded_distance(7)
+    comparisons = [{"left": term, "operator": op, "right": "$a"} for op in (">=", "<=")]
+    many = [{"left": {"fn": "sub", "args": ["$b", "$a"]}, "operator": ">=",
+             "right": -100 - i} for i in range(1500)]
+    for predicates in (comparisons, [dict(comparisons[0], operator="=")], many):
+        start = monotonic()
+        result = render(predicates, pop=mixed_sign_population())
+        assert (result.exit_code, result.reason, result.files) == (4, "work-limit", {})
+        assert monotonic() - start < 5
+
+
+@pytest.mark.derivation_oracle
+def test_mixed_sign_absolute_values_execute_on_both_sides(tmp_path):
+    from gnd.export.souffle_io import write_souffle_bundle
+    from gnd.export.souffle_runtime import run_souffle
+
+    exported = render([{"left": folded_distance(2), "operator": "=", "right": 9}],
+                      pop=mixed_sign_population())
+    assert exported.exit_code == 0 and b"max(" in exported.files["program.dl"]
+    bundle = tmp_path / "bundle"
+    assert write_souffle_bundle(exported, bundle, raw=True).exit_code == 0
+    result = run_souffle(bundle)
+    assert result["exit_code"] == 0
+    # abs(abs(-9 - 1) - 1) = 9, abs(abs(10 - 1) - 1) = 8.
+    assert result["extensions"] == {"item_is_long": [[{"primitive": "String", "value": "a"}]]}

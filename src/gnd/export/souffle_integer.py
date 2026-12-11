@@ -153,19 +153,28 @@ class IntegerFilters:
             self.charge(cost)
             return name, lo, hi, cost
 
+        expanded_clause_size = 0
         for comparison in clause["where"]:
             operator = comparison["operator"]
             if operator not in {"=", "!=", "<", "<=", ">", ">="}:
                 raise UnsupportedInteger
             names = []
+            comparison_size = 1
             for term in (comparison["left"], comparison["right"]):
                 analysis = analyze_term(term, types)
                 self.charge(analysis.nodes)
                 if analysis.issue or analysis.primitive != "Integer":
                     raise UnsupportedInteger
-                names.append(operand(term)[0])
+                name, _, _, size = operand(term)
+                names.append(name)
+                comparison_size += size
             # Soufflé equality is unification and may create a cyclic alias
             # when one side is computed from the other. Both sides are numbers.
             operators = ("<=", ">=") if operator == "=" else (operator,)
+            # Bound interactions between expanded constraints. Pay the increment
+            # of the square at each step so a large clause is refused early.
+            added = len(operators) * comparison_size
+            self.charge(added * (2 * expanded_clause_size + added))
+            expanded_clause_size += added
             statements.extend(f"{names[0]} {op} {names[1]}" for op in operators)
         return statements

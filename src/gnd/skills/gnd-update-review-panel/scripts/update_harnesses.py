@@ -406,8 +406,8 @@ def _apply(
     npm_packages = [
         f"{harness.npm_package}@latest"
         for harness in HARNESSES
-        if before[harness.reviewer]["source"] == "npm"
-        and before[harness.reviewer].get("version_status") not in {"current", "build-unverified"}
+        if (entry := before[harness.reviewer])["source"] == "npm"
+        and entry.get("version_status") not in {"current", "build-unverified"}
     ]
     # Verify the installer digest BEFORE any mutation, so a refusal genuinely leaves the
     # machine untouched -- the same "preflight refused before making changes" contract

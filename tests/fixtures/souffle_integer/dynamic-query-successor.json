@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "reason": "Integer filter compilation indexes bound columns, source variables, term operands and proven intervals.",
+  "predecessor": ".gnd-planning/maintenance/2026-12-03-hosted-ci/dynamic-query-successor.json",
+  "predecessor_sha256": "9b13c3accd6f6d803518a5d6b2e856a286d5b09c8dfeb333ddb43d96de4d6a5a",
+  "added": [
+    [
+      "src/gnd/export/souffle_integer.py",
+      "__init__",
+      "self.bounds[source]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "__init__",
+      "sources[term]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "__init__",
+      "successors.get(source, ())",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "__init__",
+      "successors[sources[term]]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "compile",
+      "role_types[fid]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "compile",
+      "role_types[fid][role]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "compile",
+      "self.roles[fid]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "extend",
+      "self.bounds.get(column)",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "operand",
+      "self.bounds.get(column, (0, 0))",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "operand",
+      "sources[term]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "operand",
+      "symbols[term]",
+      1
+    ],
+    [
+      "src/gnd/export/souffle_integer.py",
+      "operand",
+      "variables[term]",
+      1
+    ]
+  ],
+  "removed": [],
+  "result_distinct_rows": 9252,
+  "result_occurrences": 11412
+}

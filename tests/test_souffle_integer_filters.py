@@ -66,3 +66,35 @@ def test_filter_budget_and_determinism():
     cap = result.counts["emission_visits"]
     limited = render(filters, limits=replace(DEFAULT_LIMITS, emission_visits=cap - 1))
     assert (limited.exit_code, limited.reason, limited.files) == (4, "work-limit", {})
+
+
+def test_transitive_count_operands_preserve_the_full_numeric_range(tmp_path):
+    from copy import deepcopy
+
+    from support.v71_souffle_cases import load, source, write
+
+    from gnd.export.souffle_io import export_souffle
+
+    base = source("dispatch", "count", tmp_path)
+    path = base / "model.orm.json"
+    model = load(path)
+    count = next(fact for fact in model["fact_types"] if fact["id"] == "dispatch_count")
+    parent = count["id"]
+    for name in ("copied_count", "filtered_count"):
+        fact = deepcopy(count)
+        fact["id"] = name
+        roles = {"source": "$s", "count": "$n"}
+        rule = {"body": [{"fact_type": parent, "bind": roles}], "head": roles}
+        if name == "filtered_count":
+            rule["where"] = [{"left": "$n", "operator": ">", "right": 0}]
+        fact["derivation_rule"] = rule
+        model["fact_types"].append(fact)
+        parent = name
+    write(path, model)
+    result = export_souffle(path, base / "candidate.pop.json", reference_root=base)
+    assert result.exit_code == 0, result.reason
+    # A copied count can occupy the entire nonnegative signed range.
+    rule["where"][0]["left"] = {"fn": "add", "args": ["$n", 1]}
+    write(path, model)
+    result = export_souffle(path, base / "candidate.pop.json", reference_root=base)
+    assert (result.exit_code, result.reason) == (2, "fragment-unsupported")

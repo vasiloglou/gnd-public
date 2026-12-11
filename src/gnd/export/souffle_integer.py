@@ -3,6 +3,7 @@
 from collections import defaultdict, deque
 
 from gnd.model import iter_derivation_clauses
+from gnd.model_index import ModelIndex
 from gnd.terms import analyze_term, is_function_term, variable_name
 
 MIN_INTEGER = -(1 << 63)
@@ -33,7 +34,7 @@ class IntegerFilters:
                     if type(value) is int:
                         self.extend((fid, role), (value, value))
 
-        for fact in model.fact_types:
+        for fact in ModelIndex.for_model(model).iter_fact_types_shared():
             for clause in iter_derivation_clauses(fact.get("derivation_rule")):
                 sources = self.bindings(clause)
                 aggregate = clause.get("aggregate")

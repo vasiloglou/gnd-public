@@ -210,3 +210,28 @@ def test_mixed_sign_absolute_values_execute_on_both_sides(tmp_path):
     assert result["exit_code"] == 0
     # abs(abs(-9 - 1) - 1) = 9, abs(abs(10 - 1) - 1) = 8.
     assert result["extensions"] == {"item_is_long": [[{"primitive": "String", "value": "a"}]]}
+
+
+@pytest.mark.parametrize("name", ["add", "sub", "neg"])
+def test_deep_arithmetic_budget_is_independent_of_function(name):
+    term = "$a"
+    for _ in range(24):
+        term = {"fn": name, "args": [term] if name == "neg" else [term, 1]}
+    for comparisons in ([{"left": term, "operator": "=", "right": 5}],
+                        [{"left": term, "operator": op, "right": 5} for op in ("<=", ">=")]):
+        result = render(comparisons)
+        assert (result.exit_code, result.reason) == (4, "work-limit")
+
+
+def test_native_equality_pays_for_both_ordered_bounds():
+    from dataclasses import replace
+
+    from gnd.export.souffle_types import DEFAULT_LIMITS
+
+    bound = {"left": "$a", "operator": ">=", "right": "$b"}
+    one = render([bound])
+    assert one.exit_code == 0
+    budget = replace(DEFAULT_LIMITS, emission_visits=one.counts["emission_visits"])
+    assert render([bound], limits=budget).exit_code == 0
+    equality = render([dict(bound, operator="=")], limits=budget)
+    assert (equality.exit_code, equality.reason) == (4, "work-limit")

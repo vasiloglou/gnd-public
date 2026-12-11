@@ -121,10 +121,12 @@ class IntegerFilters:
             elif is_function_term(term) and term["fn"] in {"add", "sub", "abs", "neg"}:
                 fn = term["fn"]
                 left, a, b, left_cost = operand(term["args"][0])
-                cost += left_cost
+                # Native optimizer rewrites nested arithmetic under interacting
+                # bounds. Bound expansion at every emitted operation.
+                cost += 2 * left_cost
                 if fn in {"add", "sub"}:
                     right, c, d, right_cost = operand(term["args"][1])
-                    cost += right_cost
+                    cost += 2 * right_cost
                     if fn == "add":
                         lo, hi = a + c, b + d
                         name = assign(f"({left} + {right})")
@@ -139,6 +141,7 @@ class IntegerFilters:
                     hi = max(abs(a), abs(b))
                     if a >= 0:
                         name = left
+                        cost = left_cost
                     elif b <= 0:
                         name = assign(f"(0 - {left})")
                     else:

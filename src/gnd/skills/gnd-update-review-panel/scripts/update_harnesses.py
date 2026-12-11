@@ -360,6 +360,12 @@ def _snapshot(
             }
             continue
         command_version = _command_version(path)
+        reported = _normalized_version(command_version)
+        version_status = "mismatch"
+        if installed == reported == latest:
+            version_status = "current"
+        elif source == "npm" and installed == reported and installed.startswith(latest + "+"):
+            version_status = "build-unverified"
         entry = {
             "command": harness.command,
             "path": path,
@@ -367,8 +373,11 @@ def _snapshot(
             "installed": installed,
             "command_version": command_version,
             "latest": latest,
-            "current": installed == latest and _normalized_version(command_version) == latest,
+            "version_status": version_status,
+            "current": version_status == "current",
         }
+        if version_status == "build-unverified":
+            entry["reason"] = "npm omitted the installed build metadata from its advertised version"
         if harness.reviewer == "qwen":
             route = _qwen_openrouter_status()
             entry["openrouter_route"] = route
@@ -398,6 +407,7 @@ def _apply(
         f"{harness.npm_package}@latest"
         for harness in HARNESSES
         if before[harness.reviewer]["source"] == "npm"
+        and before[harness.reviewer].get("version_status") not in {"current", "build-unverified"}
     ]
     # Verify the installer digest BEFORE any mutation, so a refusal genuinely leaves the
     # machine untouched -- the same "preflight refused before making changes" contract
@@ -558,9 +568,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             _apply(npm, before, expected_installer_sha256=expected_installer_sha256)
             after = _snapshot(npm, npm_root, _npm_inventory(npm))
             _assert_supported(after)
-            if not all(entry.get("current") is True for entry in after.values()):
-                raise UpdateError("post-update verification found a harness below its latest release")
             report = _report("apply", before, after)
+            if not report["all_current"]:
+                reasons = [
+                    f"{name}: {entry.get('reason', 'version or configuration mismatch')}"
+                    for name, entry in after.items() if not entry["current"]
+                ]
+                report["error"] = "post-update verification failed: " + "; ".join(reasons)
         else:
             report = _report("check", before, before)
             if before["kimi"]["source"] == "native":
@@ -569,7 +583,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"schema_version": 1, "error": str(error)}, sort_keys=True))
         return 1
     print(json.dumps(report, indent=2, sort_keys=True))
-    return 0
+    return 1 if "error" in report else 0
 
 
 if __name__ == "__main__":

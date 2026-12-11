@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/souffle-integer-filters/notes/souffle-integer-filters-plan.md",
+    "sha256": "1ce76663f671e92af829f95f3c25246619f1d295f1ce8772b06ea92c52b17456",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Issue 417 milestone plan",
+    "criteria": [
+      "Assess the numerical semantics, interval safety and completeness of generated relations in the proposed Integer fragment.",
+      "Evaluate the phase ordering, tests, bundle compatibility and witness boundaries against the plan and its linked SF1 spec.",
+      "Cite concrete evidence for each concern and distinguish blockers from refinements."
+    ]
+  }
+}

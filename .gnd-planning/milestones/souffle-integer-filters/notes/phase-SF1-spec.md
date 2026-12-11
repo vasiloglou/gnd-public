@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Awaiting owner review.
+Delegated approval (auto=true), 2026-12-11. See the SF1 decisions below.
 
 ## 2. Provenance
 
@@ -75,3 +75,9 @@ Approximately 160–250 source lines in export/souffle.py or a focused internal 
 ## 11. Approval instrument
 
 Owner gates on this prose, especially D1 and D2, after plan review. No implementation has started.
+
+## Delegated SF1 decisions, 2026-12-11 (r1)
+
+D1 and D2 are accepted under auto=true. Signed 64-bit endpoints are inclusive. Use Soufflé's inverse conversion on exporter-generated Integer tokens. A native two-endpoint trial returned -9223372036854775808 and 9223372036854775807 exactly. This supersedes the proposed lookup and eliminates helper rows and any extra output relations. For values from counts include the complete nonnegative signed range or a sound tighter bound. Refuse an unprovable intermediate. Keep named term intermediates so the size of emitted absolute values stays linear. Use the existing emission budget. Filtered bundles get a distinct support profile with the existing manifest and token encoding. Earlier versions refuse to verify them. The original profile retains its bytes.
+
+Both reported roles are Integer milliseconds. The first regression uses sub(end,start) >= 3000, the second uses end >= start. Pin these fixtures in tests. Check the witness target's dependency closure before executable lookup, including plain comparisons. Affected targets must give exit 2, fragment-unsupported. Preserve unrelated targets. SF1 exercises the native parser. SF2 compares exact_extension_envelope results across rule composition, including count propagation, negation and recursion. The runtime already verifies the word size and exact version. Valid mul, mod, temporal and approximate expressions remain outside the filter grammar.

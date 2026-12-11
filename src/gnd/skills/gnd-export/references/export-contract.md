@@ -52,14 +52,12 @@ axioms; only the positive finite Phase 3 fragment is mapped.
 
 Public relations/variables/helpers use generated ASCII ordinals. Semantic columns
 are symbols: String s: plus lowercase UTF-8 hex; Boolean b:0/b:1; Integer/integral
-Number n:decimal:1; Date d:canonical-ISO; Duration u:nonnegative-decimal. Supplied
-integer values never enter native arithmetic; only bounded internal count values
-do. Boolean/Duration/Date identities stay distinct. No normalization or rounding.
+Number n:decimal:1; Date d:canonical-ISO; Duration u:nonnegative-decimal. The original relational profile uses native arithmetic only for bounded internal counts. Boolean/Duration/Date identities stay distinct. No normalization or rounding.
 Source ordinals retain candidate/reference occurrence origins. All payload paths
 are generated and confined; unsupported input never publishes a success bundle.
 
 The closed manifest keys are version=1, kind=souffle-derivation-program,
-support_profile=souffle-relational-v1, encoding=souffle-token-v1, assurance=none,
+support_profile (relational or Integer-filter profile), encoding=souffle-token-v1, assurance=none,
 binding, input_formats, excluded, files and limits. Binding includes model_digest,
 candidate_digest, model_raw_sha256, candidate_raw_sha256 and sorted references
 (id/raw_sha256). Files are sorted path/bytes/sha256 records, excluding the manifest.
@@ -98,6 +96,13 @@ Native identity hashing uses a retained no-follow regular-file descriptor and
 checks unchanged identity after query/execution; privilege-changing executable
 modes are refused. This is local file evidence, not tool authentication or a
 hard guarantee against uninterruptible host I/O.
+
+
+### Integer derivation comparisons
+
+A nonaggregate derivation may filter two Integer operands with `=`, `!=`, `<`, `<=`, `>` or `>=`. Operands may be positive-body variables, Integer literals or nested `add`, `sub`, `neg` and `abs` expressions. Multiple comparisons are conjunctive. This variant uses support profile `souffle-integer-filters-v1` and the same manifest and token encoding. Native 2.5, 64-bit evaluation decodes Integer tokens inside the rule. Earlier verifiers refuse these bundles. The relational profile above still verifies byte for byte.
+
+The exporter propagates column bounds from supplied rows, head literals, copied columns and counts. It admits each operand and intermediate only inside the inclusive signed range from −2⁶³ through 2⁶³−1. Conservative intervals can refuse a safe expression over correlated variables. A valid unsupported comparison returns exit 2 with `fragment-unsupported`. Compilation charges the existing emission budget for term visits, depth-dependent expansion of every emitted arithmetic operation (including mixed-sign absolute values), and the square of the total expanded comparison size in each clause multiplied by its number of positive body atoms. This bounds native rule specialization for recursive clauses. Exceeding it returns exit 4 before native execution. Native witness requests whose dependency closure includes a filtered nonaggregate derivation return the same refusal before executable lookup.
 
 ## Finite Lean model lane
 

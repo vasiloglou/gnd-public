@@ -15,6 +15,7 @@ from pathlib import Path
 from gnd import artifacts
 from gnd import input_policy as _rf7_input
 from gnd.model import iter_derivation_clauses
+from gnd.model_index import ModelIndex
 from gnd.witness import io as witness_io
 from gnd.witness.kernel import replay_witness
 from gnd.witness.types import DEFAULT_LIMITS as PROOF_LIMITS
@@ -550,7 +551,12 @@ def native_witness(bundle_path, targets_document, *, executable="souffle", limit
         # explicit unsupported proof scalar, despite being a valid export scalar).
         from gnd.witness.io import support_closure
 
-        if not support_closure(model, targets)[0]:
+        supported, closure = support_closure(model, targets)
+        if not supported or any(
+            clause.get("where") and not clause.get("aggregate")
+            for fact in ModelIndex.for_model(model).iter_fact_types_shared() if fact["id"] in closure
+            for clause in iter_derivation_clauses(fact.get("derivation_rule"))
+        ):
             return WitnessResult(2, reason="fragment-unsupported")
         witness_io.validate_targets(targets, model)
         verified, tool = prepare(bundle_path, executable, limits)

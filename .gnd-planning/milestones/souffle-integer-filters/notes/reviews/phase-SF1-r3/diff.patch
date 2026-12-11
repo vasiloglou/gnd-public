@@ -1,0 +1,898 @@
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/BRIEF.md b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/BRIEF.md
+new file mode 100644
+index 00000000..bcb3af15
+--- /dev/null
++++ b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/BRIEF.md
+@@ -0,0 +1,74 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Do the SF1 repairs address native equality, expression expansion and joined-column bounds while preserving the issue 417 behavior? Report reproducible remaining defects.
++
++## The change under review
++
++The work from `60981b40` to the working tree at `a42a122701d4`. Its diff is `.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch` | `cccc386faad2bd64ca9da7ac1f0c223c4fc2c50037a5e1577d84c0553689b983` |
++| `dev/components/COMPONENTS.md` | `25743f399dc1b25029c820d57d1465ca583423912edad3beb6fb08426b15c84a` |
++| `dev/components/graph.md` | `2e9adca296ee2967d0472440e77373c93cc571ebf7f4709c57a69c14e37678c9` |
++| `dev/components/modules/export.md` | `09415a76226aba1a2e19f2fa708350357afd02b4ecc164e26e61b9c59c791795` |
++| `src/gnd/export/souffle_integer.py` | `0914a52139162a66146d71ad79e98d80356e165b185590c7752b4bebfee287bc` |
++| `src/gnd/export/souffle_runtime.py` | `8de395ceab954255ed915a2bb1361171fd0eb95d50eca1d5d96d6c7ee315a1f0` |
++| `src/gnd/skills/gnd-export/references/export-contract.md` | `5ad9d97d0e7ba818ece3b73c96aa32af1371c91e3f776ec20871c6d25480e6a7` |
++| `tests/fixtures/souffle_integer/dynamic-query-successor.json` | `2e7c34dfb579a5bdcb1d1657366d342e6d9c617446662d6d34ffa9c79a94b867` |
++| `tests/support/pyrel_application_successors.py` | `995b3aeefc18f2928ed8e930db70733a3aebc23e538de7f207c1db229279872c` |
++| `tests/test_souffle_integer_filters.py` | `d104913e0d0ca8b729abaa6f9959652bfaddfa93d06d3ee652174d5c358ca93d` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/FINDINGS.md b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/FINDINGS.md
+new file mode 100644
+index 00000000..098ea791
+--- /dev/null
++++ b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/FINDINGS.md
+@@ -0,0 +1,20 @@
++# Findings ledger: phase-SF1-r2
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | Interactions between expanded bounds exceeded native budget | yes | blocking | fixed | 95e46f7e | Charge the square of total expanded comparison size per clause, including both ordered bounds of equality. Exercise mixed-sign equality and two explicit bounds. |
++| F2 | Many simple comparisons incurred quadratic compile time | yes | hardening | fixed | 95e46f7e | The same cumulative charge refuses 1500 differing comparisons at export. |
++| F3 | Mixed-sign native path lacked a regression | yes | hardening | fixed | 95e46f7e | Explicit mixed-sign inputs execute two levels on both sides and refuse deeper repeated expansion. |
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/brief.json b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/brief.json
+new file mode 100644
+index 00000000..71134fee
+--- /dev/null
++++ b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/brief.json
+@@ -0,0 +1,56 @@
++{
++  "base": "60981b40",
++  "claims": [],
++  "created": "2026-12-11T08:31:51.991753+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch",
++      "sha256": "cccc386faad2bd64ca9da7ac1f0c223c4fc2c50037a5e1577d84c0553689b983"
++    },
++    {
++      "path": "dev/components/COMPONENTS.md",
++      "sha256": "25743f399dc1b25029c820d57d1465ca583423912edad3beb6fb08426b15c84a"
++    },
++    {
++      "path": "dev/components/graph.md",
++      "sha256": "2e9adca296ee2967d0472440e77373c93cc571ebf7f4709c57a69c14e37678c9"
++    },
++    {
++      "path": "dev/components/modules/export.md",
++      "sha256": "09415a76226aba1a2e19f2fa708350357afd02b4ecc164e26e61b9c59c791795"
++    },
++    {
++      "path": "src/gnd/export/souffle_integer.py",
++      "sha256": "0914a52139162a66146d71ad79e98d80356e165b185590c7752b4bebfee287bc"
++    },
++    {
++      "path": "src/gnd/export/souffle_runtime.py",
++      "sha256": "8de395ceab954255ed915a2bb1361171fd0eb95d50eca1d5d96d6c7ee315a1f0"
++    },
++    {
++      "path": "src/gnd/skills/gnd-export/references/export-contract.md",
++      "sha256": "5ad9d97d0e7ba818ece3b73c96aa32af1371c91e3f776ec20871c6d25480e6a7"
++    },
++    {
++      "path": "tests/fixtures/souffle_integer/dynamic-query-successor.json",
++      "sha256": "2e7c34dfb579a5bdcb1d1657366d342e6d9c617446662d6d34ffa9c79a94b867"
++    },
++    {
++      "path": "tests/support/pyrel_application_successors.py",
++      "sha256": "995b3aeefc18f2928ed8e930db70733a3aebc23e538de7f207c1db229279872c"
++    },
++    {
++      "path": "tests/test_souffle_integer_filters.py",
++      "sha256": "d104913e0d0ca8b729abaa6f9959652bfaddfa93d06d3ee652174d5c358ca93d"
++    }
++  ],
++  "head": "a42a122701d42aa4cfd7b66cdf25e09e6a3011df",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Do the SF1 repairs address native equality, expression expansion and joined-column bounds while preserving the issue 417 behavior? Report reproducible remaining defects.",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch
+new file mode 100644
+index 00000000..82276b89
+--- /dev/null
++++ b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch
+@@ -0,0 +1,521 @@
++diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
++index 400f7771..862ee36f 100644
++--- a/dev/components/COMPONENTS.md
+++++ b/dev/components/COMPONENTS.md
++@@ -1835,12 +1835,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
++ 
++ ### export.souffle_runtime
++ - does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness].
++-- verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, command, timeout, output validation
+++- verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, filtered dependency refusal, command, timeout, output validation
++ - in: Verified/reconstructible bundle, selected executable, bounded limits and optional typed witness targets.
++ - out: Native run report with validated extensions or independently replayed witness certificate/refusal.
++ - status: canonical
++ - modules: src/gnd/export/souffle_runtime.py
++-- uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, witness.replay, witness.schema
+++- uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, model.query_index, witness.replay, witness.schema
++ - used_by: export.lean_compile, export.service
++ - tests: tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_disclosure_mode.py
++ - notes: Native execution checks Souffle 2.5 with 64-bit words; successful execution itself carries assurance none. Positive explanation trees are mapped and passed to the witness kernel before certificate return, including replay of the combined graph.
++@@ -2686,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
++ - status: canonical
++ - modules: src/gnd/model_index.py
++ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
++-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +52 more (graph.md)
+++- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +53 more (graph.md)
++ - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
++ - in: Loaded Model and query identifiers.
++ - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.
++diff --git a/dev/components/graph.md b/dev/components/graph.md
++index 84450f04..51354f9a 100644
++--- a/dev/components/graph.md
+++++ b/dev/components/graph.md
++@@ -3597,6 +3597,7 @@ Generated by `scripts/components_index.py`.
++ 
++ #### export.souffle_lowering -> model.query_index
++ - `src/gnd/export/souffle.py -> src/gnd/model_index.py`
+++- `src/gnd/export/souffle_integer.py -> src/gnd/model_index.py`
++ 
++ #### export.souffle_lowering -> model.scalar_terms
++ - `src/gnd/export/souffle.py -> src/gnd/terms.py`
++@@ -3607,7 +3608,7 @@ Generated by `scripts/components_index.py`.
++ - `src/gnd/export/souffle.py -> src/gnd/witness/types.py`
++ 
++ ### export.souffle_runtime
++-- uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, witness.replay, witness.schema
+++- uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, model.query_index, witness.replay, witness.schema
++ - used_by: export.lean_compile, export.service
++ 
++ #### export.souffle_runtime -> export.souffle_bundle
++@@ -3626,6 +3627,9 @@ Generated by `scripts/components_index.py`.
++ #### export.souffle_runtime -> model.loading
++ - `src/gnd/export/souffle_runtime.py -> src/gnd/model/__init__.py`
++ 
+++#### export.souffle_runtime -> model.query_index
+++- `src/gnd/export/souffle_runtime.py -> src/gnd/model_index.py`
+++
++ #### export.souffle_runtime -> witness.replay
++ - `src/gnd/export/souffle_runtime.py -> src/gnd/witness/kernel.py`
++ 
++@@ -4742,7 +4746,7 @@ Generated by `scripts/components_index.py`.
++ 
++ ### model.query_index
++ - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
++-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.service, discover.solver, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, extract.guidelines, extract.manifest, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.growth_row_repair, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
+++- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, checker.evaluate, cli.api, codegen.emit, discover.candidates, discover.fact_types, discover.population_view, discover.service, discover.solver, discover.type_evidence, evolve.candidates, evolve.consolidation, evolve.policy, evolve.population_check, evolve.service, evolve.shape_matches, examples.plan_apps, exp.schema, export.ilp_neutral, export.lean_lowering, export.mined_rules, export.ossie, export.physical_binding, export.pyrel_rules, export.souffle_lowering, export.souffle_runtime, extract.guidelines, extract.manifest, extract.projection, measure.labels, measure.report, model.composition, model.composition_resolution, model.diff, model.extraction_vocabulary, model.growth_row_repair, model.population_loading, model.population_sentences, model.reference_schemes, model.relational_mapping, model.validation, model.verbalization, semantics.extensions, semantics.saved_judgments, semantics.snapshot_adapter, semantics.transitions, synth.constructive, synth.frontier, synth.guarded, synth.pool, synth.service, synth.value_domain, witness.count_membership, witness.why_not
++ 
++ #### model.query_index -> infra.artifacts
++ - `src/gnd/model_index.py -> src/gnd/artifacts.py`
++diff --git a/dev/components/modules/export.md b/dev/components/modules/export.md
++index e1518beb..603f63e4 100644
++--- a/dev/components/modules/export.md
+++++ b/dev/components/modules/export.md
++@@ -398,13 +398,13 @@ Compile Integer predicates against closed, token-encoded Soufflé relations.
++ 
++ | Symbol | Kind | Line | Summary |
++ | --- | --- | --- | --- |
++-| `UnsupportedInteger` | class(ValueError) | 12 | A valid comparison outside the representable fragment. |
++-| `WorkLimit` | class(ValueError) | 16 | Integer-filter compilation exhausted the existing emission budget. |
++-| `IntegerFilters` | class | 20 | Propagate closed column ranges, then emit linear-size numeric expressions. |
++-| `IntegerFilters.charge(self, units)` | method | 61 | (no docstring) |
++-| `IntegerFilters.extend(self, column, interval)` | method | 66 | (no docstring) |
++-| `IntegerFilters.bindings(self, clause)` | method | 72 | (no docstring) |
++-| `IntegerFilters.compile(self, clause, variables)` | method | 81 | (no docstring) |
+++| `UnsupportedInteger` | class(ValueError) | 13 | A valid comparison outside the representable fragment. |
+++| `WorkLimit` | class(ValueError) | 17 | Integer-filter compilation exhausted the existing emission budget. |
+++| `IntegerFilters` | class | 21 | Propagate closed column ranges, then emit linear-size numeric expressions. |
+++| `IntegerFilters.charge(self, units)` | method | 63 | (no docstring) |
+++| `IntegerFilters.extend(self, column, interval)` | method | 68 | (no docstring) |
+++| `IntegerFilters.bindings(self, clause)` | method | 74 | (no docstring) |
+++| `IntegerFilters.compile(self, clause, variables)` | method | 83 | (no docstring) |
++ 
++ ## gnd.export.souffle_io — `src/gnd/export/souffle_io.py`
++ Components: export.souffle_bundle
++@@ -423,18 +423,18 @@ Explicit bounded foreign execution and independent positive-proof replay.
++ 
++ | Symbol | Kind | Line | Summary |
++ | --- | --- | --- | --- |
++-| `NativeFailure` | class(ValueError) | 28 | (no docstring) |
++-| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline)` | function | 33 | (no docstring) |
++-| `prepare(bundle, executable, limits)` | function | 123 | (no docstring) |
++-| `invoke(verified, executable, limits, *, commands)` | function | 135 | (no docstring) |
++-| `decode(text, primitive)` | function | 231 | (no docstring) |
++-| `context(verified)` | function | 252 | (no docstring) |
++-| `extensions(verified, outputs, limits)` | function | 270 | (no docstring) |
++-| `run_souffle(bundle_path, *, executable, limits)` | function | 345 | (no docstring) |
++-| `FalseProof` | class(ValueError) | 386 | (no docstring) |
++-| `UnknownProof` | class(ValueError) | 390 | (no docstring) |
++-| `map_proof(document, target, verified)` | function | 394 | (no docstring) |
++-| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 536 | (no docstring) |
+++| `NativeFailure` | class(ValueError) | 29 | (no docstring) |
+++| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline)` | function | 34 | (no docstring) |
+++| `prepare(bundle, executable, limits)` | function | 124 | (no docstring) |
+++| `invoke(verified, executable, limits, *, commands)` | function | 136 | (no docstring) |
+++| `decode(text, primitive)` | function | 232 | (no docstring) |
+++| `context(verified)` | function | 253 | (no docstring) |
+++| `extensions(verified, outputs, limits)` | function | 271 | (no docstring) |
+++| `run_souffle(bundle_path, *, executable, limits)` | function | 346 | (no docstring) |
+++| `FalseProof` | class(ValueError) | 387 | (no docstring) |
+++| `UnknownProof` | class(ValueError) | 391 | (no docstring) |
+++| `map_proof(document, target, verified)` | function | 395 | (no docstring) |
+++| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 537 | (no docstring) |
++ 
++ ## gnd.export.souffle_types — `src/gnd/export/souffle_types.py`
++ Components: export.souffle_lowering
++diff --git a/src/gnd/export/souffle_integer.py b/src/gnd/export/souffle_integer.py
++index facd6cea..ed01c79e 100644
++--- a/src/gnd/export/souffle_integer.py
+++++ b/src/gnd/export/souffle_integer.py
++@@ -3,6 +3,7 @@
++ from collections import defaultdict, deque
++ 
++ from gnd.model import iter_derivation_clauses
+++from gnd.model_index import ModelIndex
++ from gnd.terms import analyze_term, is_function_term, variable_name
++ 
++ MIN_INTEGER = -(1 << 63)
++@@ -23,7 +24,7 @@ class IntegerFilters:
++     def __init__(self, model, roles, rows, remaining):
++         self.visits = 0
++         self.remaining = remaining
++-        self.roles = roles
+++        self.roles = {fid: dict(columns) for fid, columns in roles.items()}
++         self.bounds = {}
++         successors = defaultdict(set)
++         for fid, values in rows.items():
++@@ -33,7 +34,7 @@ class IntegerFilters:
++                     if type(value) is int:
++                         self.extend((fid, role), (value, value))
++ 
++-        for fact in model.fact_types:
+++        for fact in ModelIndex.for_model(model).iter_fact_types_shared():
++             for clause in iter_derivation_clauses(fact.get("derivation_rule")):
++                 sources = self.bindings(clause)
++                 aggregate = clause.get("aggregate")
++@@ -45,8 +46,9 @@ class IntegerFilters:
++                     elif type(term) is int:
++                         self.extend(target, (term, term))
++                     elif variable_name(term):
++-                        # Any positive occurrence bounds the value of a joined variable.
++-                        successors[sources[term]].add(target)
+++                        for source in sources[term]:
+++                            self.charge()
+++                            successors[source].add(target)
++         pending = deque(self.bounds)
++         queued = set(pending)
++         while pending:
++@@ -70,18 +72,32 @@ class IntegerFilters:
++         return new != old
++ 
++     def bindings(self, clause):
++-        columns = {}
+++        columns = defaultdict(list)
++         for atom in clause["body"]:
++             for role, term in atom["bind"].items():
++                 self.charge()
++                 if variable_name(term):
++-                    columns.setdefault(term, (atom["fact_type"], role))
+++                    columns[term].append((atom["fact_type"], role))
++         return columns
++ 
++     def compile(self, clause, variables):
++         sources = self.bindings(clause)
++-        role_types = {fid: dict(self.roles[fid]) for fid, _ in set(sources.values())}
++-        types = {variable_name(v): role_types[fid][role] for v, (fid, role) in sources.items()}
+++        types = {}
+++        intervals = {}
+++        for variable, columns in sources.items():
+++            kinds = set()
+++            interval = None
+++            for fid, role in columns:
+++                self.charge()
+++                kinds.add(self.roles[fid][role])
+++                candidate = self.bounds.get((fid, role))
+++                if candidate:
+++                    interval = candidate if interval is None else (
+++                        min(interval[0], candidate[0]), max(interval[1], candidate[1])
+++                    )
+++            if len(kinds) == 1:
+++                types[variable_name(variable)] = kinds.pop()
+++            intervals[variable] = interval or (0, 0)
++         statements = []
++         symbols = {}
++ 
++@@ -92,10 +108,9 @@ class IntegerFilters:
++ 
++         def operand(term):
++             self.charge()
+++            cost = 1
++             if variable_name(term):
++-                column = sources[term]
++-                # With no seed or producing count, this column's relation is empty.
++-                lo, hi = self.bounds.get(column, (0, 0))
+++                lo, hi = intervals[term]
++                 if term not in symbols:
++                     token = variables[term]
++                     symbols[term] = assign(f"to_number(substr({token}, 2, strlen({token}) - 4))")
++@@ -105,9 +120,11 @@ class IntegerFilters:
++                 name = str(term)
++             elif is_function_term(term) and term["fn"] in {"add", "sub", "abs", "neg"}:
++                 fn = term["fn"]
++-                left, a, b = operand(term["args"][0])
+++                left, a, b, left_cost = operand(term["args"][0])
+++                cost += left_cost
++                 if fn in {"add", "sub"}:
++-                    right, c, d = operand(term["args"][1])
+++                    right, c, d, right_cost = operand(term["args"][1])
+++                    cost += right_cost
++                     if fn == "add":
++                         lo, hi = a + c, b + d
++                         name = assign(f"({left} + {right})")
++@@ -120,12 +137,21 @@ class IntegerFilters:
++                 else:
++                     lo = 0 if a <= 0 <= b else min(abs(a), abs(b))
++                     hi = max(abs(a), abs(b))
++-                    name = assign(f"max({left}, (0 - {left}))")
+++                    if a >= 0:
+++                        name = left
+++                    elif b <= 0:
+++                        name = assign(f"(0 - {left})")
+++                    else:
+++                        # Native alias expansion duplicates a mixed-sign operand.
+++                        # Account conservatively for expansion in the optimizer too.
+++                        cost = 1 + 4 * left_cost
+++                        name = assign(f"max({left}, (0 - {left}))")
++             else:
++                 raise UnsupportedInteger
++             if lo < MIN_INTEGER or hi > MAX_INTEGER:
++                 raise UnsupportedInteger
++-            return name, lo, hi
+++            self.charge(cost)
+++            return name, lo, hi, cost
++ 
++         for comparison in clause["where"]:
++             operator = comparison["operator"]
++@@ -138,5 +164,8 @@ class IntegerFilters:
++                 if analysis.issue or analysis.primitive != "Integer":
++                     raise UnsupportedInteger
++                 names.append(operand(term)[0])
++-            statements.append(f"{names[0]} {operator} {names[1]}")
+++            # Soufflé equality is unification and may create a cyclic alias
+++            # when one side is computed from the other. Both sides are numbers.
+++            operators = ("<=", ">=") if operator == "=" else (operator,)
+++            statements.extend(f"{names[0]} {op} {names[1]}" for op in operators)
++         return statements
++diff --git a/src/gnd/export/souffle_runtime.py b/src/gnd/export/souffle_runtime.py
++index f945083c..b857e917 100644
++--- a/src/gnd/export/souffle_runtime.py
+++++ b/src/gnd/export/souffle_runtime.py
++@@ -15,6 +15,7 @@ from pathlib import Path
++ from gnd import artifacts
++ from gnd import input_policy as _rf7_input
++ from gnd.model import iter_derivation_clauses
+++from gnd.model_index import ModelIndex
++ from gnd.witness import io as witness_io
++ from gnd.witness.kernel import replay_witness
++ from gnd.witness.types import DEFAULT_LIMITS as PROOF_LIMITS
++@@ -553,7 +554,7 @@ def native_witness(bundle_path, targets_document, *, executable="souffle", limit
++         supported, closure = support_closure(model, targets)
++         if not supported or any(
++             clause.get("where") and not clause.get("aggregate")
++-            for fact in model.fact_types if fact["id"] in closure
+++            for fact in ModelIndex.for_model(model).iter_fact_types_shared() if fact["id"] in closure
++             for clause in iter_derivation_clauses(fact.get("derivation_rule"))
++         ):
++             return WitnessResult(2, reason="fragment-unsupported")
++diff --git a/src/gnd/skills/gnd-export/references/export-contract.md b/src/gnd/skills/gnd-export/references/export-contract.md
++index ae3b535d..ff00a086 100644
++--- a/src/gnd/skills/gnd-export/references/export-contract.md
+++++ b/src/gnd/skills/gnd-export/references/export-contract.md
++@@ -52,14 +52,12 @@ axioms; only the positive finite Phase 3 fragment is mapped.
++ 
++ Public relations/variables/helpers use generated ASCII ordinals. Semantic columns
++ are symbols: String s: plus lowercase UTF-8 hex; Boolean b:0/b:1; Integer/integral
++-Number n:decimal:1; Date d:canonical-ISO; Duration u:nonnegative-decimal. Supplied
++-integer values never enter native arithmetic; only bounded internal count values
++-do. Boolean/Duration/Date identities stay distinct. No normalization or rounding.
+++Number n:decimal:1; Date d:canonical-ISO; Duration u:nonnegative-decimal. The original relational profile uses native arithmetic only for bounded internal counts. Boolean/Duration/Date identities stay distinct. No normalization or rounding.
++ Source ordinals retain candidate/reference occurrence origins. All payload paths
++ are generated and confined; unsupported input never publishes a success bundle.
++ 
++ The closed manifest keys are version=1, kind=souffle-derivation-program,
++-support_profile=souffle-relational-v1, encoding=souffle-token-v1, assurance=none,
+++support_profile (relational or Integer-filter profile), encoding=souffle-token-v1, assurance=none,
++ binding, input_formats, excluded, files and limits. Binding includes model_digest,
++ candidate_digest, model_raw_sha256, candidate_raw_sha256 and sorted references
++ (id/raw_sha256). Files are sorted path/bytes/sha256 records, excluding the manifest.
++diff --git a/tests/fixtures/souffle_integer/dynamic-query-successor.json b/tests/fixtures/souffle_integer/dynamic-query-successor.json
++new file mode 100644
++index 00000000..b1d5bc95
++--- /dev/null
+++++ b/tests/fixtures/souffle_integer/dynamic-query-successor.json
++@@ -0,0 +1,83 @@
+++{
+++  "schema_version": 1,
+++  "reason": "Integer filter compilation indexes bound columns, source variables, term operands and proven intervals.",
+++  "predecessor": ".gnd-planning/maintenance/2026-12-03-hosted-ci/dynamic-query-successor.json",
+++  "predecessor_sha256": "9b13c3accd6f6d803518a5d6b2e856a286d5b09c8dfeb333ddb43d96de4d6a5a",
+++  "added": [
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "__init__",
+++      "self.bounds[source]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "__init__",
+++      "sources[term]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "__init__",
+++      "successors.get(source, ())",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "__init__",
+++      "successors[source]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "bindings",
+++      "columns[term]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "compile",
+++      "self.bounds.get((fid, role))",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "compile",
+++      "self.roles[fid]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "compile",
+++      "self.roles[fid][role]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "extend",
+++      "self.bounds.get(column)",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "operand",
+++      "intervals[term]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "operand",
+++      "symbols[term]",
+++      1
+++    ],
+++    [
+++      "src/gnd/export/souffle_integer.py",
+++      "operand",
+++      "variables[term]",
+++      1
+++    ]
+++  ],
+++  "removed": [],
+++  "result_distinct_rows": 9252,
+++  "result_occurrences": 11412
+++}
++diff --git a/tests/support/pyrel_application_successors.py b/tests/support/pyrel_application_successors.py
++index 23f4b133..2e3f6d8d 100644
++--- a/tests/support/pyrel_application_successors.py
+++++ b/tests/support/pyrel_application_successors.py
++@@ -227,6 +227,7 @@ DYNAMIC_SUCCESSORS = [
++     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/admission-dynamic-query-successor.json',
++     ROOT / '.gnd-planning/milestones/nested-includes/evidence/NI3/dynamic-query-successor.json',
++     ROOT / '.gnd-planning/maintenance/2026-12-03-hosted-ci/dynamic-query-successor.json',
+++    ROOT / 'tests/fixtures/souffle_integer/dynamic-query-successor.json',
++ ]
++ 
++ 
++diff --git a/tests/test_souffle_integer_filters.py b/tests/test_souffle_integer_filters.py
++index ac1f5c4f..4cf86662 100644
++--- a/tests/test_souffle_integer_filters.py
+++++ b/tests/test_souffle_integer_filters.py
++@@ -2,6 +2,7 @@
++ import json
++ from pathlib import Path
++ 
+++import pytest
++ from ruamel.yaml import YAML
++ 
++ from gnd.export.souffle import render_souffle
++@@ -66,3 +67,101 @@ def test_filter_budget_and_determinism():
++     cap = result.counts["emission_visits"]
++     limited = render(filters, limits=replace(DEFAULT_LIMITS, emission_visits=cap - 1))
++     assert (limited.exit_code, limited.reason, limited.files) == (4, "work-limit", {})
+++
+++
+++def test_transitive_count_operands_preserve_the_full_numeric_range(tmp_path):
+++    from copy import deepcopy
+++
+++    from support.v71_souffle_cases import load, source, write
+++
+++    from gnd.export.souffle_io import export_souffle
+++
+++    base = source("dispatch", "count", tmp_path)
+++    path = base / "model.orm.json"
+++    model = load(path)
+++    count = next(fact for fact in model["fact_types"] if fact["id"] == "dispatch_count")
+++    parent = count["id"]
+++    for name in ("copied_count", "filtered_count"):
+++        fact = deepcopy(count)
+++        fact["id"] = name
+++        roles = {"source": "$s", "count": "$n"}
+++        rule = {"body": [{"fact_type": parent, "bind": roles}], "head": roles}
+++        if name == "filtered_count":
+++            rule["where"] = [{"left": "$n", "operator": ">", "right": 0}]
+++        fact["derivation_rule"] = rule
+++        model["fact_types"].append(fact)
+++        parent = name
+++    write(path, model)
+++    result = export_souffle(path, base / "candidate.pop.json", reference_root=base)
+++    assert result.exit_code == 0, result.reason
+++    # A copied count can occupy the entire nonnegative signed range.
+++    rule["where"][0]["left"] = {"fn": "add", "args": ["$n", 1]}
+++    write(path, model)
+++    result = export_souffle(path, base / "candidate.pop.json", reference_root=base)
+++    assert (result.exit_code, result.reason) == (2, "fragment-unsupported")
+++
+++
+++def test_join_uses_all_positive_column_ranges_in_either_order():
+++    from copy import deepcopy
+++
+++    model = YAML(typ="safe").load((FIXTURE / "model.orm.yaml").read_bytes())
+++    pop = json.loads((FIXTURE / "base.pop.json").read_bytes())
+++    wide = deepcopy(model["fact_types"][0])
+++    wide["id"] = "wide_span"
+++    model["fact_types"].append(wide)
+++    pop["population"]["covers"].append("wide_span")
+++    pop["facts"]["wide_span"] = [*pop["facts"]["item_spans"],
+++                                 {"item": "x", "start": 0, "end": 10**20}]
+++    rule = model["fact_types"][1]["derivation_rule"]
+++    atom = deepcopy(rule["body"][0])
+++    atom["fact_type"] = "wide_span"
+++    rule["body"].append(atom)
+++    for _ in range(2):
+++        result = render(model=model, pop=pop)
+++        assert (result.exit_code, result.reason) == (2, "fragment-unsupported")
+++        rule["body"].reverse()
+++
+++
+++@pytest.mark.derivation_oracle
+++@pytest.mark.parametrize("operator", ["=", "!=", "<", "<=", ">", ">="])
+++@pytest.mark.parametrize("operator_term", ["sub", "add", "abs", "neg"])
+++def test_native_integer_operator_matrix(tmp_path, operator, operator_term):
+++    from test_public_derivation_parity_tools import _souffle_extensions
+++
+++    from gnd.extensions import exact_extension_envelope
+++    from gnd.model import load_model
+++    from gnd.population import load_population
+++
+++    model = YAML(typ="safe").load((FIXTURE / "model.orm.yaml").read_bytes())
+++    rule = model["fact_types"][1]["derivation_rule"]
+++    if operator_term in {"abs", "neg"}:
+++        # Shared operands on both sides exercise native equality grounding.
+++        left = {"fn": operator_term, "args": [{"fn": operator_term, "args": ["$b"]}]}
+++    else:
+++        left = {"fn": operator_term, "args": ["$b", "$a"]}
+++    rule["where"] = [{"left": left, "operator": operator, "right": "$b"}]
+++    path = tmp_path / "model.orm.json"
+++    path.write_text(json.dumps(model))
+++    m = load_model(path)
+++    pop = load_population(FIXTURE / "base.pop.json", model=m)
+++    native = _souffle_extensions(m, pop, "souffle")
+++    exact = exact_extension_envelope(m, pop)
+++    assert exact["unavailable"] == {}
+++    assert {k: [list(row) for row in rows] for k, rows in native.items()} == exact["relations"]
+++
+++
+++def test_nested_abs_has_bounded_native_expression_size():
+++    term = "$b"
+++    for _ in range(20):
+++        term = {"fn": "abs", "args": [term]}
+++    result = render([{"left": term, "operator": "=", "right": "$b"}])
+++    assert result.exit_code == 0
+++    # The input column is nonnegative, so all twenty abs calls are identities.
+++    assert b"max(" not in result.files["program.dl"]
+++
+++
+++def test_legacy_bundle_bytes_still_verify():
+++    from gnd.export.souffle_io import verify_souffle_bundle
+++
+++    golden = FIXTURE.parent / "v71" / "phase6" / "dispatch" / "golden"
+++    assert verify_souffle_bundle(golden).exit_code == 0
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.log b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.log
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.md b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.md
+new file mode 100644
+index 00000000..46737649
+--- /dev/null
++++ b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.md
+@@ -0,0 +1,62 @@
++**Request changes.** The equality and joined-column repairs (r1 F1 and F5) hold. The expression-expansion repair (r1 F2) doesn't: legal filters still export cleanly, then time out in Soufflé. All 10 hashes match the brief, and HEAD is `a42a1227`.
++
++## Findings
++
++### F1 (high): nested `abs` with `=` still exceeds the native time limit
++**Where:** `src/gnd/export/souffle_integer.py:144-148` (cost) and `:167-170` (equality lowering)
++
++**Problem:** the cost of 4 per mixed-sign `abs` level doesn't cover the new equality form, `L <= R, L >= R`. When both bounds apply to one nested `abs` expression, native time grows about 10x per level instead of staying within the charge. A user-written `>=` and `<=` pair does the same. My guess is that Soufflé expands the two bounds together; I didn't inspect its internals.
++
++**Consequence:** export returns 0, then `run_souffle` returns exit 4, `tool-timeout`, so every relation in the bundle is lost. The intended result is exit 4, `work-limit`, at export.
++
++**Reproduce:** use the fixture model with rows covering `start` −9 to 10. Start with `t = $a`, apply `t = abs(sub(t, 1))` the given number of times, then filter on `t <op> $a`:
++
++| Levels | Op | Visits (limit 1,000,000) | Native result |
++|---|---|---|---|
++| 4 | `=` | 1,795 | 0.09 s |
++| 6 | `=` | 27,401 | 3.7 s |
++| 7 | `=` | 109,324 | **timeout, 30 s** |
++| 8 | `=` | 437,007 | **timeout, 30 s** |
++| 8 | `>=` | 437,007 | 0.27 s |
++| 9 | `=` | refused | `work-limit`, as intended |
++
++With three rows covering `start` −5 to 5, seven levels took 14.4 s with `=`. A `t >= 0` and `t <= 9` pair took 14.3 s, while `!=` and `>` took 0.08 s. So a fix limited to `=` would miss the two-bound case.
++
++### F2 (medium): many simple comparisons also exceed the time limit
++**Where:** `src/gnd/export/souffle_integer.py:156-170`
++
++**Problem:** native time grows roughly quadratically with the number of comparisons in a clause, but the charge grows linearly. Spec §4.2 asks for a timed case of many repeated comparisons, and there isn't one.
++
++**Reproduce:** repeat `sub($b,$a) >= -i-100` for `i` from 0 to k−1:
++
++| k | Visits | Native time |
++|---|---|---|
++| 400 (bounds `-i`) | 6,076 | 5.4 s |
++| 1,200 | 18,041 | 20.2 s |
++| 1,500 | 22,541 | 31.6 s, about 1 s past the limit (no timeout reported) |
++
++**Consequence:** the 4,096-site ceiling allows larger filters, which I expect to end in `tool-timeout` after a clean export. Such filters are unlikely in practice.
++
++### F3 (medium): the tests miss the mixed-sign path that F1 breaks
++**Where:** `tests/test_souffle_integer_filters.py:125-160`
++
++- **Expansion test:** `test_nested_abs_has_bounded_native_expression_size` uses a nonnegative column, so every `abs` simplifies away. It asserts that no `max(` is emitted, so it never reaches the cost rule.
++- **Native matrix:** it uses the same nonnegative column, so its `abs` cases never emit `max(` either.
++
++Nothing in this file would fail if the `4 * left_cost` charge were removed.
++
++## Checked and found true
++- **Equality repair:** the r1 shapes I re-ran, such as `$a = $a` and nested `abs` or `neg` with shared operands, no longer fail as ungrounded.
++- **Row parity:** 150 random models matched `exact_extension_envelope` in real `run_souffle` runs, weighted toward `=`. They covered plain filters, recursion, negation with chained derivations, multiple clauses with constant heads, and joins. Values were small, including negatives.
++- **Joined bounds (read, plus the existing test):** bounds are unioned over every positive occurrence, so a wide column refuses in either atom order. A variable joining different primitives is refused, which is conservative.
++- **Literals:** `abs(-5)`, `neg(-5)`, `sub(-3,-4)` and expressions at both ends of the signed range ran correctly.
++- **Issue 417 and related behavior:** 44 tests passed across the new file and two public Soufflé suites, with opt-in markers enabled. That includes both issue filters, overflow refusals, the witness refusal and the legacy golden bundle.
++- **Repository checks:** the query-policy and pre-move suites passed (21 tests), and the strict component-index check and Ruff on the changed export code and test file are clean.
++- **Fitted-code check:** the change adds no regex, literal-name branch or input splitting. The one slice is the emitted `substr(V, 2, strlen(V) - 4)`, which decodes a token this exporter writes; it handled negative, zero and multi-digit tokens.
++
++## Not checked
++- **Reference populations:** I didn't run filters over them natively. Count-derived operands were covered only by the export test.
++- **Broader suites:** I didn't run the full suite or the affected-test selection.
++- **Files:** native runs need a bundle on disk, so I used auto-deleted temporary directories. Nothing in the repository changed.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/run.json b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/run.json
+new file mode 100644
+index 00000000..1e26e56a
+--- /dev/null
++++ b/.gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/run.json
+@@ -0,0 +1,26 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "opus",
++    "--permission-mode",
++    "plan",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "3c6685757dd7d13b100382597f6bb8d11bf49025c132fb1a463d7e1a641fea57",
++  "effort": "",
++  "exit": 0,
++  "finished": "2026-12-11T08:49:44+00:00",
++  "model": "opus",
++  "pid": 60954,
++  "review_sha256": "7a1e63678c2920edf0b8be9cbc944b617985603e17cb2386172753713414e4d1",
++  "reviewer": "claude",
++  "started": "2026-12-11T08:31:52+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60
++}
+diff --git a/src/gnd/export/souffle_integer.py b/src/gnd/export/souffle_integer.py
+index ed01c79e..6e3495b2 100644
+--- a/src/gnd/export/souffle_integer.py
++++ b/src/gnd/export/souffle_integer.py
+@@ -153,19 +153,28 @@ class IntegerFilters:
+             self.charge(cost)
+             return name, lo, hi, cost
+ 
++        expanded_clause_size = 0
+         for comparison in clause["where"]:
+             operator = comparison["operator"]
+             if operator not in {"=", "!=", "<", "<=", ">", ">="}:
+                 raise UnsupportedInteger
+             names = []
++            comparison_size = 1
+             for term in (comparison["left"], comparison["right"]):
+                 analysis = analyze_term(term, types)
+                 self.charge(analysis.nodes)
+                 if analysis.issue or analysis.primitive != "Integer":
+                     raise UnsupportedInteger
+-                names.append(operand(term)[0])
++                name, _, _, size = operand(term)
++                names.append(name)
++                comparison_size += size
+             # Soufflé equality is unification and may create a cyclic alias
+             # when one side is computed from the other. Both sides are numbers.
+             operators = ("<=", ">=") if operator == "=" else (operator,)
++            # Bound interactions between expanded constraints. Pay the increment
++            # of the square at each step so a large clause is refused early.
++            added = len(operators) * comparison_size
++            self.charge(added * (2 * expanded_clause_size + added))
++            expanded_clause_size += added
+             statements.extend(f"{names[0]} {op} {names[1]}" for op in operators)
+         return statements
+diff --git a/src/gnd/skills/gnd-export/references/export-contract.md b/src/gnd/skills/gnd-export/references/export-contract.md
+index ff00a086..893a359a 100644
+--- a/src/gnd/skills/gnd-export/references/export-contract.md
++++ b/src/gnd/skills/gnd-export/references/export-contract.md
+@@ -102,7 +102,7 @@ hard guarantee against uninterruptible host I/O.
+ 
+ A nonaggregate derivation may filter two Integer operands with `=`, `!=`, `<`, `<=`, `>` or `>=`. Operands may be positive-body variables, Integer literals or nested `add`, `sub`, `neg` and `abs` expressions. Multiple comparisons are conjunctive. This variant uses support profile `souffle-integer-filters-v1` and the same manifest and token encoding. Native 2.5, 64-bit evaluation decodes Integer tokens inside the rule. Earlier verifiers refuse these bundles. The relational profile above still verifies byte for byte.
+ 
+-The exporter propagates column bounds from supplied rows, head literals, copied columns and counts. It admits each operand and intermediate only inside the inclusive signed range from −2⁶³ through 2⁶³−1. Conservative intervals can refuse a safe expression over correlated variables. A valid unsupported comparison returns exit 2 with `fragment-unsupported`. Compilation consumes the existing emission budget. Native witness requests whose dependency closure includes a filtered nonaggregate derivation return the same refusal before executable lookup.
++The exporter propagates column bounds from supplied rows, head literals, copied columns and counts. It admits each operand and intermediate only inside the inclusive signed range from −2⁶³ through 2⁶³−1. Conservative intervals can refuse a safe expression over correlated variables. A valid unsupported comparison returns exit 2 with `fragment-unsupported`. Compilation charges the existing emission budget for term visits, expansion of mixed-sign absolute values, and the square of the total expanded comparison size in each clause. Exceeding it returns exit 4 before native execution. Native witness requests whose dependency closure includes a filtered nonaggregate derivation return the same refusal before executable lookup.
+ 
+ ## Finite Lean model lane
+ 
+diff --git a/tests/test_souffle_integer_filters.py b/tests/test_souffle_integer_filters.py
+index 4cf86662..4f9aa5ee 100644
+--- a/tests/test_souffle_integer_filters.py
++++ b/tests/test_souffle_integer_filters.py
+@@ -165,3 +165,48 @@ def test_legacy_bundle_bytes_still_verify():
+ 
+     golden = FIXTURE.parent / "v71" / "phase6" / "dispatch" / "golden"
+     assert verify_souffle_bundle(golden).exit_code == 0
++
++
++def mixed_sign_population():
++    pop = json.loads((FIXTURE / "base.pop.json").read_bytes())
++    pop["facts"]["item_spans"][0]["start"] = -9
++    pop["facts"]["item_spans"][1]["start"] = 10
++    return pop
++
++
++def folded_distance(levels):
++    term = "$a"
++    for _ in range(levels):
++        term = {"fn": "abs", "args": [{"fn": "sub", "args": [term, 1]}]}
++    return term
++
++
++def test_native_compilation_work_is_bounded_before_emission():
++    from time import monotonic
++
++    # Probe both constraints together as well as equality's two ordered bounds.
++    term = folded_distance(7)
++    comparisons = [{"left": term, "operator": op, "right": "$a"} for op in (">=", "<=")]
++    many = [{"left": {"fn": "sub", "args": ["$b", "$a"]}, "operator": ">=",
++             "right": -100 - i} for i in range(1500)]
++    for predicates in (comparisons, [dict(comparisons[0], operator="=")], many):
++        start = monotonic()
++        result = render(predicates, pop=mixed_sign_population())
++        assert (result.exit_code, result.reason, result.files) == (4, "work-limit", {})
++        assert monotonic() - start < 5
++
++
++@pytest.mark.derivation_oracle
++def test_mixed_sign_absolute_values_execute_on_both_sides(tmp_path):
++    from gnd.export.souffle_io import write_souffle_bundle
++    from gnd.export.souffle_runtime import run_souffle
++
++    exported = render([{"left": folded_distance(2), "operator": "=", "right": 9}],
++                      pop=mixed_sign_population())
++    assert exported.exit_code == 0 and b"max(" in exported.files["program.dl"]
++    bundle = tmp_path / "bundle"
++    assert write_souffle_bundle(exported, bundle, raw=True).exit_code == 0
++    result = run_souffle(bundle)
++    assert result["exit_code"] == 0
++    # abs(abs(-9 - 1) - 1) = 9, abs(abs(10 - 1) - 1) = 8.
++    assert result["extensions"] == {"item_is_long": [[{"primitive": "String", "value": "a"}]]}

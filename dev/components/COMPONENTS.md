@@ -1808,11 +1808,11 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### export.souffle_lowering
 - does: Lower admitted relational derivations to bounded deterministic Souffle programs with symbols and origins [render_souffle].
-- verbs: Souffle export, Datalog program, relational derivation, stratified negation, distinct count, typed token encoding, input facts, origin map, symbol map, manifest, fragment refusal, work limits, render_souffle, SouffleLimits, guarded disjunction unsupported, guarded antecedent filters unsupported, membership unsupported, include root refusal
+- verbs: Souffle export, Datalog program, relational derivation, stratified negation, distinct count, typed token encoding, bounded Integer comparisons, input facts, origin map, symbol map, manifest, fragment refusal, work limits, render_souffle, SouffleLimits, guarded disjunction unsupported, guarded antecedent filters unsupported, membership unsupported, include root refusal
 - in: Model/candidate bytes, formats, reference snapshots and bounded SouffleLimits.
 - out: ExportResult containing program.dl, fact inputs, symbol/origin maps, retained inputs and manifest, or refusal.
 - status: canonical
-- modules: src/gnd/export/souffle.py, src/gnd/export/souffle_types.py
+- modules: src/gnd/export/souffle.py, src/gnd/export/souffle_integer.py, src/gnd/export/souffle_types.py
 - uses: infra.input_policy, model.loading, model.population_loading, model.query_index, model.scalar_terms, witness.schema
 - used_by: export.lean_compile, export.lean_lowering, export.service, export.souffle_bundle, export.souffle_runtime
 - tests: tests/test_public_souffle_input_contract.py, tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py
@@ -1835,12 +1835,12 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### export.souffle_runtime
 - does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness].
-- verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, command, timeout, output validation
+- verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, filtered dependency refusal, command, timeout, output validation
 - in: Verified/reconstructible bundle, selected executable, bounded limits and optional typed witness targets.
 - out: Native run report with validated extensions or independently replayed witness certificate/refusal.
 - status: canonical
 - modules: src/gnd/export/souffle_runtime.py
-- uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, witness.replay, witness.schema
+- uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, model.query_index, witness.replay, witness.schema
 - used_by: export.lean_compile, export.service
 - tests: tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_disclosure_mode.py
 - notes: Native execution checks Souffle 2.5 with 64-bit words; successful execution itself carries assurance none. Positive explanation trees are mapped and passed to the witness kernel before certificate return, including replay of the combined graph.
@@ -2686,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +52 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.compiled_obligations, check.duckdb, check.element_coverage, check.evaluation_feedback, check.incremental_reuse, check.population_structure, check.service, check.snapshot_decision, check.universe, … +53 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.

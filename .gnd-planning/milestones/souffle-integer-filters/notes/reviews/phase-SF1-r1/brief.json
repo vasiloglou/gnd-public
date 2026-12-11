@@ -1,0 +1,68 @@
+{
+  "base": "91edba82",
+  "claims": [],
+  "created": "2026-12-11T08:23:55.483608+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r1/diff.patch",
+      "sha256": "1a0221c81ce42aad20de8188e391bd1eaaedc64d3bc2c0896644a91617411e9a"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "44a85cb55257e449b372c6386d43505a2df06cf33ef33d4a231f4b8d1e92341d"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "dbd2e021a4950c360405c488c6351da3f847cf0f7227db713edf6e3a0772937e"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "5eb9c4362263bf473a2d6fb3950c1915d241ca53847863374eb4acfb453f148a"
+    },
+    {
+      "path": "src/gnd/export/souffle.py",
+      "sha256": "c4d1726c4426850c77761c8aa1c26ffc4c86a275ee800bae2aa8aa049db3eaa4"
+    },
+    {
+      "path": "src/gnd/export/souffle_integer.py",
+      "sha256": "08a3f61e66a0f883a8d9fe4ff8c5d5e2d3c6a8c643f10c162bc438fbb4689075"
+    },
+    {
+      "path": "src/gnd/export/souffle_runtime.py",
+      "sha256": "73f947592799d3674a01f2a697f1c21fbbb7fdf8473310f87df692466abda44d"
+    },
+    {
+      "path": "src/gnd/skills/gnd-export/references/export-contract.md",
+      "sha256": "f67c32885f3ef888ebc803411d4f9f4b4fef9e06c9284ce3ee70a5953489ef67"
+    },
+    {
+      "path": "tests/fixtures/souffle_integer/base.pop.json",
+      "sha256": "74541fe00c51ba26aa199bcc63f3b2ae12f1c2ecd1f098fa0f9f7a4019e3b969"
+    },
+    {
+      "path": "tests/fixtures/souffle_integer/model.orm.yaml",
+      "sha256": "7cadd984bdaa8cc04023dd3ce3ccdbf99270cc321453fb52e98f6a7c6e7c2c12"
+    },
+    {
+      "path": "tests/test_souffle_integer_filters.py",
+      "sha256": "4fbc8182e093cb2a80a13e4f5e7f058dcf1b951947c97fd8a6475eae8a7bd998"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "a56b266325554770a3601e811452819fae744cd0a31f69547d6859b20bf78f88"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/phase-SF1-spec.md",
+      "sha256": "b41599493b8052ae54c931c4c8b23277948bbd4e25029bed93869a25197ab0bb"
+    }
+  ],
+  "head": "60981b40fca27cbb67b71cef98abd2cace9476f7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the Integer filter compiler preserve the declared GND semantics, evidence boundaries and work limits across legal inputs?",
+  "subject": "phase",
+  "version": 1
+}

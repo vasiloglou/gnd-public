@@ -1,0 +1,56 @@
+{
+  "base": "60981b40",
+  "claims": [],
+  "created": "2026-12-11T08:31:51.991753+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch",
+      "sha256": "cccc386faad2bd64ca9da7ac1f0c223c4fc2c50037a5e1577d84c0553689b983"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "25743f399dc1b25029c820d57d1465ca583423912edad3beb6fb08426b15c84a"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "2e9adca296ee2967d0472440e77373c93cc571ebf7f4709c57a69c14e37678c9"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "09415a76226aba1a2e19f2fa708350357afd02b4ecc164e26e61b9c59c791795"
+    },
+    {
+      "path": "src/gnd/export/souffle_integer.py",
+      "sha256": "0914a52139162a66146d71ad79e98d80356e165b185590c7752b4bebfee287bc"
+    },
+    {
+      "path": "src/gnd/export/souffle_runtime.py",
+      "sha256": "8de395ceab954255ed915a2bb1361171fd0eb95d50eca1d5d96d6c7ee315a1f0"
+    },
+    {
+      "path": "src/gnd/skills/gnd-export/references/export-contract.md",
+      "sha256": "5ad9d97d0e7ba818ece3b73c96aa32af1371c91e3f776ec20871c6d25480e6a7"
+    },
+    {
+      "path": "tests/fixtures/souffle_integer/dynamic-query-successor.json",
+      "sha256": "2e7c34dfb579a5bdcb1d1657366d342e6d9c617446662d6d34ffa9c79a94b867"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "995b3aeefc18f2928ed8e930db70733a3aebc23e538de7f207c1db229279872c"
+    },
+    {
+      "path": "tests/test_souffle_integer_filters.py",
+      "sha256": "d104913e0d0ca8b729abaa6f9959652bfaddfa93d06d3ee652174d5c358ca93d"
+    }
+  ],
+  "head": "a42a122701d42aa4cfd7b66cdf25e09e6a3011df",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the SF1 repairs address native equality, expression expansion and joined-column bounds while preserving the issue 417 behavior? Report reproducible remaining defects.",
+  "subject": "phase",
+  "version": 1
+}

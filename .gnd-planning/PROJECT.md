@@ -511,7 +511,7 @@ The six November 27 milestone PRs have merged. The [refactoring close](milestone
 |---|---|---|---|---|
 | 1 | [Input boundaries and portable session evidence](milestones/input-and-evidence-portability/notes/input-and-evidence-portability-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/8) | [#302](https://github.com/vasiloglou/gnd-public/issues/302), [#304](https://github.com/vasiloglou/gnd-public/issues/304) | [EP1](milestones/input-and-evidence-portability/notes/phase-EP1-spec.md) | Candidate media types enter evidence digests. Establish the portability baseline before changing readers or replay. |
 | 2 | [Model query migration](milestones/model-query-migration/notes/model-query-migration-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/9) | [#305](https://github.com/vasiloglou/gnd-public/issues/305) | [MQ1](milestones/model-query-migration/notes/phase-MQ1-spec.md) | Pin callers and migrate eligible traversals while the compatibility aliases are available. |
-| 3 | [Public import retirement](milestones/public-import-retirement/notes/public-import-retirement-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/10) | [#297](https://github.com/vasiloglou/gnd-public/issues/297) | [RI1](milestones/public-import-retirement/notes/phase-RI1-spec.md) | RI2 targets 17 checker façade spellings for 0.7.0. [Development close](milestones/public-import-retirement/005-milestone-close.md) and [PR #364](https://github.com/vasiloglou/gnd-public/pull/364). Issue #297 remains open. |
+| 3 | [Public import retirement](milestones/public-import-retirement/notes/public-import-retirement-plan.md) · [GitHub milestone](https://github.com/vasiloglou/gnd-public/milestone/10) | [#297](https://github.com/vasiloglou/gnd-public/issues/297) | [RI1](milestones/public-import-retirement/notes/phase-RI1-spec.md) | Complete. GND 0.7.0 retired 17 `gnd.checker` re-exports. Issue #297 and milestone #10 are closed. [Development close](milestones/public-import-retirement/005-milestone-close.md) · [PR #364](https://github.com/vasiloglou/gnd-public/pull/364) · [0.7.0 release](https://github.com/vasiloglou/gnd-public/releases/tag/v0.7.0). |
 
 ### Follow-ups reported November 28
 
@@ -527,3 +527,7 @@ After the three refactoring milestones, process these two in order. Each is a se
 ## Analytics M3 repairs — closed November 29
 
 The owner accepted the delivered repairs with 96 of 96 measured candidates in agreement and 776 candidates unverified. The exhaustive audit remains deferred. [Milestone close](milestones/analytics-m3-repairs/014-milestone-close.md).
+
+## Model growth and consolidation — complete
+
+Both phases are complete. MGC1 verified diagnostics for paper-specific types and duplicate fact types. MGC2 preserved source readings when publishing equivalent entities under a shared name. PR #407 merged, all three issues (#394, #396, and #397) are closed, and GitHub milestone #14 is closed. [Milestone #14](https://github.com/vasiloglou/gnd-public/milestone/14) · [Close record](milestones/model-growth-and-consolidation/004-milestone-close.md) · [PR #407](https://github.com/vasiloglou/gnd-public/pull/407).

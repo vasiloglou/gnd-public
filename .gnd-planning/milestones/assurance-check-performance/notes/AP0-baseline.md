@@ -23,3 +23,26 @@ On each public route without evidence, 200 profiled warm calls minted 200 execut
 The affected selector including the cache tests and project structure guards returned **1142 passed, 2 deselected in 290.00s**. The five benchmark tests passed, including direct/session parity across changed populations and nested evidence mutation followed by restoration. Changed-file Ruff exited 0. Whole-repository Ruff reported 116 diagnostics across ten files, all byte-identical to the baseline. The full lint gate remains outstanding.
 
 AP0 awaits independent phase review. The platform rejected transfer to the separate Claude reviewer because the selected light panel covers plan and milestone-close review. The local review brief is ready. No phase approval or speedup is claimed here.
+
+## Re-verification on 2026-12-13
+
+The [first review](reviews/phase-AP0-r1/FINDINGS.md) challenged the
+distinction between an installed package and the editable baseline.
+At `9b91c222` the following command was run twice from the repository
+root, replacing ROUTE with direct and session. The [two profiles](../evidence/AP0/wheel-check.jsonl)
+came from an offline cached install outside the checkout.
+
+```sh
+uv run --offline --no-project --python 3.13 --with get-nick-done==0.7.1 python -I tools/measure_assurance_check.py --route ROUTE --mode installed --count 2 --profile
+```
+
+Both runs matched the original direct report digest, including all 61
+uncovered scope IDs. The [comparison](reviews/phase-AP0-r1/FINDINGS.md#wheel-comparison)
+identifies differences in the 0.7.2 tree. The scan pattern and public report
+carry over on this workload. Use the paired source revisions to compare
+timings. Never compare the two installation types as a speedup.
+
+Each profile covers measured calls only. Cold and warm-up calls are separate.
+The CLI can also call `assurance.transport.producer_identity` when emitting a
+live receipt. That path reads production identity and the interpreter. The
+Python workload emits no such receipt. AP1 must preserve that binding.

@@ -423,6 +423,12 @@ def test_https_fetch_uses_curl_and_rejects_an_off_domain_redirect(
         ("tool release1.2.3 (runtime 4.5.6)", None),
         ("tool bad_v1.2.3", None),
         ("tool .1.2.3", None),
+        ("tool 1.2.3\x1b[2K+hidden", None),
+        ("tool 1.2.3\x1b[36", None),
+        ("tool 1.2.3\x1b[32m_dirty\x1b[0m", None),
+        ("tool 1.2.3-rc.\x1b[38;5;123m1+\x1b[mfoo.007", "1.2.3-rc.1+foo.007"),
+        ("tool 1.\x1b[38:2::10:20:30m2.3\x1b[0m", "1.2.3"),
+        ("some-cli-1.2.3-rc.1+build.5", "1.2.3-rc.1+build.5"),
         ("tool 2.1.0-rc..1", None),
         ("tool 2.1.0+abc..1", None),
         ("tool 2.1.0-rc.+build", None),
@@ -824,6 +830,116 @@ def test_ineffective_install_explains_inventory_and_executable_disagreement(
     assert entry["version_status"] == "mismatch" and entry["current"] is False
     assert all(word in entry["reason"] for word in ("mismatch", "inventory", "executable"))
     assert "claude" in report["error"] and entry["reason"] in report["error"]
+
+
+@pytest.mark.parametrize("mode", ["check", "apply"])
+@pytest.mark.parametrize(
+    ("sample", "status", "repair"),
+    [
+        (_Observation("1.2.3", "kimi 1.2.3\x1b[36m+build.5\x1b[0m", "1.2.3"),
+         "mismatch", True),
+        (_Observation("1.2.3+build.5", "kimi 1.2.3+build.5\x1b[36m.7\x1b[0m", "1.2.3+build.5"),
+         "mismatch", True),
+        (_Observation("1.2.3+build.5", "kimi 1.2.3+build.5\x1b[36m.7\x1b[0m", "1.2.3"),
+         "mismatch", True),
+        (_Observation("1.2.3+build.5", "kimi 1.2.3+bu\x1b[1;36mild.5\x1b[m", "1.2.3"),
+         "build-unverified", False),
+        (_Observation("1.2.3", "kimi \x1b[32m1.2.3\x1b[0m", "1.2.3"), "current", False),
+        (_Observation(_BUILD, "kimi 1.2.3-rc.\x1b[38;2;1;2;3m1+build\x1b[0m.5", _BUILD),
+         "current", False),
+        (_Observation("1.0.0", "gemini-1.0.0", "1.0.0", "gemini"), "current", False),
+        (_Observation("1.2.3", "kimi_1.2.3", "1.2.3"), "current", False),
+    ],
+)
+def test_banner_styling_and_delimiters_preserve_complete_identity(
+    updater, monkeypatch, tmp_path, capsys, mode, sample, status, repair,
+):
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample._replace(unchanged=True))
+    applying = mode == "apply"
+    assert updater.main([f"--{mode}"]) == int(applying and status != "current")
+    report = json.loads(capsys.readouterr().out)
+    expected = [_KIMI_INSTALL] if repair else []
+    assert events == (["inventory", *expected, "route", "inventory"] if applying else ["inventory"])
+    assert report["before"] == report["after"]
+    entry = report["before"][sample.reviewer]
+    assert (entry["installed"], entry["command_version"], entry["latest"]) == (
+        sample.installed, sample.banner, sample.registry,
+    )
+    assert entry["version_status"] == status
+    assert entry["current"] is report["all_current"] is (status == "current")
+
+
+@pytest.mark.parametrize("banner", ["kimi release1.2.3", "kimi 1.2.3\x1b[2D+build.5"])
+def test_unreadable_banner_explains_why_a_repair_is_needed(
+    updater, monkeypatch, tmp_path, capsys, banner,
+):
+    sample = _Observation("1.2.3", banner, "1.2.3", unchanged=True)
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert events == ["inventory", _KIMI_INSTALL, "route", "inventory"]
+    entry = report["after"]["kimi"]
+    assert entry["version_status"] == "mismatch" and entry["command_version"] == banner
+    reason = entry["reason"]
+    assert "executable" in reason and "version" in reason
+    assert any(word in reason for word in ("read", "parse", "recogniz", "valid"))
+    assert reason in report["error"]
+
+
+@pytest.mark.parametrize(("release", "different"), [("1.1.0", True), ("1.0.0", False)])
+def test_missing_build_confirmation_does_not_hide_a_release_mismatch(
+    updater, monkeypatch, tmp_path, capsys, release, different,
+):
+    sample = _Observation("1.0.0+b1", f"codex {release}", release, "codex", unchanged=True)
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    install = (("/bin/npm", "install", "-g", _CODEX), None)
+    assert events == ["inventory", install, "route", "inventory"]
+    reason = report["after"]["codex"]["reason"]
+    assert "build" in reason and "confirm" in reason and "executable" in reason
+    assert ("release" in reason and ("differ" in reason or "mismatch" in reason)) is different
+    assert reason in report["error"]
+
+
+def test_qwen_rewrite_preserves_an_unrelated_escaped_surrogate_after_install(
+    updater, monkeypatch, tmp_path, capsys,
+):
+    sample = _INPUTS["N04"]._replace(route_active=False)
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    settings = updater._qwen_settings_path()
+    original = json.loads(settings.read_bytes())
+    original["unrelated"] = "keep\ud800"
+    settings.write_text(json.dumps(original, ensure_ascii=True), encoding="ascii")
+    assert updater.main(["--apply"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert events == ["inventory", _KIMI_INSTALL, "route", "inventory"]
+    assert report["after"]["qwen"]["openrouter_route"]["active"] is True
+    assert json.loads(settings.read_text(encoding="utf-8"))["unrelated"] == original["unrelated"]
+    assert not list(settings.parent.glob(".settings.gnd-*"))
+
+
+def test_qwen_serialization_failure_after_install_preserves_settings_and_warns(
+    updater, monkeypatch, tmp_path, capsys,
+):
+    sample = _INPUTS["N04"]._replace(route_active=False)
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    settings = updater._qwen_settings_path()
+    original = settings.read_bytes()
+    dump = json.dump
+
+    def fail_settings_dump(document, stream, **kwargs):
+        if Path(stream.name).parent == settings.parent:
+            stream.write("{")
+            raise ValueError("settings serialization failed")
+        return dump(document, stream, **kwargs)
+
+    monkeypatch.setattr(updater.json, "dump", fail_settings_dump)
+    assert updater.main(["--apply"]) == 1
+    _assert_failure(json.loads(capsys.readouterr().out), "settings serialization failed")
+    assert events == ["inventory", _KIMI_INSTALL, "route"]
+    assert settings.read_bytes() == original
+    assert not list(settings.parent.glob(".settings.gnd-*"))
 
 
 def test_refresh_failure_warns_when_qwen_route_changed_since_preflight(

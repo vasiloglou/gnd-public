@@ -12,5 +12,8 @@
   "N11": {"reviewer":"kimi", "inventory":"1.2.3+arm.2", "banner":"kimi 1.2.3+arm.2", "registry":"1.2.3", "registry_after":"1.2.3+arm.2"},
   "N12": {"reviewer":"kimi", "inventory":"1.2.3", "banner":"kimi 1.2.3", "registry":"1.2.4", "install_effect":"unchanged"},
   "N13": {"reviewer":"kimi", "inventory":"1.2.3+build.5", "banner":"version unavailable", "registry":"1.2.3"},
-  "N14": {"reviewer":"kimi", "inventory":"1.2.3", "banner":"kimi 1.2.3", "registry":"1.2.3+build.5"}
+  "N14": {"reviewer":"kimi", "inventory":"1.2.3", "banner":"kimi 1.2.3", "registry":"1.2.3+build.5"},
+  "N15": {"reviewer":"kimi", "inventory":"1.2.3+build.5", "banner":"kimi 1.2.3", "registry":"1.2.3", "install_effect":"unchanged"},
+  "N16": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3", "peer_latest":"2.0.0", "install_effect":"fail-after-first"},
+  "N17": {"reviewer":"codex", "inventory":"1.0.0", "banner":"codex 1.0.0", "registry":"2.0.0", "native_kimi":"fail-after-pin"}
 }

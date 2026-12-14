@@ -48,3 +48,26 @@ The authorization above covers the revised plan for milestone 18. It does
 not convey the owner's personal approval of the reviewed bytes.
 
 dvt-decision {"project":"eacc2ec7dc450a89b20766ab6e5d092a408a6afc","planning_dir":".gnd-planning","milestone":"review-panel-npm-build-identity","scope":"plan","plan_sha256":"2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7","decision":"owner delegated (auto=true)"}
+
+## Phase 1 delegation and entry · 2026-12-13
+
+The [plan ruling](../001-plan-gate.md) covers r2. The original owner
+authorization delegates the corresponding phase 1 spec and case decisions.
+The [readiness check](../evidence/phase-1/readiness.json) exited 1 for the
+missing hook. Apply the owner's phase-only exception and run the staged
+checker manually. The phase was admitted in advisory mode without a
+verified ownership snapshot.
+
+| Phase | Dependencies | Plan and spec | Criteria | Review and record | Next action |
+|---|---|---|---|---|---|
+| 1 | None | Approved under delegation | C1–C5 pending | Plan review complete. Phase diff and record pending. | Verify a fresh measured prompt in the issue 430 worktree. |
+
+**Entry pending.** Arming phase 1 for this worktree exited 0. The current
+turn began before arming. Its entry check exited 1 asking for a fresh
+driver prompt and the scoped run list was empty. No implementation edits
+were made. Reuse the existing submit and stop handlers without changing
+settings. Verify the live check on a new Codex prompt in this worktree
+before editing. Require the matching completed check with observed usage
+before recording the phase. No stream controller was authorized.
+
+dvt-decision {"project":"eacc2ec7dc450a89b20766ab6e5d092a408a6afc","planning_dir":".gnd-planning","milestone":"review-panel-npm-build-identity","phase":"phase-1","scope":"spec","plan_sha256":"2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7","spec_sha256":"9eb049ceac5e821bb134f6aec7b6a68a1779764691b5fa0b0c836aab1357af76","decision":"owner delegated (auto=true)"}

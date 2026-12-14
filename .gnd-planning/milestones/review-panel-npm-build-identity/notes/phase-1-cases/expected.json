@@ -12,5 +12,8 @@
   "N11": {"check":"build-unverified", "current":false, "npm":[], "after":"current", "all_current":true, "exit":0},
   "N12": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"mismatch", "all_current":false, "exit":1},
   "N13": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
-  "N14": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0}
+  "N14": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N15": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"mismatch", "all_current":false, "exit":1, "reason":"missing-local-confirmation"},
+  "N16": {"check":"mismatch", "current":false, "npm":[["@openai/codex@latest","@moonshot-ai/kimi-code@latest"]], "exit":1, "error_stage":"npm", "warning":"possible-partial-update", "inventory_reads":1, "route_selections":0},
+  "N17": {"check":"mismatch", "current":false, "npm":[["@openai/codex@latest"]], "exit":1, "error_stage":"native", "warning":"possible-partial-update", "inventory_reads":1, "route_selections":0}
 }

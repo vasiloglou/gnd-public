@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, NamedTuple
 
 import pytest
 
@@ -85,8 +85,10 @@ def test_npm_source_requires_the_resolved_command_to_live_inside_its_package(
     assert updater._npm_owns_command(npm_root, "@vendor/tool", str(shadow)) is False
 
 
-def test_apply_refuses_every_change_when_preflight_has_an_unknown_source(
+@pytest.mark.parametrize("mode", ["--check", "--apply"])
+def test_preflight_refuses_an_unknown_source(
     updater: ModuleType,
+    mode: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -107,9 +109,9 @@ def test_apply_refuses_every_change_when_preflight_has_an_unknown_source(
 
     monkeypatch.setattr(updater, "_apply", forbidden_apply)
 
-    assert updater.main(["--apply"]) == 1
+    assert updater.main([mode]) == 1
     payload = json.loads(capsys.readouterr().out)
-    assert "preflight refused before making changes" in payload["error"]
+    _assert_failure(payload, "preflight refused before making changes", attempted=False)
     assert "qwen: shadow executable" in payload["error"]
 
 
@@ -446,7 +448,8 @@ def test_invalid_native_version(
 @pytest.mark.parametrize(
     ("advertised", "current"),
     [("1.2.3-rc.1+build.5", True), ("1.2.3-rc.1+build.6", False),
-     ("1.2.3-rc.2+build.5", False), ("1.2.3-rc.1+Build.5", False)],
+     ("1.2.3-rc.2+build.5", False), ("1.2.3-rc.1+Build.5", False),
+     ("1.2.3-rc.1", False)],
 )
 def test_snapshot_compares_complete_build_identity(
     updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
@@ -469,6 +472,8 @@ def test_snapshot_compares_complete_build_identity(
     entry = updater._snapshot("npm", root, inventory)["kimi"]
     assert (entry["source"], entry["installed"], entry["command_version"],
             entry["latest"], entry["current"]) == (source, installed, banner, advertised, current)
+    if source == "native":
+        assert entry["version_status"] == ("current" if current else "mismatch")
 
 
 @pytest.mark.parametrize("banner_version", ["1.2.3-rc.1+build.5", "1.2.3-rc.1+Build.5"])
@@ -487,3 +492,274 @@ def test_npm_unadvertised_build_is_not_confirmed_current(
     assert entry["installed"] == entry["latest"] == version
     assert entry["command_version"] == f"kimi {banner_version}"
     assert entry["current"] is False
+
+
+class _Observation(NamedTuple):
+    installed: str
+    banner: str
+    registry: str
+    reviewer: str = "kimi"
+    peer_latest: str = "1.0.0"
+    route_active: bool = True
+    registry_after: str | None = None
+    unchanged: bool = False
+    native: bool = False
+    failure: str | None = None
+
+
+_RC = "1.2.3-rc.1"
+_BUILD = _RC + "+build.5"
+_INPUTS = {
+    "N01": _Observation(_BUILD, f"kimi {_BUILD}", _RC),
+    "N02": _Observation(_BUILD, f"kimi {_BUILD}", _BUILD),
+    "N03": _Observation(_BUILD, f"kimi {_BUILD}", _RC + "+build.6"),
+    "N04": _Observation(_BUILD, f"kimi {_BUILD}", "1.2.4"),
+    "N05": _Observation("10.20.30+Linux-x86.001", "Gemini CLI 10.20.30+Linux-x86.001 (arm64)",
+                        "10.20.30", "gemini", peer_latest="2.0.0"),
+    "N06": _Observation(_BUILD, f"kimi {_BUILD}", _RC + "+Build.5"),
+    "N07": _Observation(_BUILD, f"kimi {_RC}+different", _RC),
+    "N08": _Observation(_RC, f"kimi {_BUILD}", _RC),
+    "N09": _Observation(_BUILD, f"kimi {_BUILD}", "1.2.3", peer_latest="2.0.0"),
+    "N10": _Observation("3.2.1", "qwen 3.2.1", "3.2.1", "qwen", route_active=False),
+    "N11": _Observation("1.2.3+arm.2", "kimi 1.2.3+arm.2", "1.2.3", registry_after="1.2.3+arm.2"),
+    "N12": _Observation("1.2.3", "kimi 1.2.3", "1.2.4", unchanged=True),
+    "N13": _Observation("1.2.3+build.5", "version unavailable", "1.2.3"),
+    "N14": _Observation("1.2.3", "kimi 1.2.3", "1.2.3+build.5"),
+    "N15": _Observation("1.2.3+build.5", "kimi 1.2.3", "1.2.3", unchanged=True),
+    "N16": _Observation(_BUILD, f"kimi {_BUILD}", "1.2.3", peer_latest="2.0.0", failure="npm"),
+    "N17": _Observation("1.0.0", "codex 1.0.0", "2.0.0", "codex", native=True, failure="native"),
+}
+_INSTALLER = b"inert test bytes"
+_KIMI = "@moonshot-ai/kimi-code@latest"
+_CODEX = "@openai/codex@latest"
+
+
+def _offline_panel(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, sample: _Observation,
+) -> tuple[list[Any], list[dict[str, tuple[str, str, str]]]]:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    settings = updater._qwen_settings_path()
+    settings.parent.mkdir()
+    _write_qwen_settings(settings)
+    select = updater._select_qwen_openrouter
+    if sample.route_active:
+        select()
+    commands = {"npm": "/bin/npm", "bash": "/bin/bash"}
+    installed, versions, banners = {}, {}, {}
+    events: list[Any] = []
+    reads: list[dict[str, tuple[str, str, str]]] = []
+    packages = {h.reviewer: h.npm_package for h in updater.HARNESSES}
+    for harness in updater.HARNESSES:
+        name = harness.reviewer
+        executable = tmp_path / harness.npm_package / "cli"
+        if sample.native and name == "kimi":
+            executable = tmp_path / ".kimi-code" / "bin" / "kimi"
+        executable.parent.mkdir(parents=True)
+        executable.touch()
+        commands[harness.command] = str(executable)
+        installed[name] = versions[name] = "1.0.0"
+        banners[name] = f"{name} 1.0.0"
+    versions["codex"] = sample.peer_latest
+    target = sample.reviewer
+    installed[target] = sample.installed
+    banners[target] = sample.banner
+    versions[target] = sample.registry
+
+    def inventory(npm):
+        events.append("inventory")
+        if reads and sample.failure == "refresh":
+            raise updater.UpdateError("inventory refresh failed")
+        if reads and sample.registry_after:
+            versions[target] = sample.registry_after
+        reads.append({name: (installed[name], banners[name], versions[name]) for name in packages})
+        return {pkg: installed[name] for name, pkg in packages.items()
+                if not (sample.native and name == "kimi")}
+
+    def install(argv, **kwargs):
+        events.append((argv, kwargs["input"]))
+        if argv == ("/bin/bash",):
+            return subprocess.CompletedProcess(argv, 1, b"", b"native installer failed")
+        assert argv[:3] == ("/bin/npm", "install", "-g")
+        for arg in argv[3:]:
+            name = by_argument[arg]
+            if not sample.unchanged:
+                installed[name] = banners[name] = versions[name]
+            if sample.failure == "npm":
+                return subprocess.CompletedProcess(argv, 1, b"", b"npm transaction failed")
+        return subprocess.CompletedProcess(argv, 0, b"", b"")
+
+    def route():
+        events.append("route")
+        if sample.failure == "route":
+            raise updater.UpdateError("route selection failed")
+        return select()
+
+    def fetch(url):
+        if url == updater.NATIVE_KIMI_LATEST:
+            return b"1.0.0"
+        assert url == updater.NATIVE_KIMI_INSTALLER
+        events.append("pin")
+        return _INSTALLER
+
+    by_argument = {pkg + "@latest": name for name, pkg in packages.items()}
+    by_path = {commands[h.command]: h.reviewer for h in updater.HARNESSES}
+    by_package = {pkg: name for name, pkg in packages.items()}
+    digest = hashlib.sha256(_INSTALLER).hexdigest() if sample.failure != "pin" else "0" * 64
+    monkeypatch.setattr(updater, "NATIVE_KIMI_INSTALLER_SHA256", digest)
+    monkeypatch.setattr(updater.shutil, "which", commands.get)
+    monkeypatch.setattr(updater, "_text", lambda _: str(tmp_path))
+    monkeypatch.setattr(updater, "_npm_inventory", inventory)
+    monkeypatch.setattr(updater, "_npm_latest", lambda _, package: versions[by_package[package]])
+    monkeypatch.setattr(updater, "_command_version", lambda path: banners[by_path[path]])
+    monkeypatch.setattr(updater, "_https_bytes", fetch)
+    monkeypatch.setattr(updater, "_select_qwen_openrouter", route)
+    monkeypatch.setattr(updater.subprocess, "run", install)
+    return events, reads
+
+
+def _assert_failure(report: dict[str, Any], cause: str, *, attempted: bool = True) -> None:
+    assert set(report) == {"schema_version", "error"} and report["schema_version"] == 1
+    assert cause in report["error"]
+    assert ("may have changed" in report["error"]) is attempted
+    assert ("--check" in report["error"]) is attempted
+
+
+@pytest.mark.parametrize("mode", ["check", "apply"])
+@pytest.mark.parametrize(
+    ("case", "status", "current", "packages", "after", "all_current", "apply_exit"),
+    [
+        ("N01", "build-unverified", False, (), "build-unverified", False, 1),
+        ("N02", "current", True, (), "current", True, 0),
+        ("N03", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N04", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N05", "build-unverified", False, (_CODEX,), "build-unverified", False, 1),
+        ("N06", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N07", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N08", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N09", "mismatch", False, (_CODEX, _KIMI), "current", True, 0),
+        ("N10", "current", False, (), "current", True, 0),
+        ("N11", "build-unverified", False, (), "current", True, 0),
+        ("N12", "mismatch", False, (_KIMI,), "mismatch", False, 1),
+        ("N13", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N14", "mismatch", False, (_KIMI,), "current", True, 0),
+        ("N15", "mismatch", False, (_KIMI,), "mismatch", False, 1),
+        ("N16", "mismatch", False, (_CODEX, _KIMI), None, None, 1),
+        ("N17", "mismatch", False, (_CODEX,), None, None, 1),
+    ],
+)
+def test_npm_check_and_apply_build_identity(
+    updater, monkeypatch, tmp_path, capsys, mode, case, status, current, packages, after,
+    all_current, apply_exit,
+):
+    sample = _INPUTS[case]
+    events, reads = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    applying = mode == "apply"
+    exit_code = updater.main([f"--{mode}"])
+    report = json.loads(capsys.readouterr().out)
+    expected: list[Any] = ["inventory", "pin"] if sample.native else ["inventory"]
+    if applying and packages:
+        expected.append((("/bin/npm", "install", "-g", *packages), None))
+    if applying and sample.native:
+        expected.append((("/bin/bash",), _INSTALLER))
+    if applying and after is not None:
+        expected.extend(["route", "inventory"])
+    assert exit_code == (apply_exit if applying else 0)
+    if applying and after is None:
+        cause = "native installer failed" if sample.native else "npm transaction failed"
+        _assert_failure(report, cause)
+        assert events == expected
+        return
+
+    assert events == expected
+    assert report["schema_version"] == 1 and report["mode"] == mode
+    target = sample.reviewer
+    if not applying:
+        assert report["after"] == report["before"]
+        assert report["all_current"] is current
+        if sample.native:
+            assert report["native_kimi_installer"]["matches_pin"] is True
+    else:
+        assert report["all_current"] is all_current
+    for phase, observed in (("before", reads[0]), ("after", reads[-1])):
+        snapshot = report[phase]
+        final = applying and phase == "after"
+        assert snapshot.keys() == observed.keys()
+        assert snapshot[target]["version_status"] == (after if final else status)
+        assert snapshot[target]["current"] is (all_current if final else current)
+        for name, values in observed.items():
+            entry = snapshot[name]
+            assert entry["source"] == ("native" if sample.native and name == "kimi" else "npm")
+            assert (entry["installed"], entry["command_version"], entry["latest"]) == values
+            if name != target:
+                stale = name == "codex" and sample.peer_latest != "1.0.0" and not final
+                assert entry["current"] is not stale
+                assert entry["version_status"] == ("mismatch" if stale else "current")
+        assert snapshot["qwen"]["openrouter_route"]["active"] is (final or sample.route_active)
+        entry = snapshot[target]
+        if entry["version_status"] == "build-unverified":
+            assert "npm" in entry["reason"] and "build" in entry["reason"]
+            assert "without" in entry["reason"] or "omitted" in entry["reason"]
+        if case in {"N13", "N15"} and not entry["current"]:
+            assert "executable" in entry["reason"] and "build" in entry["reason"]
+    if applying and not all_current:
+        assert target in report["error"] and "below" not in report["error"]
+        assert report["after"][target].get("reason", "mismatch") in report["error"]
+        assert "--check" not in report["error"]
+    else:
+        assert "error" not in report
+
+
+@pytest.mark.parametrize(
+    ("sample", "cause", "actions", "attempted"),
+    [
+        (_INPUTS["N10"]._replace(failure="route"), "route selection failed", ["route"], True),
+        (_INPUTS["N04"]._replace(failure="refresh"), "inventory refresh failed",
+         [(("/bin/npm", "install", "-g", _KIMI), None), "route", "inventory"], True),
+        (_INPUTS["N02"]._replace(failure="refresh"), "inventory refresh failed",
+         ["route", "inventory"], False),
+        (_INPUTS["N17"]._replace(failure="pin"), "digest mismatch", ["pin"], False),
+    ],
+)
+def test_apply_failure_warns_only_after_attempted_changes(
+    updater, monkeypatch, tmp_path, capsys, sample, cause, actions, attempted,
+):
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 1
+    _assert_failure(json.loads(capsys.readouterr().out), cause, attempted=attempted)
+    assert events == ["inventory", *actions]
+
+
+def test_verification_error_explains_each_unresolved_reviewer(
+    updater, monkeypatch, tmp_path, capsys,
+):
+    sample = _INPUTS["N05"]._replace(unchanged=True)
+    _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert "codex" in report["error"] and "mismatch" in report["error"]
+    assert "gemini" in report["error"] and report["after"]["gemini"]["reason"] in report["error"]
+
+
+def test_large_build_identity_is_bounded(tmp_path: Path) -> None:
+    probe = """
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import update_harnesses as updater
+
+root = Path(sys.argv[2])
+package = updater.HARNESSES[0].npm_package
+cli = root / package / "cli"
+cli.parent.mkdir(parents=True)
+cli.touch()
+updater.shutil.which = lambda command: str(cli) if command == "claude" else None
+version = "1.2.3+" + "a" * (64 * 1024)
+updater._command_version = lambda _: version
+for latest, expected in [("1.2.3", "build-unverified"), (version, "current"),
+                         (version[:-1] + "b", "mismatch")]:
+    updater._npm_latest = lambda *_: latest
+    entry = updater._snapshot("npm", root, {package: version})["claude"]
+    assert entry["version_status"] == expected
+"""
+    subprocess.run([sys.executable, "-IB", "-c", probe, str(SCRIPT.parent), str(tmp_path)],
+                   timeout=5, check=True)

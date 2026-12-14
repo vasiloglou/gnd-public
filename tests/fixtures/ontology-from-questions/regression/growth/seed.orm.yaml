@@ -1,0 +1,13 @@
+# The empty unattended root the four growth rounds start from. It declares
+# the first specification document and holds nothing else; each later round
+# declares its own document.
+version: 5
+model_id: urn:example:oq-regression
+source:
+  kind: prose
+  mode: unattended
+  reviewer: none
+  documents:
+    - {sha256: 3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a, label: 01-measures.md}
+object_types: []
+fact_types: []

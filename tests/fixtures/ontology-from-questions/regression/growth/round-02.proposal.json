@@ -1,0 +1,850 @@
+{
+  "artifacts": [],
+  "audit": {
+    "actor_id": "agent:grower",
+    "origin": "unattended-growth.md",
+    "requested_at": "2026-12-13T12:00:00Z"
+  },
+  "candidate_model": {
+    "encoding": "utf-8",
+    "media_type": "application/yaml",
+    "sha256": "74c08bd8cf190a071e7fb329e9282e6f51647bb5bc4a1a8882ea4351236179e3",
+    "text": "{\"version\":5,\"model_id\":\"urn:example:oq-regression\",\"source\":{\"kind\":\"prose\",\"mode\":\"unattended\",\"reviewer\":\"none\",\"documents\":[{\"sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"label\":\"01-measures.md\"},{\"sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"label\":\"02-figures.md\"}]},\"object_types\":[{\"id\":\"measure\",\"name\":\"Measure\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":143,\"end\":173,\"excerpt_sha256\":\"435b8f6d7e14c11c5afcef9a637f906305785e9b51cad91d5c8c6beeb0a5095c\"}]}},{\"id\":\"definition\",\"name\":\"Definition\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":448,\"end\":477,\"excerpt_sha256\":\"ad72c34f19a8ff27a2353c89d4c204a703861f2bc7956c7a523b7def59db02ea\"}]}},{\"id\":\"scale\",\"name\":\"Scale\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1262,\"end\":1292,\"excerpt_sha256\":\"8007c3bf86e45d5ff2ce1b4e018717f98fc870f81008d68b5b68d41d126539c0\"}]}},{\"id\":\"exponent\",\"name\":\"Exponent\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1344,\"end\":1389,\"excerpt_sha256\":\"401419333564b728ec10d9437545d680ee756444dc4f74322152f574152a4c3f\"}]}},{\"id\":\"power\",\"name\":\"Power\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1493,\"end\":1528,\"excerpt_sha256\":\"f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2\"}]}},{\"id\":\"firm\",\"name\":\"Firm\",\"kind\":\"entity\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"firm_name\"},\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":242,\"end\":272,\"excerpt_sha256\":\"9995ab827d959807c8624063525d11a20d4a0d84c3d2d3e8d161384b817a9dda\"}]}},{\"id\":\"firm_name\",\"name\":\"FirmName\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":274,\"end\":317,\"excerpt_sha256\":\"350aa5394ecf570e6821f458d8b71a8298dddb67f70e6b6ae4d7712c408d4e71\"}]}},{\"id\":\"period\",\"name\":\"Period\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":320,\"end\":363,\"excerpt_sha256\":\"8423127a13f9c966ced07e217d0071e6bb60c5a30d644b16dd84e9a972afa365\"}]}},{\"id\":\"period_end\",\"name\":\"PeriodEnd\",\"kind\":\"value\",\"primitive\":\"Date\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":365,\"end\":406,\"excerpt_sha256\":\"2caab53fa46eb3d1942d7ed83c4b7fb10ac2ed9c345ea42fd6bdb81d81e6dbc2\"}]}},{\"id\":\"observation\",\"name\":\"Observation\",\"kind\":\"entity\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"observation_id\"},\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":126,\"end\":177,\"excerpt_sha256\":\"3f9ca6cf4a3730c3cbafb94ebe8dc335b75e8e68e2f1719457d399b9af6239d8\"}]}},{\"id\":\"observation_id\",\"name\":\"ObservationId\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":126,\"end\":177,\"excerpt_sha256\":\"3f9ca6cf4a3730c3cbafb94ebe8dc335b75e8e68e2f1719457d399b9af6239d8\"}]}},{\"id\":\"amount\",\"name\":\"Amount\",\"kind\":\"value\",\"primitive\":\"Decimal\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":496,\"end\":518,\"excerpt_sha256\":\"e4b414173e59204bdf47eca21cefd49ba68ddcbb7847b638ccdfc1d58f6be5cf\"}]}},{\"id\":\"division\",\"name\":\"Division\",\"kind\":\"entity\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"division_name\"},\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":903,\"end\":941,\"excerpt_sha256\":\"58ed0b2876881ee7025e78ae2103b42963ca1c33df6645b9b146eb7e46bd8c0e\"}]}},{\"id\":\"division_name\",\"name\":\"DivisionName\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":903,\"end\":941,\"excerpt_sha256\":\"58ed0b2876881ee7025e78ae2103b42963ca1c33df6645b9b146eb7e46bd8c0e\"}]}},{\"id\":\"region\",\"name\":\"Region\",\"kind\":\"entity\",\"reference\":{\"mode\":\"popular\",\"value_type\":\"region_name\"},\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":1091,\"end\":1123,\"excerpt_sha256\":\"4fbc9840323a124d731a9347cad7cfbfea170569ce46d867d418f7627e59a4a9\"}]}},{\"id\":\"region_name\",\"name\":\"RegionName\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":1125,\"end\":1133,\"excerpt_sha256\":\"8928a6a13836749cd2c9d7c9546978427740320b3a4f68bee5884c1f405a96b6\"}]}},{\"id\":\"trading_name\",\"name\":\"TradingName\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":1579,\"end\":1616,\"excerpt_sha256\":\"1e3c75f1ff98362c9cb115bce736df6945ba63e8631fccdd51d4a03efcebe80e\"}]}},{\"id\":\"former_name\",\"name\":\"FormerName\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":1618,\"end\":1651,\"excerpt_sha256\":\"8d5461d55df895c7927efc6b9d06d00dc81e67363bbbef50b127c83959cb9316\"}]}}],\"fact_types\":[{\"id\":\"measure_has_definition\",\"reading\":\"{Measure} has {Definition}\",\"roles\":[{\"object_type\":\"measure\",\"role_name\":\"measure\"},{\"object_type\":\"definition\",\"role_name\":\"definition\"}],\"sample_population\":[{\"measure\":\"revenue\",\"definition\":\"income from the sale of goods and services in the period, net of discounts and sales taxes\"},{\"measure\":\"operating_profit\",\"definition\":\"revenue less operating costs, before finance costs and tax\"},{\"measure\":\"profit_for_period\",\"definition\":\"profit after finance costs and tax, for the whole group\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":448,\"end\":477,\"excerpt_sha256\":\"ad72c34f19a8ff27a2353c89d4c204a703861f2bc7956c7a523b7def59db02ea\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":541,\"end\":631,\"excerpt_sha256\":\"6e0042535d14fd34710743fffe2f090b10fd26bef3d76f82e5ff7f1683502564\"}},{\"row\":1,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":792,\"end\":850,\"excerpt_sha256\":\"7a699a0f63a7087dfd616c5e902309136798b0de3f86d04f784611144a1fedb0\"}},{\"row\":2,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1052,\"end\":1107,\"excerpt_sha256\":\"5e2a0039d32d20bab269b6626e197c6bd1b12f94e16ff24629052435fda9873b\"}}]}},{\"id\":\"scale_has_exponent\",\"reading\":\"{Scale} has {Exponent}\",\"roles\":[{\"object_type\":\"scale\",\"role_name\":\"scale\"},{\"object_type\":\"exponent\",\"role_name\":\"exponent\"}],\"sample_population\":[{\"scale\":\"units\",\"exponent\":0},{\"scale\":\"thousands\",\"exponent\":3},{\"scale\":\"millions\",\"exponent\":6}],\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1262,\"end\":1292,\"excerpt_sha256\":\"8007c3bf86e45d5ff2ce1b4e018717f98fc870f81008d68b5b68d41d126539c0\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1344,\"end\":1389,\"excerpt_sha256\":\"401419333564b728ec10d9437545d680ee756444dc4f74322152f574152a4c3f\"}},{\"row\":1,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1391,\"end\":1440,\"excerpt_sha256\":\"ef899c681f29b2ca8970bf6108353101bccf09c6900d1ad7296b8756a83c850c\"}},{\"row\":2,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1442,\"end\":1490,\"excerpt_sha256\":\"d31ed72e9d9fb8b8efadc5958f56b8b601842507db293dda29d53f24d5b88987\"}}]}},{\"id\":\"exponent_has_power\",\"reading\":\"{Exponent} has {Power}\",\"roles\":[{\"object_type\":\"exponent\",\"role_name\":\"exponent\"},{\"object_type\":\"power\",\"role_name\":\"power\"}],\"sample_population\":[{\"exponent\":0,\"power\":1},{\"exponent\":3,\"power\":1000},{\"exponent\":6,\"power\":1000000}],\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1493,\"end\":1528,\"excerpt_sha256\":\"f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1493,\"end\":1528,\"excerpt_sha256\":\"f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2\"}},{\"row\":1,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1530,\"end\":1568,\"excerpt_sha256\":\"4799adfe7e8aa0ec9f49d0a4aab0dab2980b92908ee63c5519828a1c7116c09a\"}},{\"row\":2,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1570,\"end\":1611,\"excerpt_sha256\":\"8f1b381c2082d590a67bade0f8d1396bb6785a3e34ac81680aa7ba23534fef0e\"}}]}},{\"id\":\"observation_of_firm\",\"reading\":\"{Observation} is reported by {Firm}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"firm\",\"role_name\":\"firm\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":242,\"end\":272,\"excerpt_sha256\":\"9995ab827d959807c8624063525d11a20d4a0d84c3d2d3e8d161384b817a9dda\"}]}},{\"id\":\"observation_for_period\",\"reading\":\"{Observation} is for {Period}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"period\",\"role_name\":\"period\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":179,\"end\":239,\"excerpt_sha256\":\"2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84\"}]},\"constraints\":[{\"type\":\"mandatory\",\"role\":\"observation\",\"source\":\"llm-inferred\",\"status\":\"proposed\",\"modality\":\"deontic\",\"rationale\":\"The text gives every reported figure a period.\",\"provenance\":{\"rationale_world_fact\":\"Every reported figure has\",\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":179,\"end\":239,\"excerpt_sha256\":\"2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84\"}]}}]},{\"id\":\"observation_for_period_ending\",\"reading\":\"{Observation} is for the period ending {PeriodEnd}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"period_end\",\"role_name\":\"period_end\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":365,\"end\":406,\"excerpt_sha256\":\"2caab53fa46eb3d1942d7ed83c4b7fb10ac2ed9c345ea42fd6bdb81d81e6dbc2\"}]}},{\"id\":\"observation_has_measure\",\"reading\":\"{Observation} has {Measure}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"measure\",\"role_name\":\"measure\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":179,\"end\":239,\"excerpt_sha256\":\"2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84\"}]},\"constraints\":[{\"type\":\"mandatory\",\"role\":\"observation\",\"source\":\"llm-inferred\",\"status\":\"proposed\",\"modality\":\"deontic\",\"rationale\":\"The text gives every reported figure a measure.\",\"provenance\":{\"rationale_world_fact\":\"Every reported figure has\",\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":179,\"end\":239,\"excerpt_sha256\":\"2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84\"}]}}]},{\"id\":\"observation_has_amount\",\"reading\":\"{Observation} has {Amount}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"amount\",\"role_name\":\"amount\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":496,\"end\":518,\"excerpt_sha256\":\"e4b414173e59204bdf47eca21cefd49ba68ddcbb7847b638ccdfc1d58f6be5cf\"}]}},{\"id\":\"observation_in_scale\",\"reading\":\"{Observation} is printed in {Scale}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"scale\",\"role_name\":\"scale\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":520,\"end\":568,\"excerpt_sha256\":\"7c56fcd7fe1fc77146b554bdc20f5fc60a5d845d5a8f816771ea60680bc1e07f\"}]}},{\"id\":\"observation_for_division\",\"reading\":\"{Observation} is for {Division}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"division\",\"role_name\":\"division\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":735,\"end\":772,\"excerpt_sha256\":\"9f77d3da791f45a6faac7538371591e1616e6b196cbdcc56591704ae733121dd\"}]}},{\"id\":\"observation_for_region\",\"reading\":\"{Observation} is for {Region}\",\"roles\":[{\"object_type\":\"observation\",\"role_name\":\"observation\"},{\"object_type\":\"region\",\"role_name\":\"region\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":774,\"end\":807,\"excerpt_sha256\":\"347da2bef9d9f1adc5f66d20f7db57c8fc2c7aa2066cbad000bea68b89a516f0\"}]}},{\"id\":\"division_of_firm\",\"reading\":\"{Division} belongs to {Firm}\",\"roles\":[{\"object_type\":\"division\",\"role_name\":\"division\"},{\"object_type\":\"firm\",\"role_name\":\"firm\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":903,\"end\":941,\"excerpt_sha256\":\"58ed0b2876881ee7025e78ae2103b42963ca1c33df6645b9b146eb7e46bd8c0e\"}]}},{\"id\":\"firm_has_trading_name\",\"reading\":\"{Firm} trades as {TradingName}\",\"roles\":[{\"object_type\":\"firm\",\"role_name\":\"firm\"},{\"object_type\":\"trading_name\",\"role_name\":\"trading_name\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":1579,\"end\":1616,\"excerpt_sha256\":\"1e3c75f1ff98362c9cb115bce736df6945ba63e8631fccdd51d4a03efcebe80e\"}]}},{\"id\":\"firm_has_former_name\",\"reading\":\"{Firm} was formerly named {FormerName}\",\"roles\":[{\"object_type\":\"firm\",\"role_name\":\"firm\"},{\"object_type\":\"former_name\",\"role_name\":\"former_name\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585\",\"start\":1618,\"end\":1651,\"excerpt_sha256\":\"8d5461d55df895c7927efc6b9d06d00dc81e67363bbbef50b127c83959cb9316\"}]}}],\"constraints\":[{\"type\":\"value\",\"object_type\":\"measure\",\"allowed\":[\"revenue\",\"operating_profit\",\"profit_for_period\"],\"source\":\"llm-inferred\",\"status\":\"proposed\",\"modality\":\"deontic\",\"rationale\":\"The text gives a closed list of three reported measures.\",\"provenance\":{\"rationale_world_fact\":\"is one of\",\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":143,\"end\":223,\"excerpt_sha256\":\"43e3afe63bc1f1e8dfdf47129050a378e0003c019ff8672ffbc6d9ea4bb7636d\"}]}}]}\n"
+  },
+  "expected_model_sha256": "354e7bc3b9be00cf9da953df943876545ec7ca6ac1fc08d5fc40f9877072c693",
+  "linked_projects": [],
+  "operations": [
+    {
+      "after": {
+        "label": "02-figures.md",
+        "sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585"
+      },
+      "after_sha256": "1d102ca6b1859ad3b716edb9c4c49899bb5e10bac0b9b9debd8d708e6868a77b",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "locator_kind": "source-document",
+        "sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585"
+      },
+      "operation_id": "declare-02-figures.md"
+    },
+    {
+      "after": {
+        "id": "firm",
+        "kind": "entity",
+        "name": "Firm",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 272,
+              "excerpt_sha256": "9995ab827d959807c8624063525d11a20d4a0d84c3d2d3e8d161384b817a9dda",
+              "start": 242
+            }
+          ]
+        },
+        "reference": {
+          "mode": "popular",
+          "value_type": "firm_name"
+        }
+      },
+      "after_sha256": "6e539bd7253d5bae28e6183760a9a0f92d49316f67e991d14b734e3a554a686d",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "firm",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-firm"
+    },
+    {
+      "after": {
+        "id": "firm_name",
+        "kind": "value",
+        "name": "FirmName",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 317,
+              "excerpt_sha256": "350aa5394ecf570e6821f458d8b71a8298dddb67f70e6b6ae4d7712c408d4e71",
+              "start": 274
+            }
+          ]
+        }
+      },
+      "after_sha256": "15b282d3841059c8607c640a4c961dfbb27a15dc5ef1ca93a85625c2a39ecf85",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "firm_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-firm_name"
+    },
+    {
+      "after": {
+        "id": "period",
+        "kind": "value",
+        "name": "Period",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 363,
+              "excerpt_sha256": "8423127a13f9c966ced07e217d0071e6bb60c5a30d644b16dd84e9a972afa365",
+              "start": 320
+            }
+          ]
+        }
+      },
+      "after_sha256": "9de9f508895d2cc9a2dbd49c4ce5d06e421cffc1317a21036d9f471fd452cb71",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "period",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-period"
+    },
+    {
+      "after": {
+        "id": "period_end",
+        "kind": "value",
+        "name": "PeriodEnd",
+        "primitive": "Date",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 406,
+              "excerpt_sha256": "2caab53fa46eb3d1942d7ed83c4b7fb10ac2ed9c345ea42fd6bdb81d81e6dbc2",
+              "start": 365
+            }
+          ]
+        }
+      },
+      "after_sha256": "64bc0e614568dd213c6a2f643928ce3f00569c1d73fa4edb5c6cec314f2e62ab",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "period_end",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-period_end"
+    },
+    {
+      "after": {
+        "id": "observation",
+        "kind": "entity",
+        "name": "Observation",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 177,
+              "excerpt_sha256": "3f9ca6cf4a3730c3cbafb94ebe8dc335b75e8e68e2f1719457d399b9af6239d8",
+              "start": 126
+            }
+          ]
+        },
+        "reference": {
+          "mode": "popular",
+          "value_type": "observation_id"
+        }
+      },
+      "after_sha256": "3d620455de4c736e1103297c6ea60eccb21c5972c87ddd91905975f372dd5c71",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "observation",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation"
+    },
+    {
+      "after": {
+        "id": "observation_id",
+        "kind": "value",
+        "name": "ObservationId",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 177,
+              "excerpt_sha256": "3f9ca6cf4a3730c3cbafb94ebe8dc335b75e8e68e2f1719457d399b9af6239d8",
+              "start": 126
+            }
+          ]
+        }
+      },
+      "after_sha256": "35a2d6b7854a133169c641380a59e9afad1e1bbce0b9b6ee7d1879173c398ab4",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "observation_id",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_id"
+    },
+    {
+      "after": {
+        "id": "amount",
+        "kind": "value",
+        "name": "Amount",
+        "primitive": "Decimal",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 518,
+              "excerpt_sha256": "e4b414173e59204bdf47eca21cefd49ba68ddcbb7847b638ccdfc1d58f6be5cf",
+              "start": 496
+            }
+          ]
+        }
+      },
+      "after_sha256": "e4c1b02b73adf33de16420beb14a3a0715fbf81d7dc519d99bfb5540bacab91e",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "amount",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-amount"
+    },
+    {
+      "after": {
+        "id": "division",
+        "kind": "entity",
+        "name": "Division",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 941,
+              "excerpt_sha256": "58ed0b2876881ee7025e78ae2103b42963ca1c33df6645b9b146eb7e46bd8c0e",
+              "start": 903
+            }
+          ]
+        },
+        "reference": {
+          "mode": "popular",
+          "value_type": "division_name"
+        }
+      },
+      "after_sha256": "db6d79fcb5dcf13aecc6011921fdb4c32f43cd00882a7cb44bd4ba2836f0cb8e",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "division",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-division"
+    },
+    {
+      "after": {
+        "id": "division_name",
+        "kind": "value",
+        "name": "DivisionName",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 941,
+              "excerpt_sha256": "58ed0b2876881ee7025e78ae2103b42963ca1c33df6645b9b146eb7e46bd8c0e",
+              "start": 903
+            }
+          ]
+        }
+      },
+      "after_sha256": "34419276c36a403d524ceb05db3d4aeaee368b0e7e9fffbb551a94520d38acac",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "division_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-division_name"
+    },
+    {
+      "after": {
+        "id": "region",
+        "kind": "entity",
+        "name": "Region",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 1123,
+              "excerpt_sha256": "4fbc9840323a124d731a9347cad7cfbfea170569ce46d867d418f7627e59a4a9",
+              "start": 1091
+            }
+          ]
+        },
+        "reference": {
+          "mode": "popular",
+          "value_type": "region_name"
+        }
+      },
+      "after_sha256": "29fde3862c71896052891b1467a5111368cfb8f56f5204fbc98ea479fe368b04",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "region",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-region"
+    },
+    {
+      "after": {
+        "id": "region_name",
+        "kind": "value",
+        "name": "RegionName",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 1133,
+              "excerpt_sha256": "8928a6a13836749cd2c9d7c9546978427740320b3a4f68bee5884c1f405a96b6",
+              "start": 1125
+            }
+          ]
+        }
+      },
+      "after_sha256": "f19e101dd4da2cbe2a3296249e8d32e5fbfc57bf889076f30b4c416cd26c8165",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "region_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-region_name"
+    },
+    {
+      "after": {
+        "id": "trading_name",
+        "kind": "value",
+        "name": "TradingName",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 1616,
+              "excerpt_sha256": "1e3c75f1ff98362c9cb115bce736df6945ba63e8631fccdd51d4a03efcebe80e",
+              "start": 1579
+            }
+          ]
+        }
+      },
+      "after_sha256": "cb5d7f78409e00f9108c8016e751de7e67ed57977f909a3c36a86e319559d262",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "trading_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-trading_name"
+    },
+    {
+      "after": {
+        "id": "former_name",
+        "kind": "value",
+        "name": "FormerName",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 1651,
+              "excerpt_sha256": "8d5461d55df895c7927efc6b9d06d00dc81e67363bbbef50b127c83959cb9316",
+              "start": 1618
+            }
+          ]
+        }
+      },
+      "after_sha256": "8b47c3a7b71b7a09a077fbeb52a9182e71debaf497d80d34bcdcc7f16d6730bc",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "former_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-former_name"
+    },
+    {
+      "after": {
+        "id": "observation_of_firm",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 272,
+              "excerpt_sha256": "9995ab827d959807c8624063525d11a20d4a0d84c3d2d3e8d161384b817a9dda",
+              "start": 242
+            }
+          ]
+        },
+        "reading": "{Observation} is reported by {Firm}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "firm",
+            "role_name": "firm"
+          }
+        ]
+      },
+      "after_sha256": "00d1c6794de9967d5ac67812d747f4ddf080a840d0c9117a041caedd3c0b8df9",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_of_firm",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_of_firm"
+    },
+    {
+      "after": {
+        "constraints": [
+          {
+            "modality": "deontic",
+            "provenance": {
+              "rationale_world_fact": "Every reported figure has",
+              "spans": [
+                {
+                  "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+                  "end": 239,
+                  "excerpt_sha256": "2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84",
+                  "start": 179
+                }
+              ]
+            },
+            "rationale": "The text gives every reported figure a period.",
+            "role": "observation",
+            "source": "llm-inferred",
+            "status": "proposed",
+            "type": "mandatory"
+          }
+        ],
+        "id": "observation_for_period",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 239,
+              "excerpt_sha256": "2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84",
+              "start": 179
+            }
+          ]
+        },
+        "reading": "{Observation} is for {Period}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "period",
+            "role_name": "period"
+          }
+        ]
+      },
+      "after_sha256": "82b6dea09ae78e0620369df545b24cd28ae8088f7bf013fb041553d07a46d8be",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_for_period",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_for_period"
+    },
+    {
+      "after": {
+        "id": "observation_for_period_ending",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 406,
+              "excerpt_sha256": "2caab53fa46eb3d1942d7ed83c4b7fb10ac2ed9c345ea42fd6bdb81d81e6dbc2",
+              "start": 365
+            }
+          ]
+        },
+        "reading": "{Observation} is for the period ending {PeriodEnd}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "period_end",
+            "role_name": "period_end"
+          }
+        ]
+      },
+      "after_sha256": "33f49822635a109d6477beccd10b0969129142674bed4ae1cb55baf3cd175750",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_for_period_ending",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_for_period_ending"
+    },
+    {
+      "after": {
+        "constraints": [
+          {
+            "modality": "deontic",
+            "provenance": {
+              "rationale_world_fact": "Every reported figure has",
+              "spans": [
+                {
+                  "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+                  "end": 239,
+                  "excerpt_sha256": "2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84",
+                  "start": 179
+                }
+              ]
+            },
+            "rationale": "The text gives every reported figure a measure.",
+            "role": "observation",
+            "source": "llm-inferred",
+            "status": "proposed",
+            "type": "mandatory"
+          }
+        ],
+        "id": "observation_has_measure",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 239,
+              "excerpt_sha256": "2a878a603e73d35fe5b0b05f16077ffceff5cb915be0f3a7469f2ad204c6ad84",
+              "start": 179
+            }
+          ]
+        },
+        "reading": "{Observation} has {Measure}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "measure",
+            "role_name": "measure"
+          }
+        ]
+      },
+      "after_sha256": "256aeb701dce060e4a7288a79fb1213ef2916a9c9d3faa1a857eb682d0bdb624",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_has_measure",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_has_measure"
+    },
+    {
+      "after": {
+        "id": "observation_has_amount",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 518,
+              "excerpt_sha256": "e4b414173e59204bdf47eca21cefd49ba68ddcbb7847b638ccdfc1d58f6be5cf",
+              "start": 496
+            }
+          ]
+        },
+        "reading": "{Observation} has {Amount}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "amount",
+            "role_name": "amount"
+          }
+        ]
+      },
+      "after_sha256": "a6136bb36d08ff2338db542e1e1df98f5bbd4b6890fb57b965333f4318e49df9",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_has_amount",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_has_amount"
+    },
+    {
+      "after": {
+        "id": "observation_in_scale",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 568,
+              "excerpt_sha256": "7c56fcd7fe1fc77146b554bdc20f5fc60a5d845d5a8f816771ea60680bc1e07f",
+              "start": 520
+            }
+          ]
+        },
+        "reading": "{Observation} is printed in {Scale}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "scale",
+            "role_name": "scale"
+          }
+        ]
+      },
+      "after_sha256": "315ce5b6815bea2dc92480b3f1218124aa1f86cd0739ef28e99b40abb4873429",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_in_scale",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_in_scale"
+    },
+    {
+      "after": {
+        "id": "observation_for_division",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 772,
+              "excerpt_sha256": "9f77d3da791f45a6faac7538371591e1616e6b196cbdcc56591704ae733121dd",
+              "start": 735
+            }
+          ]
+        },
+        "reading": "{Observation} is for {Division}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "division",
+            "role_name": "division"
+          }
+        ]
+      },
+      "after_sha256": "175fdf9af9525cbaf490df0a6e033a6a70f223670a6fd43cfce7250cf477c4c0",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_for_division",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_for_division"
+    },
+    {
+      "after": {
+        "id": "observation_for_region",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 807,
+              "excerpt_sha256": "347da2bef9d9f1adc5f66d20f7db57c8fc2c7aa2066cbad000bea68b89a516f0",
+              "start": 774
+            }
+          ]
+        },
+        "reading": "{Observation} is for {Region}",
+        "roles": [
+          {
+            "object_type": "observation",
+            "role_name": "observation"
+          },
+          {
+            "object_type": "region",
+            "role_name": "region"
+          }
+        ]
+      },
+      "after_sha256": "43e6ca43a40990542a8ce3c19438df191e96bf86a056538e1cf2704c66b1f794",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "observation_for_region",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-observation_for_region"
+    },
+    {
+      "after": {
+        "id": "division_of_firm",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 941,
+              "excerpt_sha256": "58ed0b2876881ee7025e78ae2103b42963ca1c33df6645b9b146eb7e46bd8c0e",
+              "start": 903
+            }
+          ]
+        },
+        "reading": "{Division} belongs to {Firm}",
+        "roles": [
+          {
+            "object_type": "division",
+            "role_name": "division"
+          },
+          {
+            "object_type": "firm",
+            "role_name": "firm"
+          }
+        ]
+      },
+      "after_sha256": "6c7c6ad3930f9d85f930c36e62a583bbca9e7c849f80d0ab77062b2ed55d98c9",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "division_of_firm",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-division_of_firm"
+    },
+    {
+      "after": {
+        "id": "firm_has_trading_name",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 1616,
+              "excerpt_sha256": "1e3c75f1ff98362c9cb115bce736df6945ba63e8631fccdd51d4a03efcebe80e",
+              "start": 1579
+            }
+          ]
+        },
+        "reading": "{Firm} trades as {TradingName}",
+        "roles": [
+          {
+            "object_type": "firm",
+            "role_name": "firm"
+          },
+          {
+            "object_type": "trading_name",
+            "role_name": "trading_name"
+          }
+        ]
+      },
+      "after_sha256": "0a2d9207fb144d7efc3868a2294a8773ca82eb5912a5f35f1909c4d3e91c757f",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "firm_has_trading_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-firm_has_trading_name"
+    },
+    {
+      "after": {
+        "id": "firm_has_former_name",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585",
+              "end": 1651,
+              "excerpt_sha256": "8d5461d55df895c7927efc6b9d06d00dc81e67363bbbef50b127c83959cb9316",
+              "start": 1618
+            }
+          ]
+        },
+        "reading": "{Firm} was formerly named {FormerName}",
+        "roles": [
+          {
+            "object_type": "firm",
+            "role_name": "firm"
+          },
+          {
+            "object_type": "former_name",
+            "role_name": "former_name"
+          }
+        ]
+      },
+      "after_sha256": "d052f4dee011457f139dbe0e6588d890a8d06c8d17968aed4093a2d81e1cf1bb",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "firm_has_former_name",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-firm_has_former_name"
+    }
+  ],
+  "proposal_id": "round-02",
+  "rationale": "One unattended growth round over one specification document.",
+  "schema_version": 3
+}

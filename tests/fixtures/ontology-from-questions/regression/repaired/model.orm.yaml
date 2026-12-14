@@ -1,0 +1,563 @@
+# The regression world modelled so that every need passes the design checks:
+# grain, rejoining, identity, one home for a measure, families and required
+# parts. It is a reviewed model, not an unattended one: its rules are
+# confirmed, and each quotes the specification sentence it comes from.
+version: 5
+model_id: urn:example:oq-regression-repaired
+source: {kind: text-conversation, mode: one-shot}
+reference_populations:
+  - id: catalogue
+    path: references/catalogue.pop.json
+    sha256: 8c2ddb41cc670c0601665e327aadd6d276fe4781b1d7574f8f1715cac6c5bf3f
+    fact_types: [measure_has_definition, measure_has_alias, measure_has_exclusion, measure_has_example]
+  - id: tables
+    path: references/tables.pop.json
+    sha256: 29becb6c6de778c2b6bdfa5941fe856558b9f864157207647ff67be30b475dd3
+    fact_types: [scale_has_exponent, exponent_has_power]
+object_types:
+  - {id: measure, kind: value, name: Measure, primitive: String}
+  - {id: definition, kind: value, name: Definition, primitive: String}
+  - {id: alias, kind: value, name: Alias, primitive: String}
+  - {id: exclusion, kind: value, name: Exclusion, primitive: String}
+  - {id: example, kind: value, name: Example, primitive: String}
+  - {id: scale, kind: value, name: Scale, primitive: String}
+  - {id: exponent, kind: value, name: Exponent, primitive: Integer}
+  - {id: power, kind: value, name: Power, primitive: Decimal}
+  - {id: firm, kind: entity, name: Firm, reference: {mode: popular, value_type: firm_name}}
+  - {id: firm_name, kind: value, name: FirmName, primitive: String}
+  - {id: period, kind: value, name: Period, primitive: String}
+  - {id: period_end, kind: value, name: PeriodEnd, primitive: Date}
+  - {id: scope, kind: value, name: Scope, primitive: String}
+  - {id: amount, kind: value, name: Amount, primitive: Decimal}
+  - {id: document, kind: entity, name: Document, reference: {mode: popular, value_type: document_label}}
+  - {id: document_label, kind: value, name: DocumentLabel, primitive: String}
+  - {id: published_at, kind: value, name: PublishedAt, primitive: DateTime}
+  - {id: line_ref, kind: value, name: LineRef, primitive: String}
+  - {id: observation, kind: entity, name: Observation, reference: {mode: external}}
+  - {id: division, kind: entity, name: Division, reference: {mode: external}}
+  - {id: division_name, kind: value, name: DivisionName, primitive: String}
+  - {id: region, kind: entity, name: Region, reference: {mode: popular, value_type: region_name}}
+  - {id: region_name, kind: value, name: RegionName, primitive: String}
+  - {id: trading_name, kind: value, name: TradingName, primitive: String}
+  - {id: former_name, kind: value, name: FormerName, primitive: String}
+  - {id: business, kind: entity, name: Business, reference: {mode: popular, value_type: business_name}}
+  - {id: business_name, kind: value, name: BusinessName, primitive: String}
+  - {id: acquisition, kind: entity, name: Acquisition, reference: {mode: external}}
+  - {id: party_description, kind: value, name: PartyDescription, primitive: String}
+  - {id: transaction_date, kind: value, name: TransactionDate, primitive: Date}
+  - {id: stated_quantity, kind: value, name: StatedQuantity, primitive: Decimal}
+  - {id: quantity_basis, kind: value, name: QuantityBasis, primitive: String}
+  - {id: registry_number, kind: value, name: RegistryNumber, primitive: String}
+fact_types:
+  - id: measure_has_definition
+    reading: "{Measure} has {Definition}"
+    roles:
+      - {object_type: measure, role_name: measure}
+      - {object_type: definition, role_name: definition}
+    constraints:
+      - type: uniqueness
+        roles: [measure]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each measure has a definition, aliases, an exclusion and an example."}
+  - id: measure_has_alias
+    reading: "{Measure} has alias {Alias}"
+    roles:
+      - {object_type: measure, role_name: measure}
+      - {object_type: alias, role_name: alias}
+    constraints:
+      - type: uniqueness
+        roles: [alias]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each measure has a definition, aliases, an exclusion and an example."}
+  - id: measure_has_exclusion
+    reading: "{Measure} excludes {Exclusion}"
+    roles:
+      - {object_type: measure, role_name: measure}
+      - {object_type: exclusion, role_name: exclusion}
+    constraints:
+      - type: uniqueness
+        roles: [measure]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each measure has a definition, aliases, an exclusion and an example."}
+  - id: measure_has_example
+    reading: "{Measure} has example {Example}"
+    roles:
+      - {object_type: measure, role_name: measure}
+      - {object_type: example, role_name: example}
+    constraints:
+      - type: uniqueness
+        roles: [measure]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each measure has a definition, aliases, an exclusion and an example."}
+  - id: scale_has_exponent
+    reading: "{Scale} has {Exponent}"
+    roles:
+      - {object_type: scale, role_name: scale}
+      - {object_type: exponent, role_name: exponent}
+    constraints:
+      - type: uniqueness
+        roles: [scale]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "The scale thousands means times 10 to the power 3."}
+  - id: exponent_has_power
+    reading: "{Exponent} has {Power}"
+    roles:
+      - {object_type: exponent, role_name: exponent}
+      - {object_type: power, role_name: power}
+    constraints:
+      - type: uniqueness
+        roles: [exponent]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "The value of 10 to the power 3 is 1000."}
+  - id: observation_reported_in
+    reading: "{Observation} is reported in {Document}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: document, role_name: document}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A figure is tied to the document that printed it."}
+  - id: observation_on_line
+    reading: "{Observation} is printed at {LineRef}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: line_ref, role_name: line_ref}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A figure is identified by its document and its line reference in that document."}
+  - id: document_published_at
+    reading: "{Document} was published at {PublishedAt}"
+    roles:
+      - {object_type: document, role_name: document}
+      - {object_type: published_at, role_name: published_at}
+    constraints:
+      - type: uniqueness
+        roles: [document]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A document is published at a stated time, written with its offset from universal time."}
+  - id: observation_of_firm
+    reading: "{Observation} is reported by {Firm}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: firm, role_name: firm}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A figure is reported by a firm."}
+  - id: observation_for_period
+    reading: "{Observation} is for {Period}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: period, role_name: period}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure has exactly one measure and one period."}
+      - type: mandatory
+        role: observation
+        source: explicit
+        status: confirmed
+        modality: deontic
+        provenance: {user_quote: "Every reported figure has exactly one measure and one period."}
+  - id: observation_for_period_ending
+    reading: "{Observation} is for the period ending {PeriodEnd}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: period_end, role_name: period_end}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each quarter ends on its quarter-end date"}
+  - id: observation_has_measure
+    reading: "{Observation} has {Measure}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: measure, role_name: measure}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure has exactly one measure and one period."}
+      - type: mandatory
+        role: observation
+        source: explicit
+        status: confirmed
+        modality: deontic
+        provenance: {user_quote: "Every reported figure has exactly one measure and one period."}
+  - id: observation_has_scope
+    reading: "{Observation} has {Scope}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: scope, role_name: scope}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure has exactly one scope."}
+      - type: mandatory
+        role: observation
+        source: explicit
+        status: confirmed
+        modality: deontic
+        provenance: {user_quote: "Every reported figure has exactly one scope."}
+  - id: observation_has_amount
+    reading: "{Observation} has {Amount}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: amount, role_name: amount}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A figure has an amount."}
+  - id: observation_in_scale
+    reading: "{Observation} is printed in {Scale}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: scale, role_name: scale}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "The amount is printed in the scale of its report."}
+  - id: observation_for_division
+    reading: "{Observation} is for {Division}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: division, role_name: division}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A division figure is for one division."}
+  - id: observation_for_region
+    reading: "{Observation} is for {Region}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: region, role_name: region}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A region figure is for one region."}
+  - id: division_of_firm
+    reading: "{Division} belongs to {Firm}"
+    roles:
+      - {object_type: division, role_name: division}
+      - {object_type: firm, role_name: firm}
+    constraints:
+      - type: uniqueness
+        roles: [division]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A division belongs to exactly one firm."}
+  - id: division_has_name
+    reading: "{Division} is named {DivisionName}"
+    roles:
+      - {object_type: division, role_name: division}
+      - {object_type: division_name, role_name: name}
+    constraints:
+      - type: uniqueness
+        roles: [division]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "a division is identified by its firm and its name"}
+  - id: firm_has_trading_name
+    reading: "{Firm} trades as {TradingName}"
+    roles:
+      - {object_type: firm, role_name: firm}
+      - {object_type: trading_name, role_name: trading_name}
+  - id: firm_has_former_name
+    reading: "{Firm} was formerly named {FormerName}"
+    roles:
+      - {object_type: firm, role_name: firm}
+      - {object_type: former_name, role_name: former_name}
+    constraints:
+      - type: uniqueness
+        roles: [former_name]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "a former name belongs to one firm only"}
+  - id: firm_has_no_non_controlling_interests_for
+    reading: "{Firm} has no non-controlling interests for {Period}"
+    roles:
+      - {object_type: firm, role_name: firm}
+      - {object_type: period, role_name: period}
+    constraints:
+      - type: uniqueness
+        roles: [firm, period]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A report may state that the group has no non-controlling interests."}
+  - id: acquisition_by_firm
+    reading: "{Acquisition} is made by {Firm}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: firm, role_name: acquirer}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."}
+  - id: acquisition_of_business
+    reading: "{Acquisition} is of a stake in {Business}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: business, role_name: business}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."}
+  - id: acquisition_from_seller
+    reading: "{Acquisition} is bought from {PartyDescription}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: party_description, role_name: seller}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."}
+  - id: acquisition_announced_on
+    reading: "{Acquisition} was announced on {TransactionDate}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: transaction_date, role_name: date}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."}
+  - id: acquisition_completed_on
+    reading: "{Acquisition} was completed on {TransactionDate}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: transaction_date, role_name: date}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."}
+  - id: acquisition_has_consideration
+    reading: "{Acquisition} has consideration {StatedQuantity}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: stated_quantity, role_name: amount}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."}
+  - id: acquisition_consideration_in_scale
+    reading: "the consideration of {Acquisition} is printed in {Scale}"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: scale, role_name: scale}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "It is printed in the scale of the report of the acquirer."}
+  - id: acquisition_has_share
+    reading: "{Acquisition} is of {StatedQuantity} per cent of the business"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+      - {object_type: stated_quantity, role_name: share}
+    constraints:
+      - type: uniqueness
+        roles: [acquisition]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "An acquisition may state the share of the business acquired, as a percentage."}
+  - id: business_has_registry_number
+    reading: "{Business} has {RegistryNumber}"
+    roles:
+      - {object_type: business, role_name: business}
+      - {object_type: registry_number, role_name: registry_number}
+    constraints:
+      - type: uniqueness
+        roles: [business]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A business has a registry number, which is an identifier and is never an amount."}
+  - id: business_registry_number_figure
+    reading: "{Business} reports the figure {RegistryNumber}"
+    roles:
+      - {object_type: business, role_name: business}
+      - {object_type: registry_number, role_name: registry_number}
+    constraints:
+      - type: uniqueness
+        roles: [business]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A business has a registry number, which is an identifier and is never an amount."}
+  # The latest reported quarter, derived with a comparison and a negation.
+  - id: firm_reported_period_ending
+    reading: "{Firm} reported for {Period} ending {PeriodEnd}"
+    roles:
+      - {object_type: firm, role_name: firm}
+      - {object_type: period, role_name: period}
+      - {object_type: period_end, role_name: period_end}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: observation_of_firm, bind: {observation: "$o", firm: "$f"}}
+        - {fact_type: observation_for_period, bind: {observation: "$o", period: "$p"}}
+        - {fact_type: observation_for_period_ending, bind: {observation: "$o", period_end: "$e"}}
+      head: {firm: "$f", period: "$p", period_end: "$e"}
+  - id: firm_has_later_reported_period
+    reading: "{Firm} reported a period later than {Period}"
+    roles:
+      - {object_type: firm, role_name: firm}
+      - {object_type: period, role_name: period}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: firm_reported_period_ending, bind: {firm: "$f", period: "$p", period_end: "$e"}}
+        - {fact_type: firm_reported_period_ending, bind: {firm: "$f", period: "$later", period_end: "$later_end"}}
+      where:
+        - {operator: "<", left: "$e", right: "$later_end"}
+      head: {firm: "$f", period: "$p"}
+  - id: firm_latest_reported_period
+    reading: "{Firm} has latest reported {Period}"
+    roles:
+      - {object_type: firm, role_name: firm}
+      - {object_type: period, role_name: period}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: firm_reported_period_ending, bind: {firm: "$f", period: "$p", period_end: "$e"}}
+      negate:
+        - {fact_type: firm_has_later_reported_period, bind: {firm: "$f", period: "$p"}}
+      head: {firm: "$f", period: "$p"}
+  # Whether an acquisition states a share: the range a "no share given" reading negates over.
+  - id: acquisition_states_share
+    reading: "{Acquisition} states a share"
+    roles:
+      - {object_type: acquisition, role_name: acquisition}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: acquisition_has_share, bind: {acquisition: "$a", share: "$s"}}
+      head: {acquisition: "$a"}
+constraints:
+  - type: value
+    object_type: measure
+    allowed: [revenue, operating_profit, profit_for_period, profit_attributable_to_owners]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "The reported measure is one of: revenue, operating profit, profit for the period, profit attributable to owners of the parent."}
+  - type: value
+    object_type: scope
+    allowed: [company, division, region, division_by_region]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "The scope is one of: company, division, region, division_by_region."}
+  - type: value
+    object_type: scale
+    allowed: [units, thousands, millions]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "The scale is one of: units, thousands, millions."}
+  - type: uniqueness
+    scope: external
+    role_refs:
+      - {fact_type: observation_reported_in, role: document}
+      - {fact_type: observation_on_line, role: line_ref}
+    preferred: true
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "A figure is identified by its document and its line reference in that document."}
+  - type: uniqueness
+    scope: external
+    role_refs:
+      - {fact_type: division_of_firm, role: firm}
+      - {fact_type: division_has_name, role: name}
+    preferred: true
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "a division is identified by its firm and its name"}
+  - type: uniqueness
+    scope: external
+    role_refs:
+      - {fact_type: acquisition_of_business, role: business}
+      - {fact_type: acquisition_completed_on, role: date}
+    preferred: true
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "A firm may acquire stakes in the same business more than once, and each time is a separate acquisition."}

@@ -20,8 +20,9 @@ from gnd.evolve import models as evolve_models
 from gnd.evolve import service as evolve_service
 from gnd.exp import session_eval
 
-EXPECTED_PARSERS = 68  # OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
-COUNT_CLI_PATHS = {"gnd consolidate", "gnd consolidate candidates", "gnd", "gnd witness-count", "gnd replay-count"}
+EXPECTED_PARSERS = 70  # OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
+COUNT_CLI_PATHS = {"gnd consolidate", "gnd consolidate candidates", "gnd", "gnd witness-count", "gnd replay-count",
+                   "gnd needs", "gnd needs check"}  # OQ2a (unit U2) adds the needs group after compose
 COMPILED_SUCCESSOR = json.loads(
     (Path(__file__).parent / 'fixtures/compiled-snapshot-cli/expected.json').read_text()
 )
@@ -672,6 +673,18 @@ def _count_cli_successor(base):
             leaf.add_argument("--inventory", action="store_true", help="include the declaration inventory")
             leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")
             leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct candidate pairs compared (default %(default)s)")
+        if name == "compose":   # OQ2a (unit U2): the needs group, written out again here
+            group = children.add_parser("needs", help="check a typed needs file against a model")
+            actions = group.add_subparsers(dest="needs_action", required=True)
+            leaf = actions.add_parser(
+                "check", help="round-trip each need's binding over made-up populations",
+                description=("Builds made-up populations for each need of a gnd-needs-v1 file, evaluates its binding "
+                             "over them and names one outcome per need. Exits 0 when every need passes, 1 when a need "
+                             "fails, 4 when none fails and one could not be checked, 3 for a refused model, needs file, "
+                             "population or binding, 66 for a missing file and 74 for an I/O error."))
+            leaf.add_argument("model", help="path to the model file")
+            leaf.add_argument("needs", help="path to the needs file")
+            leaf.add_argument("--population", help="also report each binding's rows over this population")
         if name != "why-not":
             continue
         for count_name, help_text in additions.items():
@@ -687,7 +700,7 @@ def _count_cli_successor(base):
     parsers = {}
     observed = _walk(root, ("gnd",), parsers)
     base["actions"][-1] = observed["actions"][-1]
-    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate")})
+    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate", "needs")})
     return parsers
 
 
@@ -872,7 +885,7 @@ def test_cli_exit_probe(path, monkeypatch):
             expected["unknown_flag"]["stderr"] = expected["unknown_flag"]["stderr"].replace(
                 "witness,replay,witness-view,why-not,import",
                 "witness,replay,witness-view,why-not,witness-count,replay-count,import",
-            ).replace("discover,extract", "discover,consolidate,extract")
+            ).replace("discover,extract", "discover,consolidate,extract").replace("compose,verify", "compose,needs,verify")
         _assert_successor("cli-exit", path, observed, expected)
         return
     if path in {"gnd export", "gnd export ossie", "gnd import", "gnd import ossie"}:

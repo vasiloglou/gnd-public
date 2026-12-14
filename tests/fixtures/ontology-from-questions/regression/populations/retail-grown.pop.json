@@ -1,0 +1,99 @@
+{
+  "population": {
+    "model": "../grown/model.orm.yaml",
+    "model_id": "urn:example:oq-regression",
+    "source": "fixture",
+    "covers": [
+      "division_of_firm",
+      "observation_for_division",
+      "observation_for_period",
+      "observation_for_period_ending",
+      "observation_has_amount",
+      "observation_has_measure",
+      "observation_in_scale",
+      "observation_of_firm"
+    ]
+  },
+  "facts": {
+    "division_of_firm": [
+      {
+        "division": "Retail",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "division": "Retail",
+        "firm": "Birchmoor Haulage plc"
+      }
+    ],
+    "observation_for_division": [
+      {
+        "observation": "A-4-ALL",
+        "division": "Retail"
+      },
+      {
+        "observation": "B-4",
+        "division": "Retail"
+      }
+    ],
+    "observation_for_period": [
+      {
+        "observation": "A-4-ALL",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-4",
+        "period": "2026-Q3"
+      }
+    ],
+    "observation_for_period_ending": [
+      {
+        "observation": "A-4-ALL",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-4",
+        "period_end": "2026-09-30"
+      }
+    ],
+    "observation_has_amount": [
+      {
+        "observation": "A-4-ALL",
+        "amount": "300.0"
+      },
+      {
+        "observation": "B-4",
+        "amount": "41200"
+      }
+    ],
+    "observation_has_measure": [
+      {
+        "observation": "A-4-ALL",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-4",
+        "measure": "revenue"
+      }
+    ],
+    "observation_in_scale": [
+      {
+        "observation": "A-4-ALL",
+        "scale": "millions"
+      },
+      {
+        "observation": "B-4",
+        "scale": "thousands"
+      }
+    ],
+    "observation_of_firm": [
+      {
+        "observation": "A-4-ALL",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "B-4",
+        "firm": "Birchmoor Haulage plc"
+      }
+    ]
+  }
+}

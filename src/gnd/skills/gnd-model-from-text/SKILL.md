@@ -235,11 +235,14 @@ rule that the structured grammar can express, mark the fact type
 to the ORM-core `representation-format.md` reference already named under
 Required references; do not restate or improvise them here.
 
-Arithmetic and aggregation are not expressible by the current structured arm.
+The structured arm expresses exact arithmetic terms and one aggregation per
+rule (`count`, `sum`, `min`, `max`, `avg`); which input kinds each accepts is
+stated in
+[Exact aggregates in derivation bodies](../gnd-orm-core/references/representation-format.md#exact-aggregates-in-derivation-bodies).
 The legacy string arm still loads for compatibility, but GND never interprets
 or checks it; label such a rule explicitly **legacy/opaque/unchecked**, never as
 an executable formula. The detailed Step 3 reference contains a valid
-structured relational example instead.
+structured relational example.
 
 ### Step 4 — Uniqueness constraints + check arity
 

@@ -1,0 +1,196 @@
+{
+  "document": "04-profit-attribution.md",
+  "object_types": [],
+  "fact_types": [
+    {
+      "id": "firm_has_no_non_controlling_interests_for",
+      "reading": "{Firm} has no non-controlling interests for {Period}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        }
+      ],
+      "quote": "A report may state that the group has no non-controlling interests."
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "firm_has_no_non_controlling_interests_for",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "firm",
+          "period"
+        ]
+      },
+      "cue": "A report may state that the group has no non-controlling interests.",
+      "quote": "A report may state that the group has no non-controlling interests.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    }
+  ],
+  "derived_fact_types": [
+    {
+      "id": "firm_reported_period_ending",
+      "reading": "{Firm} reported for {Period} ending {PeriodEnd}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        },
+        {
+          "object_type": "period_end",
+          "role_name": "period_end"
+        }
+      ],
+      "derivation": "derived",
+      "storage": "computed",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "observation_of_firm",
+            "bind": {
+              "observation": "$o",
+              "firm": "$f"
+            }
+          },
+          {
+            "fact_type": "observation_for_period",
+            "bind": {
+              "observation": "$o",
+              "period": "$p"
+            }
+          },
+          {
+            "fact_type": "observation_for_period_ending",
+            "bind": {
+              "observation": "$o",
+              "period_end": "$e"
+            }
+          }
+        ],
+        "head": {
+          "firm": "$f",
+          "period": "$p",
+          "period_end": "$e"
+        }
+      },
+      "quote": "The latest reported quarter of a firm is the quarter with the latest quarter-end date",
+      "rationale": "A defined term computed from the stated facts."
+    },
+    {
+      "id": "firm_has_later_reported_period",
+      "reading": "{Firm} reported a period later than {Period}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        }
+      ],
+      "derivation": "derived",
+      "storage": "computed",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "firm_reported_period_ending",
+            "bind": {
+              "firm": "$f",
+              "period": "$p",
+              "period_end": "$e"
+            }
+          },
+          {
+            "fact_type": "firm_reported_period_ending",
+            "bind": {
+              "firm": "$f",
+              "period": "$later",
+              "period_end": "$later_end"
+            }
+          }
+        ],
+        "where": [
+          {
+            "operator": "<",
+            "left": "$e",
+            "right": "$later_end"
+          }
+        ],
+        "head": {
+          "firm": "$f",
+          "period": "$p"
+        }
+      },
+      "quote": "The latest reported quarter of a firm is the quarter with the latest quarter-end date",
+      "rationale": "A defined term computed from the stated facts."
+    },
+    {
+      "id": "firm_latest_reported_period",
+      "reading": "{Firm} has latest reported {Period}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        }
+      ],
+      "derivation": "derived",
+      "storage": "computed",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "firm_reported_period_ending",
+            "bind": {
+              "firm": "$f",
+              "period": "$p",
+              "period_end": "$e"
+            }
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "firm_has_later_reported_period",
+            "bind": {
+              "firm": "$f",
+              "period": "$p"
+            }
+          }
+        ],
+        "head": {
+          "firm": "$f",
+          "period": "$p"
+        }
+      },
+      "quote": "The latest reported quarter of a firm is the quarter with the latest quarter-end date",
+      "rationale": "A defined term computed from the stated facts."
+    }
+  ],
+  "open_questions": [
+    {
+      "step": 6,
+      "note": "Where does profit attributable to owners of the parent belong?",
+      "quote": "A firm reports the profit attributable to owners of the parent for a period"
+    },
+    {
+      "step": 3,
+      "note": "How is the latest reported quarter computed?",
+      "quote": "It is computed from the reported figures and is printed in no report"
+    }
+  ]
+}

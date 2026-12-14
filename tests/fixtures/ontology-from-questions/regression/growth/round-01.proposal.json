@@ -1,0 +1,437 @@
+{
+  "artifacts": [],
+  "audit": {
+    "actor_id": "agent:grower",
+    "origin": "unattended-growth.md",
+    "requested_at": "2026-12-13T12:00:00Z"
+  },
+  "candidate_model": {
+    "encoding": "utf-8",
+    "media_type": "application/yaml",
+    "sha256": "354e7bc3b9be00cf9da953df943876545ec7ca6ac1fc08d5fc40f9877072c693",
+    "text": "{\"version\":5,\"model_id\":\"urn:example:oq-regression\",\"source\":{\"kind\":\"prose\",\"mode\":\"unattended\",\"reviewer\":\"none\",\"documents\":[{\"sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"label\":\"01-measures.md\"}]},\"object_types\":[{\"id\":\"measure\",\"name\":\"Measure\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":143,\"end\":173,\"excerpt_sha256\":\"435b8f6d7e14c11c5afcef9a637f906305785e9b51cad91d5c8c6beeb0a5095c\"}]}},{\"id\":\"definition\",\"name\":\"Definition\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":448,\"end\":477,\"excerpt_sha256\":\"ad72c34f19a8ff27a2353c89d4c204a703861f2bc7956c7a523b7def59db02ea\"}]}},{\"id\":\"scale\",\"name\":\"Scale\",\"kind\":\"value\",\"primitive\":\"String\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1262,\"end\":1292,\"excerpt_sha256\":\"8007c3bf86e45d5ff2ce1b4e018717f98fc870f81008d68b5b68d41d126539c0\"}]}},{\"id\":\"exponent\",\"name\":\"Exponent\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1344,\"end\":1389,\"excerpt_sha256\":\"401419333564b728ec10d9437545d680ee756444dc4f74322152f574152a4c3f\"}]}},{\"id\":\"power\",\"name\":\"Power\",\"kind\":\"value\",\"primitive\":\"Integer\",\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1493,\"end\":1528,\"excerpt_sha256\":\"f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2\"}]}}],\"fact_types\":[{\"id\":\"measure_has_definition\",\"reading\":\"{Measure} has {Definition}\",\"roles\":[{\"object_type\":\"measure\",\"role_name\":\"measure\"},{\"object_type\":\"definition\",\"role_name\":\"definition\"}],\"sample_population\":[{\"measure\":\"revenue\",\"definition\":\"income from the sale of goods and services in the period, net of discounts and sales taxes\"},{\"measure\":\"operating_profit\",\"definition\":\"revenue less operating costs, before finance costs and tax\"},{\"measure\":\"profit_for_period\",\"definition\":\"profit after finance costs and tax, for the whole group\"}],\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":448,\"end\":477,\"excerpt_sha256\":\"ad72c34f19a8ff27a2353c89d4c204a703861f2bc7956c7a523b7def59db02ea\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":541,\"end\":631,\"excerpt_sha256\":\"6e0042535d14fd34710743fffe2f090b10fd26bef3d76f82e5ff7f1683502564\"}},{\"row\":1,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":792,\"end\":850,\"excerpt_sha256\":\"7a699a0f63a7087dfd616c5e902309136798b0de3f86d04f784611144a1fedb0\"}},{\"row\":2,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1052,\"end\":1107,\"excerpt_sha256\":\"5e2a0039d32d20bab269b6626e197c6bd1b12f94e16ff24629052435fda9873b\"}}]}},{\"id\":\"scale_has_exponent\",\"reading\":\"{Scale} has {Exponent}\",\"roles\":[{\"object_type\":\"scale\",\"role_name\":\"scale\"},{\"object_type\":\"exponent\",\"role_name\":\"exponent\"}],\"sample_population\":[{\"scale\":\"units\",\"exponent\":0},{\"scale\":\"thousands\",\"exponent\":3},{\"scale\":\"millions\",\"exponent\":6}],\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1262,\"end\":1292,\"excerpt_sha256\":\"8007c3bf86e45d5ff2ce1b4e018717f98fc870f81008d68b5b68d41d126539c0\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1344,\"end\":1389,\"excerpt_sha256\":\"401419333564b728ec10d9437545d680ee756444dc4f74322152f574152a4c3f\"}},{\"row\":1,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1391,\"end\":1440,\"excerpt_sha256\":\"ef899c681f29b2ca8970bf6108353101bccf09c6900d1ad7296b8756a83c850c\"}},{\"row\":2,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1442,\"end\":1490,\"excerpt_sha256\":\"d31ed72e9d9fb8b8efadc5958f56b8b601842507db293dda29d53f24d5b88987\"}}]}},{\"id\":\"exponent_has_power\",\"reading\":\"{Exponent} has {Power}\",\"roles\":[{\"object_type\":\"exponent\",\"role_name\":\"exponent\"},{\"object_type\":\"power\",\"role_name\":\"power\"}],\"sample_population\":[{\"exponent\":0,\"power\":1},{\"exponent\":3,\"power\":1000},{\"exponent\":6,\"power\":1000000}],\"provenance\":{\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1493,\"end\":1528,\"excerpt_sha256\":\"f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2\"}],\"sample_spans\":[{\"row\":0,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1493,\"end\":1528,\"excerpt_sha256\":\"f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2\"}},{\"row\":1,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1530,\"end\":1568,\"excerpt_sha256\":\"4799adfe7e8aa0ec9f49d0a4aab0dab2980b92908ee63c5519828a1c7116c09a\"}},{\"row\":2,\"span\":{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":1570,\"end\":1611,\"excerpt_sha256\":\"8f1b381c2082d590a67bade0f8d1396bb6785a3e34ac81680aa7ba23534fef0e\"}}]}}],\"constraints\":[{\"type\":\"value\",\"object_type\":\"measure\",\"allowed\":[\"revenue\",\"operating_profit\",\"profit_for_period\"],\"source\":\"llm-inferred\",\"status\":\"proposed\",\"modality\":\"deontic\",\"rationale\":\"The text gives a closed list of three reported measures.\",\"provenance\":{\"rationale_world_fact\":\"is one of\",\"spans\":[{\"document_sha256\":\"3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a\",\"start\":143,\"end\":223,\"excerpt_sha256\":\"43e3afe63bc1f1e8dfdf47129050a378e0003c019ff8672ffbc6d9ea4bb7636d\"}]}}]}\n"
+  },
+  "expected_model_sha256": "d2d81059f2d2001911f19340178248336860d8a98c26a6eecdb442010bdab606",
+  "linked_projects": [],
+  "operations": [
+    {
+      "after": {
+        "id": "measure",
+        "kind": "value",
+        "name": "Measure",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 173,
+              "excerpt_sha256": "435b8f6d7e14c11c5afcef9a637f906305785e9b51cad91d5c8c6beeb0a5095c",
+              "start": 143
+            }
+          ]
+        }
+      },
+      "after_sha256": "d8dbec466ecdb904496a07a65a4989bafd6929af54736e603a80c061f6fd03e2",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "measure",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-measure"
+    },
+    {
+      "after": {
+        "id": "definition",
+        "kind": "value",
+        "name": "Definition",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 477,
+              "excerpt_sha256": "ad72c34f19a8ff27a2353c89d4c204a703861f2bc7956c7a523b7def59db02ea",
+              "start": 448
+            }
+          ]
+        }
+      },
+      "after_sha256": "4d08345e2155d6b27c86e47683470c65bc8bb0a8e1c8dc34e20e358c5006912d",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "definition",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-definition"
+    },
+    {
+      "after": {
+        "id": "scale",
+        "kind": "value",
+        "name": "Scale",
+        "primitive": "String",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 1292,
+              "excerpt_sha256": "8007c3bf86e45d5ff2ce1b4e018717f98fc870f81008d68b5b68d41d126539c0",
+              "start": 1262
+            }
+          ]
+        }
+      },
+      "after_sha256": "6dcdef8bfd5ee680b02f62366cb2ae970707fbfde3910954e302d32ddfd7d5aa",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "scale",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-scale"
+    },
+    {
+      "after": {
+        "id": "exponent",
+        "kind": "value",
+        "name": "Exponent",
+        "primitive": "Integer",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 1389,
+              "excerpt_sha256": "401419333564b728ec10d9437545d680ee756444dc4f74322152f574152a4c3f",
+              "start": 1344
+            }
+          ]
+        }
+      },
+      "after_sha256": "b441887309f2b5c2b93f43b1a3d9a595c2eb6263df4c1859004ff587b4d8e5c5",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "exponent",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-exponent"
+    },
+    {
+      "after": {
+        "id": "power",
+        "kind": "value",
+        "name": "Power",
+        "primitive": "Integer",
+        "provenance": {
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 1528,
+              "excerpt_sha256": "f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2",
+              "start": 1493
+            }
+          ]
+        }
+      },
+      "after_sha256": "aae2df8a5196d42faa9eca6b993f590664598323bb172764b91586163345fd00",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "object_types",
+        "element_id": "power",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-power"
+    },
+    {
+      "after": {
+        "id": "measure_has_definition",
+        "provenance": {
+          "sample_spans": [
+            {
+              "row": 0,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 631,
+                "excerpt_sha256": "6e0042535d14fd34710743fffe2f090b10fd26bef3d76f82e5ff7f1683502564",
+                "start": 541
+              }
+            },
+            {
+              "row": 1,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 850,
+                "excerpt_sha256": "7a699a0f63a7087dfd616c5e902309136798b0de3f86d04f784611144a1fedb0",
+                "start": 792
+              }
+            },
+            {
+              "row": 2,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1107,
+                "excerpt_sha256": "5e2a0039d32d20bab269b6626e197c6bd1b12f94e16ff24629052435fda9873b",
+                "start": 1052
+              }
+            }
+          ],
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 477,
+              "excerpt_sha256": "ad72c34f19a8ff27a2353c89d4c204a703861f2bc7956c7a523b7def59db02ea",
+              "start": 448
+            }
+          ]
+        },
+        "reading": "{Measure} has {Definition}",
+        "roles": [
+          {
+            "object_type": "measure",
+            "role_name": "measure"
+          },
+          {
+            "object_type": "definition",
+            "role_name": "definition"
+          }
+        ],
+        "sample_population": [
+          {
+            "definition": "income from the sale of goods and services in the period, net of discounts and sales taxes",
+            "measure": "revenue"
+          },
+          {
+            "definition": "revenue less operating costs, before finance costs and tax",
+            "measure": "operating_profit"
+          },
+          {
+            "definition": "profit after finance costs and tax, for the whole group",
+            "measure": "profit_for_period"
+          }
+        ]
+      },
+      "after_sha256": "5c8f49e8e3bd4095a5891b84fff29b75d6f980f1cd106feb8296ca35514bd657",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "measure_has_definition",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-measure_has_definition"
+    },
+    {
+      "after": {
+        "id": "scale_has_exponent",
+        "provenance": {
+          "sample_spans": [
+            {
+              "row": 0,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1389,
+                "excerpt_sha256": "401419333564b728ec10d9437545d680ee756444dc4f74322152f574152a4c3f",
+                "start": 1344
+              }
+            },
+            {
+              "row": 1,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1440,
+                "excerpt_sha256": "ef899c681f29b2ca8970bf6108353101bccf09c6900d1ad7296b8756a83c850c",
+                "start": 1391
+              }
+            },
+            {
+              "row": 2,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1490,
+                "excerpt_sha256": "d31ed72e9d9fb8b8efadc5958f56b8b601842507db293dda29d53f24d5b88987",
+                "start": 1442
+              }
+            }
+          ],
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 1292,
+              "excerpt_sha256": "8007c3bf86e45d5ff2ce1b4e018717f98fc870f81008d68b5b68d41d126539c0",
+              "start": 1262
+            }
+          ]
+        },
+        "reading": "{Scale} has {Exponent}",
+        "roles": [
+          {
+            "object_type": "scale",
+            "role_name": "scale"
+          },
+          {
+            "object_type": "exponent",
+            "role_name": "exponent"
+          }
+        ],
+        "sample_population": [
+          {
+            "exponent": 0,
+            "scale": "units"
+          },
+          {
+            "exponent": 3,
+            "scale": "thousands"
+          },
+          {
+            "exponent": 6,
+            "scale": "millions"
+          }
+        ]
+      },
+      "after_sha256": "f77d85355f72d17dabb9985bff4390901a4c9a437cd14ba5c07a0882b72d5907",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "scale_has_exponent",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-scale_has_exponent"
+    },
+    {
+      "after": {
+        "id": "exponent_has_power",
+        "provenance": {
+          "sample_spans": [
+            {
+              "row": 0,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1528,
+                "excerpt_sha256": "f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2",
+                "start": 1493
+              }
+            },
+            {
+              "row": 1,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1568,
+                "excerpt_sha256": "4799adfe7e8aa0ec9f49d0a4aab0dab2980b92908ee63c5519828a1c7116c09a",
+                "start": 1530
+              }
+            },
+            {
+              "row": 2,
+              "span": {
+                "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+                "end": 1611,
+                "excerpt_sha256": "8f1b381c2082d590a67bade0f8d1396bb6785a3e34ac81680aa7ba23534fef0e",
+                "start": 1570
+              }
+            }
+          ],
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 1528,
+              "excerpt_sha256": "f1987831b9b243dd77b1e5265f408ea84a689fa62514e56798ffc9707a2601d2",
+              "start": 1493
+            }
+          ]
+        },
+        "reading": "{Exponent} has {Power}",
+        "roles": [
+          {
+            "object_type": "exponent",
+            "role_name": "exponent"
+          },
+          {
+            "object_type": "power",
+            "role_name": "power"
+          }
+        ],
+        "sample_population": [
+          {
+            "exponent": 0,
+            "power": 1
+          },
+          {
+            "exponent": 3,
+            "power": 1000
+          },
+          {
+            "exponent": 6,
+            "power": 1000000
+          }
+        ]
+      },
+      "after_sha256": "ff099b5e97ed738c8489c5211b24c6b7cd218e5d5961f3871e4e702bfb39e9d2",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "collection": "fact_types",
+        "element_id": "exponent_has_power",
+        "locator_kind": "element"
+      },
+      "operation_id": "add-exponent_has_power"
+    },
+    {
+      "after": {
+        "allowed": [
+          "revenue",
+          "operating_profit",
+          "profit_for_period"
+        ],
+        "modality": "deontic",
+        "object_type": "measure",
+        "provenance": {
+          "rationale_world_fact": "is one of",
+          "spans": [
+            {
+              "document_sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a",
+              "end": 223,
+              "excerpt_sha256": "43e3afe63bc1f1e8dfdf47129050a378e0003c019ff8672ffbc6d9ea4bb7636d",
+              "start": 143
+            }
+          ]
+        },
+        "rationale": "The text gives a closed list of three reported measures.",
+        "source": "llm-inferred",
+        "status": "proposed",
+        "type": "value"
+      },
+      "after_sha256": "f586f886393f6e92712cfd5a470b1d186570e416c8c1f35d28064ede958d969c",
+      "before": null,
+      "before_sha256": null,
+      "kind": "add",
+      "locator": {
+        "canonical_before_sha256": null,
+        "duplicate_occurrence": 0,
+        "family": "value",
+        "host": "model",
+        "host_id": null,
+        "locator_kind": "constraint"
+      },
+      "operation_id": "constrain-model-0"
+    }
+  ],
+  "proposal_id": "round-01",
+  "rationale": "One unattended growth round over one specification document.",
+  "schema_version": 3
+}

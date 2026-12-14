@@ -1,0 +1,472 @@
+{
+  "document": "01-measures-amended.md",
+  "object_types": [
+    {
+      "id": "measure",
+      "kind": "value",
+      "name": "Measure",
+      "primitive": "String",
+      "quote": "The reported measure is one of"
+    },
+    {
+      "id": "definition",
+      "kind": "value",
+      "name": "Definition",
+      "primitive": "String",
+      "quote": "Each measure has a definition"
+    },
+    {
+      "id": "alias",
+      "kind": "value",
+      "name": "Alias",
+      "primitive": "String",
+      "quote": "Each measure has a definition"
+    },
+    {
+      "id": "exclusion",
+      "kind": "value",
+      "name": "Exclusion",
+      "primitive": "String",
+      "quote": "Each measure has a definition"
+    },
+    {
+      "id": "example",
+      "kind": "value",
+      "name": "Example",
+      "primitive": "String",
+      "quote": "Each measure has a definition"
+    },
+    {
+      "id": "scale",
+      "kind": "value",
+      "name": "Scale",
+      "primitive": "String",
+      "quote": "A figure is printed in a scale"
+    },
+    {
+      "id": "exponent",
+      "kind": "value",
+      "name": "Exponent",
+      "primitive": "Integer",
+      "quote": "The scale units means times 10 to the power 0"
+    },
+    {
+      "id": "power",
+      "kind": "value",
+      "name": "Power",
+      "primitive": "Decimal",
+      "quote": "The value of 10 to the power 0 is 1"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "measure_has_definition",
+      "reading": "{Measure} has {Definition}",
+      "roles": [
+        {
+          "object_type": "measure",
+          "role_name": "measure"
+        },
+        {
+          "object_type": "definition",
+          "role_name": "definition"
+        }
+      ],
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rows": [
+        {
+          "values": {
+            "measure": "revenue",
+            "definition": "income from the sale of goods and services in the period, net of discounts and sales taxes"
+          },
+          "quote": "income from the sale of goods and services in the period, net of discounts and sales taxes"
+        },
+        {
+          "values": {
+            "measure": "operating_profit",
+            "definition": "revenue less operating costs, after exceptional items and before finance costs and tax"
+          },
+          "quote": "revenue less operating costs, after exceptional items and before finance costs and tax"
+        },
+        {
+          "values": {
+            "measure": "profit_for_period",
+            "definition": "profit after finance costs and tax, for the whole group"
+          },
+          "quote": "profit after finance costs and tax, for the whole group"
+        },
+        {
+          "values": {
+            "measure": "profit_attributable_to_owners",
+            "definition": "the part of the profit for the period that belongs to the shareholders of the parent company, after non-controlling interests"
+          },
+          "quote": "the part of the profit for the period that belongs to the shareholders of the parent company, after non-controlling interests"
+        }
+      ]
+    },
+    {
+      "id": "measure_has_alias",
+      "reading": "{Measure} has alias {Alias}",
+      "roles": [
+        {
+          "object_type": "measure",
+          "role_name": "measure"
+        },
+        {
+          "object_type": "alias",
+          "role_name": "alias"
+        }
+      ],
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rows": [
+        {
+          "values": {
+            "measure": "revenue",
+            "alias": "turnover"
+          },
+          "quote": "turnover",
+          "quote_occurrence": 0
+        },
+        {
+          "values": {
+            "measure": "revenue",
+            "alias": "net sales"
+          },
+          "quote": "net sales"
+        },
+        {
+          "values": {
+            "measure": "operating_profit",
+            "alias": "profit from operations"
+          },
+          "quote": "profit from operations"
+        },
+        {
+          "values": {
+            "measure": "operating_profit",
+            "alias": "trading profit"
+          },
+          "quote": "trading profit",
+          "quote_occurrence": 0
+        },
+        {
+          "values": {
+            "measure": "profit_for_period",
+            "alias": "net profit"
+          },
+          "quote": "net profit",
+          "quote_occurrence": 0
+        },
+        {
+          "values": {
+            "measure": "profit_for_period",
+            "alias": "profit after tax"
+          },
+          "quote": "profit after tax"
+        },
+        {
+          "values": {
+            "measure": "profit_attributable_to_owners",
+            "alias": "attributable profit"
+          },
+          "quote": "attributable profit"
+        },
+        {
+          "values": {
+            "measure": "profit_attributable_to_owners",
+            "alias": "profit attributable to shareholders"
+          },
+          "quote": "profit attributable to shareholders"
+        }
+      ]
+    },
+    {
+      "id": "measure_has_exclusion",
+      "reading": "{Measure} excludes {Exclusion}",
+      "roles": [
+        {
+          "object_type": "measure",
+          "role_name": "measure"
+        },
+        {
+          "object_type": "exclusion",
+          "role_name": "exclusion"
+        }
+      ],
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rows": [
+        {
+          "values": {
+            "measure": "revenue",
+            "exclusion": "other operating income"
+          },
+          "quote": "other operating income"
+        },
+        {
+          "values": {
+            "measure": "operating_profit",
+            "exclusion": "the share of results of associates"
+          },
+          "quote": "the share of results of associates"
+        },
+        {
+          "values": {
+            "measure": "profit_for_period",
+            "exclusion": "other comprehensive income"
+          },
+          "quote": "other comprehensive income"
+        },
+        {
+          "values": {
+            "measure": "profit_attributable_to_owners",
+            "exclusion": "profit attributable to non-controlling interests"
+          },
+          "quote": "profit attributable to non-controlling interests"
+        }
+      ]
+    },
+    {
+      "id": "measure_has_example",
+      "reading": "{Measure} has example {Example}",
+      "roles": [
+        {
+          "object_type": "measure",
+          "role_name": "measure"
+        },
+        {
+          "object_type": "example",
+          "role_name": "example"
+        }
+      ],
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rows": [
+        {
+          "values": {
+            "measure": "revenue",
+            "example": "a table row captioned turnover with the amount 410.0"
+          },
+          "quote": "a table row captioned turnover with the amount 410.0"
+        },
+        {
+          "values": {
+            "measure": "operating_profit",
+            "example": "a table row captioned trading profit with the amount 29.0"
+          },
+          "quote": "a table row captioned trading profit with the amount 29.0"
+        },
+        {
+          "values": {
+            "measure": "profit_for_period",
+            "example": "a table row captioned net profit with the amount 19.5"
+          },
+          "quote": "a table row captioned net profit with the amount 19.5"
+        },
+        {
+          "values": {
+            "measure": "profit_attributable_to_owners",
+            "example": "a line captioned attributable to owners of the parent with the amount 1,402,500"
+          },
+          "quote": "a line captioned attributable to owners of the parent with the amount 1,402,500"
+        }
+      ]
+    },
+    {
+      "id": "scale_has_exponent",
+      "reading": "{Scale} has {Exponent}",
+      "roles": [
+        {
+          "object_type": "scale",
+          "role_name": "scale"
+        },
+        {
+          "object_type": "exponent",
+          "role_name": "exponent"
+        }
+      ],
+      "quote": "The scale thousands means times 10 to the power 3.",
+      "rows": [
+        {
+          "values": {
+            "scale": "units",
+            "exponent": 0
+          },
+          "quote": "The scale units means times 10 to the power 0"
+        },
+        {
+          "values": {
+            "scale": "thousands",
+            "exponent": 3
+          },
+          "quote": "The scale thousands means times 10 to the power 3"
+        },
+        {
+          "values": {
+            "scale": "millions",
+            "exponent": 6
+          },
+          "quote": "The scale millions means times 10 to the power 6"
+        }
+      ]
+    },
+    {
+      "id": "exponent_has_power",
+      "reading": "{Exponent} has {Power}",
+      "roles": [
+        {
+          "object_type": "exponent",
+          "role_name": "exponent"
+        },
+        {
+          "object_type": "power",
+          "role_name": "power"
+        }
+      ],
+      "quote": "The value of 10 to the power 3 is 1000.",
+      "rows": [
+        {
+          "values": {
+            "exponent": 0,
+            "power": "1"
+          },
+          "quote": "The value of 10 to the power 0 is 1"
+        },
+        {
+          "values": {
+            "exponent": 3,
+            "power": "1000"
+          },
+          "quote": "The value of 10 to the power 3 is 1000"
+        },
+        {
+          "values": {
+            "exponent": 6,
+            "power": "1000000"
+          },
+          "quote": "The value of 10 to the power 6 is 1000000"
+        }
+      ]
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "measure_has_definition",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "measure"
+        ]
+      },
+      "cue": "Each measure has a definition, aliases, an exclusion and an example.",
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "measure_has_alias",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "alias"
+        ]
+      },
+      "cue": "Each measure has a definition, aliases, an exclusion and an example.",
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "measure_has_exclusion",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "measure"
+        ]
+      },
+      "cue": "Each measure has a definition, aliases, an exclusion and an example.",
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "measure_has_example",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "measure"
+        ]
+      },
+      "cue": "Each measure has a definition, aliases, an exclusion and an example.",
+      "quote": "Each measure has a definition, aliases, an exclusion and an example.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "scale_has_exponent",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "scale"
+        ]
+      },
+      "cue": "The scale thousands means times 10 to the power 3.",
+      "quote": "The scale thousands means times 10 to the power 3.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "exponent_has_power",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "exponent"
+        ]
+      },
+      "cue": "The value of 10 to the power 3 is 1000.",
+      "quote": "The value of 10 to the power 3 is 1000.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "model",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "value",
+        "object_type": "measure",
+        "allowed": [
+          "revenue",
+          "operating_profit",
+          "profit_for_period",
+          "profit_attributable_to_owners"
+        ]
+      },
+      "cue": "The reported measure is one of: revenue, operating profit, profit for the period, profit attributable to owners of the parent.",
+      "quote": "The reported measure is one of: revenue, operating profit, profit for the period, profit attributable to owners of the parent.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "model",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "value",
+        "object_type": "scale",
+        "allowed": [
+          "units",
+          "thousands",
+          "millions"
+        ]
+      },
+      "cue": "The scale is one of: units, thousands, millions.",
+      "quote": "The scale is one of: units, thousands, millions.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    }
+  ],
+  "derived_fact_types": [],
+  "open_questions": [
+    {
+      "step": 6,
+      "note": "Is operating profit before or after exceptional items?",
+      "quote": "after exceptional items and before finance costs and tax"
+    }
+  ]
+}

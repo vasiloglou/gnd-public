@@ -1,0 +1,171 @@
+{
+  "population": {
+    "model": "../grown/model.orm.yaml",
+    "model_id": "urn:example:oq-regression",
+    "source": "fixture",
+    "covers": [
+      "observation_for_division",
+      "observation_for_period",
+      "observation_for_period_ending",
+      "observation_for_region",
+      "observation_has_amount",
+      "observation_has_measure",
+      "observation_in_scale",
+      "observation_of_firm"
+    ]
+  },
+  "facts": {
+    "observation_for_division": [
+      {
+        "observation": "A-4-ALL",
+        "division": "Retail"
+      },
+      {
+        "observation": "A-5-ALL",
+        "division": "Wholesale"
+      }
+    ],
+    "observation_for_period": [
+      {
+        "observation": "A-1-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-4-ALL",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-5-ALL",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-6-N",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-6-S",
+        "period": "2026-Q3"
+      }
+    ],
+    "observation_for_period_ending": [
+      {
+        "observation": "A-1-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-4-ALL",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-5-ALL",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-6-N",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-6-S",
+        "period_end": "2026-09-30"
+      }
+    ],
+    "observation_for_region": [
+      {
+        "observation": "A-6-N",
+        "region": "North"
+      },
+      {
+        "observation": "A-6-S",
+        "region": "South"
+      }
+    ],
+    "observation_has_amount": [
+      {
+        "observation": "A-1-Q3",
+        "amount": "410.0"
+      },
+      {
+        "observation": "A-4-ALL",
+        "amount": "300.0"
+      },
+      {
+        "observation": "A-5-ALL",
+        "amount": "110.0"
+      },
+      {
+        "observation": "A-6-N",
+        "amount": "250.0"
+      },
+      {
+        "observation": "A-6-S",
+        "amount": "160.0"
+      }
+    ],
+    "observation_has_measure": [
+      {
+        "observation": "A-1-Q3",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-4-ALL",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-5-ALL",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-6-N",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-6-S",
+        "measure": "revenue"
+      }
+    ],
+    "observation_in_scale": [
+      {
+        "observation": "A-1-Q3",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-4-ALL",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-5-ALL",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-6-N",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-6-S",
+        "scale": "millions"
+      }
+    ],
+    "observation_of_firm": [
+      {
+        "observation": "A-1-Q3",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-4-ALL",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-5-ALL",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-6-N",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-6-S",
+        "firm": "Alderbrook Pantry plc"
+      }
+    ]
+  }
+}

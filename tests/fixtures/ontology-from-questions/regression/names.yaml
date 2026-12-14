@@ -1,0 +1,19 @@
+# Every proper name in this fixture is invented. `roster` lists them by kind.
+# `ordinary` lists the capitalized words the fixture uses that are not names:
+# sentence openers, headings, type names, column labels and identifiers. The
+# tests check every string of every fixture file: a run of capitalized words
+# is made of roster names and ordinary words, and nothing else.
+format: oq-names-v0
+roster:
+  firm: [Alderbrook Pantry plc, Birchmoor Haulage plc, Cobwell Instruments plc]
+  division: [Retail, Wholesale, Contract Logistics, Sensors, Services]
+  region: [North, South, West]
+  business: [Juniper Lane Bakeries Ltd, Fennick Yard Storage Ltd]
+  trading_name: [Pantry Direct, Birchmoor Freight]
+  former_name: [Alderbrook Provisions plc, Birchmoor Carriers plc]
+  registry_number: [JL-204417, FY-118052]
+descriptions:
+  # Parties the reports describe in words; they are not names.
+  - the founding shareholders
+  - its former owner
+ordinary: [A, ALL, Acquisition, Acquisitions, After, Alias, Aliases, All, Amount, An, At, Attributable, B, Basis, Business, Businesses, C, Can, Caption, Code, Company, Date, Decimal, Definition, Definitions, Description, Division, Divisions, Document, ERROR, Each, End, Every, Example, Exchange, Excludes, Exclusion, Exponent, Firm, Fixed, For, Former, Fourteen, GAP, GND, Grain, How, Id, Identity, In, Integer, Is, It, Label, Latest, Line, Listing, Measure, Measured, N, NCI, NN, Name, Names, No, Nothing, Number, OQ, Observation, On, One, Open, Operating, P, PYTHONPATH, Parent, Party, Path, Period, Power, Profit, Published, Q, Quantity, Quarterly, Recall, Ref, Region, Registry, Repaired, Reported, Revenue, Running, S, SPECIFICATION, Scale, Scales, Scope, Seven, Share, Stated, String, T, The, This, Three, Time, Today, Trading, Transaction, Transactions, Two, What, Where, Which, Without, X, Z]

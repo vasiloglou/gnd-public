@@ -105,6 +105,10 @@ SURFACES: Mapping[str, Surface] = {
     "gnd doccheck": Surface("every-mode", note="quotes the population values a rendered document misses"),
     "gnd compose": Surface("every-mode", note="writes the caller's own composed population"),
     "gnd verbalize model": Surface("every-mode", note="reviews the caller's own model and authored samples"),
+    "gnd needs check": Surface(
+        "every-mode",
+        note="reports outcomes over made-up values; with --population it prints the binding's rows over the "
+             "caller's own population, and a binding over a role that declares redact reports protected"),
     **_rows("value-free", [f"gnd {leaf}" for leaf in (
         "codegen", "conformance", "consolidate candidates", "coverage", "doctor", "evolve apply",
         "evolve finalize", "evolve preview", "evolve summary", "exp author-expectation", "exp close", "exp init", "exp list",

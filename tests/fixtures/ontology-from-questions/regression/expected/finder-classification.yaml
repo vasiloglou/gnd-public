@@ -1,0 +1,60 @@
+# Each group of finder-baseline.json, classified after the measurement:
+# a real overlap of one of the ledger's families, or noise, with the reason.
+format: oq-finder-classification-v0
+groups:
+  - group_id: 247e089feeed2365a08b5e4ef8aaf310131883f85a033c710a8d9405937cb5c7
+    kind: fact
+    signal: reading-shape
+    members: [business_has_registry_number, exponent_has_power, measure_has_definition, observation_has_amount, observation_has_measure, scale_has_exponent]
+    class: noise
+    noise_kind: reading-pattern
+    reason: six unrelated fact types whose readings share the shape '{A} has {B}'
+  - group_id: 459cd461ce2bf48da4354754b01fdc85ef546c295cae84bd1ac0a3c076dac2d4
+    kind: object
+    signal: near-name
+    members: [observation, observation_id]
+    class: noise
+    noise_kind: entity-and-own-name
+    reason: an entity type and the value type that names it
+  - group_id: 620dde2ab8953f8aa3427a7188787b6e04c9395360656fe1aa216b321d0981c7
+    kind: fact
+    signal: role-players
+    members: [acquisition_announced_on, acquisition_completed_on, business_acquisition_dated]
+    class: real
+    family: dates
+    reason: three fact types holding a date of one acquisition, with the same role players
+  - group_id: b267c603c04ec8bba6029b2266cb27f3fad5d60b1e090a7a642ce26923a127f2
+    kind: fact
+    signal: role-players
+    members: [business_has_registry_number, business_registry_number_figure]
+    class: real
+    family: registry-number
+    reason: the registry number held as an identifier and as a figure
+  - group_id: b9010707ba4dc7757ced7f97fb5bc2ad5f55551ef5b961fb1a23742196d42c80
+    kind: fact
+    signal: role-players
+    members: [business_is_investee_of_firm, firm_holds_stake_in_business]
+    class: real
+    family: relationship
+    reason: two of the four fact types that hold the relationship between a firm and a business; the other two are not grouped
+  - group_id: fb6613227764b410cbe25081315bf4743dff39871308f1280edb6497415a805b
+    kind: fact
+    signal: reading-shape
+    members: [observation_for_division, observation_for_period, observation_for_region]
+    class: noise
+    noise_kind: reading-pattern
+    reason: three parts of a figure whose readings share the shape '{A} is for {B}'
+  - group_id: eb08434954a4b64dc4693687e55f5cdd7011c47c0410ea47731efa5ffeb2b830
+    kind: object
+    signal: reading-substitution
+    members: [division, region]
+    class: noise
+    noise_kind: reading-pattern
+    reason: two entity types proposed for merging because two readings differ only in the slot they fill
+  - group_id: 792cea06a52a108fc13e966834cefb8ae811d6ddfae5b984372a1562d80d49c8
+    kind: fact
+    signal: near-name
+    members: [observation_for_period, observation_for_period_ending]
+    class: noise
+    noise_kind: near-name
+    reason: 'a quarter and its quarter-end date: two parts of a figure with similar names'

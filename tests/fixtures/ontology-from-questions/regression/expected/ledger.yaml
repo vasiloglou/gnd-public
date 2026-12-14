@@ -1,0 +1,390 @@
+# The defect ledger of the regression case. Part of the answer key.
+#
+# Section `findings`: one row per finding 1 to 15. Each row says how the
+# finding reproduces today, which test pins that, the instance that tells the
+# defect from its absence, the target and the phase that owns it. A target of
+# kind `met` has been delivered by the phase in `met_by`: its test carries no
+# mark, `observed` is kept as history, and the reproduction pins only what
+# another owner still has to change.
+# Section `counts`: the numbers later gates copy. Each was measured on this
+# fixture on the date in `measured`, or follows from the rule written beside it.
+# Section `inputs`: the content and the expected outcome of every input a later
+# gate reads. The owning phase transcribes a row into its own format; changing
+# an expected value needs the owner's ruling.
+format: oq-ledger-v0
+measured: "2026-12-13"
+baseline: "GND 0.7.2"
+
+findings:
+  - finding: 1
+    title: Definitions do not reach the extractor
+    kind: tool
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_r01_bundle_holds_no_definition]
+    observed: "gnd extract --value-lists exits 0; none of the three definition texts is in any of the four bundle files"
+    discriminating_instance: "the three sample rows of measure_has_definition; the test fails if a definition text reaches a bundle file"
+    expected: {exit: 0, definitions_in_bundle: 0, definitions_in_model: 3}
+    target: {kind: datum, rows: [T01-definitions-in-bundle], owners: [OQ1b]}
+  - finding: 2
+    title: A measure outside the closed list is named in a fact type
+    kind: model
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_g05_r02_missing_measure_leaves_the_profit_need_empty]
+    observed: "gnd validate exits 0; firm_reports_profit_attributable_to_owners holds the measure; over P-profit-grown the profit-for-period binding returns no row and the one-row claim exits 1"
+    discriminating_instance: "Cobwell Instruments plc, 2026-Q2, 1402500: printed once, as the attributable profit"
+    expected: {validate_exit: 0, rows_returned: 0, rows_wanted: 1, wanted_claim_exit: 1, measure_named_in: firm_reports_profit_attributable_to_owners}
+    target: {kind: datum, rows: [T02-measure-in-fact-type, T02-definition-missing], owners: [OQ2b, OQ1b]}
+  - finding: 3
+    title: A proposed rule only warns, and the extractor never sees the list as strict
+    kind: tool
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_r03_proposed_rules_only_warn]
+    observed: "gnd check --allow-vacuous exits 0 with one warning on P-gross-bookings (the value list) and one on P-no-measure (the required measure); the projection schema holds none of the three listed values. Without the flag both exit 2, because the acquired-once rule has no facts in these populations"
+    discriminating_instance: "observation B-9: measure gross_bookings in one population, no measure fact in the other"
+    expected: {gross_bookings: {exit: 0, warnings: 1, fails: 0}, no_measure: {exit: 0, warnings: 1, fails: 0}, exit_without_allow_vacuous: 2, listed_values_in_projection: 0}
+    target: {kind: datum, rows: [T03-confirmed-list-blocks], owners: [OQ2c]}
+  - finding: 4
+    title: A total cannot be told from its breakdown
+    kind: model
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_g05_r04_total_binding_matches_breakdowns]
+    observed: "the as-grown N01 binding over P-figures-grown returns 5 rows; the one-row claim exits 1 and the five-row claim exits 0"
+    discriminating_instance: "Alderbrook Pantry plc, 2026-Q3 revenue: the total 410.0 beside two division totals and two region totals"
+    expected: {rows_returned: 5, rows_wanted: 1, wanted_claim_exit: 1, returned_claim_exit: 0}
+    target: {kind: datum, rows: [T04-n01-neighbour-matched], owners: [OQ2a]}
+  - finding: 5
+    title: The parts of one transaction rejoin wrongly, and a figure has no link to its document
+    kind: model
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_g05_r05_two_acquisitions_cross_join]
+    observed: "the as-grown N07 binding over P-acquisitions-grown returns 4 rows; the two-row claim exits 1 and the four-row claim exits 0; no fact type of the grown model has a role played by a document"
+    discriminating_instance: "the two acquisitions of Juniper Lane Bakeries Ltd by Alderbrook Pantry plc, completed 2026-02-14 for 12.0 and 2026-08-03 for 20.5"
+    expected: {rows_returned: 4, rows_wanted: 2, wanted_claim_exit: 1, returned_claim_exit: 0, document_roles: 0}
+    target: {kind: datum, rows: [T05-n07-cross-joined, T05-restructured, T05-document-link], owners: [OQ2a, OQ3c, OQ2b]}
+  - finding: 6
+    title: Two things of one name are one thing
+    kind: model
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_g05_r06_same_named_divisions_merge]
+    observed: "P-retail-grown holds one division named Retail with two firms; the as-grown N10 binding returns 4 rows; the two-row claim exits 1 and the four-row claim exits 0; the reply of round 2 proposes no rule that a division belongs to one firm"
+    discriminating_instance: "the Retail division of Alderbrook Pantry plc (300.0 millions) and the Retail division of Birchmoor Haulage plc (41,200 thousands), 2026-Q3"
+    expected: {rows_returned: 4, rows_wanted: 2, wanted_claim_exit: 1, returned_claim_exit: 0, firms_of_retail: 2}
+    target: {kind: datum, rows: [T06-name-keyed-entities, T06-n10-instance-check], owners: [OQ2b, OQ2a]}
+  - finding: 7
+    title: One thing is held several ways
+    kind: tool
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_r07_finder_groups_only_identical_parts]
+    observed: "the finder groups the date family (3 of 3, same role players) and the registry-number family (2 of 2); of the relationship family it groups 2 of 4, the two with the same role players"
+    discriminating_instance: "firm_acquired_stake_in_business_on and firm_acquired_share_of_business hold the same relationship with one more part each, and no group holds either"
+    expected: {families_grouped_whole: [dates, registry-number], relationship_members_grouped: [business_is_investee_of_firm, firm_holds_stake_in_business]}
+    target: {kind: xfail, tests: [test_g03_x07_each_family_is_one_group], owners: [OQ1a]}
+  - finding: 8
+    title: The finder's output is mostly noise, and it cannot take a reviewer's nomination
+    kind: tool
+    artifact: grown/model.orm.yaml
+    reproduction:
+      - test_g03_r08_finder_baseline_and_noise
+      - test_g03_r16_nominations_are_refused
+      - test_g03_r17_pinned_only_group_is_emitted
+    observed: "gnd consolidate candidates exits 0 with 8 groups, 5 of them noise; 0 of 7 contained pairs share a group; the nominations file is refused with exit 3; the pinned root yields 1 group of pinned elements only"
+    discriminating_instance: "division and region, grouped because two readings differ in one entity slot; observation and observation_id, grouped by name; each contained pair of the transaction family"
+    expected:
+      exit: 0
+      groups: 8
+      noise_groups: 5
+      contained_pairs_grouped: 0
+      reading_substitution_members: [division, region]
+      near_name_members: [observation, observation_id]
+      nominations: {exit: 3, message: "ERROR: consolidation refused: invalid nomination envelope"}
+      nominations_groups_only: {exit: 3, message: "ERROR: consolidation refused: duplicate or invalid nomination members"}
+      pinned_only_groups: 1
+    target:
+      kind: xfail
+      tests:
+        - test_g03_x08a_noise_is_bounded_and_pairs_are_grouped
+        - test_g03_x08b_nominations_are_accepted
+        - test_g03_x08c_no_group_of_pinned_elements_only
+      owners: [OQ1a]
+  - finding: 9
+    title: The needs accounting checks ids and citations, never the binding
+    kind: model
+    artifact: needs.v0.yaml
+    reproduction: [test_g03_r09_id_and_citation_check_passes_planted_errors]
+    observed: "every fact type the as-grown bindings name exists, every need cites a question and every binding validates as a derivation, with the five planted errors in place"
+    discriminating_instance: "N04 has a region part and no region in its binding; N08 binds only the share; N07a and N07b bind one fact type; N07c binds a described seller to a firm role; N03 joins two groups of fact types through no variable"
+    expected: {needs: 15, unknown_fact_types: 0, uncited_needs: 0, validate_exit: 0, planted_errors: [N03-region-revenue, N04-division-region-revenue, N07a-completion-date, N07b-announcement-date, N07c-seller, N08-share-or-amount]}
+    target: {kind: datum, rows: [T09-c1-outcomes], owners: [OQ2a]}
+  - finding: 10
+    title: A date cannot be aggregated, so a computed term is stored as a fact
+    kind: tool
+    artifact: grown/model.orm.yaml
+    reproduction: [test_g03_r10_latest_quarter_is_stored_and_extracted]
+    observed: "gnd validate refuses a max over the quarter-end Date role with exit 3 and semantic:aggregate-input-type; firm_latest_reported_period is an asserted fact type and is in the extraction header's covers"
+    discriminating_instance: "Cobwell Instruments plc has reported 2026-Q1 and 2026-Q2 only, so its latest quarter differs from the other two firms'"
+    expected: {in_covers: firm_latest_reported_period}
+    target: {kind: met, met_by: OQ1c, tests: [test_g03_x10_date_max_evaluates], owners: [OQ1c, OQ4a]}
+  - finding: 11
+    title: The growth reports say nothing about readiness
+    kind: tool
+    artifact: growth/round-01.proposal.json to round-04.proposal.json
+    reproduction: [test_g03_r11_kind_report_is_insufficient_for_every_new_kind]
+    observed: "the kind report of each round grades every new entity type insufficient; no fact type cites two documents, so the first freeze fraction is 0 of 26"
+    discriminating_instance: "round 2 adds division, firm, observation and region; round 3 adds business; all five are graded insufficient"
+    expected: {new_kinds: {1: [], 2: [division, firm, observation, region], 3: [business], 4: []}, grade: insufficient, fact_types: 26, fact_types_with_two_documents: 0}
+    target: {kind: datum, rows: [T11-readiness-headline], owners: [OQ3b, OQ4b]}
+  - finding: 12
+    title: Open questions are written and never read
+    kind: process
+    artifact: growth/round-01.reply.json to round-04.reply.json
+    reproduction: [test_g03_r12_open_questions_are_only_in_the_replies]
+    observed: "the four replies carry seven open questions; the grown model and the four proposals carry none of their text"
+    discriminating_instance: "the question whether one division can belong to two firms, which the Retail divisions answer"
+    expected: {open_questions: 7, open_questions_in_model_or_proposals: 0}
+    target: {kind: datum, rows: [T12-open-question-statuses], owners: [OQ2b]}
+  - finding: 13
+    title: A closed list cannot follow its amended document
+    kind: tool
+    artifact: growth/round-04-rerun.proposal.json
+    reproduction: [test_g03_r13_widening_preview_today]
+    observed: "gnd evolve preview --policy additive refuses the rerun proposal with exit 3: policy issue constraint.populated.modify, detail 'provenance.spans neither'. The same widening with the first document's spans kept is admitted (exit 0) and applies"
+    discriminating_instance: "the fourth measure, profit_attributable_to_owners, which only the amended document lists"
+    expected:
+      rerun: {exit: 3, policy_issue: constraint.populated.modify, detail_ends: "provenance.spans neither", operation: widen-model-0}
+      allowed_only: {preview_exit: 0, apply_exit: 0}
+    target: {kind: datum, rows: [T13-gap-held, T13-rerun-applies], owners: [OQ2b]}
+  - finding: 14
+    title: A reply becomes a proposal by hand
+    kind: process
+    artifact: growth/round-01.reply.json to round-04.reply.json
+    reproduction: [test_g03_r14_no_command_reads_a_reply]
+    observed: "gnd evolve has no from-reply subcommand (usage error, exit 64); a reply given to preview as a proposal is refused with exit 3; the committed proposals are made by tests/support/oq_regression_build.py"
+    discriminating_instance: "round 2's reply restates measure and round 4's reply cites a passage that is not in its document; the host drops both"
+    expected: {from_reply_exit: 64, reply_as_proposal_exit: 3}
+    target: {kind: datum, rows: [T14-from-reply], owners: [OQ1d]}
+  - finding: 15
+    title: Fixed tables are offered to the extractor as facts to find
+    kind: tool
+    artifact: grown/model.orm.yaml and repaired/model.orm.yaml
+    reproduction: [test_g03_r15_fixed_tables_stay_in_covers]
+    observed: "on the grown model header_template.covers lists scale_has_exponent and exponent_has_power; on the repaired model, where both are a declared reference population, they leave the projection and stay in covers and in the verbalization"
+    discriminating_instance: "the scale table (units, thousands, millions) and the power table (0, 3, 6)"
+    expected: {tables: [scale_has_exponent, exponent_has_power], grown_in_covers: 2, repaired_in_projection: 0, repaired_in_covers: 2}
+    target: {kind: xfail, tests: [test_g03_x15_fixed_tables_leave_covers], owners: [OQ1b]}
+
+counts:
+  gap_report_grown:
+    # The seven item kinds of the gap report, before any repair. No command
+    # computes them today; each count follows from the rule beside it.
+    1-unclosed-text-types:
+      rule: "a String value type that an as-grown binding filters on with a constant or joins on across fact types, that has no value list, is not the value type of a reference scheme and is not a question parameter"
+      count: 1
+      items: [scale]
+    2-name-keyed-entities:
+      rule: "an entity type identified by a bare string for which the specification states no key rule"
+      count: 2
+      items:
+        - {entity: division, collision_facts: "P-retail-grown: division_of_firm holds Retail with Alderbrook Pantry plc and with Birchmoor Haulage plc"}
+        - {entity: observation, collision_facts: "none in the fixture populations; open question 3 asks what identifies a restated figure"}
+    3-unconstrained-fact-types:
+      rule: "an asserted fact type that no constraint cites, inline or by a role reference"
+      count: 23
+      items: [measure_has_definition, scale_has_exponent, exponent_has_power, observation_of_firm, observation_for_period_ending, observation_has_amount, observation_in_scale, observation_for_division, observation_for_region, division_of_firm, firm_has_trading_name, firm_has_former_name, business_acquisition_consideration, firm_acquired_share_of_business, firm_holds_stake_in_business, business_is_investee_of_firm, acquisition_announced_on, acquisition_completed_on, business_acquisition_dated, business_has_registry_number, business_registry_number_figure, firm_reports_profit_attributable_to_owners, firm_latest_reported_period]
+      discriminating_pair: [firm_has_trading_name, firm_has_former_name]
+    4-measures-named-in-fact-types:
+      rule: "a fact type whose name or reading holds a measure the specification lists or should list"
+      count: 1
+      items: [firm_reports_profit_attributable_to_owners]
+    5-figure-needs-without-measure:
+      rule: "a need with a measure constant whose as-grown binding binds no role played by measure"
+      count: 1
+      items: [N06-attributable-profit]
+    6-open-questions:
+      rule: "every open question of the four replies"
+      count: 7
+    7-figures-without-document-link:
+      rule: "a fact type from which an as-grown binding of a need with a measure constant reads the amount, when no fact type links the thing that holds the amount to a document"
+      count: 2
+      items: [observation_has_amount, firm_reports_profit_attributable_to_owners]
+  gap_report_repaired:
+    uncleared: 0
+    3-unconstrained-fact-types: {count: 1, items: [firm_has_trading_name], cleared_with_reason: 1}
+    6-open-questions: {count: 7}
+  finder:
+    groups_today: 8
+    noise_groups_today: 5
+    noise_groups_post_fix: 3
+    post_fix_noise: "one group for the readings of the shape '{A} has {B}', one for the readings 'is for', and the near-name pair observation_for_period and observation_for_period_ending"
+    contained_pairs: 7
+    contained_pairs_grouped_today: 0
+    entity_and_own_name_pairs_today: 1
+    pinned_only_groups_today: 1
+  families:
+    - id: relationship
+      members: [firm_acquired_stake_in_business_on, firm_acquired_share_of_business, firm_holds_stake_in_business, business_is_investee_of_firm]
+    - id: dates
+      members: [acquisition_announced_on, acquisition_completed_on, business_acquisition_dated]
+    - id: registry-number
+      members: [business_has_registry_number, business_registry_number_figure]
+  contained_pairs:
+    - [firm_holds_stake_in_business, firm_acquired_stake_in_business_on]
+    - [firm_holds_stake_in_business, firm_acquired_share_of_business]
+    - [business_is_investee_of_firm, firm_acquired_stake_in_business_on]
+    - [business_is_investee_of_firm, firm_acquired_share_of_business]
+    - [acquisition_announced_on, firm_acquired_stake_in_business_on]
+    - [acquisition_completed_on, firm_acquired_stake_in_business_on]
+    - [business_acquisition_dated, firm_acquired_stake_in_business_on]
+  replies:
+    # What the host's log of each defective round records.
+    1: {reused_object_types: [], reused_fact_types: [], dropped: []}
+    2: {reused_object_types: [measure, scale], reused_fact_types: [], dropped: [{kind: object_types, id: measure, reason: restates an existing element}]}
+    3: {reused_object_types: [amount, firm], reused_fact_types: [], dropped: []}
+    4: {reused_object_types: [amount, firm, period], reused_fact_types: [], dropped: [{kind: object_types, id: parent_company, reason: quote does not locate}]}
+  open_questions: 7
+  proposed_rules: 4
+  c1_outcomes:
+    # The outcome the round-trip check should give each as-grown binding.
+    # Where several failures apply, the first in the order part-not-bound,
+    # join-not-connected, neighbour-matched, instances-cross-joined,
+    # kind-mismatch is named.
+    needs:
+      N01-total-revenue: neighbour-matched
+      N02-division-revenue: neighbour-matched
+      N03-region-revenue: join-not-connected
+      N04-division-region-revenue: part-not-bound
+      N05-profit-for-period: neighbour-matched
+      N06-attributable-profit: pass
+      N07-acquisition: instances-cross-joined
+      N07a-completion-date: neighbour-matched
+      N07b-announcement-date: neighbour-matched
+      N07c-seller: kind-mismatch
+      N08-share-or-amount: part-not-bound
+      N09-latest-quarter: pass
+      N10-division-by-name: neighbour-matched
+      N11-scaled-operating-profit: neighbour-matched
+      N14-divisions-reported: pass
+    per_outcome: {pass: 3, neighbour-matched: 7, part-not-bound: 2, join-not-connected: 1, instances-cross-joined: 1, kind-mismatch: 1}
+    repaired: {pass: 15}
+    n08_repaired_rows: 3
+
+inputs:
+  - id: repaired-replies
+    read_by: [OQ2b, OQ3b]
+    files: [growth/repaired/round-01.reply.json, growth/repaired/round-02.reply.json, growth/repaired/round-03.reply.json, growth/repaired/round-04.reply.json]
+    content: "four replies that grow the repaired model's shape; round 1 reads spec/01-measures-amended.md"
+    expected: "every quote locates; the replies propose the rules of the repaired model and carry the seven open questions"
+  - id: gap-reply
+    read_by: [OQ2b]
+    files: [growth/round-04-gap.reply.json]
+    content: "round 4 against the first measures document. The open question whose text begins 'SPECIFICATION GAP:' is the declaration; OQ2b designs the field and transcribes this entry into it"
+    expected: "the round is held; no fact type naming the measure is proposed; the model digest does not move"
+  - id: rerun-reply
+    read_by: [OQ2b]
+    files: [growth/round-04-rerun.reply.json, growth/round-04-rerun.proposal.json, spec/01-measures-amended.md]
+    content: "round 4 rerun once the amended measures document is admitted: the closed list with four values, citing the amended document. The proposal is the reply over the model rounds 1 to 3 leave"
+    expected: "previews with exit 0, applies, and the list's spans cite the amended document. Today the preview exits 3 (finding 13)"
+  - id: nominations
+    read_by: [OQ1a]
+    files: [nominations/transaction-family.json]
+    content: "one group of the seven fact types of the relationship and date families, relation overlap, with a located passage per member; and a proposal for a missing entity, acquisition, with its located passage and its seven roles"
+    expected: "accepted with exit 0, and both entries appear in the output. Today the file is refused with exit 3 (finding 8)"
+  - id: pinned-root
+    read_by: [OQ1a]
+    files: [pinned/root.orm.yaml, pinned/reviewed.orm.yaml]
+    content: "an unattended root that owns nothing and includes, by pin, a reviewed model in which two fact types have the same parts and the same reading"
+    expected: "0 groups of pinned elements only. Today 1"
+  - id: split-populations
+    read_by: [OQ2c]
+    files: [populations/gross-bookings.pop.json, populations/no-measure.pop.json]
+    content: "gross-bookings holds one figure, B-9, whose measure is gross_bookings. no-measure holds B-9 with no measure fact beside one complete figure, A-1-Q3, because a required-part rule over a covered and empty fact type is vacuous and exits 2"
+    expected: "after the closed list is confirmed alethic, gnd verify exits 1 on gross-bookings; after the measure rule is confirmed deontic, gnd check on no-measure still exits 0 with its one warning"
+  - id: publication-times
+    read_by: [OQ1c]
+    files: [expected/facts.yaml, populations/repaired.pop.json]
+    content: "three DateTime values with offsets +01:00, +00:00 and -04:00, two of them with fractional seconds, in document_published_at"
+    expected: "the latest is 2026-10-21T07:45:00+00:00 and the earliest is 2026-07-30T18:00:00.5-04:00, compared as instants; the greatest as text is 2026-10-21T08:30:00.250+01:00"
+  - id: unconstrained-twins
+    read_by: [OQ2b]
+    files: [grown/model.orm.yaml, repaired/model.orm.yaml]
+    content: "firm_has_trading_name and firm_has_former_name have no constraint in the grown model. In the repaired model the former name has a uniqueness and the trading name is kept unconstrained with the reason 'a firm may trade under several names, and two firms may share one'. The model format has no field for the reason, so it is recorded here"
+    expected: "grown run: both listed, both uncleared. Repaired run: firm_has_trading_name listed as cleared with the reason; no other unconstrained fact type"
+  - id: first-checkpoint-decisions
+    read_by: [OQ2c]
+    content:
+      - {rule: {host: model, type: value, object_type: measure}, decision: confirm, modality: alethic}
+      - {rule: {host: observation_has_measure, type: mandatory}, decision: confirm, modality: deontic}
+      - {rule: {host: observation_for_period, type: mandatory}, decision: keep, reason: "an interim table may state its period only in its heading"}
+      - {rule: {host: firm_acquired_stake_in_business_on, type: uniqueness}, decision: reject}
+    expected: "the reviewed file holds exactly the 2 confirmed rules with their proposal ids; the kept rule stays proposed in the root with its reason; the rejected rule leaves the root"
+  - id: second-checkpoint-decisions
+    read_by: [OQ2c]
+    content:
+      - {rule: {host: observation_for_period, type: mandatory}, decision: confirm, modality: deontic}
+    expected: "the reviewed file holds exactly 3 confirmed rules, the first 2 unchanged; the root's pin equals the new file's digest"
+  - id: repaired-run-decisions
+    read_by: [OQ2b, OQ3b]
+    files: [repaired/model.orm.yaml]
+    content: "every rule the repaired replies propose is confirmed with the modality the repaired model gives it: the closed lists of measure, scope and scale alethic; the three required-part rules of a figure deontic; every uniqueness alethic"
+    expected: "0 pending decisions; the confirmed rules equal the repaired model's"
+  - id: repaired-run-open-questions
+    read_by: [OQ2b]
+    content:
+      - {question: 1, round: 1, text: "Is operating profit before or after exceptional items?", status: resolved by a change, resolved_by: "the catalogue's definition of operating profit in the amended measures document"}
+      - {question: 2, round: 2, text: "Can one division belong to two firms?", status: resolved by a change, resolved_by: "division is identified by its firm and its name"}
+      - {question: 3, round: 2, text: "What identifies a figure when a report restates it?", status: resolved by a change, resolved_by: "observation is identified by its document and its line reference"}
+      - {question: 4, round: 3, text: "Is the seller always a firm?", status: resolved by a change, resolved_by: "the seller is a described party"}
+      - {question: 5, round: 3, text: "Is the registry number ever printed as an amount?", status: kept with a reason, reason: "the specification says a registry number is an identifier and is never an amount, and one report may still print it in a table of figures"}
+      - {question: 6, round: 4, text: "Where does profit attributable to owners of the parent belong?", status: sent back as an amendment, resolved_by: "the amended measures document adds the fourth measure"}
+      - {question: 7, round: 4, text: "How is the latest reported quarter computed?", status: resolved by a change, resolved_by: "firm_latest_reported_period is a derived fact type"}
+    expected: "7 listed, 0 uncleared"
+  - id: family-outcomes
+    read_by: [OQ3b]
+    content:
+      - {family: relationship, outcome: consolidated, into: acquisition}
+      - {family: dates, outcome: consolidated, into: acquisition}
+      - {family: registry-number, outcome: kept with a reason, reason: "the reason of open question 5"}
+    expected: "one outcome per family, 0 families without one"
+  - id: restructuring-decision
+    read_by: [OQ3c]
+    files: [repaired/model.orm.yaml, populations/repaired.pop.json]
+    content:
+      introduce: acquisition
+      roles: [acquirer, business, seller, announced, completed, share, consideration]
+      added: [acquisition_by_firm, acquisition_of_business, acquisition_from_seller, acquisition_has_consideration, acquisition_consideration_in_scale, acquisition_has_share, acquisition_states_share]
+      removed: [firm_acquired_stake_in_business_on, business_acquisition_consideration, firm_acquired_share_of_business, firm_holds_stake_in_business, business_is_investee_of_firm, business_acquisition_dated]
+      rewired: [acquisition_announced_on, acquisition_completed_on]
+      rebound_need: N07-acquisition
+    expected: "the preview lists the added, removed and rewired fact types by name as above; N07 bound to acquisition returns 2 rows for Alderbrook Pantry plc: completed 2026-02-14 for 12.0 and completed 2026-08-03 for 20.5"
+  - id: tie-case
+    read_by: [OQ2d]
+    files: [populations/repaired.pop.json]
+    content: {copy_of: populations/repaired.pop.json, changed: [{id: B-1-Q2, set: {amount: "395000"}}]}
+    expected: {question: Q12-all-2026-Q2, rows: [{firm: Alderbrook Pantry plc}, {firm: Birchmoor Haulage plc}]}
+  - id: incomplete-observations
+    read_by: [OQ3d]
+    content:
+      - {id: C-X1, firm: Cobwell Instruments plc, period: 2026-Q2, scope: company, amount: "1950000", scale: units, missing: measure}
+      - {id: C-X2, firm: Cobwell Instruments plc, measure: revenue, scope: company, amount: "21157000", scale: units, missing: period}
+      - {id: C-X3, firm: Cobwell Instruments plc, measure: revenue, period: 2026-Q2, amount: "7000000", scale: units, missing: scope}
+    expected:
+      unusable:
+        - {id: C-X1, rule: {host: observation_has_measure, type: mandatory}}
+        - {id: C-X2, rule: {host: observation_for_period, type: mandatory}}
+        - {id: C-X3, rule: {host: observation_has_scope, type: mandatory}}
+      usable: 38
+  - id: extraction-errors
+    read_by: [OQ4b]
+    files: [expected/facts.yaml, questions.yaml, needs.v0.yaml]
+    content:
+      omitted: [A-5-N]
+      changed: [{id: B-2-Q2, set: {amount: "9600", printed_amount: "9,600"}}]
+      added: [{copy_of: C-6, set: {id: C-6-second, measure: profit_for_period}}]
+    definitions:
+      recall: "gold observations found with every part right, over gold observations"
+      precision: "extracted observations that are gold observations, over extracted observations"
+      captions_on_one_measure: "printed lines whose extracted observations carry exactly one measure, over printed lines of the gold facts"
+      needs_that_rejoin: "needs whose question's instances are all answered right, over needs"
+      rules_that_run: "question instances that return at least one row, over question instances"
+      answers_right: "question instances whose rows equal the key, over question instances"
+    by_hand: "38 gold observations; 38 extracted, of which 36 are right (one omitted, one amount wrong, one added). 19 printed lines, one of them (Cobwell Instruments plc, line 6) on two measures. 15 needs, of which N04 (the omitted cell) and N11 (the wrong amount) do not rejoin. 18 question instances, all of which return rows, and two of which (Q04 and Q11) are wrong. Recall and precision coincide because one observation is omitted and one is added."
+    expected: {recall: 18/19, precision: 18/19, captions_on_one_measure: 18/19, needs_that_rejoin: 13/15, rules_that_run: "1", answers_right: 8/9}

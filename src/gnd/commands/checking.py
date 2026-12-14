@@ -1091,6 +1091,33 @@ def _register_verbalize(subparsers):
             'verbalize_model_parser': verbalize_model_parser}
 
 
+def _register_needs(subparsers):
+    needs_parser = subparsers.add_parser("needs", help="check a typed needs file against a model")
+    actions = needs_parser.add_subparsers(dest="needs_action", required=True)
+    check_parser = actions.add_parser(
+        "check", help="round-trip each need's binding over made-up populations",
+        description=("Builds made-up populations for each need of a gnd-needs-v1 file, evaluates its binding "
+                     "over them and names one outcome per need. Exits 0 when every need passes, 1 when a need "
+                     "fails, 4 when none fails and one could not be checked, 3 for a refused model, needs file, "
+                     "population or binding, 66 for a missing file and 74 for an I/O error."))
+    check_parser.add_argument("model", help="path to the model file")
+    check_parser.add_argument("needs", help="path to the needs file")
+    check_parser.add_argument("--population", help="also report each binding's rows over this population")
+    return {'needs_parser': needs_parser}
+
+
+def _cmd_needs_check(model: str, needs: str, population: str | None) -> int:
+    from gnd import needs as needs_module
+
+    code, report, message = needs_module.run(model, needs, population=population)
+    if report is None:
+        print(f"ERROR: {message}", file=sys.stderr)
+        return code
+    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+    sys.stdout.write("\n")
+    return code
+
+
 def add_parsers(subparsers, *, command: str | None = None):
     parsers = {}
     if command is None or command == 'import':
@@ -1121,6 +1148,10 @@ def add_parsers(subparsers, *, command: str | None = None):
         selected = _register_verbalize(subparsers)
         parsers.update(selected)
         selected['verbalize_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
+    if command is None or command == 'needs':
+        selected = _register_needs(subparsers)
+        parsers.update(selected)
+        selected['needs_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
     if not parsers:
         raise ValueError(f"unsupported command: {command}")
     return parsers
@@ -1306,6 +1337,9 @@ def handle(args, parsers) -> int:
             **({"identity": True} if args.identity else {}),
             **({"require_documents": True} if args.require_documents else {}),
         )
+
+    if args.command == "needs":
+        return _cmd_needs_check(args.model, args.needs, args.population)
 
     if args.command == "coverage":
         return _cmd_coverage(

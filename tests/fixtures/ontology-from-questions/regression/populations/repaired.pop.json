@@ -1,0 +1,1814 @@
+{
+  "population": {
+    "model": "../repaired/model.orm.yaml",
+    "model_id": "urn:example:oq-regression-repaired",
+    "source": "fixture",
+    "covers": [
+      "acquisition_announced_on",
+      "acquisition_by_firm",
+      "acquisition_completed_on",
+      "acquisition_consideration_in_scale",
+      "acquisition_from_seller",
+      "acquisition_has_consideration",
+      "acquisition_has_share",
+      "acquisition_of_business",
+      "acquisition_states_share",
+      "business_has_registry_number",
+      "business_registry_number_figure",
+      "division_has_name",
+      "division_of_firm",
+      "document_published_at",
+      "firm_has_former_name",
+      "firm_has_later_reported_period",
+      "firm_has_no_non_controlling_interests_for",
+      "firm_has_trading_name",
+      "firm_latest_reported_period",
+      "firm_reported_period_ending",
+      "observation_for_division",
+      "observation_for_period",
+      "observation_for_period_ending",
+      "observation_for_region",
+      "observation_has_amount",
+      "observation_has_measure",
+      "observation_has_scope",
+      "observation_in_scale",
+      "observation_of_firm",
+      "observation_on_line",
+      "observation_reported_in"
+    ]
+  },
+  "facts": {
+    "acquisition_announced_on": [
+      {
+        "acquisition": "A-7",
+        "date": "2026-01-20"
+      },
+      {
+        "acquisition": "A-8",
+        "date": "2026-07-15"
+      },
+      {
+        "acquisition": "B-8",
+        "date": "2026-04-09"
+      }
+    ],
+    "acquisition_by_firm": [
+      {
+        "acquisition": "A-7",
+        "acquirer": "Alderbrook Pantry plc"
+      },
+      {
+        "acquisition": "A-8",
+        "acquirer": "Alderbrook Pantry plc"
+      },
+      {
+        "acquisition": "B-8",
+        "acquirer": "Birchmoor Haulage plc"
+      }
+    ],
+    "acquisition_completed_on": [
+      {
+        "acquisition": "A-7",
+        "date": "2026-02-14"
+      },
+      {
+        "acquisition": "A-8",
+        "date": "2026-08-03"
+      },
+      {
+        "acquisition": "B-8",
+        "date": "2026-05-01"
+      }
+    ],
+    "acquisition_consideration_in_scale": [
+      {
+        "acquisition": "A-7",
+        "scale": "millions"
+      },
+      {
+        "acquisition": "A-8",
+        "scale": "millions"
+      },
+      {
+        "acquisition": "B-8",
+        "scale": "thousands"
+      }
+    ],
+    "acquisition_from_seller": [
+      {
+        "acquisition": "A-7",
+        "seller": "the founding shareholders"
+      },
+      {
+        "acquisition": "A-8",
+        "seller": "the founding shareholders"
+      },
+      {
+        "acquisition": "B-8",
+        "seller": "its former owner"
+      }
+    ],
+    "acquisition_has_consideration": [
+      {
+        "acquisition": "A-7",
+        "amount": "12.0"
+      },
+      {
+        "acquisition": "A-8",
+        "amount": "20.5"
+      },
+      {
+        "acquisition": "B-8",
+        "amount": "3400"
+      }
+    ],
+    "acquisition_has_share": [
+      {
+        "acquisition": "A-7",
+        "share": "40"
+      },
+      {
+        "acquisition": "A-8",
+        "share": "60"
+      }
+    ],
+    "acquisition_of_business": [
+      {
+        "acquisition": "A-7",
+        "business": "Juniper Lane Bakeries Ltd"
+      },
+      {
+        "acquisition": "A-8",
+        "business": "Juniper Lane Bakeries Ltd"
+      },
+      {
+        "acquisition": "B-8",
+        "business": "Fennick Yard Storage Ltd"
+      }
+    ],
+    "acquisition_states_share": [
+      {
+        "acquisition": "A-7"
+      },
+      {
+        "acquisition": "A-8"
+      }
+    ],
+    "business_has_registry_number": [
+      {
+        "business": "Juniper Lane Bakeries Ltd",
+        "registry_number": "JL-204417"
+      },
+      {
+        "business": "Fennick Yard Storage Ltd",
+        "registry_number": "FY-118052"
+      }
+    ],
+    "business_registry_number_figure": [
+      {
+        "business": "Juniper Lane Bakeries Ltd",
+        "registry_number": "JL-204417"
+      },
+      {
+        "business": "Fennick Yard Storage Ltd",
+        "registry_number": "FY-118052"
+      }
+    ],
+    "division_has_name": [
+      {
+        "division": "Alderbrook Pantry plc / Retail",
+        "name": "Retail"
+      },
+      {
+        "division": "Alderbrook Pantry plc / Wholesale",
+        "name": "Wholesale"
+      },
+      {
+        "division": "Birchmoor Haulage plc / Retail",
+        "name": "Retail"
+      },
+      {
+        "division": "Birchmoor Haulage plc / Contract Logistics",
+        "name": "Contract Logistics"
+      },
+      {
+        "division": "Cobwell Instruments plc / Sensors",
+        "name": "Sensors"
+      },
+      {
+        "division": "Cobwell Instruments plc / Services",
+        "name": "Services"
+      }
+    ],
+    "division_of_firm": [
+      {
+        "division": "Alderbrook Pantry plc / Retail",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "division": "Alderbrook Pantry plc / Wholesale",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "division": "Birchmoor Haulage plc / Retail",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "division": "Birchmoor Haulage plc / Contract Logistics",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "division": "Cobwell Instruments plc / Sensors",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "division": "Cobwell Instruments plc / Services",
+        "firm": "Cobwell Instruments plc"
+      }
+    ],
+    "document_published_at": [
+      {
+        "document": "alderbrook-pantry.md",
+        "published_at": "2026-10-21T08:30:00.250+01:00"
+      },
+      {
+        "document": "birchmoor-haulage.md",
+        "published_at": "2026-10-21T07:45:00+00:00"
+      },
+      {
+        "document": "cobwell-instruments.md",
+        "published_at": "2026-07-30T18:00:00.5-04:00"
+      }
+    ],
+    "firm_has_former_name": [
+      {
+        "firm": "Alderbrook Pantry plc",
+        "former_name": "Alderbrook Provisions plc"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "former_name": "Birchmoor Carriers plc"
+      }
+    ],
+    "firm_has_later_reported_period": [
+      {
+        "firm": "Alderbrook Pantry plc",
+        "period": "2026-Q1"
+      },
+      {
+        "firm": "Alderbrook Pantry plc",
+        "period": "2026-Q2"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "period": "2026-Q1"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "period": "2026-Q2"
+      },
+      {
+        "firm": "Cobwell Instruments plc",
+        "period": "2026-Q1"
+      }
+    ],
+    "firm_has_no_non_controlling_interests_for": [
+      {
+        "firm": "Cobwell Instruments plc",
+        "period": "2026-Q2"
+      }
+    ],
+    "firm_has_trading_name": [
+      {
+        "firm": "Alderbrook Pantry plc",
+        "trading_name": "Pantry Direct"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "trading_name": "Birchmoor Freight"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "trading_name": "Pantry Direct"
+      }
+    ],
+    "firm_latest_reported_period": [
+      {
+        "firm": "Alderbrook Pantry plc",
+        "period": "2026-Q3"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "period": "2026-Q3"
+      },
+      {
+        "firm": "Cobwell Instruments plc",
+        "period": "2026-Q2"
+      }
+    ],
+    "firm_reported_period_ending": [
+      {
+        "firm": "Alderbrook Pantry plc",
+        "period": "2026-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "firm": "Alderbrook Pantry plc",
+        "period": "2026-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "firm": "Alderbrook Pantry plc",
+        "period": "2026-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "period": "2026-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "period": "2026-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "firm": "Birchmoor Haulage plc",
+        "period": "2026-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "firm": "Cobwell Instruments plc",
+        "period": "2026-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "firm": "Cobwell Instruments plc",
+        "period": "2026-Q2",
+        "period_end": "2026-06-30"
+      }
+    ],
+    "observation_for_division": [
+      {
+        "observation": "A-4-N",
+        "division": "Alderbrook Pantry plc / Retail"
+      },
+      {
+        "observation": "A-4-S",
+        "division": "Alderbrook Pantry plc / Retail"
+      },
+      {
+        "observation": "A-4-ALL",
+        "division": "Alderbrook Pantry plc / Retail"
+      },
+      {
+        "observation": "A-5-N",
+        "division": "Alderbrook Pantry plc / Wholesale"
+      },
+      {
+        "observation": "A-5-S",
+        "division": "Alderbrook Pantry plc / Wholesale"
+      },
+      {
+        "observation": "A-5-ALL",
+        "division": "Alderbrook Pantry plc / Wholesale"
+      },
+      {
+        "observation": "B-4",
+        "division": "Birchmoor Haulage plc / Retail"
+      },
+      {
+        "observation": "B-5",
+        "division": "Birchmoor Haulage plc / Contract Logistics"
+      },
+      {
+        "observation": "C-3",
+        "division": "Cobwell Instruments plc / Sensors"
+      },
+      {
+        "observation": "C-4",
+        "division": "Cobwell Instruments plc / Services"
+      }
+    ],
+    "observation_for_period": [
+      {
+        "observation": "A-1-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "A-1-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "A-1-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-2-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "A-2-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "A-2-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-3-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "A-3-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "A-3-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-4-N",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-4-S",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-4-ALL",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-5-N",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-5-S",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-5-ALL",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-6-N",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "A-6-S",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-1-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "B-1-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "B-1-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-2-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "B-2-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "B-2-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-3-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "B-3-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "B-3-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-4",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-5",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-6",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-7",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "C-1-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "C-1-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "C-2-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "C-2-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "C-3",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "C-4",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "C-5",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "C-6",
+        "period": "2026-Q2"
+      }
+    ],
+    "observation_for_period_ending": [
+      {
+        "observation": "A-1-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "A-1-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "A-1-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-2-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "A-2-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "A-2-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-3-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "A-3-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "A-3-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-4-N",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-4-S",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-4-ALL",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-5-N",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-5-S",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-5-ALL",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-6-N",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "A-6-S",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-1-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "B-1-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "B-1-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-2-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "B-2-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "B-2-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-3-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "B-3-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "B-3-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-4",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-5",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-6",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-7",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "C-1-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "C-1-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "C-2-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "C-2-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "C-3",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "C-4",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "C-5",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "C-6",
+        "period_end": "2026-06-30"
+      }
+    ],
+    "observation_for_region": [
+      {
+        "observation": "A-4-N",
+        "region": "North"
+      },
+      {
+        "observation": "A-4-S",
+        "region": "South"
+      },
+      {
+        "observation": "A-5-N",
+        "region": "North"
+      },
+      {
+        "observation": "A-5-S",
+        "region": "South"
+      },
+      {
+        "observation": "A-6-N",
+        "region": "North"
+      },
+      {
+        "observation": "A-6-S",
+        "region": "South"
+      },
+      {
+        "observation": "B-6",
+        "region": "North"
+      },
+      {
+        "observation": "B-7",
+        "region": "West"
+      }
+    ],
+    "observation_has_amount": [
+      {
+        "observation": "A-1-Q1",
+        "amount": "380.0"
+      },
+      {
+        "observation": "A-1-Q2",
+        "amount": "395.0"
+      },
+      {
+        "observation": "A-1-Q3",
+        "amount": "410.0"
+      },
+      {
+        "observation": "A-2-Q1",
+        "amount": "27.5"
+      },
+      {
+        "observation": "A-2-Q2",
+        "amount": "29.0"
+      },
+      {
+        "observation": "A-2-Q3",
+        "amount": "31.0"
+      },
+      {
+        "observation": "A-3-Q1",
+        "amount": "18.0"
+      },
+      {
+        "observation": "A-3-Q2",
+        "amount": "19.5"
+      },
+      {
+        "observation": "A-3-Q3",
+        "amount": "21.0"
+      },
+      {
+        "observation": "A-4-N",
+        "amount": "180.0"
+      },
+      {
+        "observation": "A-4-S",
+        "amount": "120.0"
+      },
+      {
+        "observation": "A-4-ALL",
+        "amount": "300.0"
+      },
+      {
+        "observation": "A-5-N",
+        "amount": "70.0"
+      },
+      {
+        "observation": "A-5-S",
+        "amount": "40.0"
+      },
+      {
+        "observation": "A-5-ALL",
+        "amount": "110.0"
+      },
+      {
+        "observation": "A-6-N",
+        "amount": "250.0"
+      },
+      {
+        "observation": "A-6-S",
+        "amount": "160.0"
+      },
+      {
+        "observation": "B-1-Q1",
+        "amount": "94000"
+      },
+      {
+        "observation": "B-1-Q2",
+        "amount": "96400"
+      },
+      {
+        "observation": "B-1-Q3",
+        "amount": "98700"
+      },
+      {
+        "observation": "B-2-Q1",
+        "amount": "6500"
+      },
+      {
+        "observation": "B-2-Q2",
+        "amount": "6900"
+      },
+      {
+        "observation": "B-2-Q3",
+        "amount": "7100"
+      },
+      {
+        "observation": "B-3-Q1",
+        "amount": "4100"
+      },
+      {
+        "observation": "B-3-Q2",
+        "amount": "4400"
+      },
+      {
+        "observation": "B-3-Q3",
+        "amount": "4600"
+      },
+      {
+        "observation": "B-4",
+        "amount": "41200"
+      },
+      {
+        "observation": "B-5",
+        "amount": "57500"
+      },
+      {
+        "observation": "B-6",
+        "amount": "60000"
+      },
+      {
+        "observation": "B-7",
+        "amount": "38700"
+      },
+      {
+        "observation": "C-1-Q1",
+        "amount": "20000000"
+      },
+      {
+        "observation": "C-1-Q2",
+        "amount": "21157000"
+      },
+      {
+        "observation": "C-2-Q1",
+        "amount": "1800000"
+      },
+      {
+        "observation": "C-2-Q2",
+        "amount": "1950000"
+      },
+      {
+        "observation": "C-3",
+        "amount": "14157000"
+      },
+      {
+        "observation": "C-4",
+        "amount": "7000000"
+      },
+      {
+        "observation": "C-5",
+        "amount": "1300000"
+      },
+      {
+        "observation": "C-6",
+        "amount": "1402500"
+      }
+    ],
+    "observation_has_measure": [
+      {
+        "observation": "A-1-Q1",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-1-Q2",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-1-Q3",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-2-Q1",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "A-2-Q2",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "A-2-Q3",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "A-3-Q1",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "A-3-Q2",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "A-3-Q3",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "A-4-N",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-4-S",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-4-ALL",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-5-N",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-5-S",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-5-ALL",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-6-N",
+        "measure": "revenue"
+      },
+      {
+        "observation": "A-6-S",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-1-Q1",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-1-Q2",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-1-Q3",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-2-Q1",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "B-2-Q2",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "B-2-Q3",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "B-3-Q1",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "B-3-Q2",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "B-3-Q3",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "B-4",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-5",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-6",
+        "measure": "revenue"
+      },
+      {
+        "observation": "B-7",
+        "measure": "revenue"
+      },
+      {
+        "observation": "C-1-Q1",
+        "measure": "revenue"
+      },
+      {
+        "observation": "C-1-Q2",
+        "measure": "revenue"
+      },
+      {
+        "observation": "C-2-Q1",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "C-2-Q2",
+        "measure": "operating_profit"
+      },
+      {
+        "observation": "C-3",
+        "measure": "revenue"
+      },
+      {
+        "observation": "C-4",
+        "measure": "revenue"
+      },
+      {
+        "observation": "C-5",
+        "measure": "profit_for_period"
+      },
+      {
+        "observation": "C-6",
+        "measure": "profit_attributable_to_owners"
+      }
+    ],
+    "observation_has_scope": [
+      {
+        "observation": "A-1-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "A-1-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "A-1-Q3",
+        "scope": "company"
+      },
+      {
+        "observation": "A-2-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "A-2-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "A-2-Q3",
+        "scope": "company"
+      },
+      {
+        "observation": "A-3-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "A-3-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "A-3-Q3",
+        "scope": "company"
+      },
+      {
+        "observation": "A-4-N",
+        "scope": "division_by_region"
+      },
+      {
+        "observation": "A-4-S",
+        "scope": "division_by_region"
+      },
+      {
+        "observation": "A-4-ALL",
+        "scope": "division"
+      },
+      {
+        "observation": "A-5-N",
+        "scope": "division_by_region"
+      },
+      {
+        "observation": "A-5-S",
+        "scope": "division_by_region"
+      },
+      {
+        "observation": "A-5-ALL",
+        "scope": "division"
+      },
+      {
+        "observation": "A-6-N",
+        "scope": "region"
+      },
+      {
+        "observation": "A-6-S",
+        "scope": "region"
+      },
+      {
+        "observation": "B-1-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "B-1-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "B-1-Q3",
+        "scope": "company"
+      },
+      {
+        "observation": "B-2-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "B-2-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "B-2-Q3",
+        "scope": "company"
+      },
+      {
+        "observation": "B-3-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "B-3-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "B-3-Q3",
+        "scope": "company"
+      },
+      {
+        "observation": "B-4",
+        "scope": "division"
+      },
+      {
+        "observation": "B-5",
+        "scope": "division"
+      },
+      {
+        "observation": "B-6",
+        "scope": "region"
+      },
+      {
+        "observation": "B-7",
+        "scope": "region"
+      },
+      {
+        "observation": "C-1-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "C-1-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "C-2-Q1",
+        "scope": "company"
+      },
+      {
+        "observation": "C-2-Q2",
+        "scope": "company"
+      },
+      {
+        "observation": "C-3",
+        "scope": "division"
+      },
+      {
+        "observation": "C-4",
+        "scope": "division"
+      },
+      {
+        "observation": "C-5",
+        "scope": "company"
+      },
+      {
+        "observation": "C-6",
+        "scope": "company"
+      }
+    ],
+    "observation_in_scale": [
+      {
+        "observation": "A-1-Q1",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-1-Q2",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-1-Q3",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-2-Q1",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-2-Q2",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-2-Q3",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-3-Q1",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-3-Q2",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-3-Q3",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-4-N",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-4-S",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-4-ALL",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-5-N",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-5-S",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-5-ALL",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-6-N",
+        "scale": "millions"
+      },
+      {
+        "observation": "A-6-S",
+        "scale": "millions"
+      },
+      {
+        "observation": "B-1-Q1",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-1-Q2",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-1-Q3",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-2-Q1",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-2-Q2",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-2-Q3",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-3-Q1",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-3-Q2",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-3-Q3",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-4",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-5",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-6",
+        "scale": "thousands"
+      },
+      {
+        "observation": "B-7",
+        "scale": "thousands"
+      },
+      {
+        "observation": "C-1-Q1",
+        "scale": "units"
+      },
+      {
+        "observation": "C-1-Q2",
+        "scale": "units"
+      },
+      {
+        "observation": "C-2-Q1",
+        "scale": "units"
+      },
+      {
+        "observation": "C-2-Q2",
+        "scale": "units"
+      },
+      {
+        "observation": "C-3",
+        "scale": "units"
+      },
+      {
+        "observation": "C-4",
+        "scale": "units"
+      },
+      {
+        "observation": "C-5",
+        "scale": "units"
+      },
+      {
+        "observation": "C-6",
+        "scale": "units"
+      }
+    ],
+    "observation_of_firm": [
+      {
+        "observation": "A-1-Q1",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-1-Q2",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-1-Q3",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-2-Q1",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-2-Q2",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-2-Q3",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-3-Q1",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-3-Q2",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-3-Q3",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-4-N",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-4-S",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-4-ALL",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-5-N",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-5-S",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-5-ALL",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-6-N",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-6-S",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "B-1-Q1",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-1-Q2",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-1-Q3",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-2-Q1",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-2-Q2",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-2-Q3",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-3-Q1",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-3-Q2",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-3-Q3",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-4",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-5",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-6",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-7",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "C-1-Q1",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-1-Q2",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-2-Q1",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-2-Q2",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-3",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-4",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-5",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-6",
+        "firm": "Cobwell Instruments plc"
+      }
+    ],
+    "observation_on_line": [
+      {
+        "observation": "A-1-Q1",
+        "line_ref": "1:2026-Q1"
+      },
+      {
+        "observation": "A-1-Q2",
+        "line_ref": "1:2026-Q2"
+      },
+      {
+        "observation": "A-1-Q3",
+        "line_ref": "1:2026-Q3"
+      },
+      {
+        "observation": "A-2-Q1",
+        "line_ref": "2:2026-Q1"
+      },
+      {
+        "observation": "A-2-Q2",
+        "line_ref": "2:2026-Q2"
+      },
+      {
+        "observation": "A-2-Q3",
+        "line_ref": "2:2026-Q3"
+      },
+      {
+        "observation": "A-3-Q1",
+        "line_ref": "3:2026-Q1"
+      },
+      {
+        "observation": "A-3-Q2",
+        "line_ref": "3:2026-Q2"
+      },
+      {
+        "observation": "A-3-Q3",
+        "line_ref": "3:2026-Q3"
+      },
+      {
+        "observation": "A-4-N",
+        "line_ref": "4:North"
+      },
+      {
+        "observation": "A-4-S",
+        "line_ref": "4:South"
+      },
+      {
+        "observation": "A-4-ALL",
+        "line_ref": "4:All regions"
+      },
+      {
+        "observation": "A-5-N",
+        "line_ref": "5:North"
+      },
+      {
+        "observation": "A-5-S",
+        "line_ref": "5:South"
+      },
+      {
+        "observation": "A-5-ALL",
+        "line_ref": "5:All regions"
+      },
+      {
+        "observation": "A-6-N",
+        "line_ref": "6:North"
+      },
+      {
+        "observation": "A-6-S",
+        "line_ref": "6:South"
+      },
+      {
+        "observation": "B-1-Q1",
+        "line_ref": "1:2026-Q1"
+      },
+      {
+        "observation": "B-1-Q2",
+        "line_ref": "1:2026-Q2"
+      },
+      {
+        "observation": "B-1-Q3",
+        "line_ref": "1:2026-Q3"
+      },
+      {
+        "observation": "B-2-Q1",
+        "line_ref": "2:2026-Q1"
+      },
+      {
+        "observation": "B-2-Q2",
+        "line_ref": "2:2026-Q2"
+      },
+      {
+        "observation": "B-2-Q3",
+        "line_ref": "2:2026-Q3"
+      },
+      {
+        "observation": "B-3-Q1",
+        "line_ref": "3:2026-Q1"
+      },
+      {
+        "observation": "B-3-Q2",
+        "line_ref": "3:2026-Q2"
+      },
+      {
+        "observation": "B-3-Q3",
+        "line_ref": "3:2026-Q3"
+      },
+      {
+        "observation": "B-4",
+        "line_ref": "4"
+      },
+      {
+        "observation": "B-5",
+        "line_ref": "5"
+      },
+      {
+        "observation": "B-6",
+        "line_ref": "6"
+      },
+      {
+        "observation": "B-7",
+        "line_ref": "7"
+      },
+      {
+        "observation": "C-1-Q1",
+        "line_ref": "1:2026-Q1"
+      },
+      {
+        "observation": "C-1-Q2",
+        "line_ref": "1:2026-Q2"
+      },
+      {
+        "observation": "C-2-Q1",
+        "line_ref": "2:2026-Q1"
+      },
+      {
+        "observation": "C-2-Q2",
+        "line_ref": "2:2026-Q2"
+      },
+      {
+        "observation": "C-3",
+        "line_ref": "3"
+      },
+      {
+        "observation": "C-4",
+        "line_ref": "4"
+      },
+      {
+        "observation": "C-5",
+        "line_ref": "5"
+      },
+      {
+        "observation": "C-6",
+        "line_ref": "6"
+      }
+    ],
+    "observation_reported_in": [
+      {
+        "observation": "A-1-Q1",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-1-Q2",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-1-Q3",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-2-Q1",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-2-Q2",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-2-Q3",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-3-Q1",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-3-Q2",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-3-Q3",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-4-N",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-4-S",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-4-ALL",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-5-N",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-5-S",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-5-ALL",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-6-N",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "A-6-S",
+        "document": "alderbrook-pantry.md"
+      },
+      {
+        "observation": "B-1-Q1",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-1-Q2",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-1-Q3",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-2-Q1",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-2-Q2",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-2-Q3",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-3-Q1",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-3-Q2",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-3-Q3",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-4",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-5",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-6",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "B-7",
+        "document": "birchmoor-haulage.md"
+      },
+      {
+        "observation": "C-1-Q1",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-1-Q2",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-2-Q1",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-2-Q2",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-3",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-4",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-5",
+        "document": "cobwell-instruments.md"
+      },
+      {
+        "observation": "C-6",
+        "document": "cobwell-instruments.md"
+      }
+    ]
+  }
+}

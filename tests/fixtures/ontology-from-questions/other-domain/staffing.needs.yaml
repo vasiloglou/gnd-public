@@ -1,0 +1,97 @@
+# Made-up needs over the packaged staffing example (src/gnd/examples/staffing/model.orm.yaml),
+# a model that has nothing to do with the regression case. Each need's id says the outcome it is
+# written to get. A part name means one thing in every need: the team of works_in is `team` everywhere.
+format: gnd-needs-v1
+needs:
+  - id: cross-joined-team-sites
+    question: At which sites do the teams of a staff member sit? (a team's members and its sites are two lists)
+    parts:
+      - {name: staff, kind: entity, parameter: true}
+      - {name: team, kind: entity}
+      - {name: team_site, kind: entity}
+    grain: team membership
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: works_in, bind: {staff: "$staff", team: "$team"}}
+        - {fact_type: team_site, bind: {team: "$team", site: "$site"}}
+      head: {staff: "$staff", team: "$team", team_site: "$site"}
+  - id: sound-team-of-a-staff-member
+    question: In which teams does a staff member work?
+    parts:
+      - {name: staff, kind: entity, parameter: true}
+      - {name: team, kind: entity}
+    grain: team membership
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: works_in, bind: {staff: "$staff", team: "$team"}}
+      head: {staff: "$staff", team: "$team"}
+  - id: sound-contractors
+    question: Who is a contractor?
+    parts:
+      - {name: contractor, kind: entity}
+    grain: contractor
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: is_contractor, bind: {staff: "$staff"}}
+      head: {contractor: "$staff"}
+  - id: neighbour-base-site
+    question: Where is a staff member based?
+    parts:
+      - {name: staff, kind: entity, parameter: true}
+      - {name: base, kind: entity}
+    grain: base
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: based_at, bind: {staff: "$staff", site: "$site"}}
+      head: {staff: "$staff", base: "$site"}
+  - id: neighbour-parking-site
+    question: Where does a staff member park? (bound, wrongly, to where the staff member is based)
+    parts:
+      - {name: staff, kind: entity, parameter: true}
+      - {name: parking, kind: entity}
+    grain: parking
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: based_at, bind: {staff: "$staff", site: "$site"}}
+      head: {staff: "$staff", parking: "$site"}
+  - id: missing-part-mentee
+    question: Who mentors whom?
+    parts:
+      - {name: mentor, kind: entity}
+      - {name: mentee, kind: entity}
+    grain: mentoring
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: mentors, bind: {mentor: "$mentor", mentee: "$mentee"}}
+      head: {mentor: "$mentor"}
+  - id: unconnected-team-and-site
+    question: Which sites do the teams of a staff member sit at? (the two atoms share no team)
+    parts:
+      - {name: staff, kind: entity, parameter: true}
+      - {name: team_site, kind: entity}
+    grain: unconnected
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: works_in, bind: {staff: "$staff", team: "$team"}}
+        - {fact_type: team_site, bind: {team: "$other", site: "$site"}}
+      head: {staff: "$staff", team_site: "$site"}
+  - id: cross-joined-teams-and-mentees
+    question: Which teams and which mentees does a staff member have? (two lists in one row)
+    parts:
+      - {name: staff, kind: entity, parameter: true}
+      - {name: team, kind: entity}
+      - {name: mentee, kind: entity}
+    grain: team and mentee
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: works_in, bind: {staff: "$staff", team: "$team"}}
+        - {fact_type: mentors, bind: {mentor: "$staff", mentee: "$mentee"}}
+      head: {staff: "$staff", team: "$team", mentee: "$mentee"}

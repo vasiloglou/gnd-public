@@ -262,7 +262,7 @@ citing `library_entry`. Library-basis constraints need no span (U5) but may carr
 |---|---|---|
 | A definition equating two names: "the Insured (the Policyholder)", "X means Y", "also called" | Do not create two types. Use one id and put the other name in `description`. | Two names that merely co-occur in a sentence |
 | Two types already in the model that the no-overlap test (below) flags | A consolidation proposal ([below](#the-consolidation-round)), never an in-round merge | |
-| A defined term computed from other facts: "an eligible policy is one that is in force and unclaimed" | A structured derived fact type, only if the rule grammar in `representation-format.md` can express it | Arithmetic or aggregation: record it in `open_questions`; do not write an opaque rule |
+| A defined term computed from other facts: "an eligible policy is one that is in force and unclaimed" | A structured derived fact type, only if the rule grammar in `representation-format.md` can express it. Arithmetic and aggregation are in that grammar: see [Exact aggregates in derivation bodies](../../gnd-orm-core/references/representation-format.md#exact-aggregates-in-derivation-bodies) | A rule the grammar cannot express: record it in `open_questions`; do not write an opaque rule |
 
 ### Step 4: uniqueness and arity
 
@@ -290,7 +290,8 @@ more roles.
 not `String`: an ISO date (`2025-12-31`) is `Date` (sample values must be `YYYY-MM-DD`); a
 date and time is `DateTime`; a length of time in days, months or years is `Duration` (the
 calendar-day fragment, model version 3: [calendar-day terms](../../gnd-orm-core/references/representation-format.md#calendar-day-terms-v71));
-an amount of money or a percentage is `Number` or `Float`. A text that gives a date in prose
+an amount of money is `Decimal`, written as quoted text, so that sums stay exact; a percentage
+is `Decimal`, `Number` or `Float`. A text that gives a date in prose
 ("1 March 2024") the host cannot normalise reliably stays `String` with the doubt in
 `open_questions`. Then name the value type so the typed library fires: `Money` or `Amount`,
 `Percentage`, `Duration`, `Date` and the rest match by name, and each hit is a

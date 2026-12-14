@@ -1,0 +1,9 @@
+# An unattended growth root that includes the reviewed vocabulary by pin and
+# holds nothing of its own, so it declares no document yet.
+version: 5
+model_id: urn:example:oq-regression-pinned
+source: {kind: prose, mode: unattended, reviewer: none}
+includes:
+  - {id: reviewed, path: reviewed.orm.yaml, sha256: e7e24f80c1ec8af15520a4b8922b01c592f4f93314e71d47854f65031e4032de}
+object_types: []
+fact_types: []

@@ -1,0 +1,1097 @@
+{
+  "schema_version": 1,
+  "reason": "The needs-file reader and its round-trip check (gnd.needs) read the needs document and made-up rows by key; each difference is a lookup in a needs document, a made-up row or a local table, or a type annotation. None reads a model document.",
+  "predecessor": "tests/fixtures/souffle_integer/dynamic-query-successor.json",
+  "predecessor_sha256": "2e7c34dfb579a5bdcb1d1657366d342e6d9c617446662d6d34ffa9c79a94b867",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "dict[str, dict]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "dict[str, list[dict]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "dict[str, list[tuple[str, ...]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "dict[str, list]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "list[dict]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "list[tuple[str, ...]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "__init__",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_atoms",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_atoms",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_bound_rows",
+      "bind[role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_bound_rows",
+      "dict[str, Any]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "_bound_rows",
+      "instance['values'][roots[role]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_bound_rows",
+      "list[tuple[str, dict[str, Any], dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_bound_rows",
+      "roots[role]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_bound_rows",
+      "tuple[str, dict[str, Any], dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "dict[str, Any]",
+      4
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "dict[tuple, tuple[dict[str, Any], dict[str, Any] | None]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "kept[role]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "kept_roots[role]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "list[tuple[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "roots[role]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "row[role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "shape.keys.get(fact_type, ())",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "tuple[dict[str, Any], dict[str, Any] | None]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_chase",
+      "tuple[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_clause",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_clause",
+      "test[key]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_constants",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "clauses[1:]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "dict[tuple, str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "dict[tuple, tuple]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "forced.get(term, term)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "list[Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "merged[target]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_every_clause",
+      "stands.get(term, term)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_fact_types",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_fact_types",
+      "set[str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_fit",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_held",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_held",
+      "dict[tuple[str, str], set[str]]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_held",
+      "parts[term]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_held",
+      "set[str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_held",
+      "tuple[str, str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "dict[str, Any]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "frozenset[str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "list[tuple[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "players[role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "set[str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "tuple[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_instance",
+      "values[term]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_is_neighbour",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_is_neighbour",
+      "mine[key]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_is_neighbour",
+      "theirs[key]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_mapping",
+      "tuple[str, ...]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "dict[str, Any]",
+      9
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "dict[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "dict[tuple, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "dict[tuple, list[tuple]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "dict[tuple, tuple]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "first.get(atom['fact_type'])",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "list[tuple]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "match['bind'][role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_merged",
+      "tuple[list[dict[str, Any]], dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_names",
+      "dict[str, str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_optional",
+      "container[key]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_names",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_names",
+      "dict[str, list[str]]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_names",
+      "list[str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_variables",
+      "clause['head'].get(need['part_roles'].get(part['name'], part['name']))",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_variables",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_variables",
+      "dict[str, str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_part_variables",
+      "need['part_roles'].get(part['name'], part['name'])",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_population",
+      "dict[str, Any]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "_population",
+      "dict[str, list[dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_population",
+      "facts[fact_type]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_population",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_population",
+      "list[tuple[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_population",
+      "tuple[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_reference_rows_fit",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_reference_rows_fit",
+      "list[tuple[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_reference_rows_fit",
+      "shape.reference[atom[0]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_reference_rows_fit",
+      "tuple[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "dict[str, str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "inferred.get(name)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "need['head_types'].get(name)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "players[term]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "shape.roles(atom['fact_type'])[role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_result_fact_type",
+      "shape.spans.get(clauses[0]['body'][0]['fact_type'])",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_root",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_root",
+      "link[variable]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_rows",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_rows",
+      "list[tuple[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_rows",
+      "tuple[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "dict[str, list[str]]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "dict[str, set[str]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "groups[index + 1:]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "list[str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "players[variables[part['name']]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "set[str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "shape.roles(atom['fact_type'])[role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_static",
+      "variables[part['name']]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_substituted",
+      "dict[str, Any]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "_terms",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_terms_of",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_terms_of",
+      "term[1:]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unbound",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unbound",
+      "dict[str, set[str]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unbound",
+      "need['part_roles'].get(part['name'], part['name'])",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unbound",
+      "roles.get(role)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unbound",
+      "roles[role]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unbound",
+      "set[str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "bind[role]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "dict[str, Any]",
+      5
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "list[int]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "list[tuple[str, dict[str, Any], tuple[str, ...]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "list[tuple[str, dict[str, Any]]]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "rename.get(term, f'$u{counter[0]}_{term[1:]}')",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "term[1:]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "tuple[str, ...]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "tuple[str, dict[str, Any], tuple[str, ...]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_unfolded",
+      "tuple[str, dict[str, Any]]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "_value",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "_value",
+      "instance['values'][_root(instance, variable)]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "atoms",
+      "dict[str, Any]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "atoms",
+      "list[dict[str, Any]]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "counts.get(report['outcome'], 0)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "dict[str, Any]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "dict[str, int]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "facts.get(fact_type, [])",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "list[tuple[str, dict[str, Any]]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "shape.reference[fact_type]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "tuple[dict[str, Any], int]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "tuple[str, dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "dict[str, Any]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "failures[1:]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "found[name]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "given[name]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "list[dict[str, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "list[str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check_need",
+      "parts[name]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "derived",
+      "self.rules.get(fact_type)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "find",
+      "parent[item]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "find",
+      "parent[parent[item]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "fit",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "fit",
+      "owned[index]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "fit",
+      "row.get(role)",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "fit",
+      "shape.reference[fact_type]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "lay",
+      "atoms[position]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "lay",
+      "fixed.get(theirs, forced.get(theirs, theirs))",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "lay",
+      "forced.get(theirs, theirs)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "lay",
+      "other.get(role)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "load_needs",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "parse_needs",
+      "binding[key]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "parse_needs",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "primitive",
+      "self.index.reference_value_types().get(object_type)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "roles",
+      "dict[str, str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "roles",
+      "self.players[fact_type]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "rows_over",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "run",
+      "dict[str, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "run",
+      "tuple[int, dict[str, Any] | None, str | None]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "given[part]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "list[tuple[int, Any]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "members.get(root, [root])",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "my_parts.get('$' + item[2], ())",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "names[root]",
+      3
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "need['constants'][item[1]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "need['fixed'][item[2]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "other['constants'][item[1]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "other['fixed'][item[2]]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "set[str]",
+      2
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "their_parts.get('$' + item[2], ())",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "settle",
+      "tuple[int, Any]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "term",
+      "constants.get(value, value)",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "value",
+      "set[str]",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "value",
+      "shape.allowed.get(object_type)",
+      1
+    ]
+  ],
+  "result_distinct_rows": 9433,
+  "result_occurrences": 11655
+}

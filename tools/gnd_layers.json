@@ -872,6 +872,9 @@
     "gnd.model_verbalization": {
       "layer": "checking"
     },
+    "gnd.needs": {
+      "layer": "entry"
+    },
     "gnd.patterns": {
       "layer": "model"
     },

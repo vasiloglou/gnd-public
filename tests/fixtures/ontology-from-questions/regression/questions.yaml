@@ -1,0 +1,104 @@
+# The question set of the regression case. Templates name no firm; the
+# instances below are the ones the tests ask. The answers are not here: see
+# the README.
+format: oq-questions-v0
+questions:
+  - id: Q01
+    template: "What was {firm}'s total revenue for {quarter}?"
+    case: "case 1, company grain"
+    instances:
+      - id: Q01-alderbrook-2026-Q3
+        parameters: {firm: Alderbrook Pantry plc, quarter: 2026-Q3}
+  - id: Q02
+    template: "What was {firm}'s revenue for each division for {quarter}?"
+    case: "case 1, division grain"
+    instances:
+      - id: Q02-alderbrook-2026-Q3
+        parameters: {firm: Alderbrook Pantry plc, quarter: 2026-Q3}
+  - id: Q03
+    template: "What was {firm}'s revenue for each region for {quarter}?"
+    case: "case 1, region grain"
+    instances:
+      - id: Q03-alderbrook-2026-Q3
+        parameters: {firm: Alderbrook Pantry plc, quarter: 2026-Q3}
+  - id: Q04
+    template: "What was {firm}'s revenue for each division within each region for {quarter}?"
+    case: "case 1, division-by-region grain"
+    instances:
+      - id: Q04-alderbrook-2026-Q3
+        parameters: {firm: Alderbrook Pantry plc, quarter: 2026-Q3}
+  - id: Q05
+    template: "What was {firm}'s profit for the period for {quarter}?"
+    case: "case 2"
+    instances:
+      - id: Q05-cobwell-2026-Q2
+        parameters: {firm: Cobwell Instruments plc, quarter: 2026-Q2}
+  - id: Q06
+    template: "What profit for {quarter} was attributable to owners of {firm}'s parent?"
+    case: "case 2; the measure missing from the first closed list"
+    instances:
+      - id: Q06-cobwell-2026-Q2
+        parameters: {firm: Cobwell Instruments plc, quarter: 2026-Q2}
+  - id: Q07
+    template: "In which businesses did {firm} acquire stakes, from whom, when was each acquisition announced and completed, and for what consideration?"
+    case: "case 3"
+    instances:
+      - id: Q07-alderbrook
+        parameters: {firm: Alderbrook Pantry plc}
+      - id: Q07-birchmoor
+        parameters: {firm: Birchmoor Haulage plc}
+  - id: Q08
+    template: "What share of {business} did {firm} acquire in each transaction, or, where no share is given, for what amount?"
+    case: "share or amount"
+    instances:
+      - id: Q08-alderbrook-juniper-lane
+        parameters: {firm: Alderbrook Pantry plc, business: Juniper Lane Bakeries Ltd}
+      - id: Q08-birchmoor-fennick-yard
+        parameters: {firm: Birchmoor Haulage plc, business: Fennick Yard Storage Ltd}
+  - id: Q09
+    template: "What is the latest quarter for which {firm} has reported results?"
+    case: "case 4, computed"
+    instances:
+      - id: Q09-alderbrook
+        parameters: {firm: Alderbrook Pantry plc}
+      - id: Q09-birchmoor
+        parameters: {firm: Birchmoor Haulage plc}
+      - id: Q09-cobwell
+        parameters: {firm: Cobwell Instruments plc}
+  - id: Q10
+    template: "What was the revenue for {quarter} of each division named {division}, and which firm does each belong to?"
+    case: "case 5, identity"
+    instances:
+      - id: Q10-retail-2026-Q3
+        parameters: {division: Retail, quarter: 2026-Q3}
+  - id: Q11
+    template: "What was the combined operating profit of {firms} for {quarter}?"
+    case: "combined, across printed scales"
+    instances:
+      - id: Q11-all-2026-Q2
+        parameters:
+          firms: [Alderbrook Pantry plc, Birchmoor Haulage plc, Cobwell Instruments plc]
+          quarter: 2026-Q2
+  - id: Q12
+    template: "Which of {firms} had the largest revenue for {quarter}?"
+    case: "largest of"
+    instances:
+      - id: Q12-all-2026-Q2
+        parameters:
+          firms: [Alderbrook Pantry plc, Birchmoor Haulage plc, Cobwell Instruments plc]
+          quarter: 2026-Q2
+  - id: Q13
+    template: "Which of {firms} grew revenue fastest, in percentage terms, between {quarter1} and {quarter2}?"
+    case: "grew fastest; the absolute change names a different firm"
+    instances:
+      - id: Q13-all-2026-Q1-2026-Q2
+        parameters:
+          firms: [Alderbrook Pantry plc, Birchmoor Haulage plc, Cobwell Instruments plc]
+          quarter1: 2026-Q1
+          quarter2: 2026-Q2
+  - id: Q14
+    template: "How many divisions does {firm} report for {quarter}?"
+    case: "how many"
+    instances:
+      - id: Q14-birchmoor-2026-Q3
+        parameters: {firm: Birchmoor Haulage plc, quarter: 2026-Q3}

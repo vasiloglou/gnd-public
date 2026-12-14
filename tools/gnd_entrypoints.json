@@ -307,6 +307,11 @@
       "reason": "release-0.3.0 RN0 (D1): the Ossie import command is a thin adapter that calls plan_ossie_import and publishes its files; this exact dependency publishes the model and loss report as new files without overwriting. Recorded after PR 160."
     },
     {
+      "source": "gnd.commands.checking",
+      "target": "gnd.needs",
+      "reason": "The needs round-trip check is an entry-layer reader over the public check API; the command adapter only prints its report."
+    },
+    {
       "source": "gnd.commands.export",
       "target": "gnd.artifacts",
       "reason": "release-0.3.0 RN0 (D1): the Ossie export command is a thin adapter that calls render_ossie and publishes its files; this exact dependency supplies the ArtifactError refusal of an unwritable output. Recorded after PR 160."

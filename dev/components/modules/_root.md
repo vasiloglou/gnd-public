@@ -462,7 +462,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 159 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 163 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -563,18 +563,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DerivationFinding` | class(BaseModel) | 97 | One missing or offending row in a structured derivation claim. |
-| `DerivationVerdict` | class(BaseModel) | 105 | One alethic comparison obligation for one derived fact type. |
-| `JoinDisconnectedError` | class(Exception) | 161 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 278 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2169 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2205 | (no docstring) |
-| `StructuredExtensionView` | class | 2235 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2293 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2551 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2722 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2749 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3149 | Validated effective facts for applicability, using the checker policies. |
+| `DerivationFinding` | class(BaseModel) | 98 | One missing or offending row in a structured derivation claim. |
+| `DerivationVerdict` | class(BaseModel) | 106 | One alethic comparison obligation for one derived fact type. |
+| `JoinDisconnectedError` | class(Exception) | 162 | The referenced fact types cannot be chained through shared anchor object |
+| `RelationUnavailable` | class | 279 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2192 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2228 | (no docstring) |
+| `StructuredExtensionView` | class | 2258 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2316 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2574 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2745 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2772 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3172 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -818,6 +818,19 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | `RuleVerbalization` | class | 760 | One derived fact type's rule, rendered or reported as not renderable. |
 | `check_fact_type_selection(fact_types) -> None` | function | 769 | The one argument check for a fact-type selection: None or a list or tuple of str. |
 | `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 778 | Render each selected derived fact type's rule in stable id order. |
+
+## gnd.needs — `src/gnd/needs.py`
+Components: check.needs_round_trip
+Typed needs files and the round-trip check of a need's binding.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `NeedsError` | class(ValueError) | 40 | A needs file this reader refuses, with the JSON path of the fault. |
+| `parse_needs(document) -> dict[str, Any]` | function | 141 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
+| `check_need(shape, need, needs, evaluate, *, skip, protected) -> dict[str, Any]` | function | 815 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
+| `load_needs(path) -> dict[str, Any]` | function | 948 | The needs file at PATH, read under the size cap; raises NeedsError. |
+| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 969 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
+| `run(model, needs, *, population) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1077 | ``check`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import

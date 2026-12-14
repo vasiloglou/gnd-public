@@ -1,0 +1,20 @@
+{
+  "document": "04-profit-attribution.md",
+  "object_types": [],
+  "fact_types": [],
+  "subtype_links": [],
+  "constraints": [],
+  "derived_fact_types": [],
+  "open_questions": [
+    {
+      "step": 6,
+      "note": "SPECIFICATION GAP: the measure profit attributable to owners of the parent is not in the closed list of reported measures. The round is held until the list is amended.",
+      "quote": "A firm reports the profit attributable to owners of the parent for a period"
+    },
+    {
+      "step": 3,
+      "note": "How is the latest reported quarter computed?",
+      "quote": "It is computed from the reported figures and is printed in no report"
+    }
+  ]
+}

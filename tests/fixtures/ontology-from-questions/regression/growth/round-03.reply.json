@@ -1,0 +1,232 @@
+{
+  "document": "03-transactions.md",
+  "object_types": [
+    {
+      "id": "business",
+      "name": "Business",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "business_name"
+      },
+      "quote": "A firm may acquire a stake in a business"
+    },
+    {
+      "id": "business_name",
+      "name": "BusinessName",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A business is identified by its registered name"
+    },
+    {
+      "id": "transaction_date",
+      "name": "TransactionDate",
+      "kind": "value",
+      "primitive": "Date",
+      "quote": "An acquisition is announced on its announcement date and completed on its completion date"
+    },
+    {
+      "id": "share",
+      "name": "Share",
+      "kind": "value",
+      "primitive": "Decimal",
+      "quote": "An acquisition may state the share of the business acquired, as a percentage"
+    },
+    {
+      "id": "registry_number",
+      "name": "RegistryNumber",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A business has a registry number"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "firm_acquired_stake_in_business_on",
+      "reading": "{Firm} acquired a stake in {Business} on {TransactionDate}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "transaction_date",
+          "role_name": "date"
+        }
+      ],
+      "quote": "A firm may acquire a stake in a business"
+    },
+    {
+      "id": "business_acquisition_consideration",
+      "reading": "{Business} was acquired for {Amount}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "amount",
+          "role_name": "amount"
+        }
+      ],
+      "quote": "The consideration is the amount paid for the stake"
+    },
+    {
+      "id": "firm_acquired_share_of_business",
+      "reading": "{Firm} acquired {Share} of {Business}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "share",
+          "role_name": "share"
+        },
+        {
+          "object_type": "business",
+          "role_name": "business"
+        }
+      ],
+      "quote": "An acquisition may state the share of the business acquired, as a percentage"
+    },
+    {
+      "id": "firm_holds_stake_in_business",
+      "reading": "{Firm} holds a stake in {Business}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "business",
+          "role_name": "business"
+        }
+      ],
+      "quote": "the firm holds a stake in the business"
+    },
+    {
+      "id": "business_is_investee_of_firm",
+      "reading": "{Business} is an investee of {Firm}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        }
+      ],
+      "quote": "the business is an investee of the firm"
+    },
+    {
+      "id": "acquisition_announced_on",
+      "reading": "the acquisition of {Business} was announced on {TransactionDate}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "transaction_date",
+          "role_name": "date"
+        }
+      ],
+      "quote": "An acquisition is announced on its announcement date and completed on its completion date"
+    },
+    {
+      "id": "acquisition_completed_on",
+      "reading": "the acquisition of {Business} was completed on {TransactionDate}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "transaction_date",
+          "role_name": "date"
+        }
+      ],
+      "quote": "An acquisition is announced on its announcement date and completed on its completion date"
+    },
+    {
+      "id": "business_acquisition_dated",
+      "reading": "the acquisition of {Business} is dated {TransactionDate}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "transaction_date",
+          "role_name": "date"
+        }
+      ],
+      "quote": "An acquisition is announced on its announcement date and completed on its completion date"
+    },
+    {
+      "id": "business_has_registry_number",
+      "reading": "{Business} has {RegistryNumber}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "registry_number",
+          "role_name": "registry_number"
+        }
+      ],
+      "quote": "A business has a registry number"
+    },
+    {
+      "id": "business_registry_number_figure",
+      "reading": "{Business} reports the figure {RegistryNumber}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "registry_number",
+          "role_name": "registry_number"
+        }
+      ],
+      "quote": "A business has a registry number"
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "firm_acquired_stake_in_business_on",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "business"
+        ]
+      },
+      "cue": "one business",
+      "quote": "it has one acquirer, one business, one seller",
+      "rationale": "The text gives each acquisition one business, read here as a business being acquired at most once."
+    }
+  ],
+  "derived_fact_types": [],
+  "open_questions": [
+    {
+      "step": 3,
+      "note": "Is the seller always a firm?",
+      "quote": "The seller is not always a firm"
+    },
+    {
+      "step": 6,
+      "note": "Is the registry number ever printed as an amount?",
+      "quote": "which is an identifier and is never an amount"
+    }
+  ]
+}

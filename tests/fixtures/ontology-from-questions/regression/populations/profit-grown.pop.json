@@ -1,0 +1,19 @@
+{
+  "population": {
+    "model": "../grown/model.orm.yaml",
+    "model_id": "urn:example:oq-regression",
+    "source": "fixture",
+    "covers": [
+      "firm_reports_profit_attributable_to_owners"
+    ]
+  },
+  "facts": {
+    "firm_reports_profit_attributable_to_owners": [
+      {
+        "firm": "Cobwell Instruments plc",
+        "period": "2026-Q2",
+        "amount": "1402500"
+      }
+    ]
+  }
+}

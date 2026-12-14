@@ -1,0 +1,35 @@
+{
+  "population": {
+    "model": "../grown/model.orm.yaml",
+    "model_id": "urn:example:oq-regression",
+    "source": "fixture",
+    "covers": [
+      "business_acquisition_consideration",
+      "firm_acquired_stake_in_business_on"
+    ]
+  },
+  "facts": {
+    "business_acquisition_consideration": [
+      {
+        "business": "Juniper Lane Bakeries Ltd",
+        "amount": "12.0"
+      },
+      {
+        "business": "Juniper Lane Bakeries Ltd",
+        "amount": "20.5"
+      }
+    ],
+    "firm_acquired_stake_in_business_on": [
+      {
+        "firm": "Alderbrook Pantry plc",
+        "business": "Juniper Lane Bakeries Ltd",
+        "date": "2026-02-14"
+      },
+      {
+        "firm": "Alderbrook Pantry plc",
+        "business": "Juniper Lane Bakeries Ltd",
+        "date": "2026-08-03"
+      }
+    ]
+  }
+}

@@ -36,6 +36,7 @@ from gnd.model import _validation as model_validation
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 from gnd.population import Population
+from gnd.semantic_ir import Scalar as CanonicalScalar
 from gnd.terms import (
     DEFAULT_LIMITS,
     MEMBERSHIP_OPERATORS,
@@ -1324,6 +1325,23 @@ def _extended_numeric(analysis):
             and analysis.value_primitive in exact_numbers.EXTENDED_AGGREGATES)
 
 
+def _temporal_extreme(function: str, primitive: str, inputs: list) -> Any:
+    """The earliest or latest Date or DateTime of one aggregate group, as its input text.
+
+    Values are ordered by the day or the instant ``canonical_scalar`` reads,
+    never as text. Two texts of one instant tie, and the one that sorts first
+    is returned, so the result does not depend on row order. A group that
+    mixes values with and without a UTC offset has no order.
+    """
+    scalars = [values.canonical_scalar(value, primitive) if isinstance(value, str) else None for value in inputs]
+    if any(not isinstance(scalar, CanonicalScalar) for scalar in scalars):
+        return RelationUnavailable("<aggregate>", "aggregate:invalid-temporal", {})
+    if len({scalar.kind for scalar in scalars}) > 1:
+        return RelationUnavailable("<aggregate>", "aggregate:mixed-offset", {})
+    sign = 1 if function == "min" else -1
+    return min(scalars, key=lambda scalar: (sign * scalar.num, scalar.token)).token
+
+
 def _aggregate_bindings(
     rule: dict[str, Any],
     bindings: Sequence[Mapping[str, Scalar]],
@@ -1447,6 +1465,11 @@ def _aggregate_bindings(
         if function == "count":
             result: Any = len(values)
             work.aggregate_exact_operations += 1
+        elif numeric_kind in model_validation.ORDERED_TEMPORAL_PRIMITIVES:
+            result = _temporal_extreme(function, numeric_kind, values)
+            if isinstance(result, RelationUnavailable):
+                return [], result
+            work.aggregate_exact_operations += max(0, len(values) - 1)
         else:
             numbers: list[Fraction] = []
             for value in values:

@@ -1,0 +1,558 @@
+# The data each question needs, in the provisional format of this phase.
+#
+# One entry per need. `parts` are what the question reads; a part marked
+# `parameter: true` takes its value from the question. `constants` are fixed
+# values the need filters on. `as_grown` is the accounting the first growth
+# produced: the fact types it says hold the need, and the same binding written
+# as a structured derivation over grown/model.orm.yaml. `repaired` binds the
+# same need to repaired/model.orm.yaml. A binding is a derivation rule without
+# its fact type: `body`, optional `negate`, and `head`, or alternative
+# `clauses`. `head_types` names the object type of a head role that no body
+# role fixes. `computed_attempt` is a binding the grower tried and gave up.
+# A repaired head may carry a role beyond the parts: the key that joins one need
+# of a question to another (`acquisition`), or the name a question gives for an
+# entity (`division_name`).
+# `part_roles` names the head role that carries a part where the role is not
+# named after the part.
+format: oq-needs-v0
+needs:
+  - id: N01-total-revenue
+    question: Q01
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: revenue}
+    grain: company
+    rows_per_instance: 1
+    as_grown:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_amount]
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {firm: $firm, period: $period, amount: $amount}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount]
+      constants: {scope: company}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: company}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {firm: $firm, period: $period, amount: $amount}
+  - id: N02-division-revenue
+    question: Q02
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: division, kind: entity}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: revenue}
+    grain: division
+    rows_per_instance: many
+    as_grown:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_amount, observation_for_division]
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $division}
+      head: {firm: $firm, period: $period, amount: $amount, division: $division}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount, observation_for_division, division_has_name]
+      constants: {scope: division}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: division}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $d}
+        - fact_type: division_has_name
+          bind: {division: $d, name: $division}
+      head: {firm: $firm, period: $period, amount: $amount, division: $d, division_name: $division}
+  - id: N03-region-revenue
+    question: Q03
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: region, kind: entity}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: revenue}
+    grain: region
+    rows_per_instance: many
+    as_grown:
+      fact_types: [division_of_firm, observation_for_period, observation_has_measure, observation_for_region, observation_has_amount]
+      body:
+        - fact_type: division_of_firm
+          bind: {division: $d, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_for_region
+          bind: {observation: $o, region: $region}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {firm: $firm, period: $period, amount: $amount, region: $region}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount, observation_for_region]
+      constants: {scope: region}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: region}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_for_region
+          bind: {observation: $o, region: $region}
+      head: {firm: $firm, period: $period, amount: $amount, region: $region}
+  - id: N04-division-region-revenue
+    question: Q04
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: division, kind: entity}
+      - {name: region, kind: entity}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: revenue}
+    grain: division_by_region
+    rows_per_instance: many
+    as_grown:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_amount, observation_for_division]
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $division}
+      head: {firm: $firm, period: $period, amount: $amount, division: $division}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount, observation_for_division, division_has_name, observation_for_region]
+      constants: {scope: division_by_region}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: division_by_region}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $d}
+        - fact_type: division_has_name
+          bind: {division: $d, name: $division}
+        - fact_type: observation_for_region
+          bind: {observation: $o, region: $region}
+      head: {firm: $firm, period: $period, amount: $amount, division: $d, region: $region, division_name: $division}
+  - id: N05-profit-for-period
+    question: Q05
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: profit_for_period}
+    grain: company
+    rows_per_instance: 1
+    as_grown:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_amount]
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: profit_for_period}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {firm: $firm, period: $period, amount: $amount}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount, firm_has_no_non_controlling_interests_for]
+      constants: {scope: company}
+      clauses:
+        - body:
+            - fact_type: observation_of_firm
+              bind: {observation: $o, firm: $firm}
+            - fact_type: observation_for_period
+              bind: {observation: $o, period: $period}
+            - fact_type: observation_has_measure
+              bind: {observation: $o, measure: profit_for_period}
+            - fact_type: observation_has_scope
+              bind: {observation: $o, scope: company}
+            - fact_type: observation_has_amount
+              bind: {observation: $o, amount: $amount}
+        - body:
+            - fact_type: observation_of_firm
+              bind: {observation: $o, firm: $firm}
+            - fact_type: observation_for_period
+              bind: {observation: $o, period: $period}
+            - fact_type: observation_has_measure
+              bind: {observation: $o, measure: profit_attributable_to_owners}
+            - fact_type: observation_has_scope
+              bind: {observation: $o, scope: company}
+            - fact_type: observation_has_amount
+              bind: {observation: $o, amount: $amount}
+            - fact_type: firm_has_no_non_controlling_interests_for
+              bind: {firm: $firm, period: $period}
+      head: {firm: $firm, period: $period, amount: $amount}
+  - id: N06-attributable-profit
+    question: Q06
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: profit_attributable_to_owners}
+    grain: company
+    rows_per_instance: 1
+    as_grown:
+      fact_types: [firm_reports_profit_attributable_to_owners]
+      body:
+        - fact_type: firm_reports_profit_attributable_to_owners
+          bind: {firm: $firm, period: $period, amount: $amount}
+      head: {firm: $firm, period: $period, amount: $amount}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount]
+      constants: {scope: company}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: profit_attributable_to_owners}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: company}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {firm: $firm, period: $period, amount: $amount}
+  - id: N07-acquisition
+    question: Q07
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: business, kind: entity}
+      - {name: completed, kind: value, primitive: Date}
+      - {name: consideration, kind: value, primitive: Decimal}
+    grain: acquisition
+    rows_per_instance: many
+    as_grown:
+      fact_types: [firm_acquired_stake_in_business_on, business_acquisition_consideration]
+      body:
+        - fact_type: firm_acquired_stake_in_business_on
+          bind: {firm: $firm, business: $business, date: $completed}
+        - fact_type: business_acquisition_consideration
+          bind: {business: $business, amount: $consideration}
+      head: {firm: $firm, business: $business, completed: $completed, consideration: $consideration}
+    repaired:
+      fact_types: [acquisition_by_firm, acquisition_of_business, acquisition_completed_on, acquisition_has_consideration]
+      body:
+        - fact_type: acquisition_by_firm
+          bind: {acquisition: $a, acquirer: $firm}
+        - fact_type: acquisition_of_business
+          bind: {acquisition: $a, business: $business}
+        - fact_type: acquisition_completed_on
+          bind: {acquisition: $a, date: $completed}
+        - fact_type: acquisition_has_consideration
+          bind: {acquisition: $a, amount: $consideration}
+      head: {acquisition: $a, firm: $firm, business: $business, completed: $completed, consideration: $consideration}
+  - id: N07a-completion-date
+    question: Q07
+    parts:
+      - {name: business, kind: entity}
+      - {name: completed, kind: value, primitive: Date}
+    grain: acquisition
+    rows_per_instance: many
+    as_grown:
+      fact_types: [business_acquisition_dated]
+      body:
+        - fact_type: business_acquisition_dated
+          bind: {business: $business, date: $completed}
+      head: {business: $business, completed: $completed}
+    repaired:
+      fact_types: [acquisition_of_business, acquisition_completed_on]
+      body:
+        - fact_type: acquisition_of_business
+          bind: {acquisition: $a, business: $business}
+        - fact_type: acquisition_completed_on
+          bind: {acquisition: $a, date: $completed}
+      head: {acquisition: $a, business: $business, completed: $completed}
+  - id: N07b-announcement-date
+    question: Q07
+    parts:
+      - {name: business, kind: entity}
+      - {name: announced, kind: value, primitive: Date}
+    grain: acquisition
+    rows_per_instance: many
+    as_grown:
+      fact_types: [business_acquisition_dated]
+      body:
+        - fact_type: business_acquisition_dated
+          bind: {business: $business, date: $announced}
+      head: {business: $business, announced: $announced}
+    repaired:
+      fact_types: [acquisition_of_business, acquisition_announced_on]
+      body:
+        - fact_type: acquisition_of_business
+          bind: {acquisition: $a, business: $business}
+        - fact_type: acquisition_announced_on
+          bind: {acquisition: $a, date: $announced}
+      head: {acquisition: $a, business: $business, announced: $announced}
+  - id: N07c-seller
+    question: Q07
+    parts:
+      - {name: business, kind: entity}
+      - {name: seller, kind: value, primitive: String}
+    grain: acquisition
+    rows_per_instance: many
+    as_grown:
+      fact_types: [business_is_investee_of_firm]
+      body:
+        - fact_type: business_is_investee_of_firm
+          bind: {business: $business, firm: $seller}
+      head: {business: $business, seller: $seller}
+    repaired:
+      fact_types: [acquisition_of_business, acquisition_from_seller]
+      body:
+        - fact_type: acquisition_of_business
+          bind: {acquisition: $a, business: $business}
+        - fact_type: acquisition_from_seller
+          bind: {acquisition: $a, seller: $seller}
+      head: {acquisition: $a, business: $business, seller: $seller}
+  - id: N08-share-or-amount
+    question: Q08
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: business, kind: entity, parameter: true}
+      - {name: completed, kind: value, primitive: Date}
+      - {name: share, kind: value, primitive: Decimal}
+      - {name: amount, kind: value, primitive: Decimal}
+    one_of: [share, amount]
+    grain: acquisition
+    rows_per_instance: many
+    as_grown:
+      fact_types: [firm_acquired_share_of_business]
+      body:
+        - fact_type: firm_acquired_share_of_business
+          bind: {firm: $firm, share: $share, business: $business}
+      head: {firm: $firm, business: $business, share: $share}
+    repaired:
+      fact_types: [acquisition_by_firm, acquisition_of_business, acquisition_completed_on, acquisition_has_share, acquisition_has_consideration, acquisition_states_share]
+      part_roles: {share: quantity, amount: quantity}
+      clauses:
+        - body:
+            - fact_type: acquisition_by_firm
+              bind: {acquisition: $a, acquirer: $firm}
+            - fact_type: acquisition_of_business
+              bind: {acquisition: $a, business: $business}
+            - fact_type: acquisition_completed_on
+              bind: {acquisition: $a, date: $completed}
+            - fact_type: acquisition_has_share
+              bind: {acquisition: $a, share: $share}
+          head: {firm: $firm, business: $business, completed: $completed, basis: share, quantity: $share}
+        - body:
+            - fact_type: acquisition_by_firm
+              bind: {acquisition: $a, acquirer: $firm}
+            - fact_type: acquisition_of_business
+              bind: {acquisition: $a, business: $business}
+            - fact_type: acquisition_completed_on
+              bind: {acquisition: $a, date: $completed}
+            - fact_type: acquisition_has_consideration
+              bind: {acquisition: $a, amount: $amount}
+          negate:
+            - fact_type: acquisition_states_share
+              bind: {acquisition: $a}
+          head: {firm: $firm, business: $business, completed: $completed, basis: amount, quantity: $amount}
+      head_types: {basis: quantity_basis}
+  - id: N09-latest-quarter
+    question: Q09
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String}
+    grain: company
+    rows_per_instance: 1
+    as_grown:
+      fact_types: [firm_latest_reported_period]
+      body:
+        - fact_type: firm_latest_reported_period
+          bind: {firm: $firm, period: $period}
+      head: {firm: $firm, period: $period}
+      computed_attempt:
+        body:
+          - fact_type: observation_of_firm
+            bind: {observation: $o, firm: $firm}
+          - fact_type: observation_for_period_ending
+            bind: {observation: $o, period_end: $end}
+        aggregate:
+          fn: max
+          of: $end
+          over: [$o]
+          as: $latest
+        head: {firm: $firm, period_end: $latest}
+        head_types: {period_end: period_end}
+    repaired:
+      fact_types: [firm_latest_reported_period]
+      body:
+        - fact_type: firm_latest_reported_period
+          bind: {firm: $firm, period: $period}
+      head: {firm: $firm, period: $period}
+  - id: N10-division-by-name
+    question: Q10
+    parts:
+      - {name: division, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: firm, kind: entity}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: revenue}
+    grain: division
+    rows_per_instance: many
+    as_grown:
+      fact_types: [observation_for_division, division_of_firm, observation_for_period, observation_has_measure, observation_has_amount]
+      body:
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $division}
+        - fact_type: division_of_firm
+          bind: {division: $division, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {division: $division, period: $period, firm: $firm, amount: $amount}
+    repaired:
+      fact_types: [observation_for_division, division_has_name, division_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount]
+      constants: {scope: division}
+      body:
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $d}
+        - fact_type: division_has_name
+          bind: {division: $d, name: $division}
+        - fact_type: division_of_firm
+          bind: {division: $d, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: revenue}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: division}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+      head: {division: $d, period: $period, firm: $firm, amount: $amount, division_name: $division}
+  - id: N11-scaled-operating-profit
+    question: Q11
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+      - {name: power, kind: value, primitive: Decimal}
+    constants: {measure: operating_profit}
+    grain: company
+    rows_per_instance: 1
+    as_grown:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_amount, observation_in_scale, scale_has_exponent, exponent_has_power]
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: operating_profit}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_in_scale
+          bind: {observation: $o, scale: $scale}
+        - fact_type: scale_has_exponent
+          bind: {scale: $scale, exponent: $exponent}
+        - fact_type: exponent_has_power
+          bind: {exponent: $exponent, power: $power}
+      head: {firm: $firm, period: $period, amount: $amount, power: $power}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_measure, observation_has_scope, observation_has_amount, observation_in_scale, scale_has_exponent, exponent_has_power]
+      constants: {scope: company}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_measure
+          bind: {observation: $o, measure: operating_profit}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: company}
+        - fact_type: observation_has_amount
+          bind: {observation: $o, amount: $amount}
+        - fact_type: observation_in_scale
+          bind: {observation: $o, scale: $scale}
+        - fact_type: scale_has_exponent
+          bind: {scale: $scale, exponent: $exponent}
+        - fact_type: exponent_has_power
+          bind: {exponent: $exponent, power: $power}
+      head: {firm: $firm, period: $period, amount: $amount, power: $power}
+  - id: N14-divisions-reported
+    question: Q14
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: division, kind: entity}
+    grain: division
+    rows_per_instance: many
+    as_grown:
+      fact_types: [observation_of_firm, observation_for_period, observation_for_division]
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $division}
+      head: {firm: $firm, period: $period, division: $division}
+    repaired:
+      fact_types: [observation_of_firm, observation_for_period, observation_has_scope, observation_for_division, division_has_name]
+      constants: {scope: division}
+      body:
+        - fact_type: observation_of_firm
+          bind: {observation: $o, firm: $firm}
+        - fact_type: observation_for_period
+          bind: {observation: $o, period: $period}
+        - fact_type: observation_has_scope
+          bind: {observation: $o, scope: division}
+        - fact_type: observation_for_division
+          bind: {observation: $o, division: $d}
+        - fact_type: division_has_name
+          bind: {division: $d, name: $division}
+      head: {firm: $firm, period: $period, division: $d, division_name: $division}

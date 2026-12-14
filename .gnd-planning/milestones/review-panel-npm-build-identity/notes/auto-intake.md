@@ -88,3 +88,19 @@ check exits 0 with observed usage before recording completion. No hook
 changes or additional delegation were made. The intake at `cfdf7dfb`
 remains the basis of the spec ruling. The owner requested upstream
 tracking of unattended execution in [dev-tools #145](https://github.com/vasiloglou/dev-tools/issues/145).
+
+## Phase 1 driver and live entry · 2026-12-13
+
+The owner selected “Authorize the Codex driver for #18” in the same chat
+after the main checkout again recorded the prompt. The authorization
+covers one saved Codex CLI driver rooted in the issue 430 worktree,
+including any needed repair turns. Reuse the existing native hooks and
+the same private journal. Keep settings unchanged, verify each entry
+and completion, and archive the helper after its work and verification.
+All other scope limits remain in force.
+
+Arming the linked checkout for implementation exited 0. In the new
+driver's own turn the live check above exited 0 before edits. The
+coordinator independently checked the same driver and obtained the
+same run identifier. The completion check remains pending until that
+turn ends. No main-checkout observations count toward phase 1.

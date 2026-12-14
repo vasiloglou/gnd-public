@@ -1,0 +1,16 @@
+{
+  "N01": {"check":"build-unverified", "current":false, "npm":[], "after":"build-unverified", "all_current":false, "exit":1},
+  "N02": {"check":"current", "current":true, "npm":[], "after":"current", "all_current":true, "exit":0},
+  "N03": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N04": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N05": {"check":"build-unverified", "current":false, "npm":[["@openai/codex@latest"]], "after":"build-unverified", "all_current":false, "exit":1},
+  "N06": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N07": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N08": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N09": {"check":"mismatch", "current":false, "npm":[["@openai/codex@latest","@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N10": {"check":"current", "current":false, "npm":[], "after":"current", "all_current":true, "exit":0},
+  "N11": {"check":"build-unverified", "current":false, "npm":[], "after":"current", "all_current":true, "exit":0},
+  "N12": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"mismatch", "all_current":false, "exit":1},
+  "N13": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0},
+  "N14": {"check":"mismatch", "current":false, "npm":[["@moonshot-ai/kimi-code@latest"]], "after":"current", "all_current":true, "exit":0}
+}

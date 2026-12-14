@@ -1,0 +1,16 @@
+{
+  "N01": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3-rc.1"},
+  "N02": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3-rc.1+build.5"},
+  "N03": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3-rc.1+build.6"},
+  "N04": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.4"},
+  "N05": {"reviewer":"gemini", "inventory":"10.20.30+Linux-x86.001", "banner":"Gemini CLI 10.20.30+Linux-x86.001 (arm64)", "registry":"10.20.30", "peer_latest":"2.0.0"},
+  "N06": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3-rc.1+Build.5"},
+  "N07": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+different", "registry":"1.2.3-rc.1"},
+  "N08": {"reviewer":"kimi", "inventory":"1.2.3-rc.1", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3-rc.1"},
+  "N09": {"reviewer":"kimi", "inventory":"1.2.3-rc.1+build.5", "banner":"kimi 1.2.3-rc.1+build.5", "registry":"1.2.3", "peer_latest":"2.0.0"},
+  "N10": {"reviewer":"qwen", "inventory":"3.2.1", "banner":"qwen 3.2.1", "registry":"3.2.1", "route_active":false},
+  "N11": {"reviewer":"kimi", "inventory":"1.2.3+arm.2", "banner":"kimi 1.2.3+arm.2", "registry":"1.2.3", "registry_after":"1.2.3+arm.2"},
+  "N12": {"reviewer":"kimi", "inventory":"1.2.3", "banner":"kimi 1.2.3", "registry":"1.2.4", "install_effect":"unchanged"},
+  "N13": {"reviewer":"kimi", "inventory":"1.2.3+build.5", "banner":"version unavailable", "registry":"1.2.3"},
+  "N14": {"reviewer":"kimi", "inventory":"1.2.3", "banner":"kimi 1.2.3", "registry":"1.2.3+build.5"}
+}

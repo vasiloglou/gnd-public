@@ -2,16 +2,32 @@
 
 Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
 0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.7.2 is a GitHub
+tag only and is not published on the package index. Version 0.7.3 is a GitHub
 tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased
+## 0.7.3 (tagged 2026-12-14, not published on PyPI)
+
+Soufflé exports now support Integer filters in derivation rules when GND can
+prove that every intermediate value fits in a signed 64-bit integer. The
+[elapsed time example](runtimes/souffle.md#filter-spans-by-elapsed-time)
+shows how to select tasks that last at least three seconds.
 
 When assurance evidence is unavailable, `gnd.api.check` and
 `EvaluationSession.check` now skip the package scan for producer identity.
 See [Check a stream of populations](reference/python-api.md#check-a-stream-of-populations)
 for a generator example and details on when GND still scans the package.
+
+The review panel updater preserves pre-release and build identifiers. When
+the installed package and executable agree on a build but npm lists only the
+base release, the updater reports `build-unverified` and skips reinstallation.
+
+Install this tag with the following command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.3"
+```
 
 ## 0.7.2 (tagged 2026-12-03, not published on PyPI)
 

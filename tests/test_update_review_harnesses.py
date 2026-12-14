@@ -487,3 +487,77 @@ def test_npm_unadvertised_build_is_not_confirmed_current(
     assert entry["installed"] == entry["latest"] == version
     assert entry["command_version"] == f"kimi {banner_version}"
     assert entry["current"] is False
+
+
+@pytest.mark.parametrize(
+    ("advertised", "banner", "unverified", "should_install"),
+    [
+        ("1.2.3-rc.1", "1.2.3-rc.1+linux.5", True, False),
+        ("1.2.3-rc.1+linux.5", "1.2.3-rc.1+linux.5", False, False),
+        ("1.2.3-rc.1+linux.6", "1.2.3-rc.1+linux.5", False, True),
+        ("1.2.3", "1.2.3-rc.1+linux.5", False, True),
+        ("1.2.3-rc.1", "1.2.3-rc.1+different", False, True),
+    ],
+)
+def test_npm_check_and_apply_build_identity(
+    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    capsys: pytest.CaptureFixture[str], advertised: str, banner: str,
+    unverified: bool, should_install: bool,
+) -> None:
+    commands = {"npm": "/bin/npm"}
+    installed = {}
+    versions = {}
+    banners = {}
+    installs = []
+    for harness in updater.HARNESSES:
+        executable = tmp_path / harness.npm_package / "cli"
+        executable.parent.mkdir(parents=True)
+        executable.touch()
+        commands[harness.command] = str(executable)
+        installed[harness.npm_package] = "1.0.0"
+        versions[harness.npm_package] = "1.0.0"
+        banners[str(executable)] = "1.0.0"
+    kimi = next(h for h in updater.HARNESSES if h.reviewer == "kimi")
+    codex = next(h for h in updater.HARNESSES if h.reviewer == "codex")
+    installed[kimi.npm_package] = "1.2.3-rc.1+linux.5"
+    versions[kimi.npm_package] = advertised
+    versions[codex.npm_package] = "2.0.0"
+    banners[commands[kimi.command]] = f"kimi {banner}"
+
+    def install(argv, *, timeout):
+        assert argv[:3] == ("/bin/npm", "install", "-g")
+        installs.extend(argv[3:])
+        for h in updater.HARNESSES:
+            if h.npm_package + "@latest" in argv[3:]:
+                installed[h.npm_package] = versions[h.npm_package]
+                banners[commands[h.command]] = versions[h.npm_package]
+        return subprocess.CompletedProcess(argv, 0, b"", b"")
+
+    monkeypatch.setattr(updater.shutil, "which", commands.get)
+    monkeypatch.setattr(updater, "_text", lambda _: str(tmp_path))
+    monkeypatch.setattr(updater, "_npm_inventory", lambda _: installed.copy())
+    monkeypatch.setattr(updater, "_npm_latest", lambda _, package: versions[package])
+    monkeypatch.setattr(updater, "_command_version", banners.__getitem__)
+    monkeypatch.setattr(updater, "_qwen_openrouter_status", lambda: {"active": True})
+    monkeypatch.setattr(updater, "_select_qwen_openrouter", lambda: None)
+    monkeypatch.setattr(updater, "_run", install)
+
+    assert updater.main(["--check"]) == 0
+    observed = json.loads(capsys.readouterr().out)["after"]["kimi"]
+    assert observed["installed"] == "1.2.3-rc.1+linux.5"
+    assert observed["command_version"] == f"kimi {banner}"
+    assert observed["latest"] == advertised
+    assert (observed.get("version_status") == "build-unverified") is unverified
+    assert not installs
+
+    assert updater.main(["--apply"]) == (1 if unverified else 0)
+    result = json.loads(capsys.readouterr().out)
+    assert set(installs) == {codex.npm_package + "@latest"} | (
+        {kimi.npm_package + "@latest"} if should_install else set()
+    )
+    assert result["after"]["codex"]["current"]
+    assert result["all_current"] is (not unverified)
+    if unverified:
+        assert result["after"]["kimi"] == observed
+        assert "kimi" in result["error"]
+        assert "build" in result["error"]

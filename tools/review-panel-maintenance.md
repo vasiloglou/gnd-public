@@ -53,6 +53,14 @@ reviewed and pinned** (see below), and then verifies every resolved command. It 
 OpenRouter route described below. Retain its complete before/after JSON in the work
 log. A partial or unverifiable update is a failure; do not call it current.
 
+For npm packages, `--check` reports the installed version, executable banner, and
+registry version. If the first two agree and the registry omits only the build
+suffix, the entry reports `version_status: build-unverified` and `current: false`.
+A successful inspection exits 0. During `--apply`, the updater skips npm installs
+for both exact matches and unverified builds, updates packages with a version
+mismatch, selects the Qwen route, and checks the results again. If verification
+still fails, it prints the before/after report with the reason and exits 1.
+
 ### The native-Kimi installer must be pinned before it will run
 
 Native Kimi is installed by piping `https://code.kimi.com/kimi-code/install.sh` into

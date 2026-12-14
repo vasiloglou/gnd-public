@@ -532,6 +532,7 @@ _INPUTS = {
 _INSTALLER = b"inert test bytes"
 _KIMI = "@moonshot-ai/kimi-code@latest"
 _CODEX = "@openai/codex@latest"
+_KIMI_INSTALL = (("/bin/npm", "install", "-g", _KIMI), None)
 
 
 def _offline_panel(
@@ -565,15 +566,25 @@ def _offline_panel(
     banners[target] = sample.banner
     versions[target] = sample.registry
 
-    def inventory(npm):
+    def npm_text(argv):
+        if argv == ("/bin/npm", "root", "-g"):
+            return str(tmp_path)
+        assert argv == ("/bin/npm", "ls", "-g", "--depth=0", "--json")
         events.append("inventory")
         if reads and sample.failure == "refresh":
             raise updater.UpdateError("inventory refresh failed")
+        if reads and sample.failure == "malformed":
+            return '{"dependencies":[]}'
         if reads and sample.registry_after:
             versions[target] = sample.registry_after
+        dependencies = {
+            pkg: {"version": installed[name]} for name, pkg in packages.items()
+            if not (sample.native and name == "kimi")
+        }
+        if reads and sample.failure == "source":
+            del dependencies[packages[target]]
         reads.append({name: (installed[name], banners[name], versions[name]) for name in packages})
-        return {pkg: installed[name] for name, pkg in packages.items()
-                if not (sample.native and name == "kimi")}
+        return json.dumps({"dependencies": dependencies})
 
     def install(argv, **kwargs):
         events.append((argv, kwargs["input"]))
@@ -607,8 +618,7 @@ def _offline_panel(
     digest = hashlib.sha256(_INSTALLER).hexdigest() if sample.failure != "pin" else "0" * 64
     monkeypatch.setattr(updater, "NATIVE_KIMI_INSTALLER_SHA256", digest)
     monkeypatch.setattr(updater.shutil, "which", commands.get)
-    monkeypatch.setattr(updater, "_text", lambda _: str(tmp_path))
-    monkeypatch.setattr(updater, "_npm_inventory", inventory)
+    monkeypatch.setattr(updater, "_text", npm_text)
     monkeypatch.setattr(updater, "_npm_latest", lambda _, package: versions[by_package[package]])
     monkeypatch.setattr(updater, "_command_version", lambda path: banners[by_path[path]])
     monkeypatch.setattr(updater, "_https_bytes", fetch)
@@ -622,6 +632,8 @@ def _assert_failure(report: dict[str, Any], cause: str, *, attempted: bool = Tru
     assert cause in report["error"]
     assert ("may have changed" in report["error"]) is attempted
     assert ("--check" in report["error"]) is attempted
+    if attempted:
+        assert "before making changes" not in report["error"]
 
 
 @pytest.mark.parametrize("mode", ["check", "apply"])
@@ -713,8 +725,14 @@ def test_npm_check_and_apply_build_identity(
     ("sample", "cause", "actions", "attempted"),
     [
         (_INPUTS["N10"]._replace(failure="route"), "route selection failed", ["route"], True),
+        (_INPUTS["N04"]._replace(failure="route", route_active=False), "route selection failed",
+         [_KIMI_INSTALL, "route"], True),
         (_INPUTS["N04"]._replace(failure="refresh"), "inventory refresh failed",
-         [(("/bin/npm", "install", "-g", _KIMI), None), "route", "inventory"], True),
+         [_KIMI_INSTALL, "route", "inventory"], True),
+        (_INPUTS["N04"]._replace(failure="malformed"), "dependencies must be a JSON object",
+         [_KIMI_INSTALL, "route", "inventory"], True),
+        (_INPUTS["N04"]._replace(failure="source"), "kimi: resolved executable is not owned",
+         [_KIMI_INSTALL, "route", "inventory"], True),
         (_INPUTS["N02"]._replace(failure="refresh"), "inventory refresh failed",
          ["route", "inventory"], False),
         (_INPUTS["N17"]._replace(failure="pin"), "digest mismatch", ["pin"], False),
@@ -727,6 +745,42 @@ def test_apply_failure_warns_only_after_attempted_changes(
     assert updater.main(["--apply"]) == 1
     _assert_failure(json.loads(capsys.readouterr().out), cause, attempted=attempted)
     assert events == ["inventory", *actions]
+
+
+def test_refresh_failure_warns_when_qwen_route_changed_since_preflight(
+    updater, monkeypatch, tmp_path, capsys,
+):
+    sample = _INPUTS["N02"]._replace(failure="refresh")
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    select = updater._select_qwen_openrouter
+
+    def deactivate_then_select():
+        assert updater._qwen_openrouter_status()["active"] is True
+        _write_qwen_settings(updater._qwen_settings_path())
+        return select()
+
+    monkeypatch.setattr(updater, "_select_qwen_openrouter", deactivate_then_select)
+    assert updater.main(["--apply"]) == 1
+    _assert_failure(json.loads(capsys.readouterr().out), "inventory refresh failed")
+    assert events == ["inventory", "route", "inventory"]
+    assert updater._qwen_openrouter_status()["active"] is True
+
+
+def test_unverified_qwen_build_keeps_its_reason_after_route_selection(
+    updater, monkeypatch, tmp_path, capsys,
+):
+    sample = _Observation(_BUILD, f"qwen {_BUILD}", _RC, "qwen", route_active=False)
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert events == ["inventory", "route", "inventory"]
+    for phase, active in (("before", False), ("after", True)):
+        qwen = report[phase]["qwen"]
+        assert qwen["version_status"] == "build-unverified" and qwen["current"] is False
+        assert qwen["openrouter_route"]["active"] is active
+        assert "npm" in qwen["reason"] and "build" in qwen["reason"]
+        assert ("route is inactive" in qwen["reason"]) is not active
+    assert "qwen" in report["error"] and report["after"]["qwen"]["reason"] in report["error"]
 
 
 def test_verification_error_explains_each_unresolved_reviewer(

@@ -250,8 +250,9 @@ assert result["extensions"] == {"long_item": [[{"primitive": "String", "value": 
 ```
 
 Every intermediate must fit in a signed 64-bit integer. If the exporter
-cannot prove those bounds, it refuses the comparison. A native witness
-cannot prove this filtered result or a result that depends on it.
+cannot prove those bounds, it refuses the entire export with exit 2
+(`fragment-unsupported`) and writes no bundle. A native witness cannot
+prove this filtered result or a result that depends on it.
 
 ## Exercise and explicit handoff
 

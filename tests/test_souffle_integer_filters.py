@@ -347,6 +347,14 @@ def test_native_integer_operator_matrix(tmp_path, operator, operator_term, share
     rows = check_spans(tmp_path, model, pop)["item_is_long"]
     if not shared:
         assert 0 < len(rows) < len(pop["facts"]["item_spans"])
+        if operator_term == "sub":
+            # end - start is 0, 8, -8, -12, -1. Compare each with its own start.
+            expected = {
+                "=": ["0"], "!=": ["1", "2", "3", "4"],
+                "<": ["2", "3"], "<=": ["0", "2", "3"],
+                ">": ["1", "4"], ">=": ["0", "1", "4"],
+            }
+            assert values(rows) == [(item,) for item in expected[operator]]
 
 
 def test_nested_abs_has_bounded_native_expression_size():

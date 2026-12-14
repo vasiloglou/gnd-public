@@ -14,10 +14,11 @@ from contextlib import contextmanager, nullcontext, redirect_stdout
 from copy import deepcopy
 from functools import cache
 from pathlib import Path
-from types import FunctionType, SimpleNamespace
+from types import FunctionType, GeneratorType, SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from support.markdown_sections import section_blocks
 from support.public_release_fixture import synthetic_release
 
 from gnd import assurance_transport, checking_service
@@ -36,6 +37,49 @@ def _approvals():
     pre = bench.api.load_population(APPROVALS / "state.pop.yaml", model=model)
     post = bench.api.load_population(APPROVALS / "claimed-post.pop.yaml", model=model)
     return model, pre, post
+
+
+def test_generator_example(monkeypatch, capsys):
+    page = ROOT / "docs/reference/python-api.md"
+    blocks = section_blocks(page.read_text(encoding="utf-8"), "Check a stream of populations")
+    (example,) = [b.text for b in blocks if b.kind == "fence" and b.info == "python"]
+    code = compile(example, str(page), "exec")
+    model, pre, post = _approvals()
+    expected = [checking_service.run_check(model, pop).payload for pop in (pre, post)]
+    assert expected[0] != expected[1]
+    direct, reused, closed = [], [], []
+    check = bench.api.check
+
+    def record(*args, **kwargs):
+        report = check(*args, **kwargs)
+        direct.append(report)
+        return report
+
+    class Session(bench.api.EvaluationSession):
+        def check(self, population):
+            # The session delegates to api.check internally. Count only caller-facing calls.
+            with patch.object(bench.api, "check", check):
+                report = super().check(population)
+            reused.append(report)
+            return report
+
+        def close(self):
+            super().close()
+            closed.append(self)
+
+    monkeypatch.setattr(bench.api, "check", record)
+    monkeypatch.setattr(bench.api, "EvaluationSession", Session)
+    namespace = {}
+    exec(code, namespace)  # noqa: S102 -- the repository's Python API example
+    assert isinstance(namespace["candidates"](), GeneratorType)
+    assert direct == reused == expected
+    assert capsys.readouterr().out.splitlines() == [str(row["exit_code"]) for row in expected]
+    assert len(closed) == 1
+    with patch.object(Session, "check", side_effect=RuntimeError("interrupted")), pytest.raises(
+        RuntimeError, match="interrupted"
+    ):
+        exec(code, {})  # noqa: S102 -- exercise the example's failure path
+    assert len(closed) == 2 and closed[0] is not closed[1]
 
 
 def _baseline_check(*args, **kwargs):

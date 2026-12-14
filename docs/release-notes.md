@@ -6,6 +6,13 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased
+
+When assurance evidence is unavailable, `gnd.api.check` and
+`EvaluationSession.check` now skip the package scan for producer identity.
+See [Check a stream of populations](reference/python-api.md#check-a-stream-of-populations)
+for a generator example and details on when GND still scans the package.
+
 ## 0.7.2 (tagged 2026-12-03, not published on PyPI)
 
 Model version 6 supports nested, digest-pinned vocabularies. Flattening preserves the path and original owner of each declaration. Version 5 keeps its existing direct-include behavior. The [four-layer example](https://github.com/vasiloglou/gnd-public/tree/v0.7.2/examples/layered-vocabularies) demonstrates shared vocabulary files and bottom-up pin updates.

@@ -71,3 +71,20 @@ before editing. Require the matching completed check with observed usage
 before recording the phase. No stream controller was authorized.
 
 dvt-decision {"project":"eacc2ec7dc450a89b20766ab6e5d092a408a6afc","planning_dir":".gnd-planning","milestone":"review-panel-npm-build-identity","phase":"phase-1","scope":"spec","plan_sha256":"2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7","spec_sha256":"9eb049ceac5e821bb134f6aec7b6a68a1779764691b5fa0b0c836aab1357af76","decision":"owner delegated (auto=true)"}
+
+## Phase 1 entry retry · 2026-12-13
+
+Phase 1 remains blocked at the live usage check. After the owner sent a
+fresh prompt, the Codex driver had an open run in the main checkout.
+The linked issue 430 worktree was correctly armed. In that worktree,
+`usage_capture.py check --repo . --milestone review-panel-npm-build-identity --phase phase-1 --harness codex --session <redacted> --runs`
+exited 0 with an empty list. The same command without `--runs` exited 1.
+The existing hooks associate the prompt with the chat's checkout.
+Changing the shell directory leaves that association unchanged.
+
+Resume with the driver rooted in the issue 430 worktree. Verify the live
+check exits 0 there before implementation and the matching completed
+check exits 0 with observed usage before recording completion. No hook
+changes or additional delegation were made. The intake at `cfdf7dfb`
+remains the basis of the spec ruling. The owner requested upstream
+tracking of unattended execution in [dev-tools #145](https://github.com/vasiloglou/dev-tools/issues/145).

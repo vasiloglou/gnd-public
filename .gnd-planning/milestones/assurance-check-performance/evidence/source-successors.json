@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "reason": "Record the report-only assurance changes in PR #428 for issue #424.",
+  "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+  "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+  "successors": [
+    {
+      "kind": "RF4",
+      "old": "gnd.assurance",
+      "name": "_mint_execution",
+      "home": "gnd.assurance.core",
+      "before": {
+        "algorithm_sha256": "5fb00d7954c89379fa954e7baf7d85be618de52935f31c159faaf9b26667e6f7",
+        "imports": [
+          "artifacts",
+          "checker",
+          "hashlib",
+          "production_identity",
+          "structured_derivation_ids",
+          "transition"
+        ],
+        "raw_sha256": "439650701e7ee66c240dbaa7311f8a6aabe5abcc2d9b375045b87ca8535f31ba"
+      },
+      "after": {
+        "algorithm_sha256": "c35084df4419f8a60d008a59e69211c9cdef6aa785fc44a5230bc380a5d1b215",
+        "imports": [
+          "artifacts",
+          "checker",
+          "hashlib",
+          "production_identity",
+          "structured_derivation_ids",
+          "transition"
+        ],
+        "raw_sha256": "b58bada60cf24fbecf032005e17bc0cc44568a4e5e25deb1cbf27718190adcc3"
+      },
+      "reason": "Allow reports with unavailable evidence to omit producer identity while retaining producer binding by default."
+    },
+    {
+      "kind": "RF4",
+      "old": "gnd.api",
+      "name": "_certify_assurance",
+      "home": "gnd.checking_service",
+      "before": {
+        "algorithm_sha256": "ce75afc658033d2e1c21f2b3dd23c91e117061de6a4c15937616f42188cce514",
+        "imports": [],
+        "raw_sha256": "ef0dee6304286e6407997d2f5ce4813036aa37fa7979c8acb8d1106965e0710e"
+      },
+      "after": {
+        "algorithm_sha256": "1d3b97ddb325a7151218e0ec5fdd9e0e1c39a04c673d8f4e446bb530c23521c0",
+        "imports": [],
+        "raw_sha256": "fd4fa99ee2e6b591e5943909aa6603acbf082ffd600091b82fe6a5be54b463eb"
+      },
+      "reason": "Read evidence once for reports and require producer identity when authenticated evidence is available."
+    },
+    {
+      "kind": "RF4",
+      "old": "gnd.api",
+      "name": "_run_check_raw",
+      "home": "gnd.checking_service",
+      "before": {
+        "algorithm_sha256": "e0c33a59a6e8d1d997fc261cc5adb682a6fd536da4ed1b7008d8e75cb7077837",
+        "imports": [
+          "AnchorError",
+          "AnchorSidecar",
+          "CompositionError",
+          "MAX_DOCUMENT_BYTES",
+          "ReferenceInputError",
+          "acyclic_extents",
+          "acyclic_extents",
+          "bind_anchors",
+          "bind_population",
+          "calculation_scope",
+          "compare",
+          "compose",
+          "read_anchor_sidecar",
+          "read_regular_path",
+          "refuse_unsupported",
+          "resolve_context",
+          "validate_anchor_sidecar",
+          "verify_composition"
+        ],
+        "raw_sha256": "ad05dba206e56afa2000ea26cd1e57fdd449fb1efbbc22af163f7ad465fdaf5f"
+      },
+      "after": {
+        "algorithm_sha256": "415fa5a2b83dbb704beb21233d35ab50aaf3db8b73fde78d4941686ab23d3091",
+        "imports": [
+          "AnchorError",
+          "AnchorSidecar",
+          "CompositionError",
+          "MAX_DOCUMENT_BYTES",
+          "ReferenceInputError",
+          "acyclic_extents",
+          "acyclic_extents",
+          "bind_anchors",
+          "bind_population",
+          "calculation_scope",
+          "compare",
+          "compose",
+          "read_anchor_sidecar",
+          "read_regular_path",
+          "refuse_unsupported",
+          "resolve_context",
+          "validate_anchor_sidecar",
+          "verify_composition"
+        ],
+        "raw_sha256": "4263f96387cf124eddd98414f3f187ee9cdc39c2e9911a6f07a8c79d2ea8acd0"
+      },
+      "reason": "Forward report-only mode to certification and omit the execution capability from report-only results."
+    },
+    {
+      "kind": "RF4",
+      "old": "gnd.api",
+      "name": "_run_check",
+      "home": "gnd.checking_service",
+      "before": {
+        "algorithm_sha256": "098300c5ef021a9c99938b2d0469c320745bd3ec7811d6709749b7ea01020e49",
+        "imports": [
+          "build_admission",
+          "wire_verdicts"
+        ],
+        "raw_sha256": "322efa15704043b4ee14f7150548937a0dc1aceed983bcf780492f427c81039e"
+      },
+      "after": {
+        "algorithm_sha256": "942a63c281d967ef63da1aae1026b6907b48483b7cc3a6ceca6e69ced8039939",
+        "imports": [
+          "build_admission",
+          "wire_verdicts"
+        ],
+        "raw_sha256": "a70b8c6eb8a157c75d8eb2db2e39994737d920d2879d3392b9acd18f3c7afb14"
+      },
+      "reason": "Pass report-only mode to the raw check while retaining the default for execution consumers."
+    }
+  ]
+}

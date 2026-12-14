@@ -620,7 +620,9 @@ def _offline_panel(
     def install(argv, **kwargs):
         events.append((argv, kwargs["input"]))
         if argv == ("/bin/bash",):
-            return subprocess.CompletedProcess(argv, 1, b"", b"native installer failed")
+            if sample.failure == "native":
+                return subprocess.CompletedProcess(argv, 1, b"", b"native installer failed")
+            return subprocess.CompletedProcess(argv, 0, b"", b"")
         assert argv[:3] == ("/bin/npm", "install", "-g")
         for arg in argv[3:]:
             name = by_argument[arg]
@@ -837,6 +839,45 @@ def test_ineffective_install_explains_inventory_and_executable_disagreement(
 
 @pytest.mark.parametrize("mode", ["check", "apply"])
 @pytest.mark.parametrize(
+    ("reviewer", "banner", "version", "source"),
+    [
+        ("kimi", "Node v20.1.0 kimi 1.2.3", "1.2.3", "npm"),
+        ("kimi", "Built 2024.01.02 kimi 1.2.3", "1.2.3", "npm"),
+        ("kimi", "kimi 1.2.3 Node v20.1.0", "1.2.3", "npm"),
+        ("codex", "codex 2.0.0 kimi 1.2.3", "2.0.0", "npm"),
+        ("kimi", "codex 2.0.0 kimi 1.2.3", "1.2.3", "npm"),
+        ("gemini", "Runtime 3.2.1 gemini 1.2.3 Node v20.1.0", "1.2.3", "npm"),
+        ("kimi", "Node v20.1.0 kimi 1.0.0", "1.0.0", "native"),
+        ("kimi", "kimi.exe-1.2.3", "1.2.3", "npm"),
+        ("kimi", "kimi.exe_1.2.3-rc.1\x1b[36m+build.5\x1b[0m", _BUILD, "npm"),
+    ],
+)
+def test_banner_identifies_the_current_tool(
+    updater, monkeypatch, tmp_path, capsys, mode, reviewer, banner, version, source,
+):
+    sample = _Observation(version, banner, version, reviewer, native=source == "native")
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    expected: list[Any] = ["inventory", "pin"] if sample.native else ["inventory"]
+    if mode == "apply":
+        if sample.native:
+            expected.append((("/bin/bash",), _INSTALLER))
+        expected.extend(["route", "inventory"])
+    for _ in range(2 if mode == "apply" else 1):
+        events.clear()
+        assert updater.main([f"--{mode}"]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert events == expected
+        assert report["before"] == report["after"]
+        entry = report["before"][reviewer]
+        assert (entry["source"], entry["installed"], entry["command_version"], entry["latest"]) == (
+            source, version, banner, version,
+        )
+        assert entry["version_status"] == "current"
+        assert entry["current"] is report["all_current"] is True
+
+
+@pytest.mark.parametrize("mode", ["check", "apply"])
+@pytest.mark.parametrize(
     ("sample", "status", "repair"),
     [
         (_Observation("1.2.3", "kimi 1.2.3\x1b[36m+build.5\x1b[0m", "1.2.3"),
@@ -852,6 +893,16 @@ def test_ineffective_install_explains_inventory_and_executable_disagreement(
          "current", False),
         (_Observation("1.0.0", "gemini-1.0.0", "1.0.0", "gemini"), "current", False),
         (_Observation("1.2.3", "kimi_1.2.3", "1.2.3"), "current", False),
+        pytest.param(_Observation("20.1.0", "Node v20.1.0 kimi 1.2.3", "20.1.0"),
+                     "mismatch", True, id="inventory-matches-runtime"),
+        pytest.param(_Observation("1.2.3", "kimi 1.2.3 kimi 1.2.4", "1.2.3"),
+                     "mismatch", True, id="conflicting-targets"),
+        pytest.param(_Observation("20.1.0", "Node v20.1.0 kimi 1.2.3.4", "20.1.0"),
+                     "mismatch", True, id="malformed-target-after-runtime"),
+        pytest.param(_Observation("1.2.3", "kimi.exe-1.2.3.4", "1.2.3"),
+                     "mismatch", True, id="four-part-after-dotted-label"),
+        pytest.param(_Observation("1.2.3", "kimi.exe1.2.3", "1.2.3"),
+                     "mismatch", True, id="unsupported-dotted-join"),
     ],
 )
 def test_banner_styling_and_delimiters_preserve_complete_identity(
@@ -872,21 +923,39 @@ def test_banner_styling_and_delimiters_preserve_complete_identity(
     assert entry["current"] is report["all_current"] is (status == "current")
 
 
-@pytest.mark.parametrize("banner", ["kimi release1.2.3", "kimi 1.2.3\x1b[2D+build.5"])
+@pytest.mark.parametrize("mode", ["check", "apply"])
+@pytest.mark.parametrize(
+    ("installed", "banner", "registry"),
+    [
+        ("1.2.3", "kimi release1.2.3", "1.2.3"),
+        ("1.2.3", "kimi 1.2.3\x1b[2D+build.5", "1.2.3"),
+        ("1.2.3", "kimi 1.2.3\u2060+linux.5", "1.2.3"),
+        ("1.2.3+linux", "kimi 1.2.3+linux\u200b.5", "1.2.3"),
+        ("1.2.3+linux.5", "kimi 1.2.3+lin\u2060ux.5", "1.2.3+linux.5"),
+    ],
+)
 def test_unreadable_banner_explains_why_a_repair_is_needed(
-    updater, monkeypatch, tmp_path, capsys, banner,
+    updater, monkeypatch, tmp_path, capsys, mode, installed, banner, registry,
 ):
-    sample = _Observation("1.2.3", banner, "1.2.3", unchanged=True)
+    sample = _Observation(installed, banner, registry, unchanged=True)
     events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
-    assert updater.main(["--apply"]) == 1
+    applying = mode == "apply"
+    assert updater.main([f"--{mode}"]) == int(applying)
     report = json.loads(capsys.readouterr().out)
-    assert events == ["inventory", _KIMI_INSTALL, "route", "inventory"]
+    expected = ["inventory", _KIMI_INSTALL, "route", "inventory"] if applying else ["inventory"]
+    assert events == expected
+    assert report["before"] == report["after"]
     entry = report["after"]["kimi"]
-    assert entry["version_status"] == "mismatch" and entry["command_version"] == banner
+    assert (entry["installed"], entry["command_version"], entry["latest"]) == (
+        installed, banner, registry,
+    )
+    assert entry["version_status"] == "mismatch"
+    assert entry["current"] is report["all_current"] is False
     reason = entry["reason"]
     assert "executable" in reason and "version" in reason
     assert any(word in reason for word in ("read", "parse", "recogniz", "valid"))
-    assert reason in report["error"]
+    if applying:
+        assert reason in report["error"]
 
 
 @pytest.mark.parametrize(("release", "different"), [("1.1.0", True), ("1.0.0", False)])

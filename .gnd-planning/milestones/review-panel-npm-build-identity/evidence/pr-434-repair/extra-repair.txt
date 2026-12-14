@@ -1,0 +1,12 @@
+'codex 1.1.0' check mismatch 0 0 None
+'codex 1.1.0' apply mismatch 1 1 post-update verification failed: codex: the executable does not confirm the build in the npm inventory and reports a different release
+'codex 1.1.0' apply mismatch 1 1 post-update verification failed: codex: the executable does not confirm the build in the npm inventory and reports a different release
+'gemini-1.0.0' check current 0 0 None
+'gemini-1.0.0' apply current 0 0 None
+'gemini-1.0.0' apply current 0 0 None
+'kimi_1.2.3' check current 0 0 None
+'kimi_1.2.3' apply current 0 0 None
+'kimi_1.2.3' apply current 0 0 None
+'kimi 1.2.3\r\nRuntime 9.8.7' check current 0 0 None
+'kimi 1.2.3\r\nRuntime 9.8.7' apply current 0 0 None
+'kimi 1.2.3\r\nRuntime 9.8.7' apply current 0 0 None

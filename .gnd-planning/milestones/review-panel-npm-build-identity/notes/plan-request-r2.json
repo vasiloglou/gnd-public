@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/review-panel-npm-build-identity-plan.md",
+    "sha256": "2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Issue 430 — npm build identity in the review-panel updater",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Assess whether the plan meets issue #430. When npm reports a release without the installed build, can an operator distinguish missing evidence from a confirmed match or a different release? Check that all three version observations survive and that the plan avoids unjustified claims about artifact identity.",
+      "Check independent package selection, zero and mixed install batches, fresh verification, output on partial failure and exits. Preserve supported source checks, native installer preflight and Qwen route handling. Name a legal input and its observable consequence for a product concern.",
+      "Evaluate whether C1–C5 and D1–D3 are testable offline and the proposed gates are achievable. Distinguish actual product blockers from pending workflow decisions. Treat the draft PR as a candidate only. Cite the exact plan section and a short verbatim phrase in each evidence entry.",
+      "Review revised plan r2 including the neighbors of the corrections on local evidence, partial npm failure, the manual hook exception and the exact lint baseline. The plan governs the forthcoming spec reconciliation. Flag any remaining observable product or verification blocker and cite the plan. An empty list is appropriate if the plan is sound."
+    ]
+  }
+}

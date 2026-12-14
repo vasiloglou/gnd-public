@@ -3708,10 +3708,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### skills.harness_update
-- does: Example: inspect or update five review harnesses while preserving install sources and selecting Qwen's OpenRouter route.
-- verbs: update harnesses, review panel CLI, inspect versions, latest version, npm global, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
+- does: Identify the target CLI version in mixed banners and compare it with inventory and registry for five review harnesses. Ignore SGR styles, reject ambiguous versions, explain unverified builds and repair mismatches while preserving install sources. Select Qwen's OpenRouter route without losing unrelated settings.
+- verbs: update harnesses, review panel CLI, inspect versions, parse version banners, runtime and tool labels, dotted executable names, Unicode format controls, ANSI color, SGR, prerelease and build identifiers, latest version, npm global, build identity, build-unverified, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
 - in: --check or --apply, installed CLI/npm inventory, Qwen settings, optional reviewed Kimi installer digest.
-- out: JSON before/after version report or error; apply updates supported installations and atomically selects Qwen routing.
+- out: JSON before/after report with version status and unresolved reviewers, or an error warning of possible partial changes when an update was attempted.
 - status: canonical
 - modules: src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py
 - uses: (none)

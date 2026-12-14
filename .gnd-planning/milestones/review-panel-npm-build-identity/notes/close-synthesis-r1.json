@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "run_sha256": "12cd284bcae8a48e29ca00acf95ce5541f3ea43aae00040ee86257683007c3a3",
+  "summary": "Five of six seats returned valid opinions on milestone 18. Codex, Qwen and Kimi approved. Claude and GLM requested revisions without identifying a blocking defect. Claude asked for a case mapping and an explicit limit on release ordering. GLM asked for a decision on the unreviewed final files and ownership of two operator risks. Claude considers the partition equivalent. GLM draws attention to the separate question of formal review coverage. The phase status remains 1. Gemini returned no valid opinion.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "glm",
+      "concern_id": "gnd430-close-final-updater-bytes-unreviewed"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "pr431-subsumption-unmapped"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "version-ordering-limit-unstated"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "gnd430-close-deferred-cli-residuals-untracked"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-final-coverage",
+      "rank": 1,
+      "title": "Decide the scope of the phase review",
+      "action": "Record a distinct delegated decision on the two unreviewed files and the limits of the equivalence checks. Keep the merge decision separate.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-close-final-updater-bytes-unreviewed",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-close-final-updater-bytes-unreviewed"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-candidate-cases",
+      "rank": 2,
+      "title": "Map all five candidate cases",
+      "action": "Map the five original candidate rows to the approved cases. Record the direct replay of the unchanged candidate tests against the final updater. Label the candidate comparison exploratory.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pr431-subsumption-unmapped",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pr431-subsumption-unmapped"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-no-ordering",
+      "rank": 3,
+      "title": "Describe the effect of an older registry release",
+      "action": "State that a different release selects @latest even when the installed version is newer.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "version-ordering-limit-unstated",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "version-ordering-limit-unstated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-terminal-followups",
+      "rank": 4,
+      "title": "Track terminal color and cancellation risks",
+      "action": "Give both residuals local tracking references, a maintainer, a target and immediate mitigations. Defer the proposed guide change to the terminal-handling follow-up.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-close-deferred-cli-residuals-untracked",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-close-deferred-cli-residuals-untracked"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    }
+  ]
+}

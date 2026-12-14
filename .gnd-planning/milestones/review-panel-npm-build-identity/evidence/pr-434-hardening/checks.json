@@ -1,0 +1,54 @@
+{
+  "revision": "c9665b7228566d1f2d1d1de518f7e67e48d8cfee",
+  "plan_sha256": "2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7",
+  "checks": {
+    "DIRECT": {
+      "command": "uv run pytest -q tests/test_update_review_harnesses.py --tb=short",
+      "exit": 0,
+      "file": "direct.txt",
+      "sha256": "51340d6082ca57db4974777870d34b139abb5dd9626af2dc0f44b492be5e9d70"
+    },
+    "COMPAT": {
+      "command": "uv run pytest -q tests/test_skill_migration.py::test_packaged_legacy_names_paths_and_plugin_roots --tb=short",
+      "exit": 0,
+      "file": "compat.txt",
+      "sha256": "3b48e0860dc023141693c4f77181cda5b340fb20a1a3707eedab872d4f8fa2ba"
+    },
+    "AFFECTED": {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "file": "affected.txt",
+      "sha256": "6a4088eecea5520913d55fe3786119069629c2797aae6eb1e0c2170c190db9a4"
+    },
+    "GUARDS": {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "file": "guards.txt",
+      "sha256": "27e0d32ebc62151d44256ea0a403f2c1969b5b627f59b259df76f70fad85d6b9"
+    },
+    "INDEX": {
+      "command": "uv run python scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "file": "index.txt",
+      "sha256": "09d9257d5e5ff2a121809355929775a9b71d05dbccba5029a32a2117703f5848"
+    },
+    "LINT": {
+      "command": "bash -c 'base=.gnd-planning/milestones/review-panel-updater-semver/notes/close-checks/gnd427-base-lint.txt; echo \"9bad70a79c9695db0850686952e0186d7c9a7b77db4d67fc9279f046dacf2987  $base\" | shasum -a 256 -c - || exit 1; uv run ruff check; rc=$?; echo \"Repository Ruff exit $rc\"; test \"$rc\" = 1 || exit 1; uv run ruff check --output-format concise | cmp - \"$base\"; test \"${PIPESTATUS[*]}\" = \"1 0\"'",
+      "exit": 0,
+      "file": "../close/lint.txt",
+      "sha256": "29f5adc866c6e4b38fba126529e64e59dc4217c8bd36284375ff4d883483dc3e"
+    },
+    "ruff-concise": {
+      "command": "uv run ruff check --output-format concise",
+      "exit": 1,
+      "file": "../close/ruff-concise.txt",
+      "sha256": "9bad70a79c9695db0850686952e0186d7c9a7b77db4d67fc9279f046dacf2987"
+    },
+    "TOUCHED": {
+      "command": "uv run ruff check src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py tests/test_update_review_harnesses.py",
+      "exit": 0,
+      "file": "../close/touched.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  }
+}

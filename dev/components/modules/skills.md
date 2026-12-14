@@ -39,6 +39,6 @@ Update the five GND review harnesses without changing install source.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Harness` | class | 60 | (no docstring) |
-| `UpdateError` | class(RuntimeError) | 75 | A fail-closed preflight, update, or verification failure. |
-| `main(argv) -> int` | function | 522 | (no docstring) |
+| `Harness` | class | 65 | (no docstring) |
+| `UpdateError` | class(RuntimeError) | 80 | A fail-closed preflight, update, or verification failure. |
+| `main(argv) -> int` | function | 623 | (no docstring) |

@@ -1,0 +1,7 @@
+valid styled banners: 32181
+malformed styled candidates correctly rejected: 294
+decorated and plain CLI behavior matched {'check': 17, 'apply': 17}
+1728 version triples {'current': 12, 'mismatch': 1708, 'build-unverified': 8}
+1160a894 0 of 34 mode runs match the approved observations {'check': 32, 'reason': 6, 'exit': 3, 'install': 17, 'after': 15, 'error': 4, 'envelope': 3, 'strings': 3, 'success': 1, 'local explanation': 2, 'partial': 1, 'warning': 2}
+b5d35ff5 30 of 34 mode runs match the approved observations {'local explanation': 2, 'warning': 2}
+HEAD 34 of 34 mode runs match the approved observations {}

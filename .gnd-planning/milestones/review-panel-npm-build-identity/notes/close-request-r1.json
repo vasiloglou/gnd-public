@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/review-panel-npm-build-identity-plan.md",
+    "sha256": "2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/review-panel-npm-build-identity/002-phase-1.md",
+    "sha256": "c359223cebc395e0e5782ed3fd28670a4844e129ea207c18624f6cffa7ad8d4c",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/close-delta.md",
+    "sha256": "08ad56856d0aaec93f18477535076038729951c143c025261ac2a8c25883451a",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Issue 430 milestone close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Evaluate the approved C1–C5 obligations against the phase evidence and close rerun. What version evidence, installation and exit claims are established? Identify a concrete input and observable consequence for any suspected product blocker.",
+      "Check how missing registry or local metadata, different explicit builds, failed updates, native verification and independent route selection are covered. Distinguish the separate scope of manual signal interruption, version ordering and historical lanes.",
+      "Check the limits on inherited diagnostics and the evidence for the #431 adaptation. Assess any residual or unsupported claims. Cite the supplied plan, results or delta using exact text from that artifact. Do not run external commands, updates or installers."
+    ]
+  }
+}

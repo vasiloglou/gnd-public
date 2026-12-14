@@ -1,0 +1,29 @@
+{
+  "note": "Edited to replace local paths with placeholders. Phase 1 has an explicit owner exception for the missing Git hook. Run manual staged checks.",
+  "command": "dvt-python skills/commit-checks/scripts/install.py --phase-readiness --root . --target main",
+  "exit": 1,
+  "head": "0c1af4d40608aeae81128a09c47c2cfb948becad",
+  "result": {
+    "hook": {
+      "state": "missing",
+      "detail": "not installed in this clone",
+      "fix": "<home>/.local/bin/python3.13 <dvtm-0.2.14>/skills/commit-checks/scripts/install.py --root <worktree>"
+    },
+    "checks": {
+      "index": {
+        "configured": true,
+        "installed": true
+      },
+      "project_rules": {
+        "configured": false,
+        "installed": true
+      }
+    },
+    "reachability": {
+      "state": "not_enabled",
+      "source": null,
+      "detail": "reachability: not enabled (no .devtools/reachability.json)",
+      "inspect": "<home>/.local/bin/python3.13 <dvtm-0.2.14>/skills/commit-checks/scripts/reach_upgrade.py inspect --project <worktree> --target c8223fcbe49752042c480193045191491a95e95f"
+    }
+  }
+}

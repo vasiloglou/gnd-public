@@ -27,6 +27,10 @@
     "canonical": "sha256:07ebdd1f3b0d8e2685c225915640ab60c46237083acd9081b7f513fd4cb7b95b",
     "legacy": "c9a23d026945b2ac9693c2a91d573ebf7bc87de9b36e25d6ee15406415b5a6b8"
   },
+  "tests/fixtures/souffle_integer/model.orm.yaml": {
+    "canonical": "sha256:a9dc518039b7958d0453d6ef3f97dd9f5a5e00b502df36e4e5d324b0ae9dc3ae",
+    "legacy": "3a6e6b20696f407d9be8103bf94ad7e409e68112b523bdcaef2b13086d9bd2b0"
+  },
   "tests/fixtures/typed-populations/events.orm.yaml": {
     "canonical": "sha256:cc133f69f79820a226b9c29d4f09a29d65f7b2f1b7959549bb545b0aea4ab7c8",
     "legacy": "796217e32a06bbf8699bccb719112955b0d264394943689e02678c8ae62dca5d"

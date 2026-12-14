@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/souffle-integer-filters/notes/souffle-integer-filters-plan.md",
+    "sha256": "1ce76663f671e92af829f95f3c25246619f1d295f1ce8772b06ea92c52b17456",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/souffle-integer-filters/002-phase-SF1.md",
+    "sha256": "26f89e6ecb4a5131a3d9e03bba5e2a5cdffb8c0d43ddd508a422b3e7d4739103",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/souffle-integer-filters/003-phase-SF2.md",
+    "sha256": "ac288c4e727a8d3d1f04d2ab66311a3970e2dcad8b1fc5d0386a518d21c2f5ff",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Issue 417 milestone close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Compare the approved scope and verification story in the original plan against the SF1 implementation record and SF2 verification delta. Gate 001 is the plan ruling. Assess readiness for local milestone closure only. Merge, release, certification and the later close ruling are separate.",
+      "Check both issue outputs, typed extension parity on the real 64-bit runtime, composition, signed bounds and compilation limits. Distinguish demonstrated cases from universal claims.",
+      "Check legacy bundle integrity, disclosure, witness eligibility, and whether the two related requests have a clear disposition. Identify any material gap in review or test coverage, including what changed after the recorded reviews.",
+      "Cite a named input path and short exact quotation for every concern. Identify the affected criterion and any concrete counterexample or missing evidence. Do not infer a product failure from an untested hypothesis. Read only. No tests, browsing, delegation or edits."
+    ]
+  }
+}

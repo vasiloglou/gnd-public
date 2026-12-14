@@ -1815,7 +1815,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/export/souffle.py, src/gnd/export/souffle_integer.py, src/gnd/export/souffle_types.py
 - uses: infra.input_policy, model.loading, model.population_loading, model.query_index, model.scalar_terms, witness.schema
 - used_by: export.lean_compile, export.lean_lowering, export.service, export.souffle_bundle, export.souffle_runtime
-- tests: tests/test_public_souffle_input_contract.py, tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py
+- tests: tests/test_public_souffle_input_contract.py, tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_souffle_integer_filters.py
 - notes: Export records every constraint as excluded and claims no constraint verdict or assurance. Result types and limit ceilings belong here with the lowering they constrain.
 
 
@@ -1828,7 +1828,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/export/souffle_io.py
 - uses: export.souffle_lowering, infra.artifacts, infra.errors, model.loading
 - used_by: export.lean_bundle, export.lean_compile, export.service, export.souffle_runtime
-- tests: tests/test_public_souffle_successors.py, tests/test_public_souffle_input_contract.py, tests/test_disclosure_mode.py
+- tests: tests/test_public_souffle_successors.py, tests/test_public_souffle_input_contract.py, tests/test_disclosure_mode.py, tests/test_souffle_integer_filters.py
 - notes: Reconstruction compares the whole regenerated file mapping, then reapplies caller ceilings; publication delegates to the artifact directory publisher.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
 
@@ -1842,7 +1842,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/export/souffle_runtime.py
 - uses: export.souffle_bundle, export.souffle_lowering, infra.artifacts, infra.input_policy, model.loading, model.query_index, witness.replay, witness.schema
 - used_by: export.lean_compile, export.service
-- tests: tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_disclosure_mode.py
+- tests: tests/test_public_souffle_successors.py, tests/test_public_derivation_parity_tools.py, tests/test_disclosure_mode.py, tests/test_souffle_integer_filters.py
 - notes: Native execution checks Souffle 2.5 with 64-bit words; successful execution itself carries assurance none. Positive explanation trees are mapped and passed to the witness kernel before certificate return, including replay of the combined graph.
 
 
@@ -1896,7 +1896,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/export/__init__.py, src/gnd/export/service.py
 - uses: export.lean_bundle, export.lean_compile, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, infra.artifacts, infra.disclosure, witness.schema
 - used_by: cli.api, export.command
-- tests: tests/test_disclosure_mode.py, tests/test_public_lean_export_successors.py, tests/test_public_souffle_successors.py
+- tests: tests/test_disclosure_mode.py, tests/test_public_lean_export_successors.py, tests/test_public_souffle_successors.py, tests/test_souffle_integer_filters.py
 - notes: The package initializer is docstring-only and is assigned to this public surface. Historical function __module__ qualifications remain gnd.api; the wrappers lazily call the concrete lane components.
 
 

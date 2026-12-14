@@ -188,6 +188,71 @@ for variant in ("repaired", "patched", "cycle"):
 print("The reusable developer-owned component matches all three scenario checkpoints.")
 ```
 
+## Filter spans by elapsed time
+
+Suppose a task counts as long when it takes at least three seconds. Store
+the endpoints as Integer milliseconds. The rule subtracts the start from
+the end, so a span from 2500 to 5500 qualifies exactly at the threshold.
+
+In a fresh directory, create these synthetic inputs. The raw bundle retains
+the inputs, and the raw execution report exposes the matching items.
+
+<!-- gnd-run expect=0 -->
+```sh
+cat > spans.orm.yaml <<'YAML'
+version: 1
+object_types:
+  - {id: item, name: Item, kind: value, primitive: String}
+  - {id: ms, name: Ms, kind: value, primitive: Integer}
+fact_types:
+  - id: item_spans
+    reading: "{Item} runs from {Ms:start} to {Ms:end}"
+    roles:
+      - {object_type: item, role_name: item}
+      - {object_type: ms, role_name: start}
+      - {object_type: ms, role_name: end}
+  - id: long_item
+    reading: "{Item} is long"
+    arity: 1
+    roles: [{object_type: item, role_name: item}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: item_spans, bind: {item: "$i", start: "$a", end: "$b"}}
+      where:
+        - {left: {fn: sub, args: ["$b", "$a"]}, operator: ">=", right: 3000}
+      head: {item: "$i"}
+YAML
+cat > spans.pop.json <<'JSON'
+{"population": {"model": "spans.orm.yaml", "source": "synthetic", "covers": ["item_spans"]},
+ "facts": {"item_spans": [{"item": "a", "start": 2500, "end": 5500},
+                          {"item": "b", "start": 2500, "end": 5499}]}}
+JSON
+gnd export souffle spans.orm.yaml spans.pop.json --raw --out span-bundle --json
+gnd export souffle-verify span-bundle --json
+```
+
+Run the verified bundle on POSIX Soufflé 2.5 with 64-bit words. Only
+`a` qualifies. Item `b` misses the threshold by one millisecond.
+
+<!-- gnd-run expect=0 lane=souffle -->
+```sh
+gnd export souffle-run span-bundle --executable "${GND_TUTORIAL_SOUFFLE:-souffle}" --raw --json > spans-result.json
+```
+
+<!-- gnd-run expect=0 lane=souffle -->
+```python
+import json
+from pathlib import Path
+result = json.loads(Path("spans-result.json").read_text())
+assert result["extensions"] == {"long_item": [[{"primitive": "String", "value": "a"}]]}
+```
+
+Every intermediate must fit in a signed 64-bit integer. If the exporter
+cannot prove those bounds, it refuses the comparison. A native witness
+cannot prove this filtered result or a result that depends on it.
+
 ## Exercise and explicit handoff
 
 Exercise: remove payments → ledger in a new snapshot. Predict which releases

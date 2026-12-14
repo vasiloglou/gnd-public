@@ -78,3 +78,31 @@ The 16 structure and inventory guard modules in the project rules ran
 under the default filter before repairs and exited 0 with
 `937 passed, 2 deselected in 442.62s (0:07:22)`. Run them again on the
 measured changes. The two deselections supply no acceptance evidence.
+
+## 2026-12-13 · Local controller authorization
+
+The next owner prompt arrived in the original checkout and had no matching
+run in this linked checkout. The entry check exited 1 and no implementation
+ran there. In the #424 conversation the owner then explicitly authorized
+one local Codex App Server controller and driver in the issue-424 worktree
+for AP0 through AP2. This supersedes the earlier exclusion of that controller.
+The sole event producer for that driver sends real turn boundaries to DVT
+0.2.14. The private journal and driver transcripts stay outside Git.
+The read-only probe on CLI 0.177.4 passed entry and completed checks with
+two observations and no trace issues. A probe does not establish phase work.
+
+## AP0 repair scope · delegated approval (auto=true), 2026-12-13
+
+Under the owner's named delegation, retain the approved AP0 spec
+`c5b6901d066338a2bee220844b41e1ab7a0a0caaa99665905373502856005051`
+and plan `65516c26fc81e546a98b86c5a4e605b2c9aaa47be13f002ae90e4d41b0f55a5e`.
+Use the original prose and discriminating regression tests for F1, F2, F4
+and F5. No change to the quantities, predicates or timing budget in §11.
+The pre-fix probes in the ledger establish feasibility. Exercise failures
+first, including an evidence-only mutation and a profile with a missing
+counter. Preserve the previous raw data, require all samples and distinguish
+the selected baseline and candidate modes. Use the existing measurement
+tool and its tests, the AP0 replay and associated evidence, and the generated
+tools inventory. No runtime edits. The remaining authorized Claude round
+reviews the repaired AP0 diff. The project guards, affected tests, strict
+index check and the full lint comparison remain required.

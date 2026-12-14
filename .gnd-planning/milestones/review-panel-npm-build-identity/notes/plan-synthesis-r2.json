@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "run_sha256": "9e41e41b38dab3eeba68bae146c12bb037fbad99066dfb1e882f27d2ef5bd234",
+  "summary": "Four complete reviews met the project threshold. Codex and Qwen approved. Claude and GLM requested revisions. No concern was shared by two reviewers. The remaining decisions concern the unresolved exit, partial changes, absent local metadata, retained lint output and manual checks.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "glm",
+      "concern_id": "gnd430-r2-exit-for-build-unverified-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "partial-change-warning-scope"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "gnd430-r2-recurring-reinstall-on-suffix-free-banner"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "lint-prose-command-drift"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "manual-hook-checks-unnamed"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-exits",
+      "rank": 1,
+      "title": "Define the unverified outcome by mode",
+      "action": "Bind successful inspection to exit 0. Explicitly include a persistent build-unverified result in the apply failure set with exit 1. Test confirmation on the second read separately.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-r2-exit-for-build-unverified-undefined",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-r2-exit-for-build-unverified-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-partial",
+      "rank": 2,
+      "title": "Warn about possible changes on subsequent failures",
+      "action": "Include the warning on failures after mutation begins. Test a successful npm batch followed by a failing native installer.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "partial-change-warning-scope",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "partial-change-warning-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-repeat",
+      "rank": 3,
+      "title": "Explain recurrence when the banner omits the build",
+      "action": "Explain when another invocation would repeat the same attempt. Advise the operator to stop automated retries and inspect the executable.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-r2-recurring-reinstall-on-suffix-free-banner",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "gnd430-r2-recurring-reinstall-on-suffix-free-banner"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-retention",
+      "rank": 4,
+      "title": "Retain concise lint evidence in addition to the comparison",
+      "action": "Capture the concise output separately for the same tested revision. Record its digest, Ruff exit and comparison exit.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "lint-prose-command-drift",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "lint-prose-command-drift"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-manual",
+      "rank": 5,
+      "title": "Name the manual checks and record the preflight result",
+      "action": "Document the release checker and the readiness command alongside the actual preflight result and the phase-only exception.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "manual-hook-checks-unnamed",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "manual-hook-checks-unnamed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    }
+  ]
+}

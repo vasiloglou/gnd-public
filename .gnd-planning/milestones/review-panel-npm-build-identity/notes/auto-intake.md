@@ -41,3 +41,10 @@ plan, spec, inputs and answer key match their original committed bytes.
 The plan review concerns the committed plan. Its default authority and lint
 conditions are subject to the current owner instructions above. They do not
 grant approval to the product or certify any test result.
+
+## Plan delegation · 2026-12-13
+
+The authorization above covers the revised plan for milestone 18. It does
+not convey the owner's personal approval of the reviewed bytes.
+
+dvt-decision {"project":"eacc2ec7dc450a89b20766ab6e5d092a408a6afc","planning_dir":".gnd-planning","milestone":"review-panel-npm-build-identity","scope":"plan","plan_sha256":"2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7","decision":"owner delegated (auto=true)"}

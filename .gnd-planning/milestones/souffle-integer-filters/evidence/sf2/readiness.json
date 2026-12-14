@@ -1,0 +1,29 @@
+{
+  "note": "Edited for publication. Operator paths in fix and inspect are replaced with <repo> and <plugin>.",
+  "command": "<plugin>/bin/dvt-python <plugin>/skills/commit-checks/scripts/install.py --phase-readiness --root . --target origin/main",
+  "exit": 1,
+  "output": {
+    "hook": {
+      "state": "missing",
+      "detail": "not installed in this clone",
+      "fix": "<repo>/.venv/bin/python <plugin>/skills/commit-checks/scripts/install.py --root <repo>"
+    },
+    "checks": {
+      "index": {
+        "configured": true,
+        "installed": true
+      },
+      "project_rules": {
+        "configured": false,
+        "installed": true
+      }
+    },
+    "reachability": {
+      "state": "not_enabled",
+      "source": null,
+      "detail": "reachability: not enabled (no .devtools/reachability.json)",
+      "inspect": "<repo>/.venv/bin/python <plugin>/skills/commit-checks/scripts/reach_upgrade.py inspect --project <repo> --target 3f73b102503fceead568146c267d8878b405828e"
+    }
+  },
+  "disposition": "On 2026-12-13 the owner granted a hook exception for SF1 and SF2 only and required manual checks. No hook installed by this exception."
+}

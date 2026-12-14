@@ -1,0 +1,7 @@
+{
+  "format": "devtools-ontology-policy/2",
+  "repository": "vasiloglou/gnd-public",
+  "owner": "vasiloglou",
+  "reason": "Report gaps in reviewed component ownership while GND adopts the ontology checks.",
+  "mode": "advisory"
+}

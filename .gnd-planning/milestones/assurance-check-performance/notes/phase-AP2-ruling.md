@@ -10,3 +10,5 @@ The implementation must stay inside this scope. Retain the manual hook
 exception, advisory ownership and exact lint baseline in auto-intake.md.
 One independent Claude review and a second only for blocking fixes.
 No publication, merge, certification or changes to the current draft PR.
+
+Delegated (auto=true), 2026-12-13. Approve the appended order diagnostic at SHA-256 f5f71cb635c27156e322d8dc625c958d7e6401d4954c93e9e2a96699e30c58b8. The original spec at 7a7b48a7 and every acceptance criterion stay in force.

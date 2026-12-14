@@ -115,3 +115,60 @@ About 40 documentation and 35 test lines. No new production code.
 
 Prose and D1–3 under the owner's named auto=true delegation. An independent
 close panel and separate ruling follow this phase.
+
+## Supplemental diagnostic · approved 2026-12-13 under auto=true
+
+The available fixture took longer in the AP2 replay. Check for an effect
+of dispatch order without changing any acceptance gate, source, measurement
+tool, fixture or default timing budget. This is a local, untimed-setup
+diagnostic on the same installed candidate, separate from plan §11. Compare
+the original service order to report-only service order with the same
+model, population and authenticated fixture. Exclude one warm-up each and
+alternate which goes first over 12 adjacent pairs. Assert execution presence
+on one side and absence on the other, a real digest and identical payloads.
+Retain all 24 calls in evidence/AP2/order.jsonl. Compare medians and
+pairwise differences and count slower report calls. Neither a statistical
+test nor a substitute for independent public batches. Contention can affect
+individual calls. This diagnostic cannot attribute between-run variation.
+
+Run from the repository root with `uv run python -` and the following input.
+
+```python
+import json
+import sys
+import time
+from importlib import resources
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+sys.path[:0] = ["tests", "tools"]
+from support.public_release_fixture import synthetic_release
+from measure_assurance_check import digest
+from gnd import api, checking_service
+
+files = resources.files
+pkg = files("gnd")
+source = pkg / "examples/approvals"
+model = api.load_model(source / "model.orm.yaml")
+pop = api.load_population(source / "state.pop.yaml", model=model)
+with TemporaryDirectory() as tmp:
+    root, _ = synthetic_release(Path(tmp), pkg)
+    with patch.object(resources, "files", lambda name: root if name == "gnd" else files(name)):
+        def run(report_only):
+            return checking_service.run_check(model, pop, report_only=report_only)
+
+        expected = run(False)
+        check = run(True)
+        assert expected.execution is not None and check.execution is None
+        assert expected.payload == check.payload and check.payload["assurance"]["scope_digest"]
+        for pair in range(12):
+            for flag in ((True, False) if pair % 2 else (False, True)):
+                start = time.perf_counter_ns()
+                result = run(flag)
+                elapsed = time.perf_counter_ns() - start
+                assert result.payload == expected.payload
+                assert (result.execution is None) == flag
+                print(json.dumps(dict(pair=pair, report_only=flag, ms=elapsed / 1e6,
+                                      digest=digest(result.payload))))
+```

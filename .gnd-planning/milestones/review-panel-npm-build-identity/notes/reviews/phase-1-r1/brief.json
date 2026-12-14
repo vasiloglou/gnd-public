@@ -1,0 +1,57 @@
+{
+  "base": "1160a894766f686e706fe058829bb98aba2cbc94",
+  "base_commit": "1160a894766f686e706fe058829bb98aba2cbc94",
+  "claims": [
+    "Only complete case-sensitive agreement confirms version identity. Omitting an agreed local npm build skips that package alone. Missing local confirmation is diagnosed and eligible for repair.",
+    "After successful action the fresh state controls the exit. Native identity, preflight and Qwen routing stay independent. Partial failures stop work and give actionable diagnostics.",
+    "The tests, operator guide and updater cover the approved behaviors in the phase spec without relying on planning fixtures at runtime."
+  ],
+  "created": "2026-12-14T01:45:42.411417+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "83101329eae213db2cc211381a41b781f596fd88c3ddc7af8935babe738de41b"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "29c9a3a7d3ca4137438110f586edb1e81d34cc96ff98a7eb695eb349b3d0a2c2"
+    },
+    {
+      "path": "dev/components/modules/skills.md",
+      "sha256": "8b5c7a1fcda11378b52e4282ba3b19399ac99b85290f31746ff9e21a46324cae"
+    },
+    {
+      "path": "src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py",
+      "sha256": "ad902e9aac77bf801189b44f8d2ab48a27dbc92c13f474d757c71258206eba9d"
+    },
+    {
+      "path": "tests/test_update_review_harnesses.py",
+      "sha256": "0c6ef97e55dc00c090737f4a9b7e542c81edbf280fb4c2f71c1e27bedc47465a"
+    },
+    {
+      "path": "tools/review-panel-maintenance.md",
+      "sha256": "0e4bf53e54bc3adcd938c5441c0140ca2fccbf8bc97dad13ca0967e85c1f885d"
+    },
+    {
+      "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/phase-1-spec.md",
+      "sha256": "9eb049ceac5e821bb134f6aec7b6a68a1779764691b5fa0b0c836aab1357af76"
+    },
+    {
+      "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/phase-1-cases/inputs.json",
+      "sha256": "d80097410337a050abb81592d185a961bcc1711059755ddeddc5b4c2e633529e"
+    },
+    {
+      "path": ".gnd-planning/milestones/review-panel-npm-build-identity/notes/phase-1-cases/expected.json",
+      "sha256": "8d701cf3eab1351e441d66371f9ac6988a512bafa8515259a1ec2d482c359d41"
+    }
+  ],
+  "head": "85f9ab530ce88d25ce8d4befeeeaf1a9529949fb",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "How does this diff behave with mixed npm and native sources, changing registry and route observations, and interrupted updates? Exercise a legal input outside the corpus using offline stubs only. Do not contact a registry, execute installers or touch real reviewer settings. Report the exact input, observed outcome, and limitations.",
+  "subject": "phase",
+  "version": 1
+}

@@ -104,3 +104,27 @@ driver's own turn the live check above exited 0 before edits. The
 coordinator independently checked the same driver and obtained the
 same run identifier. The completion check remains pending until that
 turn ends. No main-checkout observations count toward phase 1.
+
+## Revised review limit · 2026-12-13
+
+The owner selected “Authorize one additional phase review” in this
+milestone's chat after Claude Code reproduced the prefix problem in
+round 2. This authorizes a single third review of the repaired phase
+diff by Claude Code, with a 600-second limit. The original two-round
+limits on the plan and close, panel deadline, other exceptions and
+prohibition on merge remain unchanged. This instruction supersedes
+only the phase review count in plan §8, spec §11 and the phase ruling.
+
+The first two rounds found three and four concerns. One concern in
+round 2 targeted the first repair. It also demonstrated a false
+confirmation. Neither the majority threshold nor the declining-severity
+condition was reached. Stop after the authorized additional review.
+
+## Phase 1 completion · 2026-12-13
+
+Six turns on the same driver passed the live and completed checks with
+observed usage. No gap recovery was required. Claude Code reviewed
+`bd38793b` in round 3. The subsequent partition refactor and component
+reread in `bac7493b` fall outside that review. The status command now
+exits 1 for those two files. The phase record reports this limitation
+and the behavior checks. The authorization covers no further diff review.

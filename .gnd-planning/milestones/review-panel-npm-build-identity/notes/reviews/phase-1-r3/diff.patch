@@ -1,0 +1,772 @@
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 9c20b487..d56f89f8 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -3708,10 +3708,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ 
+ 
+ ### skills.harness_update
+-- does: Example: inspect or update five review harnesses while preserving install sources and selecting Qwen's OpenRouter route.
+-- verbs: update harnesses, review panel CLI, inspect versions, latest version, npm global, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
++- does: Compare complete banner versions with inventory and advertised versions for five review harnesses, explain unverified npm builds and update mismatches while preserving install sources and selecting Qwen's OpenRouter route.
++- verbs: update harnesses, review panel CLI, inspect versions, parse version banners, prerelease and build identifiers, latest version, npm global, build identity, build-unverified, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
+ - in: --check or --apply, installed CLI/npm inventory, Qwen settings, optional reviewed Kimi installer digest.
+-- out: JSON before/after version report or error; apply updates supported installations and atomically selects Qwen routing.
++- out: JSON before/after report with version status and unresolved reviewers, or an error warning of possible partial changes when an update was attempted.
+ - status: canonical
+ - modules: src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py
+ - uses: (none)
+diff --git a/dev/components/modules/skills.md b/dev/components/modules/skills.md
+index c3fb6cff..4f93904e 100644
+--- a/dev/components/modules/skills.md
++++ b/dev/components/modules/skills.md
+@@ -39,6 +39,6 @@ Update the five GND review harnesses without changing install source.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Harness` | class | 60 | (no docstring) |
+-| `UpdateError` | class(RuntimeError) | 75 | A fail-closed preflight, update, or verification failure. |
+-| `main(argv) -> int` | function | 522 | (no docstring) |
++| `Harness` | class | 64 | (no docstring) |
++| `UpdateError` | class(RuntimeError) | 79 | A fail-closed preflight, update, or verification failure. |
++| `main(argv) -> int` | function | 569 | (no docstring) |
+diff --git a/src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py b/src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py
+index c1d2f8d9..7c114eb5 100755
+--- a/src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py
++++ b/src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py
+@@ -14,6 +14,7 @@ import subprocess
+ import sys
+ import tempfile
+ from collections.abc import Sequence
++from contextvars import ContextVar
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any
+@@ -55,6 +56,9 @@ QWEN_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+ QWEN_OPENROUTER_ENV_KEY = "OPENROUTER_API_KEY"
+ MAX_QWEN_SETTINGS_BYTES = 1024 * 1024
+ 
++# Keep the attempted actions local to one invocation, including its final reads.
++_mutation_attempted = ContextVar("mutation_attempted", default=False)
++
+ 
+ @dataclass(frozen=True)
+ class Harness:
+@@ -113,8 +117,10 @@ def _npm_inventory(npm: str) -> dict[str, str]:
+     try:
+         document = json.loads(raw)
+         dependencies = document.get("dependencies", {})
+-    except (json.JSONDecodeError, AttributeError) as error:
++    except (ValueError, RecursionError, AttributeError) as error:
+         raise UpdateError("npm global inventory was not a JSON object") from error
++    if not isinstance(dependencies, dict):
++        raise UpdateError("npm global inventory dependencies must be a JSON object")
+     inventory: dict[str, str] = {}
+     for name, entry in dependencies.items():
+         if (
+@@ -130,7 +136,7 @@ def _npm_latest(npm: str, package: str) -> str:
+     raw = _text((npm, "view", package, "version", "--json"))
+     try:
+         version = json.loads(raw)
+-    except json.JSONDecodeError as error:
++    except (ValueError, RecursionError) as error:
+         raise UpdateError(f"npm returned invalid JSON for {package}") from error
+     if not isinstance(version, str) or not re.fullmatch(r"[0-9A-Za-z.+-]+", version):
+         raise UpdateError(f"npm returned an invalid latest version for {package}: {version!r}")
+@@ -287,7 +293,10 @@ def _https_bytes(url: str) -> bytes:
+     return payload
+ 
+ 
+-_VERSION_TOKEN = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
++_VERSION_IDENTIFIERS = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
++_VERSION_TOKEN = re.compile(
++    rf"(?<!\d)\d+\.\d+\.\d+(?:-{_VERSION_IDENTIFIERS})?(?:\+{_VERSION_IDENTIFIERS})?"
++)
+ 
+ 
+ def _native_kimi_latest() -> str:
+@@ -305,8 +314,18 @@ def _command_version(command: str) -> str:
+ 
+ 
+ def _normalized_version(raw: str) -> str | None:
+-    match = _VERSION_TOKEN.search(raw)
+-    return match.group(0) if match else None
++    # Keep all adjacent identifier characters and version separators together.
++    # A malformed first candidate must not give way to a later runtime version.
++    for word in re.finditer(r"[\w.+-]+", raw):
++        token = word.group()
++        match = _VERSION_TOKEN.search(token)
++        if match is None:
++            continue
++        prefix, suffix = token[:match.start()], token[match.end():]
++        if prefix in ("", "v", "V") and suffix in ("", "."):
++            return match.group()
++        return None
++    return None
+ 
+ 
+ def _native_kimi_path(command_path: str) -> bool:
+@@ -360,6 +379,23 @@ def _snapshot(
+             }
+             continue
+         command_version = _command_version(path)
++        reported = _normalized_version(command_version)
++        reason = None
++        version_status = "mismatch"
++        if installed == reported == latest:
++            version_status = "current"
++        elif source == "npm" and installed is not None:
++            release, _, build = installed.partition("+")
++            if build and installed == reported and release == latest:
++                version_status = "build-unverified"
++                reason = (
++                    "npm advertises this release without build metadata, "
++                    "so the exact installed build cannot be verified"
++                )
++            elif build and (reported is None or "+" not in reported):
++                reason = "the executable does not confirm the build in the npm inventory"
++            elif reported is not None and installed != reported:
++                reason = "version mismatch between npm inventory and executable"
+         entry = {
+             "command": harness.command,
+             "path": path,
+@@ -367,17 +403,22 @@ def _snapshot(
+             "installed": installed,
+             "command_version": command_version,
+             "latest": latest,
+-            "current": installed == latest and _normalized_version(command_version) == latest,
++            "version_status": version_status,
++            "current": version_status == "current",
+         }
++        if reason:
++            entry["reason"] = reason
+         if harness.reviewer == "qwen":
+             route = _qwen_openrouter_status()
+             entry["openrouter_route"] = route
+             entry["current"] = entry["current"] and route["active"] is True
++            if not route["active"]:
++                entry["reason"] = (reason + ". " if reason else "") + "OpenRouter route is inactive"
+         snapshot[harness.reviewer] = entry
+     return snapshot
+ 
+ 
+-def _assert_supported(snapshot: dict[str, dict[str, Any]]) -> None:
++def _assert_supported(snapshot: dict[str, dict[str, Any]], *, preflight: bool = True) -> None:
+     refused = {
+         reviewer: entry.get("error", entry.get("source", "unknown"))
+         for reviewer, entry in snapshot.items()
+@@ -385,7 +426,8 @@ def _assert_supported(snapshot: dict[str, dict[str, Any]]) -> None:
+     }
+     if refused:
+         detail = "; ".join(f"{name}: {reason}" for name, reason in sorted(refused.items()))
+-        raise UpdateError(f"preflight refused before making changes: {detail}")
++        stage = "preflight refused before making changes" if preflight else "verification failed"
++        raise UpdateError(f"{stage}: {detail}")
+ 
+ 
+ def _apply(
+@@ -397,7 +439,8 @@ def _apply(
+     npm_packages = [
+         f"{harness.npm_package}@latest"
+         for harness in HARNESSES
+-        if before[harness.reviewer]["source"] == "npm"
++        if (entry := before[harness.reviewer])["source"] == "npm"
++        and entry.get("version_status") not in {"current", "build-unverified"}
+     ]
+     # Verify the installer digest BEFORE any mutation, so a refusal genuinely leaves the
+     # machine untouched -- the same "preflight refused before making changes" contract
+@@ -410,6 +453,8 @@ def _apply(
+     if before["kimi"]["source"] == "native":
+         installer = _verified_native_kimi_installer(expected_sha256=expected_installer_sha256)
+ 
++    # A failed command can leave changes. Only a completed no-op rules them out.
++    _mutation_attempted.set(True)
+     if npm_packages:
+         result = _run((npm, "install", "-g", *npm_packages), timeout=600.0)
+         if result.stdout:
+@@ -418,7 +463,9 @@ def _apply(
+             print(result.stderr.decode("utf-8", errors="replace").rstrip(), file=sys.stderr)
+     if installer is not None:
+         _run_native_kimi_installer(installer)
+-    _select_qwen_openrouter()
++    route_changed = _select_qwen_openrouter()
++    if not npm_packages and installer is None and not route_changed:
++        _mutation_attempted.set(False)
+ 
+ 
+ def _normalized_sha256(value: str, *, source: str) -> str:
+@@ -550,6 +597,7 @@ def main(argv: Sequence[str] | None = None) -> int:
+     if npm is None:
+         print(json.dumps({"schema_version": 1, "error": "npm not found on PATH"}, sort_keys=True))
+         return 1
++    token = _mutation_attempted.set(False)
+     try:
+         npm_root = Path(_text((npm, "root", "-g"))).resolve(strict=True)
+         before = _snapshot(npm, npm_root, _npm_inventory(npm))
+@@ -557,19 +605,28 @@ def main(argv: Sequence[str] | None = None) -> int:
+         if args.apply:
+             _apply(npm, before, expected_installer_sha256=expected_installer_sha256)
+             after = _snapshot(npm, npm_root, _npm_inventory(npm))
+-            _assert_supported(after)
+-            if not all(entry.get("current") is True for entry in after.values()):
+-                raise UpdateError("post-update verification found a harness below its latest release")
++            _assert_supported(after, preflight=False)
+             report = _report("apply", before, after)
++            if not report["all_current"]:
++                reasons = [
++                    f"{name}: {entry.get('reason', 'version mismatch')}"
++                    for name, entry in after.items() if not entry["current"]
++                ]
++                report["error"] = "post-update verification failed: " + "; ".join(reasons)
+         else:
+             report = _report("check", before, before)
+             if before["kimi"]["source"] == "native":
+                 report["native_kimi_installer"] = _installer_pin_status()
+-    except UpdateError as error:
+-        print(json.dumps({"schema_version": 1, "error": str(error)}, sort_keys=True))
++    except (UpdateError, OSError) as error:
++        message = str(error)
++        if _mutation_attempted.get():
++            message += "\nPackages or settings may have changed. Run --check again."
++        print(json.dumps({"schema_version": 1, "error": message}, sort_keys=True))
+         return 1
++    finally:
++        _mutation_attempted.reset(token)
+     print(json.dumps(report, indent=2, sort_keys=True))
+-    return 0
++    return 1 if "error" in report else 0
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/test_update_review_harnesses.py b/tests/test_update_review_harnesses.py
+index 21fbfe30..95de5630 100644
+--- a/tests/test_update_review_harnesses.py
++++ b/tests/test_update_review_harnesses.py
+@@ -7,7 +7,7 @@ import subprocess
+ import sys
+ from pathlib import Path
+ from types import ModuleType
+-from typing import Any
++from typing import Any, NamedTuple
+ 
+ import pytest
+ 
+@@ -85,8 +85,10 @@ def test_npm_source_requires_the_resolved_command_to_live_inside_its_package(
+     assert updater._npm_owns_command(npm_root, "@vendor/tool", str(shadow)) is False
+ 
+ 
+-def test_apply_refuses_every_change_when_preflight_has_an_unknown_source(
++@pytest.mark.parametrize("mode", ["--check", "--apply"])
++def test_preflight_refuses_an_unknown_source(
+     updater: ModuleType,
++    mode: str,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+     capsys: pytest.CaptureFixture[str],
+@@ -107,9 +109,9 @@ def test_apply_refuses_every_change_when_preflight_has_an_unknown_source(
+ 
+     monkeypatch.setattr(updater, "_apply", forbidden_apply)
+ 
+-    assert updater.main(["--apply"]) == 1
++    assert updater.main([mode]) == 1
+     payload = json.loads(capsys.readouterr().out)
+-    assert "preflight refused before making changes" in payload["error"]
++    _assert_failure(payload, "preflight refused before making changes", attempted=False)
+     assert "qwen: shadow executable" in payload["error"]
+ 
+ 
+@@ -409,6 +411,22 @@ def test_https_fetch_uses_curl_and_rejects_an_off_domain_redirect(
+     [
+         ("2.1.233 (Claude Code)", "2.1.233"),
+         ("codex-cli 0.147.0", "0.147.0"),
++        ("CLI/v1.2.3/linux", "1.2.3"),
++        ("tool (V1.2.3-rc.4+build-5.01)", "1.2.3-rc.4+build-5.01"),
++        ("tool v1.2.3. Runtime 4.5.6", "1.2.3"),
++        ("tool 1.2.3rc1", None),
++        ("tool 1.2.3_beta", None),
++        ("tool 1.2.3.preview (runtime 4.5.6)", None),
++        ("tool 1.2.3+build.7_extra", None),
++        ("tool 1.2.3+build+more", None),
++        ("tool 1.2.3-", None),
++        ("tool release1.2.3 (runtime 4.5.6)", None),
++        ("tool bad_v1.2.3", None),
++        ("tool .1.2.3", None),
++        ("tool 2.1.0-rc..1", None),
++        ("tool 2.1.0+abc..1", None),
++        ("tool 2.1.0-rc.+build", None),
++        ("tool 2.1.0+.build", None),
+         ("no semantic version", None),
+     ],
+ )
+@@ -423,7 +441,7 @@ def test_command_versions_are_normalized_without_vendor_specific_parsing(
+ @pytest.mark.parametrize(
+     "version",
+     ["1.2.3", "1.2.3-rc.1", "1.2.3+build.5", "1.2.3-rc.1+build.5",
+-     "10.20.30-beta-2.7+linux-x86.001"],
++     "10.20.30-beta-2.7+linux-x86.001", "2.1.0--.1+001.-.12"],
+ )
+ def test_complete_version_in_native_endpoint_and_banner(
+     updater: ModuleType, monkeypatch: pytest.MonkeyPatch, version: str,
+@@ -431,9 +449,15 @@ def test_complete_version_in_native_endpoint_and_banner(
+     monkeypatch.setattr(updater, "_https_bytes", lambda _: (version + "\n").encode("ascii"))
+     assert updater._native_kimi_latest() == version
+     assert updater._normalized_version(f"kimi {version} (native)") == version
++    assert updater._normalized_version(f"Version {version}. Runtime 9.8.7.") == version
++    monkeypatch.setattr(updater, "_https_bytes", lambda _: f"{version}.".encode("ascii"))
++    with pytest.raises(updater.UpdateError, match="invalid version"):
++        updater._native_kimi_latest()
+ 
+ 
+-@pytest.mark.parametrize("payload", [b"\xff", b"no version", b"1.2.3 extra", b"1.2.3-rc.1+"])
++@pytest.mark.parametrize(
++    "payload", [b"\xff", b"no version", b"1.2.3 extra", b"1.2.3-rc.1+", b"1.2.3+abc..1"],
++)
+ def test_invalid_native_version(
+     updater: ModuleType, monkeypatch: pytest.MonkeyPatch, payload: bytes,
+ ) -> None:
+@@ -446,7 +470,8 @@ def test_invalid_native_version(
+ @pytest.mark.parametrize(
+     ("advertised", "current"),
+     [("1.2.3-rc.1+build.5", True), ("1.2.3-rc.1+build.6", False),
+-     ("1.2.3-rc.2+build.5", False), ("1.2.3-rc.1+Build.5", False)],
++     ("1.2.3-rc.2+build.5", False), ("1.2.3-rc.1+Build.5", False),
++     ("1.2.3-rc.1", False)],
+ )
+ def test_snapshot_compares_complete_build_identity(
+     updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+@@ -469,6 +494,8 @@ def test_snapshot_compares_complete_build_identity(
+     entry = updater._snapshot("npm", root, inventory)["kimi"]
+     assert (entry["source"], entry["installed"], entry["command_version"],
+             entry["latest"], entry["current"]) == (source, installed, banner, advertised, current)
++    if source == "native":
++        assert entry["version_status"] == ("current" if current else "mismatch")
+ 
+ 
+ @pytest.mark.parametrize("banner_version", ["1.2.3-rc.1+build.5", "1.2.3-rc.1+Build.5"])
+@@ -487,3 +514,387 @@ def test_npm_unadvertised_build_is_not_confirmed_current(
+     assert entry["installed"] == entry["latest"] == version
+     assert entry["command_version"] == f"kimi {banner_version}"
+     assert entry["current"] is False
++
++
++class _Observation(NamedTuple):
++    installed: str
++    banner: str
++    registry: str
++    reviewer: str = "kimi"
++    peer_latest: str = "1.0.0"
++    route_active: bool = True
++    registry_after: str | None = None
++    unchanged: bool = False
++    native: bool = False
++    failure: str | None = None
++
++
++_RC = "1.2.3-rc.1"
++_BUILD = _RC + "+build.5"
++_INPUTS = {
++    "N01": _Observation(_BUILD, f"kimi {_BUILD}", _RC),
++    "N02": _Observation(_BUILD, f"kimi {_BUILD}", _BUILD),
++    "N03": _Observation(_BUILD, f"kimi {_BUILD}", _RC + "+build.6"),
++    "N04": _Observation(_BUILD, f"kimi {_BUILD}", "1.2.4"),
++    "N05": _Observation("10.20.30+Linux-x86.001", "Gemini CLI 10.20.30+Linux-x86.001 (arm64)",
++                        "10.20.30", "gemini", peer_latest="2.0.0"),
++    "N06": _Observation(_BUILD, f"kimi {_BUILD}", _RC + "+Build.5"),
++    "N07": _Observation(_BUILD, f"kimi {_RC}+different", _RC),
++    "N08": _Observation(_RC, f"kimi {_BUILD}", _RC),
++    "N09": _Observation(_BUILD, f"kimi {_BUILD}", "1.2.3", peer_latest="2.0.0"),
++    "N10": _Observation("3.2.1", "qwen 3.2.1", "3.2.1", "qwen", route_active=False),
++    "N11": _Observation("1.2.3+arm.2", "kimi 1.2.3+arm.2", "1.2.3", registry_after="1.2.3+arm.2"),
++    "N12": _Observation("1.2.3", "kimi 1.2.3", "1.2.4", unchanged=True),
++    "N13": _Observation("1.2.3+build.5", "version unavailable", "1.2.3"),
++    "N14": _Observation("1.2.3", "kimi 1.2.3", "1.2.3+build.5"),
++    "N15": _Observation("1.2.3+build.5", "kimi 1.2.3", "1.2.3", unchanged=True),
++    "N16": _Observation(_BUILD, f"kimi {_BUILD}", "1.2.3", peer_latest="2.0.0", failure="npm"),
++    "N17": _Observation("1.0.0", "codex 1.0.0", "2.0.0", "codex", native=True, failure="native"),
++}
++_INSTALLER = b"inert test bytes"
++_KIMI = "@moonshot-ai/kimi-code@latest"
++_CODEX = "@openai/codex@latest"
++_KIMI_INSTALL = (("/bin/npm", "install", "-g", _KIMI), None)
++
++
++def _offline_panel(
++    updater: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, sample: _Observation,
++) -> tuple[list[Any], list[dict[str, tuple[str, str, str]]]]:
++    monkeypatch.setattr(Path, "home", lambda: tmp_path)
++    settings = updater._qwen_settings_path()
++    settings.parent.mkdir()
++    _write_qwen_settings(settings)
++    select = updater._select_qwen_openrouter
++    if sample.route_active:
++        select()
++    commands = {"npm": "/bin/npm", "bash": "/bin/bash"}
++    installed, versions, banners = {}, {}, {}
++    events: list[Any] = []
++    reads: list[dict[str, tuple[str, str, str]]] = []
++    packages = {h.reviewer: h.npm_package for h in updater.HARNESSES}
++    for harness in updater.HARNESSES:
++        name = harness.reviewer
++        executable = tmp_path / harness.npm_package / "cli"
++        if sample.native and name == "kimi":
++            executable = tmp_path / ".kimi-code" / "bin" / "kimi"
++        executable.parent.mkdir(parents=True)
++        executable.touch()
++        commands[harness.command] = str(executable)
++        installed[name] = versions[name] = "1.0.0"
++        banners[name] = f"{name} 1.0.0"
++    versions["codex"] = sample.peer_latest
++    target = sample.reviewer
++    installed[target] = sample.installed
++    banners[target] = sample.banner
++    versions[target] = sample.registry
++
++    def npm_text(argv):
++        if argv == ("/bin/npm", "root", "-g"):
++            return str(tmp_path)
++        assert argv == ("/bin/npm", "ls", "-g", "--depth=0", "--json")
++        events.append("inventory")
++        if reads and sample.failure == "refresh":
++            raise updater.UpdateError("inventory refresh failed")
++        if reads and sample.failure == "malformed":
++            return '{"dependencies":[]}'
++        if reads and sample.registry_after:
++            versions[target] = sample.registry_after
++        dependencies = {
++            pkg: {"version": installed[name]} for name, pkg in packages.items()
++            if not (sample.native and name == "kimi")
++        }
++        if reads and sample.failure == "source":
++            del dependencies[packages[target]]
++        reads.append({name: (installed[name], banners[name], versions[name]) for name in packages})
++        return json.dumps({"dependencies": dependencies})
++
++    def install(argv, **kwargs):
++        events.append((argv, kwargs["input"]))
++        if argv == ("/bin/bash",):
++            return subprocess.CompletedProcess(argv, 1, b"", b"native installer failed")
++        assert argv[:3] == ("/bin/npm", "install", "-g")
++        for arg in argv[3:]:
++            name = by_argument[arg]
++            if not sample.unchanged:
++                installed[name] = banners[name] = versions[name]
++            if sample.failure == "npm":
++                return subprocess.CompletedProcess(argv, 1, b"", b"npm transaction failed.")
++        return subprocess.CompletedProcess(argv, 0, b"", b"")
++
++    def route():
++        events.append("route")
++        if sample.failure == "route":
++            raise updater.UpdateError("route selection failed")
++        return select()
++
++    def fetch(url):
++        if url == updater.NATIVE_KIMI_LATEST:
++            return b"1.0.0"
++        assert url == updater.NATIVE_KIMI_INSTALLER
++        events.append("pin")
++        return _INSTALLER
++
++    by_argument = {pkg + "@latest": name for name, pkg in packages.items()}
++    by_path = {commands[h.command]: h.reviewer for h in updater.HARNESSES}
++    by_package = {pkg: name for name, pkg in packages.items()}
++    digest = hashlib.sha256(_INSTALLER).hexdigest() if sample.failure != "pin" else "0" * 64
++    monkeypatch.setattr(updater, "NATIVE_KIMI_INSTALLER_SHA256", digest)
++    monkeypatch.setattr(updater.shutil, "which", commands.get)
++    monkeypatch.setattr(updater, "_text", npm_text)
++    monkeypatch.setattr(updater, "_npm_latest", lambda _, package: versions[by_package[package]])
++    monkeypatch.setattr(updater, "_command_version", lambda path: banners[by_path[path]])
++    monkeypatch.setattr(updater, "_https_bytes", fetch)
++    monkeypatch.setattr(updater, "_select_qwen_openrouter", route)
++    monkeypatch.setattr(updater.subprocess, "run", install)
++    return events, reads
++
++
++def _assert_failure(report: dict[str, Any], cause: str, *, attempted: bool = True) -> None:
++    assert set(report) == {"schema_version", "error"} and report["schema_version"] == 1
++    assert cause in report["error"]
++    assert ("may have changed" in report["error"]) is attempted
++    assert ("--check" in report["error"]) is attempted
++    if attempted:
++        assert "before making changes" not in report["error"]
++
++
++@pytest.mark.parametrize("mode", ["check", "apply"])
++@pytest.mark.parametrize(
++    ("case", "status", "current", "packages", "after", "all_current", "apply_exit"),
++    [
++        ("N01", "build-unverified", False, (), "build-unverified", False, 1),
++        ("N02", "current", True, (), "current", True, 0),
++        ("N03", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N04", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N05", "build-unverified", False, (_CODEX,), "build-unverified", False, 1),
++        ("N06", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N07", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N08", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N09", "mismatch", False, (_CODEX, _KIMI), "current", True, 0),
++        ("N10", "current", False, (), "current", True, 0),
++        ("N11", "build-unverified", False, (), "current", True, 0),
++        ("N12", "mismatch", False, (_KIMI,), "mismatch", False, 1),
++        ("N13", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N14", "mismatch", False, (_KIMI,), "current", True, 0),
++        ("N15", "mismatch", False, (_KIMI,), "mismatch", False, 1),
++        ("N16", "mismatch", False, (_CODEX, _KIMI), None, None, 1),
++        ("N17", "mismatch", False, (_CODEX,), None, None, 1),
++    ],
++)
++def test_npm_check_and_apply_build_identity(
++    updater, monkeypatch, tmp_path, capsys, mode, case, status, current, packages, after,
++    all_current, apply_exit,
++):
++    sample = _INPUTS[case]
++    events, reads = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    applying = mode == "apply"
++    exit_code = updater.main([f"--{mode}"])
++    report = json.loads(capsys.readouterr().out)
++    expected: list[Any] = ["inventory", "pin"] if sample.native else ["inventory"]
++    if applying and packages:
++        expected.append((("/bin/npm", "install", "-g", *packages), None))
++    if applying and sample.native:
++        expected.append((("/bin/bash",), _INSTALLER))
++    if applying and after is not None:
++        expected.extend(["route", "inventory"])
++    assert exit_code == (apply_exit if applying else 0)
++    if applying and after is None:
++        cause = "native installer failed" if sample.native else "npm transaction failed."
++        _assert_failure(report, cause + "\n")
++        assert events == expected
++        return
++
++    assert events == expected
++    assert report["schema_version"] == 1 and report["mode"] == mode
++    target = sample.reviewer
++    if not applying:
++        assert report["after"] == report["before"]
++        assert report["all_current"] is current
++        if sample.native:
++            assert report["native_kimi_installer"]["matches_pin"] is True
++    else:
++        assert report["all_current"] is all_current
++    for phase, observed in (("before", reads[0]), ("after", reads[-1])):
++        snapshot = report[phase]
++        final = applying and phase == "after"
++        assert snapshot.keys() == observed.keys()
++        assert snapshot[target]["version_status"] == (after if final else status)
++        assert snapshot[target]["current"] is (all_current if final else current)
++        for name, values in observed.items():
++            entry = snapshot[name]
++            assert entry["source"] == ("native" if sample.native and name == "kimi" else "npm")
++            assert (entry["installed"], entry["command_version"], entry["latest"]) == values
++            if name != target:
++                stale = name == "codex" and sample.peer_latest != "1.0.0" and not final
++                assert entry["current"] is not stale
++                assert entry["version_status"] == ("mismatch" if stale else "current")
++        assert snapshot["qwen"]["openrouter_route"]["active"] is (final or sample.route_active)
++        entry = snapshot[target]
++        if entry["version_status"] == "build-unverified":
++            assert "npm" in entry["reason"] and "build" in entry["reason"]
++            assert "without" in entry["reason"] or "omitted" in entry["reason"]
++        if case in {"N13", "N15"} and not entry["current"]:
++            assert "executable" in entry["reason"] and "build" in entry["reason"]
++    if applying and not all_current:
++        assert target in report["error"] and "below" not in report["error"]
++        assert report["after"][target].get("reason", "mismatch") in report["error"]
++        assert "--check" not in report["error"]
++    else:
++        assert "error" not in report
++
++
++@pytest.mark.parametrize(
++    ("sample", "cause", "actions", "attempted"),
++    [
++        (_INPUTS["N10"]._replace(failure="route"), "route selection failed", ["route"], True),
++        (_INPUTS["N04"]._replace(failure="route", route_active=False), "route selection failed",
++         [_KIMI_INSTALL, "route"], True),
++        (_INPUTS["N04"]._replace(failure="refresh"), "inventory refresh failed",
++         [_KIMI_INSTALL, "route", "inventory"], True),
++        (_INPUTS["N04"]._replace(failure="malformed"), "dependencies must be a JSON object",
++         [_KIMI_INSTALL, "route", "inventory"], True),
++        (_INPUTS["N04"]._replace(failure="source"), "kimi: resolved executable is not owned",
++         [_KIMI_INSTALL, "route", "inventory"], True),
++        (_INPUTS["N02"]._replace(failure="refresh"), "inventory refresh failed",
++         ["route", "inventory"], False),
++        (_INPUTS["N17"]._replace(failure="pin"), "digest mismatch", ["pin"], False),
++    ],
++)
++def test_apply_failure_warns_only_after_attempted_changes(
++    updater, monkeypatch, tmp_path, capsys, sample, cause, actions, attempted,
++):
++    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    assert updater.main(["--apply"]) == 1
++    _assert_failure(json.loads(capsys.readouterr().out), cause, attempted=attempted)
++    assert events == ["inventory", *actions]
++
++
++@pytest.mark.parametrize(("mode", "exit_code"), [("check", 0), ("apply", 1)])
++def test_sentence_period_does_not_trigger_an_npm_reinstall(
++    updater, monkeypatch, tmp_path, capsys, mode, exit_code,
++):
++    sample = _Observation("2.1.0+abc.1", "Claude Code version 2.1.0+abc.1.", "2.1.0", "claude")
++    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    assert updater.main([f"--{mode}"]) == exit_code
++    report = json.loads(capsys.readouterr().out)
++    assert events == (["inventory"] if mode == "check" else ["inventory", "route", "inventory"])
++    for phase in ("before", "after"):
++        entry = report[phase]["claude"]
++        assert entry["command_version"] == sample.banner
++        assert entry["version_status"] == "build-unverified" and entry["current"] is False
++
++
++@pytest.mark.parametrize(
++    ("sample", "package"),
++    [
++        (_Observation("1.2.3", "Claude Code 1.2.3.4", "1.2.3", "claude"),
++         "@anthropic-ai/claude-code@latest"),
++        (_Observation("2.0.0+b5", "gemini 2.0.0+b5_dirty", "2.0.0", "gemini"),
++         "@google/gemini-cli@latest"),
++    ],
++)
++def test_apply_repairs_incomplete_banner_matches(
++    updater, monkeypatch, tmp_path, capsys, sample, package,
++):
++    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    assert updater.main(["--apply"]) == 0
++    report = json.loads(capsys.readouterr().out)
++    before = report["before"][sample.reviewer]
++    assert before["version_status"] == "mismatch" and before["current"] is False
++    assert (before["installed"], before["command_version"], before["latest"]) == (
++        sample.installed, sample.banner, sample.registry,
++    )
++    install = (("/bin/npm", "install", "-g", package), None)
++    assert events == ["inventory", install, "route", "inventory"]
++    after = report["after"][sample.reviewer]
++    assert after["installed"] == after["command_version"] == after["latest"] == sample.registry
++    assert after["version_status"] == "current" and after["current"] is True
++
++
++def test_ineffective_install_explains_inventory_and_executable_disagreement(
++    updater, monkeypatch, tmp_path, capsys,
++):
++    sample = _Observation("1.2.3+B", "claude 1.2.3+b", "1.2.3", "claude", unchanged=True)
++    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    assert updater.main(["--apply"]) == 1
++    report = json.loads(capsys.readouterr().out)
++    install = (("/bin/npm", "install", "-g", "@anthropic-ai/claude-code@latest"), None)
++    assert events == ["inventory", install, "route", "inventory"]
++    entry = report["after"]["claude"]
++    assert entry["version_status"] == "mismatch" and entry["current"] is False
++    assert all(word in entry["reason"] for word in ("mismatch", "inventory", "executable"))
++    assert "claude" in report["error"] and entry["reason"] in report["error"]
++
++
++def test_refresh_failure_warns_when_qwen_route_changed_since_preflight(
++    updater, monkeypatch, tmp_path, capsys,
++):
++    sample = _INPUTS["N02"]._replace(failure="refresh")
++    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    select = updater._select_qwen_openrouter
++
++    def deactivate_then_select():
++        assert updater._qwen_openrouter_status()["active"] is True
++        _write_qwen_settings(updater._qwen_settings_path())
++        return select()
++
++    monkeypatch.setattr(updater, "_select_qwen_openrouter", deactivate_then_select)
++    assert updater.main(["--apply"]) == 1
++    _assert_failure(json.loads(capsys.readouterr().out), "inventory refresh failed")
++    assert events == ["inventory", "route", "inventory"]
++    assert updater._qwen_openrouter_status()["active"] is True
++
++
++def test_unverified_qwen_build_keeps_its_reason_after_route_selection(
++    updater, monkeypatch, tmp_path, capsys,
++):
++    sample = _Observation(_BUILD, f"qwen {_BUILD}", _RC, "qwen", route_active=False)
++    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
++    assert updater.main(["--apply"]) == 1
++    report = json.loads(capsys.readouterr().out)
++    assert events == ["inventory", "route", "inventory"]
++    for phase, active in (("before", False), ("after", True)):
++        qwen = report[phase]["qwen"]
++        assert qwen["version_status"] == "build-unverified" and qwen["current"] is False
++        assert qwen["openrouter_route"]["active"] is active
++        assert "npm" in qwen["reason"] and "build" in qwen["reason"]
++        assert ("route is inactive" in qwen["reason"]) is not active
++    assert "qwen" in report["error"] and report["after"]["qwen"]["reason"] in report["error"]
++
++
++def test_verification_error_explains_each_unresolved_reviewer(
++    updater, monkeypatch, tmp_path, capsys,
++):
++    sample = _INPUTS["N05"]._replace(unchanged=True)
++    _offline_panel(updater, monkeypatch, tmp_path, sample)
++    assert updater.main(["--apply"]) == 1
++    report = json.loads(capsys.readouterr().out)
++    assert "codex" in report["error"] and "mismatch" in report["error"]
++    assert "gemini" in report["error"] and report["after"]["gemini"]["reason"] in report["error"]
++
++
++def test_large_build_identity_is_bounded(tmp_path: Path) -> None:
++    probe = """
++import sys
++from pathlib import Path
++sys.path.insert(0, sys.argv[1])
++import update_harnesses as updater
++
++root = Path(sys.argv[2])
++package = updater.HARNESSES[0].npm_package
++cli = root / package / "cli"
++cli.parent.mkdir(parents=True)
++cli.touch()
++updater.shutil.which = lambda command: str(cli) if command == "claude" else None
++version = "1.2.3+" + "a" * (64 * 1024)
++updater._command_version = lambda _: version
++for latest, expected in [("1.2.3", "build-unverified"), (version, "current"),
++                         (version[:-1] + "b", "mismatch")]:
++    updater._npm_latest = lambda *_: latest
++    entry = updater._snapshot("npm", root, {package: version})["claude"]
++    assert entry["version_status"] == expected
++assert updater._normalized_version("1.2.3+" + "x." * 32768 + ".tail") is None
++assert updater._normalized_version("9" * 65536 + ".2.3_dirty 4.5.6") is None
++"""
++    subprocess.run([sys.executable, "-IB", "-c", probe, str(SCRIPT.parent), str(tmp_path)],
++                   timeout=5, check=True)
+diff --git a/tools/review-panel-maintenance.md b/tools/review-panel-maintenance.md
+index 9d6be614..7097d433 100644
+--- a/tools/review-panel-maintenance.md
++++ b/tools/review-panel-maintenance.md
+@@ -46,12 +46,28 @@ When all five updater-managed sources resolve, apply the update:
+ python3 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py --apply
+ ```
+ 
+-The script queries live npm `latest` tags and Kimi's official native release
+-endpoint, preserves native-vs-npm Kimi, updates the global npm packages in one npm
+-transaction, runs Kimi's official installer for native Kimi **only at a digest you have
+-reviewed and pinned** (see below), and then verifies every resolved command. It also selects the already-configured Qwen
+-OpenRouter route described below. Retain its complete before/after JSON in the work
+-log. A partial or unverifiable update is a failure; do not call it current.
++For npm packages, `--check` reports the inventory version, executable banner and
++registry version. A successful inspection exits 0. The `version_status` field
++is `current` only when all three versions match exactly, including case,
++pre-release and build. If both local versions agree and npm omits only the build
++suffix, the updater reports `build-unverified`, explains why and leaves `current`
++false. Other disagreements are a `mismatch`.
++
++`--apply` installs only npm mismatches in one batch. If only inventory shows a
++build, the executable cannot confirm it. Each apply attempts one repair. If the
++discrepancy persists, stop automatic retries and compare the resolved executable's
++`--version` output with the global npm inventory.
++
++Even with no npm installs, the updater preserves native Kimi, runs its official
++installer **only at a reviewed and pinned digest** and selects the configured
++Qwen OpenRouter route. It checks the native pin before any change. Qwen also
++needs an active route to be current.
++
++After successful commands the updater checks every harness again. Save the
++before/after JSON in the work log. Apply exits 0 only if all are current.
++Otherwise it names each unresolved reviewer and cause and exits 1. If a command
++or final read fails after an attempted change, the error warns that packages or
++settings may have changed. Run `--check` again before proceeding.
+ 
+ ### The native-Kimi installer must be pinned before it will run
+ 

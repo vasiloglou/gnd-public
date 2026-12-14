@@ -1,0 +1,680 @@
+{
+  "revision": "4bfd7c0462df0e77bf7d50790a6b51a15e70439c",
+  "script": "src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py",
+  "script_sha256": "e8b98fd605860de7e1cd954dfa5bec33bb4ce2a7dd8aae8113f627a29844752c",
+  "inputs_sha256": "d80097410337a050abb81592d185a961bcc1711059755ddeddc5b4c2e633529e",
+  "expected_sha256": "8d701cf3eab1351e441d66371f9ac6988a512bafa8515259a1ec2d482c359d41",
+  "method": "Offline CLI replay with deterministic processes, endpoints and route stubs. Only selected JSON fields and call counts are retained. The npm rows list ordered arguments following npm install -g. Route calls count selector invocations including no-ops. An early command failure yields only the error envelope.",
+  "cases": {
+    "N01": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1",
+          "version_status": "build-unverified",
+          "current": false,
+          "reason": "npm advertises this release without build metadata, so the exact installed build cannot be verified"
+        },
+        "final_status": "build-unverified",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 1,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1",
+          "version_status": "build-unverified",
+          "current": false,
+          "reason": "npm advertises this release without build metadata, so the exact installed build cannot be verified"
+        },
+        "final_status": "build-unverified",
+        "all_current": false,
+        "error": "post-update verification failed: kimi: npm advertises this release without build metadata, so the exact installed build cannot be verified"
+      }
+    },
+    "N02": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1+build.5",
+          "version_status": "current",
+          "current": true
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1+build.5",
+          "version_status": "current",
+          "current": true
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N03": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1+build.6",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1+build.6",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N04": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.4",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.4",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N05": {
+      "check": {
+        "target": "gemini",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "10.20.30+Linux-x86.001",
+          "command_version": "Gemini CLI 10.20.30+Linux-x86.001 (arm64)",
+          "latest": "10.20.30",
+          "version_status": "build-unverified",
+          "current": false,
+          "reason": "npm advertises this release without build metadata, so the exact installed build cannot be verified"
+        },
+        "final_status": "build-unverified",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "gemini",
+        "exit": 1,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@openai/codex@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "10.20.30+Linux-x86.001",
+          "command_version": "Gemini CLI 10.20.30+Linux-x86.001 (arm64)",
+          "latest": "10.20.30",
+          "version_status": "build-unverified",
+          "current": false,
+          "reason": "npm advertises this release without build metadata, so the exact installed build cannot be verified"
+        },
+        "final_status": "build-unverified",
+        "all_current": false,
+        "error": "post-update verification failed: gemini: npm advertises this release without build metadata, so the exact installed build cannot be verified"
+      }
+    },
+    "N06": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1+Build.5",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1+Build.5",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N07": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+different",
+          "latest": "1.2.3-rc.1",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "version mismatch between npm inventory and executable"
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+different",
+          "latest": "1.2.3-rc.1",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "version mismatch between npm inventory and executable"
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N08": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "version mismatch between npm inventory and executable"
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3-rc.1",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3-rc.1",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "version mismatch between npm inventory and executable"
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N09": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@openai/codex@latest",
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N10": {
+      "check": {
+        "target": "qwen",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "3.2.1",
+          "command_version": "qwen 3.2.1",
+          "latest": "3.2.1",
+          "version_status": "current",
+          "current": false,
+          "reason": "OpenRouter route is inactive"
+        },
+        "final_status": "current",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "qwen",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [],
+        "observed": {
+          "installed": "3.2.1",
+          "command_version": "qwen 3.2.1",
+          "latest": "3.2.1",
+          "version_status": "current",
+          "current": false,
+          "reason": "OpenRouter route is inactive"
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N11": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3+arm.2",
+          "command_version": "kimi 1.2.3+arm.2",
+          "latest": "1.2.3",
+          "version_status": "build-unverified",
+          "current": false,
+          "reason": "npm advertises this release without build metadata, so the exact installed build cannot be verified"
+        },
+        "final_status": "build-unverified",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3+arm.2",
+          "command_version": "kimi 1.2.3+arm.2",
+          "latest": "1.2.3",
+          "version_status": "build-unverified",
+          "current": false,
+          "reason": "npm advertises this release without build metadata, so the exact installed build cannot be verified"
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N12": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3",
+          "command_version": "kimi 1.2.3",
+          "latest": "1.2.4",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 1,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3",
+          "command_version": "kimi 1.2.3",
+          "latest": "1.2.4",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": "post-update verification failed: kimi: version mismatch"
+      }
+    },
+    "N13": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3+build.5",
+          "command_version": "version unavailable",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "the executable does not confirm the build in the npm inventory"
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3+build.5",
+          "command_version": "version unavailable",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "the executable does not confirm the build in the npm inventory"
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N14": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3",
+          "command_version": "kimi 1.2.3",
+          "latest": "1.2.3+build.5",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3",
+          "command_version": "kimi 1.2.3",
+          "latest": "1.2.3+build.5",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "current",
+        "all_current": true,
+        "error": null
+      }
+    },
+    "N15": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3+build.5",
+          "command_version": "kimi 1.2.3",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "the executable does not confirm the build in the npm inventory"
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 1,
+        "inventory_reads": 2,
+        "route_calls": 1,
+        "npm_installs": [
+          [
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {
+          "installed": "1.2.3+build.5",
+          "command_version": "kimi 1.2.3",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false,
+          "reason": "the executable does not confirm the build in the npm inventory"
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": "post-update verification failed: kimi: the executable does not confirm the build in the npm inventory"
+      }
+    },
+    "N16": {
+      "check": {
+        "target": "kimi",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.2.3-rc.1+build.5",
+          "command_version": "kimi 1.2.3-rc.1+build.5",
+          "latest": "1.2.3",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "kimi",
+        "exit": 1,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [
+          [
+            "@openai/codex@latest",
+            "@moonshot-ai/kimi-code@latest"
+          ]
+        ],
+        "observed": {},
+        "final_status": null,
+        "all_current": null,
+        "error": "simulated npm failure\nPackages or settings may have changed. Run --check again."
+      }
+    },
+    "N17": {
+      "check": {
+        "target": "codex",
+        "exit": 0,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [],
+        "observed": {
+          "installed": "1.0.0",
+          "command_version": "codex 1.0.0",
+          "latest": "2.0.0",
+          "version_status": "mismatch",
+          "current": false
+        },
+        "final_status": "mismatch",
+        "all_current": false,
+        "error": null
+      },
+      "apply": {
+        "target": "codex",
+        "exit": 1,
+        "inventory_reads": 1,
+        "route_calls": 0,
+        "npm_installs": [
+          [
+            "@openai/codex@latest"
+          ]
+        ],
+        "observed": {},
+        "final_status": null,
+        "all_current": null,
+        "error": "simulated native failure\nPackages or settings may have changed. Run --check again."
+      }
+    }
+  }
+}

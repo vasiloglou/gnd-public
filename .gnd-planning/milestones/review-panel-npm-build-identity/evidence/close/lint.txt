@@ -1,0 +1,1599 @@
+.gnd-planning/milestones/review-panel-updater-semver/notes/close-checks/gnd427-base-lint.txt: OK
+UP036 Version block is outdated for minimum Python version
+ --> .claude/skills/components/scripts/python_reach.py:5:4
+  |
+3 | import sys
+4 |
+5 | if sys.version_info < (3, 11):  # toolchain minimum
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+7 |     raise SystemExit(2)
+  |
+help: Remove outdated version block
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .claude/skills/components/scripts/python_reach.py:9:1
+   |
+ 7 |       raise SystemExit(2)
+ 8 |
+ 9 | / import ast
+10 | | import builtins
+11 | | from collections import Counter, defaultdict
+12 | | import hashlib
+13 | | from importlib.metadata import EntryPoint
+14 | | import importlib.util
+15 | | import importlib.machinery
+16 | | import posixpath
+17 | | import sysconfig
+18 | | import json
+19 | | from pathlib import Path
+20 | | import tempfile
+21 | | import tomllib
+   | |______________^
+help: Organize imports
+   |
+10 | import builtins
+   - from collections import Counter, defaultdict
+11 | import hashlib
+   - from importlib.metadata import EntryPoint
+12 + import importlib.machinery
+13 | import importlib.util
+   - import importlib.machinery
+14 + import json
+15 | import posixpath
+16 | import sysconfig
+   - import json
+   - from pathlib import Path
+17 | import tempfile
+18 | import tomllib
+   -
+19 + from collections import Counter, defaultdict
+20 + from importlib.metadata import EntryPoint
+21 + from pathlib import Path
+22 |
+   |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/components/scripts/python_reach.py:886:19
+    |
+884 |     facts = {
+885 |         "entry": [{"owner": extraction.entry}],
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/components/scripts/python_reach.py:887:17
+    |
+885 |         "entry": [{"owner": extraction.entry}],
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+    |                 ^^^^^^^^^^^^^^^^^^^^^
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/components/scripts/python_reach.py:888:24
+    |
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/components/scripts/python_reach.py:889:27
+    |
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+891 |     }
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/components/scripts/python_reach.py:890:22
+    |
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+891 |     }
+892 |     pop = {"format_version": 2, "instances": {}, "facts": facts,
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/components/scripts/python_reach.py:933:26
+    |
+931 |               targets = [proof_target("reachable", [owner]) for owner in reached]
+932 |               targets.extend(proof_target("retained", [r[k] for k in ("register", "read", "handler")]) for r in retained)
+933 |               audit.append(dict(population=digest(population.read_bytes()), targets=targets,
+    |  __________________________^
+934 | |                               certificates=certify(api, MODEL, population, targets, directory)))
+    | |_______________________________________________________________________________________________^
+935 |           if not reached:
+936 |               return {}, gaps, retained
+    |
+help: Rewrite as a literal
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+    --> .claude/skills/components/scripts/python_reach.py:1099:13
+     |
+1097 |           mutations = set(other_table_writes(tree, {store for _, store in factories.values()})) | exposed[mod]
+1098 |           for node in ast.walk(tree):
+1099 | /             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in factories:
+1100 | |                 if node not in supported_calls:
+     | |_______________________________________________^
+1101 |                       mutations.add(factories[node.id][0])
+1102 |           mutations.update(table for name, (table, _) in factories.items() if name in exposed[mod])
+     |
+help: Combine `if` statements using `and`
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1149:20
+     |
+1147 |           kind = "external call" if reason.startswith("external call ") else reason
+1148 |           grouped[kind][location] += 1
+1149 |       return sorted((dict(kind=kind, count=sum(sites.values()),
+     |  ____________________^
+1150 | |                         sites=[dict(site=location, count=count) for location, count in
+1151 | |                                sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+     | |_________________________________________________________________________________________^
+1152 |                      for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1150:32
+     |
+1148 |         grouped[kind][location] += 1
+1149 |     return sorted((dict(kind=kind, count=sum(sites.values()),
+1150 |                         sites=[dict(site=location, count=count) for location, count in
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1151 |                                sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+1152 |                    for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1171:23
+     |
+1169 |               if selected is not None and selected != key:
+1170 |                   continue
+1171 |               context = dict(version=1, declarations=[
+     |  _______________________^
+1172 | |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+1173 | |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 | |             ])
+     | |______________^
+1175 |               suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+1176 |       return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1172:17
+     |
+1170 |                 continue
+1171 |             context = dict(version=1, declarations=[
+1172 |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 |             ])
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1173:17
+     |
+1171 |             context = dict(version=1, declarations=[
+1172 |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1175:32
+     |
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1176 |     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1176:12
+     |
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+1176 |     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite as a literal
+
+F401 [*] `multiprocessing` imported but unused
+    --> .claude/skills/components/scripts/python_reach.py:1408:24
+     |
+1406 |             # context at import time. It has no static table of those attributes.
+1407 |             if name == "multiprocessing":
+1408 |                 import multiprocessing
+     |                        ^^^^^^^^^^^^^^^
+1409 |             loaded = sys.modules.get(name)
+1410 |             if loaded is not None:
+     |
+help: Remove unused import: `multiprocessing`
+     |
+1407 |             if name == "multiprocessing":
+     -                 import multiprocessing
+1408 +                 pass
+1409 |             loaded = sys.modules.get(name)
+     |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+    --> .claude/skills/components/scripts/python_reach.py:1472:25
+     |
+1470 |   …     else:
+1471 |   …         value = BOUND
+1472 | / …         if isinstance(target, ast.Name) and target.id == "__all__" and isinstance(node.value, (ast.Tuple, ast.List)):
+1473 | | …             if all(isinstance(item, ast.Constant) and isinstance(item.value, str) for item in node.value.elts):
+     | |_________________________________________________________________________________________________________________^
+1474 |   …                 value = ("exports", tuple(item.value for item in node.value.elts))
+1475 |   …         for key in assigned_names(target):
+     |
+help: Combine `if` statements using `and`
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1870:43
+     |
+1868 |                       external[call] = "<dynamic>"
+1869 |                       if not handled and not decode_handled(call, parents, names, idx.classes):
+1870 |                           unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc,
+     |  ___________________________________________^
+1871 | |                                                reason="; ".join(sorted(reasons))))
+     | |_________________________________________________________________________________^
+1872 |               for loc, _ in edges[context]:
+1873 |                   if loc in calls and calls[loc] not in external:
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1878:37
+     |
+1876 |                 loc = site(path, call)
+1877 |                 if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
+1878 |                     findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
+     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1879 |                 elif name == "tempfile:NamedTemporaryFile":
+1880 |                     effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1882:43
+     |
+1880 |                     effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+1881 |                     if gap:
+1882 |                         unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1883 |                     if effect:
+1884 |                         findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1884:41
+     |
+1882 |                           unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+1883 |                       if effect:
+1884 |                           findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+     |  _________________________________________^
+1885 | |                                              path=[*prefix, loc, site(path, effect)]))
+     | |_____________________________________________________________________________________^
+1886 |               for loc, callee in sorted(edges[context], reverse=True):
+1887 |                   if loc in calls:
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:1892:12
+     |
+1890 |       if snapshot(sources(root, dirs)) != revision:
+1891 |           raise ValueError("source snapshot changed during query")
+1892 |       return dict(version=1, status="complete", advisory=True, snapshot=revision,
+     |  ____________^
+1893 | |                 findings=findings, unresolved=unresolved)
+     | |_________________________________________________________^
+help: Rewrite as a literal
+
+TRY004 Prefer `TypeError` exception for invalid type
+    --> .claude/skills/components/scripts/python_reach.py:1901:13
+     |
+1899 |     for d in context.get("declarations", []):
+1900 |         if not isinstance(d, dict):
+1901 |             raise ValueError("each declaration must be an object")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1902 |         op = d.get("operation")
+1903 |         # A declaration must identify a real source span in this checkout.
+     |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:2037:29
+     |
+2035 |                             for node, loc in unresolved for reason in extraction.gaps[node, loc]}
+2036 |             for owner, loc, reason in sorted(visible_gaps):
+2037 |                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2038 |             initial_results = len(results)
+2039 |             for dest, locations in paths.items():
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:2054:36
+     |
+2052 |                   retained_set.add(handler)
+2053 |                   if not target or handler == target:
+2054 |                       results.append(dict(root=label, target=handler, relationship="conditionally-retained", evidence="declared",
+     |  ____________________________________^
+2055 | |                                         sites=paths[register] + paths[read], declarations=registries[register, read, handler]))
+     | |______________________________________________________________________________________________________________________________^
+2056 |               if args["mode"] == "reverse" and len(results) == initial_results:
+2057 |                   # Keep the invocation identity until after the reachability filter.
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:2061:33
+     |
+2059 |                             unresolved.intersection(extraction.deferred_calls.get(target, ()))}
+2060 |                   reason = "only general gaps" if visible_gaps else "no modeled path"
+2061 |                   unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+     |  _________________________________^
+2062 | |                                      reason="target-linked gap" if linked else reason,
+2063 | |                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+2064 | |                                                   for owner, loc in sorted(linked)]))
+     | |____________________________________________________________________________________^
+2065 |       out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+2066 |                  extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:2063:51
+     |
+2061 |                 unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+2062 |                                      reason="target-linked gap" if linked else reason,
+2063 |                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2064 |                                                   for owner, loc in sorted(linked)]))
+2065 |     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:2065:11
+     |
+2063 |                                        target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+2064 |                                                     for owner, loc in sorted(linked)]))
+2065 |       out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+     |  ___________^
+2066 | |                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+2067 | |                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+     | |_________________________________________________________________________________________^
+2068 |       if suggest:
+2069 |           out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .claude/skills/components/scripts/python_reach.py:2115:26
+     |
+2113 |           print(json.dumps(report(args), sort_keys=True))
+2114 |       except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+2115 |           print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+     |  __________________________^
+2116 | |                               code=getattr(error, "code", "infrastructure"),
+2117 | |                               failure_scope=getattr(error, "scope", "query"))))
+     | |_____________________________________________________________________________^
+2118 |           sys.exit(2)
+     |
+help: Rewrite as a literal
+
+UP036 Version block is outdated for minimum Python version
+  --> .claude/skills/components/scripts/rules_check.py:59:4
+   |
+57 | import sys
+58 |
+59 | if sys.version_info < (3, 11):  # toolchain minimum
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+60 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+61 |     raise SystemExit(2)
+   |
+help: Remove outdated version block
+
+UP036 Version block is outdated for minimum Python version
+  --> .claude/skills/dev-handoff/scripts/handoff.py:31:4
+   |
+29 | import sys
+30 |
+31 | if sys.version_info < (3, 11):  # toolchain minimum
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+33 |     raise SystemExit(2)
+   |
+help: Remove outdated version block
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .claude/skills/dev-handoff/scripts/handoff.py:36:1
+   |
+36 | / import argparse
+37 | | import datetime
+38 | | import fnmatch
+39 | | import hashlib
+40 | | import json
+41 | | import os
+42 | | import re
+43 | | import shlex
+44 | | import shutil
+45 | | import subprocess
+46 | | import tempfile
+47 | | from urllib.parse import quote_from_bytes, unquote_to_bytes
+48 | | from pathlib import Path, PurePosixPath
+   | |_______________________________________^
+49 |
+50 |   # None when the program arrives on standard input, which is how ``pull`` runs it on another host.
+   |
+help: Organize imports
+   |
+46 | import tempfile
+47 + from pathlib import Path, PurePosixPath
+48 | from urllib.parse import quote_from_bytes, unquote_to_bytes
+   - from pathlib import Path, PurePosixPath
+49 |
+   |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> .claude/skills/dev-handoff/scripts/handoff.py:191:14
+    |
+189 | def _git_fields(root: Path, *args: str, stdin: bytes | None = None) -> list[str]:
+190 |     """Git -z fields, including leading whitespace and undecodable filesystem bytes."""
+191 |     result = subprocess.run(["git", *args], cwd=root, input=stdin, capture_output=True)
+    |              ^^^^^^^^^^^^^^
+192 |     if not (args[0] == "check-ignore" and result.returncode == 1):
+193 |         result.check_returncode()
+    |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .claude/skills/dev-handoff/scripts/handoff.py:1031:54
+     |
+1029 |                         python = shutil.which("python3")
+1030 |                         if os.fsencode(legacy) in lines:
+1031 |                             manual = bool(python and subprocess.run(
+     |                                                      ^^^^^^^^^^^^^^
+1032 |                                 [python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+1033 |                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0)
+     |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .claude/skills/dev-handoff/scripts/handoff.py:1047:16
+     |
+1045 |         if installer.resolve() != installer or installer.with_name("check.py").resolve() != installer.with_name("check.py"):
+1046 |             raise ValueError("the installed hook inspector must not follow symbolic links")
+1047 |         done = subprocess.run([sys.executable, "-I", installer, "--doctor", "--root", root,
+     |                ^^^^^^^^^^^^^^
+1048 |                                *(["--passive"] if passive else [])],
+1049 |                               cwd=installer.parent, capture_output=True, timeout=60, text=True)
+     |
+help: Add explicit `check=False`
+
+TRY004 Prefer `TypeError` exception for invalid type
+    --> .claude/skills/dev-handoff/scripts/handoff.py:1190:13
+     |
+1188 |         rows = doc["facts"]["listed"]
+1189 |         if not isinstance(rows, list):
+1190 |             raise ValueError("invalid inventory relation")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1191 |         seen = set()
+1192 |         found = []
+     |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .claude/skills/dev-handoff/scripts/handoff.py:1258:26
+     |
+1256 |             for args in (["extract", model.name, "--out", str(bundle)],
+1257 |                          ["verify", model.name, str(folder / pop.name), "--artifacts", str(bundle), "--format", "json"]):
+1258 |                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
+     |                          ^^^^^^^^^^^^^^
+1259 |                 if result.returncode:
+1260 |                     message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
+     |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .claude/skills/dev-handoff/scripts/handoff.py:1320:22
+     |
+1318 |                 "population": {"model": "model.json", "model_id": "urn:devtools:component-rules@1",
+1319 |                                "source": "tool-output", "producer": "handoff.py takeover", "covers": sorted(facts)}}))
+1320 |             result = subprocess.run([sys.executable, "-I", str(checker), "check", "--handoff", str(pop),
+     |                      ^^^^^^^^^^^^^^
+1321 |                                      "--format", "json"], cwd=name, capture_output=True, timeout=60)
+1322 |         if result.returncode not in {0, 1}:
+     |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .claude/skills/dev-handoff/scripts/handoff.py:1536:16
+     |
+1534 |         cmd.extend(("--prior", checkpoint))
+1535 |     try:
+1536 |         done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
+     |                ^^^^^^^^^^^^^^
+1537 |         result = json.loads(done.stdout)
+1538 |         if not isinstance(result, dict):
+     |
+help: Add explicit `check=False`
+
+UP036 Version block is outdated for minimum Python version
+  --> .claude/skills/process-phase/scripts/review_tool.py:55:4
+   |
+53 | import sys
+54 |
+55 | if sys.version_info < (3, 11):  # toolchain minimum
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+57 |     raise SystemExit(2)
+   |
+help: Remove outdated version block
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .claude/skills/process-phase/scripts/review_tool.py:537:22
+    |
+535 |     model = settings[key]
+536 |     source = "configured" if key in explicit and model else "built-in"
+537 |     print(json.dumps(dict(role="reviewer", tool=tool, model=model or "default", model_source=source)))
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+538 |     return 0
+    |
+help: Rewrite as a literal
+
+UP036 Version block is outdated for minimum Python version
+ --> .codex/skills/components/scripts/python_reach.py:5:4
+  |
+3 | import sys
+4 |
+5 | if sys.version_info < (3, 11):  # toolchain minimum
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+7 |     raise SystemExit(2)
+  |
+help: Remove outdated version block
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .codex/skills/components/scripts/python_reach.py:9:1
+   |
+ 7 |       raise SystemExit(2)
+ 8 |
+ 9 | / import ast
+10 | | import builtins
+11 | | from collections import Counter, defaultdict
+12 | | import hashlib
+13 | | from importlib.metadata import EntryPoint
+14 | | import importlib.util
+15 | | import importlib.machinery
+16 | | import posixpath
+17 | | import sysconfig
+18 | | import json
+19 | | from pathlib import Path
+20 | | import tempfile
+21 | | import tomllib
+   | |______________^
+help: Organize imports
+   |
+10 | import builtins
+   - from collections import Counter, defaultdict
+11 | import hashlib
+   - from importlib.metadata import EntryPoint
+12 + import importlib.machinery
+13 | import importlib.util
+   - import importlib.machinery
+14 + import json
+15 | import posixpath
+16 | import sysconfig
+   - import json
+   - from pathlib import Path
+17 | import tempfile
+18 | import tomllib
+   -
+19 + from collections import Counter, defaultdict
+20 + from importlib.metadata import EntryPoint
+21 + from pathlib import Path
+22 |
+   |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/components/scripts/python_reach.py:886:19
+    |
+884 |     facts = {
+885 |         "entry": [{"owner": extraction.entry}],
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/components/scripts/python_reach.py:887:17
+    |
+885 |         "entry": [{"owner": extraction.entry}],
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+    |                 ^^^^^^^^^^^^^^^^^^^^^
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/components/scripts/python_reach.py:888:24
+    |
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/components/scripts/python_reach.py:889:27
+    |
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+891 |     }
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/components/scripts/python_reach.py:890:22
+    |
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+891 |     }
+892 |     pop = {"format_version": 2, "instances": {}, "facts": facts,
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/components/scripts/python_reach.py:933:26
+    |
+931 |               targets = [proof_target("reachable", [owner]) for owner in reached]
+932 |               targets.extend(proof_target("retained", [r[k] for k in ("register", "read", "handler")]) for r in retained)
+933 |               audit.append(dict(population=digest(population.read_bytes()), targets=targets,
+    |  __________________________^
+934 | |                               certificates=certify(api, MODEL, population, targets, directory)))
+    | |_______________________________________________________________________________________________^
+935 |           if not reached:
+936 |               return {}, gaps, retained
+    |
+help: Rewrite as a literal
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+    --> .codex/skills/components/scripts/python_reach.py:1099:13
+     |
+1097 |           mutations = set(other_table_writes(tree, {store for _, store in factories.values()})) | exposed[mod]
+1098 |           for node in ast.walk(tree):
+1099 | /             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in factories:
+1100 | |                 if node not in supported_calls:
+     | |_______________________________________________^
+1101 |                       mutations.add(factories[node.id][0])
+1102 |           mutations.update(table for name, (table, _) in factories.items() if name in exposed[mod])
+     |
+help: Combine `if` statements using `and`
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1149:20
+     |
+1147 |           kind = "external call" if reason.startswith("external call ") else reason
+1148 |           grouped[kind][location] += 1
+1149 |       return sorted((dict(kind=kind, count=sum(sites.values()),
+     |  ____________________^
+1150 | |                         sites=[dict(site=location, count=count) for location, count in
+1151 | |                                sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+     | |_________________________________________________________________________________________^
+1152 |                      for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1150:32
+     |
+1148 |         grouped[kind][location] += 1
+1149 |     return sorted((dict(kind=kind, count=sum(sites.values()),
+1150 |                         sites=[dict(site=location, count=count) for location, count in
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1151 |                                sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+1152 |                    for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1171:23
+     |
+1169 |               if selected is not None and selected != key:
+1170 |                   continue
+1171 |               context = dict(version=1, declarations=[
+     |  _______________________^
+1172 | |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+1173 | |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 | |             ])
+     | |______________^
+1175 |               suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+1176 |       return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1172:17
+     |
+1170 |                 continue
+1171 |             context = dict(version=1, declarations=[
+1172 |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 |             ])
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1173:17
+     |
+1171 |             context = dict(version=1, declarations=[
+1172 |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1175:32
+     |
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1176 |     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1176:12
+     |
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+1176 |     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite as a literal
+
+F401 [*] `multiprocessing` imported but unused
+    --> .codex/skills/components/scripts/python_reach.py:1408:24
+     |
+1406 |             # context at import time. It has no static table of those attributes.
+1407 |             if name == "multiprocessing":
+1408 |                 import multiprocessing
+     |                        ^^^^^^^^^^^^^^^
+1409 |             loaded = sys.modules.get(name)
+1410 |             if loaded is not None:
+     |
+help: Remove unused import: `multiprocessing`
+     |
+1407 |             if name == "multiprocessing":
+     -                 import multiprocessing
+1408 +                 pass
+1409 |             loaded = sys.modules.get(name)
+     |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+    --> .codex/skills/components/scripts/python_reach.py:1472:25
+     |
+1470 |   …     else:
+1471 |   …         value = BOUND
+1472 | / …         if isinstance(target, ast.Name) and target.id == "__all__" and isinstance(node.value, (ast.Tuple, ast.List)):
+1473 | | …             if all(isinstance(item, ast.Constant) and isinstance(item.value, str) for item in node.value.elts):
+     | |_________________________________________________________________________________________________________________^
+1474 |   …                 value = ("exports", tuple(item.value for item in node.value.elts))
+1475 |   …         for key in assigned_names(target):
+     |
+help: Combine `if` statements using `and`
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1870:43
+     |
+1868 |                       external[call] = "<dynamic>"
+1869 |                       if not handled and not decode_handled(call, parents, names, idx.classes):
+1870 |                           unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc,
+     |  ___________________________________________^
+1871 | |                                                reason="; ".join(sorted(reasons))))
+     | |_________________________________________________________________________________^
+1872 |               for loc, _ in edges[context]:
+1873 |                   if loc in calls and calls[loc] not in external:
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1878:37
+     |
+1876 |                 loc = site(path, call)
+1877 |                 if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
+1878 |                     findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
+     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1879 |                 elif name == "tempfile:NamedTemporaryFile":
+1880 |                     effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1882:43
+     |
+1880 |                     effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+1881 |                     if gap:
+1882 |                         unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1883 |                     if effect:
+1884 |                         findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1884:41
+     |
+1882 |                           unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+1883 |                       if effect:
+1884 |                           findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+     |  _________________________________________^
+1885 | |                                              path=[*prefix, loc, site(path, effect)]))
+     | |_____________________________________________________________________________________^
+1886 |               for loc, callee in sorted(edges[context], reverse=True):
+1887 |                   if loc in calls:
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:1892:12
+     |
+1890 |       if snapshot(sources(root, dirs)) != revision:
+1891 |           raise ValueError("source snapshot changed during query")
+1892 |       return dict(version=1, status="complete", advisory=True, snapshot=revision,
+     |  ____________^
+1893 | |                 findings=findings, unresolved=unresolved)
+     | |_________________________________________________________^
+help: Rewrite as a literal
+
+TRY004 Prefer `TypeError` exception for invalid type
+    --> .codex/skills/components/scripts/python_reach.py:1901:13
+     |
+1899 |     for d in context.get("declarations", []):
+1900 |         if not isinstance(d, dict):
+1901 |             raise ValueError("each declaration must be an object")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1902 |         op = d.get("operation")
+1903 |         # A declaration must identify a real source span in this checkout.
+     |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:2037:29
+     |
+2035 |                             for node, loc in unresolved for reason in extraction.gaps[node, loc]}
+2036 |             for owner, loc, reason in sorted(visible_gaps):
+2037 |                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2038 |             initial_results = len(results)
+2039 |             for dest, locations in paths.items():
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:2054:36
+     |
+2052 |                   retained_set.add(handler)
+2053 |                   if not target or handler == target:
+2054 |                       results.append(dict(root=label, target=handler, relationship="conditionally-retained", evidence="declared",
+     |  ____________________________________^
+2055 | |                                         sites=paths[register] + paths[read], declarations=registries[register, read, handler]))
+     | |______________________________________________________________________________________________________________________________^
+2056 |               if args["mode"] == "reverse" and len(results) == initial_results:
+2057 |                   # Keep the invocation identity until after the reachability filter.
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:2061:33
+     |
+2059 |                             unresolved.intersection(extraction.deferred_calls.get(target, ()))}
+2060 |                   reason = "only general gaps" if visible_gaps else "no modeled path"
+2061 |                   unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+     |  _________________________________^
+2062 | |                                      reason="target-linked gap" if linked else reason,
+2063 | |                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+2064 | |                                                   for owner, loc in sorted(linked)]))
+     | |____________________________________________________________________________________^
+2065 |       out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+2066 |                  extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:2063:51
+     |
+2061 |                 unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+2062 |                                      reason="target-linked gap" if linked else reason,
+2063 |                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2064 |                                                   for owner, loc in sorted(linked)]))
+2065 |     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:2065:11
+     |
+2063 |                                        target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+2064 |                                                     for owner, loc in sorted(linked)]))
+2065 |       out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+     |  ___________^
+2066 | |                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+2067 | |                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+     | |_________________________________________________________________________________________^
+2068 |       if suggest:
+2069 |           out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> .codex/skills/components/scripts/python_reach.py:2115:26
+     |
+2113 |           print(json.dumps(report(args), sort_keys=True))
+2114 |       except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+2115 |           print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+     |  __________________________^
+2116 | |                               code=getattr(error, "code", "infrastructure"),
+2117 | |                               failure_scope=getattr(error, "scope", "query"))))
+     | |_____________________________________________________________________________^
+2118 |           sys.exit(2)
+     |
+help: Rewrite as a literal
+
+UP036 Version block is outdated for minimum Python version
+  --> .codex/skills/components/scripts/rules_check.py:59:4
+   |
+57 | import sys
+58 |
+59 | if sys.version_info < (3, 11):  # toolchain minimum
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+60 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+61 |     raise SystemExit(2)
+   |
+help: Remove outdated version block
+
+UP036 Version block is outdated for minimum Python version
+  --> .codex/skills/dev-handoff/scripts/handoff.py:31:4
+   |
+29 | import sys
+30 |
+31 | if sys.version_info < (3, 11):  # toolchain minimum
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+33 |     raise SystemExit(2)
+   |
+help: Remove outdated version block
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .codex/skills/dev-handoff/scripts/handoff.py:36:1
+   |
+36 | / import argparse
+37 | | import datetime
+38 | | import fnmatch
+39 | | import hashlib
+40 | | import json
+41 | | import os
+42 | | import re
+43 | | import shlex
+44 | | import shutil
+45 | | import subprocess
+46 | | import tempfile
+47 | | from urllib.parse import quote_from_bytes, unquote_to_bytes
+48 | | from pathlib import Path, PurePosixPath
+   | |_______________________________________^
+49 |
+50 |   # None when the program arrives on standard input, which is how ``pull`` runs it on another host.
+   |
+help: Organize imports
+   |
+46 | import tempfile
+47 + from pathlib import Path, PurePosixPath
+48 | from urllib.parse import quote_from_bytes, unquote_to_bytes
+   - from pathlib import Path, PurePosixPath
+49 |
+   |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> .codex/skills/dev-handoff/scripts/handoff.py:191:14
+    |
+189 | def _git_fields(root: Path, *args: str, stdin: bytes | None = None) -> list[str]:
+190 |     """Git -z fields, including leading whitespace and undecodable filesystem bytes."""
+191 |     result = subprocess.run(["git", *args], cwd=root, input=stdin, capture_output=True)
+    |              ^^^^^^^^^^^^^^
+192 |     if not (args[0] == "check-ignore" and result.returncode == 1):
+193 |         result.check_returncode()
+    |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .codex/skills/dev-handoff/scripts/handoff.py:1031:54
+     |
+1029 |                         python = shutil.which("python3")
+1030 |                         if os.fsencode(legacy) in lines:
+1031 |                             manual = bool(python and subprocess.run(
+     |                                                      ^^^^^^^^^^^^^^
+1032 |                                 [python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+1033 |                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0)
+     |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .codex/skills/dev-handoff/scripts/handoff.py:1047:16
+     |
+1045 |         if installer.resolve() != installer or installer.with_name("check.py").resolve() != installer.with_name("check.py"):
+1046 |             raise ValueError("the installed hook inspector must not follow symbolic links")
+1047 |         done = subprocess.run([sys.executable, "-I", installer, "--doctor", "--root", root,
+     |                ^^^^^^^^^^^^^^
+1048 |                                *(["--passive"] if passive else [])],
+1049 |                               cwd=installer.parent, capture_output=True, timeout=60, text=True)
+     |
+help: Add explicit `check=False`
+
+TRY004 Prefer `TypeError` exception for invalid type
+    --> .codex/skills/dev-handoff/scripts/handoff.py:1190:13
+     |
+1188 |         rows = doc["facts"]["listed"]
+1189 |         if not isinstance(rows, list):
+1190 |             raise ValueError("invalid inventory relation")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1191 |         seen = set()
+1192 |         found = []
+     |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .codex/skills/dev-handoff/scripts/handoff.py:1258:26
+     |
+1256 |             for args in (["extract", model.name, "--out", str(bundle)],
+1257 |                          ["verify", model.name, str(folder / pop.name), "--artifacts", str(bundle), "--format", "json"]):
+1258 |                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
+     |                          ^^^^^^^^^^^^^^
+1259 |                 if result.returncode:
+1260 |                     message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
+     |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .codex/skills/dev-handoff/scripts/handoff.py:1320:22
+     |
+1318 |                 "population": {"model": "model.json", "model_id": "urn:devtools:component-rules@1",
+1319 |                                "source": "tool-output", "producer": "handoff.py takeover", "covers": sorted(facts)}}))
+1320 |             result = subprocess.run([sys.executable, "-I", str(checker), "check", "--handoff", str(pop),
+     |                      ^^^^^^^^^^^^^^
+1321 |                                      "--format", "json"], cwd=name, capture_output=True, timeout=60)
+1322 |         if result.returncode not in {0, 1}:
+     |
+help: Add explicit `check=False`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> .codex/skills/dev-handoff/scripts/handoff.py:1536:16
+     |
+1534 |         cmd.extend(("--prior", checkpoint))
+1535 |     try:
+1536 |         done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
+     |                ^^^^^^^^^^^^^^
+1537 |         result = json.loads(done.stdout)
+1538 |         if not isinstance(result, dict):
+     |
+help: Add explicit `check=False`
+
+UP036 Version block is outdated for minimum Python version
+  --> .codex/skills/process-phase/scripts/review_tool.py:55:4
+   |
+53 | import sys
+54 |
+55 | if sys.version_info < (3, 11):  # toolchain minimum
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+57 |     raise SystemExit(2)
+   |
+help: Remove outdated version block
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> .codex/skills/process-phase/scripts/review_tool.py:537:22
+    |
+535 |     model = settings[key]
+536 |     source = "configured" if key in explicit and model else "built-in"
+537 |     print(json.dumps(dict(role="reviewer", tool=tool, model=model or "default", model_source=source)))
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+538 |     return 0
+    |
+help: Rewrite as a literal
+
+UP036 Version block is outdated for minimum Python version
+ --> scripts/python_reach.py:5:4
+  |
+3 | import sys
+4 |
+5 | if sys.version_info < (3, 11):  # toolchain minimum
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+7 |     raise SystemExit(2)
+  |
+help: Remove outdated version block
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts/python_reach.py:9:1
+   |
+ 7 |       raise SystemExit(2)
+ 8 |
+ 9 | / import ast
+10 | | import builtins
+11 | | from collections import Counter, defaultdict
+12 | | import hashlib
+13 | | from importlib.metadata import EntryPoint
+14 | | import importlib.util
+15 | | import importlib.machinery
+16 | | import posixpath
+17 | | import sysconfig
+18 | | import json
+19 | | from pathlib import Path
+20 | | import tempfile
+21 | | import tomllib
+   | |______________^
+help: Organize imports
+   |
+10 | import builtins
+   - from collections import Counter, defaultdict
+11 | import hashlib
+   - from importlib.metadata import EntryPoint
+12 + import importlib.machinery
+13 | import importlib.util
+   - import importlib.machinery
+14 + import json
+15 | import posixpath
+16 | import sysconfig
+   - import json
+   - from pathlib import Path
+17 | import tempfile
+18 | import tomllib
+   -
+19 + from collections import Counter, defaultdict
+20 + from importlib.metadata import EntryPoint
+21 + from pathlib import Path
+22 |
+   |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts/python_reach.py:886:19
+    |
+884 |     facts = {
+885 |         "entry": [{"owner": extraction.entry}],
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts/python_reach.py:887:17
+    |
+885 |         "entry": [{"owner": extraction.entry}],
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+    |                 ^^^^^^^^^^^^^^^^^^^^^
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts/python_reach.py:888:24
+    |
+886 |         "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts/python_reach.py:889:27
+    |
+887 |         "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+891 |     }
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts/python_reach.py:890:22
+    |
+888 |         "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+889 |         "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+890 |         "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+891 |     }
+892 |     pop = {"format_version": 2, "instances": {}, "facts": facts,
+    |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+   --> scripts/python_reach.py:933:26
+    |
+931 |               targets = [proof_target("reachable", [owner]) for owner in reached]
+932 |               targets.extend(proof_target("retained", [r[k] for k in ("register", "read", "handler")]) for r in retained)
+933 |               audit.append(dict(population=digest(population.read_bytes()), targets=targets,
+    |  __________________________^
+934 | |                               certificates=certify(api, MODEL, population, targets, directory)))
+    | |_______________________________________________________________________________________________^
+935 |           if not reached:
+936 |               return {}, gaps, retained
+    |
+help: Rewrite as a literal
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+    --> scripts/python_reach.py:1099:13
+     |
+1097 |           mutations = set(other_table_writes(tree, {store for _, store in factories.values()})) | exposed[mod]
+1098 |           for node in ast.walk(tree):
+1099 | /             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in factories:
+1100 | |                 if node not in supported_calls:
+     | |_______________________________________________^
+1101 |                       mutations.add(factories[node.id][0])
+1102 |           mutations.update(table for name, (table, _) in factories.items() if name in exposed[mod])
+     |
+help: Combine `if` statements using `and`
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1149:20
+     |
+1147 |           kind = "external call" if reason.startswith("external call ") else reason
+1148 |           grouped[kind][location] += 1
+1149 |       return sorted((dict(kind=kind, count=sum(sites.values()),
+     |  ____________________^
+1150 | |                         sites=[dict(site=location, count=count) for location, count in
+1151 | |                                sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+     | |_________________________________________________________________________________________^
+1152 |                      for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1150:32
+     |
+1148 |         grouped[kind][location] += 1
+1149 |     return sorted((dict(kind=kind, count=sum(sites.values()),
+1150 |                         sites=[dict(site=location, count=count) for location, count in
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1151 |                                sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+1152 |                    for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1171:23
+     |
+1169 |               if selected is not None and selected != key:
+1170 |                   continue
+1171 |               context = dict(version=1, declarations=[
+     |  _______________________^
+1172 | |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+1173 | |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 | |             ])
+     | |______________^
+1175 |               suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+1176 |       return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1172:17
+     |
+1170 |                 continue
+1171 |             context = dict(version=1, declarations=[
+1172 |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 |             ])
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1173:17
+     |
+1171 |             context = dict(version=1, declarations=[
+1172 |                 dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1175:32
+     |
+1173 |                 dict(operation="read", callable=owner, site=location, registry=registry),
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1176 |     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1176:12
+     |
+1174 |             ])
+1175 |             suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+1176 |     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite as a literal
+
+F401 [*] `multiprocessing` imported but unused
+    --> scripts/python_reach.py:1408:24
+     |
+1406 |             # context at import time. It has no static table of those attributes.
+1407 |             if name == "multiprocessing":
+1408 |                 import multiprocessing
+     |                        ^^^^^^^^^^^^^^^
+1409 |             loaded = sys.modules.get(name)
+1410 |             if loaded is not None:
+     |
+help: Remove unused import: `multiprocessing`
+     |
+1407 |             if name == "multiprocessing":
+     -                 import multiprocessing
+1408 +                 pass
+1409 |             loaded = sys.modules.get(name)
+     |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+    --> scripts/python_reach.py:1472:25
+     |
+1470 |   …     else:
+1471 |   …         value = BOUND
+1472 | / …         if isinstance(target, ast.Name) and target.id == "__all__" and isinstance(node.value, (ast.Tuple, ast.List)):
+1473 | | …             if all(isinstance(item, ast.Constant) and isinstance(item.value, str) for item in node.value.elts):
+     | |_________________________________________________________________________________________________________________^
+1474 |   …                 value = ("exports", tuple(item.value for item in node.value.elts))
+1475 |   …         for key in assigned_names(target):
+     |
+help: Combine `if` statements using `and`
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1870:43
+     |
+1868 |                       external[call] = "<dynamic>"
+1869 |                       if not handled and not decode_handled(call, parents, names, idx.classes):
+1870 |                           unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc,
+     |  ___________________________________________^
+1871 | |                                                reason="; ".join(sorted(reasons))))
+     | |_________________________________________________________________________________^
+1872 |               for loc, _ in edges[context]:
+1873 |                   if loc in calls and calls[loc] not in external:
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1878:37
+     |
+1876 |                 loc = site(path, call)
+1877 |                 if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
+1878 |                     findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
+     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1879 |                 elif name == "tempfile:NamedTemporaryFile":
+1880 |                     effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1882:43
+     |
+1880 |                     effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+1881 |                     if gap:
+1882 |                         unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1883 |                     if effect:
+1884 |                         findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1884:41
+     |
+1882 |                           unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+1883 |                       if effect:
+1884 |                           findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+     |  _________________________________________^
+1885 | |                                              path=[*prefix, loc, site(path, effect)]))
+     | |_____________________________________________________________________________________^
+1886 |               for loc, callee in sorted(edges[context], reverse=True):
+1887 |                   if loc in calls:
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:1892:12
+     |
+1890 |       if snapshot(sources(root, dirs)) != revision:
+1891 |           raise ValueError("source snapshot changed during query")
+1892 |       return dict(version=1, status="complete", advisory=True, snapshot=revision,
+     |  ____________^
+1893 | |                 findings=findings, unresolved=unresolved)
+     | |_________________________________________________________^
+help: Rewrite as a literal
+
+TRY004 Prefer `TypeError` exception for invalid type
+    --> scripts/python_reach.py:1901:13
+     |
+1899 |     for d in context.get("declarations", []):
+1900 |         if not isinstance(d, dict):
+1901 |             raise ValueError("each declaration must be an object")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1902 |         op = d.get("operation")
+1903 |         # A declaration must identify a real source span in this checkout.
+     |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:2037:29
+     |
+2035 |                             for node, loc in unresolved for reason in extraction.gaps[node, loc]}
+2036 |             for owner, loc, reason in sorted(visible_gaps):
+2037 |                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2038 |             initial_results = len(results)
+2039 |             for dest, locations in paths.items():
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:2054:36
+     |
+2052 |                   retained_set.add(handler)
+2053 |                   if not target or handler == target:
+2054 |                       results.append(dict(root=label, target=handler, relationship="conditionally-retained", evidence="declared",
+     |  ____________________________________^
+2055 | |                                         sites=paths[register] + paths[read], declarations=registries[register, read, handler]))
+     | |______________________________________________________________________________________________________________________________^
+2056 |               if args["mode"] == "reverse" and len(results) == initial_results:
+2057 |                   # Keep the invocation identity until after the reachability filter.
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:2061:33
+     |
+2059 |                             unresolved.intersection(extraction.deferred_calls.get(target, ()))}
+2060 |                   reason = "only general gaps" if visible_gaps else "no modeled path"
+2061 |                   unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+     |  _________________________________^
+2062 | |                                      reason="target-linked gap" if linked else reason,
+2063 | |                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+2064 | |                                                   for owner, loc in sorted(linked)]))
+     | |____________________________________________________________________________________^
+2065 |       out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+2066 |                  extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:2063:51
+     |
+2061 |                 unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+2062 |                                      reason="target-linked gap" if linked else reason,
+2063 |                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2064 |                                                   for owner, loc in sorted(linked)]))
+2065 |     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:2065:11
+     |
+2063 |                                        target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+2064 |                                                     for owner, loc in sorted(linked)]))
+2065 |       out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+     |  ___________^
+2066 | |                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+2067 | |                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+     | |_________________________________________________________________________________________^
+2068 |       if suggest:
+2069 |           out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     |
+help: Rewrite as a literal
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+    --> scripts/python_reach.py:2115:26
+     |
+2113 |           print(json.dumps(report(args), sort_keys=True))
+2114 |       except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+2115 |           print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+     |  __________________________^
+2116 | |                               code=getattr(error, "code", "infrastructure"),
+2117 | |                               failure_scope=getattr(error, "scope", "query"))))
+     | |_____________________________________________________________________________^
+2118 |           sys.exit(2)
+     |
+help: Rewrite as a literal
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tools/check_skill_upgrade.py:3:1
+  |
+1 |   """Exercise project-scope upgrades using two installed gnd executables."""
+2 |
+3 | / import argparse
+4 | | import json
+5 | | import os
+6 | | from pathlib import Path
+7 | | import subprocess
+8 | | from tempfile import TemporaryDirectory
+  | |_______________________________________^
+help: Organize imports
+  |
+5 | import os
+6 + import subprocess
+7 | from pathlib import Path
+  - import subprocess
+8 | from tempfile import TemporaryDirectory
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> tools/check_skill_upgrade.py:34:18
+   |
+33 |     def run(binary, *args, exits=(0,)):
+34 |         result = subprocess.run([binary, *args], cwd=project, env=env, capture_output=True, text=True)
+   |                  ^^^^^^^^^^^^^^
+35 |         if result.returncode not in exits:
+36 |             raise ValueError(f"{args} exited {result.returncode}: {result.stdout}{result.stderr}")
+   |
+help: Add explicit `check=False`
+
+Found 116 errors.
+[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option).
+Repository Ruff exit 1

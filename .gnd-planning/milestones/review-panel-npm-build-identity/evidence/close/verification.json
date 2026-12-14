@@ -1,0 +1,78 @@
+{
+  "revision": "4bfd7c0462df0e77bf7d50790a6b51a15e70439c",
+  "plan_sha256": "2b2d578a47e6caafb415ee8d82caf8b7c3d505ecfe4a25650a99a665031a3af7",
+  "requirements": {
+    "DIRECT": {
+      "command": "uv run pytest -q tests/test_update_review_harnesses.py --tb=short",
+      "exit": 0,
+      "file": "direct.txt",
+      "sha256": "baba4d6cbcddf8d94896b18ce366a91d8a3708a832a7e452ab823fc909f1aa7d"
+    },
+    "COMPAT": {
+      "command": "uv run pytest -q tests/test_skill_migration.py::test_packaged_legacy_names_paths_and_plugin_roots --tb=short",
+      "exit": 0,
+      "file": "compat.txt",
+      "sha256": "8989a153a4f265bdf8bf8abfcbf7ce96cf91c69ee66d543244ebf0fc2c9d041d"
+    },
+    "AFFECTED": {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "file": "affected.txt",
+      "sha256": "1bf774a1801af4e5ba4d5b719c7e15bd69a936f0fa90b4aaf4000a550ee0b64d"
+    },
+    "GUARDS": {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "file": "guards.txt",
+      "sha256": "9145e832f15c8479d2b3a7a86a6276c84c75c2242a7bcabbbf1c3bc244f0bd6d"
+    },
+    "INDEX": {
+      "command": "uv run python scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "file": "index.txt",
+      "sha256": "fe88073238cf9440b8995a3121a108662edddcdd0c95853506c36b91a39544ad"
+    },
+    "LINT": {
+      "command": "bash -c 'base=.gnd-planning/milestones/review-panel-updater-semver/notes/close-checks/gnd427-base-lint.txt; echo \"9bad70a79c9695db0850686952e0186d7c9a7b77db4d67fc9279f046dacf2987  $base\" | shasum -a 256 -c - || exit 1; uv run ruff check; rc=$?; echo \"Repository Ruff exit $rc\"; test \"$rc\" = 1 || exit 1; uv run ruff check --output-format concise | cmp - \"$base\"; test \"${PIPESTATUS[*]}\" = \"1 0\"'",
+      "exit": 0,
+      "file": "lint.txt",
+      "sha256": "29f5adc866c6e4b38fba126529e64e59dc4217c8bd36284375ff4d883483dc3e"
+    },
+    "ruff-concise": {
+      "command": "uv run ruff check --output-format concise",
+      "exit": 1,
+      "file": "ruff-concise.txt",
+      "sha256": "9bad70a79c9695db0850686952e0186d7c9a7b77db4d67fc9279f046dacf2987"
+    },
+    "TOUCHED": {
+      "command": "uv run ruff check src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py tests/test_update_review_harnesses.py",
+      "exit": 0,
+      "file": "touched.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "sweep": {
+    "How does inspection identify an unverified npm build?": {
+      "answer": "N01 and N05 keep all three original observations. An omitted advertised build qualifies only when both local sources agree, leaving current false. The inventory-only N15 stays a mismatch. See phase record 002, C1 and C3, and the direct CLI regressions."
+    },
+    "Which packages are installed and how does verification determine the exit?": {
+      "answer": "The N05 mixed run updates only Codex. N09 batches both mismatches, N10 repairs only routing, N11 and N12 test fresh observations. Final unresolved verification exits 1 with both snapshots. N16 and N17 exercise early failures. See 002 C2 and the retained direct test summary."
+    },
+    "What evidence covers the behavior proposed in PR #431?": {
+      "answer": "The compatible work from b5d35ff5 was adapted in 3faf1f89 after the red commit 1f6545ec. The expanded tests in 85f9ab53, punctuation repair in 8084ced6, boundary fix in bd38793b and single-line refactor in bac7493b supersede the earlier candidate. Both CLI modes passed for all 17 cases on the final updater. See 002 regression evidence, independent reviews and the retained check outputs."
+    },
+    "- Should a keyboard interrupt during installation emit JSON as well as signal cancellation? The updater maintainer owns this separate CLI decision.": {
+      "residual": "User cancellation keeps the existing KeyboardInterrupt behavior. A signal during installation can leave changes without a JSON warning. Check the installation again after cancellation.",
+      "owner": "review-panel updater maintainer at the next CLI signal-handling review"
+    }
+  },
+  "slow": {
+    "command": "uv run pytest -q -m \"evidence or census\"",
+    "trigger": "Only when separately selected by the owner",
+    "reason": "Offline updater checks cover this change. Historical replay and exhaustive inventory are separate."
+  },
+  "offline_replay": {
+    "path": ".gnd-planning/milestones/review-panel-npm-build-identity/evidence/close/observations.json",
+    "sha256": "d561c9646d6f6671612c34d9f1bdbb83acfac9f812ab4bb3275b9209df8d8cc9"
+  }
+}

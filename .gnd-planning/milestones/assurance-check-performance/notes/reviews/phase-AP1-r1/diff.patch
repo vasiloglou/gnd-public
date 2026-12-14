@@ -1,0 +1,691 @@
+diff --git a/.gnd-planning/milestones/assurance-check-performance/evidence/AP1/profiles.jsonl b/.gnd-planning/milestones/assurance-check-performance/evidence/AP1/profiles.jsonl
+new file mode 100644
+index 00000000..d69f8581
+--- /dev/null
++++ b/.gnd-planning/milestones/assurance-check-performance/evidence/AP1/profiles.jsonl
+@@ -0,0 +1,6 @@
++{"assurance": {"assumptions": [], "assurance_level": "none", "production_roster_digest": null, "proof_digest": null, "schema_version": 1, "scope_digest": null, "semantic_decision": "accept", "semantics_digest": null, "toolchain_digest": null, "uncovered_applicable_scope_ids": ["applicability:adapter:n-a:boolean-in-numeric-role", "applicability:adapter:n-a:malformed-constraint", "applicability:adapter:n-a:non-finite-number", "applicability:adapter:n-a:unregistered-family", "applicability:adapter:n-a:unresolvable-role", "applicability:adapter:n-a:untyped-string-ordering", "applicability:implemented:n-a:family-unimplemented", "applicability:join:guarded:disconnected", "applicability:join:n-a:anchor-ambiguous", "applicability:join:n-a:disconnected", "applicability:refusal:n-a:evidence-not-current", "applicability:refusal:n-a:out-of-scope-cardinality", "applicability:refusal:n-a:out-of-scope-family", "applicability:vacuity:cardinality-object:no-observable-subjects", "applicability:vacuity:equality:zero-row-join", "applicability:vacuity:exclusion:zero-row-join", "applicability:vacuity:frequency-external:zero-row-join", "applicability:vacuity:guarded:empty-subject-any", "applicability:vacuity:n-a:coverage-omission", "applicability:vacuity:n-a:empty-subject-all", "applicability:vacuity:subtype-partition:no-observable-subjects", "applicability:vacuity:uniqueness-external:zero-row-join", "applicability:vacuity:value-comparison-cross:zero-row-join", "applicability:vacuity:value:no-observable-subjects", "composition:band:n-a:alethic-fail", "composition:band:n-a:alethic-unchecked", "composition:band:n-a:clean", "composition:band:n-a:deontic-unchecked-keeps-band", "composition:band:n-a:deontic-warning-keeps-band", "composition:band:n-a:fail-over-unchecked-over-vacuous", "composition:band:n-a:unchecked-over-vacuous", "composition:band:n-a:vacuous", "composition:band:n-a:vacuous-over-clean", "composition:band:phase1:alethic-fail", "composition:band:phase1:alethic-unchecked", "composition:band:phase1:clean", "composition:band:phase1:deontic-warning-keeps-band", "composition:band:phase1:fail-over-unchecked-over-vacuous", "composition:band:phase1:unchecked-over-vacuous", "composition:band:phase1:vacuous", "composition:band:phase1:vacuous-over-clean", "composition:verifier-verdict:n-a:fail", "composition:verifier-verdict:n-a:pass", "composition:verifier-verdict:n-a:unchecked", "composition:verifier-verdict:n-a:vacuous", "composition:verifier-verdict:n-a:warning", "report:check:n-a:counts", "report:check:n-a:coverage", "report:check:n-a:envelope-only", "report:check:n-a:incompatible-schema", "report:check:n-a:verdict-row", "report:check:phase1:acceptance", "report:check:phase1:band", "report:check:phase1:counts", "report:check:phase1:coverage", "report:check:phase1:verdict-row", "snapshot:mandatory:inline:clean", "snapshot:mandatory:inline:unchecked-role-unresolved", "snapshot:mandatory:inline:violated:alethic", "snapshot:uniqueness:inline:clean", "snapshot:uniqueness:inline:violated:alethic"]}, "benchmark_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "candidate": true, "checks": 200, "evidence_available": false, "exit_code": 0, "import_root": "src/gnd", "mode": "installed", "package_version": "0.7.2", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "profile": {"execution_mints": 200, "full_loads": 0, "roster_by_caller": {}, "roster_total": 0}, "python": "3.14.7", "report_sha256": "a5b97335cde99d66b91999d1f5a88973731ee13976ad3b574e8b62a7b74757f6", "route": "direct", "runtime_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "session_setup": "outside timed calls"}
++{"assurance": {"assumptions": [], "assurance_level": "none", "production_roster_digest": null, "proof_digest": null, "schema_version": 1, "scope_digest": null, "semantic_decision": "accept", "semantics_digest": null, "toolchain_digest": null, "uncovered_applicable_scope_ids": ["applicability:adapter:n-a:boolean-in-numeric-role", "applicability:adapter:n-a:malformed-constraint", "applicability:adapter:n-a:non-finite-number", "applicability:adapter:n-a:unregistered-family", "applicability:adapter:n-a:unresolvable-role", "applicability:adapter:n-a:untyped-string-ordering", "applicability:implemented:n-a:family-unimplemented", "applicability:join:guarded:disconnected", "applicability:join:n-a:anchor-ambiguous", "applicability:join:n-a:disconnected", "applicability:refusal:n-a:evidence-not-current", "applicability:refusal:n-a:out-of-scope-cardinality", "applicability:refusal:n-a:out-of-scope-family", "applicability:vacuity:cardinality-object:no-observable-subjects", "applicability:vacuity:equality:zero-row-join", "applicability:vacuity:exclusion:zero-row-join", "applicability:vacuity:frequency-external:zero-row-join", "applicability:vacuity:guarded:empty-subject-any", "applicability:vacuity:n-a:coverage-omission", "applicability:vacuity:n-a:empty-subject-all", "applicability:vacuity:subtype-partition:no-observable-subjects", "applicability:vacuity:uniqueness-external:zero-row-join", "applicability:vacuity:value-comparison-cross:zero-row-join", "applicability:vacuity:value:no-observable-subjects", "composition:band:n-a:alethic-fail", "composition:band:n-a:alethic-unchecked", "composition:band:n-a:clean", "composition:band:n-a:deontic-unchecked-keeps-band", "composition:band:n-a:deontic-warning-keeps-band", "composition:band:n-a:fail-over-unchecked-over-vacuous", "composition:band:n-a:unchecked-over-vacuous", "composition:band:n-a:vacuous", "composition:band:n-a:vacuous-over-clean", "composition:band:phase1:alethic-fail", "composition:band:phase1:alethic-unchecked", "composition:band:phase1:clean", "composition:band:phase1:deontic-warning-keeps-band", "composition:band:phase1:fail-over-unchecked-over-vacuous", "composition:band:phase1:unchecked-over-vacuous", "composition:band:phase1:vacuous", "composition:band:phase1:vacuous-over-clean", "composition:verifier-verdict:n-a:fail", "composition:verifier-verdict:n-a:pass", "composition:verifier-verdict:n-a:unchecked", "composition:verifier-verdict:n-a:vacuous", "composition:verifier-verdict:n-a:warning", "report:check:n-a:counts", "report:check:n-a:coverage", "report:check:n-a:envelope-only", "report:check:n-a:incompatible-schema", "report:check:n-a:verdict-row", "report:check:phase1:acceptance", "report:check:phase1:band", "report:check:phase1:counts", "report:check:phase1:coverage", "report:check:phase1:verdict-row", "snapshot:mandatory:inline:clean", "snapshot:mandatory:inline:unchecked-role-unresolved", "snapshot:mandatory:inline:violated:alethic", "snapshot:uniqueness:inline:clean", "snapshot:uniqueness:inline:violated:alethic"]}, "benchmark_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "candidate": true, "checks": 30, "evidence_available": false, "exit_code": 0, "import_root": "src/gnd", "mode": "installed", "package_version": "0.7.2", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "profile": {"execution_mints": 30, "full_loads": 0, "roster_by_caller": {}, "roster_total": 0}, "python": "3.14.7", "report_sha256": "a5b97335cde99d66b91999d1f5a88973731ee13976ad3b574e8b62a7b74757f6", "route": "direct", "runtime_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "session_setup": "outside timed calls"}
++{"assurance": {"assumptions": ["synthetic-release-test"], "assurance_level": "none", "production_roster_digest": "df7d79a4256bb0fd4bbd6c01d486b0f5deef8ac1060b62ec32c7345bb29329d4", "proof_digest": "6633a31d1bc12d64537e42e8113f94247ecafc8dce4825cf635798bc594761c2", "schema_version": 1, "scope_digest": "d216473c76e0e692a8b0a8252c1a6018e151a4905ee106a506195506cfbd2370", "semantic_decision": "accept", "semantics_digest": "da2d44dc0712b537ece5b4b6f2c0f340fe3f0efa494f72b845108971889e121a", "toolchain_digest": "a8198524f58e72b56283ab71ebddada22840f108b46ef7165bb3fca9919c5558", "uncovered_applicable_scope_ids": ["applicability:adapter:n-a:boolean-in-numeric-role", "applicability:adapter:n-a:malformed-constraint", "applicability:adapter:n-a:non-finite-number", "applicability:adapter:n-a:unregistered-family", "applicability:adapter:n-a:unresolvable-role", "applicability:adapter:n-a:untyped-string-ordering", "applicability:implemented:n-a:family-unimplemented", "applicability:join:guarded:disconnected", "applicability:join:n-a:anchor-ambiguous", "applicability:join:n-a:disconnected", "applicability:refusal:n-a:evidence-not-current", "applicability:refusal:n-a:out-of-scope-cardinality", "applicability:refusal:n-a:out-of-scope-family", "applicability:vacuity:cardinality-object:no-observable-subjects", "applicability:vacuity:equality:zero-row-join", "applicability:vacuity:exclusion:zero-row-join", "applicability:vacuity:frequency-external:zero-row-join", "applicability:vacuity:guarded:empty-subject-any", "applicability:vacuity:n-a:coverage-omission", "applicability:vacuity:n-a:empty-subject-all", "applicability:vacuity:subtype-partition:no-observable-subjects", "applicability:vacuity:uniqueness-external:zero-row-join", "applicability:vacuity:value-comparison-cross:zero-row-join", "applicability:vacuity:value:no-observable-subjects", "composition:band:n-a:alethic-fail", "composition:band:n-a:alethic-unchecked", "composition:band:n-a:clean", "composition:band:n-a:deontic-unchecked-keeps-band", "composition:band:n-a:deontic-warning-keeps-band", "composition:band:n-a:fail-over-unchecked-over-vacuous", "composition:band:n-a:unchecked-over-vacuous", "composition:band:n-a:vacuous", "composition:band:n-a:vacuous-over-clean", "composition:band:phase1:alethic-fail", "composition:band:phase1:alethic-unchecked", "composition:band:phase1:clean", "composition:band:phase1:deontic-warning-keeps-band", "composition:band:phase1:fail-over-unchecked-over-vacuous", "composition:band:phase1:unchecked-over-vacuous", "composition:band:phase1:vacuous", "composition:band:phase1:vacuous-over-clean", "composition:verifier-verdict:n-a:fail", "composition:verifier-verdict:n-a:pass", "composition:verifier-verdict:n-a:unchecked", "composition:verifier-verdict:n-a:vacuous", "composition:verifier-verdict:n-a:warning", "report:check:n-a:counts", "report:check:n-a:coverage", "report:check:n-a:envelope-only", "report:check:n-a:incompatible-schema", "report:check:n-a:verdict-row", "report:check:phase1:acceptance", "report:check:phase1:band", "report:check:phase1:counts", "report:check:phase1:coverage", "report:check:phase1:verdict-row", "snapshot:mandatory:inline:clean", "snapshot:mandatory:inline:unchecked-role-unresolved", "snapshot:mandatory:inline:violated:alethic", "snapshot:uniqueness:inline:clean", "snapshot:uniqueness:inline:violated:alethic"]}, "benchmark_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "candidate": true, "checks": 3, "evidence_available": true, "exit_code": 0, "import_root": "src/gnd", "mode": "available", "package_version": "0.7.2", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "profile": {"execution_mints": 3, "full_loads": 0, "roster_by_caller": {"_fingerprint": 3, "production_identity": 3}, "roster_total": 6}, "python": "3.14.7", "report_sha256": "12a89b8b0d2140caa0caad513a238accb90a7c150dbce62ee005fce789b4938a", "route": "direct", "runtime_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "session_setup": "outside timed calls"}
++{"assurance": {"assumptions": [], "assurance_level": "none", "production_roster_digest": null, "proof_digest": null, "schema_version": 1, "scope_digest": null, "semantic_decision": "accept", "semantics_digest": null, "toolchain_digest": null, "uncovered_applicable_scope_ids": ["applicability:adapter:n-a:boolean-in-numeric-role", "applicability:adapter:n-a:malformed-constraint", "applicability:adapter:n-a:non-finite-number", "applicability:adapter:n-a:unregistered-family", "applicability:adapter:n-a:unresolvable-role", "applicability:adapter:n-a:untyped-string-ordering", "applicability:implemented:n-a:family-unimplemented", "applicability:join:guarded:disconnected", "applicability:join:n-a:anchor-ambiguous", "applicability:join:n-a:disconnected", "applicability:refusal:n-a:evidence-not-current", "applicability:refusal:n-a:out-of-scope-cardinality", "applicability:refusal:n-a:out-of-scope-family", "applicability:vacuity:cardinality-object:no-observable-subjects", "applicability:vacuity:equality:zero-row-join", "applicability:vacuity:exclusion:zero-row-join", "applicability:vacuity:frequency-external:zero-row-join", "applicability:vacuity:guarded:empty-subject-any", "applicability:vacuity:n-a:coverage-omission", "applicability:vacuity:n-a:empty-subject-all", "applicability:vacuity:subtype-partition:no-observable-subjects", "applicability:vacuity:uniqueness-external:zero-row-join", "applicability:vacuity:value-comparison-cross:zero-row-join", "applicability:vacuity:value:no-observable-subjects", "composition:band:n-a:alethic-fail", "composition:band:n-a:alethic-unchecked", "composition:band:n-a:clean", "composition:band:n-a:deontic-unchecked-keeps-band", "composition:band:n-a:deontic-warning-keeps-band", "composition:band:n-a:fail-over-unchecked-over-vacuous", "composition:band:n-a:unchecked-over-vacuous", "composition:band:n-a:vacuous", "composition:band:n-a:vacuous-over-clean", "composition:band:phase1:alethic-fail", "composition:band:phase1:alethic-unchecked", "composition:band:phase1:clean", "composition:band:phase1:deontic-warning-keeps-band", "composition:band:phase1:fail-over-unchecked-over-vacuous", "composition:band:phase1:unchecked-over-vacuous", "composition:band:phase1:vacuous", "composition:band:phase1:vacuous-over-clean", "composition:verifier-verdict:n-a:fail", "composition:verifier-verdict:n-a:pass", "composition:verifier-verdict:n-a:unchecked", "composition:verifier-verdict:n-a:vacuous", "composition:verifier-verdict:n-a:warning", "report:check:n-a:counts", "report:check:n-a:coverage", "report:check:n-a:envelope-only", "report:check:n-a:incompatible-schema", "report:check:n-a:verdict-row", "report:check:phase1:acceptance", "report:check:phase1:band", "report:check:phase1:counts", "report:check:phase1:coverage", "report:check:phase1:verdict-row", "snapshot:mandatory:inline:clean", "snapshot:mandatory:inline:unchecked-role-unresolved", "snapshot:mandatory:inline:violated:alethic", "snapshot:uniqueness:inline:clean", "snapshot:uniqueness:inline:violated:alethic"]}, "benchmark_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "candidate": true, "checks": 200, "evidence_available": false, "exit_code": 0, "import_root": "src/gnd", "mode": "installed", "package_version": "0.7.2", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "profile": {"execution_mints": 200, "full_loads": 0, "roster_by_caller": {}, "roster_total": 0}, "python": "3.14.7", "report_sha256": "a5b97335cde99d66b91999d1f5a88973731ee13976ad3b574e8b62a7b74757f6", "route": "session", "runtime_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "session_setup": "outside timed calls"}
++{"assurance": {"assumptions": [], "assurance_level": "none", "production_roster_digest": null, "proof_digest": null, "schema_version": 1, "scope_digest": null, "semantic_decision": "accept", "semantics_digest": null, "toolchain_digest": null, "uncovered_applicable_scope_ids": ["applicability:adapter:n-a:boolean-in-numeric-role", "applicability:adapter:n-a:malformed-constraint", "applicability:adapter:n-a:non-finite-number", "applicability:adapter:n-a:unregistered-family", "applicability:adapter:n-a:unresolvable-role", "applicability:adapter:n-a:untyped-string-ordering", "applicability:implemented:n-a:family-unimplemented", "applicability:join:guarded:disconnected", "applicability:join:n-a:anchor-ambiguous", "applicability:join:n-a:disconnected", "applicability:refusal:n-a:evidence-not-current", "applicability:refusal:n-a:out-of-scope-cardinality", "applicability:refusal:n-a:out-of-scope-family", "applicability:vacuity:cardinality-object:no-observable-subjects", "applicability:vacuity:equality:zero-row-join", "applicability:vacuity:exclusion:zero-row-join", "applicability:vacuity:frequency-external:zero-row-join", "applicability:vacuity:guarded:empty-subject-any", "applicability:vacuity:n-a:coverage-omission", "applicability:vacuity:n-a:empty-subject-all", "applicability:vacuity:subtype-partition:no-observable-subjects", "applicability:vacuity:uniqueness-external:zero-row-join", "applicability:vacuity:value-comparison-cross:zero-row-join", "applicability:vacuity:value:no-observable-subjects", "composition:band:n-a:alethic-fail", "composition:band:n-a:alethic-unchecked", "composition:band:n-a:clean", "composition:band:n-a:deontic-unchecked-keeps-band", "composition:band:n-a:deontic-warning-keeps-band", "composition:band:n-a:fail-over-unchecked-over-vacuous", "composition:band:n-a:unchecked-over-vacuous", "composition:band:n-a:vacuous", "composition:band:n-a:vacuous-over-clean", "composition:band:phase1:alethic-fail", "composition:band:phase1:alethic-unchecked", "composition:band:phase1:clean", "composition:band:phase1:deontic-warning-keeps-band", "composition:band:phase1:fail-over-unchecked-over-vacuous", "composition:band:phase1:unchecked-over-vacuous", "composition:band:phase1:vacuous", "composition:band:phase1:vacuous-over-clean", "composition:verifier-verdict:n-a:fail", "composition:verifier-verdict:n-a:pass", "composition:verifier-verdict:n-a:unchecked", "composition:verifier-verdict:n-a:vacuous", "composition:verifier-verdict:n-a:warning", "report:check:n-a:counts", "report:check:n-a:coverage", "report:check:n-a:envelope-only", "report:check:n-a:incompatible-schema", "report:check:n-a:verdict-row", "report:check:phase1:acceptance", "report:check:phase1:band", "report:check:phase1:counts", "report:check:phase1:coverage", "report:check:phase1:verdict-row", "snapshot:mandatory:inline:clean", "snapshot:mandatory:inline:unchecked-role-unresolved", "snapshot:mandatory:inline:violated:alethic", "snapshot:uniqueness:inline:clean", "snapshot:uniqueness:inline:violated:alethic"]}, "benchmark_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "candidate": true, "checks": 30, "evidence_available": false, "exit_code": 0, "import_root": "src/gnd", "mode": "installed", "package_version": "0.7.2", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "profile": {"execution_mints": 30, "full_loads": 0, "roster_by_caller": {}, "roster_total": 0}, "python": "3.14.7", "report_sha256": "a5b97335cde99d66b91999d1f5a88973731ee13976ad3b574e8b62a7b74757f6", "route": "session", "runtime_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "session_setup": "outside timed calls"}
++{"assurance": {"assumptions": ["synthetic-release-test"], "assurance_level": "none", "production_roster_digest": "df7d79a4256bb0fd4bbd6c01d486b0f5deef8ac1060b62ec32c7345bb29329d4", "proof_digest": "6633a31d1bc12d64537e42e8113f94247ecafc8dce4825cf635798bc594761c2", "schema_version": 1, "scope_digest": "d216473c76e0e692a8b0a8252c1a6018e151a4905ee106a506195506cfbd2370", "semantic_decision": "accept", "semantics_digest": "da2d44dc0712b537ece5b4b6f2c0f340fe3f0efa494f72b845108971889e121a", "toolchain_digest": "a8198524f58e72b56283ab71ebddada22840f108b46ef7165bb3fca9919c5558", "uncovered_applicable_scope_ids": ["applicability:adapter:n-a:boolean-in-numeric-role", "applicability:adapter:n-a:malformed-constraint", "applicability:adapter:n-a:non-finite-number", "applicability:adapter:n-a:unregistered-family", "applicability:adapter:n-a:unresolvable-role", "applicability:adapter:n-a:untyped-string-ordering", "applicability:implemented:n-a:family-unimplemented", "applicability:join:guarded:disconnected", "applicability:join:n-a:anchor-ambiguous", "applicability:join:n-a:disconnected", "applicability:refusal:n-a:evidence-not-current", "applicability:refusal:n-a:out-of-scope-cardinality", "applicability:refusal:n-a:out-of-scope-family", "applicability:vacuity:cardinality-object:no-observable-subjects", "applicability:vacuity:equality:zero-row-join", "applicability:vacuity:exclusion:zero-row-join", "applicability:vacuity:frequency-external:zero-row-join", "applicability:vacuity:guarded:empty-subject-any", "applicability:vacuity:n-a:coverage-omission", "applicability:vacuity:n-a:empty-subject-all", "applicability:vacuity:subtype-partition:no-observable-subjects", "applicability:vacuity:uniqueness-external:zero-row-join", "applicability:vacuity:value-comparison-cross:zero-row-join", "applicability:vacuity:value:no-observable-subjects", "composition:band:n-a:alethic-fail", "composition:band:n-a:alethic-unchecked", "composition:band:n-a:clean", "composition:band:n-a:deontic-unchecked-keeps-band", "composition:band:n-a:deontic-warning-keeps-band", "composition:band:n-a:fail-over-unchecked-over-vacuous", "composition:band:n-a:unchecked-over-vacuous", "composition:band:n-a:vacuous", "composition:band:n-a:vacuous-over-clean", "composition:band:phase1:alethic-fail", "composition:band:phase1:alethic-unchecked", "composition:band:phase1:clean", "composition:band:phase1:deontic-warning-keeps-band", "composition:band:phase1:fail-over-unchecked-over-vacuous", "composition:band:phase1:unchecked-over-vacuous", "composition:band:phase1:vacuous", "composition:band:phase1:vacuous-over-clean", "composition:verifier-verdict:n-a:fail", "composition:verifier-verdict:n-a:pass", "composition:verifier-verdict:n-a:unchecked", "composition:verifier-verdict:n-a:vacuous", "composition:verifier-verdict:n-a:warning", "report:check:n-a:counts", "report:check:n-a:coverage", "report:check:n-a:envelope-only", "report:check:n-a:incompatible-schema", "report:check:n-a:verdict-row", "report:check:phase1:acceptance", "report:check:phase1:band", "report:check:phase1:counts", "report:check:phase1:coverage", "report:check:phase1:verdict-row", "snapshot:mandatory:inline:clean", "snapshot:mandatory:inline:unchecked-role-unresolved", "snapshot:mandatory:inline:violated:alethic", "snapshot:uniqueness:inline:clean", "snapshot:uniqueness:inline:violated:alethic"]}, "benchmark_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "candidate": true, "checks": 3, "evidence_available": true, "exit_code": 0, "import_root": "src/gnd", "mode": "available", "package_version": "0.7.2", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "profile": {"execution_mints": 3, "full_loads": 0, "roster_by_caller": {"_fingerprint": 3, "production_identity": 3}, "roster_total": 6}, "python": "3.14.7", "report_sha256": "12a89b8b0d2140caa0caad513a238accb90a7c150dbce62ee005fce789b4938a", "route": "session", "runtime_revision": "1898ea852b3313ac8f31820ca8d147f3bd73958f", "session_setup": "outside timed calls"}
+diff --git a/.gnd-planning/milestones/assurance-check-performance/evidence/AP1/readiness.json b/.gnd-planning/milestones/assurance-check-performance/evidence/AP1/readiness.json
+new file mode 100644
+index 00000000..ab530b76
+--- /dev/null
++++ b/.gnd-planning/milestones/assurance-check-performance/evidence/AP1/readiness.json
+@@ -0,0 +1,28 @@
++{
++  "note": "Edited to replace the operator home with <home>. The owner granted manual checks for AP0, AP1 and AP2 on 2026-12-13.",
++  "command": "dvt-python skills/commit-checks/scripts/install.py --phase-readiness --root . --target main",
++  "exit": 1,
++  "output": {
++    "hook": {
++      "state": "missing",
++      "detail": "not installed in this clone",
++      "fix": "<home>/.local/bin/python3.13 <home>/.codex/plugins/cache/dvt/dvtm/0.2.14/skills/commit-checks/scripts/install.py --root <home>/.codex/worktrees/issue-424/gnd-public"
++    },
++    "checks": {
++      "index": {
++        "configured": true,
++        "installed": true
++      },
++      "project_rules": {
++        "configured": false,
++        "installed": true
++      }
++    },
++    "reachability": {
++      "state": "not_enabled",
++      "source": null,
++      "detail": "reachability: not enabled (no .devtools/reachability.json)",
++      "inspect": "<home>/.local/bin/python3.13 <home>/.codex/plugins/cache/dvt/dvtm/0.2.14/skills/commit-checks/scripts/reach_upgrade.py inspect --project <home>/.codex/worktrees/issue-424/gnd-public --target c8223fcbe49752042c480193045191491a95e95f"
++    }
++  }
++}
+diff --git a/.gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-ruling.md b/.gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-ruling.md
+new file mode 100644
+index 00000000..7670d6b1
+--- /dev/null
++++ b/.gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-ruling.md
+@@ -0,0 +1,12 @@
++# AP1 gate · 2026-12-13
++
++ruling: delegated (auto=true) approved .gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-spec.md sha256 915c992a27d8e500be102e52f3324083610d499371be946223c533e144f1828c
++
++Exit is n/a -- ruling. The owner invoked process-milestone with auto=true
++for assurance-check-performance in the #424 conversation. This approval
++covers the AP1 spec, its decisions, checks and local commits, including
++the record. The preceding phase record is committed at a820acbd47c7a17369042074fa877572130971cc.
++The implementation must stay inside this scope. Retain the manual hook
++exception, advisory ownership and exact lint baseline in auto-intake.md.
++One independent Claude review and a second only for blocking fixes.
++No publication, merge, certification or changes to the current draft PR.
+diff --git a/.gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-spec.md b/.gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-spec.md
+new file mode 100644
+index 00000000..717a0e04
+--- /dev/null
++++ b/.gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-spec.md
+@@ -0,0 +1,127 @@
++# AP1 · Producer identity for report-only checks
++
++Implementable once the AP0 record and the delegated ruling below are committed.
++
++## Provenance
++
++[Effective plan](assurance-check-performance-plan.md) §§0–11, [plan ruling](../001-plan-gate.md),
++[AP0 record](../002-phase-AP0.md) and [AP0 consumer survey](AP0-baseline.md).
++AP0 review [F6](reviews/phase-AP0-r1/FINDINGS.md) distinguishes transport from
++report work. No review of that earlier code counts as an opinion on this change.
++
++## Obligations
++
++| Source | Discharge |
++|---|---|
++| #424, §§1–4 and 11.1–3 | Exercise loaded approvals through both APIs. The independent 30 and 200 call profiles count producer, fingerprint and full reads outside the timed calls. |
++| §§0, 2, 6 and 11.4 | Retain the evidence reader, complete trace and result identity. Compare full reports for different populations and both installation states against the unoptimized service. |
++| §3, AP0 F6 and §9 | Keep explicit receipt, transition, CLI and feedback bindings. Run all consumer tests below. Transport may also call assurance.transport.producer_identity when preparing a live receipt. |
++| §§5, 7, 8 and 10 | Decisions D1–3 settle the API and freshness boundary. Keep public schemas, imports, options and refusal behavior. Leave timing and documentation to AP2. |
++| Project rules and intake | Retain manual checks, advisory ownership, exact lint comparison, independent diff review, repair review on a blocker only, and the AP1 record. |
++
++## Standing rules
++
++1. **Totality belongs to the function, not the caller.** The same bounded loader handles Path and other resources, failures and recovery. Keep the service's refusal handling and test both states.
++2. **An input cap bounds the document, not the algorithm.** Reuse the existing bounded reads and roster limits. No new parsing, directory walk or cache.
++3. **Validation order is part of the design.** Keep input checks, evaluation, trace capture and projection. At the report boundary use the order below. Test a real positive followed by mutation and repair.
++4. **One walk over all kinds.** Delegate every scope ID to derive_assurance_scope and certify_result. Assert whole payloads, including uncovered IDs, across calls.
++5. **Normative prose has exactly one home.** Plan §11 owns the acceptance predicates. The service owns dispatch and core owns identity. AP2 owns public guidance.
++6. **Resolve contested representation questions by measurement.** Require positive controls, counts and parity. The paired wall-time decision awaits AP2.
++
++Plan §0 also prohibits timestamp shortcuts, stale evidence, leaked producerless
++executions and shared result bindings. Test a same-size edit with restored mtime.
++An authenticated fixture with no covered rows must still expose real digests.
++Test both directions of availability and both paths of the dispatch. No new
++schema, caller-computed digest, policy matcher, operator, family, mapping,
++model query or compatibility shim. Keep all current patch sites. Apply the
++project's code-fitted-to-examples check to each new branch. For each repair,
++first reproduce it, then rerun affected checks and track which bytes were read.
++A single phase reviewer cannot discharge the panel gate.
++
++## Goal
++
++Exit 0 on each focused test and profile with no producer walk in 200 warm
++absent-evidence report calls per route. Preserve all assurance fields and
++fresh producer binding for every execution consumer.
++
++## Design
++
++| Capability | Component searches | Decision |
++|---|---|---|
++| Report routing | `check population report execution`, `validate public receipt evidence` | Adapt cli.api and check.service. Both ordinary routes end in _check_unresolved. |
++| Execution identity | `producer execution receipt`, `assurance evidence identity` | Adapt assurance.policy. Reuse assurance.identity, assurance.evidence and assurance.transport unchanged. |
++| Measurement | Same searches plus inspection of AP0's measure_assurance_check.py and test | Reuse AP0's --candidate mode and real fixture. Adapt the tests. |
++
++- `src/gnd/api.py` (~2 lines). Only _check_unresolved opts in with
++  `report_only=True`. EvaluationSession.check reuses this route. Keep
++  check_with_receipt, extensions and transition calls on their current defaults.
++- `src/gnd/checking_service.py` (~18 lines). Add keyword-only
++  `report_only: bool = False` to _run_check, _run_check_raw and _certify_assurance.
++  For an ordinary report consult load_assurance_evidence once per call.
++  If unavailable, skip just producer identity. Otherwise compute independent
++  current producer identity. Derive scope, certify with that call's evidence,
++  and discard the private execution at the result boundary. Preserve the default
++  mint → scope → load → certify order for execution consumers. No absent-state
++  memoization. Retain the refusal branches and no producerless capability in
++  a returned service result on report-only calls.
++- `src/gnd/assurance/core.py` (~8 lines). Add keyword-only
++  `require_producer: bool = True` to _mint_execution. Use the existing missing
++  producer representation only inside unavailable report work. Keep trace,
++  execution completeness, extraction route, model, population, result and band
++  validation. Positive claims still require matching digests. Each call owns
++  its own values. Concurrent changes have the existing reader's retry and
++  fail-closed semantics. No atomic snapshot promise.
++- Update the relevant entries in `dev/components/COMPONENTS.md` and affected
++  generated index pages. Use `tests/test_assurance_check_measurement.py` for
++  candidate tests. Keep AP0's runner, tool, input and lockfile unchanged.
++  Retain profiles and inspection under `evidence/AP1/`, decisions, review and
++  findings under `notes/`, then the numbered record.
++
++## Decisions
++
++| ID | Options and cost | Ruling |
++|---|---|---|
++| D1 | Skip all minting and risk losing trace and scope, or keep per-call values and skip only the unused walk. | (o) 2026-12-13, delegated. Keep the values. |
++| D2 | Cache a negative result and miss new installations, or run the reader every time. | (o) 2026-12-13, delegated. Read every time. No snapshot API or opt-in. |
++| D3 | Reuse a positive fingerprint as the producer and lose the independent comparison, or retain both reads. | (o) 2026-12-13, delegated. Keep both reads and publish the cost. |
++
++## Tests and experiment
++
++Every listed test command must exit 0 after implementation. Before editing
++runtime code show a failing producer-count regression against AP0.
++
++- `uv run pytest -q tests/test_assurance_check_measurement.py --tb=short`.
++  Both routes, changed populations, available, absent, dirty and restored
++  reports against fresh execution. Exercise producer and reader counts and
++  prove explicit execution still binds on every call. Keep all AP0 negative
++  controls, including suppressed positive producer and frozen evidence.
++- `uv run python scripts/test_affected.py tests/test_assurance_check_measurement.py tests/test_v63_phase2_cache.py tests/test_public_assurance_feedback.py tests/test_public_assurance_feedback_surfaces.py tests/test_v6_phase6_execution.py tests/test_v6_phase6_transport.py tests/test_v6_phase6_report.py tests/test_tp3_check_receipts.py tests/test_incremental_sessions.py tests/test_v61_phase2_api.py tests/test_public_exact_scope_guards.py tests/test_v62_phase4_assurance.py tests/test_public_transition_api_guards.py`.
++  Includes v63 cache roots, file addition/removal, symlinks, special entries,
++  read refusal, retry and non-Path fallback. TP3 receipts and incremental
++  sessions check branch and reuse behavior. Execution, transport, report,
++  feedback, transition and public API modules cover retained consumers.
++- `uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short`.
++  Use default lane filters. Strict component index against the AP0 record.
++  Changed Python files must pass Ruff. Full `uv run ruff check` may exit 1
++  only for the [unchanged inherited output](auto-intake.md).
++- For each route run `uv run python tools/measure_assurance_check.py --candidate --route ROUTE --mode installed --count 200 --profile`
++  and repeat at 30, then available at 3. Require exit 0, all requested calls,
++  unchanged report per mode, zero installed producer walks and separate positive
++  producer and fingerprint counts. Exclude first call and warm-up. No timing
++  conclusion from instrumented calls. A missing counter or unexpected walk
++  must fail. Compare with AP0's full denominator.
++
++## Out of scope
++
++No wall-time decision, documentation change, release, distribution change,
++new dependency, certification, general optimization or change to session reuse.
++
++## Size
++
++About 28 source and 150 test lines plus affected inventory and evidence.
++
++## Approval instrument
++
++Gate this prose and D1–3 under the owner's named auto=true delegation. AP0
++already supplies executable discriminators. A separate digest-bound ruling
++must precede implementation.
+diff --git a/dev/components/COMPONENTS.md b/dev/components/COMPONENTS.md
+index 9c20b487..7c58d6a1 100644
+--- a/dev/components/COMPONENTS.md
++++ b/dev/components/COMPONENTS.md
+@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ ### subsystem.check
+ - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band.
+ - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
+-- reread: 2026-11-29, RI2 at 100c9841 removes 17 checker re-exports. The evaluation and reporting flow is unchanged.
++- reread: 2026-12-13, beside the diff of its members since a820acbd. Report-only checks consult evidence before minting. CLI and receipt consumers retain fresh producer binding.
+ - status: canonical
+ - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports
+ - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +85 more (graph.md)
+@@ -2030,9 +2030,9 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - modules: src/gnd/assurance/__init__.py, src/gnd/assurance/core.py
+ - uses: assurance.identity, check.branches, check.snapshot_decision, checker.evaluate, infra.artifacts, model.loading, semantics.snapshot_spec, semantics.transitions
+ - used_by: assurance.transport, check.service, cli.api, exp.acceptance, infra.report_payloads
+-- tests: tests/test_v6_phase6_execution.py
+-- notes: The package initializer is a pure compatibility re-export surface assigned to its policy owner, including CorrespondenceDigests from assurance.identity. Certification separates semantic acceptance from evidence coverage and requires proved infrastructure, matching production identity and a valid extraction route. The legacy Phase 3 denominator excludes the later guarded exists, filter and disjunction rows.
+-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
++- tests: tests/test_v6_phase6_execution.py, tests/test_assurance_check_measurement.py
++- notes: The package initializer re-exports compatibility names including CorrespondenceDigests from assurance.identity. The mint binds inputs, result and trace on every call. Only private report projection with unavailable evidence may omit the producer walk. Certification requires proved infrastructure, matching production identity and a valid extraction route. The legacy Phase 3 denominator excludes the later guarded exists, filter and disjunction rows.
++- reread: 2026-12-13, beside the diff of its modules since a820acbd. When evidence is unavailable, report-only checks skip the producer walk while preserving per-call identity and trace.
+ 
+ 
+ ### assurance.identity
+@@ -2263,16 +2263,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - does: Orchestrate population checks, anchor binding, admission, assurance, projected reports and version-15 rule-id, baseline and vacuous-acceptance runs [run_check]. Validate an in-memory v6 include model against its resolved vocabulary before checking it.
+ - verbs: run_check, run_check_raw, rule ids, report version 15, rule_ids refusal, declared identities, acyclic extents, baseline comparison, allow vacuous, check_report, resolve_model, resolve_population, project_result, reference_wrap, certify_assurance, check population, admission report, compiled operations, composed anchors, redact report, reference origins, report orchestration, rooted composition replay, authored model snapshot binding, composed catalog checking, guarded diagnostics report, same-population rule edition comparison
+ - in: model and population paths or loaded objects; check options
+-- out: RunResult holding report payload, JSON, band and execution context
++- out: RunResult holding report payload, JSON, band and optional execution context
+ - status: canonical
+ - modules: src/gnd/checking_service.py
+ - uses: assurance.evidence, assurance.policy, check.admission, check.baseline, check.branches, check.calculation_scope, check.compiled_obligations, check.snapshot_decision, checker.evaluate, infra.artifacts, infra.errors, infra.exit_codes, infra.report_payloads, infra.report_redaction, model.address, model.anchors, model.composition, model.loading, model.population_loading, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, semantics.transitions
+ - used_by: api.graph_paths, cli.api, infra.text_output, model.diff
+ - part_of: subsystem.check
+-- tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py
++- tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py, tests/test_assurance_check_measurement.py
+ - checked: partial
+-- notes: Public aliases retain historical gnd.api object qualifications; the service sits below entry points.
+-- reread: 2026-11-26, beside the diff of its modules since 28dc21b (code at a223ac7); still accurate.
++- notes: Public aliases retain historical gnd.api object qualifications. For report_only checks the service reads evidence on every call before minting, independently checks the producer when evidence is available and discards the execution after projection. Execution consumers retain the default producer binding before evidence lookup.
++- reread: 2026-12-13, beside the diff of its modules since a820acbd. Report-only checks derive scope on every call and return no execution. Available evidence still requires an independent producer check.
+ 
+ 
+ ### cli.api
+@@ -2285,10 +2285,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
+ - uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
+ - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
+ - part_of: subsystem.check
+-- tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py
++- tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py
+ - checked: partial
+-- notes: api.py also owns transition/validation orchestration and delegates lane exports; a single module has several public jobs.
+-- reread: 2026-11-26, beside the diff of its modules since fdd6f68 (code at a223ac7); still accurate.
++- notes: Direct and session checks request report-only results through _check_unresolved. Receipts, extensions and transitions retain execution binding. api.py also orchestrates validation and delegates lane exports.
++- reread: 2026-12-13, beside the diff of its modules since a820acbd. Only _check_unresolved selects report-only dispatch for direct and session checks.
+ 
+ 
+ ### api.graph_paths
+diff --git a/dev/components/modules/_root.md b/dev/components/modules/_root.md
+index 592ccd27..81394d40 100644
+--- a/dev/components/modules/_root.md
++++ b/dev/components/modules/_root.md
+@@ -117,26 +117,26 @@ Stable in-process access to GND validation and checking reports.
+ | `check_with_receipt(model, population, *, unredacted) -> tuple[dict[str, Any], CheckReceipt]` | function | 174 | Return the check payload and an opaque, in-process CheckReceipt. |
+ | `validate(model, *, unredacted, references) -> dict[str, Any]` | function | 684 | Validate a model path or reuse a loaded model, returning its report. |
+ | `check(model, population, *, compiled_operations, unredacted, anchors, document, population_bytes, a…` | function | 696 | Check one population and return the same payload emitted by the CLI. |
+-| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 769 | Count bounded directed paths in explicitly covered asserted graph relations. |
+-| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 777 | Check supported constraints against an existing read-only local DuckDB snapshot. |
+-| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 785 | Check a snapshot and select bounded derived rows from that execution. |
+-| `snapshot_verdict(report) -> dict[str, Any]` | function | 850 | Interpret an existing versioned check report without evaluating a population. |
+-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 905 | Read two models and optionally one directory of population documents. |
+-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1097 | Public population sentence view; applied redaction is the default. |
+-| `compose(model, directory) -> dict[str, Any]` | function | 1125 | Compose a composition directory's sources into one population (CT2). |
+-| `verbalize_model(model, *, for_growth) -> str` | function | 1186 | Render the complete model for review, or its canonical growth-prompt inventory. |
+-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1208 | Render derived fact types' rules in GND's controlled language. |
+-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1251 | Audit a declared post, or compute it when ``post`` is omitted. |
+-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1280 | Evaluate saved opinions without obtaining any external judgment. |
+-| `EvaluationSession` | class | 1397 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1421 | (no docstring) |
+-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1436 | (no docstring) |
+-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1444 | (no docstring) |
+-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1454 | Validate whole ordered relation replacements between evaluations. |
+-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1463 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+-| `EvaluationSession.reset(self) -> None` | method | 1475 | (no docstring) |
+-| `EvaluationSession.close(self) -> None` | method | 1478 | (no docstring) |
+-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1481 | (no docstring) |
++| `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 770 | Count bounded directed paths in explicitly covered asserted graph relations. |
++| `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 778 | Check supported constraints against an existing read-only local DuckDB snapshot. |
++| `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 786 | Check a snapshot and select bounded derived rows from that execution. |
++| `snapshot_verdict(report) -> dict[str, Any]` | function | 851 | Interpret an existing versioned check report without evaluating a population. |
++| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 906 | Read two models and optionally one directory of population documents. |
++| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1098 | Public population sentence view; applied redaction is the default. |
++| `compose(model, directory) -> dict[str, Any]` | function | 1126 | Compose a composition directory's sources into one population (CT2). |
++| `verbalize_model(model, *, for_growth) -> str` | function | 1187 | Render the complete model for review, or its canonical growth-prompt inventory. |
++| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1209 | Render derived fact types' rules in GND's controlled language. |
++| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1252 | Audit a declared post, or compute it when ``post`` is omitted. |
++| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1281 | Evaluate saved opinions without obtaining any external judgment. |
++| `EvaluationSession` | class | 1398 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
++| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1422 | (no docstring) |
++| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1437 | (no docstring) |
++| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1445 | (no docstring) |
++| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1455 | Validate whole ordered relation replacements between evaluations. |
++| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1464 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
++| `EvaluationSession.reset(self) -> None` | method | 1476 | (no docstring) |
++| `EvaluationSession.close(self) -> None` | method | 1479 | (no docstring) |
++| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1482 | (no docstring) |
+ 
+ ## gnd.applicability — `src/gnd/applicability.py`
+ Components: check.applicability
+@@ -309,7 +309,7 @@ Shared checking, admission and report orchestration below entry points.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `compare_rule_editions(head_path, population_path, base_path) -> tuple[int, dict[str, Any]]` | function | 982 | Evaluate one captured population under two editions and compare rule findings. |
++| `compare_rule_editions(head_path, population_path, base_path) -> tuple[int, dict[str, Any]]` | function | 993 | Evaluate one captured population under two editions and compare rule findings. |
+ 
+ ## gnd.cli — `src/gnd/cli.py`
+ Components: cli.dispatch
+diff --git a/dev/components/modules/assurance.md b/dev/components/modules/assurance.md
+index e26c7211..727cd674 100644
+--- a/dev/components/modules/assurance.md
++++ b/dev/components/modules/assurance.md
+@@ -50,8 +50,8 @@ Internal v6 snapshot correspondence coverage and assurance decisions.
+ | `semantic_decision_for_band(band) -> SemanticDecision \| None` | function | 362 | (no docstring) |
+ | `AuthenticatedExecution` | class | 375 | (no docstring) |
+ | `AssuranceScope` | class | 390 | (no docstring) |
+-| `derive_assurance_scope(execution, *, consumer) -> AssuranceScope` | function | 522 | (no docstring) |
+-| `certify_result(execution, *, scope, evidence) -> AssuranceBlockV1` | function | 553 | (no docstring) |
++| `derive_assurance_scope(execution, *, consumer) -> AssuranceScope` | function | 523 | (no docstring) |
++| `certify_result(execution, *, scope, evidence) -> AssuranceBlockV1` | function | 554 | (no docstring) |
+ 
+ ## gnd.assurance.evidence — `src/gnd/assurance/evidence.py`
+ Components: assurance.evidence
+diff --git a/src/gnd/api.py b/src/gnd/api.py
+index a7c6af2c..441e4cce 100644
+--- a/src/gnd/api.py
++++ b/src/gnd/api.py
+@@ -754,6 +754,7 @@ def _check_unresolved(
+     return _run_check(
+         model,
+         population,
++        report_only=True,
+         compiled_operations=compiled_operations,
+         unredacted=unredacted,
+         anchors=anchors,
+diff --git a/src/gnd/assurance/core.py b/src/gnd/assurance/core.py
+index fae320af..5ceff926 100644
+--- a/src/gnd/assurance/core.py
++++ b/src/gnd/assurance/core.py
+@@ -408,12 +408,13 @@ def _internal_value(cls, **fields):
+ 
+ 
+ def _mint_execution(
+-    model, populations, result, band, trace, *, steps=None, extraction_route="not-applicable"
++    model, populations, result, band, trace, *, steps=None, extraction_route="not-applicable",
++    require_producer: bool = True,
+ ):
+-    """Called at live CLI evaluation boundaries, never by a JSON reader.
++    """Bind a live evaluation to its immutable inputs, result and trace.
+ 
+-    Keep complete immutable input/result identities; do not retain the mutable
+-    report as the capability. Application code inside this process is trusted.
++    Only private report projection with unavailable evidence may omit the
++    producer. Application code inside this process is trusted.
+     """
+     import hashlib
+ 
+@@ -465,7 +466,7 @@ def _mint_execution(
+         and extraction_route in {"not-applicable", "authenticated", "skipped"}
+     )
+     try:
+-        producer = production_identity()
++        producer = production_identity() if require_producer else None
+     except (OSError, ValueError):
+         producer = None
+     identity = {
+diff --git a/src/gnd/checking_service.py b/src/gnd/checking_service.py
+index cca819c9..4fab0206 100644
+--- a/src/gnd/checking_service.py
++++ b/src/gnd/checking_service.py
+@@ -131,9 +131,13 @@ def _certify_assurance(
+     *,
+     steps: list[dict[str, Any]] | None = None,
+     extraction_route: str = "not-applicable",
++    report_only: bool = False,
+ ) -> tuple[AssuranceBlockV1, Any]:
+     """Authenticate installed evidence without preparing a receipt emission."""
+     try:
++        # Only a report can dispense with producer binding, and only after this
++        # call's reader has found no authenticated evidence to compare against.
++        evidence = load_assurance_evidence() if report_only else None
+         execution = _mint_execution(
+             model,
+             populations,
+@@ -142,9 +146,12 @@ def _certify_assurance(
+             trace,
+             steps=steps,
+             extraction_route=extraction_route,
++            require_producer=evidence is None or evidence.available,
+         )
+         scope = derive_assurance_scope(execution, consumer="report")
+-        block = certify_result(execution, scope=scope, evidence=load_assurance_evidence())
++        if not report_only:
++            evidence = load_assurance_evidence()
++        block = certify_result(execution, scope=scope, evidence=evidence)
+         return block, execution
+     except (ValueError, TypeError, OverflowError):
+         return AssuranceBlockV1(semantic_decision_for_band(band)), None
+@@ -251,6 +258,7 @@ def _run_check_raw(
+     baseline: str | os.PathLike[str] | None = None,
+     allow_vacuous: bool = False,
+     guarded_diagnostics: bool = False,
++    report_only: bool = False,
+ ) -> _RunResult:
+     rule_ids = rule_ids or baseline is not None or allow_vacuous or guarded_diagnostics
+     model_coordinate = None if isinstance(model_input, Model) else _path(model_input, name="model")
+@@ -612,6 +620,7 @@ def _run_check_raw(
+     else:
+         assurance, execution = _certify_assurance(
+             model, [population], checked, exit_code, semantic_trace | projection_trace,
++            report_only=report_only,
+         )
+     payload["assurance"] = assurance.as_dict()
+     if composed is not None:
+@@ -624,7 +633,7 @@ def _run_check_raw(
+         populations=(population,),
+         report=checked,
+         warnings=tuple(warnings),
+-        execution=execution,
++        execution=None if report_only else execution,
+     )
+ 
+ 
+@@ -872,6 +881,7 @@ def _run_check(
+     baseline: str | os.PathLike[str] | None = None,
+     allow_vacuous: bool = False,
+     guarded_diagnostics: bool = False,
++    report_only: bool = False,
+ ) -> _RunResult:
+     if (rule_ids or baseline is not None or allow_vacuous or guarded_diagnostics) and (admission or compiled_operations):
+         raise ValueError("rule_ids applies to the plain snapshot check only")
+@@ -882,6 +892,7 @@ def _run_check(
+     result = _run_check_raw(
+         model_input,
+         population_input,
++        report_only=report_only,
+         compiled_operations=compiled_operations,
+         evaluator=evaluator,
+         anchors=anchors,
+diff --git a/tests/test_assurance_check_measurement.py b/tests/test_assurance_check_measurement.py
+index 73c2459b..0cd379c6 100644
+--- a/tests/test_assurance_check_measurement.py
++++ b/tests/test_assurance_check_measurement.py
+@@ -10,7 +10,7 @@ import runpy
+ import subprocess
+ import sys
+ from collections import Counter
+-from contextlib import redirect_stdout
++from contextlib import contextmanager, nullcontext, redirect_stdout
+ from copy import deepcopy
+ from functools import cache
+ from pathlib import Path
+@@ -20,16 +20,40 @@ from unittest.mock import patch
+ import pytest
+ from support.public_release_fixture import synthetic_release
+ 
++from gnd import assurance_transport, checking_service
++from gnd.commands import checking
++
+ ROOT = Path(__file__).resolve().parents[1]
++APPROVALS = ROOT / "src/gnd/examples/approvals"
+ REPLAY = ROOT / ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/replay.py"
+ _SPEC = importlib.util.spec_from_file_location("measure_assurance_check", ROOT / "tools/measure_assurance_check.py")
+ bench = importlib.util.module_from_spec(_SPEC)
+ _SPEC.loader.exec_module(bench)
+ 
+ 
++def _approvals():
++    model = bench.api.load_model(APPROVALS / "model.orm.yaml")
++    pre = bench.api.load_population(APPROVALS / "state.pop.yaml", model=model)
++    post = bench.api.load_population(APPROVALS / "claimed-post.pop.yaml", model=model)
++    return model, pre, post
++
++
++def _baseline_check(*args, **kwargs):
++    """Exercise the full service through the same public benchmark routes."""
++    kwargs.pop("report_only")
++    return checking_service.run_check(*args, **kwargs)
++
++
++@contextmanager
++def _producer_calls(expected):
++    with patch.object(bench._wire, "production_identity", wraps=bench._wire.production_identity) as producer:
++        yield
++    assert producer.call_count == expected
++
++
+ @pytest.mark.parametrize("route", ["direct", "session"])
+ def test_measurement_routes(route, capsys):
+-    args = ["--route", route, "--mode", "installed", "--count", "2"]
++    args = ["--route", route, "--mode", "installed", "--count", "2", "--candidate"]
+     assert bench.main(args) == 0
+     timed = json.loads(capsys.readouterr().out)
+     assert bench.main([*args, "--profile"]) == 0
+@@ -39,15 +63,107 @@ def test_measurement_routes(route, capsys):
+     assert timed["cold_ms"] > 0 and timed["warm_ms_per_check"] > 0
+     assert not Path(timed["import_root"]).is_absolute()
+     assert timed["package_version"] == bench.resolve_version()
+-    assert counted["profile"]["execution_mints"] == 2
++    assert counted["profile"] == {
++        "execution_mints": 2, "full_loads": 0, "roster_by_caller": {}, "roster_total": 0,
++    }
++    with patch.object(bench.api, "_run_check", _baseline_check), pytest.raises(ValueError, match="producer"):
++        bench.main([*args, "--profile"])
+ 
+ 
+-def test_positive_counters(capsys):
+-    assert bench.main(["--route", "direct", "--mode", "available", "--count", "2", "--profile"]) == 0
++@pytest.mark.parametrize("route", ["direct", "session"])
++def test_positive_counters(route, capsys):
++    args = ["--route", route, "--mode", "available", "--count", "2", "--profile", "--candidate"]
++    assert bench.main(args) == 0
+     row = json.loads(capsys.readouterr().out)
+     assert row["evidence_available"] and row["assurance"]["production_roster_digest"]
+     callers = row["profile"]["roster_by_caller"]
+     assert callers["_fingerprint"] == callers["production_identity"] == 2
++    assert row["profile"]["full_loads"] == 0
++
++
++def test_absent_reports_preserve_scope_and_per_call_bindings():
++    model, pre, post = _approvals()
++    session = bench.api.EvaluationSession(model)
++    identities = []
++    for pop in (pre, post):
++        control = checking_service.run_check(model, pop)
++        assert control.execution.production_roster_digest
++        assert control.payload["assurance"]["uncovered_applicable_scope_ids"]
++        assert control.payload["assurance"]["scope_digest"] is None
++        with (
++            patch.object(checking_service, "load_assurance_evidence",
++                         wraps=checking_service.load_assurance_evidence) as read,
++            patch.object(checking_service, "derive_assurance_scope",
++                         wraps=checking_service.derive_assurance_scope) as derive,
++            _producer_calls(0),
++        ):
++            assert bench.api.check(model, pop) == session.check(pop) == control.payload
++        assert read.call_count == derive.call_count == 2
++        direct, reused = (call.args[0] for call in derive.call_args_list)
++        assert direct is not reused and direct == reused
++        assert direct.production_roster_digest is None
++        assert direct.complete and direct.trace == control.execution.trace
++        assert direct.input_scope_ids == control.execution.input_scope_ids
++        identities.append(direct.identity)
++    assert identities[0] != identities[1]
++
++
++@pytest.mark.parametrize("available", [False, True])
++def test_report_only_service_returns_no_execution(available, tmp_path, monkeypatch):
++    model, pre, _ = _approvals()
++    if available:
++        package, _ = synthetic_release(tmp_path, ROOT / "src/gnd")
++        monkeypatch.setattr(bench.evidence.resources, "files", lambda _name: package)
++    for run in (checking_service.run_check_raw, checking_service.run_check):
++        control = run(model, pre)
++        assert control.execution.production_roster_digest
++        assert bool(control.payload["assurance"]["scope_digest"]) is available
++        report = run(model, pre, report_only=True)
++        assert report.execution is None
++        assert report.payload == control.payload and report.json_text == control.json_text
++    if available:
++        with patch.object(bench._wire, "production_identity", return_value="0" * 64):
++            mismatch = bench.api.check(model, pre)["assurance"]
++        assert mismatch["scope_digest"] is None
++        assert mismatch["uncovered_applicable_scope_ids"] == (
++            control.payload["assurance"]["uncovered_applicable_scope_ids"]
++        )
++        assert bench.api.check(model, pre) == control.payload
++
++
++def test_explicit_consumers_retain_fresh_producer_binding():
++    model, pre, post = _approvals()
++    session = bench.api.EvaluationSession(model)
++    control = checking_service.run_check(model, pre)
++    digest = control.execution.production_roster_digest
++    assert digest and control.payload["assurance"]["scope_digest"] is None
++    steps = json.loads((APPROVALS / "approve-41.steps.json").read_text())
++    with _producer_calls(1):
++        payload, receipt = bench.api.check_with_receipt(model, pre)
++        assert payload == control.payload and receipt.reusable
++    with _producer_calls(1):
++        payload, receipt = session.check_with_receipt(pre)
++        assert payload == control.payload and receipt.reusable
++    with _producer_calls(1):
++        transition = bench.api._run_transition(model, pre, steps, post, pre_receipt=receipt)
++        assert transition.execution.production_roster_digest == digest
++        assert transition.execution.surface == "transition"
++    with _producer_calls(1):
++        extended = bench.api.check_with_extensions(model, pre, fact_types=list(pre.facts))
++        assert extended["report"] == control.payload
++    with (
++        _producer_calls(1),
++        patch.object(assurance_transport, "prepare_execution") as prepare,
++        patch.object(checking.report_module, "emit"),
++    ):
++        assert checking._cmd_check(
++            str(APPROVALS / "model.orm.yaml"), str(APPROVALS / "state.pop.yaml"), "json"
++        ) == 0
++        prepare.assert_called_once()
++        assert prepare.call_args.args[0].production_roster_digest == digest
++    with _producer_calls(0):
++        payload, feedback = session.check_with_feedback(pre, attempt=1)
++        assert payload == control.payload and feedback["exit_code"] == payload["exit_code"]
+ 
+ 
+ def test_reject_empty_batch():
+@@ -71,10 +187,7 @@ def test_frozen_reader_is_detected(tmp_path, monkeypatch):
+ 
+ 
+ def _check_evidence_changes(tmp_path, monkeypatch, member):
+-    example = ROOT / "src/gnd/examples/approvals"
+-    model = bench.api.load_model(example / "model.orm.yaml")
+-    populations = [bench.api.load_population(example / name, model=model)
+-                   for name in ("state.pop.yaml", "claimed-post.pop.yaml")]
++    model, pre, post = _approvals()
+     session = bench.api.EvaluationSession(model)
+     package, _ = synthetic_release(tmp_path, ROOT / "src/gnd")
+     monkeypatch.setattr(bench.evidence.resources, "files", lambda _name: package)
+@@ -90,14 +203,15 @@ def _check_evidence_changes(tmp_path, monkeypatch, member):
+         now = member.stat()
+         assert now.st_mtime_ns == before.st_mtime_ns and now.st_size == before.st_size
+         current = []
+-        for pop in populations:
+-            result = session.check(pop)
+-            direct = bench.api.check(model, pop)
+-            # Keep public refusal handling, but bypass even a deliberately frozen cache.
++        for pop in (pre, post):
++            # Bypass report-only dispatch and the cache, even when deliberately frozen.
+             with patch.object(bench.evidence, "_cached_load", bench.evidence._load):
+-                fresh = bench.api.check(model, pop)
++                fresh = checking_service.run_check(model, pop).payload
+             assert bool(fresh["assurance"]["scope_digest"]) == available
+-            assert result == direct == fresh, "public report disagrees with fresh evidence"
++            with _producer_calls(2 if available else 0):
++                result = session.check(pop)
++                direct = bench.api.check(model, pop)
++                assert result == direct == fresh, "public report disagrees with fresh evidence"
+             current.append((fresh["exit_code"], fresh["assurance"]["semantic_decision"]))
+         decisions.append(current)
+     assert decisions[0] == decisions[1] == decisions[2]
+@@ -118,7 +232,7 @@ def test_reject_broken_producer(mode, monkeypatch):
+ 
+         monkeypatch.setattr(bench, "read_profile", suppress_producer)
+     args = ["--route", "direct", "--mode", mode, "--count", "3", "--profile"]
+-    with pytest.raises(ValueError, match="producer"):
++    with patch.object(bench.api, "_run_check", _baseline_check), pytest.raises(ValueError, match="producer"):
+         bench.main(args)
+     if mode == "installed":
+         assert bench.main([*args, "--candidate"]) == 0
+@@ -148,9 +262,13 @@ def reports():
+     """Real short controls for simulated child processes. Never run a timed replay in tests."""
+     rows = {}
+     for mode in ("installed", "available"):
+-        with redirect_stdout(io.StringIO()) as output:
+-            bench.main(["--route", "direct", "--mode", mode, "--count", "1", "--profile"])
+-        rows[mode] = json.loads(output.getvalue())
++        for candidate in (False, True):
++            route = nullcontext() if candidate else patch.object(bench.api, "_run_check", _baseline_check)
++            flags = ["--candidate"] if candidate else []
++            with route, redirect_stdout(io.StringIO()) as output:
++                bench.main(["--route", "direct", "--mode", mode, "--count", "1", "--profile", *flags])
++            rows[mode, candidate] = json.loads(output.getvalue())
++        assert rows[mode, False]["report_sha256"] == rows[mode, True]["report_sha256"]
+     return rows
+ 
+ 
+@@ -160,13 +278,10 @@ def _simulate_replay(tmp_path, monkeypatch, reports, edit, *options):
+             return "a" * 40
+         mode = command[command.index("--mode") + 1]
+         count = int(command[command.index("--count") + 1])
+-        row = deepcopy(reports[mode])
+-        row.update(route=command[command.index("--route") + 1], checks=count,
+-                   candidate="--candidate" in command)
++        row = deepcopy(reports[mode, "--candidate" in command])
++        row.update(route=command[command.index("--route") + 1], checks=count)
+         profile = row.pop("profile")
+         if "--profile" in command:
+-            if row["candidate"] and mode == "installed":
+-                profile.update(roster_by_caller={}, roster_total=0, execution_mints=0)
+             profile["roster_by_caller"] = {
+                 caller: walks * count for caller, walks in profile["roster_by_caller"].items()
+             }

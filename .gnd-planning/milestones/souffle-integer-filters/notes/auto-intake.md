@@ -59,3 +59,11 @@ before activation. Trust the approved handlers and start a fresh prompt.
 Require a live entry check, re-verification and a matching completed check
 with observed usage. Preserve the earlier gap. The resumption checks alone
 do not satisfy this gate.
+
+### SF1 live entry on 2026-12-13
+
+The next prompt passed the live driver check (exit 0). The
+[verification evidence](../evidence/sf1/verification-89e09907.md) covers
+the original work and the added controls at `89e09907`. Keep the earlier
+measurement gap and check this turn's actual observation after Stop, before
+recording SF1 or changing the phase binding. SF2 still depends on that record.

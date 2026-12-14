@@ -3717,6 +3717,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_update_review_harnesses.py
+- reread: 2026-12-13, still accurate after _normalized_version switched to str.partition to check the prefix and suffix around the matched version.
 - notes: Standalone operational skill helper, not a tutorial agent or the panel runner; check performs network reads but does not install. Native Kimi execution requires matching reviewed installer bytes before any harness mutation.
 
 <!-- verbs:begin -->

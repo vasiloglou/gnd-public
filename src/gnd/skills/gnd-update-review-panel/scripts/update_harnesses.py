@@ -321,7 +321,7 @@ def _normalized_version(raw: str) -> str | None:
         match = _VERSION_TOKEN.search(token)
         if match is None:
             continue
-        prefix, suffix = token[:match.start()], token[match.end():]
+        prefix, _, suffix = token.partition(match.group())
         if prefix in ("", "v", "V") and suffix in ("", "."):
             return match.group()
         return None

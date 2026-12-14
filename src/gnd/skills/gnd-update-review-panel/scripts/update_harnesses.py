@@ -293,7 +293,10 @@ def _https_bytes(url: str) -> bytes:
     return payload
 
 
-_VERSION_TOKEN = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
+_VERSION_IDENTIFIERS = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
+_VERSION_TOKEN = re.compile(
+    rf"(?<!\d)\d+\.\d+\.\d+(?:-{_VERSION_IDENTIFIERS})?(?:\+{_VERSION_IDENTIFIERS})?"
+)
 
 
 def _native_kimi_latest() -> str:
@@ -312,7 +315,11 @@ def _command_version(command: str) -> str:
 
 def _normalized_version(raw: str) -> str | None:
     match = _VERSION_TOKEN.search(raw)
-    return match.group(0) if match else None
+    # A sentence period can end a banner token. An unfinished suffix or empty
+    # identifier makes the first candidate unreliable, even if its prefix matched.
+    if match is None or raw.startswith(("-", "+", "..", ".+"), match.end()):
+        return None
+    return match.group(0)
 
 
 def _native_kimi_path(command_path: str) -> bool:

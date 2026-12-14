@@ -411,6 +411,10 @@ def test_https_fetch_uses_curl_and_rejects_an_off_domain_redirect(
     [
         ("2.1.233 (Claude Code)", "2.1.233"),
         ("codex-cli 0.147.0", "0.147.0"),
+        ("tool 2.1.0-rc..1", None),
+        ("tool 2.1.0+abc..1", None),
+        ("tool 2.1.0-rc.+build", None),
+        ("tool 2.1.0+.build", None),
         ("no semantic version", None),
     ],
 )
@@ -425,7 +429,7 @@ def test_command_versions_are_normalized_without_vendor_specific_parsing(
 @pytest.mark.parametrize(
     "version",
     ["1.2.3", "1.2.3-rc.1", "1.2.3+build.5", "1.2.3-rc.1+build.5",
-     "10.20.30-beta-2.7+linux-x86.001"],
+     "10.20.30-beta-2.7+linux-x86.001", "2.1.0--.1+001.-.12"],
 )
 def test_complete_version_in_native_endpoint_and_banner(
     updater: ModuleType, monkeypatch: pytest.MonkeyPatch, version: str,
@@ -433,9 +437,15 @@ def test_complete_version_in_native_endpoint_and_banner(
     monkeypatch.setattr(updater, "_https_bytes", lambda _: (version + "\n").encode("ascii"))
     assert updater._native_kimi_latest() == version
     assert updater._normalized_version(f"kimi {version} (native)") == version
+    assert updater._normalized_version(f"Version {version}. Runtime 9.8.7.") == version
+    monkeypatch.setattr(updater, "_https_bytes", lambda _: f"{version}.".encode("ascii"))
+    with pytest.raises(updater.UpdateError, match="invalid version"):
+        updater._native_kimi_latest()
 
 
-@pytest.mark.parametrize("payload", [b"\xff", b"no version", b"1.2.3 extra", b"1.2.3-rc.1+"])
+@pytest.mark.parametrize(
+    "payload", [b"\xff", b"no version", b"1.2.3 extra", b"1.2.3-rc.1+", b"1.2.3+abc..1"],
+)
 def test_invalid_native_version(
     updater: ModuleType, monkeypatch: pytest.MonkeyPatch, payload: bytes,
 ) -> None:
@@ -747,6 +757,21 @@ def test_apply_failure_warns_only_after_attempted_changes(
     assert events == ["inventory", *actions]
 
 
+@pytest.mark.parametrize(("mode", "exit_code"), [("check", 0), ("apply", 1)])
+def test_sentence_period_does_not_trigger_an_npm_reinstall(
+    updater, monkeypatch, tmp_path, capsys, mode, exit_code,
+):
+    sample = _Observation("2.1.0+abc.1", "Claude Code version 2.1.0+abc.1.", "2.1.0", "claude")
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main([f"--{mode}"]) == exit_code
+    report = json.loads(capsys.readouterr().out)
+    assert events == (["inventory"] if mode == "check" else ["inventory", "route", "inventory"])
+    for phase in ("before", "after"):
+        entry = report[phase]["claude"]
+        assert entry["command_version"] == sample.banner
+        assert entry["version_status"] == "build-unverified" and entry["current"] is False
+
+
 def test_refresh_failure_warns_when_qwen_route_changed_since_preflight(
     updater, monkeypatch, tmp_path, capsys,
 ):
@@ -814,6 +839,7 @@ for latest, expected in [("1.2.3", "build-unverified"), (version, "current"),
     updater._npm_latest = lambda *_: latest
     entry = updater._snapshot("npm", root, {package: version})["claude"]
     assert entry["version_status"] == expected
+assert updater._normalized_version("1.2.3+" + "x." * 32768 + ".tail") is None
 """
     subprocess.run([sys.executable, "-IB", "-c", probe, str(SCRIPT.parent), str(tmp_path)],
                    timeout=5, check=True)

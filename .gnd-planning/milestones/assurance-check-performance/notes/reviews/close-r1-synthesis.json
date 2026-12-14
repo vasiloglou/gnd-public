@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "run_sha256": "8a8546067763734a1585b5fd7962f26ef9f5b51c5bec307889827ecae2e213aa",
+  "summary": "Four complete responses met the project bar. All seven retained concerns have anchored evidence. No reviewer identified a blocking defect in the default report optimization. Three requested an explicit decision about the slower authenticated controls.",
+  "agreed_concerns": [
+    {
+      "group_id": "authenticated-cost",
+      "severity": "medium",
+      "title": "Account for the authenticated slowdown",
+      "summary": "The paired medians rose on both routes despite unchanged scan counts. The direct ranges do not overlap. The session ranges do. Alternating the service order on one revision cannot explain a difference between revisions.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "available-direct-slowdown-unattributed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "available-mode-slowdown-unattributed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "available-mode-regression-unexplained"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "default-median-ratio-noise-sensitive"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "default-remaining-cost-unnamed"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "plan-header-stale-review-status"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "missed-reference-target-needs-owner-decision"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "compare-authenticated",
+      "rank": 1,
+      "title": "Investigate positive evidence costs",
+      "action": "Interleave both revisions on the same fixture workload. Retain the slower original measurements, state uncertainty and name a follow-up owner for any unresolved cost.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "available-direct-slowdown-unattributed"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "available-mode-slowdown-unattributed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "available-mode-regression-unexplained"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "available-direct-slowdown-unattributed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "available-mode-slowdown-unattributed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "available-mode-regression-unexplained",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "show-spread",
+      "rank": 2,
+      "title": "Report conservative observed ratios",
+      "action": "Compare the fastest baseline batch to the slowest candidate alongside each median ratio.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "default-median-ratio-noise-sensitive"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "default-median-ratio-noise-sensitive",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "profile-default",
+      "rank": 3,
+      "title": "Identify remaining work",
+      "action": "Profile checking, minting and session work separately from the wall-clock series.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "default-remaining-cost-unnamed"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "default-remaining-cost-unnamed",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "resolve-estimate",
+      "rank": 4,
+      "title": "Record the latency decision",
+      "action": "Rule explicitly on the 5–6 ms reference estimate, the authenticated residual and the harness limitations in the delegated close.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "missed-reference-target-needs-owner-decision"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "missed-reference-target-needs-owner-decision",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "clarify-plan",
+      "rank": 5,
+      "title": "Clarify the draft header",
+      "action": "State the effective status with the dated plan gate and separate scope of the four valid light-panel responses. Preserve the reviewed bytes.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-header-stale-review-status"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "plan-header-stale-review-status",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    }
+  ]
+}

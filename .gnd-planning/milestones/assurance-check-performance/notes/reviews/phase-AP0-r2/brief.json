@@ -1,0 +1,104 @@
+{
+  "base": "e41250cf52f0c870701a0d94395d89b4100134a0",
+  "base_commit": "e41250cf52f0c870701a0d94395d89b4100134a0",
+  "claims": [
+    "The mutation oracle distinguishes a frozen reader from a fresh reader. Each mode rejects missing observations, contradictory labels and incorrect walk attribution.",
+    "The benchmark on wheel and source layouts avoids private paths. All fresh-process batches are accounted for. Totals for warm calls preserve distinct callers. Identify any remaining incorrect answer with a concrete legal input."
+  ],
+  "created": "2026-12-14T01:07:29.629690+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r2/diff.patch",
+      "sha256": "a2c713ca0fe2df7e1ed2ae296f4299dff572894df28e9b65b4d2bcca38905a93"
+    },
+    {
+      "path": ".devtools/ontology-policy.json",
+      "sha256": "3a1079abff74559414632ae443afbd6d873b6276612ad7d4d6bc5467537ea4d2"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/.gitignore",
+      "sha256": "aa9adb63213f35070d57775f0c8b2f2f1a54ccf2b3677848a269d26923fe0715"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/baseline.jsonl",
+      "sha256": "977d0dad4f489602d90cfa4e529475afff56e3fc53d38428eaf13389544d6ac0"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/isolated-baseline.jsonl",
+      "sha256": "a3e587d1d5bce6e301b3476c35b08c1abf1a5023d3a3f21c95258e6b71131483"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/readiness.json",
+      "sha256": "73fcd566c2e18292949cf5f43b136b87375bb9489d3be4928e0189777de72c4a"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/replay.py",
+      "sha256": "3c4671866c68eef56bb445558796231162747a2f69310dbf722f33490f69870f"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/wheel-check.jsonl",
+      "sha256": "4feab67e983258df65ec71cba69b2f3f7c2048392d6dd0c757b9b1adc87d648e"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/AP0-baseline.md",
+      "sha256": "fd24e952c130dd3a70850ba6fd6ce0f22a64408936e17da01d570953efe089c3"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/auto-intake.md",
+      "sha256": "f6e3588483c3087fb7585d7ec6974741a9680664d3a7c7328270b7b4e1d3712d"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/BRIEF.md",
+      "sha256": "7b11f47a60f59052f7edeed055bc49a446b37092a0d358dc2b00b2f456bb7929"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/FINDINGS.md",
+      "sha256": "2a8670d01bb603dde90b4d51a3935e51d543b6d6e0f25743b5a64cf7c328ea0b"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/brief.json",
+      "sha256": "74d304cbaee9dc4d3192ba28bb0c0a54f4eb32bc2647ab3f11718ed0c03f4637"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/diff.patch",
+      "sha256": "d3c2b805aa224d48098b356bd3885c00e1bde9d144fac26064570c3764e605e2"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/review.md",
+      "sha256": "a3ad9a69a8dd4848cf76e20036ae5da2d33e99450132505f63d25645b1769652"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/run.json",
+      "sha256": "32f5e739b99dbafc54f7f7ce2970ff531b0b4d8e0bf078a9ecb8374bb152f236"
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "sha256": "80c82b3d6025f9008830619dd8419459bee58ea08c8632b35357810fbcba2fc6"
+    },
+    {
+      "path": "tests/test_assurance_check_measurement.py",
+      "sha256": "4ed0feecdd755e536b1f30b5ccbb1dfad05eb8444e1dfb2cb267987e645fcdf1"
+    },
+    {
+      "path": "tools/measure_assurance_check.py",
+      "sha256": "2f901809939cdf30a623bc4dcd4ce647a1f84b660c38059906a5859bd2a82cd8"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/phase-AP0-spec.md",
+      "sha256": "c5b6901d066338a2bee220844b41e1ab7a0a0caaa99665905373502856005051"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/assurance-check-performance-plan.md",
+      "sha256": "65516c26fc81e546a98b86c5a4e605b2c9aaa47be13f002ae90e4d41b0f55a5e"
+    }
+  ],
+  "head": "81bb99a6171f7524f22e46d049f2d1c74fcb8f8e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which of the AP0 measurement and public equivalence claims remain falsifiable after addressing F1 F2 F4 F5? Test the repaired bytes and their neighbors. Separate new blockers from optional extensions. Review only the AP0 workload and contracts in section 11, not future performance results.",
+  "subject": "phase",
+  "version": 1
+}

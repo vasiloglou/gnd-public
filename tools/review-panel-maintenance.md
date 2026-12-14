@@ -53,6 +53,13 @@ pre-release and build. If both local versions agree and npm omits only the build
 suffix, the updater reports `build-unverified`, explains why and leaves `current`
 false. Other disagreements are a `mismatch`.
 
+The report preserves the original banner. For comparison, the updater
+removes ANSI color and style codes (SGR) even when they occur inside a
+build identifier. It accepts names separated from the version by a hyphen
+or underscore, such as `gemini-1.0.0` and `kimi_1.2.3`. If the version
+cannot be read safely, disable terminal formatting and check the banner
+again before retrying the install.
+
 `--apply` installs only npm mismatches in one batch. If only inventory shows a
 build, the executable cannot confirm it. Each apply attempts one repair. If the
 discrepancy persists, stop automatic retries and compare the resolved executable's

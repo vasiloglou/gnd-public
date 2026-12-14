@@ -230,6 +230,7 @@ def _select_qwen_openrouter(path: Path | None = None) -> bool:
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
+            errors="backslashreplace",  # Round-trip lone surrogates as JSON escapes.
             dir=settings_path.parent,
             prefix=".settings.gnd-",
             delete=False,
@@ -241,7 +242,7 @@ def _select_qwen_openrouter(path: Path | None = None) -> bool:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary_path, settings_path)
-    except OSError as error:
+    except (OSError, ValueError, TypeError, RecursionError) as error:
         if "temporary_path" in locals():
             temporary_path.unlink(missing_ok=True)
         raise UpdateError(f"could not select Qwen's OpenRouter route: {error}") from error
@@ -293,6 +294,8 @@ def _https_bytes(url: str) -> bytes:
     return payload
 
 
+_SGR = re.compile(r"(?:\x1b\[|\x9b)[0-9;:]*m")
+_TOOL_LABEL = re.compile(r"[A-Za-z][A-Za-z0-9]*[-_](?:[A-Za-z0-9]+[-_])*")
 _VERSION_IDENTIFIERS = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
 _VERSION_TOKEN = re.compile(
     rf"(?<!\d)\d+\.\d+\.\d+(?:-{_VERSION_IDENTIFIERS})?(?:\+{_VERSION_IDENTIFIERS})?"
@@ -314,15 +317,20 @@ def _command_version(command: str) -> str:
 
 
 def _normalized_version(raw: str) -> str | None:
+    # Styling can split any identifier. Reject other terminal controls
+    # except tabs and line feeds, which separate banner text.
+    plain = _SGR.sub("", raw.replace("\r\n", "\n"))
+    if re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", plain):
+        return None
     # Keep all adjacent identifier characters and version separators together.
     # A malformed first candidate must not give way to a later runtime version.
-    for word in re.finditer(r"[\w.+-]+", raw):
+    for word in re.finditer(r"[\w.+-]+", plain):
         token = word.group()
         match = _VERSION_TOKEN.search(token)
         if match is None:
             continue
         prefix, _, suffix = token.partition(match.group())
-        if prefix in ("", "v", "V") and suffix in ("", "."):
+        if suffix in ("", ".") and (prefix in ("", "v", "V") or _TOOL_LABEL.fullmatch(prefix)):
             return match.group()
         return None
     return None
@@ -394,8 +402,12 @@ def _snapshot(
                 )
             elif build and (reported is None or "+" not in reported):
                 reason = "the executable does not confirm the build in the npm inventory"
+                if reported is not None and reported != release:
+                    reason += " and reports a different release"
             elif reported is not None and installed != reported:
                 reason = "version mismatch between npm inventory and executable"
+        if reported is None:
+            reason = "could not read the executable version" + (f", so {reason}" if reason else "")
         entry = {
             "command": harness.command,
             "path": path,

@@ -3708,8 +3708,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### skills.harness_update
-- does: Compare complete banner versions with inventory and advertised versions for five review harnesses, explain unverified npm builds and update mismatches while preserving install sources and selecting Qwen's OpenRouter route.
-- verbs: update harnesses, review panel CLI, inspect versions, parse version banners, prerelease and build identifiers, latest version, npm global, build identity, build-unverified, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
+- does: Compare complete versions across CLI banners, inventory and registry for five review harnesses. Ignore terminal styling for comparison, explain unverified npm builds and repair mismatches while preserving install sources. Select Qwen's OpenRouter route without losing unrelated settings.
+- verbs: update harnesses, review panel CLI, inspect versions, parse version banners, ANSI color, SGR, prerelease and build identifiers, latest version, npm global, build identity, build-unverified, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
 - in: --check or --apply, installed CLI/npm inventory, Qwen settings, optional reviewed Kimi installer digest.
 - out: JSON before/after report with version status and unresolved reviewers, or an error warning of possible partial changes when an update was attempted.
 - status: canonical
@@ -3717,7 +3717,6 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_update_review_harnesses.py
-- reread: 2026-12-13, still accurate after _normalized_version switched to str.partition to check the prefix and suffix around the matched version.
 - notes: Standalone operational skill helper, not a tutorial agent or the panel runner; check performs network reads but does not install. Native Kimi execution requires matching reviewed installer bytes before any harness mutation.
 
 <!-- verbs:begin -->

@@ -1,0 +1,12 @@
+tests/test_checker_families.py
+tests/test_disclosure_mode.py
+tests/test_public_derivation_parity_tools.py
+tests/test_public_souffle_input_contract.py
+tests/test_public_souffle_successors.py
+tests/test_pull_request_policy.py
+tests/test_souffle_integer_filters.py
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 88%]
+............................                                             [100%]
+244 passed, 25 deselected in 20.84s

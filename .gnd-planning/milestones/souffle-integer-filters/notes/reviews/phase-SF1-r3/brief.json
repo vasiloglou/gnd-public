@@ -1,0 +1,60 @@
+{
+  "base": "c07519dd",
+  "claims": [],
+  "created": "2026-12-11T08:50:38.831854+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r3/diff.patch",
+      "sha256": "f05d4865180959473a6327984e5898deef8bfb3384808abf362c6fdb21400361"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/BRIEF.md",
+      "sha256": "3c6685757dd7d13b100382597f6bb8d11bf49025c132fb1a463d7e1a641fea57"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/FINDINGS.md",
+      "sha256": "751d2cd4b2ca8289e542c498749dd9e3257bf746904b184b1a869e390354b277"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/brief.json",
+      "sha256": "fcd792b20f13911e2ce3072257d87e5e1988fdfaea03ae1b0899ae4eb25bc021"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/diff.patch",
+      "sha256": "cccc386faad2bd64ca9da7ac1f0c223c4fc2c50037a5e1577d84c0553689b983"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/review.md",
+      "sha256": "7a1e63678c2920edf0b8be9cbc944b617985603e17cb2386172753713414e4d1"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r2/run.json",
+      "sha256": "1f3d1c0efff7c96c67e5988eff643ec7b60329b1363e41b3e76ca427aa772470"
+    },
+    {
+      "path": "src/gnd/export/souffle_integer.py",
+      "sha256": "5e3017ffc929d5ca9917e284bfa9833a1e0f2060f2630b29212ccad214bf40e6"
+    },
+    {
+      "path": "src/gnd/skills/gnd-export/references/export-contract.md",
+      "sha256": "32c9aa235a76631833816cd1fd2a68b731fa3bb8cf05e4d2c899256503d27a64"
+    },
+    {
+      "path": "tests/test_souffle_integer_filters.py",
+      "sha256": "90ffa0f13c000fe8d36172ff1c25985b0417fc7dff312b28b6cce40550aa49ef"
+    }
+  ],
+  "head": "82df3ded9042e08404ab91cbf38f32b2dd283184",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Assess the final work-budget delta against the three SF1 round-two findings. Verify by exercising the included regressions and one legal case. Scope the review to changes in the compiler, its contract and tests.",
+  "subject": "phase",
+  "version": 1
+}

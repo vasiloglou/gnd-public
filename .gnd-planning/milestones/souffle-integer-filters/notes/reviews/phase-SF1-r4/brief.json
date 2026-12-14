@@ -1,0 +1,32 @@
+{
+  "base": "8cb0bc3d",
+  "claims": [],
+  "created": "2026-12-11T09:07:39.231296+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF1-r4/diff.patch",
+      "sha256": "848fe86ddfa384cfc6da8895ccfec15d3121924ed3a20306c9a9d024620ff366"
+    },
+    {
+      "path": "src/gnd/export/souffle_integer.py",
+      "sha256": "550840ea4da972a887442c6b3ce920e6e6256f0aea04da26aeddd63973d3c519"
+    },
+    {
+      "path": "src/gnd/skills/gnd-export/references/export-contract.md",
+      "sha256": "3e54e242824ee77d5cf9683e72a094d5866a732dbd4eac9da2f9c4d5ffaa83a9"
+    },
+    {
+      "path": "tests/test_souffle_integer_filters.py",
+      "sha256": "20df959db7b3b70d01c9903061666283d058142f1ccb38f8571578bcd3d31a3e"
+    }
+  ],
+  "head": "068df4a5d8aa2a2f61811c7a330358f89ffd634a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do these three changed files resolve the deep arithmetic and equality-cost findings from round three? Run the new boundary tests and one additional legal input. Limit live trials to five seconds per input and flag any unresolved numerical or compiler-work defect.",
+  "subject": "phase",
+  "version": 1
+}

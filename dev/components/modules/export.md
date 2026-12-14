@@ -375,13 +375,13 @@ Deterministic offline lowering to Souffle's bounded relational fragment.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Unsupported` | class(ValueError) | 41 | Valid input outside the selected fragment. |
-| `wire(document)` | function | 45 | (no docstring) |
-| `digest(data)` | function | 49 | (no docstring) |
-| `parse(raw, fmt, limits)` | function | 53 | (no docstring) |
-| `token(value, primitive)` | function | 73 | (no docstring) |
-| `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 91 | (no docstring) |
-| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 226 | (no docstring) |
+| `Unsupported` | class(ValueError) | 42 | Valid input outside the selected fragment. |
+| `wire(document)` | function | 46 | (no docstring) |
+| `digest(data)` | function | 50 | (no docstring) |
+| `parse(raw, fmt, limits)` | function | 54 | (no docstring) |
+| `token(value, primitive)` | function | 74 | (no docstring) |
+| `admit(model_bytes, candidate_bytes, model_format, candidate_format, reference_inputs, limits)` | function | 92 | (no docstring) |
+| `render_souffle(model_bytes, candidate_bytes, *, model_format, candidate_format, reference_inputs, l…` | function | 225 | (no docstring) |
 
 ## gnd.export.souffle_cli — `src/gnd/export/souffle_cli.py`
 Components: export.command
@@ -391,6 +391,20 @@ Thin explicit command surface for the optional Souffle lane.
 | --- | --- | --- | --- |
 | `add_parsers(targets)` | function | 8 | (no docstring) |
 | `dispatch(args)` | function | 28 | (no docstring) |
+
+## gnd.export.souffle_integer — `src/gnd/export/souffle_integer.py`
+Components: export.souffle_lowering
+Compile Integer predicates against closed, token-encoded Soufflé relations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `UnsupportedInteger` | class(ValueError) | 13 | A valid comparison outside the representable fragment. |
+| `WorkLimit` | class(ValueError) | 17 | Integer-filter compilation exhausted the existing emission budget. |
+| `IntegerFilters` | class | 21 | Propagate closed column ranges, then emit linear-size numeric expressions. |
+| `IntegerFilters.charge(self, units)` | method | 63 | (no docstring) |
+| `IntegerFilters.extend(self, column, interval)` | method | 68 | (no docstring) |
+| `IntegerFilters.bindings(self, clause)` | method | 74 | (no docstring) |
+| `IntegerFilters.compile(self, clause, variables)` | method | 83 | (no docstring) |
 
 ## gnd.export.souffle_io — `src/gnd/export/souffle_io.py`
 Components: export.souffle_bundle
@@ -409,18 +423,18 @@ Explicit bounded foreign execution and independent positive-proof replay.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `NativeFailure` | class(ValueError) | 28 | (no docstring) |
-| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline)` | function | 33 | (no docstring) |
-| `prepare(bundle, executable, limits)` | function | 123 | (no docstring) |
-| `invoke(verified, executable, limits, *, commands)` | function | 135 | (no docstring) |
-| `decode(text, primitive)` | function | 231 | (no docstring) |
-| `context(verified)` | function | 252 | (no docstring) |
-| `extensions(verified, outputs, limits)` | function | 270 | (no docstring) |
-| `run_souffle(bundle_path, *, executable, limits)` | function | 345 | (no docstring) |
-| `FalseProof` | class(ValueError) | 386 | (no docstring) |
-| `UnknownProof` | class(ValueError) | 390 | (no docstring) |
-| `map_proof(document, target, verified)` | function | 394 | (no docstring) |
-| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 536 | (no docstring) |
+| `NativeFailure` | class(ValueError) | 29 | (no docstring) |
+| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline)` | function | 34 | (no docstring) |
+| `prepare(bundle, executable, limits)` | function | 124 | (no docstring) |
+| `invoke(verified, executable, limits, *, commands)` | function | 136 | (no docstring) |
+| `decode(text, primitive)` | function | 232 | (no docstring) |
+| `context(verified)` | function | 253 | (no docstring) |
+| `extensions(verified, outputs, limits)` | function | 271 | (no docstring) |
+| `run_souffle(bundle_path, *, executable, limits)` | function | 346 | (no docstring) |
+| `FalseProof` | class(ValueError) | 387 | (no docstring) |
+| `UnknownProof` | class(ValueError) | 391 | (no docstring) |
+| `map_proof(document, target, verified)` | function | 395 | (no docstring) |
+| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 537 | (no docstring) |
 
 ## gnd.export.souffle_types — `src/gnd/export/souffle_types.py`
 Components: export.souffle_lowering

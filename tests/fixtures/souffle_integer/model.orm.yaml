@@ -1,0 +1,25 @@
+version: 1
+object_types:
+  - {id: item_key, name: ItemKey, kind: value, primitive: String}
+  - {id: ms, name: Ms, kind: value, primitive: Integer}
+  - {id: item, name: Item, kind: entity, reference: {mode: popular, value_type: item_key}}
+fact_types:
+  - id: item_spans
+    reading: "{Item} runs from {Ms:start} to {Ms:end}"
+    roles:
+      - {object_type: item, role_name: item}
+      - {object_type: ms, role_name: start}
+      - {object_type: ms, role_name: end}
+  - id: item_is_long
+    reading: "{Item} is long"
+    arity: 1
+    roles:
+      - {object_type: item, role_name: item}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: item_spans, bind: {item: "$i", start: "$a", end: "$b"}}
+      where:
+        - {operator: ">=", left: {fn: sub, args: ["$b", "$a"]}, right: 3000}
+      head: {item: "$i"}

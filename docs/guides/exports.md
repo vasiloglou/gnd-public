@@ -67,8 +67,11 @@ failures, follow [release governance across PyRel, Soufflé and Lean](../runtime
 | PyRel | A standalone program for the supported translation profile | Provision the selected runtime and execute independently |
 
 An export is not a universal translation of every GND feature. Souffle's
-profile includes positive recursion, stratified negation, and a bounded
-distinct-count form; it excludes constraint evaluation and operations.
+profile includes positive recursion, stratified negation and bounded distinct
+counts. In nonaggregate derivation rules, `where` can compare bounded
+Integer expressions. See the runnable example
+[Filter spans by elapsed time](../runtimes/souffle.md#filter-spans-by-elapsed-time).
+The program excludes constraint evaluation and operations.
 The Lean finite profile is positive and acyclic and supports a selected
 constraint subset; it refuses unsupported constructs instead of omitting them.
 Consult the exact profile before choosing an exporter.

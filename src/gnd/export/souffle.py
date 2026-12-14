@@ -22,6 +22,7 @@ from gnd.terms import guard_uses_membership, where_uses_membership
 from gnd.witness import io as witness_io
 from gnd.witness.types import DEFAULT_LIMITS as WITNESS_LIMITS
 
+from .souffle_integer import IntegerFilters, UnsupportedInteger, WorkLimit
 from .souffle_types import DEFAULT_LIMITS, ExportResult, checked_limits, refused
 
 INPUT_ERRORS = (
@@ -191,8 +192,6 @@ def admit(model_bytes, candidate_bytes, model_format, candidate_format, referenc
             a = c.get("aggregate")
             if where_uses_membership(c.get("where")):
                 raise Unsupported("membership-unsupported")
-            if c.get("where") and not a:
-                raise Unsupported("scalar filters")
             if a and (
                 "domain" in a
                 or a.get("fn") != "count"
@@ -283,6 +282,7 @@ def render_souffle(
                     "\t".join([token(row[r], p) for r, p in roles[fid]] + [str(n)]) + "\n"
                     for n, row in enumerate(rows[fid])
                 ).encode()
+        integer_filters = None
         aux = 0
         for ft in model.fact_types:
             if not ft.get("derivation"):
@@ -309,6 +309,10 @@ def render_souffle(
                         )
                 a = clause.get("aggregate")
                 if not a:
+                    if clause.get("where"):
+                        if integer_filters is None:
+                            integer_filters = IntegerFilters(model, roles, rows, limits.emission_visits - charge)
+                        body.extend(integer_filters.compile(clause, variables))
                     head = ", ".join(term(clause["head"][r], p) for r, p in roles[fid])
                     program.append(f"{symbol}({head}) :- {', '.join(body)}.")
                     rule_record(symbol, index + 1, "derivation", fid, index)
@@ -386,7 +390,7 @@ def render_souffle(
         manifest = {
             "version": 1,
             "kind": "souffle-derivation-program",
-            "support_profile": "souffle-relational-v1",
+            "support_profile": "souffle-integer-filters-v1" if integer_filters else "souffle-relational-v1",
             "encoding": "souffle-token-v1",
             "assurance": "none",
             "binding": binding,
@@ -410,10 +414,14 @@ def render_souffle(
         return ExportResult(
             counts={
                 **{k: counts[k] for k in ("fact_types", "clauses", "input_rows", "encoded_cells")},
-                "emission_visits": charge,
+                "emission_visits": charge + (integer_filters.visits if integer_filters else 0),
             },
             files=files,
         )
+    except WorkLimit:
+        return refused(4, "work-limit")
+    except UnsupportedInteger:
+        return refused(2, "fragment-unsupported")
     except Unsupported as error:
         reason = str(error)
         if reason not in {"membership-unsupported", "guarded-antecedent-filters-unsupported", "guarded-disjunction-unsupported"}:

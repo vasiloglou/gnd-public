@@ -1,0 +1,49 @@
+{
+  "base": "12309b26",
+  "base_commit": "12309b2686f7ba9492fca332ab8e6f1d84751fdc",
+  "claims": [
+    "The public results for both issue examples and composed derivations agree with exact typed extensions on identical inputs.",
+    "The tests discriminate the rejected cases, redaction, tampering, and direct, transitive and unrelated proof targets.",
+    "The documented example is runnable and accurately describes execution limits."
+  ],
+  "created": "2026-12-14T01:29:52.442738+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/reviews/phase-SF2-r1/diff.patch",
+      "sha256": "82dcfe494cdc79d5d77d9b3eea1ad9aef3b8916e72a471339774f04c07fc4029"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "ba8d43e9defaa3b86680b48cf98b02b3f48414a54ad469690b80d0f7ed549441"
+    },
+    {
+      "path": "docs/guides/exports.md",
+      "sha256": "0a3a2af9ca3137920f080a524a4ed948250e4b1b1b2239bc359b55c564a97858"
+    },
+    {
+      "path": "docs/runtimes/souffle.md",
+      "sha256": "780b8119c5f7379ce86a5ddafb4389d357a71bff1d7fdafdbe316eafad23ea52"
+    },
+    {
+      "path": "src/gnd/skills/gnd-export/references/export-contract.md",
+      "sha256": "1b335ea9014bf0d7a5d062dcf609e2cab5ae0f7eb270f3d8d0eea106056051c6"
+    },
+    {
+      "path": "tests/test_souffle_integer_filters.py",
+      "sha256": "0750108ad780e00affe92b8bd8c25651396cb2030e121c2f65df4aef47e9866a"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-integer-filters/notes/phase-SF2-spec.md",
+      "sha256": "b94d01d826d455423e680a3057bff89e7b370e7b3a2feb48351a93a16c8f03ef"
+    }
+  ],
+  "head": "91cb63c65f8e34b6cd21195dd368ca400df63eb9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this phase independently demonstrate the Integer filter behavior required in SF2 T1\u2013T6? Look for false positives and regressions in these tests and docs. Run focused cases including one legal input the tests lack if permitted. Souffl\u00e9 2.5 is on PATH. Keep trials bounded. Do not open local settings, transcripts, usage journals or environment files. Report only repository-relative paths.",
+  "subject": "phase",
+  "version": 1
+}

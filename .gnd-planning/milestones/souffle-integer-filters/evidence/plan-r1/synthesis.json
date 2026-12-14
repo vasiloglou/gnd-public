@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "run_sha256": "7eb635baa30536b6997100c7c2fdd6be2422caaea1ffa8336c1099b0f9309d83",
+  "summary": "Five complete responses. The Integer fixture is within scope. Protect witnesses at admission and test count-dependent values and boundaries.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "severity": "high",
+      "title": "Count-derived values",
+      "summary": "Use numeric conversion on validated tokens, prove conservative bounds for count results and test direct and transitive consumers.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "count-derived-operand-row-loss"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "completeness-helper-ceilings"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "severity": "high",
+      "title": "Witness eligibility",
+      "summary": "Refuse native witnesses on the filtered target closure before looking up the executable in SF1.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "filtered-witness-gate-incidental"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "witness-refusal-oracle-unstated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "phase-ordering-witness-boundary"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "group_id": "group-3",
+      "severity": "high",
+      "title": "Integer bounds",
+      "summary": "Use inclusive signed 64-bit bounds for literals, reached values and every intermediate.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "range-analysis-policy-unpinned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "refusal-envelope-unpinned"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "lookup-versus-native-conversion"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "abs-lowering-unspecified"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "profile-and-limit-compatibility"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "parity-matrix-rule-shapes"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "parity-oracle-and-fixture-unnamed"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "sf1-spec-absent-from-review"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "souffle-domain-width-unverified"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "duration-done-when-outside-fragment"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "helper-relation-visibility-unspecified"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "d2-excluded-exact-functions-unnamed"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Count-derived values",
+      "action": "Use numeric conversion on validated tokens, prove conservative bounds for count results and test direct and transitive consumers.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "count-derived-operand-row-loss"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "completeness-helper-ceilings"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "count-derived-operand-row-loss",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "completeness-helper-ceilings",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Witness eligibility",
+      "action": "Refuse native witnesses on the filtered target closure before looking up the executable in SF1.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "filtered-witness-gate-incidental"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "witness-refusal-oracle-unstated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "phase-ordering-witness-boundary"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "filtered-witness-gate-incidental",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "witness-refusal-oracle-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "phase-ordering-witness-boundary",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Integer bounds",
+      "action": "Use inclusive signed 64-bit bounds for literals, reached values and every intermediate.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "range-analysis-policy-unpinned"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "refusal-envelope-unpinned"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "range-analysis-policy-unpinned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "refusal-envelope-unpinned",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ]
+}

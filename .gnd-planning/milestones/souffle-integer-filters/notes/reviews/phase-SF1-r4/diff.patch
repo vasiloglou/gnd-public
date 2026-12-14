@@ -1,0 +1,73 @@
+diff --git a/src/gnd/export/souffle_integer.py b/src/gnd/export/souffle_integer.py
+index 6e3495b2..a8d5f76e 100644
+--- a/src/gnd/export/souffle_integer.py
++++ b/src/gnd/export/souffle_integer.py
+@@ -121,10 +121,12 @@ class IntegerFilters:
+             elif is_function_term(term) and term["fn"] in {"add", "sub", "abs", "neg"}:
+                 fn = term["fn"]
+                 left, a, b, left_cost = operand(term["args"][0])
+-                cost += left_cost
++                # Native optimizer rewrites nested arithmetic under interacting
++                # bounds. Bound expansion at every emitted operation.
++                cost += 2 * left_cost
+                 if fn in {"add", "sub"}:
+                     right, c, d, right_cost = operand(term["args"][1])
+-                    cost += right_cost
++                    cost += 2 * right_cost
+                     if fn == "add":
+                         lo, hi = a + c, b + d
+                         name = assign(f"({left} + {right})")
+@@ -139,6 +141,7 @@ class IntegerFilters:
+                     hi = max(abs(a), abs(b))
+                     if a >= 0:
+                         name = left
++                        cost = left_cost
+                     elif b <= 0:
+                         name = assign(f"(0 - {left})")
+                     else:
+diff --git a/src/gnd/skills/gnd-export/references/export-contract.md b/src/gnd/skills/gnd-export/references/export-contract.md
+index 893a359a..432f2b68 100644
+--- a/src/gnd/skills/gnd-export/references/export-contract.md
++++ b/src/gnd/skills/gnd-export/references/export-contract.md
+@@ -102,7 +102,7 @@ hard guarantee against uninterruptible host I/O.
+ 
+ A nonaggregate derivation may filter two Integer operands with `=`, `!=`, `<`, `<=`, `>` or `>=`. Operands may be positive-body variables, Integer literals or nested `add`, `sub`, `neg` and `abs` expressions. Multiple comparisons are conjunctive. This variant uses support profile `souffle-integer-filters-v1` and the same manifest and token encoding. Native 2.5, 64-bit evaluation decodes Integer tokens inside the rule. Earlier verifiers refuse these bundles. The relational profile above still verifies byte for byte.
+ 
+-The exporter propagates column bounds from supplied rows, head literals, copied columns and counts. It admits each operand and intermediate only inside the inclusive signed range from −2⁶³ through 2⁶³−1. Conservative intervals can refuse a safe expression over correlated variables. A valid unsupported comparison returns exit 2 with `fragment-unsupported`. Compilation charges the existing emission budget for term visits, expansion of mixed-sign absolute values, and the square of the total expanded comparison size in each clause. Exceeding it returns exit 4 before native execution. Native witness requests whose dependency closure includes a filtered nonaggregate derivation return the same refusal before executable lookup.
++The exporter propagates column bounds from supplied rows, head literals, copied columns and counts. It admits each operand and intermediate only inside the inclusive signed range from −2⁶³ through 2⁶³−1. Conservative intervals can refuse a safe expression over correlated variables. A valid unsupported comparison returns exit 2 with `fragment-unsupported`. Compilation charges the existing emission budget for term visits, depth-dependent expansion of every emitted arithmetic operation (including mixed-sign absolute values), and the square of the total expanded comparison size in each clause. Exceeding it returns exit 4 before native execution. Native witness requests whose dependency closure includes a filtered nonaggregate derivation return the same refusal before executable lookup.
+ 
+ ## Finite Lean model lane
+ 
+diff --git a/tests/test_souffle_integer_filters.py b/tests/test_souffle_integer_filters.py
+index 4f9aa5ee..35c32193 100644
+--- a/tests/test_souffle_integer_filters.py
++++ b/tests/test_souffle_integer_filters.py
+@@ -210,3 +210,28 @@ def test_mixed_sign_absolute_values_execute_on_both_sides(tmp_path):
+     assert result["exit_code"] == 0
+     # abs(abs(-9 - 1) - 1) = 9, abs(abs(10 - 1) - 1) = 8.
+     assert result["extensions"] == {"item_is_long": [[{"primitive": "String", "value": "a"}]]}
++
++
++@pytest.mark.parametrize("name", ["add", "sub", "neg"])
++def test_deep_arithmetic_budget_is_independent_of_function(name):
++    term = "$a"
++    for _ in range(24):
++        term = {"fn": name, "args": [term] if name == "neg" else [term, 1]}
++    for comparisons in ([{"left": term, "operator": "=", "right": 5}],
++                        [{"left": term, "operator": op, "right": 5} for op in ("<=", ">=")]):
++        result = render(comparisons)
++        assert (result.exit_code, result.reason) == (4, "work-limit")
++
++
++def test_native_equality_pays_for_both_ordered_bounds():
++    from dataclasses import replace
++
++    from gnd.export.souffle_types import DEFAULT_LIMITS
++
++    bound = {"left": "$a", "operator": ">=", "right": "$b"}
++    one = render([bound])
++    assert one.exit_code == 0
++    budget = replace(DEFAULT_LIMITS, emission_visits=one.counts["emission_visits"])
++    assert render([bound], limits=budget).exit_code == 0
++    equality = render([dict(bound, operator="=")], limits=budget)
++    assert (equality.exit_code, equality.reason) == (4, "work-limit")

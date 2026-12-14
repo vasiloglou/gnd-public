@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "run_sha256": "b54e6935bc3d023708847bc33a356acdda40eb7f6d71497e02b1b8ba775660c6",
+  "summary": "All five completed reviews recommend revision. None identifies a blocking failure of the Integer export examples. The principal gap concerns what the independent diff reviews actually covered. The close decision also needs to address the two related requests, test history, refusal order and the earlier capture gap. Qwen's two concerns lack anchored quotes and carry less weight. Both have corroboration.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "severity": "high",
+      "title": "Independent review stops before the last repairs",
+      "summary": "All five reviewers question coverage of changes after phase review. The final compiler repair and the later test and guide edits have executable checks. Earlier diff opinions alone cannot establish independent review of those edits.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-review-bytes-unread"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "final-byte-review-gap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sf-final-bytes-unreviewed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "unreviewed-post-review-repairs"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-final-compiler-repair-unreviewed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf2-post-review-files-unreviewed"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "severity": "medium",
+      "title": "The two related requests still need a decision",
+      "summary": "Claude, Kimi and GLM distinguish tested refusals from a decision on membership support and on omitting guarded constraints. The public documentation does not name both reasons.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "related-requests-undisposed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "related-requests-disposition"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "related-requests-ruling-unadopted"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "group-3",
+      "severity": "low",
+      "title": "Regression sensitivity and the order of work are different claims",
+      "summary": "Qwen and GLM find that rerunning the regressions on older revisions demonstrates a failure but does not establish a failing test commit before implementation.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sf1-test-first-red-commit"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-test-first-not-established"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "refusal-precedence-out-of-scope-filters"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "sf1-capture-gap-unclosed"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Bind the review boundary to the changed files",
+      "action": "Identify the exact files and digests that changed after review. Obtain a bounded independent read or explicitly decide whether to accept the gap on the stated regression evidence. Identify the revision for each guard run.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-review-bytes-unread"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "final-byte-review-gap"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sf-final-bytes-unreviewed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "unreviewed-post-review-repairs"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-final-compiler-repair-unreviewed"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf2-post-review-files-unreviewed"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "post-review-bytes-unread",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "final-byte-review-gap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sf-final-bytes-unreviewed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "unreviewed-post-review-repairs",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-final-compiler-repair-unreviewed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf2-post-review-files-unreviewed",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-2",
+      "rank": 2,
+      "title": "Check which refusal wins when the budget runs out",
+      "action": "Test a valid non-Integer equality on both sides of a low emission limit against the previous exporter. Preserve the old order or document and rule explicitly on resource exhaustion taking precedence.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "refusal-precedence-out-of-scope-filters"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "refusal-precedence-out-of-scope-filters",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-3",
+      "rank": 3,
+      "title": "Decide membership and constraint projection separately",
+      "action": "Record both refusal reasons and their order. Identify who decides future extensions and whether additional public reference text is deferred.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "related-requests-undisposed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "related-requests-disposition"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "related-requests-ruling-unadopted"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "related-requests-undisposed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "related-requests-disposition",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "related-requests-ruling-unadopted",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-4",
+      "rank": 4,
+      "title": "State what the reconstructed regression proves",
+      "action": "Record the prior failures and the limits of the history. Decide explicitly whether the reconstruction satisfies the regression requirement for this milestone.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sf1-test-first-red-commit"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-test-first-not-established"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sf1-test-first-red-commit",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-test-first-not-established",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-5",
+      "rank": 5,
+      "title": "Keep the missing implementation window visible",
+      "action": "Limit the SF1 usage statement to the measured recheck. Leave the original implementation window uncovered.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-capture-gap-unclosed"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "sf1-capture-gap-unclosed",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    }
+  ]
+}

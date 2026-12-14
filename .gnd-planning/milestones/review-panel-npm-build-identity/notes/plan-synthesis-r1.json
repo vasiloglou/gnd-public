@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "run_sha256": "6aaf3841b801c5dd41c47039dc576d27e4eb26058382f003eb7f73688f0eb81d",
+  "summary": "Five reviewers requested revisions. All identified a conflict between the lint command and the accepted baseline. Other findings address failed npm transactions, the phase hook exception and incomplete local build evidence. No reviewer classified a product concern as blocking.",
+  "agreed_concerns": [
+    {
+      "group_id": "lint",
+      "severity": "medium",
+      "title": "Bind the inherited diagnostics to a reproducible check",
+      "summary": "The zero-exit requirement conflicts with the owner's narrow acceptance of the existing lint output.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "lint-gate-unachievable-without-recorded-baseline"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "lint-baseline-gate"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-gate-vs-accepted-baseline"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "plan-lint-gate-baseline-contradiction"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-430-lint-close-gate-undecidable"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "npm-failure",
+      "severity": "medium",
+      "title": "Distinguish a failed npm command from an unresolved verification",
+      "summary": "A failed npm command can leave partial changes without a second snapshot. The reviewers differ on how much to report.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "npm-command-failure-drops-observations"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "partial-install-report"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "group_id": "authority",
+      "severity": "low",
+      "title": "Apply the current manual-check exception",
+      "summary": "The earlier draft still describes the missing hook as an open decision.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delegated-workflow-items-left-pending"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "hook-resolution-omits-manual-check"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "banner-omission-classified-mismatch"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-lint",
+      "rank": 1,
+      "title": "Bind the inherited diagnostics to a reproducible check",
+      "action": "Retain the repository Ruff exit, verify the pinned baseline digest and compare the concise output byte for byte at phase and close. Check changed Python files separately.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "lint-gate-unachievable-without-recorded-baseline",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "lint-baseline-gate",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-gate-vs-accepted-baseline",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "plan-lint-gate-baseline-contradiction",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-430-lint-close-gate-undecidable",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "lint-gate-unachievable-without-recorded-baseline"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "lint-baseline-gate"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-gate-vs-accepted-baseline"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "plan-lint-gate-baseline-contradiction"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-430-lint-close-gate-undecidable"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "fix-npm-failure",
+      "rank": 2,
+      "title": "Distinguish a failed npm command from an unresolved verification",
+      "action": "Specify the report and exit for failed transactions, and test the attempted package list and absence of subsequent mutations. State what can be inferred about partial changes.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "npm-command-failure-drops-observations",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "partial-install-report",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "npm-command-failure-drops-observations"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "partial-install-report"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "fix-banner",
+      "rank": 3,
+      "title": "Account for a build observed only in inventory",
+      "action": "Give the conservative mismatch decision a reason and cover a suffix-free banner and inventory-only build in an offline test.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "banner-omission-classified-mismatch",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "banner-omission-classified-mismatch"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "fix-authority",
+      "rank": 4,
+      "title": "Apply the current manual-check exception",
+      "action": "Cite the scoped owner intake in the plan and identify which workflow decisions it supersedes.",
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delegated-workflow-items-left-pending",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "hook-resolution-omits-manual-check",
+          "evidence_index": 0
+        }
+      ],
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delegated-workflow-items-left-pending"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "hook-resolution-omits-manual-check"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen"
+      ]
+    }
+  ]
+}

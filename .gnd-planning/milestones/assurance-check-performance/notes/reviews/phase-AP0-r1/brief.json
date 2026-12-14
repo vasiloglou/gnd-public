@@ -1,0 +1,65 @@
+{
+  "base": "e41250cf52f0c870701a0d94395d89b4100134a0",
+  "base_commit": "e41250cf52f0c870701a0d94395d89b4100134a0",
+  "claims": [
+    "The direct and session workloads isolate timings from instrumentation and load inputs outside the timer. Count every planned sample and attribute producer, evidence load and fingerprint walks separately.",
+    "Test whether positive evidence, its mutation and recovery, varied populations, broken counters, missing samples and labelled availability are discriminating controls with actual fresh-report parity.",
+    "Check the raw isolated rows against the recorded results, execution consumers and their implications for the AP1 denominator."
+  ],
+  "created": "2026-12-14T00:46:24.359751+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP0-r1/diff.patch",
+      "sha256": "d3c2b805aa224d48098b356bd3885c00e1bde9d144fac26064570c3764e605e2"
+    },
+    {
+      "path": ".devtools/ontology-policy.json",
+      "sha256": "3a1079abff74559414632ae443afbd6d873b6276612ad7d4d6bc5467537ea4d2"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/.gitignore",
+      "sha256": "aa9adb63213f35070d57775f0c8b2f2f1a54ccf2b3677848a269d26923fe0715"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/baseline.jsonl",
+      "sha256": "977d0dad4f489602d90cfa4e529475afff56e3fc53d38428eaf13389544d6ac0"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/isolated-baseline.jsonl",
+      "sha256": "a3e587d1d5bce6e301b3476c35b08c1abf1a5023d3a3f21c95258e6b71131483"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP0/replay.py",
+      "sha256": "9767438b3f9ddfc61ac7dc0d1d2b67deb34ce253f51f29dda57896b91562c067"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/AP0-baseline.md",
+      "sha256": "73310084bde3326599349b26cc8640d755a12567c251a2a47a13699209e03292"
+    },
+    {
+      "path": "tests/test_assurance_check_measurement.py",
+      "sha256": "616c6d3e3cb785c230a46422947ac0434942ba2bf5d5d40c28172c8a4f64e970"
+    },
+    {
+      "path": "tools/measure_assurance_check.py",
+      "sha256": "6b881c9cda5fcf0309b91af5f71756c8ad4f171c5815faa48a8a430902f8f965"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/phase-AP0-spec.md",
+      "sha256": "c5b6901d066338a2bee220844b41e1ab7a0a0caaa99665905373502856005051"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/assurance-check-performance-plan.md",
+      "sha256": "65516c26fc81e546a98b86c5a4e605b2c9aaa47be13f002ae90e4d41b0f55a5e"
+    }
+  ],
+  "head": "56aea0f4e44519f7fc419b332b85c63c1b739386",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which AP0 conclusions can the benchmark and its controls actually establish under plan section 11? Try to refute each one on the approved workload. Limit review to the existing AP0 work, with no edit or review of any later optimization.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,28 @@
+{
+  "note": "Edited to replace the operator home with <home>. The owner granted manual checks for AP0, AP1 and AP2 on 2026-12-13.",
+  "command": "dvt-python skills/commit-checks/scripts/install.py --phase-readiness --root . --target main",
+  "exit": 1,
+  "output": {
+    "hook": {
+      "state": "missing",
+      "detail": "not installed in this clone",
+      "fix": "<home>/.local/bin/python3.13 <home>/.codex/plugins/cache/dvt/dvtm/0.2.14/skills/commit-checks/scripts/install.py --root <home>/.codex/worktrees/issue-424/gnd-public"
+    },
+    "checks": {
+      "index": {
+        "configured": true,
+        "installed": true
+      },
+      "project_rules": {
+        "configured": false,
+        "installed": true
+      }
+    },
+    "reachability": {
+      "state": "not_enabled",
+      "source": null,
+      "detail": "reachability: not enabled (no .devtools/reachability.json)",
+      "inspect": "<home>/.local/bin/python3.13 <home>/.codex/plugins/cache/dvt/dvtm/0.2.14/skills/commit-checks/scripts/reach_upgrade.py inspect --project <home>/.codex/worktrees/issue-424/gnd-public --target c8223fcbe49752042c480193045191491a95e95f"
+    }
+  }
+}

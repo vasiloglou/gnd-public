@@ -1,0 +1,71 @@
+{
+  "base": "a820acbd47c7a17369042074fa877572130971cc",
+  "base_commit": "a820acbd47c7a17369042074fa877572130971cc",
+  "claims": [
+    "Both ordinary Python report routes retain scope and fresh evidence while eliminating producer walks when unavailable. Execution consumers and authenticated evidence retain independent producer binding. The six profiles and tests distinguish these cases. AP2 owns paired timings and docs."
+  ],
+  "created": "2026-12-14T01:22:31.880835+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP1-r1/diff.patch",
+      "sha256": "9e387bcb6e88ec3ffc6f21f747e091682edd8cce19951bc21f5bce57cc5a8bbc"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP1/profiles.jsonl",
+      "sha256": "a61ba34f5cede90ba02deec3bbd3b9907159d032bc5b7d774ab67215a577dc82"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP1/readiness.json",
+      "sha256": "73fcd566c2e18292949cf5f43b136b87375bb9489d3be4928e0189777de72c4a"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-ruling.md",
+      "sha256": "136793765202f898bd6fdfaa35bddd1f01db244b4b6ea9e728a5512dae968723"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/phase-AP1-spec.md",
+      "sha256": "915c992a27d8e500be102e52f3324083610d499371be946223c533e144f1828c"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "100440c0bbfc1bd1174192e246490242bea05fecf6f8c420c3b32df9bc5672a8"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "5425af272b6da66e516472b7d51873f1cd4fd31c297e55da3dd87eae68b9fdb1"
+    },
+    {
+      "path": "dev/components/modules/assurance.md",
+      "sha256": "802117dfd1e4fea9b1f1405d9ffefb31c6bf370a4cf1bd3f0d65d1a64a59e395"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "154b5c66ba7ea0f1259f3db54a5cb1ea6bfea1bb6f8d639d0b4240ce1fc1fc61"
+    },
+    {
+      "path": "src/gnd/assurance/core.py",
+      "sha256": "bfca209003ea6dd1438e1815714aac93dc40e9377aa47596bf1c6e226f866a54"
+    },
+    {
+      "path": "src/gnd/checking_service.py",
+      "sha256": "42e698ed0e7c91973f5e780ff5ab61041afca9bc5a107fa6a80a98d9ab153568"
+    },
+    {
+      "path": "tests/test_assurance_check_measurement.py",
+      "sha256": "071b76dd8804b6f3de106f7c23c3835280b0088f0f09444d85cc53c1a6011667"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/assurance-check-performance-plan.md",
+      "sha256": "65516c26fc81e546a98b86c5a4e605b2c9aaa47be13f002ae90e4d41b0f55a5e"
+    }
+  ],
+  "head": "47c9911ee99f1f1d478ad4fb5ced541c22823325",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the AP1 diff alter report semantics, leak producerless executions or leave a stale claim? Check actual dispatch, patch sites, ordering, counter liveness and different populations. Reproduce concrete legal counterexamples using focused offline checks if possible. Limit review to AP1, no network, broad tests, delegation, writes, new certification or timing replay.",
+  "subject": "phase",
+  "version": 1
+}

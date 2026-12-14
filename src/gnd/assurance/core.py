@@ -408,12 +408,13 @@ def _internal_value(cls, **fields):
 
 
 def _mint_execution(
-    model, populations, result, band, trace, *, steps=None, extraction_route="not-applicable"
+    model, populations, result, band, trace, *, steps=None, extraction_route="not-applicable",
+    require_producer: bool = True,
 ):
-    """Called at live CLI evaluation boundaries, never by a JSON reader.
+    """Bind a live evaluation to its immutable inputs, result and trace.
 
-    Keep complete immutable input/result identities; do not retain the mutable
-    report as the capability. Application code inside this process is trusted.
+    Only private report projection with unavailable evidence may omit the
+    producer. Application code inside this process is trusted.
     """
     import hashlib
 
@@ -465,7 +466,7 @@ def _mint_execution(
         and extraction_route in {"not-applicable", "authenticated", "skipped"}
     )
     try:
-        producer = production_identity()
+        producer = production_identity() if require_producer else None
     except (OSError, ValueError):
         producer = None
     identity = {

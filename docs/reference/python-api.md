@@ -107,6 +107,50 @@ and check a composed population against each source; they are refused with
 already manage fixed-reference binding. Path-based examples resolve declared
 references beside the model automatically.
 
+## Check a stream of populations
+
+Load the model once and validate each candidate against it. This example
+compares the complete reports from both APIs. In your own loop, choose
+`api.check` for independent checks or an [evaluation session](#reusing-evaluation-work-across-snapshots)
+to reuse work across related snapshots.
+
+<!-- gnd-run expect=0 -->
+```python
+from contextlib import closing
+from importlib.resources import as_file, files
+
+from gnd import api
+from gnd.model import load_model
+from gnd.population import load_population
+
+approvals = files("gnd") / "examples" / "approvals"
+with as_file(approvals / "model.orm.yaml") as path:
+    model = load_model(path)
+
+def candidates():
+    for name in ("state.pop.yaml", "claimed-post.pop.yaml"):
+        with as_file(approvals / name) as path:
+            population = load_population(path, model=model)
+        yield population
+
+with closing(api.EvaluationSession(model)) as session:
+    for population in candidates():
+        direct = api.check(model, population)
+        reused = session.check(population)
+        assert direct == reused
+        print(direct["exit_code"])
+```
+
+Both APIs look for assurance evidence on every check. When evidence is
+unavailable, they automatically skip the scan of installed code and schemas
+used to identify the producer. Reports still list uncovered applicable scope IDs.
+
+With authenticated evidence, GND scans the installed files to verify evidence
+freshness and scans them independently to identify the producer.
+`check_with_receipt`, `check_with_extensions`, transitions and CLI checks
+still compute a fresh producer identity. The time saved depends on the
+installation and workload.
+
 ## `verbalize`: display the supplied facts
 
 <!-- gnd-run expect=0 -->

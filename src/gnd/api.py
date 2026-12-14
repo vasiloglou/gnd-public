@@ -754,6 +754,7 @@ def _check_unresolved(
     return _run_check(
         model,
         population,
+        report_only=True,
         compiled_operations=compiled_operations,
         unredacted=unredacted,
         anchors=anchors,

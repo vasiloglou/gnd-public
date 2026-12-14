@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/assurance-check-performance/notes/assurance-check-performance-plan.md",
+    "media_type": "text/markdown",
+    "sha256": "65516c26fc81e546a98b86c5a4e605b2c9aaa47be13f002ae90e4d41b0f55a5e"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/assurance-check-performance/notes/AP2-results.md",
+    "media_type": "text/markdown",
+    "sha256": "ebc34da641d9b77cd0eea1988f78d70055fcfa7fbd68e8063f7a70ec83d0cb95"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/assurance-check-performance/004-phase-AP2.md",
+    "media_type": "text/markdown",
+    "sha256": "43977b6d0f8eaa5d7113103d1e3eef66498312fb631a27ec18d8abce9c5e5aa7"
+  },
+  "rubric": {
+    "name": "Issue 424 milestone close review",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Judge closure against binding plan section 11. Check both API routes, complete payload parity, freshness, benchmark comparability and both evidence states. Distinguish the required default speedup from the slower authenticated controls. No claim of a universal ceiling.",
+      "Use the named documents as the subject and consult directly referenced AP0, AP1 and AP2 evidence as needed. Cite exact quotes from a named artifact for concerns. Distinguish a missing result from a limit already measured or disclosed. No network, testing, edits, delegation or broad exploration."
+    ]
+  }
+}

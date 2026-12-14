@@ -290,6 +290,20 @@ MC1 per-observable compatibility producer; run against baseline and candidate.
 | `tracked_paths()` | function | 61 | (no docstring) |
 | `main()` | function | 66 | (no docstring) |
 
+## tools.measure_assurance_check — `tools/measure_assurance_check.py`
+Components: unassigned
+Measure loaded approvals checks. Run one process per API, mode and batch.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `digest(value)` | function | 30 | (no docstring) |
+| `read_profile(profile)` | function | 35 | (no docstring) |
+| `measure(run, count, *, profile)` | function | 60 | (no docstring) |
+| `public_import_root(package)` | function | 86 | Keep checkout paths relative and omit the private prefix of external installs. |
+| `validate_profile(profile, checks, available, candidate)` | function | 96 | (no docstring) |
+| `validate_row(row, route, mode, count, profile, candidate)` | function | 118 | Check both the child's own observations and each job received by replay. |
+| `main(argv)` | function | 164 | (no docstring) |
+
 ## tools.measure_evaluation_sessions — `tools/measure_evaluation_sessions.py`
 Components: unassigned
 Bounded IE5 integrated parity/work/timing evidence; no provider or native lane.

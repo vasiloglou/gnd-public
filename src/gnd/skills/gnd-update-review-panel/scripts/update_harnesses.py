@@ -314,12 +314,18 @@ def _command_version(command: str) -> str:
 
 
 def _normalized_version(raw: str) -> str | None:
-    match = _VERSION_TOKEN.search(raw)
-    # A sentence period can end a banner token. An unfinished suffix or empty
-    # identifier makes the first candidate unreliable, even if its prefix matched.
-    if match is None or raw.startswith(("-", "+", "..", ".+"), match.end()):
+    # Keep all adjacent identifier characters and version separators together.
+    # A malformed first candidate must not give way to a later runtime version.
+    for word in re.finditer(r"[\w.+-]+", raw):
+        token = word.group()
+        match = _VERSION_TOKEN.search(token)
+        if match is None:
+            continue
+        prefix, suffix = token[:match.start()], token[match.end():]
+        if prefix in ("", "v", "V") and suffix in ("", "."):
+            return match.group()
         return None
-    return match.group(0)
+    return None
 
 
 def _native_kimi_path(command_path: str) -> bool:
@@ -388,6 +394,8 @@ def _snapshot(
                 )
             elif build and (reported is None or "+" not in reported):
                 reason = "the executable does not confirm the build in the npm inventory"
+            elif reported is not None and installed != reported:
+                reason = "version mismatch between npm inventory and executable"
         entry = {
             "command": harness.command,
             "path": path,
@@ -612,7 +620,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (UpdateError, OSError) as error:
         message = str(error)
         if _mutation_attempted.get():
-            message += ". Packages or settings may have changed. Run --check again."
+            message += "\nPackages or settings may have changed. Run --check again."
         print(json.dumps({"schema_version": 1, "error": message}, sort_keys=True))
         return 1
     finally:

@@ -411,6 +411,18 @@ def test_https_fetch_uses_curl_and_rejects_an_off_domain_redirect(
     [
         ("2.1.233 (Claude Code)", "2.1.233"),
         ("codex-cli 0.147.0", "0.147.0"),
+        ("CLI/v1.2.3/linux", "1.2.3"),
+        ("tool (V1.2.3-rc.4+build-5.01)", "1.2.3-rc.4+build-5.01"),
+        ("tool v1.2.3. Runtime 4.5.6", "1.2.3"),
+        ("tool 1.2.3rc1", None),
+        ("tool 1.2.3_beta", None),
+        ("tool 1.2.3.preview (runtime 4.5.6)", None),
+        ("tool 1.2.3+build.7_extra", None),
+        ("tool 1.2.3+build+more", None),
+        ("tool 1.2.3-", None),
+        ("tool release1.2.3 (runtime 4.5.6)", None),
+        ("tool bad_v1.2.3", None),
+        ("tool .1.2.3", None),
         ("tool 2.1.0-rc..1", None),
         ("tool 2.1.0+abc..1", None),
         ("tool 2.1.0-rc.+build", None),
@@ -606,7 +618,7 @@ def _offline_panel(
             if not sample.unchanged:
                 installed[name] = banners[name] = versions[name]
             if sample.failure == "npm":
-                return subprocess.CompletedProcess(argv, 1, b"", b"npm transaction failed")
+                return subprocess.CompletedProcess(argv, 1, b"", b"npm transaction failed.")
         return subprocess.CompletedProcess(argv, 0, b"", b"")
 
     def route():
@@ -687,8 +699,8 @@ def test_npm_check_and_apply_build_identity(
         expected.extend(["route", "inventory"])
     assert exit_code == (apply_exit if applying else 0)
     if applying and after is None:
-        cause = "native installer failed" if sample.native else "npm transaction failed"
-        _assert_failure(report, cause)
+        cause = "native installer failed" if sample.native else "npm transaction failed."
+        _assert_failure(report, cause + "\n")
         assert events == expected
         return
 
@@ -772,6 +784,48 @@ def test_sentence_period_does_not_trigger_an_npm_reinstall(
         assert entry["version_status"] == "build-unverified" and entry["current"] is False
 
 
+@pytest.mark.parametrize(
+    ("sample", "package"),
+    [
+        (_Observation("1.2.3", "Claude Code 1.2.3.4", "1.2.3", "claude"),
+         "@anthropic-ai/claude-code@latest"),
+        (_Observation("2.0.0+b5", "gemini 2.0.0+b5_dirty", "2.0.0", "gemini"),
+         "@google/gemini-cli@latest"),
+    ],
+)
+def test_apply_repairs_incomplete_banner_matches(
+    updater, monkeypatch, tmp_path, capsys, sample, package,
+):
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    before = report["before"][sample.reviewer]
+    assert before["version_status"] == "mismatch" and before["current"] is False
+    assert (before["installed"], before["command_version"], before["latest"]) == (
+        sample.installed, sample.banner, sample.registry,
+    )
+    install = (("/bin/npm", "install", "-g", package), None)
+    assert events == ["inventory", install, "route", "inventory"]
+    after = report["after"][sample.reviewer]
+    assert after["installed"] == after["command_version"] == after["latest"] == sample.registry
+    assert after["version_status"] == "current" and after["current"] is True
+
+
+def test_ineffective_install_explains_inventory_and_executable_disagreement(
+    updater, monkeypatch, tmp_path, capsys,
+):
+    sample = _Observation("1.2.3+B", "claude 1.2.3+b", "1.2.3", "claude", unchanged=True)
+    events, _ = _offline_panel(updater, monkeypatch, tmp_path, sample)
+    assert updater.main(["--apply"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    install = (("/bin/npm", "install", "-g", "@anthropic-ai/claude-code@latest"), None)
+    assert events == ["inventory", install, "route", "inventory"]
+    entry = report["after"]["claude"]
+    assert entry["version_status"] == "mismatch" and entry["current"] is False
+    assert all(word in entry["reason"] for word in ("mismatch", "inventory", "executable"))
+    assert "claude" in report["error"] and entry["reason"] in report["error"]
+
+
 def test_refresh_failure_warns_when_qwen_route_changed_since_preflight(
     updater, monkeypatch, tmp_path, capsys,
 ):
@@ -840,6 +894,7 @@ for latest, expected in [("1.2.3", "build-unverified"), (version, "current"),
     entry = updater._snapshot("npm", root, {package: version})["claude"]
     assert entry["version_status"] == expected
 assert updater._normalized_version("1.2.3+" + "x." * 32768 + ".tail") is None
+assert updater._normalized_version("9" * 65536 + ".2.3_dirty 4.5.6") is None
 """
     subprocess.run([sys.executable, "-IB", "-c", probe, str(SCRIPT.parent), str(tmp_path)],
                    timeout=5, check=True)

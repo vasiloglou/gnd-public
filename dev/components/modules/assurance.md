@@ -50,8 +50,8 @@ Internal v6 snapshot correspondence coverage and assurance decisions.
 | `semantic_decision_for_band(band) -> SemanticDecision \| None` | function | 362 | (no docstring) |
 | `AuthenticatedExecution` | class | 375 | (no docstring) |
 | `AssuranceScope` | class | 390 | (no docstring) |
-| `derive_assurance_scope(execution, *, consumer) -> AssuranceScope` | function | 522 | (no docstring) |
-| `certify_result(execution, *, scope, evidence) -> AssuranceBlockV1` | function | 553 | (no docstring) |
+| `derive_assurance_scope(execution, *, consumer) -> AssuranceScope` | function | 523 | (no docstring) |
+| `certify_result(execution, *, scope, evidence) -> AssuranceBlockV1` | function | 554 | (no docstring) |
 
 ## gnd.assurance.evidence — `src/gnd/assurance/evidence.py`
 Components: assurance.evidence

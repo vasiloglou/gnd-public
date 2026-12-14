@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-11-29, RI2 at 100c9841 removes 17 checker re-exports. The evaluation and reporting flow is unchanged.
+- reread: 2026-12-13, beside the diff of its members since a820acbd. Report-only checks consult evidence before minting. CLI and receipt consumers retain fresh producer binding.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.duckdb, check.element_coverage, … +85 more (graph.md)
@@ -2030,9 +2030,9 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/assurance/__init__.py, src/gnd/assurance/core.py
 - uses: assurance.identity, check.branches, check.snapshot_decision, checker.evaluate, infra.artifacts, model.loading, semantics.snapshot_spec, semantics.transitions
 - used_by: assurance.transport, check.service, cli.api, exp.acceptance, infra.report_payloads
-- tests: tests/test_v6_phase6_execution.py
-- notes: The package initializer is a pure compatibility re-export surface assigned to its policy owner, including CorrespondenceDigests from assurance.identity. Certification separates semantic acceptance from evidence coverage and requires proved infrastructure, matching production identity and a valid extraction route. The legacy Phase 3 denominator excludes the later guarded exists, filter and disjunction rows.
-- reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
+- tests: tests/test_v6_phase6_execution.py, tests/test_assurance_check_measurement.py
+- notes: The package initializer re-exports compatibility names including CorrespondenceDigests from assurance.identity. The mint binds inputs, result and trace on every call. Only private report projection with unavailable evidence may omit the producer walk. Certification requires proved infrastructure, matching production identity and a valid extraction route. The legacy Phase 3 denominator excludes the later guarded exists, filter and disjunction rows.
+- reread: 2026-12-13, beside the diff of its modules since a820acbd. When evidence is unavailable, report-only checks skip the producer walk while preserving per-call identity and trace.
 
 
 ### assurance.identity
@@ -2263,16 +2263,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - does: Orchestrate population checks, anchor binding, admission, assurance, projected reports and version-15 rule-id, baseline and vacuous-acceptance runs [run_check]. Validate an in-memory v6 include model against its resolved vocabulary before checking it.
 - verbs: run_check, run_check_raw, rule ids, report version 15, rule_ids refusal, declared identities, acyclic extents, baseline comparison, allow vacuous, check_report, resolve_model, resolve_population, project_result, reference_wrap, certify_assurance, check population, admission report, compiled operations, composed anchors, redact report, reference origins, report orchestration, rooted composition replay, authored model snapshot binding, composed catalog checking, guarded diagnostics report, same-population rule edition comparison
 - in: model and population paths or loaded objects; check options
-- out: RunResult holding report payload, JSON, band and execution context
+- out: RunResult holding report payload, JSON, band and optional execution context
 - status: canonical
 - modules: src/gnd/checking_service.py
 - uses: assurance.evidence, assurance.policy, check.admission, check.baseline, check.branches, check.calculation_scope, check.compiled_obligations, check.snapshot_decision, checker.evaluate, infra.artifacts, infra.errors, infra.exit_codes, infra.report_payloads, infra.report_redaction, model.address, model.anchors, model.composition, model.loading, model.population_loading, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, semantics.transitions
 - used_by: api.graph_paths, cli.api, infra.text_output, model.diff
 - part_of: subsystem.check
-- tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py
+- tests: tests/test_report_json.py, tests/test_public_exact_scope_guards.py, tests/test_v71_phase4_successors.py, tests/test_assurance_check_measurement.py
 - checked: partial
-- notes: Public aliases retain historical gnd.api object qualifications; the service sits below entry points.
-- reread: 2026-11-26, beside the diff of its modules since 28dc21b (code at a223ac7); still accurate.
+- notes: Public aliases retain historical gnd.api object qualifications. For report_only checks the service reads evidence on every call before minting, independently checks the producer when evidence is available and discards the execution after projection. Execution consumers retain the default producer binding before evidence lookup.
+- reread: 2026-12-13, beside the diff of its modules since a820acbd. Report-only checks derive scope on every call and return no execution. Available evidence still requires an independent producer check.
 
 
 ### cli.api
@@ -2285,10 +2285,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: api.graph_paths, assurance.evidence, assurance.policy, check.branches, check.calculation_scope, check.duckdb, check.evaluation_feedback, check.incremental_reuse, check.service, checker.evaluate, export.service, extract.source_anchors, infra.artifacts, infra.disclosure, infra.errors, infra.exit_codes, infra.input_policy, infra.report_payloads, infra.report_redaction, model.anchors, model.composition, model.diff, model.extraction_vocabulary, model.json_document, model.loading, model.population_loading, model.population_sentences, model.query_index, model.reference_binding, model.scalar_identity, model.scalar_terms, model.verbalization, semantics.saved_judgments, semantics.transitions, witness.service
 - used_by: cli.checking_command, cli.dispatch, cli.judgments_command, cli.snapshot_worker, examples.book_recommendations, examples.expense_application, examples.literature_lineage, examples.plan_apps
 - part_of: subsystem.check
-- tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py
+- tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py
 - checked: partial
-- notes: api.py also owns transition/validation orchestration and delegates lane exports; a single module has several public jobs.
-- reread: 2026-11-26, beside the diff of its modules since fdd6f68 (code at a223ac7); still accurate.
+- notes: Direct and session checks request report-only results through _check_unresolved. Receipts, extensions and transitions retain execution binding. api.py also orchestrates validation and delegates lane exports.
+- reread: 2026-12-13, beside the diff of its modules since a820acbd. Only _check_unresolved selects report-only dispatch for direct and session checks.
 
 
 ### api.graph_paths

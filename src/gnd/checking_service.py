@@ -131,9 +131,13 @@ def _certify_assurance(
     *,
     steps: list[dict[str, Any]] | None = None,
     extraction_route: str = "not-applicable",
+    report_only: bool = False,
 ) -> tuple[AssuranceBlockV1, Any]:
     """Authenticate installed evidence without preparing a receipt emission."""
     try:
+        # Only a report can dispense with producer binding, and only after this
+        # call's reader has found no authenticated evidence to compare against.
+        evidence = load_assurance_evidence() if report_only else None
         execution = _mint_execution(
             model,
             populations,
@@ -142,9 +146,12 @@ def _certify_assurance(
             trace,
             steps=steps,
             extraction_route=extraction_route,
+            require_producer=evidence is None or evidence.available,
         )
         scope = derive_assurance_scope(execution, consumer="report")
-        block = certify_result(execution, scope=scope, evidence=load_assurance_evidence())
+        if not report_only:
+            evidence = load_assurance_evidence()
+        block = certify_result(execution, scope=scope, evidence=evidence)
         return block, execution
     except (ValueError, TypeError, OverflowError):
         return AssuranceBlockV1(semantic_decision_for_band(band)), None
@@ -251,6 +258,7 @@ def _run_check_raw(
     baseline: str | os.PathLike[str] | None = None,
     allow_vacuous: bool = False,
     guarded_diagnostics: bool = False,
+    report_only: bool = False,
 ) -> _RunResult:
     rule_ids = rule_ids or baseline is not None or allow_vacuous or guarded_diagnostics
     model_coordinate = None if isinstance(model_input, Model) else _path(model_input, name="model")
@@ -612,6 +620,7 @@ def _run_check_raw(
     else:
         assurance, execution = _certify_assurance(
             model, [population], checked, exit_code, semantic_trace | projection_trace,
+            report_only=report_only,
         )
     payload["assurance"] = assurance.as_dict()
     if composed is not None:
@@ -624,7 +633,7 @@ def _run_check_raw(
         populations=(population,),
         report=checked,
         warnings=tuple(warnings),
-        execution=execution,
+        execution=None if report_only else execution,
     )
 
 
@@ -872,6 +881,7 @@ def _run_check(
     baseline: str | os.PathLike[str] | None = None,
     allow_vacuous: bool = False,
     guarded_diagnostics: bool = False,
+    report_only: bool = False,
 ) -> _RunResult:
     if (rule_ids or baseline is not None or allow_vacuous or guarded_diagnostics) and (admission or compiled_operations):
         raise ValueError("rule_ids applies to the plain snapshot check only")
@@ -882,6 +892,7 @@ def _run_check(
     result = _run_check_raw(
         model_input,
         population_input,
+        report_only=report_only,
         compiled_operations=compiled_operations,
         evaluator=evaluator,
         anchors=anchors,

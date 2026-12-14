@@ -844,6 +844,8 @@ def test_ineffective_install_explains_inventory_and_executable_disagreement(
         ("kimi", "Node v20.1.0 kimi 1.2.3", "1.2.3", "npm"),
         ("kimi", "Built 2024.01.02 kimi 1.2.3", "1.2.3", "npm"),
         ("kimi", "kimi 1.2.3 Node v20.1.0", "1.2.3", "npm"),
+        ("kimi", "sdk 8.2.3 Kimi - 2.3.4", "2.3.4", "npm"),
+        ("claude", "2.3.4 (Claude Code)", "2.3.4", "npm"),
         ("codex", "codex 2.0.0 kimi 1.2.3", "2.0.0", "npm"),
         ("kimi", "codex 2.0.0 kimi 1.2.3", "1.2.3", "npm"),
         ("gemini", "Runtime 3.2.1 gemini 1.2.3 Node v20.1.0", "1.2.3", "npm"),
@@ -927,6 +929,9 @@ def test_banner_styling_and_delimiters_preserve_complete_identity(
 @pytest.mark.parametrize(
     ("installed", "banner", "registry"),
     [
+        ("2.3.4", "Kimi version unavailable (runtime 2.3.4)", "2.3.4"),
+        ("2.3.4", "sdk 2.3.4 Kimi unavailable", "2.3.4"),
+        ("2.3.4", "sdk 2.3.4 kimi-1.2", "2.3.4"),
         ("1.2.3", "kimi release1.2.3", "1.2.3"),
         ("1.2.3", "kimi 1.2.3\x1b[2D+build.5", "1.2.3"),
         ("1.2.3", "kimi 1.2.3\u2060+linux.5", "1.2.3"),

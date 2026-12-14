@@ -3708,8 +3708,8 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### skills.harness_update
-- does: Compare complete versions across CLI banners, inventory and registry for five review harnesses. Ignore terminal styling for comparison, explain unverified npm builds and repair mismatches while preserving install sources. Select Qwen's OpenRouter route without losing unrelated settings.
-- verbs: update harnesses, review panel CLI, inspect versions, parse version banners, ANSI color, SGR, prerelease and build identifiers, latest version, npm global, build identity, build-unverified, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
+- does: Identify the target CLI version in mixed banners and compare it with inventory and registry for five review harnesses. Ignore SGR styles, reject ambiguous versions, explain unverified builds and repair mismatches while preserving install sources. Select Qwen's OpenRouter route without losing unrelated settings.
+- verbs: update harnesses, review panel CLI, inspect versions, parse version banners, runtime and tool labels, dotted executable names, Unicode format controls, ANSI color, SGR, prerelease and build identifiers, latest version, npm global, build identity, build-unverified, native Kimi, install source, executable ownership, Qwen OpenRouter, select model route, installer digest, reviewed pin, check mode, apply mode, post update verification
 - in: --check or --apply, installed CLI/npm inventory, Qwen settings, optional reviewed Kimi installer digest.
 - out: JSON before/after report with version status and unresolved reviewers, or an error warning of possible partial changes when an update was attempted.
 - status: canonical

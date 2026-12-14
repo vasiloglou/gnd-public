@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from collections.abc import Sequence
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -295,7 +296,15 @@ def _https_bytes(url: str) -> bytes:
 
 
 _SGR = re.compile(r"(?:\x1b\[|\x9b)[0-9;:]*m")
-_TOOL_LABEL = re.compile(r"[A-Za-z][A-Za-z0-9]*[-_](?:[A-Za-z0-9]+[-_])*")
+_LABEL_PART = r"[A-Za-z][A-Za-z0-9]*"
+_TOOL_LABEL = re.compile(rf"{_LABEL_PART}(?:\.{_LABEL_PART}|[-_][A-Za-z0-9]+)*[-_]")
+_LABEL_MARKERS = ("cli", "code", "version")
+_MARKER = rf"(?:{'|'.join(_LABEL_MARKERS)})"
+_COMMAND_NAME = rf"({_LABEL_PART})(?:\.{_LABEL_PART}|[-_]{_MARKER})*"
+# Recognize a command even before a malformed number. A joined version
+# still needs the complete label and token checks below.
+_COMMAND_LABEL = re.compile(rf"{_COMMAND_NAME}(?=$|[._-]+v?\d)")
+_TRAILING_LABEL = re.compile(rf"[ \t]+\({_COMMAND_NAME}(?:[ \t]+{_MARKER})*\)", re.IGNORECASE)
 _VERSION_IDENTIFIERS = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
 _VERSION_TOKEN = re.compile(
     rf"(?<!\d)\d+\.\d+\.\d+(?:-{_VERSION_IDENTIFIERS})?(?:\+{_VERSION_IDENTIFIERS})?"
@@ -316,24 +325,57 @@ def _command_version(command: str) -> str:
     return _text((command, "--version"), timeout=15.0)
 
 
-def _normalized_version(raw: str) -> str | None:
-    # Styling can split any identifier. Reject other terminal controls
-    # except tabs and line feeds, which separate banner text.
+def _normalized_version(raw: str, command: str | None = None) -> str | None:
+    """Read the first version in generic mode. A named command needs its own version."""
+    # Styling can split any identifier. Only tabs and line feeds may
+    # separate text without leaving a visible character.
     plain = _SGR.sub("", raw.replace("\r\n", "\n"))
-    if re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", plain):
+    if any(c not in "\t\n" and unicodedata.category(c) in {"Cc", "Cf"} for c in plain):
         return None
-    # Keep all adjacent identifier characters and version separators together.
-    # A malformed first candidate must not give way to a later runtime version.
+
+    target = command.casefold() if command else None
+    pending = False
+    fallback = selected = None
+    allow_fallback = True
     for word in re.finditer(r"[\w.+-]+", plain):
         token = word.group()
+        folded = token.casefold()
+        label = _COMMAND_LABEL.match(folded)
+        named = label is not None and (
+            label.group(1) == target or (pending and label.group(1) in _LABEL_MARKERS)
+        )
         match = _VERSION_TOKEN.search(token)
-        if match is None:
+        if not match:
+            if pending and folded in {"v", "-", "_"}:
+                continue
+            if (pending and re.match(r"v?\d", folded)) or (named and label.group() != folded):
+                return None
+            pending = named
+            if named:
+                fallback = None
+                allow_fallback = False
             continue
-        prefix, _, suffix = token.partition(match.group())
-        if suffix in ("", ".") and (prefix in ("", "v", "V") or _TOOL_LABEL.fullmatch(prefix)):
-            return match.group()
-        return None
-    return None
+
+        prefix, version, suffix = token.partition(match.group())
+        joined = _TOOL_LABEL.fullmatch(prefix)
+        valid = suffix in ("", ".") and (prefix in ("", "v", "V") or joined is not None)
+        if target is None:
+            return version if valid else None
+
+        # A label can also follow its version, as in "1.2.3 (Tool CLI)".
+        # Only versions explicitly attributed to this command must agree.
+        trailing = _TRAILING_LABEL.match(plain, word.end())
+        if named or (pending and not joined) or (
+            trailing and trailing.group(1).casefold() == target
+        ):
+            if not valid or (selected is not None and selected != version):
+                return None
+            selected = version
+        # A single unlabeled version can stand alone.
+        fallback = version if allow_fallback and valid else None
+        allow_fallback = False
+        pending = False
+    return selected or fallback
 
 
 def _native_kimi_path(command_path: str) -> bool:
@@ -376,7 +418,7 @@ def _snapshot(
             latest = _npm_latest(npm, harness.npm_package)
         elif harness.reviewer == "kimi" and _native_kimi_path(path):
             source = "native"
-            installed = _normalized_version(_command_version(path))
+            installed = _normalized_version(_command_version(path), harness.command)
             latest = _native_kimi_latest()
         else:
             snapshot[harness.reviewer] = {
@@ -387,7 +429,7 @@ def _snapshot(
             }
             continue
         command_version = _command_version(path)
-        reported = _normalized_version(command_version)
+        reported = _normalized_version(command_version, harness.command)
         reason = None
         version_status = "mismatch"
         if installed == reported == latest:

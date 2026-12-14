@@ -46,12 +46,28 @@ When all five updater-managed sources resolve, apply the update:
 python3 src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py --apply
 ```
 
-The script queries live npm `latest` tags and Kimi's official native release
-endpoint, preserves native-vs-npm Kimi, updates the global npm packages in one npm
-transaction, runs Kimi's official installer for native Kimi **only at a digest you have
-reviewed and pinned** (see below), and then verifies every resolved command. It also selects the already-configured Qwen
-OpenRouter route described below. Retain its complete before/after JSON in the work
-log. A partial or unverifiable update is a failure; do not call it current.
+For npm packages, `--check` reports the inventory version, executable banner and
+registry version. A successful inspection exits 0. The `version_status` field
+is `current` only when all three versions match exactly, including case,
+pre-release and build. If both local versions agree and npm omits only the build
+suffix, the updater reports `build-unverified`, explains why and leaves `current`
+false. Other disagreements are a `mismatch`.
+
+`--apply` installs only npm mismatches in one batch. If only inventory shows a
+build, the executable cannot confirm it. Each apply attempts one repair. If the
+discrepancy persists, stop automatic retries and compare the resolved executable's
+`--version` output with the global npm inventory.
+
+Even with no npm installs, the updater preserves native Kimi, runs its official
+installer **only at a reviewed and pinned digest** and selects the configured
+Qwen OpenRouter route. It checks the native pin before any change. Qwen also
+needs an active route to be current.
+
+After successful commands the updater checks every harness again. Save the
+before/after JSON in the work log. Apply exits 0 only if all are current.
+Otherwise it names each unresolved reviewer and cause and exits 1. If a command
+or final read fails after an attempted change, the error warns that packages or
+settings may have changed. Run `--check` again before proceeding.
 
 ### The native-Kimi installer must be pinned before it will run
 

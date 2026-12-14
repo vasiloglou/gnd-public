@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,9 @@ QWEN_OPENROUTER_MODEL = "qwen/qwen3.8-max"
 QWEN_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 QWEN_OPENROUTER_ENV_KEY = "OPENROUTER_API_KEY"
 MAX_QWEN_SETTINGS_BYTES = 1024 * 1024
+
+# Keep the attempted actions local to one invocation, including its final reads.
+_mutation_attempted = ContextVar("mutation_attempted", default=False)
 
 
 @dataclass(frozen=True)
@@ -113,8 +117,10 @@ def _npm_inventory(npm: str) -> dict[str, str]:
     try:
         document = json.loads(raw)
         dependencies = document.get("dependencies", {})
-    except (json.JSONDecodeError, AttributeError) as error:
+    except (ValueError, RecursionError, AttributeError) as error:
         raise UpdateError("npm global inventory was not a JSON object") from error
+    if not isinstance(dependencies, dict):
+        raise UpdateError("npm global inventory dependencies must be a JSON object")
     inventory: dict[str, str] = {}
     for name, entry in dependencies.items():
         if (
@@ -130,7 +136,7 @@ def _npm_latest(npm: str, package: str) -> str:
     raw = _text((npm, "view", package, "version", "--json"))
     try:
         version = json.loads(raw)
-    except json.JSONDecodeError as error:
+    except (ValueError, RecursionError) as error:
         raise UpdateError(f"npm returned invalid JSON for {package}") from error
     if not isinstance(version, str) or not re.fullmatch(r"[0-9A-Za-z.+-]+", version):
         raise UpdateError(f"npm returned an invalid latest version for {package}: {version!r}")
@@ -360,6 +366,21 @@ def _snapshot(
             }
             continue
         command_version = _command_version(path)
+        reported = _normalized_version(command_version)
+        reason = None
+        version_status = "mismatch"
+        if installed == reported == latest:
+            version_status = "current"
+        elif source == "npm" and installed is not None:
+            release, _, build = installed.partition("+")
+            if build and installed == reported and release == latest:
+                version_status = "build-unverified"
+                reason = (
+                    "npm advertises this release without build metadata, "
+                    "so the exact installed build cannot be verified"
+                )
+            elif build and (reported is None or "+" not in reported):
+                reason = "the executable does not confirm the build in the npm inventory"
         entry = {
             "command": harness.command,
             "path": path,
@@ -367,17 +388,22 @@ def _snapshot(
             "installed": installed,
             "command_version": command_version,
             "latest": latest,
-            "current": installed == latest and _normalized_version(command_version) == latest,
+            "version_status": version_status,
+            "current": version_status == "current",
         }
+        if reason:
+            entry["reason"] = reason
         if harness.reviewer == "qwen":
             route = _qwen_openrouter_status()
             entry["openrouter_route"] = route
             entry["current"] = entry["current"] and route["active"] is True
+            if not route["active"]:
+                entry["reason"] = (reason + ". " if reason else "") + "OpenRouter route is inactive"
         snapshot[harness.reviewer] = entry
     return snapshot
 
 
-def _assert_supported(snapshot: dict[str, dict[str, Any]]) -> None:
+def _assert_supported(snapshot: dict[str, dict[str, Any]], *, preflight: bool = True) -> None:
     refused = {
         reviewer: entry.get("error", entry.get("source", "unknown"))
         for reviewer, entry in snapshot.items()
@@ -385,7 +411,8 @@ def _assert_supported(snapshot: dict[str, dict[str, Any]]) -> None:
     }
     if refused:
         detail = "; ".join(f"{name}: {reason}" for name, reason in sorted(refused.items()))
-        raise UpdateError(f"preflight refused before making changes: {detail}")
+        stage = "preflight refused before making changes" if preflight else "verification failed"
+        raise UpdateError(f"{stage}: {detail}")
 
 
 def _apply(
@@ -397,7 +424,8 @@ def _apply(
     npm_packages = [
         f"{harness.npm_package}@latest"
         for harness in HARNESSES
-        if before[harness.reviewer]["source"] == "npm"
+        if (entry := before[harness.reviewer])["source"] == "npm"
+        and entry.get("version_status") not in {"current", "build-unverified"}
     ]
     # Verify the installer digest BEFORE any mutation, so a refusal genuinely leaves the
     # machine untouched -- the same "preflight refused before making changes" contract
@@ -410,6 +438,8 @@ def _apply(
     if before["kimi"]["source"] == "native":
         installer = _verified_native_kimi_installer(expected_sha256=expected_installer_sha256)
 
+    # A failed command can leave changes. Only a completed no-op rules them out.
+    _mutation_attempted.set(True)
     if npm_packages:
         result = _run((npm, "install", "-g", *npm_packages), timeout=600.0)
         if result.stdout:
@@ -418,7 +448,9 @@ def _apply(
             print(result.stderr.decode("utf-8", errors="replace").rstrip(), file=sys.stderr)
     if installer is not None:
         _run_native_kimi_installer(installer)
-    _select_qwen_openrouter()
+    route_changed = _select_qwen_openrouter()
+    if not npm_packages and installer is None and not route_changed:
+        _mutation_attempted.set(False)
 
 
 def _normalized_sha256(value: str, *, source: str) -> str:
@@ -550,6 +582,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if npm is None:
         print(json.dumps({"schema_version": 1, "error": "npm not found on PATH"}, sort_keys=True))
         return 1
+    token = _mutation_attempted.set(False)
     try:
         npm_root = Path(_text((npm, "root", "-g"))).resolve(strict=True)
         before = _snapshot(npm, npm_root, _npm_inventory(npm))
@@ -557,19 +590,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.apply:
             _apply(npm, before, expected_installer_sha256=expected_installer_sha256)
             after = _snapshot(npm, npm_root, _npm_inventory(npm))
-            _assert_supported(after)
-            if not all(entry.get("current") is True for entry in after.values()):
-                raise UpdateError("post-update verification found a harness below its latest release")
+            _assert_supported(after, preflight=False)
             report = _report("apply", before, after)
+            if not report["all_current"]:
+                reasons = [
+                    f"{name}: {entry.get('reason', 'version mismatch')}"
+                    for name, entry in after.items() if not entry["current"]
+                ]
+                report["error"] = "post-update verification failed: " + "; ".join(reasons)
         else:
             report = _report("check", before, before)
             if before["kimi"]["source"] == "native":
                 report["native_kimi_installer"] = _installer_pin_status()
-    except UpdateError as error:
-        print(json.dumps({"schema_version": 1, "error": str(error)}, sort_keys=True))
+    except (UpdateError, OSError) as error:
+        message = str(error)
+        if _mutation_attempted.get():
+            message += ". Packages or settings may have changed. Run --check again."
+        print(json.dumps({"schema_version": 1, "error": message}, sort_keys=True))
         return 1
+    finally:
+        _mutation_attempted.reset(token)
     print(json.dumps(report, indent=2, sort_keys=True))
-    return 0
+    return 1 if "error" in report else 0
 
 
 if __name__ == "__main__":

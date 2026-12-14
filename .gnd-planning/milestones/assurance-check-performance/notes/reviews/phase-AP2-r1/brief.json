@@ -1,0 +1,63 @@
+{
+  "base": "efbc50276802d0727a99b3f775422fc84f9ab7dc",
+  "base_commit": "efbc50276802d0727a99b3f775422fc84f9ab7dc",
+  "claims": [
+    "Both report-only routes meet the default threshold. Synthetic evidence still costs both walks and was slower on this shared host. The example uses both routes with independent candidates and disposes of its session. No fixed performance promise or release claim."
+  ],
+  "created": "2026-12-14T01:32:26.487718+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/reviews/phase-AP2-r1/diff.patch",
+      "sha256": "e6d4eb9f03d5d4f2ac6cc3847bb3fceb21d965ede5b598eefaed47ed27e48d81"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP2/candidate.jsonl",
+      "sha256": "0aac87b776819458d4d25887b4e53de074659d4cbfc19e79fa997e9209404e54"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP2/order.jsonl",
+      "sha256": "437754812d8d48f26fb24671b89e5757324abacb39c6dcecf14efbdfe1b45b0b"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/evidence/AP2/readiness.json",
+      "sha256": "73fcd566c2e18292949cf5f43b136b87375bb9489d3be4928e0189777de72c4a"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/AP2-results.md",
+      "sha256": "ebc34da641d9b77cd0eea1988f78d70055fcfa7fbd68e8063f7a70ec83d0cb95"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/phase-AP2-ruling.md",
+      "sha256": "7cafe38aad4080eac96700f59081329feaafccfb7bc4559f05a948f01f04d981"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/phase-AP2-spec.md",
+      "sha256": "f5f71cb635c27156e322d8dc625c958d7e6401d4954c93e9e2a96699e30c58b8"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "707ef493e8b21b5b6e73bcde7e7da1632bd64adf08446d266c4dc666ccfc0dca"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "sha256": "2d1892d5ec2926c8aa4a6147d53224c2cdb2144bd053f98b3bebd661e8e367f5"
+    },
+    {
+      "path": "tests/test_assurance_check_measurement.py",
+      "sha256": "dd5486a2e66e50643c00644384f52e9074b497470450f31dc5325bd637224225"
+    },
+    {
+      "path": ".gnd-planning/milestones/assurance-check-performance/notes/assurance-check-performance-plan.md",
+      "sha256": "65516c26fc81e546a98b86c5a4e605b2c9aaa47be13f002ae90e4d41b0f55a5e"
+    }
+  ],
+  "head": "9be470e1024c22da1c8db26b9fafd9b0a9361858",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the AP2 example work and do the observations and complete report comparisons support the plan section 11 default-mode gate? Look for mistakes in input binding, denominators, changes in scope and interpretation of slower authenticated results. Check the raw AP0 reverified and AP2 candidate data. No network, broad tests, new timing replay, writes, delegation or certification.",
+  "subject": "phase",
+  "version": 1
+}

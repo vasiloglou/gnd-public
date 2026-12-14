@@ -527,3 +527,19 @@ After the three refactoring milestones, process these two in order. Each is a se
 ## Analytics M3 repairs — closed November 29
 
 The owner accepted the delivered repairs with 96 of 96 measured candidates in agreement and 776 candidates unverified. The exhaustive audit remains deferred. [Milestone close](milestones/analytics-m3-repairs/014-milestone-close.md).
+
+## Trace policies and runtime enforcement · December 13, 2026
+
+[#425](https://github.com/vasiloglou/gnd-public/issues/425) tracks the series. All seven plans are drafts. Planning starts confer no implementation approval. The [paper](https://arxiv.org/pdf/2611.17880v1) and the two advisory readings informed scope. The plan reviews remain pending.
+
+| GitHub | Plan | First draft | Phases | Entry condition |
+|---|---|---|---:|---|
+| [#19](https://github.com/vasiloglou/gnd-public/milestone/19) | [Policy coverage and replay cases](milestones/trace-policy-coverage/notes/trace-policy-coverage-plan.md) | [Inventory and independent labels](milestones/trace-policy-coverage/notes/phase-1-spec.md) | 2 | Begin with the policy and published rules |
+| [#20](https://github.com/vasiloglou/gnd-public/milestone/20) | [Integration with existing GND tools](milestones/trace-tool-integration/notes/trace-tool-integration-plan.md) | [Map existing tools](milestones/trace-tool-integration/notes/phase-1-spec.md) | 2 | Map tools now, freeze vectors after 19 |
+| [#21](https://github.com/vasiloglou/gnd-public/milestone/21) | [Offline trace audit and completion obligations](milestones/trace-audit/notes/trace-audit-plan.md) | [Record and replay observations](milestones/trace-audit/notes/phase-1-spec.md) | 2 | Use the gaps and compatibility contract from 19–20 |
+| [#22](https://github.com/vasiloglou/gnd-public/milestone/22) | [Runtime monitor and replay parity](milestones/runtime-monitor/notes/runtime-monitor-plan.md) | [Enforce a call lifecycle](milestones/runtime-monitor/notes/phase-1-spec.md) | 2 | Run the 20 matrix against the 21 evaluator |
+| [#23](https://github.com/vasiloglou/gnd-public/milestone/23) | [Per-call value provenance](milestones/trace-value-origin/notes/trace-value-origin-plan.md) | [Establish feasibility](milestones/trace-value-origin/notes/phase-1-spec.md) | 2 | Conditional on a trusted origin source after 22 |
+| [#24](https://github.com/vasiloglou/gnd-public/milestone/24) | [Repair feedback and partial results](milestones/trace-repair-feedback/notes/trace-repair-feedback-plan.md) | [Design the controlled comparison](milestones/trace-repair-feedback/notes/phase-1-spec.md) | 2 | Independent trial after 19–20 |
+| [#25](https://github.com/vasiloglou/gnd-public/milestone/25) | [Composite workflows and bounded verification](milestones/bounded-workflow-verification/notes/bounded-workflow-verification-plan.md) | [Compare expanded and summarized walks](milestones/bounded-workflow-verification/notes/phase-1-spec.md) | 3 | Research only after 22 demonstrates a need |
+
+The core sequence ends at the monitor. Integration defines the compatibility contract early. Offline audit verifies the readers, and the monitor verifies the complete workflow. The three later proposals can stop independently. None supplies a prerequisite for the core.

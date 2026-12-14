@@ -1,11 +1,13 @@
-"""Offline regression and representation checks for issue 417."""
+"""Offline export checks and opt-in native regressions for issue 417."""
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
 from ruamel.yaml import YAML
 
 from gnd.export.souffle import render_souffle
+from gnd.export.souffle_io import verify_souffle_bundle, write_souffle_bundle
 
 FIXTURE = Path(__file__).parent / "fixtures" / "souffle_integer"
 
@@ -20,10 +22,76 @@ def render(filters=None, *, model=None, pop=None, **options):
                          model_format="json", **options)
 
 
-def test_issue_417_duration_and_bound_variables():
-    for exported in (render(), render([{"left": "$b", "operator": ">=", "right": "$a"}])):
-        assert exported.exit_code == 0, exported.reason
-        assert b"to_number(" in exported.files["program.dl"]
+def assert_verified(exported, bundle):
+    assert exported.exit_code == 0, exported.reason
+    assert b"to_number(" in exported.files["program.dl"]
+    assert json.loads(exported.files["manifest.json"])["support_profile"] == "souffle-integer-filters-v1"
+    assert write_souffle_bundle(exported, bundle, raw=True).exit_code == 0
+    verified = verify_souffle_bundle(bundle)
+    assert verified.exit_code == 0 and verified.files == exported.files
+
+
+def test_issue_417_duration_and_bound_variables(tmp_path):
+    assert_verified(render(), tmp_path / "duration")
+    assert_verified(render([{"left": "$b", "operator": ">=", "right": "$a"}]), tmp_path / "order")
+
+
+@pytest.mark.parametrize(("primitive", "value"), [
+    ("Number", 2), ("Boolean", True), ("Date", "2026-01-01"),
+])
+def test_equal_noninteger_roles_stay_outside_fragment(primitive, value):
+    model = YAML(typ="safe").load(FIXTURE / "model.orm.yaml")
+    model["object_types"][1]["primitive"] = primitive
+    pop = json.loads((FIXTURE / "base.pop.json").read_bytes())
+    pop["facts"]["item_spans"] = [{"item": "x", "start": value, "end": value}]
+    result = render([{"left": "$a", "operator": "=", "right": "$b"}], model=model, pop=pop)
+    assert (result.exit_code, result.reason, result.files) == (2, "fragment-unsupported", {})
+
+
+def test_invalid_operand_membership_and_guard_precedence():
+    model = YAML(typ="safe").load(FIXTURE / "model.orm.yaml")
+    membership = [{"left": "$b", "operator": "in", "right": [1000, 2000]}]
+    result = render(membership, model=model)
+    assert (result.exit_code, result.reason, result.files) == (2, "membership-unsupported", {})
+
+    rule = model["fact_types"][1]["derivation_rule"]
+    model["constraints"] = [{
+        "id": "interval", "type": "guarded", "modality": "alethic",
+        "source": "explicit", "status": "confirmed", "antecedent": rule["body"],
+        "consequent": {"any_of": [
+            {"comparison": {"left": "$a", "operator": ">=", "right": 1}},
+            {"comparison": {"left": "$b", "operator": "=", "right": 0}},
+        ]},
+        "provenance": {"user_quote": "Start after zero or end at zero."},
+    }]
+    result = render(membership, model=model)
+    assert (result.exit_code, result.reason, result.files) == (2, "guarded-disjunction-unsupported", {})
+    malformed = {"left": {"fn": "neg", "args": []}, "operator": "=", "right": 1}
+    result = render([malformed], model=model)
+    assert (result.exit_code, result.reason, result.files) == (3, "input-invalid", {})
+
+
+def test_fixed_integer_inputs_control_interval_checks(tmp_path):
+    model = YAML(typ="safe").load(FIXTURE / "model.orm.yaml")
+    model.update(version=4, model_id="urn:examples:spans@1")
+    reference = json.loads((FIXTURE / "base.pop.json").read_bytes())
+    reference["population"]["model_id"] = model["model_id"]
+    candidate = {"population": {**reference["population"], "covers": []}, "facts": {}}
+
+    def from_reference():
+        raw = json.dumps(reference).encode()
+        model["reference_populations"] = [{
+            "id": "spans", "path": "references/times.pop.json",
+            "sha256": sha256(raw).hexdigest(), "fact_types": ["item_spans"],
+        }]
+        return render(model=model, pop=candidate, reference_inputs=(("spans", raw),))
+
+    assert_verified(from_reference(), tmp_path / "fixed")
+    reference["facts"]["item_spans"][0].update(start=-1, end=2**63 - 1)
+    result = from_reference()
+    assert (result.exit_code, result.reason, result.files) == (2, "fragment-unsupported", {})
+    reference["facts"]["item_spans"] = []
+    assert_verified(from_reference(), tmp_path / "empty")
 
 
 def test_integer_bounds_and_refusal():
@@ -32,7 +100,7 @@ def test_integer_bounds_and_refusal():
 
     for expr in (fn("neg", -(2**63)), fn("abs", -(2**63)),
                  fn("sub", fn("add", 2**63 - 1, 1), 1),
-                 fn("mul", "$a", 2), 2**63):
+                 fn("mul", "$a", 2), fn("mod", "$a", 3), 2**63):
         result = render([{"left": expr, "operator": ">=", "right": "$a"}])
         assert (result.exit_code, result.reason) == (2, "fragment-unsupported")
     for value in (-(2**63), 2**63 - 1):
@@ -40,13 +108,10 @@ def test_integer_bounds_and_refusal():
 
 
 def test_witness_refuses_filter_before_executable_lookup(tmp_path):
-    from gnd.export.souffle_io import verify_souffle_bundle, write_souffle_bundle
     from gnd.export.souffle_runtime import native_witness
 
     bundle = tmp_path / "plain"
-    assert write_souffle_bundle(render([{"left": "$b", "operator": ">=", "right": "$a"}]),
-                                bundle, raw=True).exit_code == 0
-    assert verify_souffle_bundle(bundle).exit_code == 0
+    assert_verified(render([{"left": "$b", "operator": ">=", "right": "$a"}]), bundle)
     result = native_witness(bundle, {"version": 1, "targets": [
         {"fact_type": "item_is_long", "tuple": [{"primitive": "String", "value": "a"}]}
     ]}, executable=str(tmp_path / "absent"))
@@ -123,6 +188,40 @@ def test_join_uses_all_positive_column_ranges_in_either_order():
 
 
 @pytest.mark.derivation_oracle
+def test_native_multiclause_filters_keep_conjunctions_and_shared_bindings(tmp_path):
+    from copy import deepcopy
+
+    from gnd.export.souffle_runtime import run_souffle
+
+    model = YAML(typ="safe").load(FIXTURE / "model.orm.yaml")
+    derived = model["fact_types"][1]
+    derived["id"] = "selected_window"
+    ordered = derived["derivation_rule"]
+    ordered["where"] = [
+        {"left": -2, "operator": "<", "right": "$a"},
+        {"left": {"fn": "add", "args": ["$a", 8]}, "operator": "<=", "right": "$b"},
+    ]
+    same = deepcopy(ordered)
+    same["body"][0]["bind"]["end"] = "$a"
+    same["where"] = [{"left": "$a", "operator": "=", "right": -2}]
+    derived["derivation_rule"] = {"clauses": [ordered, same]}
+    pop = json.loads((FIXTURE / "base.pop.json").read_bytes())
+    pop["facts"]["item_spans"] = [
+        {"item": "a", "start": 2, "end": 10},
+        {"item": "b", "start": 2, "end": 9},
+        {"item": "c", "start": -2, "end": 10},
+        {"item": "d", "start": -2, "end": -2},
+    ]
+    bundle = tmp_path / "windows"
+    assert_verified(render(model=model, pop=pop), bundle)
+    result = run_souffle(bundle)
+    assert result["exit_code"] == 0, result["reason"]
+    assert result["extensions"] == {
+        "selected_window": [[{"primitive": "String", "value": item}] for item in ("a", "d")]
+    }
+
+
+@pytest.mark.derivation_oracle
 @pytest.mark.parametrize("operator", ["=", "!=", "<", "<=", ">", ">="])
 @pytest.mark.parametrize("operator_term", ["sub", "add", "abs", "neg"])
 def test_native_integer_operator_matrix(tmp_path, operator, operator_term):
@@ -161,8 +260,6 @@ def test_nested_abs_has_bounded_native_expression_size():
 
 
 def test_legacy_bundle_bytes_still_verify():
-    from gnd.export.souffle_io import verify_souffle_bundle
-
     golden = FIXTURE.parent / "v71" / "phase6" / "dispatch" / "golden"
     assert verify_souffle_bundle(golden).exit_code == 0
 
@@ -198,7 +295,6 @@ def test_native_compilation_work_is_bounded_before_emission():
 
 @pytest.mark.derivation_oracle
 def test_mixed_sign_absolute_values_execute_on_both_sides(tmp_path):
-    from gnd.export.souffle_io import write_souffle_bundle
     from gnd.export.souffle_runtime import run_souffle
 
     exported = render([{"left": folded_distance(2), "operator": "=", "right": 9}],

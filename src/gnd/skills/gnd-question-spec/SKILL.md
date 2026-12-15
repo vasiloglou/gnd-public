@@ -38,3 +38,5 @@ An item is settled by amending the list and its catalogue, or by changing the qu
 ## Hand over
 
 Give the needs file to `gnd ontology run init --needs`. The run grows its model from the specification documents, which state the vocabulary in words. The grown model uses the ids of the vocabulary model, so the same needs file binds to it and the first two checks run on it again after the checkpoint. The [specification mode](../gnd-ontology/SKILL.md#specification-mode) of gnd-ontology grows the model from there, and its gap report reads the same needs file.
+
+For an existing model, use [question rules](../gnd-question-rules/SKILL.md) when the author asks to test answers against independent cases.

@@ -17,6 +17,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from gnd import question_binding
 from gnd.model import (
     Model,
     _derivation_dependency_closures,
@@ -25,6 +26,16 @@ from gnd.model import (
 )
 from gnd.model._unattended import _declared_spans
 from gnd.model_index import ModelIndex
+from gnd.question_binding import (
+    MAX_INTEGER_BITS,
+    TemporaryDeclarations,
+    _mapping,
+    _sequence,
+    _text,
+)
+
+NeedsError = question_binding.ShapeError
+MAX_TEXT = question_binding.MAX_TEXT
 
 FORMAT = "gnd-needs-v1"
 OUTCOMES = ("part-not-bound", "join-not-connected", "neighbour-matched", "instances-cross-joined", "kind-mismatch")
@@ -34,8 +45,6 @@ MAX_PARTS = 32
 MAX_CLAUSES = 8
 MAX_ATOMS = 32
 MAX_ROLES = 16
-MAX_TEXT = 512
-MAX_INTEGER_BITS = 256
 MAX_UNFOLDED_ATOMS = 256
 MAX_SCENARIOS = 256
 MAX_EVALUATIONS = 1024
@@ -43,45 +52,6 @@ MAX_REFERENCE_STEPS = 100_000
 MAX_MATCH_STEPS = 100_000
 REPORT_FORMAT = "gnd-needs-report-v1"
 RESULT_PREFIX = "need_binding_"
-
-
-class NeedsError(ValueError):
-    """A needs file this reader refuses, with the JSON path of the fault."""
-
-    def __init__(self, path: str, message: str):
-        super().__init__(f"{path}: {message}")
-        self.path = path
-        self.message = message
-
-
-# --- Reader ---
-
-def _text(value: Any, path: str) -> str:
-    if not isinstance(value, str) or not value or len(value) > MAX_TEXT:
-        raise NeedsError(path, f"expected a nonempty string of at most {MAX_TEXT} characters")
-    try:
-        value.encode("utf-8")
-    except UnicodeEncodeError as error:
-        raise NeedsError(path, "expected text that UTF-8 can write") from error
-    return value
-
-
-def _mapping(value: Any, path: str, allowed: tuple[str, ...], required: tuple[str, ...] = ()) -> dict:
-    if not isinstance(value, dict) or not all(isinstance(key, str) for key in value):
-        raise NeedsError(path, "expected a mapping with string keys")
-    unknown = sorted(set(value) - set(allowed))
-    if unknown:
-        raise NeedsError(path, f"unknown key {unknown[0]!r}")
-    for key in required:
-        if key not in value:
-            raise NeedsError(path, f"missing key {key!r}")
-    return value
-
-
-def _sequence(value: Any, path: str, most: int, least: int = 1) -> list:
-    if not isinstance(value, list) or not least <= len(value) <= most:
-        raise NeedsError(path, f"expected a list of {least} to {most} items")
-    return value
 
 
 def _scalar(value: Any, path: str) -> Any:
@@ -1189,7 +1159,7 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
     from gnd import api
     from gnd.datafile import load_model_file
     from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
-    from gnd.model import load_model_bytes, load_model_bytes_composed, resolve_context
+    from gnd.model import resolve_context
     from gnd.model_queries import reference_fact_ids
     from gnd.population import MAX_POPULATION_BYTES, load_population_bytes
     from gnd.redaction import RedactionPolicy
@@ -1198,8 +1168,6 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
     parsed = load_needs(needs)
     loaded = load_model_file(model)
     shape = _Shape(loaded)
-    # The document as it was written: a key the model leaves out stays out, whatever its version allows.
-    shown = loaded.model_dump(mode="json", exclude_none=True, exclude_unset=True, exclude={"warnings"})
     if loaded.reference_populations:
         # Fit against the authenticated snapshot. Evaluation keeps ownership
         # and coverage with the loader, including reference-only populations.
@@ -1210,22 +1178,10 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
         for reference in context._populations:
             for fact_type, rows in reference.facts.items():
                 shape.reference[fact_type] = list(rows)
-    base = {key: value for key, value in shown.items() if key != "fact_types"}
-    folder = Path(model).absolute().parent
-    stored = list(shape.index.iter_fact_types())
-    composed = bool(shown.get("includes"))
-    if composed:
-        # A root that includes other files is bound as it is written: its own document with the
-        # result fact type added, composed again under its folder. The included files keep their
-        # own standing (a reviewed file's confirmed rules stay the reviewed file's).
-        from gnd.discover.output import candidate_text
-        from gnd.model import parse_model_document
+    from gnd.discover.output import candidate_text
 
-        own = parse_model_document(read_bytes_bounded(model, max_bytes=MAX_POPULATION_BYTES), source=model)
-        base = {key: value for key, value in own.items() if key != "fact_types"}
-        stored = [fact for fact in own.get("fact_types") or []]
-    taken = {str(key) for key in (*shape.players, *(item.get("id") for item in shown.get("object_types", [])),
-                                  *(rule.get("id") for _ref, rule, _fact in shape.index.iter_constraints()))}
+    declarations = TemporaryDeclarations(model, loaded, render=candidate_text)
+    taken = declarations.taken
     # Every need is read against the model before any is checked: a later need the model refuses
     # refuses the file, whatever its place.
     base_policy = RedactionPolicy.from_model(loaded)
@@ -1246,11 +1202,7 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
 
         def bind(fact_type: dict[str, Any], need=need):
             try:
-                document = {**base, "fact_types": [*stored, fact_type]}
-                if composed or loaded.reference_populations:
-                    data = candidate_text(document) if composed and Path(model).suffix != ".json" else json.dumps(document)
-                    return load_model_bytes_composed(data.encode(), source=Path(model).absolute(), root=folder)
-                return load_model_bytes(json.dumps(document).encode(), source="needs-check.json")
+                return declarations.load([fact_type])
             except ModelValidationError as error:
                 codes = ", ".join(sorted({issue.rule_id for issue in error.issues}))
                 raise NeedsError(f"need {need['id']}", f"the model refuses the binding: {codes}") from error

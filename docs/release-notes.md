@@ -7,6 +7,12 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased
+
+Use `gnd-question-rules` to write and test answers against independent cases.
+`gnd rules check` reports mismatches, unavailable answers and questions that
+still need cases. See [question rules and cases](reference/formats.md).
+
 ## 0.7.3 (tagged 2026-12-14, not published on PyPI)
 
 Soufflé exports now support Integer filters in derivation rules when GND can

@@ -329,6 +329,11 @@
     },
     {
       "source": "gnd.commands.checking",
+      "target": "gnd.questionrules",
+      "reason": "The rules check adapter prints the question checker report and returns its command status."
+    },
+    {
+      "source": "gnd.commands.checking",
       "target": "gnd.needs",
       "reason": "The needs round-trip check is an entry-layer reader over the public check API; the command adapter only prints its report."
     },

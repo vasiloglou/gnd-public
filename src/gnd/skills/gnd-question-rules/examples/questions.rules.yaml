@@ -1,0 +1,98 @@
+# The rules of the worked example: one result for each question.
+format: gnd-question-rules-v1
+object_types:
+  - {id: tool_count, kind: value, name: ToolCount, primitive: Integer}
+fact_types:
+  # Reported: each row is read from stated facts.
+  - id: customer_has_tool_due
+    reading: "{Customer} has {Tool} on hire, due back on {ReturnDate}"
+    roles:
+      - {object_type: customer, role_name: customer}
+      - {object_type: tool, role_name: tool}
+      - {object_type: return_date, role_name: due}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: hire_by_customer, bind: {hire: "$h", customer: "$customer"}}
+        - {fact_type: hire_of_tool, bind: {hire: "$h", tool: "$tool"}}
+        - {fact_type: hire_due_on, bind: {hire: "$h", return_date: "$due"}}
+      head: {customer: "$customer", tool: "$tool", due: "$due"}
+  # Combined: one exact sum. Each hire adds once, whatever its charge.
+  - id: customer_owes
+    reading: "{Customer} owes {Charge}"
+    roles:
+      - {object_type: customer, role_name: customer}
+      - {object_type: charge, role_name: total}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: hire_by_customer, bind: {hire: "$h", customer: "$customer"}}
+        - {fact_type: hire_has_charge, bind: {hire: "$h", charge: "$charge"}}
+      aggregate: {fn: sum, of: "$charge", over: ["$h"], as: "$total"}
+      head: {customer: "$customer", total: "$total"}
+  # How many.
+  - id: customer_has_number_of_tools
+    reading: "{Customer} has on hire a number of tools of {ToolCount}"
+    roles:
+      - {object_type: customer, role_name: customer}
+      - {object_type: tool_count, role_name: count}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: hire_by_customer, bind: {hire: "$h", customer: "$customer"}}
+        - {fact_type: hire_of_tool, bind: {hire: "$h", tool: "$tool"}}
+      aggregate: {fn: count, of: "$tool", over: ["$tool"], as: "$count"}
+      head: {customer: "$customer", count: "$count"}
+  # Largest of a set. The set is a role: each case fills this fact type with the customers it names.
+  - id: question_compares_customer
+    reading: "the question compares {Customer}"
+    roles:
+      - {object_type: customer, role_name: customer}
+  - id: compared_customers_owe_at_most
+    reading: "the compared customers owe at most {Charge}"
+    roles:
+      - {object_type: charge, role_name: top}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: question_compares_customer, bind: {customer: "$customer"}}
+        - {fact_type: customer_owes, bind: {customer: "$customer", total: "$total"}}
+      aggregate: {fn: max, of: "$total", over: ["$customer"], as: "$top"}
+      head: {top: "$top"}
+  # Two customers that tie both owe the most.
+  - id: compared_customer_owes_most
+    reading: "{Customer} owes the most of the compared customers, {Charge}"
+    roles:
+      - {object_type: customer, role_name: customer}
+      - {object_type: charge, role_name: total}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: question_compares_customer, bind: {customer: "$customer"}}
+        - {fact_type: customer_owes, bind: {customer: "$customer", total: "$top"}}
+        - {fact_type: compared_customers_owe_at_most, bind: {top: "$top"}}
+      head: {customer: "$customer", total: "$top"}
+questions:
+  - id: tools-due
+    answer: reported
+    results:
+      - {fact_type: customer_has_tool_due, parameters: {customer: customer}, returns: {tool: tool, due: due}}
+  - id: total-owed
+    answer: computed
+    results:
+      - {fact_type: customer_owes, parameters: {customer: customer}, returns: {total: total}}
+  - id: tools-on-hire
+    answer: computed
+    results:
+      - {fact_type: customer_has_number_of_tools, parameters: {customer: customer}, returns: {count: count}}
+  - id: owes-most
+    answer: computed
+    sets:
+      customers: {fact_type: question_compares_customer, role: customer}
+    results:
+      - {fact_type: compared_customer_owes_most, returns: {customer: customer}}

@@ -1091,6 +1091,30 @@ def _register_verbalize(subparsers):
             'verbalize_model_parser': verbalize_model_parser}
 
 
+def _register_rules(subparsers):
+    parser = subparsers.add_parser("rules", help="check question rules against independent cases")
+    actions = parser.add_subparsers(dest="rules_action", required=True)
+    check = actions.add_parser("check", help="compare complete typed answers to expected rows",
+                               description="Exit 0 for complete passing coverage, 1 for incomplete or wrong answers, "
+                                           "3 for invalid inputs, 66 for a missing file and 74 for I/O errors.")
+    check.add_argument("model", help="model file")
+    check.add_argument("rules", help="question rules file")
+    check.add_argument("--population", required=True, help="population to evaluate")
+    check.add_argument("--cases", required=True, help="independent cases and expected answers")
+    return {"rules_parser": parser}
+
+
+def _cmd_rules_check(args):
+    from gnd import questionrules
+
+    code, report, message = questionrules.run(args.model, args.rules, args.population, args.cases)
+    if report is None:
+        print(f"ERROR: {message}", file=sys.stderr)
+    else:
+        print(json.dumps(report, sort_keys=True, ensure_ascii=False, allow_nan=False))
+    return code
+
+
 def _register_needs(subparsers):
     needs_parser = subparsers.add_parser("needs", help="check a typed needs file against a model")
     actions = needs_parser.add_subparsers(dest="needs_action", required=True)
@@ -1182,6 +1206,10 @@ def add_parsers(subparsers, *, command: str | None = None):
         selected = _register_verbalize(subparsers)
         parsers.update(selected)
         selected['verbalize_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
+    if command is None or command == 'rules':
+        selected = _register_rules(subparsers)
+        parsers.update(selected)
+        selected['rules_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
     if command is None or command == 'needs':
         selected = _register_needs(subparsers)
         parsers.update(selected)
@@ -1376,6 +1404,8 @@ def handle(args, parsers) -> int:
             **({"require_documents": True} if args.require_documents else {}),
         )
 
+    if args.command == "rules":
+        return _cmd_rules_check(args)
     if args.command == "needs":
         return _cmd_needs_check(args.model, args.needs, getattr(args, "population", None), args.needs_action)
 

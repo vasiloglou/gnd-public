@@ -1,0 +1,37 @@
+{
+ "schema_version": 1,
+ "reason": "Question rules read their own declarations. The authored root fact list for temporary declarations moved out of needs into the shared binder. Model lookups use ModelIndex.",
+ "predecessor": "tests/fixtures/ontology-from-questions/successors/query-successor.json",
+ "predecessor_sha256": "1fe65d3e453993a0a9cd863130aa282a7f7435212453557d38020553f5b015c4",
+ "removed": [
+  [
+   "src/gnd/needs.py",
+   "check",
+   "own.get('fact_types')",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/question_binding.py",
+   "load",
+   "self.root.get('fact_types')",
+   1
+  ],
+  [
+   "src/gnd/questionrules.py",
+   "__init__",
+   "rules['fact_types']",
+   1
+  ],
+  [
+   "src/gnd/questionrules.py",
+   "_bind",
+   "rules['fact_types']",
+   1
+  ]
+ ],
+ "result_distinct_rows": 242,
+ "result_occurrences": 301,
+ "original_metric_current": 235
+}

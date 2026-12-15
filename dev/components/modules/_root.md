@@ -120,23 +120,23 @@ Stable in-process access to GND validation and checking reports.
 | `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 770 | Count bounded directed paths in explicitly covered asserted graph relations. |
 | `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 778 | Check supported constraints against an existing read-only local DuckDB snapshot. |
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 786 | Check a snapshot and select bounded derived rows from that execution. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 851 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 906 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1098 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1126 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1187 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1209 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1252 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1281 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1398 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1422 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1437 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1445 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1455 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1464 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1476 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1479 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1482 | (no docstring) |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 808 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 863 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1055 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1083 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1144 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1166 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1209 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1238 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1355 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1379 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1394 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1402 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1412 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1421 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1433 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1436 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1439 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -503,7 +503,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 185 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 187 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -597,6 +597,15 @@ Bounded ephemeral preparation for one admitted check evaluation.
 | `CalculationScope.calculate(self, key_identity, snapshot, calculate, clone, record) -> Result` | method | 116 | (no docstring) |
 | `current_scope() -> CalculationScope \| None` | function | 165 | (no docstring) |
 | `calculation_scope(model, population) -> Iterator[CalculationScope]` | function | 170 | (no docstring) |
+
+## gnd.extension_selection — `src/gnd/extension_selection.py`
+Components: check.extension_selection
+Select bounded rows observed during a checker execution, respecting coverage and disclosure.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `extension_request(fact_types, max_rows)` | function | 12 | Validate the joint selection before accepting other check inputs. |
+| `selected_extensions(requested, max_rows, *, raw)` | function | 26 | Capture bounded, complete derived rows from a single checker execution. |
 
 ## gnd.extensions — `src/gnd/extensions.py`
 Components: semantics.extensions
@@ -881,13 +890,12 @@ Typed needs files and the round-trip check of a need's binding.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `NeedsError` | class(ValueError) | 48 | A needs file this reader refuses, with the JSON path of the fault. |
-| `parse_needs(document) -> dict[str, Any]` | function | 155 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
-| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 1007 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
-| `load_needs(path) -> dict[str, Any]` | function | 1169 | The needs file at PATH, read under the size cap; raises NeedsError. |
-| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1181 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
-| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1360 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
-| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1420 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
+| `parse_needs(document) -> dict[str, Any]` | function | 125 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
+| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 977 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
+| `load_needs(path) -> dict[str, Any]` | function | 1139 | The needs file at PATH, read under the size cap; raises NeedsError. |
+| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1151 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
+| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1312 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
+| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1372 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -1027,6 +1035,55 @@ The v6.0 Phase 1 proof slice -- the whole of the bounded semantic kernel.
 | `phase1_counts(verdicts) -> tuple[int, ...]` | function | 603 | N8's `counts`, in `SLICE_VERDICT_NAMES` order, as ONE walk. |
 | `project_one_verdict(verdict) -> ProjectedVerdict` | function | 644 | N8 for one row, with A14.2's spelling and A14.3's shape decided HERE. |
 | `phase1_acceptance_ready(band) -> bool` | function | 670 | N8's last semantic field, so no caller can compute it a second way. |
+
+## gnd.question_binding — `src/gnd/question_binding.py`
+Components: check.question_binding
+Shared input shapes and temporary model declarations for needs and question rules.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `ShapeError` | class(ValueError) | 22 | An input file this reader refuses, with the JSON path of the fault. |
+| `TemporaryDeclarations` | class | 61 | Recompose the authored root only. Included declarations retain their own origins. |
+| `TemporaryDeclarations.load(self, facts, objects) -> Model` | method | 77 | (no docstring) |
+
+## gnd.question_inputs — `src/gnd/question_inputs.py`
+Components: check.question_rules
+Bounded v1 question declarations and independent cases. Model checks follow binding.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `parse_rules(document) -> dict` | function | 103 | (no docstring) |
+| `case_value(value, path)` | function | 116 | Apply the same limits to case values and numeric text after decoding. |
+| `parse_cases(document) -> dict` | function | 127 | (no docstring) |
+| `load_rules(path) -> dict` | function | 159 | (no docstring) |
+| `load_cases(path) -> dict` | function | 163 | (no docstring) |
+
+## gnd.question_values — `src/gnd/question_values.py`
+Components: check.question_rules
+Typed comparison and population-local resolution of external question keys.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Domain` | class | 45 | One declared player, with external key lookups scoped to one population. |
+| `Domain.components(self, value, path)` | method | 55 | (no docstring) |
+| `Domain.supplied(self, value, path)` | method | 63 | (no docstring) |
+| `Domain.index_members(self, player, model, population)` | method | 71 | Match equivalent case spellings to the identities used by ordinary joins. |
+| `Domain.member(self, value, path)` | method | 81 | (no docstring) |
+| `Domain.members(self, values, path)` | method | 89 | Deduplicate by typed value, batch by the identity and spelling actually injected. |
+| `Domain.produced(self, value)` | method | 104 | (no docstring) |
+| `Domain.resolve(self, population, budget)` | method | 111 | (no docstring) |
+| `domain_for(model, index, players, player, protected) -> Domain` | function | 144 | (no docstring) |
+
+## gnd.questionrules — `src/gnd/questionrules.py`
+Components: check.question_rules
+Check question cases on an isolated model extension using the ordinary checker.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Bound` | class | 146 | Bind once. Population-specific identities and set evaluations belong to one answer call. |
+| `Bound.answer(self, population, cases) -> list[dict]` | method | 230 | Evaluate already parsed cases, preserving their order and the caller’s population. |
+| `check(model, rules, population, cases) -> tuple[dict, int]` | function | 349 | Read four files and return the complete bounded report with its coverage exit code. |
+| `run(model, rules, population, cases)` | function | 366 | Translate input errors without printing an answer or quoting population values. |
 
 ## gnd.rai_import — `src/gnd/rai_import.py`
 Components: model.rai_import

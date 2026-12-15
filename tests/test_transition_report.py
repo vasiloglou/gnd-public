@@ -46,13 +46,49 @@ def test_a_step_verdict_may_carry_a_fact_type() -> None:
     assert verdict.fact_type == 'chain_has_threshold'
     assert verdict.direction is None
 
-@pytest.mark.parametrize(('payload', 'why'), [({'family': 'step', 'locator': '$.x', 'kind': 'precondition', 'modality': 'alethic', 'verdict': 'fail', 'message': 'm', 'reason_code': 'transition:dynamic-subject-not-functional'}, 'reason_code on a non-unchecked verdict'), ({'family': 'step', 'locator': '$.x', 'kind': 'dynamic-rule', 'modality': 'alethic', 'verdict': 'unchecked', 'message': 'm'}, 'unchecked with no reason_code'), ({'family': 'step', 'locator': '$.x', 'kind': 'precondition', 'modality': 'alethic', 'verdict': 'fail', 'message': 'm', 'direction': 'undeclared-assert'}, 'direction on a non-frame family')])
-def test_the_payload_schema_enforces_the_same_two_invariants(payload: dict[str, Any], why: str) -> None:
+
+@pytest.mark.parametrize("report", ["legacy_reference_report", "temporal_admission_report"])
+@pytest.mark.parametrize("site", ["pre_snapshot_verdicts", "steps", "frame_verdicts"])
+@pytest.mark.parametrize("invalid", [
+    pytest.param({"reason_code": "transition:dynamic-subject-not-functional"}, id="reason-on-fail"),
+    pytest.param({"verdict": "unchecked"}, id="unchecked-without-reason"),
+    pytest.param({"direction": "undeclared-assert"}, id="direction-on-step"),
+    pytest.param({"family": "frame"}, id="frame-without-direction"),
+])
+def test_the_payload_schema_enforces_the_same_two_invariants(
+    report: str, site: str, invalid: dict[str, str],
+) -> None:
     schema = load_report_schema()
-    schema = schema.get('$defs', {}).get('legacy_reference_report', schema)
-    verdict_schema = schema['properties']['transition']['oneOf'][1]['properties']['frame_verdicts']['oneOf'][1]['items']
+    # Keep the document root so local references resolve in both report versions.
+    validator = Draft202012Validator(schema).evolve(
+        schema=schema["$defs"][report]["properties"]["transition"]
+    )
+    verdict = {
+        "family": "step", "locator": "$.x", "kind": "precondition",
+        "modality": "alethic", "verdict": "fail", "message": "m",
+    }
+    step = {"index": 1, "operation": "move", "bindings": {}, "verdicts": [], "intermediate": {}}
+    walk = {
+        "evaluated": True,
+        "model_digest": None,
+        "operations_digest": None,
+        "pre_digest": None,
+        "pre_snapshot": {},
+        "pre_snapshot_verdicts": [],
+        "steps": [step],
+        "frame_grading": None,
+        "frame_verdicts": [],
+        "post_snapshot": {},
+    }
+    if site == "steps":
+        step["verdicts"] = [verdict]
+    else:
+        walk[site] = [verdict]
+    validator.validate(walk)
+    verdict.update(invalid)
     with pytest.raises(ValidationError):
-        Draft202012Validator(verdict_schema).validate(payload)
+        validator.validate(walk)
+
 
 def test_a_v1_model_an_absent_section_and_an_empty_one_share_one_digest() -> None:
     empty = transition.operations_digest([])

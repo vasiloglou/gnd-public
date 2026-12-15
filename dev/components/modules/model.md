@@ -134,20 +134,20 @@ Model loading with two-layer validation.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2129 | Do the roles the SUBJECT BINDS determine at most one value? |
-| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2846 | Present legacy sugar and every explicit clause without changing model bytes. |
-| `AggregateAnalysis` | class | 3018 | The one shared, total interpretation of a structured aggregate. |
-| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3032 | Analyze an aggregate without assuming schema-valid input. |
-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3309 | Use the one aggregate policy walk with declared body-role primitives. |
-| `body_components(rule) -> list[frozenset[str]]` | function | 3330 | The connected components of a rule body's join graph, canonically ordered. |
-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3390 | Fact type -> the fact types its rule reads. |
-| `DerivationEdge` | class | 3409 | (no docstring) |
-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3417 | Keep every labelled atom edge, including duplicate and mixed edges. |
-| `DerivationClassification` | class | 3441 | One structured fact type's stability under the declared operations. |
-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3454 | Return asserted leaves beneath one structured head, failing closed. |
-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3545 | Classify every structured fact type against every operation touch. |
-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3672 | SCC-condensed, dependency-first deterministic structured strata. |
-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4804 | Run every layer-2 semantic rule over a parsed model document. |
+| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2185 | Do the roles the SUBJECT BINDS determine at most one value? |
+| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2902 | Present legacy sugar and every explicit clause without changing model bytes. |
+| `AggregateAnalysis` | class | 3074 | The one shared, total interpretation of a structured aggregate. |
+| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3092 | Analyze an aggregate without assuming schema-valid input. |
+| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3369 | Use the one aggregate policy walk with declared body-role primitives. |
+| `body_components(rule) -> list[frozenset[str]]` | function | 3390 | The connected components of a rule body's join graph, canonically ordered. |
+| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3450 | Fact type -> the fact types its rule reads. |
+| `DerivationEdge` | class | 3469 | (no docstring) |
+| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3477 | Keep every labelled atom edge, including duplicate and mixed edges. |
+| `DerivationClassification` | class | 3501 | One structured fact type's stability under the declared operations. |
+| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3514 | Return asserted leaves beneath one structured head, failing closed. |
+| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3605 | Classify every structured fact type against every operation touch. |
+| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3732 | SCC-condensed, dependency-first deterministic structured strata. |
+| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4878 | Run every layer-2 semantic rule over a parsed model document. |
 
 ## gnd.model.flattening — `src/gnd/model/flattening.py`
 Components: model.loading

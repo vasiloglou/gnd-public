@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 import json
 import math
 import re
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -444,16 +445,75 @@ def _rule_depends_on(doc: dict[str, Any]) -> list[ValidationIssue]:
     return issues
 
 
+def _reading_order_hint(
+    parts: list[tuple[str, str]],
+    roles: list[dict[str, Any]],
+    spellings: dict[str, set[str]],
+) -> str:
+    """Suggest a permutation only if every placeholder can claim a distinct role."""
+    remaining: dict[str, str] = {}
+    for role in roles:
+        name, kind = role.get("role_name"), role.get("object_type")
+        if (not isinstance(name, str) or name in remaining
+                or not isinstance(kind, str) or kind not in spellings):
+            return ""
+        remaining[name] = kind
+
+    # Reserve named roles before assigning unqualified occurrences of the same type.
+    for label, qualifier in parts:
+        if qualifier:
+            kind = remaining.pop(qualifier, None)
+            if kind is None or label not in spellings[kind]:
+                return ""
+
+    # An id and a display name can normalize to the same label across types.
+    # Resolve unique matches first and avoid guessing between competing types.
+    names: dict[str, list[str]] = {}
+    for name, kind in reversed(remaining.items()):
+        names.setdefault(kind, []).append(name)
+    candidates: dict[str, set[str]] = {}
+    for kind in names:
+        for label in spellings[kind]:
+            candidates.setdefault(label, set()).add(kind)
+    available = Counter(remaining.values())
+    pending = Counter(label for label, qualifier in parts if not qualifier)
+    resolved = {}
+    ready = [label for label in pending if len(candidates.get(label, ())) == 1]
+    while ready:
+        label = ready.pop()
+        if not candidates[label]:
+            return ""
+        kind, = candidates[label]
+        resolved[label] = kind
+        available[kind] -= pending.pop(label)
+        if available[kind] < 0:
+            return ""
+        if not available[kind]:
+            for alias in spellings[kind]:
+                candidates[alias].remove(kind)
+                if alias in pending and len(candidates[alias]) == 1:
+                    ready.append(alias)
+    if pending:
+        return ""
+    order = [qualifier or names[resolved[label]].pop() for label, qualifier in parts]
+    return ". The placeholders are out of order. Suggested role order: " + ", ".join(order)
+
+
 def _rule_reading_placeholders(doc: dict[str, Any]) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
-    object_types = {
-        str(object_type.get("id")): object_type
-        for object_type in doc.get("object_types") or []
-        if object_type.get("id") is not None
-    }
 
     def normalize(label: str) -> str:
         return "".join(character for character in label.casefold() if character.isalnum())
+
+    def placeholder_parts(placeholder: str) -> tuple[str, str]:
+        label, _, qualifier = placeholder[1:-1].partition(":")
+        return normalize(label), qualifier.strip()
+
+    spellings = {
+        str(item["id"]): {normalize(str(item["id"])), normalize(str(item.get("name", item["id"])))}
+        for item in doc.get("object_types") or []
+        if item.get("id") is not None
+    }
 
     for fact_type in doc.get("fact_types") or []:
         fact_type_id = fact_type.get("id", "?")
@@ -472,23 +532,19 @@ def _rule_reading_placeholders(doc: dict[str, Any]) -> list[ValidationIssue]:
                 )
             )
             continue
-        for index, (placeholder, role) in enumerate(zip(placeholders, roles, strict=True)):
+        parts = [placeholder_parts(placeholder) for placeholder in placeholders]
+        for index, ((label, _), role) in enumerate(zip(parts, roles, strict=True)):
             object_type_id = str(role.get("object_type"))
-            object_type = object_types.get(object_type_id)
-            if object_type is None:
+            if object_type_id not in spellings:
                 continue  # semantic:role-ref owns undeclared object types
-            label = placeholder[1:-1].partition(":")[0].strip()
-            expected = {
-                normalize(object_type_id),
-                normalize(str(object_type.get("name", object_type_id))),
-            }
-            if normalize(label) not in expected:
+            if label not in spellings[object_type_id]:
                 issues.append(
                     ValidationIssue(
                         path=f"$.fact_types[id={fact_type_id}].reading",
                         message=(
-                            f"reading placeholder {placeholder!r} at position {index} does "
+                            f"reading placeholder {placeholders[index]!r} at position {index} does "
                             f"not name role {index}'s object type '{object_type_id}'"
+                            + _reading_order_hint(parts, roles, spellings)
                         ),
                         rule_id="semantic:reading-placeholders",
                     )
@@ -3029,6 +3085,10 @@ class AggregateAnalysis:
     issue: str | None = None
 
 
+def _is_comparison_list(where: object) -> bool:
+    return isinstance(where, list) and all(isinstance(item, dict) for item in where)
+
+
 def analyze_aggregate(
     rule: object,
     variable_primitives: Mapping[str, str],
@@ -3160,7 +3220,7 @@ def analyze_aggregate(
                 "semantic:aggregate-head-scope",
             )
     where = rule.get("where", [])
-    if not isinstance(where, list) or any(not isinstance(item, dict) for item in where):
+    if not _is_comparison_list(where):
         return AggregateAnalysis(
             function,
             aggregate.get("of"),
@@ -3858,6 +3918,14 @@ def _rule_derivation_rule_shape(doc: dict[str, Any]) -> list[ValidationIssue]:
     return issues
 
 
+_AGGREGATE_WHERE_HINT = (
+    ". In an aggregate rule, where runs after the aggregate and can read only "
+    "group variables and the aggregate result. To filter inputs, use two rules: "
+    "filter in a lower derived fact type, then aggregate over it. "
+    "See “Exact aggregates in derivation bodies” in the format reference."
+)
+
+
 def _aggregate_issues(doc: dict[str, Any], *, rule_id: str) -> list[ValidationIssue]:
     """Project one named result from the shared aggregate analysis."""
     issues: list[ValidationIssue] = []
@@ -3865,10 +3933,13 @@ def _aggregate_issues(doc: dict[str, Any], *, rule_id: str) -> list[ValidationIs
         analysis = analyze_declared_aggregate(doc, rule)
         if analysis is None or analysis.issue != rule_id:
             continue
+        message = f"aggregate is invalid: {analysis.issue}"
+        if rule_id == "semantic:aggregate-where-scope" and _is_comparison_list(rule.get("where")):
+            message += _AGGREGATE_WHERE_HINT
         issues.append(
             ValidationIssue(
                 path=f"{path}.aggregate",
-                message=f"aggregate is invalid: {analysis.issue}",
+                message=message,
                 rule_id=rule_id,
             )
         )
@@ -4213,10 +4284,13 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
                 if unbound:
                     issue = "semantic:derivation-term-unbound"
                 if issue is not None:
+                    message = f"where term is invalid: {issue}"
+                    if unbound and aggregate is not None:
+                        message += _AGGREGATE_WHERE_HINT
                     issues.append(
                         ValidationIssue(
                             path=f"{path}.where[{index}].{side}",
-                            message=f"where term is invalid: {issue}",
+                            message=message,
                             rule_id=issue,
                         )
                     )

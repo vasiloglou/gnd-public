@@ -805,11 +805,13 @@ def _settled(need, clause, other, theirs, given, merged, parent, members):
             names[root] = choices.pop() if len(choices) == 1 else None
         else:
             names[root] = f"$m{len(names)}"
-            shared_values = {given[part] for part in parts}
+            # A reference value can be a composite. Use the same equality as
+            # reference fitting, retaining the original wire value for evaluation.
+            shared_values = {_token(given[part]): given[part] for part in parts}
             if len(shared_values) > 1:
                 return None
             if shared_values:
-                values[names[root]] = shared_values.pop()
+                values[names[root]] = next(iter(shared_values.values()))
         return names[root]
 
     result = []
@@ -1178,9 +1180,8 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
         for reference in context._populations:
             for fact_type, rows in reference.facts.items():
                 shape.reference[fact_type] = list(rows)
-    from gnd.discover.output import candidate_text
 
-    declarations = TemporaryDeclarations(model, loaded, render=candidate_text)
+    declarations = TemporaryDeclarations(model, loaded)
     taken = declarations.taken
     # Every need is read against the model before any is checked: a later need the model refuses
     # refuses the file, whatever its place.

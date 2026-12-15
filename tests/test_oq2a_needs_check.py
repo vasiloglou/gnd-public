@@ -1930,3 +1930,23 @@ def test_semiderived_probe_uses_only_stored_inputs(tmp_path, filtered):
     report, code = _lending(tmp_path, item, model=model)
     expected = _evidence("dates", "unchecked", reason="clause 1: cannot unfold loan_deadline with where")
     assert (code, report["needs"]) == ((4, [expected]) if filtered else (0, [_evidence("dates")]))
+
+
+def test_neighbours_share_a_composite_reference_identity(tmp_path):
+    model = copy.deepcopy(LENDING)
+    number = next(obj for obj in model["object_types"] if obj["id"] == "loan_number")
+    del number["primitive"]
+    number["components"] = {"branch": "String", "sequence": "Integer"}
+    ref = _write(tmp_path.resolve(), "fixed.json", {
+        "population": {"model": "model.orm.yaml", "model_id": model["model_id"],
+                       "source": "fixture", "covers": ["loan_by_member"]},
+        "facts": {"loan_by_member": [{"loan": {"branch": "west", "sequence": 9}, "member": "S"}]},
+    })
+    model["reference_populations"] = [{"id": "fixed", "path": ref.name, "fact_types": ["loan_by_member"],
+                                       "sha256": case.sha256_file(ref)}]
+    parts = [_part("loan", parameter=True), _part("member")]
+    body = [_atom("loan_by_member", loan="$l", member="$m")]
+    items = [_need("by-" + grain, body, head={"loan": "$l", "member": "$m"}, grain=grain, parts=parts)
+             for grain in ("loan", "member")]
+    report, code = _lending(tmp_path, *items, model=model)
+    assert (code, report["counts"]) == (0, {"pass": 2})

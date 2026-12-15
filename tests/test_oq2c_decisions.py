@@ -1225,3 +1225,30 @@ def test_p3_legacy_partial_log_must_match_the_decided_rule(tmp_path):
     before = _snapshot(root.parent)
     assert decisions.run(root, request)[0] == 3
     assert _snapshot(root.parent) == before
+
+
+def test_failed_staging_write_removes_partial_bytes(tmp_path, monkeypatch):
+    import errno
+    import os
+    from contextlib import contextmanager
+
+    root = _copy(tmp_path, CONFORMING)
+    before = _snapshot(root.parent)
+    original = os.fdopen
+
+    @contextmanager
+    def interrupted(fd, mode):
+        with original(fd, mode) as stream:
+            class Broken:
+                def write(self, data):
+                    stream.write(data[:7])
+                    stream.flush()
+                    raise OSError(errno.ENOSPC, "full disk")
+
+            yield Broken()
+
+    monkeypatch.setattr(os, "fdopen", interrupted)
+    with pytest.raises(OSError) as error:
+        decisions._validate_staged(root, {"version": 5}, None, None)
+    assert error.value.errno == errno.ENOSPC
+    assert _snapshot(root.parent) == before

@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from gnd.datafile import candidate_text
 from gnd.model import (
     MAX_MODEL_BYTES,
     Model,
+    json_document,
     load_model_bytes,
     load_model_bytes_composed,
     parse_model_document,
@@ -61,16 +63,16 @@ def _sequence(value: Any, path: str, most: int, least: int = 1) -> list:
 class TemporaryDeclarations:
     """Recompose the authored root only. Included declarations retain their own origins."""
 
-    def __init__(self, path: str | Path, model: Model, *, render=json.dumps):
+    def __init__(self, path: str | Path, model: Model):
         self.path = Path(path).absolute()
         index = ModelIndex.for_model(model)
         self.taken = set(index.role_object_types()) | set(index.object_types_by_id())
         self.taken.update(str(c["id"]) for _, c, _ in index.iter_constraints_shared() if c.get("id"))
         self.composed = bool(model.includes or model.reference_populations)
-        self.render = render if model.includes and self.path.suffix != ".json" else json.dumps
+        self.render = candidate_text if model.includes and self.path.suffix != ".json" else json.dumps
         if model.includes:
             data = read_bytes_bounded(path, max_bytes=MAX_MODEL_BYTES)
-            self.root = parse_model_document(data, source=path)
+            self.root = json_document(parse_model_document(data, source=path), refuse=False)
         else:
             self.root = model.model_dump(mode="json", exclude_none=True, exclude_unset=True, exclude={"warnings"})
 

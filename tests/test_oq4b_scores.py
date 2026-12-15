@@ -1012,6 +1012,9 @@ def test_case_keys_only_on_accepted_population(shop, tmp_path, codes, monkeypatc
     rules = _one_rule(_fact(model, "voucher_customer"), {"v": "voucher"})
     shop.update(model=write(tmp_path / "m.json", model), expected=write(tmp_path / "gold.json", pop),
                 rules=write(tmp_path / "r.json", rules), cases=_cases(tmp_path, _ask([{"v": key}])))
+    # A well-typed but unresolved answer key invalidates the case.
+    other = {**key, "voucher_code": {"code": "other"}}
+    score(shop, extracted=shop["expected"], cases=_cases(tmp_path, _ask([{"v": other}]), name="missing.json"), code=3)
     facts["voucher_customer"].append({"voucher": "two", "customer": "AC-10"})
     facts["voucher_code"].extend({"voucher": "two", "code": code} for code in codes)
     path = write(tmp_path / "raw.json", pop)
@@ -1072,7 +1075,10 @@ def test_zero_denominators_precede_withholding(shop, tmp_path, side, problem):
         _fact(model, "hire_has_charge")["redact"] = True
         shop["model"] = write(tmp_path / "m.json", model)
     score(shop, code=1)
-    score(shop, code=3, **{side: empty})
+    # A visible empty selector proves zero expected units. On the raw side,
+    # a protected relation can still supply otherwise invisible instances.
+    withheld = side == "extracted" and problem == "protected"
+    score(shop, code=1 if withheld else 3, **{side: empty})
 
 
 def test_source_denominator_requires_one_common_subject(shop, tmp_path):
@@ -1161,3 +1167,43 @@ def test_known_subtype_membership_is_part_of_description(shop, tmp_path, member)
     pop["facts"]["extended"] = [{"lease": {"$opaque": "PRIVATE"}}]
     for mode in ("customer", "internal"):
         score(shop, extracted=write(path, pop), mode=mode, code=1)
+
+
+@pytest.mark.parametrize("mode", ["customer", "internal"])
+@pytest.mark.parametrize("side", ["expected", "extracted"])
+def test_protected_rows_cannot_establish_a_denominator(shop, tmp_path, mode, side):
+    from test_oq4a_question_rules import _fact
+
+    model, pop = case.load_yaml(MODEL), case.load_json(HIRES)
+    _fact(model, "hire_of_tool")["redact"] = True
+    shop["model"] = write(tmp_path / "model.json", model)
+    if side == "extracted":
+        pop["facts"] = {}
+    refusals = []
+    for rows in ([], [{"hire": "H-1", "tool": "PRIVATE"}]):
+        pop["facts"]["hire_of_tool"] = rows
+        shop[side] = write(tmp_path / "candidate.json", pop)
+        result = case.gnd("--disclosure", mode, *arguments(**shop))
+        assert result.returncode == 1 and not result.stdout and b"PRIVATE" not in result.stderr
+        refusals.append(result.stderr)
+    assert refusals[0] == refusals[1]
+
+
+def test_composed_yaml_root_with_a_provenance_date(shop, tmp_path):
+    from datetime import date
+
+    from gnd.discover.output import candidate_text
+
+    model = case.load_yaml(MODEL)
+    owned = model["fact_types"].pop(0)
+    owned["constraints"][0]["provenance"]["recorded"] = date(2026, 3, 2)
+    included = write(tmp_path / "included.json", model)
+    root = tmp_path / "root.orm.yaml"
+    root.write_text(candidate_text({
+        "version": 5, "model_id": model["model_id"], "source": model["source"],
+        "object_types": [], "fact_types": [owned],
+        "includes": [{"id": "shop", "path": included.name, "sha256": case.sha256_file(included)}],
+    }), encoding="utf-8")
+    assert case.gnd("validate", root).returncode == 0
+    assert case.gnd("rules", "check", root, RULES, "--population", HIRES, "--cases", CASES).returncode == 0
+    assert score(shop, model=root)["scores"] == ONE

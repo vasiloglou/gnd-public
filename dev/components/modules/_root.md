@@ -455,12 +455,13 @@ One guarded reader for the small data files GND takes from a host or an agent.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DataFileError` | class(ValueError) | 18 | A data file that is too large or is not a YAML or JSON document this reader accepts. |
-| `plain(value, *, explicit_strings) -> Any` | function | 22 | VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones. |
-| `parse_failures() -> tuple[type[BaseException], ...]` | function | 61 | The ways the guarded reader, or a YAML tag's constructor under it, can fail on bytes it does not accept. |
-| `parse_data(data, *, source, max_bytes, explicit_strings) -> Any` | function | 68 | The document in DATA as plain data; raises DataFileError. |
-| `load_model_file(path) -> Any` | function | 81 | The model at PATH, composed and validated; bytes the reader cannot parse raise ModelLoadError, never another class. |
-| `read_data_file(path, *, max_bytes, explicit_strings) -> Any` | function | 103 | The document at PATH as plain data, read under MAX_BYTES; raises DataFileError. |
+| `DataFileError` | class(ValueError) | 22 | A data file that is too large or is not a YAML or JSON document this reader accepts. |
+| `candidate_text(document) -> str` | function | 34 | JSON is a YAML subset; the shipped proposal fixtures carry the same form. |
+| `plain(value, *, explicit_strings) -> Any` | function | 63 | VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones. |
+| `parse_failures() -> tuple[type[BaseException], ...]` | function | 102 | The ways the guarded reader, or a YAML tag's constructor under it, can fail on bytes it does not accept. |
+| `parse_data(data, *, source, max_bytes, explicit_strings) -> Any` | function | 109 | The document in DATA as plain data; raises DataFileError. |
+| `load_model_file(path) -> Any` | function | 122 | The model at PATH, composed and validated; bytes the reader cannot parse raise ModelLoadError, never another class. |
+| `read_data_file(path, *, max_bytes, explicit_strings) -> Any` | function | 144 | The document at PATH as plain data, read under MAX_BYTES; raises DataFileError. |
 
 ## gnd.decisions — `src/gnd/decisions.py`
 Components: check.decisions
@@ -475,8 +476,8 @@ The confirmation gate: an owner's decisions on the rules an unattended root prop
 | `proposal_ids(root) -> list[dict[str, Any]]` | function | 421 | Every proposal the root at ROOT owns, standing keeps included. |
 | `root_changes(root) -> list[tuple[str, str]]` | function | 426 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
 | `pending_rules(root) -> list[dict[str, Any]]` | function | 445 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
-| `decide(root, decisions) -> dict[str, Any]` | function | 789 | Apply a validated decision, or finish its interrupted publication with the same input. |
-| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 858 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
+| `decide(root, decisions) -> dict[str, Any]` | function | 793 | Apply a validated decision, or finish its interrupted publication with the same input. |
+| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 862 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.declared_adapter — `src/gnd/declared_adapter.py`
 Components: agent.declared_adapter
@@ -902,11 +903,11 @@ Typed needs files and the round-trip check of a need's binding.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `parse_needs(document) -> dict[str, Any]` | function | 125 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
-| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 977 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
-| `load_needs(path) -> dict[str, Any]` | function | 1139 | The needs file at PATH, read under the size cap; raises NeedsError. |
-| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1151 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
-| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1312 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
-| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1372 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
+| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 979 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
+| `load_needs(path) -> dict[str, Any]` | function | 1141 | The needs file at PATH, read under the size cap; raises NeedsError. |
+| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1153 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
+| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1313 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
+| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1373 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -1053,9 +1054,9 @@ Shared input shapes and temporary model declarations for needs and question rule
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ShapeError` | class(ValueError) | 22 | An input file this reader refuses, with the JSON path of the fault. |
-| `TemporaryDeclarations` | class | 61 | Recompose the authored root only. Included declarations retain their own origins. |
-| `TemporaryDeclarations.load(self, facts, objects) -> Model` | method | 77 | (no docstring) |
+| `ShapeError` | class(ValueError) | 24 | An input file this reader refuses, with the JSON path of the fault. |
+| `TemporaryDeclarations` | class | 63 | Recompose the authored root only. Included declarations retain their own origins. |
+| `TemporaryDeclarations.load(self, facts, objects) -> Model` | method | 79 | (no docstring) |
 
 ## gnd.question_inputs — `src/gnd/question_inputs.py`
 Components: check.question_rules
@@ -1238,7 +1239,7 @@ Project raw asserted populations to complete typed descriptions and source cells
 | `Observations` | class | 20 | (no docstring) |
 | `Projection` | class | 33 | Bind selectors to a single subject position. Never join alternative values. |
 | `Projection.subjects(self, population, protected, *, expected)` | method | 108 | Establish known memberships and reject provably empty denominators. |
-| `Projection.describe(self, side)` | method | 158 | A local ID groups facts within a side. Only typed neighbor keys cross sides. |
+| `Projection.describe(self, side)` | method | 160 | A local ID groups facts within a side. Only typed neighbor keys cross sides. |
 
 ## gnd.score_policy — `src/gnd/score_policy.py`
 Components: check.scoring

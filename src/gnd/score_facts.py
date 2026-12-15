@@ -130,13 +130,15 @@ class Projection:
                 include(player, value)
         for name, anchors in self.anchors.items():
             players = self.players[name]
+            # Even the absence of a protected row is unavailable evidence.
+            if name not in covered or name in protected:
+                if any(players[anchor] in self.members for anchor in anchors):
+                    incomplete = True
+                continue
             rows = population.facts.get(name, ())
             self.budget.work(len(rows) * len(anchors) * (len(players) + 1))
             for anchor in anchors:
                 if players[anchor] in self.members:
-                    if name not in covered or (name in protected and rows):
-                        incomplete = True
-                        continue
                     for row in rows:
                         include(players[anchor], row[anchor])
 
@@ -144,10 +146,10 @@ class Projection:
         # or an unreadable identity cannot establish an empty set.
         candidates = None if incomplete else descriptions.keys()
         if expected:
-            for name in {name for name, _ in self.source} & covered:
+            for name in {name for name, _ in self.source} & (covered - protected):
                 anchor, = self.anchors[name]
                 rows = population.facts.get(name, ())
-                if (name in protected and rows) or any(acceptance._opaque(r[anchor]) for r in rows):
+                if any(acceptance._opaque(r[anchor]) for r in rows):
                     continue
                 subjects = {identity_key(r[anchor]) for r in rows}
                 candidates = subjects if candidates is None else candidates & subjects

@@ -709,11 +709,11 @@ def _validate_staged(root: Path, document: dict[str, Any], pin: dict[str, Any] |
     from gnd.datafile import load_model_file
 
     prefix = f".decide-staging-{secrets.token_hex(8)}-"
-    staged_root = root.with_name(prefix + root.name)
+    staged_root = root.with_name(prefix + "root.orm.json")
     files = []
     staged = document
     if pin is not None:
-        staged_reviewed = root.with_name(prefix + reviewed_paths(root)[0].name)
+        staged_reviewed = root.with_name(prefix + "reviewed.orm.json")
         files.append((staged_reviewed, reviewed_bytes))
         staged = {**document, "includes": [{**entry, "path": staged_reviewed.name} if entry is pin else entry
                                            for entry in document["includes"]]}
@@ -721,9 +721,13 @@ def _validate_staged(root: Path, document: dict[str, Any], pin: dict[str, Any] |
     created: list[tuple[Path, bytes]] = []
     try:
         for path, data in files:
-            with path.open("xb") as stream:   # refuses a name that exists: that file is not this call's
-                stream.write(data)
-                created.append((path, data))
+            # Publish only complete bytes at a fresh name. The publisher
+            # owns cleanup of its private scratch file on a failed write.
+            try:
+                safefs.artifact_publish_leaf_atomic(path.parent, path.name, data)
+            except ArtifactError as error:
+                raise safefs.InstallError("cannot safely stage a decision") from error
+            created.append((path, data))
         return load_model_file(staged_root)
     finally:
         for path, data in created:

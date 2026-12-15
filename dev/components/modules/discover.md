@@ -96,15 +96,14 @@ The two outputs of ``gnd discover``: the evolve proposal and the report (IK4 §6
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `canonical_bytes(document) -> bytes` | function | 35 | (no docstring) |
-| `induced(candidate, *, version, digest, ref) -> dict[str, Any]` | function | 40 | The candidate as an induced, proposed, deontic constraint (IK2 envelope). |
-| `operations(constraints, *, included_hosts) -> tuple[EvolutionOperation, ...]` | function | 58 | (no docstring) |
-| `add_operations(constraints, *, prefix, included_hosts) -> tuple[EvolutionOperation, ...]` | function | 63 | One ADD operation per (host fact type or None for the top level, constraint). |
-| `candidate_document(before, ops) -> dict[str, Any]` | function | 90 | (no docstring) |
-| `candidate_text(document) -> str` | function | 102 | JSON is a YAML subset; the shipped proposal fixtures carry the same form. |
-| `proposal(*, model_bytes, document, ops, actor, requested_at, population_name, origin, prefix, ratio…` | function | 131 | (no docstring) |
-| `write(path, data) -> None` | function | 159 | Write one output; a symbolic link at ``path`` is refused, never followed. |
-| `render_text(report) -> str` | function | 166 | (no docstring) |
+| `canonical_bytes(document) -> bytes` | function | 34 | (no docstring) |
+| `induced(candidate, *, version, digest, ref) -> dict[str, Any]` | function | 39 | The candidate as an induced, proposed, deontic constraint (IK2 envelope). |
+| `operations(constraints, *, included_hosts) -> tuple[EvolutionOperation, ...]` | function | 57 | (no docstring) |
+| `add_operations(constraints, *, prefix, included_hosts) -> tuple[EvolutionOperation, ...]` | function | 62 | One ADD operation per (host fact type or None for the top level, constraint). |
+| `candidate_document(before, ops) -> dict[str, Any]` | function | 89 | (no docstring) |
+| `proposal(*, model_bytes, document, ops, actor, requested_at, population_name, origin, prefix, ratio…` | function | 93 | (no docstring) |
+| `write(path, data) -> None` | function | 121 | Write one output; a symbolic link at ``path`` is refused, never followed. |
+| `render_text(report) -> str` | function | 128 | (no docstring) |
 
 ## gnd.discover.service — `src/gnd/discover/service.py`
 Components: discover.service

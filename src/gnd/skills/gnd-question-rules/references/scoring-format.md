@@ -129,10 +129,15 @@ comparison cannot recover a join the evaluator did not make.
 
 Validate declarations, selectors, populations, links and typed case inputs
 before running acceptance. Resolve case keys and set members only on the
-accepted extraction. Require coverage for the scored relations and
+accepted extraction. An external key in a parameter or expected answer
+must resolve unambiguously there. A missing or ambiguous key makes the
+case invalid (exit 3). A resolved key with a missing answer row earns
+zero credit for the case. Require coverage for the scored relations and
 their identifying evidence. Both disclosure modes withhold the whole
 grade on protected evidence, opaque inputs needed for comparison,
 inexpressible cases, unavailable results or a refused accepted view.
+Only visible evidence can establish an empty denominator. A protected
+relation cannot establish one, even when it has no rows.
 
 Allow 1 MiB each for the specification, score report and attachment.
 The rules and acceptance limits both apply, including their separate

@@ -27,16 +27,18 @@ Model loading with two-layer validation.
 
 ## gnd.model._authoring — `src/gnd/model/_authoring.py`
 Components: model.loading
-Expand opt-in authoring forms before validating a single source document.
+Expand opt-in authoring forms and explain errors in authored readings.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DefaultOrigin` | class | 14 | (no docstring) |
-| `iter_constraint_lists(document)` | function | 29 | Yield ordinary rule lists with both schema-index and semantic-selector locations. |
-| `default_origins(document)` | function | 53 | (no docstring) |
-| `default_hint(path, document)` | function | 69 | (no docstring) |
-| `explain_defaults(issues, document)` | function | 73 | (no docstring) |
-| `expand(document, source, byte_limit)` | function | 121 | (no docstring) |
+| `DefaultOrigin` | class | 16 | (no docstring) |
+| `iter_constraint_lists(document)` | function | 31 | Yield ordinary rule lists with both schema-index and semantic-selector locations. |
+| `default_origins(document)` | function | 55 | (no docstring) |
+| `default_hint(path, document)` | function | 71 | (no docstring) |
+| `explain_defaults(issues, document)` | function | 75 | (no docstring) |
+| `expand(document, source, byte_limit)` | function | 123 | (no docstring) |
+| `reading_spellings(object_types) -> dict[str, set[str]]` | function | 174 | Index the normalized type ids and display names accepted in fact readings. |
+| `reading_placeholder_error(fact_type_id, placeholders, roles, spellings) -> str \| None` | function | 186 | Report the first positional error and a verified reordering if available. |
 
 ## gnd.model._documents — `src/gnd/model/_documents.py`
 Components: model.json_document
@@ -134,20 +136,20 @@ Model loading with two-layer validation.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2129 | Do the roles the SUBJECT BINDS determine at most one value? |
-| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2846 | Present legacy sugar and every explicit clause without changing model bytes. |
-| `AggregateAnalysis` | class | 3018 | The one shared, total interpretation of a structured aggregate. |
-| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3032 | Analyze an aggregate without assuming schema-valid input. |
-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3309 | Use the one aggregate policy walk with declared body-role primitives. |
-| `body_components(rule) -> list[frozenset[str]]` | function | 3330 | The connected components of a rule body's join graph, canonically ordered. |
-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3390 | Fact type -> the fact types its rule reads. |
-| `DerivationEdge` | class | 3409 | (no docstring) |
-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3417 | Keep every labelled atom edge, including duplicate and mixed edges. |
-| `DerivationClassification` | class | 3441 | One structured fact type's stability under the declared operations. |
-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3454 | Return asserted leaves beneath one structured head, failing closed. |
-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3545 | Classify every structured fact type against every operation touch. |
-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3672 | SCC-condensed, dependency-first deterministic structured strata. |
-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4804 | Run every layer-2 semantic rule over a parsed model document. |
+| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2095 | Do the roles the SUBJECT BINDS determine at most one value? |
+| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2812 | Present legacy sugar and every explicit clause without changing model bytes. |
+| `AggregateAnalysis` | class | 2984 | The one shared, total interpretation of a structured aggregate. |
+| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3002 | Analyze an aggregate without assuming schema-valid input. |
+| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3279 | Use the one aggregate policy walk with declared body-role primitives. |
+| `body_components(rule) -> list[frozenset[str]]` | function | 3300 | The connected components of a rule body's join graph, canonically ordered. |
+| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3360 | Fact type -> the fact types its rule reads. |
+| `DerivationEdge` | class | 3379 | (no docstring) |
+| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3387 | Keep every labelled atom edge, including duplicate and mixed edges. |
+| `DerivationClassification` | class | 3411 | One structured fact type's stability under the declared operations. |
+| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3424 | Return asserted leaves beneath one structured head, failing closed. |
+| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3515 | Classify every structured fact type against every operation touch. |
+| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3642 | SCC-condensed, dependency-first deterministic structured strata. |
+| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4788 | Run every layer-2 semantic rule over a parsed model document. |
 
 ## gnd.model.flattening — `src/gnd/model/flattening.py`
 Components: model.loading

@@ -66,6 +66,7 @@ from gnd.errors import (
 )
 from gnd.graphs import strongly_connected_components
 from gnd.model._authoring import load_meta_schema as _load_meta_schema
+from gnd.model._authoring import reading_placeholder_error, reading_spellings
 from gnd.model._guarded import (
     _GUARDED_LITERAL_DOMAIN_WORK,
     _guarded_alternatives,
@@ -446,54 +447,19 @@ def _rule_depends_on(doc: dict[str, Any]) -> list[ValidationIssue]:
 
 def _rule_reading_placeholders(doc: dict[str, Any]) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
-    object_types = {
-        str(object_type.get("id")): object_type
-        for object_type in doc.get("object_types") or []
-        if object_type.get("id") is not None
-    }
-
-    def normalize(label: str) -> str:
-        return "".join(character for character in label.casefold() if character.isalnum())
-
+    spellings = reading_spellings(doc.get("object_types") or [])
     for fact_type in doc.get("fact_types") or []:
         fact_type_id = fact_type.get("id", "?")
-        reading = str(fact_type.get("reading", ""))
-        placeholders = _PLACEHOLDER.findall(reading)
-        roles = fact_type.get("roles") or []
-        if len(placeholders) != len(roles):
-            issues.append(
-                ValidationIssue(
-                    path=f"$.fact_types[id={fact_type_id}].reading",
-                    message=(
-                        f"reading of '{fact_type_id}' has {len(placeholders)} placeholder(s) "
-                        f"but {len(roles)} role(s)"
-                    ),
-                    rule_id="semantic:reading-placeholders",
-                )
-            )
-            continue
-        for index, (placeholder, role) in enumerate(zip(placeholders, roles, strict=True)):
-            object_type_id = str(role.get("object_type"))
-            object_type = object_types.get(object_type_id)
-            if object_type is None:
-                continue  # semantic:role-ref owns undeclared object types
-            label = placeholder[1:-1].partition(":")[0].strip()
-            expected = {
-                normalize(object_type_id),
-                normalize(str(object_type.get("name", object_type_id))),
-            }
-            if normalize(label) not in expected:
-                issues.append(
-                    ValidationIssue(
-                        path=f"$.fact_types[id={fact_type_id}].reading",
-                        message=(
-                            f"reading placeholder {placeholder!r} at position {index} does "
-                            f"not name role {index}'s object type '{object_type_id}'"
-                        ),
-                        rule_id="semantic:reading-placeholders",
-                    )
-                )
-                break
+        placeholders = _PLACEHOLDER.findall(str(fact_type.get("reading", "")))
+        message = reading_placeholder_error(
+            fact_type_id, placeholders, fact_type.get("roles") or [], spellings
+        )
+        if message:
+            issues.append(ValidationIssue(
+                path=f"$.fact_types[id={fact_type_id}].reading",
+                message=message,
+                rule_id="semantic:reading-placeholders",
+            ))
     return issues
 
 
@@ -3029,6 +2995,10 @@ class AggregateAnalysis:
     issue: str | None = None
 
 
+def _is_comparison_list(where: object) -> bool:
+    return isinstance(where, list) and all(isinstance(item, dict) for item in where)
+
+
 def analyze_aggregate(
     rule: object,
     variable_primitives: Mapping[str, str],
@@ -3160,7 +3130,7 @@ def analyze_aggregate(
                 "semantic:aggregate-head-scope",
             )
     where = rule.get("where", [])
-    if not isinstance(where, list) or any(not isinstance(item, dict) for item in where):
+    if not _is_comparison_list(where):
         return AggregateAnalysis(
             function,
             aggregate.get("of"),
@@ -3858,6 +3828,14 @@ def _rule_derivation_rule_shape(doc: dict[str, Any]) -> list[ValidationIssue]:
     return issues
 
 
+_AGGREGATE_WHERE_HINT = (
+    ". In an aggregate rule, where runs after the aggregate and can read only "
+    "group variables and the aggregate result. To filter inputs, use two rules: "
+    "filter in a lower derived fact type, then aggregate over it. "
+    "See “Exact aggregates in derivation bodies” in the format reference."
+)
+
+
 def _aggregate_issues(doc: dict[str, Any], *, rule_id: str) -> list[ValidationIssue]:
     """Project one named result from the shared aggregate analysis."""
     issues: list[ValidationIssue] = []
@@ -3865,10 +3843,13 @@ def _aggregate_issues(doc: dict[str, Any], *, rule_id: str) -> list[ValidationIs
         analysis = analyze_declared_aggregate(doc, rule)
         if analysis is None or analysis.issue != rule_id:
             continue
+        message = f"aggregate is invalid: {analysis.issue}"
+        if rule_id == "semantic:aggregate-where-scope" and _is_comparison_list(rule.get("where")):
+            message += _AGGREGATE_WHERE_HINT
         issues.append(
             ValidationIssue(
                 path=f"{path}.aggregate",
-                message=f"aggregate is invalid: {analysis.issue}",
+                message=message,
                 rule_id=rule_id,
             )
         )
@@ -4213,10 +4194,13 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
                 if unbound:
                     issue = "semantic:derivation-term-unbound"
                 if issue is not None:
+                    message = f"where term is invalid: {issue}"
+                    if unbound and aggregate is not None:
+                        message += _AGGREGATE_WHERE_HINT
                     issues.append(
                         ValidationIssue(
                             path=f"{path}.where[{index}].{side}",
-                            message=f"where term is invalid: {issue}",
+                            message=message,
                             rule_id=issue,
                         )
                     )

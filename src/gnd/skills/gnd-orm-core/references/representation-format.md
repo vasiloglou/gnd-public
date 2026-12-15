@@ -273,7 +273,7 @@ fact_types:
 ### Field-level rules
 
 - **`id`**: required, lowercase, snake_case, unique (shared id space with object types — `semantic:id-unique`). Used by cross-fact-type role references in top-level constraints.
-- **`reading`**: required. Halpin-style mixfix template. Object placeholders `{Type}` or `{Type:role}` map to roles by position; placeholder count must equal `len(roles)`, and each label before an optional `:role` suffix must match that role's object-type `id` or `name`. Matching case-folds and removes non-alphanumeric separators, so `{EmailAddress}` matches `email_address` while swapped or unrelated labels fail (`semantic:reading-placeholders`).
+- **`reading`**: required. Halpin-style mixfix template. Object placeholders `{Type}` or `{Type:role}` map to roles by position; placeholder count must equal `len(roles)`, and each label before an optional `:role` suffix must match that role's object-type `id` or `name`. Matching case-folds and removes non-alphanumeric separators, so `{EmailAddress}` matches `email_address` while swapped or unrelated labels fail (`semantic:reading-placeholders`). When the placeholders match the roles in a different order, the diagnostic suggests a role order using the declared role names. For example, if the roles are `total` and `start`, a reading of `"{Date:start} has total {Integer:total}"` calls for `start` followed by `total`.
 - **`inverse_reading`**: optional. The reverse-direction reading; Halpin notates these with `/` separators in the diagram.
 - **`redact`**: optional boolean on a fact type. `true` selects every declared
   role of that fact type for report redaction; absent and `false` select none.
@@ -1255,6 +1255,13 @@ The normative aggregate order is:
 7. Bind `as`, retain only group variables plus `as`, then evaluate post-aggregate
    `where` comparisons in written order.
 8. Evaluate the head and publish the relation once.
+
+To filter inputs before aggregation, use two rules. For example, to sum only
+positive samples, derive `positive_sample` with the original body and a
+`where` comparison of `$rb > 0`, without an aggregate. Its head must carry
+`$sample`, `$rb` and any group variables. In the second rule, bind those
+variables from `positive_sample` and apply the `sum` above. A `where` in
+the second rule can test `$sum` and the group variables.
 
 For example, two samples with equal resource-block values still add twice when
 their `over` sample identities differ. A non-injective `of` such as

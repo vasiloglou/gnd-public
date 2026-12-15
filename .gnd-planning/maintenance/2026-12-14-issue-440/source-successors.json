@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "reason": "Record the diagnostic changes for #440 after the temporal aggregate changes on main.",
+  "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+  "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+  "successors": [
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "analyze_aggregate",
+      "home": "gnd.model._validation",
+      "before": "c321d58ca68cf1a9291fed30df7ac49c8204fe64aa295609768cb6ca54089d58",
+      "after": "a32733bfdc7ab0dc861ae015415425124ddbfdc4dea4a77c448b1799cd0b4d2c",
+      "reason": "Commit 813e555c added Date and DateTime extrema and required matching head types before #440."
+    },
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_derivation_head_term_issues",
+      "home": "gnd.model._validation",
+      "before": "9ce09fe8090a0229defca9dde88ef3f65a5a065c62e7c6eca7704a79f148484c",
+      "after": "9d5bc95392621102d6ef2f453dd65a8ae70cca4a078fb7a645e2cbbafabc5367",
+      "reason": "Commit 813e555c added Date and DateTime extrema and required matching head types before #440."
+    },
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_rule_reading_placeholders",
+      "home": "gnd.model._validation",
+      "before": "649bdd5daa5e1de81a931368356b2f8c653467334d05551631dabe0fba116170",
+      "after": "26218d08a4e4c7beb994adf0587451ed5418924184853806be9de73a691eafdc",
+      "reason": "Use the authoring helpers to diagnose a verified permutation of the reading roles."
+    },
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "analyze_aggregate",
+      "home": "gnd.model._validation",
+      "before": "a32733bfdc7ab0dc861ae015415425124ddbfdc4dea4a77c448b1799cd0b4d2c",
+      "after": "0d913bb51a450b36e8010e1db779218c281f69053b9eebfd673ef460c3a8ade7",
+      "reason": "Share the existing comparison list shape test with the diagnostic."
+    },
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_aggregate_issues",
+      "home": "gnd.model._validation",
+      "before": "ba518b9de06fcfb7bae86aeb98ae3bbb1a34cea59852bfebbda4e68e4cf4051d",
+      "after": "6abc046903c7c4fb0161613f0802e056b2d0f0c87ba1dcd549f07ebff310a292",
+      "reason": "Explain input filtering for scope errors on well-shaped comparison lists."
+    },
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_derivation_head_term_issues",
+      "home": "gnd.model._validation",
+      "before": "9d5bc95392621102d6ef2f453dd65a8ae70cca4a078fb7a645e2cbbafabc5367",
+      "after": "0d01f74d56af2b94e2bd0f14b05266fa7188888f38dc3f1273b83f561efd3333",
+      "reason": "Explain post-aggregate scope on unbound comparison operands."
+    }
+  ]
+}

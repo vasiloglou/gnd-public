@@ -1,10 +1,12 @@
-"""Expand opt-in authoring forms before validating a single source document."""
+"""Expand opt-in authoring forms and explain errors in authored readings."""
 from __future__ import annotations
 
 import json
+from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass
 from importlib.resources import files
+from typing import Any
 
 from gnd import input_policy
 from gnd.errors import ModelValidationError, ValidationIssue
@@ -163,3 +165,107 @@ def expand(document, source, byte_limit):
                 rule.origin = DefaultOrigin(str(source), f"{path}[{i}]", fields)
                 rules[i] = rule
     return result
+
+
+def _reading_label(label: str) -> str:
+    return "".join(character for character in label.casefold() if character.isalnum())
+
+
+def reading_spellings(object_types: list[dict[str, Any]]) -> dict[str, set[str]]:
+    """Index the normalized type ids and display names accepted in fact readings."""
+    return {
+        str(item["id"]): {
+            _reading_label(str(item["id"])),
+            _reading_label(str(item.get("name", item["id"]))),
+        }
+        for item in object_types
+        if isinstance(item, dict) and item.get("id") is not None
+    }
+
+
+def reading_placeholder_error(
+    fact_type_id: str,
+    placeholders: list[str],
+    roles: list[dict[str, Any]],
+    spellings: dict[str, set[str]],
+) -> str | None:
+    """Report the first positional error and a verified reordering if available."""
+    if len(placeholders) != len(roles):
+        return (
+            f"reading of '{fact_type_id}' has {len(placeholders)} placeholder(s) "
+            f"but {len(roles)} role(s)"
+        )
+    parts = []
+    for placeholder in placeholders:
+        label, _, qualifier = placeholder[1:-1].partition(":")
+        parts.append((_reading_label(label), qualifier.strip()))
+    for index, ((label, _), role) in enumerate(zip(parts, roles, strict=True)):
+        if not isinstance(role, dict):
+            continue
+        object_type_id = str(role.get("object_type"))
+        if object_type_id not in spellings:
+            continue  # semantic:role-ref owns undeclared object types
+        if label not in spellings[object_type_id]:
+            return (
+                f"reading placeholder {placeholders[index]!r} at position {index} does "
+                f"not name role {index}'s object type '{object_type_id}'"
+                + _reading_order_hint(parts, roles, spellings)
+            )
+    return None
+
+
+def _reading_order_hint(
+    parts: list[tuple[str, str]],
+    roles: list[dict[str, Any]],
+    spellings: dict[str, set[str]],
+) -> str:
+    """Suggest a permutation only if every placeholder can claim a distinct role."""
+    remaining: dict[str, str] = {}
+    for role in roles:
+        if not isinstance(role, dict):
+            return ""
+        name, kind = role.get("role_name"), role.get("object_type")
+        if not isinstance(name, str) or name in remaining:
+            return ""
+        if not isinstance(kind, str) or kind not in spellings:
+            return ""
+        remaining[name] = kind
+
+    # Reserve named roles before assigning unqualified occurrences of the same type.
+    for label, qualifier in parts:
+        if qualifier:
+            kind = remaining.pop(qualifier, None)
+            if kind is None or label not in spellings[kind]:
+                return ""
+
+    # An id and a display name can normalize to the same label across types.
+    # Resolve unique matches first and avoid guessing between competing types.
+    names: dict[str, list[str]] = {}
+    for name, kind in reversed(remaining.items()):
+        names.setdefault(kind, []).append(name)
+    candidates: dict[str, set[str]] = {}
+    for kind in names:
+        for label in spellings[kind]:
+            candidates.setdefault(label, set()).add(kind)
+    available = Counter(remaining.values())
+    pending = Counter(label for label, qualifier in parts if not qualifier)
+    resolved = {}
+    ready = [label for label in pending if len(candidates.get(label, ())) == 1]
+    while ready:
+        label = ready.pop()
+        if not candidates[label]:
+            return ""
+        (kind,) = candidates[label]
+        resolved[label] = kind
+        available[kind] -= pending.pop(label)
+        if available[kind] < 0:
+            return ""
+        if not available[kind]:
+            for alias in spellings[kind]:
+                candidates[alias].remove(kind)
+                if alias in pending and len(candidates[alias]) == 1:
+                    ready.append(alias)
+    if pending:
+        return ""
+    order = [qualifier or names[resolved[label]].pop() for label, qualifier in parts]
+    return ". The placeholders are out of order. Suggested role order: " + ", ".join(order)

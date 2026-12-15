@@ -3,11 +3,17 @@
 Version 0.7.1, published on 2026-12-02, is the latest release; 0.7.0, 0.6.0,
 0.5.0, 0.4.0, 0.3.0, 0.2.0 and 0.1.0 came before it. Version 0.7.2 is a GitHub
 tag only and is not published on the package index. Version 0.7.3 is a GitHub
+tag only and is not published on the package index. Version 0.7.4 is a GitHub
 tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
-## Unreleased
+## 0.7.4 (tagged 2026-12-15, not published on PyPI)
+
+Start with the questions a model must answer. The catalogue and needs
+checks help identify missing facts, and the run record tracks review
+decisions. Specification mode lets you work from questions before you
+have a population.
 
 [Build a model from questions](how-to/build-a-model-from-questions.md)
 now includes two offline runs. The marina example follows a missing
@@ -27,6 +33,16 @@ checker verdicts. See the [acceptance format](reference/formats.md).
 Use `gnd-question-rules` to write and test answers against independent cases.
 `gnd rules check` reports mismatches, unavailable answers and questions that
 still need cases. See [question rules and cases](reference/formats.md).
+
+GND now explains when aggregate filters run and how to filter input
+rows before aggregation. If a reading lists roles out of order, GND
+suggests the correct order when each placeholder has a unique match.
+
+Install this tag with the following command.
+
+```sh
+uv tool install "git+https://github.com/vasiloglou/gnd-public@v0.7.4"
+```
 
 ## 0.7.3 (tagged 2026-12-14, not published on PyPI)
 

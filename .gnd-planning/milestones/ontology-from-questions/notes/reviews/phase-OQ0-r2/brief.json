@@ -1,0 +1,112 @@
+{
+  "base": "812591c8",
+  "base_commit": "812591c809d78466f80c461fa3b31dca88424144",
+  "claims": [
+    "No test of this module can open or list a path under the planning folder without failing, however the path is spelled.",
+    "The name check fails on a capitalized run that is not made of whole roster names and ordinary words, in every container the fixture readers produce.",
+    "The repaired bindings of the Q07 needs can be joined on the acquisition, and a swap of two announcement dates is detected.",
+    "Each strict xfail target fails on a finder or an extraction that lacks the behaviour its name states, and would pass on one that has it."
+  ],
+  "created": "2026-12-14T01:48:38.944271+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r2/diff.patch",
+      "sha256": "0312059c8d55689f5932aa83cd45c05e9be769d8c03fb381fb37e76c5e9cebaf"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/finder-baseline.json",
+      "sha256": "0d1d8d3288523dcfb56a80a730968a43e4a4085b99f217fd2dcefa2643e5b019"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/ledger.yaml",
+      "sha256": "67e9c31e0bfb18bc5b8a86a9f9aa1aba96052b8d2b99573c951e5266ccca24be"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/grown/model.orm.yaml",
+      "sha256": "a46dbbacb26f8dc744d52ce66cd53d1cd193e805e76835bc2c4dafb72bfdee72"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/repaired/round-03.reply.json",
+      "sha256": "da7ee45637308787e028022b3bb6d3cc79e5471ac04fcf46093d35f512704bf9"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-03.proposal.json",
+      "sha256": "3cb9efbaf394c1257b89eed05074ae6606ad71236b662cadcdd33d28a86f6ed4"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04-rerun.proposal.json",
+      "sha256": "e8923c245daa503283bca2215576378293a909ca925bd4c987c1e9c117488062"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04-rerun.reply.json",
+      "sha256": "4da62e4eb240b484d3fb24a317d247b87cd685d0e43bd5f9c9b3f87ecc26a8a6"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04.proposal.json",
+      "sha256": "02765be1b5b0bd961589bf9b03596d9cb1e04d3006eeb2994d3acd3eab02e418"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/names.yaml",
+      "sha256": "5201befc5e1d493fd2d56264caaac833457cb8b4fc499f59579e5f8e21b83876"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/needs.v0.yaml",
+      "sha256": "183fca40c7fa72992545121e9be43a4583c8429298077370299a08d1a34a4818"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/nominations/transaction-family.json",
+      "sha256": "5e0f954b0e8d5a691dcaecffcb725d6943d388c145f1ee9121498a1271266426"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/spec/03-transactions.md",
+      "sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2"
+    },
+    {
+      "path": "tests/support/oq_regression.py",
+      "sha256": "3cf0805b2f797b8f1b30cefc702aac67b5ef5118cac185723a22733e6f486043"
+    },
+    {
+      "path": "tests/test_oq0_regression_case.py",
+      "sha256": "7e883983a31bdf84c1a4f68eb5ab8693362726b2e3cd62b20619ea09cf09e7cd"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/BRIEF.md",
+      "sha256": "7c8508d2394c58666a6ea2a0f7b7c07afed236765f074f175de1067d00cb1e33"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/FINDINGS.md",
+      "sha256": "c0daa9f789998a23290310e8d7f4f6fa289f13881a259e9817d32601d05c7804"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/brief.json",
+      "sha256": "c8d8b8b45cfebfb3c52c3036a60d60090d0124bcda65dc61acecb23cfe6c7e62"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/diff.patch",
+      "sha256": "85323839945d83cdbe2acf67e6945424a109ab0cb3bb41eca16eb8e3ebb12590"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/review.md",
+      "sha256": "4a6b9ff19f9dae9b688aa52ee7c2a289a73e115aa072a648c6be3b1097adba8d"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/phase-OQ0-spec.md",
+      "sha256": "decc0908028c7889d942e22be36c37d2145600d0581bf3833d821493678a97b8"
+    }
+  ],
+  "head": "62f10140ca94874f5af15cbfd91ae34062f1304c",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/review.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "This diff repairs the findings of the first review round (review.md of phase-OQ0-r1, listed as a file). For each of its findings F1 to F6 and F8 to F14, does the repaired code now fail on the counterexample that finding gave, and did the repair introduce a new defect?",
+  "subject": "phase",
+  "version": 1
+}

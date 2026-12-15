@@ -1,0 +1,718 @@
+{
+ "schema_version": 1,
+ "run_sha256": "b8da4bbf5cb7b5f21e1378415e1aa89fdf7f2b40b0558aabcf473d0fedc1c358",
+ "summary": "Six of six seats returned complete responses on the close packet (plan r4, the close report, plan amendment 4). Dispositions: claude, gemini, glm, kimi and qwen revise; codex block. All 38 concerns fall in seven groups; none is left divergent. No seat found text naming a real company, document or person.",
+ "agreed_concerns": [
+  {
+   "group_id": "G01",
+   "severity": "high",
+   "title": "The component-index obligation was excused with a wrong path; the index exists and lacked the new module",
+   "summary": "The report looked for docs/components/. The plan's home is dev/components/, which exists and had no entry for src/gnd/needs.py.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "component-index-wrong-path"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "component-index-obligation"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C1-component-index-obligation-unmet"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-component-index-path"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "unverified-claim-7-miscites-component-index-home"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-component-index-path"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G02",
+   "severity": "high",
+   "title": "The plan's completion criteria, the published-only closure gate and the non-finding obligations have no disposition",
+   "summary": "Complete-when items 1, 2 and 4, section 8's closure gate, rule B4 and the other rows of the obligations table are neither met nor repaired nor dispositioned.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "complete-when-and-closure-gate-unrepaired"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "close-publication-gate"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C3-undispositioned-plan-obligations-and-b4-gate"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-obligations-rows"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-obligations-undisposed"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G03",
+   "severity": "high",
+   "title": "The gate replay is record 018's output, taken from two byte states, not one run at the close",
+   "summary": "The four gate lines ran one test before the final bytes; the report calls it one run on the branch as it stands.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "gate-replay-not-a-replay"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-replay-one-run"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G04",
+   "severity": "high",
+   "title": "Claims about the needs check go beyond what was measured, and recorded limits are missing from the inventory",
+   "summary": "Three shipped models (two ran the check), every need failing on the grown model (three pass), defect counts attributed to one module, the repaired pass resting on a test-only rename, and the boundaries of records 013, 015 and 018 left out.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "claims-exceed-records"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "unverified-inventory-omits-boundaries"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C2-repaired-needs-gate-relies-on-test-rename"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C4-overstated-shipped-models-and-omitted-boundaries"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G05",
+   "severity": "medium",
+   "title": "Sweep rows unsupported by the records they cite, a nonexistent record 019, and an incomplete refactoring review",
+   "summary": "U1-Q6 is closed against record 015's text; several rows say accepted or closed with no ruling; the sweep names record 019; one deferred refactor of record 011 has no row and another's trigger already fired.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "sweep-dispositions-unsupported"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "sweep-record-range"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "refactoring-review-incomplete"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "u1-q6-closure"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C5-sweep-missing-refactor-and-unsupported-closures"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-refactoring-count"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-record-019"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "u1q6-row-closure-unsupported-by-record-015"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "sweep-cites-nonexistent-record-019"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-sweep-record-count"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G06",
+   "severity": "medium",
+   "title": "Amendment 4 loses prior wording or provenance for some repairs, omits one refuted premise and over-attributes the review counts",
+   "summary": "D3 row 3 cites a plan section that lacks the wording; record 011's fixture premise has no row; D4 puts all blocking findings in U2's module; no ruling is recorded for D3 and D4.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "refuted-premise-provenance"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "review-count-attribution"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "missing-refuted-premise"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C6-amendment-4-missing-premise-provenance-and-ruling"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "amendment4-d3-provenance"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "amendment-4-d3-row-3-false-plan-citation"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-amendment4-provenance"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G07",
+   "severity": "medium",
+   "title": "The successor's scope and lessons are not self-contained",
+   "summary": "They cite amendments a planner with only the report and plan r4 lacks, and do not flag carried rows that block successor gates (R2-Q1).",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "r2-q1-successor-precondition"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "successor-lessons-need-amendments"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C7-successor-handoff-not-self-contained-with-plan-r4"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-successor-provenance"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen",
+    "gemini"
+   ]
+  }
+ ],
+ "divergent_concerns": [],
+ "prioritized_fixes": [
+  {
+   "fix_id": "F01",
+   "rank": 1,
+   "title": "The component-index obligation was excused with a wrong path; the index exists and lacked the new module",
+   "action": "Add the needs check to dev/components/COMPONENTS.md, regenerate the index, and state the obligation as it was: unmet until this close.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "component-index-wrong-path"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "component-index-obligation"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C1-component-index-obligation-unmet"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-component-index-path"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "unverified-claim-7-miscites-component-index-home"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-component-index-path"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "component-index-wrong-path",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "component-index-obligation",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C1-component-index-obligation-unmet",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-component-index-path",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "unverified-claim-7-miscites-component-index-home",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-component-index-path",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F02",
+   "rank": 2,
+   "title": "The plan's completion criteria, the published-only closure gate and the non-finding obligations have no disposition",
+   "action": "Amend them in amendment 4 with prior wording, and give each obligation row a disposition in the close report; list B4 as unproved.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "complete-when-and-closure-gate-unrepaired"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "close-publication-gate"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C3-undispositioned-plan-obligations-and-b4-gate"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-obligations-rows"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-obligations-undisposed"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "complete-when-and-closure-gate-unrepaired",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "close-publication-gate",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C3-undispositioned-plan-obligations-and-b4-gate",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-obligations-rows",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-obligations-undisposed",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F03",
+   "rank": 3,
+   "title": "The gate replay is record 018's output, taken from two byte states, not one run at the close",
+   "action": "Replay every gate in one run on the committed bytes and report those lines.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "gate-replay-not-a-replay"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-replay-one-run"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "gate-replay-not-a-replay",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-replay-one-run",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F04",
+   "rank": 4,
+   "title": "Claims about the needs check go beyond what was measured, and recorded limits are missing from the inventory",
+   "action": "State the measured figures and add the limits and the test-projection dependency to the unverified claims.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "claims-exceed-records"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "unverified-inventory-omits-boundaries"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C2-repaired-needs-gate-relies-on-test-rename"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C4-overstated-shipped-models-and-omitted-boundaries"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "claims-exceed-records",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "unverified-inventory-omits-boundaries",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C2-repaired-needs-gate-relies-on-test-rename",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C4-overstated-shipped-models-and-omitted-boundaries",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F05",
+   "rank": 5,
+   "title": "Sweep rows unsupported by the records they cite, a nonexistent record 019, and an incomplete refactoring review",
+   "action": "Carry the unsupported rows or mark them as ruled at this close under the delegation; correct the range; complete the refactoring table.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "sweep-dispositions-unsupported"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "sweep-record-range"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "refactoring-review-incomplete"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "u1-q6-closure"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C5-sweep-missing-refactor-and-unsupported-closures"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-refactoring-count"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-record-019"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "u1q6-row-closure-unsupported-by-record-015"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "sweep-cites-nonexistent-record-019"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-sweep-record-count"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "sweep-dispositions-unsupported",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "sweep-record-range",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "refactoring-review-incomplete",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "u1-q6-closure",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C5-sweep-missing-refactor-and-unsupported-closures",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-refactoring-count",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "close-report-record-019",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "u1q6-row-closure-unsupported-by-record-015",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "sweep-cites-nonexistent-record-019",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-sweep-record-count",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F06",
+   "rank": 6,
+   "title": "Amendment 4 loses prior wording or provenance for some repairs, omits one refuted premise and over-attributes the review counts",
+   "action": "Give every refuted premise a row with where it stands, attribute the counts by place, and state the rulings.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "refuted-premise-provenance"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "review-count-attribution"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "missing-refuted-premise"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C6-amendment-4-missing-premise-provenance-and-ruling"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "amendment4-d3-provenance"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "amendment-4-d3-row-3-false-plan-citation"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-amendment4-provenance"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "refuted-premise-provenance",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "review-count-attribution",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "missing-refuted-premise",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C6-amendment-4-missing-premise-provenance-and-ruling",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "amendment4-d3-provenance",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "amendment-4-d3-row-3-false-plan-citation",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-amendment4-provenance",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F07",
+   "rank": 7,
+   "title": "The successor's scope and lessons are not self-contained",
+   "action": "Inline the amendments' rules, the baseline contracts and the preconditions the carried rows set.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "r2-q1-successor-precondition"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "successor-lessons-need-amendments"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C7-successor-handoff-not-self-contained-with-plan-r4"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-successor-provenance"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "r2-q1-successor-precondition",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "successor-lessons-need-amendments",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "C7-successor-handoff-not-self-contained-with-plan-r4",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "close-r1-successor-provenance",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen",
+    "gemini"
+   ]
+  }
+ ]
+}

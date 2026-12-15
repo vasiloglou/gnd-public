@@ -1,0 +1,913 @@
+{
+  "schema_version": 1,
+  "run_sha256": "27bbb8aa0d3faded7ed64a106733d9953efb4cb057346611f019b57fcf163b91",
+  "summary": "All six seats returned complete, schema-valid responses (claude, codex, qwen, gemini via agy, kimi, glm), every concern anchored. All six asked for revision. The phase graph was confirmed acyclic and every group closed under its stated dependencies. Ten groups are agreed by two or more reviewers; the strongest are OQ2b's gap-report coverage including the ruled document link (four reviewers), gates without exit codes or counts (six), fact-level nominations without a discriminating gate (three), OQ2c's confirmation path (three), and Date max against String quarters (two). Twelve single-reviewer views stay listed.",
+  "agreed_concerns": [
+    {
+      "group_id": "G01",
+      "severity": "high",
+      "title": "OQ2b's gate omits C4 item kinds and the ruled document-link item",
+      "summary": "The gap report promises six C4 item kinds and, by the ruling on question 17, figures with no document link; the gate checks four kinds and no document link.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding5-document-link-ungated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-c4-gate-coverage"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ungated-deliverables-and-unpropagated-ruling-17"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2b-gate-omits-c4-kinds-and-ruled-document-link"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G02",
+      "severity": "medium",
+      "title": "Gates defer exit codes and exact counts to the specs",
+      "summary": "OQ1b's catalogue check and several other gates name no exit code or count, so they are not measurable at plan time.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gates-without-exit-code"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-gate-measurements"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq1b-catalogue-exit-code-deferred"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "phase-gates-missing-exit-codes-counts-and-fixtures"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1b-catalogue-gate-defers-exit-code-and-metadata"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-oq1b-catalogue-exit-code-undeclared"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G03",
+      "severity": "medium",
+      "title": "OQ2d's gate omits the how-many form and exact answers",
+      "summary": "The rule-form gate checks counts of firms rather than the answer key and leaves out how many.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-c7b-how-many"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2d-oq3d-oq4b-gates-lack-exit-codes-and-counts"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G04",
+      "severity": "high",
+      "title": "OQ1c's Date max cannot evaluate the regression case's String quarters",
+      "summary": "The OQ0 world types quarters as String, while OQ1c admits only Date and DateTime min and max.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq1c-quarter-date-domain-mismatch"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1c-date-max-gate-mismatches-string-periods"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G05",
+      "severity": "low",
+      "title": "The dependency table omits edges the gates rely on",
+      "summary": "OQ3c needs OQ2a, OQ2b needs OQ2a, OQ2c needs OQ1d, and OQ3d's gate uses question rules from OQ4a.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "dependency-table-missing-edges"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq3d-gate-references-later-phase"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq3c-dependency-omits-oq2a"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dependency-table-omitted-edges"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-oq2c-needs-omits-oq1d-checkpoint"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G07",
+      "severity": "high",
+      "title": "Fact-level nominations and restructurings have no discriminating gate or owner",
+      "summary": "OQ1a and OQ3c promise fact-level nominations and missing-entity restructurings, but no gate fails on today's entity-only nominations, and the consolidation driver extension is unowned.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding8-nominations-ungated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq3c-consolidation-driver-restructuring-unowned"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq3c-gate-does-not-discriminate-fact-level-nominations"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1a-gate-omits-nominations-and-b9"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G08",
+      "severity": "medium",
+      "title": "The B1 roster and B2 ast guards are narrower than their rules",
+      "summary": "The ast guard catches only literal strings, not helpers that read the planning tree, and the roster check covers gold facts only.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "b2-guard-misses-helper-reads"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "g06-b1-b2-guard-bypasses"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "g06-roster-check-narrower-than-b1"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G10",
+      "severity": "medium",
+      "title": "The published record set and the published-tree check are unsettled",
+      "summary": "Which records are published is ambiguous, and B4's link check runs on a tree that still holds the private files.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "b4-control-runs-on-private-tree"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "publication-records-trimmed-plan-and-frontmatter"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "publication-record-set-ambiguous"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G11",
+      "severity": "high",
+      "title": "OQ2c's gate does not prove the confirmation path",
+      "summary": "The gate can pass on a hand-confirmed model; advisory and reject decisions, proposal ties, the pin, include closure and B9 reader tests are unchecked.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq2c-required-part-gate-not-discriminating"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq2c-pinned-include-closure-and-repin"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2c-gate-omits-decision-branches-pin-and-b9"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "G12",
+      "severity": "medium",
+      "title": "OQ0 may not reproduce all of findings 7 and 8",
+      "summary": "The finder's triggers for reading-pattern noise and registry-number grouping are not yet located, so OQ0 can pass without reproducing them.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-f8-reproduction"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq0-f7-f8-finder-signal-triggers"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "gemini"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "oq5-growth-source-unstated"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "oq5-live-extraction-exact-answers"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "oq1c-target-passes-today"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "finding11-no-measurable-gate"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "finding14-run-record-ungated"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "oq4a-inexpressible-escape-hatch"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "g03-target-count-unfixed"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "oq1b-blind-bundle-vs-reference-covers"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "oq2a-disjunctive-needs-and-oq3d-accepted-view"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "oq2a-gate-lacks-disconnected-join-case"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "g04-quote-uniqueness-conflicts-with-quote-occurrence"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "oq-plan-readiness-measures-split-oq3b-oq4b"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F01",
+      "rank": 1,
+      "title": "OQ2b's gate omits C4 item kinds and the ruled document-link item",
+      "action": "Gate OQ2b on all six C4 kinds plus figures with no document link, each with an exact count from the OQ0 ledger before repair and zero after, and add OQ2b to finding 5's obligations row.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding5-document-link-ungated"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-c4-gate-coverage"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ungated-deliverables-and-unpropagated-ruling-17"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2b-gate-omits-c4-kinds-and-ruled-document-link"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding5-document-link-ungated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-c4-gate-coverage",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "ungated-deliverables-and-unpropagated-ruling-17",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2b-gate-omits-c4-kinds-and-ruled-document-link",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F02",
+      "rank": 2,
+      "title": "Gates defer exit codes and exact counts to the specs",
+      "action": "Settle question 6 in the plan (missing definition exits 3) and give every gate a command, exit code and exact count from the OQ0 ledger; OQ1b also asserts aliases, exclusions and examples.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gates-without-exit-code"
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-gate-measurements"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq1b-catalogue-exit-code-deferred"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "phase-gates-missing-exit-codes-counts-and-fixtures"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1b-catalogue-gate-defers-exit-code-and-metadata"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-oq1b-catalogue-exit-code-undeclared"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gates-without-exit-code",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-gate-measurements",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq1b-catalogue-exit-code-deferred",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "phase-gates-missing-exit-codes-counts-and-fixtures",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1b-catalogue-gate-defers-exit-code-and-metadata",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-oq1b-catalogue-exit-code-undeclared",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "codex",
+        "qwen",
+        "gemini",
+        "kimi",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F03",
+      "rank": 3,
+      "title": "OQ2d's gate omits the how-many form and exact answers",
+      "action": "Pin OQ2d's gate to the answer key for Q11 to Q14, including the how-many integer and a tie case, with exit codes; give OQ3d and OQ4b exact counts.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-c7b-how-many"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2d-oq3d-oq4b-gates-lack-exit-codes-and-counts"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-c7b-how-many",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2d-oq3d-oq4b-gates-lack-exit-codes-and-counts",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F04",
+      "rank": 4,
+      "title": "OQ1c's Date max cannot evaluate the regression case's String quarters",
+      "action": "Give quarters a Date value (quarter end) in the OQ0 models and gold facts, and gate OQ1c on that Date role.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq1c-quarter-date-domain-mismatch"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1c-date-max-gate-mismatches-string-periods"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq1c-quarter-date-domain-mismatch",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1c-date-max-gate-mismatches-string-periods",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F05",
+      "rank": 5,
+      "title": "The dependency table omits edges the gates rely on",
+      "action": "Add OQ3c and OQ2b to OQ2a, OQ2c to OQ1d, and state OQ3d's gate with hand-written fixture rules; recheck that groups stay closed.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "dependency-table-missing-edges"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq3d-gate-references-later-phase"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq3c-dependency-omits-oq2a"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dependency-table-omitted-edges"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-oq2c-needs-omits-oq1d-checkpoint"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "dependency-table-missing-edges",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq3d-gate-references-later-phase",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq3c-dependency-omits-oq2a",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dependency-table-omitted-edges",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-oq2c-needs-omits-oq1d-checkpoint",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "qwen",
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F06",
+      "rank": 6,
+      "title": "Fact-level nominations and restructurings have no discriminating gate or owner",
+      "action": "Make OQ1a own fact-level nominations with a gate that today's code fails, give OQ3c the consolidation-driver extension with an exact preview, and add B9 reader tests to OQ1a.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding8-nominations-ungated"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq3c-consolidation-driver-restructuring-unowned"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq3c-gate-does-not-discriminate-fact-level-nominations"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1a-gate-omits-nominations-and-b9"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding8-nominations-ungated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq3c-consolidation-driver-restructuring-unowned",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq3c-gate-does-not-discriminate-fact-level-nominations",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1a-gate-omits-nominations-and-b9",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F07",
+      "rank": 7,
+      "title": "The B1 roster and B2 ast guards are narrower than their rules",
+      "action": "Have the guard refuse imports of planning-tree helpers and add a runtime check that no .gnd-planning path is opened; extend the roster check to every fixture file.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "b2-guard-misses-helper-reads"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "g06-b1-b2-guard-bypasses"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "g06-roster-check-narrower-than-b1"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "b2-guard-misses-helper-reads",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "g06-b1-b2-guard-bypasses",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "g06-roster-check-narrower-than-b1",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F08",
+      "rank": 8,
+      "title": "The published record set and the published-tree check are unsettled",
+      "action": "Define the per-PR record and its relation to the private phase records, and add a closure gate that builds each group's published-only tree and runs the guard list and tests there.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "b4-control-runs-on-private-tree"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "publication-records-trimmed-plan-and-frontmatter"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "publication-record-set-ambiguous"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "b4-control-runs-on-private-tree",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "publication-records-trimmed-plan-and-frontmatter",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "publication-record-set-ambiguous",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F09",
+      "rank": 9,
+      "title": "OQ2c's gate does not prove the confirmation path",
+      "action": "State OQ2c's gate on the decisions-file path: one rule per decision, proposal ties, the reviewed file pinned with include closure, and a hostile decisions file at exit 3 with a time-bound test.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq2c-required-part-gate-not-discriminating"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq2c-pinned-include-closure-and-repin"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2c-gate-omits-decision-branches-pin-and-b9"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq2c-required-part-gate-not-discriminating",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq2c-pinned-include-closure-and-repin",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2c-gate-omits-decision-branches-pin-and-b9",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F10",
+      "rank": 10,
+      "title": "OQ0 may not reproduce all of findings 7 and 8",
+      "action": "Locate the finder triggers in OQ0's spec work and require a passing reproduction for every part of findings 7 and 8, or record the part as a ledger datum with its reason.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-f8-reproduction"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq0-f7-f8-finder-signal-triggers"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "oq-f8-reproduction",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq0-f7-f8-finder-signal-triggers",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "gemini"
+      ]
+    },
+    {
+      "fix_id": "F11",
+      "rank": 11,
+      "title": "OQ5's gate is a command over recorded extraction fixtures",
+      "action": "State OQ5's gate as a command comparing the five cases with the answer key over the kept extraction fixtures, say where growth comes from, and say what happens if the live run is wrong.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq5-growth-source-unstated"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq5-live-extraction-exact-answers"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq5-growth-source-unstated",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "oq5-live-extraction-exact-answers",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F12",
+      "rank": 12,
+      "title": "OQ2a exercises join not connected",
+      "action": "Add a disconnected-join need to OQ0 and gate it at exit 1.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2a-gate-lacks-disconnected-join-case"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq2a-gate-lacks-disconnected-join-case",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F13",
+      "rank": 13,
+      "title": "Readiness measures have one owner",
+      "action": "Move the specification-run readiness measures to OQ4b, or define the C1 and C4 measures OQ3b reports.",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-readiness-measures-split-oq3b-oq4b"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "oq-plan-readiness-measures-split-oq3b-oq4b",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ]
+    },
+    {
+      "fix_id": "F14",
+      "rank": 14,
+      "title": "Findings 11 and 14 get gates",
+      "action": "Give finding 11 one owner and an observable gate, and gate OQ1d's run record and checkpoint packet.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding11-no-measurable-gate"
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding14-run-record-ungated"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding11-no-measurable-gate",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "claude",
+          "concern_id": "finding14-run-record-ungated",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ]
+    },
+    {
+      "fix_id": "F15",
+      "rank": 15,
+      "title": "Reference-owned covers and blind bundles agree",
+      "action": "Decide whether covers changes only in specification mode so blind bundles stay byte-identical.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq1b-blind-bundle-vs-reference-covers"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "oq1b-blind-bundle-vs-reference-covers",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ]
+    }
+  ]
+}

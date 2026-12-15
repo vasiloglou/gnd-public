@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "kind": "spec-results-delta",
+ "spec": {
+  "path": ".gnd-planning/milestones/ontology-from-questions/notes/ontology-from-questions-plan.md",
+  "sha256": "85f16bd1fd9ad1c08b2972a0f187c9c4bf9d5e9be6656f8c00d5d713cac218fc",
+  "media_type": "text/markdown"
+ },
+ "results": {
+  "path": ".gnd-planning/milestones/ontology-from-questions/notes/close-report.md",
+  "sha256": "9b67bd31971c20d1aa738c78391754f78a6491845ccd726597b58276e2bb5ee2",
+  "media_type": "text/markdown"
+ },
+ "delta": {
+  "path": ".gnd-planning/milestones/ontology-from-questions/notes/plan-amendment-4.md",
+  "sha256": "b242a7a579386885505de9ff4e2137353383caa5651da4feb0e0b944587f2510",
+  "media_type": "text/markdown"
+ },
+ "rubric": {
+  "name": "milestone close review",
+  "criteria": [
+   "Cite one concrete artifact location for every concern.",
+   "The spec is plan r4. Amendments 1 to 3 (notes/plan-amendment-1.md to -3.md) already trimmed it to units U1 to U7 with an owner checkpoint after U2; the delta (amendment 4) records the owner's ruling to close with OQ0, U1 and U2 only. Do not report the absence of U3 to U7 as a defect; check instead that their deferral is stated completely.",
+   "Check each exit predicate of plan section 9 as the close report reads it: the gate replay, the disposition of every finding 1 to 15 against the plan's table 'Obligations mapped to phases', and the inventory of unverified claims. Name any finding, gate or obligation that has no disposition.",
+   "Check the open-questions sweep against the records 001 to 018 in the milestone folder: name any open question of a record that has no row, and any row whose disposition (closed, carried, retired, residual) is not supported by the record it cites.",
+   "Check that amendment 4 keeps the prior wording and provenance of every plan statement it repairs, and that each refuted premise in records 011, 013, 015 and 018 is either repaired there or has a sweep row.",
+   "Check that the report does not claim more than the records measured, in particular about the needs check after two review rounds whose repairs are unreviewed. Where cheap, compare a claim with src/gnd/needs.py or the tests and say which you verified.",
+   "Check that the successor's scope and lessons are complete enough for a planner who has only this report and plan r4.",
+   "All material is made up; the milestone derives from a private project that must not be named. Report any text that looks like it names a real company, document or person."
+  ]
+ }
+}

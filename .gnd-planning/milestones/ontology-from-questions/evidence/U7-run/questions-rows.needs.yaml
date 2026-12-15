@@ -1,0 +1,58 @@
+# The four marina questions as needs (made-up material).
+format: gnd-needs-v1
+needs:
+  - id: vessel-length
+    question: "What is the length of {vessel}?"
+    parts:
+      - {name: vessel, kind: entity, parameter: true}
+      - {name: length, kind: value, primitive: Decimal}
+    grain: vessel
+    rows_per_instance: 1
+    binding:
+      body:
+        - {fact_type: vessel_has_length, bind: {vessel: "$vessel", length: "$length"}}
+      head: {vessel: "$vessel", length: "$length"}
+  - id: vessels-on-pier
+    question: "Which vessels are moored on {pier}, and at which berth?"
+    parts:
+      - {name: pier, kind: entity, parameter: true}
+      - {name: vessel, kind: entity}
+      - {name: berth, kind: entity}
+    grain: mooring
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: mooring_of_vessel, bind: {mooring: "$m", vessel: "$vessel"}}
+        - {fact_type: mooring_at_berth, bind: {mooring: "$m", berth: "$berth"}}
+        - {fact_type: berth_on_pier, bind: {berth: "$berth", pier: "$pier"}}
+      head: {pier: "$pier", vessel: "$vessel", berth: "$berth"}
+  - id: seasonal-vessels-on-pier
+    question: "Which vessels on {pier} are moored in the seasonal fee class?"
+    parts:
+      - {name: pier, kind: entity, parameter: true}
+      - {name: vessel, kind: entity}
+    constants: {fee_class: seasonal}
+    grain: mooring
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: mooring_of_vessel, bind: {mooring: "$m", vessel: "$vessel"}}
+        - {fact_type: mooring_at_berth, bind: {mooring: "$m", berth: "$b"}}
+        - {fact_type: berth_on_pier, bind: {berth: "$b", pier: "$pier"}}
+        - {fact_type: mooring_has_fee_class, bind: {mooring: "$m", fee_class: "$fee_class"}}
+      head: {pier: "$pier", vessel: "$vessel"}
+  # Workaround variant: the count is not a part. The need returns the distinct
+  # (pier, vessel) rows and the answer is the number of rows (population_rows.count).
+  - id: vessel-count-on-pier
+    question: "How many vessels are moored on {pier}?"
+    parts:
+      - {name: pier, kind: entity, parameter: true}
+      - {name: vessel, kind: entity}
+    grain: mooring
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: mooring_of_vessel, bind: {mooring: "$m", vessel: "$vessel"}}
+        - {fact_type: mooring_at_berth, bind: {mooring: "$m", berth: "$b"}}
+        - {fact_type: berth_on_pier, bind: {berth: "$b", pier: "$pier"}}
+      head: {pier: "$pier", vessel: "$vessel"}

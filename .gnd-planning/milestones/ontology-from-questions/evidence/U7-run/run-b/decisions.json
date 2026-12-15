@@ -1,0 +1,56 @@
+{
+ "format": "gnd-decisions-v1",
+ "root_sha256": "2e209cfc4ae4496e634d5af27473ac8db2e47c87416163cd505eb9f265b3a90e",
+ "decisions": [
+  {
+   "proposal": "rule-241357a701fd455c",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-21506d5cf595b010",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-4edd7a215178f3a5",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-05f35e46b3f0cf48",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-d5f34efe60dbe241",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-7e25b9487c97ae00",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-069aa80f172d72b0",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-9ea7dbc826383c2c",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-cec4db3ce52a376c",
+   "decision": "confirm",
+   "modality": "alethic"
+  },
+  {
+   "proposal": "rule-2f04dd3a6458d981",
+   "decision": "confirm",
+   "modality": "alethic"
+  }
+ ]
+}

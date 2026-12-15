@@ -1,0 +1,686 @@
+{
+ "schema_version": 1,
+ "run_sha256": "066a87bb48eeb3dee2e337db9e92877bac25dd0e9cdfccc5ed66fb5925ec5e51",
+ "summary": "All six seats returned complete responses on plan r2 (claude, codex, qwen, gemini via agy, kimi, glm); all six asked for revision. Every reviewer confirmed the graph is acyclic, every group closed, and F01 to F15 applied where the r2 table says. Nine groups are agreed by two or more reviewers: unauthored repaired and gap-declaring replies, finding 3's strict xfail passing early, published records written after their closure gate, OQ1b's verbalization against its pins, gap-report kinds that cannot reach zero, the widening rerun, OQ1a's missing inputs, OQ0's stale document count (five), and gate wording. Twelve single-reviewer views stay listed.",
+ "agreed_concerns": [
+  {
+   "group_id": "G01",
+   "severity": "high",
+   "title": "Gate inputs that no phase authors: repaired replies, the gap-declaring reply and its rerun",
+   "summary": "OQ2b's and OQ3b's gates run on repaired replies, a round-4 reply that declares the gap and an amended rerun, but neither OQ0's deliverable nor any phase authors them.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "repaired-replies-unauthored"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "oq-plan-r2-unowned-repaired-reply-fixtures"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G02",
+   "severity": "high",
+   "title": "Finding 3's strict xfail can pass today, and finding 1's waits on question 6",
+   "summary": "A hand-confirmed copy of the model already makes gnd verify exit 1, so finding 3's strict xfail passes early; finding 1's target is written before the catalogue mechanism is chosen.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f3-strict-xfail-passes-today"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f1-target-before-catalogue-mechanism"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "g03-strict-xfail-f3-and-f1-mechanism"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G03",
+   "severity": "high",
+   "title": "Published records are written after the closure gate and collide with private record numbers",
+   "summary": "The closure gate's scratch tree runs before the published records exist, so B4 is never checked on them; their numbers 001 to 006 collide with local records in the same folder; the published-file list omits files the scratch tree needs.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-records-postdate-closure-gate"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-numbering-path-collision"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "section8-published-records-and-closure-tree"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G04",
+   "severity": "high",
+   "title": "OQ1b changes the verbalization but pins only a covers change",
+   "summary": "The deliverable marks fixed tables in the verbalization of every bundle, but the pin gate says declaring models' bundles change only in covers.",
+   "concerns": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "oq1b-pin-diff-covers-vs-verbalization"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq1b-verbalization-contradicts-covers-only-pin"
+    }
+   ],
+   "supporting_reviewers": [
+    "qwen",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G05",
+   "severity": "high",
+   "title": "Not every gap-report kind can reach zero on the repaired run",
+   "summary": "Open questions stay listed with their final status, and kinds 1 and 5 as worded still match identifier and period text types and non-figure needs on the repaired model.",
+   "concerns": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-01"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2b-gap-report-kinds-nonzero-on-repaired"
+    }
+   ],
+   "supporting_reviewers": [
+    "codex",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G06",
+   "severity": "high",
+   "title": "The widening rerun in OQ2b is not established",
+   "summary": "The additive policy refuses a provenance-span update when a populated closed list is widened from an amended document, and no OQ0 gate pins the weakening admission OQ2b cites.",
+   "concerns": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "oq2b-weakening-pin-attributed-to-oq0-is-not-in-oq0-gates"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2b-additive-policy-refuses-amended-span"
+    }
+   ],
+   "supporting_reviewers": [
+    "qwen",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G07",
+   "severity": "medium",
+   "title": "OQ1a's gate depends on inputs the fixture does not hold",
+   "summary": "No phase ships the nominations file OQ1a's gate reads, and the grown model has no includes, so the pinned-root check is vacuous.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq1a-nomination-input-absent"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq1a-pinned-root-group-gate-vacuous"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G08",
+   "severity": "low",
+   "title": "OQ0's deliverable says two specification documents; the gates and spec say four",
+   "summary": "The OQ0 deliverable's count is stale against OQ1d's gate and the OQ0 spec; gemini also asks G0.1 to validate the repaired model and replay the proposals, and G0.5 to state exit 1.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq0-two-vs-four-spec-documents"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-03"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq0-repaired-validation-g05-exits-and-doc-count"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "oq0-deliverable-document-count"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "oq-plan-r2-spec-document-count-contradiction"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G09",
+   "severity": "low",
+   "title": "Some gate items still lack a command, exit code or exact count",
+   "summary": "The preamble says every item names all three, but G0.2, G0.4, OQ1a's 'at most 3' and the nomination and preview items do not.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "gate-items-without-command-or-exact-count"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "gate-preamble-overclaims-command-and-exit-code"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen"
+   ]
+  }
+ ],
+ "divergent_concerns": [
+  {
+   "reviewer_id": "claude",
+   "concern_id": "oq3c-post-apply-binding-unspecified"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "b1-proper-name-detection-undefined"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "catalogue-exit-code-vs-convention"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "b2-guards-unenumerated-subprocess-hole"
+  },
+  {
+   "reviewer_id": "codex",
+   "concern_id": "OQ-R2-02"
+  },
+  {
+   "reviewer_id": "codex",
+   "concern_id": "OQ-R2-04"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq2a-n08-multiclause-head-and-gold-fallback"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq1c-datetime-aggregates-ungated-and-untyped"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq2c-checkpoint-packet-and-multi-repin-ungated"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq4a-missing-oq3d-acceptance-dependency-and-gate"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq5-replay-omits-live-growth-and-verify"
+  },
+  {
+   "reviewer_id": "kimi",
+   "concern_id": "oq2a-b9-timebound-layer"
+  }
+ ],
+ "prioritized_fixes": [
+  {
+   "fix_id": "F01",
+   "rank": 1,
+   "title": "Author every gate input before any fix",
+   "action": "Add to OQ0's deliverable and ledger the repaired replies, the gap-declaring round-4 reply and the amended rerun, with expected counts.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "repaired-replies-unauthored"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "oq-plan-r2-unowned-repaired-reply-fixtures"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "repaired-replies-unauthored",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "oq-plan-r2-unowned-repaired-reply-fixtures",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F02",
+   "rank": 2,
+   "title": "Make finding 3 a ledger datum and settle question 6's mechanism",
+   "action": "Move finding 3 to targets.yaml (five strict xfail, ten data) and settle the catalogue mechanism before OQ0 writes finding 1's target, or make finding 1 a datum.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f3-strict-xfail-passes-today"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f1-target-before-catalogue-mechanism"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "g03-strict-xfail-f3-and-f1-mechanism"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f3-strict-xfail-passes-today",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f1-target-before-catalogue-mechanism",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "g03-strict-xfail-f3-and-f1-mechanism",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F03",
+   "rank": 3,
+   "title": "Write published records into the closure tree, with their own numbering",
+   "action": "Generate published records into the scratch tree before the closure gate, give them a location or names apart from local records, and list every published file the tree needs.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-records-postdate-closure-gate"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-numbering-path-collision"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "section8-published-records-and-closure-tree"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-records-postdate-closure-gate",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-numbering-path-collision",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "section8-published-records-and-closure-tree",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F04",
+   "rank": 4,
+   "title": "Reconcile OQ1b's verbalization change with its pins",
+   "action": "State that declaring models' bundles change in covers and verbalization, list both per pin, and assert the fixed mark.",
+   "concerns": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "oq1b-pin-diff-covers-vs-verbalization"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq1b-verbalization-contradicts-covers-only-pin"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "oq1b-pin-diff-covers-vs-verbalization",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq1b-verbalization-contradicts-covers-only-pin",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "qwen",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F05",
+   "rank": 5,
+   "title": "Make every gap-report kind reach zero after repair",
+   "action": "Gate zero uncleared questions while keeping all seven with statuses, and scope kinds 1 and 5 so the repaired model has none.",
+   "concerns": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-01"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2b-gap-report-kinds-nonzero-on-repaired"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-01",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2b-gap-report-kinds-nonzero-on-repaired",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "codex",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F06",
+   "rank": 6,
+   "title": "Own the widening rerun",
+   "action": "Name the phase that lets an amended document widen a populated closed list with its spans, and pin the admission in OQ0.",
+   "concerns": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "oq2b-weakening-pin-attributed-to-oq0-is-not-in-oq0-gates"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2b-additive-policy-refuses-amended-span"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "oq2b-weakening-pin-attributed-to-oq0-is-not-in-oq0-gates",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2b-additive-policy-refuses-amended-span",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "qwen",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F07",
+   "rank": 7,
+   "title": "Ship OQ1a's inputs in OQ0",
+   "action": "OQ0 ships a nominations file with today's refusal reproduced and a root with a pinned include, and OQ1a's gate names the command.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq1a-nomination-input-absent"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq1a-pinned-root-group-gate-vacuous"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq1a-nomination-input-absent",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq1a-pinned-root-group-gate-vacuous",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F08",
+   "rank": 8,
+   "title": "Fix OQ0's document count and G0.1 and G0.5",
+   "action": "Say four specification documents plus one amendment, validate the repaired model and replay proposals in G0.1, and state exit 1 in G0.5.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq0-two-vs-four-spec-documents"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-03"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq0-repaired-validation-g05-exits-and-doc-count"
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "oq0-deliverable-document-count"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "oq-plan-r2-spec-document-count-contradiction"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq0-two-vs-four-spec-documents",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-03",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq0-repaired-validation-g05-exits-and-doc-count",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "kimi",
+     "concern_id": "oq0-deliverable-document-count",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "oq-plan-r2-spec-document-count-contradiction",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "gemini",
+    "kimi",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F09",
+   "rank": 9,
+   "title": "Close the remaining gate wording gaps",
+   "action": "Give G0.2 and G0.4 commands, replace 'at most 3' with the ledger count, and name the nomination and preview commands.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "gate-items-without-command-or-exact-count"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "gate-preamble-overclaims-command-and-exit-code"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "gate-items-without-command-or-exact-count",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "gate-preamble-overclaims-command-and-exit-code",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen"
+   ]
+  },
+  {
+   "fix_id": "F10",
+   "rank": 10,
+   "title": "Gate the families design check in OQ3b",
+   "action": "Each overlapping family ends consolidated, tied by a rule, or kept with a reason, and OQ3b gates that outcome.",
+   "concerns": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-02"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "OQ-R2-02",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "codex"
+   ]
+  },
+  {
+   "fix_id": "F11",
+   "rank": 11,
+   "title": "Specify N08's alternative clauses end to end",
+   "action": "One true instance per clause, compatible head types, and a share-less acquisition in the gold facts.",
+   "concerns": [
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2a-n08-multiclause-head-and-gold-fallback"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq2a-n08-multiclause-head-and-gold-fallback",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F12",
+   "rank": 12,
+   "title": "Gate OQ4a on the accepted view",
+   "action": "Add OQ3d to OQ4a's needs and run the 14 rules over OQ3d's population with planted incomplete observations.",
+   "concerns": [
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq4a-missing-oq3d-acceptance-dependency-and-gate"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq4a-missing-oq3d-acceptance-dependency-and-gate",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F13",
+   "rank": 13,
+   "title": "Align the catalogue check's exit code with the convention",
+   "action": "Exit 1 for a check that ran and failed, or state why an incomplete catalogue is invalid input.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "catalogue-exit-code-vs-convention"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "catalogue-exit-code-vs-convention",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,738 @@
+{
+ "schema_version": 1,
+ "run_sha256": "3cd37884aa1be100055195068c977602704c3f854c10e0f12dda3e966abce83d",
+ "summary": "Five of six seats returned complete responses on plan r3 (claude, codex, qwen, gemini via agy, glm); kimi timed out. Four asked for revision and qwen asked to block over the covers wording. All five confirmed the graph is acyclic, every group closed, and F01 to F13 applied where the r3 table says. Nine groups are agreed by two or more reviewers: the OQ0 spec change list, gate inputs still authored later, N08's rows, published record paths, OQ5's replay chain, target classification and the widening baseline, OQ2c's packet and repin, commands for remaining items, and stale text. Twelve single-reviewer views stay listed.",
+ "agreed_concerns": [
+  {
+   "group_id": "G01",
+   "severity": "high",
+   "title": "The required OQ0 spec r2 changes omit changes r3 depends on",
+   "summary": "The list does not say that findings 1 and 3 move from strict xfail to ledger data, that R13's expected result changes, which test module the gate names, or the grown case-2 population and the deontic rules OQ3d needs.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq0-spec-change-list-incomplete"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq0-spec-r2-delta-gaps"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c1"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c4"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G02",
+   "severity": "high",
+   "title": "Some gate inputs are still authored by later phases or by no one",
+   "summary": "OQ0 claims every input, but OQ3c, OQ2c and OQ2d author their own; the repaired run's decisions and open-question resolutions have no author.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "repaired-run-inputs-unauthored"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f01-later-phases-author-inputs"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-preauthored-gate-inputs"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-decisions-file-authorship"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen"
+   ]
+  },
+  {
+   "group_id": "G03",
+   "severity": "high",
+   "title": "N08's alternative clauses: extra rows and a stale count",
+   "summary": "An acquisition with both a share and an amount matches both clauses, and with the share-less acquisition the repaired gold facts hold three acquisitions, not two.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2a-n08-one-row-mechanism"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq2a-n08-acquisition-count"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G04",
+   "severity": "high",
+   "title": "Published records: names, paths and links",
+   "summary": "Published numbers still match a private record's number at another path; copying files up a level breaks relative links; 'this folder' means notes/ in some places and the milestone root in others; the homes table says pull request.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-record-numbering"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-published-records-reference-closure"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c3"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G05",
+   "severity": "high",
+   "title": "OQ5's replay chain and the sources of its rules and decisions",
+   "summary": "OQ5 starts at checkpoint, does not replay growth, needs check or verify, names no source for its rules or checkpoint decisions, and credits acceptance with catching wrong facts.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq5-rules-and-decisions-unsourced"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq5-replay-chain-and-acceptance-semantics"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G06",
+   "severity": "medium",
+   "title": "Target classification and the widening baseline",
+   "summary": "Two new targets on existing interfaces are neither strict xfail nor data, B5's exceptions do not cover finding 2, and the widening change may target behaviour today's policy already admits.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "b5-existing-interface-targets"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-widening-baseline"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c2"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "glm"
+   ]
+  },
+  {
+   "group_id": "G07",
+   "severity": "medium",
+   "title": "OQ2c's packet extension and repin across checkpoints are ungated",
+   "summary": "No gate shows rules awaiting confirmation in the packet before and after decide, or a second checkpoint moving the root's pin.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2c-repin-ungated"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq2c-packet-and-repin-ungated"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "group_id": "G08",
+   "severity": "low",
+   "title": "Some gate items still lack a command or exit code",
+   "summary": "OQ3b's readiness report and host-replay example, and several other items, name no command, exit code or count.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq3b-gate-items-without-commands"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-gate-items-missing-exit-codes"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen"
+   ]
+  },
+  {
+   "group_id": "G09",
+   "severity": "medium",
+   "title": "Stale or ambiguous text after r3",
+   "summary": "The covers end state reads two ways, \u00a72 and \u00a75 lag F04 and F05, finding 5's OQ2a part is unnamed, and the header calls 002's review r3.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "stale-text-after-r3"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-oq1b-covers-contradiction"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c6"
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen",
+    "glm"
+   ]
+  }
+ ],
+ "divergent_concerns": [
+  {
+   "reviewer_id": "claude",
+   "concern_id": "oq3b-families-outcome-unowned"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "oq2c-deontic-breach-population"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "closure-replay-vs-intended-changes"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "g06-guard-self-reference"
+  },
+  {
+   "reviewer_id": "claude",
+   "concern_id": "oq4a-same-rules-two-populations"
+  },
+  {
+   "reviewer_id": "codex",
+   "concern_id": "oq-r3-direct-forms-ungated"
+  },
+  {
+   "reviewer_id": "codex",
+   "concern_id": "oq-r3-unconstrained-reason"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq-r3-oq1c-datetime-aggregates-ungated"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq-r3-oq2b-parameter-role-structural-basis"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq-r3-oq4b-readiness-report-ungated"
+  },
+  {
+   "reviewer_id": "gemini",
+   "concern_id": "oq-r3-component-index-gate-missing"
+  },
+  {
+   "reviewer_id": "glm",
+   "concern_id": "r5-c5"
+  }
+ ],
+ "prioritized_fixes": [
+  {
+   "fix_id": "F01",
+   "rank": 1,
+   "title": "Complete the OQ0 spec r2 change list",
+   "action": "List every delta r3 needs: findings 1 and 3 as data, R13's expected result, one test module name, the grown case-2 population and the deontic rules.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq0-spec-change-list-incomplete"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq0-spec-r2-delta-gaps"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c1"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c4"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq0-spec-change-list-incomplete",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq0-spec-r2-delta-gaps",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c1",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c4",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F02",
+   "rank": 2,
+   "title": "Author every gate input in OQ0, or narrow the claim",
+   "action": "Move OQ3c's, OQ2c's and the repaired run's inputs into OQ0 with ledger counts, or scope the claim and name each author.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "repaired-run-inputs-unauthored"
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f01-later-phases-author-inputs"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-preauthored-gate-inputs"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-decisions-file-authorship"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "repaired-run-inputs-unauthored",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "claude",
+     "concern_id": "f01-later-phases-author-inputs",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-preauthored-gate-inputs",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-decisions-file-authorship",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "qwen"
+   ]
+  },
+  {
+   "fix_id": "F03",
+   "rank": 3,
+   "title": "Make N08 one row per acquisition and fix its count",
+   "action": "Guard the amount clause with negation, add a both-share-and-amount neighbour, and gate 2 share rows plus 1 amount row.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2a-n08-one-row-mechanism"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq2a-n08-acquisition-count"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2a-n08-one-row-mechanism",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq2a-n08-acquisition-count",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F04",
+   "rank": 4,
+   "title": "Settle published record names, paths and links",
+   "action": "Use names that cannot collide, keep link depth, define 'this folder', and say publication group, not pull request.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-record-numbering"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-published-records-reference-closure"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c3"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "published-record-numbering",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-published-records-reference-closure",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c3",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F05",
+   "rank": 5,
+   "title": "State OQ5's full replay chain and its sources",
+   "action": "Replay from seed through growth, needs check, verify, acceptance, rules and scoring; keep the live rules and decisions by digest; acceptance marks only incomplete facts.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq5-rules-and-decisions-unsourced"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq5-replay-chain-and-acceptance-semantics"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq5-rules-and-decisions-unsourced",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq5-replay-chain-and-acceptance-semantics",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F06",
+   "rank": 6,
+   "title": "Classify every target under B5 and pin the widening baseline",
+   "action": "Make each new target a strict xfail or a datum with a reason, cover finding 2, and gate OQ2b on what OQ0 shows actually changes.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "b5-existing-interface-targets"
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-widening-baseline"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c2"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "b5-existing-interface-targets",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-widening-baseline",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c2",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "codex",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F07",
+   "rank": 7,
+   "title": "Gate OQ2c's packet and second checkpoint",
+   "action": "Packet lists pending rules before decide and 0 after; a second decide moves the pin and validates.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2c-repin-ungated"
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq2c-packet-and-repin-ungated"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2c-repin-ungated",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq2c-packet-and-repin-ungated",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "fix_id": "F08",
+   "rank": 8,
+   "title": "Name commands and exit codes for the remaining items",
+   "action": "Readiness-report command, host-replay path, and the other items without exit codes.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq3b-gate-items-without-commands"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-gate-items-missing-exit-codes"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq3b-gate-items-without-commands",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-gate-items-missing-exit-codes",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen"
+   ]
+  },
+  {
+   "fix_id": "F09",
+   "rank": 9,
+   "title": "Clean up stale and ambiguous text",
+   "action": "One wording for covers, align \u00a72 and \u00a75, name finding 5's OQ2a part, fix the header's review label.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "stale-text-after-r3"
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-oq1b-covers-contradiction"
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c6"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "stale-text-after-r3",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "qwen",
+     "concern_id": "r5-oq1b-covers-contradiction",
+     "evidence_index": 0
+    },
+    {
+     "reviewer_id": "glm",
+     "concern_id": "r5-c6",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude",
+    "qwen",
+    "glm"
+   ]
+  },
+  {
+   "fix_id": "F10",
+   "rank": 10,
+   "title": "Give the families outcome an owner",
+   "action": "Name the phase and format that record a family outcome and resolve the OQ3b-OQ3c order.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq3b-families-outcome-unowned"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq3b-families-outcome-unowned",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F11",
+   "rank": 11,
+   "title": "Measure OQ2c's deontic breach on its own population",
+   "action": "A population with only the observation lacking a measure, with the warning count.",
+   "concerns": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2c-deontic-breach-population"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "claude",
+     "concern_id": "oq2c-deontic-breach-population",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "claude"
+   ]
+  },
+  {
+   "fix_id": "F12",
+   "rank": 12,
+   "title": "Gate OQ2d's direct forms",
+   "action": "Each direct form the measurement calls for is gated by a rule using it, with exact answer and exit code.",
+   "concerns": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-direct-forms-ungated"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-direct-forms-ungated",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "codex"
+   ]
+  },
+  {
+   "fix_id": "F13",
+   "rank": 13,
+   "title": "Let a reasoned unconstrained fact type pass the gap report",
+   "action": "OQ0 plants one with a reason; the report omits it and lists the unreasoned twin.",
+   "concerns": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-unconstrained-reason"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "codex",
+     "concern_id": "oq-r3-unconstrained-reason",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "codex"
+   ]
+  },
+  {
+   "fix_id": "F14",
+   "rank": 14,
+   "title": "Gate DateTime min and max",
+   "action": "Date min, DateTime min and max across offsets, and DateTime sum and avg refused.",
+   "concerns": [
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq1c-datetime-aggregates-ungated"
+    }
+   ],
+   "evidence": [
+    {
+     "reviewer_id": "gemini",
+     "concern_id": "oq-r3-oq1c-datetime-aggregates-ungated",
+     "evidence_index": 0
+    }
+   ],
+   "supporting_reviewers": [
+    "gemini"
+   ]
+  }
+ ]
+}

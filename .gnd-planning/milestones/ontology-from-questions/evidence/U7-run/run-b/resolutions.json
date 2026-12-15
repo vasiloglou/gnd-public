@@ -1,0 +1,26 @@
+{
+ "format": "gnd-resolutions-v1",
+ "kept": [
+  {
+   "kind": "name-keyed-entities",
+   "item": "berth",
+   "reason": "the marina office issues each of these marks, codes, names and numbers once"
+  },
+  {
+   "kind": "name-keyed-entities",
+   "item": "mooring",
+   "reason": "the marina office issues each of these marks, codes, names and numbers once"
+  },
+  {
+   "kind": "name-keyed-entities",
+   "item": "pier",
+   "reason": "the marina office issues each of these marks, codes, names and numbers once"
+  },
+  {
+   "kind": "name-keyed-entities",
+   "item": "vessel",
+   "reason": "the marina office issues each of these marks, codes, names and numbers once"
+  }
+ ],
+ "open_questions": []
+}

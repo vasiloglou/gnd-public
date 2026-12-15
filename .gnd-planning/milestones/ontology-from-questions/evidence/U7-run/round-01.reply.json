@@ -1,0 +1,357 @@
+{
+ "document": "marina-spec.md",
+ "object_types": [
+  {
+   "id": "vessel",
+   "name": "Vessel",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "registration_mark"
+   },
+   "quote": "A vessel is identified by its registration mark"
+  },
+  {
+   "id": "registration_mark",
+   "name": "RegistrationMark",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A vessel is identified by its registration mark"
+  },
+  {
+   "id": "length",
+   "name": "Length",
+   "kind": "value",
+   "primitive": "Decimal",
+   "quote": "Each vessel has one length in metres"
+  },
+  {
+   "id": "berth",
+   "name": "Berth",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "berth_code"
+   },
+   "quote": "A berth is identified by its berth code"
+  },
+  {
+   "id": "berth_code",
+   "name": "BerthCode",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A berth is identified by its berth code"
+  },
+  {
+   "id": "pier",
+   "name": "Pier",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "pier_name"
+   },
+   "quote": "A pier is identified by its pier name"
+  },
+  {
+   "id": "pier_name",
+   "name": "PierName",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A pier is identified by its pier name"
+  },
+  {
+   "id": "mooring",
+   "name": "Mooring",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "mooring_number"
+   },
+   "quote": "A mooring is identified by its mooring number"
+  },
+  {
+   "id": "mooring_number",
+   "name": "MooringNumber",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A mooring is identified by its mooring number"
+  },
+  {
+   "id": "fee_class",
+   "name": "FeeClass",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "Every mooring has exactly one fee class"
+  },
+  {
+   "id": "vessel_count",
+   "name": "VesselCount",
+   "kind": "value",
+   "primitive": "Integer",
+   "quote": "The vessel count of a pier is the number of vessels moored at berths on that pier"
+  }
+ ],
+ "fact_types": [
+  {
+   "id": "vessel_has_length",
+   "reading": "{Vessel} has {Length}",
+   "roles": [
+    {
+     "object_type": "vessel",
+     "role_name": "vessel"
+    },
+    {
+     "object_type": "length",
+     "role_name": "length"
+    }
+   ],
+   "quote": "Each vessel has one length in metres"
+  },
+  {
+   "id": "mooring_of_vessel",
+   "reading": "{Mooring} is of {Vessel}",
+   "roles": [
+    {
+     "object_type": "mooring",
+     "role_name": "mooring"
+    },
+    {
+     "object_type": "vessel",
+     "role_name": "vessel"
+    }
+   ],
+   "quote": "Every mooring is of exactly one vessel"
+  },
+  {
+   "id": "mooring_at_berth",
+   "reading": "{Mooring} is at {Berth}",
+   "roles": [
+    {
+     "object_type": "mooring",
+     "role_name": "mooring"
+    },
+    {
+     "object_type": "berth",
+     "role_name": "berth"
+    }
+   ],
+   "quote": "Every mooring is at exactly one berth"
+  },
+  {
+   "id": "berth_on_pier",
+   "reading": "{Berth} is on {Pier}",
+   "roles": [
+    {
+     "object_type": "berth",
+     "role_name": "berth"
+    },
+    {
+     "object_type": "pier",
+     "role_name": "pier"
+    }
+   ],
+   "quote": "Every berth is on exactly one pier"
+  },
+  {
+   "id": "mooring_has_fee_class",
+   "reading": "{Mooring} has {FeeClass}",
+   "roles": [
+    {
+     "object_type": "mooring",
+     "role_name": "mooring"
+    },
+    {
+     "object_type": "fee_class",
+     "role_name": "fee_class"
+    }
+   ],
+   "quote": "Every mooring has exactly one fee class"
+  }
+ ],
+ "subtype_links": [],
+ "constraints": [
+  {
+   "host": "vessel_has_length",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "vessel"
+    ]
+   },
+   "cue": "one length",
+   "quote": "Each vessel has one length in metres",
+   "rationale": "The text gives each vessel one length."
+  },
+  {
+   "host": "mooring_of_vessel",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "mooring"
+    ]
+   },
+   "cue": "exactly one vessel",
+   "quote": "Every mooring is of exactly one vessel",
+   "rationale": "The text gives each mooring exactly one vessel."
+  },
+  {
+   "host": "mooring_of_vessel",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "mandatory",
+    "role": "mooring"
+   },
+   "cue": "Every mooring",
+   "quote": "Every mooring is of exactly one vessel",
+   "rationale": "The text says every mooring has one."
+  },
+  {
+   "host": "mooring_at_berth",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "mooring"
+    ]
+   },
+   "cue": "exactly one berth",
+   "quote": "Every mooring is at exactly one berth",
+   "rationale": "The text gives each mooring exactly one berth."
+  },
+  {
+   "host": "mooring_at_berth",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "mandatory",
+    "role": "mooring"
+   },
+   "cue": "Every mooring",
+   "quote": "Every mooring is at exactly one berth",
+   "rationale": "The text says every mooring has one."
+  },
+  {
+   "host": "berth_on_pier",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "berth"
+    ]
+   },
+   "cue": "exactly one pier",
+   "quote": "Every berth is on exactly one pier",
+   "rationale": "The text gives each berth exactly one pier."
+  },
+  {
+   "host": "berth_on_pier",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "mandatory",
+    "role": "berth"
+   },
+   "cue": "Every berth",
+   "quote": "Every berth is on exactly one pier",
+   "rationale": "The text says every berth has one."
+  },
+  {
+   "host": "mooring_has_fee_class",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "mooring"
+    ]
+   },
+   "cue": "exactly one fee class",
+   "quote": "Every mooring has exactly one fee class",
+   "rationale": "The text gives each mooring exactly one fee class."
+  },
+  {
+   "host": "mooring_has_fee_class",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "mandatory",
+    "role": "mooring"
+   },
+   "cue": "Every mooring",
+   "quote": "Every mooring has exactly one fee class",
+   "rationale": "The text says every mooring has one."
+  },
+  {
+   "host": "model",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "value",
+    "object_type": "fee_class",
+    "allowed": [
+     "visitor",
+     "seasonal",
+     "resident"
+    ]
+   },
+   "cue": "is visitor, seasonal or resident",
+   "quote": "The fee class is visitor, seasonal or resident",
+   "rationale": "The text gives a closed list of three fee classes."
+  }
+ ],
+ "derived_fact_types": [
+  {
+   "id": "pier_has_vessel_count",
+   "reading": "{Pier} has {VesselCount}",
+   "roles": [
+    {
+     "object_type": "pier",
+     "role_name": "pier"
+    },
+    {
+     "object_type": "vessel_count",
+     "role_name": "vessel_count"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "mooring_of_vessel",
+      "bind": {
+       "mooring": "$m",
+       "vessel": "$v"
+      }
+     },
+     {
+      "fact_type": "mooring_at_berth",
+      "bind": {
+       "mooring": "$m",
+       "berth": "$b"
+      }
+     },
+     {
+      "fact_type": "berth_on_pier",
+      "bind": {
+       "berth": "$b",
+       "pier": "$p"
+      }
+     }
+    ],
+    "aggregate": {
+     "fn": "count",
+     "of": "$v",
+     "over": [
+      "$v"
+     ],
+     "as": "$n"
+    },
+    "head": {
+     "pier": "$p",
+     "vessel_count": "$n"
+    }
+   },
+   "quote": "The vessel count of a pier is the number of vessels moored at berths on that pier",
+   "rationale": "A count computed from the stored mooring facts."
+  }
+ ],
+ "open_questions": []
+}

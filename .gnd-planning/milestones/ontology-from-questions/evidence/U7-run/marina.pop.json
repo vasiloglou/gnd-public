@@ -1,0 +1,154 @@
+{
+ "population": {
+  "model": "run-b/model.orm.yaml",
+  "model_id": "urn:example:marina",
+  "source": "synthetic",
+  "covers": [
+   "vessel_has_length",
+   "mooring_of_vessel",
+   "mooring_at_berth",
+   "berth_on_pier",
+   "mooring_has_fee_class"
+  ]
+ },
+ "facts": {
+  "vessel_has_length": [
+   {
+    "vessel": "MV-101",
+    "length": "7.5"
+   },
+   {
+    "vessel": "MV-102",
+    "length": "9.2"
+   },
+   {
+    "vessel": "MV-103",
+    "length": "11.0"
+   },
+   {
+    "vessel": "MV-104",
+    "length": "6.8"
+   },
+   {
+    "vessel": "MV-105",
+    "length": "12.4"
+   },
+   {
+    "vessel": "MV-106",
+    "length": "8.1"
+   }
+  ],
+  "berth_on_pier": [
+   {
+    "berth": "N1",
+    "pier": "North"
+   },
+   {
+    "berth": "N2",
+    "pier": "North"
+   },
+   {
+    "berth": "N3",
+    "pier": "North"
+   },
+   {
+    "berth": "N4",
+    "pier": "North"
+   },
+   {
+    "berth": "S1",
+    "pier": "South"
+   },
+   {
+    "berth": "S2",
+    "pier": "South"
+   },
+   {
+    "berth": "S3",
+    "pier": "South"
+   },
+   {
+    "berth": "S4",
+    "pier": "South"
+   }
+  ],
+  "mooring_of_vessel": [
+   {
+    "mooring": "M1",
+    "vessel": "MV-101"
+   },
+   {
+    "mooring": "M2",
+    "vessel": "MV-102"
+   },
+   {
+    "mooring": "M3",
+    "vessel": "MV-103"
+   },
+   {
+    "mooring": "M4",
+    "vessel": "MV-104"
+   },
+   {
+    "mooring": "M5",
+    "vessel": "MV-105"
+   },
+   {
+    "mooring": "M6",
+    "vessel": "MV-106"
+   }
+  ],
+  "mooring_at_berth": [
+   {
+    "mooring": "M1",
+    "berth": "N1"
+   },
+   {
+    "mooring": "M2",
+    "berth": "N2"
+   },
+   {
+    "mooring": "M3",
+    "berth": "N3"
+   },
+   {
+    "mooring": "M4",
+    "berth": "N4"
+   },
+   {
+    "mooring": "M5",
+    "berth": "S2"
+   },
+   {
+    "mooring": "M6",
+    "berth": "S4"
+   }
+  ],
+  "mooring_has_fee_class": [
+   {
+    "mooring": "M1",
+    "fee_class": "seasonal"
+   },
+   {
+    "mooring": "M2",
+    "fee_class": "visitor"
+   },
+   {
+    "mooring": "M3",
+    "fee_class": "seasonal"
+   },
+   {
+    "mooring": "M4",
+    "fee_class": "resident"
+   },
+   {
+    "mooring": "M5",
+    "fee_class": "seasonal"
+   },
+   {
+    "mooring": "M6",
+    "fee_class": "visitor"
+   }
+  ]
+ }
+}

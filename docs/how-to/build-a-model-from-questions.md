@@ -1,70 +1,202 @@
 # Build a model from questions
 
-Use this when you know the questions a model must answer and you have, or can write, the text that says what the answers mean. The work has three parts: write the questions as a typed specification, grow the model from the specification text, and read the readiness report.
+A marina asks how many distinct vessels used each pier. Five North moorings
+belong to four vessels because Gull visited twice. Both South moorings
+belong to different vessels. Check the rows the model can store, the evidence
+the reviewer needs and the answers to those two cases separately.
 
-Each step names the skill that carries the procedure. The commands are the checks a person or an agent runs along the way.
+## Try the offline examples
+
+Use the Python environment where GND is installed. From a fresh project
+directory run these commands to create two workspaces outside the installed
+skills. Stay in the project root because the skill directories are symlinks.
+The examples supply their own documents and prepared replies.
+
+```sh
+gnd install --project --symlink
+gnd doctor --project
+python .codex/skills/gnd-ontology/examples/specification_replay.py "$PWD/hire"
+python .codex/skills/gnd-ontology/examples/specification_replay.py "$PWD/marina" --marina
+```
+
+Each replay prints commands and exits to stderr, leaves its files in the
+workspace and prints the final readiness JSON to stdout. Omit the workspace
+to use a temporary directory. The shop checks the vocabulary and catalogue,
+grows a model and tests weekly hires. The marina begins at growth and
+deliberately tries an unsuitable need after review. Both replays expect a
+wrong answer to fail before the correct cases pass.
 
 ## 1. Write the question specification
 
-The `gnd-question-spec` skill turns each question into a need: the parts of a row of the answer, what one row is about, and the values the question fixes. It also closes the vocabularies those values come from and gives each value a definition.
+Use `gnd-question-spec` to name each stored part, its type, the grain of a
+row, parameters and fixed values. Give each closed list a catalogue of
+definitions. For an unnamed event use an identifier the source supplies,
+or a combination it establishes as unique. Vessel and berth alone cannot
+distinguish repeat visits. Ask for the missing evidence before assigning a key.
 
+Run the entry checks on the reviewed vocabulary. These commands use the
+shop files from the replay.
+
+```sh
+cd hire
+gnd needs check vocabulary.orm.json needs.json
+gnd catalogue check vocabulary.orm.json
+gnd needs review vocabulary.orm.json needs.json
+cd ..
 ```
-gnd needs check vocabulary.orm.yaml questions.needs.yaml
-gnd catalogue check vocabulary.orm.yaml
-gnd needs review vocabulary.orm.yaml questions.needs.yaml
-```
 
-`gnd needs review` reports a value a question fixes that its closed list does not allow. Amend the list, or change the question, until all three exit 0.
+Fix any failed check and repeat until all three exit 0. The last check
+catches a fixed value outside its closed list. A growth reply carries
+declarations and located samples but no catalogue reference population.
+Keep the reviewed definitions and pin the population separately if the
+grown model needs it.
 
-## 2. Grow the model from the specification
+## 2. Grow from documents and handle a gap
 
-The specification mode of the `gnd-ontology` skill reads one document at a time. The documents say in words what the vocabulary model declares, and growth declares it again from the text, so that each declaration cites its passage. Use the ids of the vocabulary model, so that the same needs file binds to the grown model.
-
-The run starts from an empty root that names the first document:
+Use specification mode in `gnd-ontology`. The following commands show how
+the replay creates the run. For a new run, start in a separate workspace
+with the input documents, replies, needs and an empty unattended root.
+Here is its shape. Replace the digest with the SHA-256 of the original
+document bytes.
 
 ```yaml
 version: 5
-model_id: urn:example:my-model
+model_id: urn:example:marina
 source:
   kind: prose
   mode: unattended
   reviewer: none
   documents:
-    - {sha256: SHA256_OF_THE_DOCUMENT, label: 01.md}
+    - {sha256: SHA256_OF_REQUESTS_MD, label: requests.md}
 object_types: []
 fact_types: []
 ```
 
-Each round turns a reply into a proposal, previews it, applies it and then records the round:
+The interval counts completed documents. Review earlier if status requests
+it. The first reply reports a located `specification_gap` about repeat
+visits. Record it without a proposal, preview or apply.
 
-```
-gnd ontology run init run.json --model model.orm.yaml --document spec/01.md --needs questions.needs.yaml
-gnd evolve from-reply model.orm.yaml round-01.reply.json --document spec/01.md --proposal-id round-01 --actor ACTOR --at TIME --out round-01.proposal.json --round-file round-01.round.json
-gnd evolve preview model.orm.yaml round-01.proposal.json --workspace . --records records --policy additive --out round-01.preview.json
-gnd evolve apply model.orm.yaml round-01.proposal.json --preview round-01.preview.json --workspace . --records records --policy additive
-gnd ontology run round run.json --reply round-01.reply.json --round round-01 --proposal round-01.proposal.json --round-file round-01.round.json
+```sh
+gnd ontology run init run.json --model model.orm.yaml --document requests.md --needs needs.json --interval 2
+gnd evolve from-reply model.orm.yaml gap.reply.json --document requests.md --proposal-id gap --actor agent:grower --at 2026-12-14T09:00:00Z --out gap.proposal.json --round-file gap.round.json
+gnd ontology run round run.json --reply gap.reply.json --round gap --round-file gap.round.json
 gnd ontology run status run.json
 ```
 
-`gnd ontology run round` records a round whose proposal was applied; it refuses when the model is not the one the proposal gives. A reply that cannot place a passage reports a specification gap. That round is recorded as held, with no proposal, until the document is amended. `gnd ontology run status` says what is due next.
+Expect `held`, no proposal file and the original model digest. The amendment
+identifies each mooring by its register entry. Use the same IDs as the
+vocabulary. Apply a proposal only after reviewing its preview.
 
-## 3. Review at the checkpoint
-
+```sh
+gnd evolve from-reply model.orm.yaml register.reply.json --document register.md --proposal-id register --actor agent:grower --at 2026-12-14T09:00:00Z --out register.proposal.json --round-file register.round.json
+gnd evolve preview model.orm.yaml register.proposal.json --workspace . --records records --policy additive --out register.preview.json
+gnd evolve apply model.orm.yaml register.proposal.json --preview register.preview.json --workspace . --records records --policy additive
+gnd ontology run round run.json --reply register.reply.json --round register --round-file register.round.json --proposal register.proposal.json --rerun-of gap --amended-document register.md --amends requests.md
+gnd ontology run status run.json
 ```
-gnd ontology run checkpoint run.json --out packet.json --resolutions resolutions.json --keeps keeps.json
+
+The amendment clears the wait. Status still lists `requests.md` for growth.
+Repeat translation, preview, apply and recording with `requests.reply.json`
+and round ID `requests`, omitting the three rerun and amendment flags.
+Status now calls for review.
+
+## 3. Review the evidence
+
+```sh
+gnd ontology run checkpoint run.json --out packet-before.json
 gnd ontology run decide model.orm.yaml --decisions decisions.json
+gnd ontology gap-report run.json
 ```
 
-After the decisions, run `gnd needs check` and `gnd needs review` again, on the grown model.
+Checkpoint exits 1 while held and still writes the packet. Gap-report
+exits 1 while items remain uncleared. Decide each pending rule on the
+current root. The following file excerpts show the shapes. Copy real IDs
+and digests from the current packet and include every reviewed entry.
+The replay retains complete files. See the [formats reference](../reference/formats.md)
+for the decision options and file contracts.
 
-The packet lists the proposed rules, the gap report and the families of fact types that overlap. Confirm, change or reject each rule. Clear each gap-report item by repairing the model or by keeping it with a reason. Give each family an outcome: consolidate it, tie it with a confirmed rule, or keep it with a reason. Fact types that hold one event in parts are consolidated with a restructuring decision, which the consolidation procedure describes.
+**decisions.json** binds the review to the root before the change.
 
-## 4. Read the readiness report
-
+```json
+{"format":"gnd-decisions-v1","root_sha256":"<model_sha256>",
+ "decisions":[{"proposal":"<proposal>","decision":"confirm","modality":"alethic"}]}
 ```
+
+**resolutions.json** records why a key is sound. Repair other gaps or
+document each resolution, including any open question.
+
+```json
+{"format":"gnd-resolutions-v1","open_questions":[],
+ "kept":[{"kind":"name-keyed-entities","item":"mooring","reason":"Each visit has a unique register entry."}]}
+```
+
+```sh
+gnd ontology gap-report run.json --resolutions resolutions.json
+gnd ontology run checkpoint run.json --out family.json --resolutions resolutions.json
+```
+
+The gap report now exits 0. The checkpoint still exits 1. Inspect the
+family's members and owners in the refreshed packet. Consolidate duplicates,
+link related facts by a confirmed rule or explain why the meanings differ.
+
+**keeps.json** uses the current group and evidence. Decisions can move
+members to an include and invalidate earlier evidence.
+
+```json
+{"format":"gnd-finder-keeps-v1",
+ "keeps":[{"group_id":"<group_id>","evidence_sha256":"<evidence_sha256>",
+           "reason":"The berth requested can differ from the berth actually occupied."}]}
+```
+
+```sh
+gnd ontology run checkpoint run.json --out packet.json --resolutions resolutions.json --keeps keeps.json --record-review
+gnd ontology run status run.json
+```
+
+Record a clear review only. Check that status says `verify` after both documents.
+
+## 4. Check storage and readiness
+
+From the completed `marina` workspace, compare the two needs on the grown
+model. The count lives in the derived fact `pier_vessel_count`. A needs
+binding cannot contain `aggregate`.
+
+```sh
+gnd needs check model.orm.yaml computed.needs.json
+gnd needs check model.orm.yaml needs.json --population accepted.json
+gnd needs review model.orm.yaml needs.json
 gnd ontology run readiness run.json --resolutions resolutions.json --keeps keeps.json
 ```
 
-The run is ready when every need passes and the checkpoint is not held; the command then exits 0. The headline gives the counts. The diagnostics below it describe how the growth went and do not decide readiness.
+The first command exits 4 for unchecked needs alone. Any outright failure
+gives exit 1. When the run used the computed need, readiness exited 1 with
+a clear checkpoint. In `unchecked.json`, the one unchecked need is already
+included in the one failed need. The replay replaces that need with
+`rows.needs.json` at the run's registered path `needs.json`. The last three
+commands exit 0. The seven rows follow vessel, mooring, occupied berth and
+pier. The population option shows **all** parameter values. Select a
+specific pier in a case.
 
-The file formats are defined on the pages the [formats reference](../reference/formats.md) lists. The `gnd-ontology` skill ships a small replay of the whole procedure, `examples/specification_replay.py`.
+## 5. Check answers and scores
+
+Use `gnd-question-rules` with independent expected rows. Write a fresh
+accepted view and keep the raw extraction for measurement.
+
+```sh
+gnd accept model.orm.yaml raw.pop.json --view checked.json
+gnd rules check model.orm.yaml questions.rules.yaml --population checked.json --cases wrong.cases.json
+gnd rules check model.orm.yaml questions.rules.yaml --population checked.json --cases questions.cases.json
+gnd score model.orm.yaml --rules questions.rules.yaml --cases questions.cases.json --expected raw.pop.json --extracted raw.pop.json --scoring scoring.yaml --needs needs.json > measured.json
+gnd ontology run readiness run.json --resolutions resolutions.json --scores measured.json
+gnd ontology run readiness run.json --resolutions resolutions.json --keeps keeps.json --scores measured.json
+```
+
+Continue only if acceptance produced the view. The wrong North expectation
+of five fails with exit 1. Inspect the case outcome because an unavailable
+answer can also give exit 1. North four and South two pass with exit 0.
+Both checks leave readiness unchanged.
+
+The clean scoring control uses the same raw fixture twice. For real
+measurements supply separate expected and extracted populations. The score
+is historical. Even with six perfect grades, omitting the family keep
+holds readiness at exit 1. Restoring it gives exit 0.

@@ -46,7 +46,8 @@ For an existing repository moving to the goal-based skills, start with `gnd-migr
 | Measure raw extraction and accepted answers | `gnd-question-rules` | expected facts, extraction, selectors, rules, cases and optional needs | `gnd score` | 0 measured, 1 evidence withheld |
 | Identify incomplete subjects before answering | `gnd-question-rules` | population and optional accepted view | `gnd accept` | 0 report complete, 1 requested view withheld or limit reached |
 | Check answers independently of input needs | `gnd-question-rules` | rules and cases | `gnd rules check` | 0 all covered and passing, 1 incomplete or wrong |
-| Turn a set of questions into a typed specification | `gnd-question-spec` | needs file, closed vocabularies with a catalogue | `gnd needs check`, `gnd catalogue check`, `gnd needs review` | 0 complete, 1 a need fails or a value is outside its list |
+| Turn a set of questions into a typed specification | `gnd-question-spec` | needs file, closed vocabularies with a catalogue | `gnd needs check`, `gnd catalogue check`, `gnd needs review` | 0 complete, 1 failed check, 4 unchecked needs alone |
+| [Grow from a specification](../how-to/build-a-model-from-questions.md) | `gnd-ontology` | run record, decisions and checkpoint packet | `gnd ontology run readiness` | 0 ready, 1 missing or nonpassing needs or held checkpoint |
 | Extract facts from a document | `gnd-extract` | `extracted.population.json` + sidecar | `gnd verify` | 0–4 verdict bands |
 | Render a document from facts | `gnd-render-doc` | `document.md` + manifest | `gnd doccheck` | 0 obligations met |
 | Judge whether induced fact types duplicate existing ones | `gnd-judge-fact-types` | `duplicates` judgements file | `gnd discover --duplicate-judgements`, `gnd evolve preview` | 3 a refused verdict |

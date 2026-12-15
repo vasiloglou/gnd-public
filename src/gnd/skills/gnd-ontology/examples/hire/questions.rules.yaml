@@ -1,0 +1,24 @@
+format: gnd-question-rules-v1
+object_types:
+  - {id: tool_count, name: ToolCount, kind: value, primitive: Integer}
+fact_types:
+  - id: weekly_tools
+    reading: "{Customer} has {ToolCount} tools on weekly hire"
+    roles:
+      - {object_type: customer, role_name: customer}
+      - {object_type: tool_count, role_name: count}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: hire_by_customer, bind: {hire: "$h", customer: "$c"}}
+        - {fact_type: hire_of_tool, bind: {hire: "$h", tool: "$t"}}
+        - {fact_type: hire_has_period, bind: {hire: "$h", period: week}}
+      aggregate: {fn: count, of: "$t", over: ["$t"], as: "$n"}
+      head: {customer: "$c", count: "$n"}
+questions:
+  - id: tools
+    needs: [week-hires-due]
+    answer: computed
+    results:
+      - {fact_type: weekly_tools, parameters: {customer: customer}, returns: {count: count}}

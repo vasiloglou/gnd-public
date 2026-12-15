@@ -1,0 +1,25 @@
+{
+ "population":{"model":"model.orm.yaml","model_id":"urn:example:marina","source":"fixture",
+  "covers":["mooring_of_vessel","mooring_at_berth","mooring_requested_berth","berth_on_pier","vessel_length"]},
+ "facts":{
+  "mooring_of_vessel":[
+   {"mooring":"L1","vessel":"Gull"},{"mooring":"L2","vessel":"Kite"},
+   {"mooring":"L3","vessel":"Tern"},{"mooring":"L4","vessel":"Swift"},
+   {"mooring":"L5","vessel":"Gull"},{"mooring":"L6","vessel":"Duck"},{"mooring":"L7","vessel":"Loon"}],
+  "mooring_at_berth":[
+   {"mooring":"L1","berth":"N1"},{"mooring":"L2","berth":"N2"},
+   {"mooring":"L3","berth":"N3"},{"mooring":"L4","berth":"N4"},
+   {"mooring":"L5","berth":"N5"},{"mooring":"L6","berth":"S1"},{"mooring":"L7","berth":"S2"}],
+  "mooring_requested_berth":[
+   {"mooring":"L1","berth":"S1"},{"mooring":"L2","berth":"S2"},
+   {"mooring":"L3","berth":"N3"},{"mooring":"L4","berth":"N4"},
+   {"mooring":"L5","berth":"N5"},{"mooring":"L6","berth":"S1"},{"mooring":"L7","berth":"S2"}],
+  "berth_on_pier":[
+   {"berth":"N1","pier":"North"},{"berth":"N2","pier":"North"},{"berth":"N3","pier":"North"},
+   {"berth":"N4","pier":"North"},{"berth":"N5","pier":"North"},
+   {"berth":"S1","pier":"South"},{"berth":"S2","pier":"South"}],
+  "vessel_length":[
+   {"vessel":"Gull","length":8},{"vessel":"Kite","length":9},{"vessel":"Tern","length":8},
+   {"vessel":"Swift","length":7},{"vessel":"Duck","length":10},{"vessel":"Loon","length":6}]
+ }
+}

@@ -1,0 +1,7 @@
+{"format":"gnd-needs-v1","needs":[{
+ "id":"vessels","question":"How many distinct vessels used this pier?",
+ "parts":[{"name":"pier","kind":"entity","parameter":true},{"name":"count","kind":"value","primitive":"Integer"}],
+ "grain":"pier","rows_per_instance":1,
+ "binding":{"body":[{"fact_type":"pier_vessel_count","bind":{"pier":"$pier","count":"$n"}}],
+            "head":{"pier":"$pier","count":"$n"}}
+}]}

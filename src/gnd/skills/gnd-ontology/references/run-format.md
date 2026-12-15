@@ -170,6 +170,34 @@ growth went: a fact type that one document cites, or an entity type a kind repor
 is a preview that holds a `kind_report`, or a kind report itself. A run without a needs file
 is never ready. The command exits `0` when the run is ready and `1` when it is not.
 
+### Readiness examples
+
+From the project root after installing the skills, use a fresh workspace
+outside the skill directories. A symlinked skill points into the package.
+
+```sh
+python .codex/skills/gnd-ontology/examples/specification_replay.py "$PWD/marina" --marina
+```
+
+Compare these snapshots under `marina/` for the same model and recorded review.
+
+| Evidence | Needs passed | Failed | Of those unchecked | Checkpoint held | Readiness exit |
+|---|---:|---:|---:|---|---:|
+| `unchecked.json`, computed count in the need | 0 | 1 | 1 | no | 1 |
+| `ready-before.json`, input rows in the need | 1 | 0 | 0 | no | 0 |
+| Same rows and `--scores scores.json`, omit `--keeps` | 1 | 0 | 0 | yes | 1 |
+
+From that workspace reproduce the last result, then supply both files.
+
+```sh
+gnd ontology run readiness run.json --resolutions resolutions.json --scores scores.json
+gnd ontology run readiness run.json --resolutions resolutions.json --keeps keeps.json --scores scores.json
+```
+
+The second command exits 0. Compare `wrong.json` and `correct.json` for
+the separate answer checks. The North count of five fails even though
+the run is ready. Four passes because two visits belong to one vessel.
+
 ## The gap report
 
 `gnd ontology gap-report RUN [--resolutions FILE] [--population FILE]` prints

@@ -2108,7 +2108,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +91 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +92 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2550,7 +2550,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/disclosure.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, … +5 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, api.graph_paths, check.acceptance, check.duckdb, check.question_rules, check.scoring, cli.api, cli.discover_command, cli.dispatch, examples.literature_assertion_admission, examples.literature_interop, … +6 more (graph.md)
 - tests: tests/test_disclosure_mode.py, tests/test_disclosure_docs.py, tests/test_why_not_near_misses_public.py
 - notes: Customer mode wins over internal mode from either source. The surface registry includes both COUNT membership commands. Forward propagates only the restrictive customer setting.
 - reread: 2026-11-26, beside the diff of its modules since 08fcfd0 (code at a223ac7); still accurate.
@@ -2590,7 +2590,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/json_input.py
 - uses: infra.input_policy
-- used_by: check.admission, check.question_rules, check.scoring, discover.type_judgements, exp.candidate_patch, exp.schema, export.applications, semantics.saved_judgments
+- used_by: check.admission, check.question_rules, check.scoring, discover.type_judgements, exp.candidate_patch, exp.schema, export.applications, semantics.saved_judgments, skills.specification_replay
 - tests: tests/test_v72_phase4_json_input.py
 - notes: Builds on infra.input_policy while retaining proposal-specific diagnostics and tighter scalar/numeric ceilings; domain readers own their schema and error adaptation.
 
@@ -2817,7 +2817,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: experimental
 - modules: src/gnd/question_inputs.py, src/gnd/question_values.py, src/gnd/questionrules.py
 - uses: check.extension_selection, check.population_structure, check.question_binding, check.universe, checker.evaluate, infra.artifacts, infra.bounded_json, infra.data_file, infra.disclosure, infra.errors, infra.exact_numbers, infra.exit_codes, infra.input_policy, infra.report_redaction, infra.safe_filesystem, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.reference_schemes, model.relational_mapping, model.scalar_identity, model.scalar_terms, model.validation
-- used_by: check.scoring, cli.checking_command
+- used_by: check.scoring, cli.checking_command, skills.specification_replay
 - part_of: subsystem.check
 - tests: tests/test_oq2d_rule_forms.py, tests/test_oq4a_question_rules.py, tests/test_oq4b_scores.py
 
@@ -2940,7 +2940,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/safefs.py, src/gnd/manifest_paths.py
 - uses: infra.artifacts, infra.errors
-- used_by: check.acceptance, check.decisions, check.element_coverage, check.needs_round_trip, check.question_binding, check.question_rules, check.run_record, check.scoring, cli.checking_command, cli.export_command, codegen.emit, codegen.manifest, … +33 more (graph.md)
+- used_by: check.acceptance, check.decisions, check.element_coverage, check.needs_round_trip, check.question_binding, check.question_rules, check.run_record, check.scoring, cli.checking_command, cli.export_command, codegen.emit, codegen.manifest, … +34 more (graph.md)
 - tests: tests/test_rf4_peripheral.py, tests/test_rf7_consumers.py
 - checked: partial
 - notes: read_bytes_bounded and read_utf8_bounded follow regular-file links and cap the descriptor read. The anchored artifact reader preserves its separate no-follow contract. manifest_paths converts lexical path refusals into ValidationIssue values.
@@ -2952,7 +2952,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/process.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.invocation, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_reading, exp.declared_invocation, exp.service, exp.tests_runner, export.applications, review.adapters, review.service
+- used_by: agent.declared_adapter, agent.invocation, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_reading, exp.declared_invocation, exp.service, exp.tests_runner, export.applications, review.adapters, review.service, … +1 more (graph.md)
 - tests: tests/test_agent_cli.py, tests/test_rf4_peripheral.py
 - in: Trusted argv, real cwd, explicit environment, ProcessLimits and optional stdin bytes.
 - out: BoundedProcessResult with closed metadata and out-of-band byte streams.
@@ -3827,16 +3827,16 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### skills.specification_replay
-- does: Example: replay one small made-up specification-mode run with the commands a host runs, from the needs file to the readiness report.
-- verbs: specification replay, specification mode example, replay a run, question specification, readiness example, tool hire
-- in: Optional workspace folder; without one a temporary folder.
-- out: The command lines on stderr and the readiness report as the last line of stdout; exits 0 when the run is ready.
+- does: Replay tool hire and marina with public commands, including a held round, amendment, decisions and family review. Check storage readiness separately from wrong and correct answers on accepted populations and show why a perfect score cannot clear a missing keep.
+- verbs: specification replay, specification mode example, replay a run, question specification, readiness example, tool hire, marina, computed need, held round, distinct vessels, accepted answers
+- in: Optional empty workspace and --marina. Use a temporary directory when omitted.
+- out: Command trace on stderr and final readiness JSON on stdout. A supplied workspace retains the prepared inputs and reports.
 - status: canonical
 - modules: src/gnd/skills/gnd-ontology/examples/specification_replay.py
-- uses: (none)
+- uses: check.question_rules, infra.artifacts, infra.bounded_json, infra.bounded_process, infra.disclosure, infra.safe_filesystem
 - used_by: (none)
-- tests: tests/test_oq3b_specification_mode.py
-- notes: Standalone skill example that calls the installed gnd module as a subprocess and imports nothing from it.
+- tests: tests/test_oq3b_specification_mode.py, tests/test_questions_feedback_workflow.py
+- notes: Uses bounded GND processes and readers. The packaged rules and policies decide acceptance, answers, scores and readiness.
 
 
 ### skills.migration_verify
@@ -4003,7 +4003,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - guarded disjunction: check.snapshot_decision, semantics.snapshot_spec
 - guarded disjunction unsupported: export.lean_lowering, export.souffle_lowering
 - hand written pyrel: examples.book_rules, examples.expense_rules
-- held round: check.run_record, discover.reply_translation
+- held round: check.run_record, discover.reply_translation, skills.specification_replay
 - host drops: discover.reply_translation, evolve.round_summary
 - host labels: cli.measure_command, measure.labels, subsystem.measure
 - identity key: model.scalar_identity, synth.identity

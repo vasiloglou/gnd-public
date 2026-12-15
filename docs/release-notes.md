@@ -9,6 +9,11 @@ procedure](releasing.md). Changes on `main` after a release are listed in an
 
 ## Unreleased
 
+[Build a model from questions](how-to/build-a-model-from-questions.md)
+now includes two offline runs. The marina example follows a missing
+event key through amendment and review, then checks a distinct count
+against independent cases after the input rows pass.
+
 `gnd score` measures raw extractions and accepted answers with six exact
 fractions. Packaged GND models determine credit and readiness. Use
 `gnd ontology run readiness RUN --scores FILE` to attach a historical

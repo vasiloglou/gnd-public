@@ -1,0 +1,4 @@
+{"format":"gnd-question-cases-v1","cases":[
+ {"id":"first","question":"tools","parameters":{"customer":"AC-1"},"expect":[{"count":2}]},
+ {"id":"second","question":"tools","parameters":{"customer":"AC-2"},"expect":[{"count":1}]}
+]}

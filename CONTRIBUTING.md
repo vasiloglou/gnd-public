@@ -27,6 +27,57 @@ from two Ubuntu `--durations=20` reports (repair commits `e124ca53` and
 scan uses its 11-second measurement after removing the repeated work.
 Every collected module also receives a weight based on its test count.
 
+Complete timings are opt-in. Linux pushes retain four phase captures and one
+unsharded default collection reference from shard 1, bound to revision, run and
+attempt. Capture variables are scoped to each pytest step. Legacy weights remain
+additive. Refreshed module totals replace estimates only for matching node
+multisets. New or changed selections use 0.2 seconds per item.
+
+Refresh requires a reference captured at the repository root with the exact command
+`uv run python -m pytest -p scripts.ci_shards --collect-only -q` and no
+`PYTEST_ADDOPTS`. The plugin marks this invocation as the default collection.
+References collected with extra paths or filter overrides remain diagnostic data
+for replay and compare. They cannot authorize a default refresh.
+For manual capture, scope `GND_CI_CAPTURE`, `GND_CI_REVISION` and a unique
+`GND_CI_RUN` to that command. Run a complete unsharded execution the same way,
+omitting `--collect-only`, to obtain phase data.
+
+Pin the baseline weights before training. Set TRAIN_SHA, TRAIN_RUN, TRAIN_ATTEMPT
+and their EVAL equivalents to exact retained revisions, run IDs and attempts.
+Training and evaluation must share a revision and Linux/Python profile for replay.
+Use fresh download directories so attempts cannot mix.
+```sh
+cp scripts/ci_module_seconds.json /tmp/ci-baseline.json
+gh run download "$TRAIN_RUN" --pattern "ci-phases-${TRAIN_SHA}-${TRAIN_RUN}-${TRAIN_ATTEMPT}-*" --dir /tmp/ci-train
+gh run download "$TRAIN_RUN" --name "ci-collection-${TRAIN_SHA}-${TRAIN_RUN}-${TRAIN_ATTEMPT}" --dir /tmp/ci-train
+gh run download "$EVAL_RUN" --pattern "ci-phases-${EVAL_SHA}-${EVAL_RUN}-${EVAL_ATTEMPT}-*" --dir /tmp/ci-eval
+gh run download "$EVAL_RUN" --name "ci-collection-${EVAL_SHA}-${EVAL_RUN}-${EVAL_ATTEMPT}" --dir /tmp/ci-eval
+uv run python -m scripts.ci_shards refresh --collection /tmp/ci-train/ci-default.json --captures /tmp/ci-train/*/*.json --output /tmp/ci-candidate.json
+uv run python -m scripts.ci_shards replay --collection /tmp/ci-eval/ci-default.json --captures /tmp/ci-eval/*/*.json --baseline /tmp/ci-baseline.json --candidate /tmp/ci-candidate.json
+uv run python -m scripts.ci_shards compare --collection /tmp/ci-train/ci-default.json --captures /tmp/ci-train/*/*.json --other-collection /tmp/ci-eval/ci-default.json --other /tmp/ci-eval/*/*.json
+```
+Each capture group must contain all four shards from one run and attempt, or one
+complete unsharded execution. Refresh validates exact membership and multiplicity,
+applicable phases and finite nonnegative durations before atomic replacement.
+Refresh and replay reject failed exit status or any failed phase. An empty shard
+may exit 5. A refused refresh preserves the destination. Top-20 logs cannot refresh
+weights. Replay scores both schedules on common independent evaluation costs.
+Neither version-1 baseline nor candidate weights may come from that evaluation run.
+
+Compare requires distinct runs and checks actual node, occurrence and phase
+outcomes, including failures, skips, xfails and xpasses. A second reference supplied
+with `--other-collection` binds candidate captures to their own revision. Both
+references must have the same profile and node membership with multiplicity.
+Before using comparisons across revisions as hosted evidence, separately inspect
+`git diff BASE_SHA CANDIDATE_SHA` and confirm only scheduling changed.
+Equal collection membership alone does not establish unchanged test behavior.
+Without the second reference, revision identity remains strict.
+Python callers can pass decoded JSON to `refresh`, `replay` and
+`compare(reference, baseline_captures, candidate_captures, other_reference=None)`.
+Keep current weights until an independent replay qualifies a scheduling PR.
+Replay predicts phase loads. Hosted elapsed time, total compute and queue delay
+require separate measurement. These tools establish no hosted speedup.
+
 Use [start-milestone](.codex/skills/start-milestone/SKILL.md) to prepare or resume
 a milestone plan and its first draft phase spec in `.gnd-planning`. It checks
 obligation ownership, dependencies and implementability before execution; it does

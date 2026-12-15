@@ -82,7 +82,33 @@ jobs:
         if: github.event_name == 'push' && runner.os == 'Linux'
         env:
           CI_SHARD: ${{ matrix.shard }}
+          GND_CI_CAPTURE: ${{ runner.temp }}/ci-phases-${{ matrix.shard }}.json
+          GND_CI_REVISION: ${{ github.sha }}
+          GND_CI_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: uv run python -m pytest -p scripts.ci_shards --ci-shard "$CI_SHARD" -q -ra --tb=short --durations=20
+      - name: Collect default regression reference
+        if: always() && github.event_name == 'push' && runner.os == 'Linux' && matrix.shard == 1
+        env:
+          GND_CI_CAPTURE: ${{ runner.temp }}/ci-default.json
+          GND_CI_REVISION: ${{ github.sha }}
+          GND_CI_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: uv run python -m pytest -p scripts.ci_shards --collect-only -q
+      - name: Retain default regression reference
+        if: always() && github.event_name == 'push' && runner.os == 'Linux' && matrix.shard == 1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-collection-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-default.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain regression phase capture
+        if: always() && github.event_name == 'push' && runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-phases-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ci-phases-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Check integrated macOS-sensitive cases
         if: github.event_name == 'push' && runner.os == 'macOS'
         run: uv run pytest -q -raP tests/test_agent_cli.py tests/test_guarded_corpus.py tests/test_public_souffle_successors.py tests/test_v70_phase3_successors.py --tb=short

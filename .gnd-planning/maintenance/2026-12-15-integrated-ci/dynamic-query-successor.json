@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "reason": "The shared data file reader now owns candidate_text. Settlement reads a given part and scoring looks up the anchor's player.",
+ "predecessor": "tests/fixtures/questions-feedback/phase-7/dynamic-query-successor.json",
+ "predecessor_sha256": "d4f99ca82842f9c87c856ae6045d8e9e8013786d64dd6b908de3490370055c60",
+ "removed": [
+  [
+   "src/gnd/discover/output.py",
+   "candidate_text",
+   "dict[str, Any]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/datafile.py",
+   "candidate_text",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "given[part]",
+   1
+  ],
+  [
+   "src/gnd/score_facts.py",
+   "subjects",
+   "players[anchor]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9946,
+ "result_occurrences": 12317
+}

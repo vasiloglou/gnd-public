@@ -15,11 +15,11 @@ key, and every path in it stays inside the record's directory.
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
+from gnd.artifacts import sha256_hex as _sha
 from gnd.datafile import DataFileError, parse_data
 
 __all__ = [
@@ -55,10 +55,6 @@ _HEX: Final = frozenset("0123456789abcdef")
 
 class RunError(ValueError):
     """A run record, or a step on one, that is refused."""
-
-
-def _sha(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 def _fail(path: str, problem: str) -> RunError:

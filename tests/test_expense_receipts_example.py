@@ -18,7 +18,7 @@ from support.recorded_version import tree_as_recorded
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "src/gnd/examples/expense/receipts"
 BUILD = ROOT / "tools/build_expense_receipts_example.py"
-RECORDED_AT = "0.3.1"
+RECORDED_AT = "0.7.4"
 PAGE = ROOT / "docs/expense/05-receipts.md"
 
 
@@ -49,6 +49,17 @@ def test_rebuilds_byte_identically(tmp_path: Path) -> None:
     generated = {name: (tmp_path / name).read_bytes() for name in _files(tmp_path)}
     for name, data in tree_as_recorded(generated, RECORDED_AT).items():
         assert data == (EXAMPLE / name).read_bytes(), name
+
+
+def test_fixed_reference_facts_stay_out_of_extraction():
+    artifacts = EXAMPLE / "artifacts"
+    scope = json.loads((artifacts / "reading.orm.applicable.json").read_bytes())
+    extractable = {fact["id"] for fact in scope["fact_types"] if fact["applicable"]}
+    assert extractable and "approved_vendor" not in extractable
+    for source in ("card", "folio", "approval"):
+        population = json.loads((EXAMPLE / "extracted" / source / "population.json").read_bytes())
+        assert set(population["population"]["covers"]) == extractable
+        assert "approved_vendor" not in population["facts"]
 
 
 def test_reviewed_decisions_flag_the_right_lines(tmp_path: Path) -> None:

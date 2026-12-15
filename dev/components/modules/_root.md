@@ -469,15 +469,15 @@ The confirmation gate: an owner's decisions on the rules an unattended root prop
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DecisionsError` | class(ValueError) | 73 | A decisions file, a decision log or a root this tool refuses; ``path`` locates it. |
-| `parse_decisions(document) -> dict[str, Any]` | function | 117 | The decisions in DOCUMENT, checked; raises DecisionsError. |
-| `load_decisions(path) -> dict[str, Any]` | function | 156 | The decisions file at PATH, read under the size cap; raises DecisionsError. |
-| `reviewed_paths(root) -> tuple[Path, Path]` | function | 294 | Where the reviewed model file and the decision log of ROOT live: beside it, named after it. |
-| `proposal_ids(root) -> list[dict[str, Any]]` | function | 421 | Every proposal the root at ROOT owns, standing keeps included. |
-| `root_changes(root) -> list[tuple[str, str]]` | function | 426 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
-| `pending_rules(root) -> list[dict[str, Any]]` | function | 445 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
-| `decide(root, decisions) -> dict[str, Any]` | function | 793 | Apply a validated decision, or finish its interrupted publication with the same input. |
-| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 862 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
+| `DecisionsError` | class(ValueError) | 74 | A decisions file, a decision log or a root this tool refuses; ``path`` locates it. |
+| `parse_decisions(document) -> dict[str, Any]` | function | 118 | The decisions in DOCUMENT, checked; raises DecisionsError. |
+| `load_decisions(path) -> dict[str, Any]` | function | 157 | The decisions file at PATH, read under the size cap; raises DecisionsError. |
+| `reviewed_paths(root) -> tuple[Path, Path]` | function | 295 | Where the reviewed model file and the decision log of ROOT live: beside it, named after it. |
+| `proposal_ids(root) -> list[dict[str, Any]]` | function | 422 | Every proposal the root at ROOT owns, standing keeps included. |
+| `root_changes(root) -> list[tuple[str, str]]` | function | 427 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
+| `pending_rules(root) -> list[dict[str, Any]]` | function | 446 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
+| `decide(root, decisions) -> dict[str, Any]` | function | 790 | Apply a validated decision, or finish its interrupted publication with the same input. |
+| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 859 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.declared_adapter — `src/gnd/declared_adapter.py`
 Components: agent.declared_adapter
@@ -1204,14 +1204,14 @@ The record of an ontology run: its documents, its rounds and its checkpoints.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `RunError` | class(ValueError) | 56 | A run record, or a step on one, that is refused. |
-| `parse_run(document) -> dict[str, Any]` | function | 128 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
-| `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 248 | The checked run record at PATH and its bytes. |
-| `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 292 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
-| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 458 | Record one round of the run from its REPLY; returns the round as recorded. |
-| `status(run_path) -> dict[str, Any]` | function | 581 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
-| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 640 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
-| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 739 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
-| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 826 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
+| `parse_run(document) -> dict[str, Any]` | function | 124 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
+| `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 244 | The checked run record at PATH and its bytes. |
+| `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 288 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
+| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 454 | Record one round of the run from its REPLY; returns the round as recorded. |
+| `status(run_path) -> dict[str, Any]` | function | 577 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
+| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 636 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 735 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 822 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "Record the change to include ownership in 0c25c315.",
+  "predecessor": ".gnd-planning/milestones/nested-includes/evidence/definition-successors.json",
+  "predecessor_sha256": "c4d33e10ea735cccfd25b97641ae26fe6dc1d5d342f5abb64c15de109ec3cb35",
+  "successors": [
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "validate_declarations",
+      "home": "gnd.model",
+      "before": "bb24d92b83b9b608b20b3ecf02c758110dba110c9da706b8230c8a42577afa04",
+      "after": "a8dae11947791a1921231be63fc28e94d4d60acde31545bff068dfc3004c7e29",
+      "reason": "Pass the model's provenance into reference validation so the same included declarations are recognized on re-entry."
+    }
+  ]
+}

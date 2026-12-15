@@ -27,6 +27,22 @@
     "canonical": "sha256:07ebdd1f3b0d8e2685c225915640ab60c46237083acd9081b7f513fd4cb7b95b",
     "legacy": "c9a23d026945b2ac9693c2a91d573ebf7bc87de9b36e25d6ee15406415b5a6b8"
   },
+  "tests/fixtures/ontology-from-questions/regression/grown/model.orm.yaml": {
+    "canonical": "sha256:4bc06837e7b9bfc19dfd478740e384809ed032b7f1bdb22c82dd6933dd6a3fa0",
+    "legacy": "8cb3b6fc14a93d740f9d2b61fdff96173e7644fd5913175bfca911ec9eaf3e89"
+  },
+  "tests/fixtures/ontology-from-questions/regression/growth/seed.orm.yaml": {
+    "canonical": "sha256:89b620482421b7e525fd7312e6a1c6dd03427ee0d398b83c6280f2d9644d7bd3",
+    "legacy": "51d7a6d19322b208faf3cc7610acf2927302e547952aee9683dec3d47dd37b1e"
+  },
+  "tests/fixtures/ontology-from-questions/regression/pinned/reviewed.orm.yaml": {
+    "canonical": "sha256:57ba6afc276622ee8c8ddacda1097c21f3850a4b1a37355c3afd618c1ab55676",
+    "legacy": "ed80cdf70fe81f0b6aa726f9cd5d2c98331e2b962359aa4c8f88e62f926d98f8"
+  },
+  "tests/fixtures/ontology-from-questions/regression/repaired/model.orm.yaml": {
+    "canonical": "sha256:962b0cb9ea8e30f3e6a0ca91c3dfd34eb1904bfbb7baa8fa2353903e2956b75b",
+    "legacy": "962b0cb9ea8e30f3e6a0ca91c3dfd34eb1904bfbb7baa8fa2353903e2956b75b"
+  },
   "tests/fixtures/souffle_integer/model.orm.yaml": {
     "canonical": "sha256:a9dc518039b7958d0453d6ef3f97dd9f5a5e00b502df36e4e5d324b0ae9dc3ae",
     "legacy": "3a6e6b20696f407d9be8103bf94ad7e409e68112b523bdcaef2b13086d9bd2b0"

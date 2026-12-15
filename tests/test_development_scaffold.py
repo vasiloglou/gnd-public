@@ -23,12 +23,22 @@ REQUIRED = ['README.md', 'LICENSE', 'NOTICE', 'AGENTS.md', 'CONTRIBUTING.md',
 NM_HOME = Path('.gnd-planning/milestones/why-not-near-misses')
 MG_HOME = Path('.gnd-planning/milestones/model-growth-guardrails')
 CT_HOME = Path('.gnd-planning/milestones/composition-and-type-induction')
+OQ_HOME = Path('.gnd-planning/milestones/ontology-from-questions')
 
 # These links identify the original operator's retained, external run evidence.
 # The historical report is immutable; their presence on a fresh checkout is not
 # part of reference closure. Exempt only its enumerated targets, not arbitrary
 # absolute paths or every link under evidence/.
 RETAINED_EXTERNAL_REFERENCES = {
+    # c8db1cb6 published the records and findings but retained the intake,
+    # raw review and reviewer diff privately. All other links stay checked.
+    OQ_HOME / '011-phase-OQ0.md': {'notes/auto-intake.md'},
+    OQ_HOME / '012-plan-amendment.md': {'notes/auto-intake.md'},
+    OQ_HOME / '014-plan-amendment.md': {'notes/auto-intake.md'},
+    OQ_HOME / '016-plan-amendment.md': {'notes/auto-intake.md'},
+    OQ_HOME / '019-close.md': {'notes/auto-intake.md'},
+    OQ_HOME / '018-checkpoint-review.md': {'notes/reviews/checkpoint-U1-U2-r2/review.md'},
+    OQ_HOME / 'notes/reviews/checkpoint-U1-U2-r2/FINDINGS.md': {'diff.patch', 'review.md'},
     # Verbatim reviewer output quoting test code and a mutant input; neither is a document link.
     Path('.gnd-planning/milestones/release-0.3.0/notes/phase-RN1-codex-review.md'): {
         '{link}', 'explanation/ossie.md'},

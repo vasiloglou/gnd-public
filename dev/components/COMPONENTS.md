@@ -2853,6 +2853,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.validation
 - used_by: check.gap_report, check.run_record, cli.ontology_command
 - tests: tests/test_oq2c_decisions.py
+- reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the decision file and log digests.
 
 ### discover.reply_translation
 - does: Translate one growth reply about one document into an additive evolution proposal and a round file: locate each quote in the document's text, drop an entry whose quote does not locate or that restates an element, and report a reply that declares a specification gap as a held round with no proposal [run].
@@ -2875,6 +2876,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: check.acceptance, check.decisions, check.gap_report, check.needs_round_trip, check.scoring, discover.reply_translation, evolve.candidates, evolve.consolidation, evolve.round_summary, infra.artifacts, infra.data_file, infra.errors, infra.safe_filesystem, model.query_index, model.reference_resolution, model.reference_schemes
 - used_by: cli.ontology_command
 - tests: tests/test_oq1d_run.py, tests/test_oq3b_specification_mode.py
+- reread: 2026-12-15, compared with a3d23770. The shared SHA-256 helper preserves the run record and checkpoint digests.
 
 ### check.gap_report
 - does: List what a run's model still leaves open, in seven kinds read from the model, the run's needs file and its replies, and mark each item cleared by a resolution that gives a reason or a status [report].

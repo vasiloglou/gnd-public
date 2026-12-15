@@ -46,7 +46,10 @@ def run(tmp_path, doc, *args):
 
 
 def test_signals_and_controls(tmp_path):
-    groups = run(tmp_path, corpus())["groups"]
+    doc = corpus()
+    number = next(obj for obj in doc["object_types"] if obj["id"] == "customer_no")
+    doc["object_types"].append(dict(deepcopy(number), id="customer_nos", name="CustomerNos"))
+    groups = run(tmp_path, doc)["groups"]
     by_signal = {}
     for group in groups:
         by_signal.setdefault(group["signal"], []).append(group["members"])
@@ -57,7 +60,8 @@ def test_signals_and_controls(tmp_path):
     assert pair in by_signal["reading-shape"]
     assert ["latencyms", "latencyseconds"] in by_signal["unit"]
     assert ["failedordercount", "failedpaymentcount"] in by_signal["counted-noun"]
-    assert ["customer", "customer_no"] in by_signal["near-name"]
+    assert ["customer_no", "customer_nos"] in by_signal["near-name"]
+    assert ["customer", "customer_no"] not in by_signal["near-name"]
     assert all("weightkg" not in members for members in by_signal["unit"])
     assert all("successcount" not in members for members in by_signal["counted-noun"])
 
@@ -177,16 +181,21 @@ def test_explicit_unit_entity_without_lexical_suffix(tmp_path):
 def test_included_candidates_are_read_only_context(tmp_path):
     from hashlib import sha256
 
+    from gnd.evolve.candidates import discover_candidates
+    from gnd.model import load_model
+
     doc = corpus()
     library = tmp_path / "library.json"
     library.write_text(json.dumps(doc))
     root = {"version": 5, "source": {"kind": "fixture"}, "includes": [
         {"id": "library", "path": library.name, "sha256": sha256(library.read_bytes()).hexdigest()}],
         "fact_types": [], "object_types": []}
-    groups = run(tmp_path, root)["groups"]
-    assert groups
+    assert run(tmp_path, root)["groups"] == []
+    model = load_model(tmp_path / "model.json")
+    groups = discover_candidates(model, owned_only=False)["groups"]
+    assert {g["signal"] for g in groups} == {"identical", "role-players"}
     for group in groups:
-        assert group["signal"] == "identical" and group["allowed_actions"] == ["leave"]
+        assert group["allowed_actions"] == ["leave"]
         assert all(item["root_owned"] is False for item in group["evidence"])
 
 
@@ -210,14 +219,14 @@ def test_original_conforming_fixture_and_structured_api():
 
     path = Path(__file__).parent / "fixtures/unattended/conforming.orm.yaml"
     model = load_model(path)
-    for items, pairs, expected_exit in ((189, 4, 0), (0, 4, 19), (189, 3, 19)):
+    for items, pairs, expected_exit in ((187, 4, 0), (186, 4, 19), (0, 4, 19), (187, 3, 19)):
         result = run_main(["consolidate", "candidates", str(path), "--max-items", str(items),
                            "--max-pairs", str(pairs)])
         assert result.returncode == expected_exit
         expected = discover_candidates(model, max_items=items, max_pairs=pairs)
         assert result.stdout.decode() == json.dumps(expected, ensure_ascii=False, sort_keys=True) + "\n"
         if expected_exit == 0:
-            assert expected["work"] == {"items": 189, "pairs": 4} and len(expected["groups"]) == 1
+            assert expected["work"] == {"items": 187, "pairs": 4} and expected["groups"] == []
         else:
             assert expected["reason"].encode() in result.stderr
 
@@ -351,7 +360,11 @@ def test_identical_reading_spans_include_boundary(tmp_path, both_pinned):
     if not both_pinned:
         root["fact_types"] = [duplicate]
         path.write_text(json.dumps(root))
-    groups = discover_candidates(load_model(path))["groups"]
+    model = load_model(path)
+    groups = discover_candidates(model)["groups"]
+    if both_pinned:
+        assert not any(g["signal"] == "identical" for g in groups)
+        groups = discover_candidates(model, owned_only=False)["groups"]
     group, = [g for g in groups if g["signal"] == "identical"]
     assert group["members"] == sorted([first["id"], duplicate["id"]])
     assert {e["id"] for e in group["evidence"] if e.get("root_owned") is False} == (

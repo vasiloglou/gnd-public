@@ -137,10 +137,21 @@ def test_fallback_capability_statement_is_complete(limitation: str) -> None:
 # fences were not scanned, and a ``` line inside a ```` fence closed it).
 FENCE_RE = re.compile('^\\s*(`{3,}(?!.*`)|~{3,})')
 PROMPT_RE = re.compile('^\\$\\s+')
-GROUPED_COMMANDS = frozenset({'evolve', 'exp', 'export', 'import', 'recovery', 'review'})
-MEASURED_EXECUTABLE_SNIPPETS = 41
-MEASURED_SNIPPETS_PER_SKILL = {'gnd-codegen': 5, 'gnd-conformance': 4, 'gnd-dev-session': 1, 'gnd-extract': 2, 'gnd-induce': 7, 'gnd-judge-fact-types': 2, 'gnd-model-multivalued': 2, 'gnd-model-evolve': 7, 'gnd-model-from-code': 4, 'gnd-model-from-text': 1, 'gnd-render-doc': 2, 'gnd-review-panel': 2, 'gnd-review-panel-light': 2}
+MEASURED_SNIPPETS_PER_SKILL = {'gnd-codegen': 5, 'gnd-conformance': 4, 'gnd-dev-session': 1, 'gnd-extract': 4, 'gnd-induce': 7, 'gnd-judge-fact-types': 2, 'gnd-model-multivalued': 2, 'gnd-model-evolve': 7, 'gnd-model-from-code': 4, 'gnd-model-from-text': 1, 'gnd-ontology': 2, 'gnd-question-rules': 3, 'gnd-question-spec': 2, 'gnd-render-doc': 2, 'gnd-review-panel': 2, 'gnd-review-panel-light': 2}
+MEASURED_EXECUTABLE_SNIPPETS = sum(MEASURED_SNIPPETS_PER_SKILL.values())
 SKILLS_WITH_EXECUTABLE_SNIPPETS = frozenset(MEASURED_SNIPPETS_PER_SKILL)
+
+
+@cache
+def _command_paths() -> frozenset[tuple[str, ...]]:
+    """Read the installed parser tree without passing it any document tokens."""
+    from test_rf1_cli_pins import _root, _walk
+
+    parsers = {}
+    with pytest.MonkeyPatch.context() as patch:
+        _walk(_root(patch), ("gnd",), parsers)
+    return frozenset(tuple(name.split()[1:]) for name in parsers)
+
 
 @dataclass(frozen=True)
 class Snippet:
@@ -154,10 +165,19 @@ class Snippet:
     @property
     def subcommand_path(self) -> tuple[str, ...]:
         """`('evolve', 'preview')`, `('validate',)` — the help-addressable path."""
-        path = [self.tokens[1]]
-        if self.tokens[1] in GROUPED_COMMANDS and len(self.tokens) > 2 and (not self.tokens[2].startswith('-')):
-            path.append(self.tokens[2])
-        return tuple(path)
+        paths = _command_paths()
+        path = ()
+        for token in self.tokens[1:]:
+            if not any(p[:-1] == path for p in paths if p):
+                break
+            if token.startswith("-"):
+                break
+            path = (*path, token)
+            if path not in paths:
+                raise ValueError(f"{self.ident} names an unknown command: {path}")
+        if not path:
+            raise ValueError(f"{self.ident} has no subcommand")
+        return path
 
     @property
     def safe_argv(self) -> tuple[str, ...]:
@@ -254,7 +274,7 @@ def test_executable_snippet_discovery_meets_its_measured_floor() -> None:
     nothing else in this file notices — so the count is asserted here, in a test
     that has no parameters to lose.
     """
-    assert len(EXECUTABLE_SNIPPETS) >= MEASURED_EXECUTABLE_SNIPPETS, f'discovered {len(EXECUTABLE_SNIPPETS)} executable `gnd` snippets in the packaged tree, expected at least {MEASURED_EXECUTABLE_SNIPPETS} (measured 2026-08-14). Either documented commands were deleted, or — far more likely — snippet discovery broke and every invocation case in this module is now passing over an empty list. Repair the scanner; do not lower this floor.'
+    assert len(EXECUTABLE_SNIPPETS) >= MEASURED_EXECUTABLE_SNIPPETS, f'discovered {len(EXECUTABLE_SNIPPETS)} executable `gnd` snippets in the packaged tree, expected at least {MEASURED_EXECUTABLE_SNIPPETS} (sum of the per-skill floors). Either documented commands were deleted, or — far more likely — snippet discovery broke and every invocation case in this module is now passing over an empty list. Repair the scanner; do not lower this floor.'
 
 @pytest.mark.parametrize('snippet', EXECUTABLE_SNIPPETS, ids=[s.ident for s in EXECUTABLE_SNIPPETS])
 def test_no_normalized_invocation_carries_anything_the_document_supplied(snippet: Snippet) -> None:
@@ -263,14 +283,14 @@ def test_no_normalized_invocation_carries_anything_the_document_supplied(snippet
     Safety here rests entirely on `safe_argv` discarding every operand, path and
     flag the document printed. That is one line of code and exactly the line a
     future "let's actually run these" change would relax, so it is asserted
-    directly: the argv is the literal `gnd`, one or two subcommand words drawn
+    directly: the argv is the literal `gnd`, the registered subcommand path drawn
     from the CLI's own vocabulary, and `--help`. Nothing else, ever.
     """
     argv = snippet.safe_argv
     assert argv[0] == 'gnd'
     assert argv[-1] == '--help', f'{snippet.ident} normalizes to {argv}, which is not a help invocation. Every packaged command must be exercised in help form; the tree documents `gnd review panel` and `gnd exp run`, which spawn reviewer CLIs and session agents respectively.'
-    assert len(argv) in (3, 4), f'{snippet.ident} normalizes to {argv}: more than a subcommand path plus `--help`, so something the document supplied is being executed.'
-    assert set(argv[1:-1]) <= set(snippet.tokens[1:3]), f"{snippet.ident} normalizes to {argv} with a token drawn from neither of the snippet's two leading positions."
+    assert argv[1:-1] and argv[1:-1] in _command_paths()
+    assert argv[1:-1] == snippet.tokens[1:len(argv) - 1]
     forbidden = [token for token in argv[1:-1] if token.startswith('-') or '/' in token or '.' in token]
     assert not forbidden, f'{snippet.ident} normalizes to {argv}, which passes {forbidden} through to the process. Subcommand words only: a path, a flag or an operand from a packaged document is untrusted input to a real command.'
 
@@ -324,3 +344,13 @@ def test_every_skill_that_documents_commands_still_contributes_snippets() -> Non
 def test_issue_319_fences_follow_their_opening_run(document: str, commands: list[str]) -> None:
     """Issue 319: tilde and longer fences were not scanned, and a shorter run inside a fence closed it."""
     assert [snippet.command for snippet in _snippets_in('x/SKILL.md', document)] == commands
+
+
+def test_help_stops_at_a_leaf_and_rejects_unknown_subcommands():
+    def help_argv(*words):
+        return Snippet("example.md", 1, " ".join(words), "example", ("gnd", *words)).safe_argv
+
+    assert help_argv("ontology", "run", "status", "check", "--out", "file") == (
+        "gnd", "ontology", "run", "status", "--help")
+    with pytest.raises(ValueError, match="unknown command"):
+        help_argv("ontology", "run", "unknown", "file")

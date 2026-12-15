@@ -403,8 +403,13 @@ roles, in the round. The other checks need the whole model and run in the consol
 
 A host's request must ask for every part below. A reply covering fact types only is the
 failure this file exists to prevent. The reply is a proposal the host translates, with no
-offsets and no provenance fields of the model's: the host owns the mapping, GND does not
-read the reply, and `gnd validate --document` is the only gate.
+offsets and no provenance fields of the model's. `gnd evolve from-reply MODEL REPLY --document
+FILE --proposal-id ID --actor NAME --at TIME --out PROPOSAL [--round-file FILE]` performs the
+translation this section describes and writes the additive proposal and the round file; a host
+may still do its own. A reply it refuses exits `3` and writes nothing. It refuses a reply whose
+model would not validate and one the additive policy would refuse, naming the operations, so a
+proposal it writes is one `gnd evolve preview --policy additive` admits. The model is read with
+its includes. `--out` and `--round-file` may not name each other or an input.
 
 A reply carries only what the document adds. An object type or fact type the model already has,
 its own or included, is named by its id wherever a field takes an id and is never repeated in
@@ -461,12 +466,13 @@ already holds `party` and `policy_has_holder`: the reply names them and repeats 
 | Field | Rule |
 |---|---|
 | `quote` | A verbatim excerpt of the document. The host searches the NFC text; no match, or more than one without a `quote_occurrence` (0-based), drops the entry and logs it |
-| `object_types`, `fact_types` | New elements only, in the model's own element shapes; `quote` becomes `provenance.spans`. An element the model already has, its own or included, is named by its id where a field takes an id and is not repeated here; the host drops a repeated one and logs it |
-| `rows` | Default reply without source-file admission: Rows for a new fact type only, one entry per sample row; `quote` becomes the row's `sample_spans` entry (U6 needs every row named once). Rows the document gives for a fact type the model already has are an `open_questions` entry: the additive policy refuses a changed sample row (`fact_types.modify` in the evolution contract's additive matrix) |
+| `object_types`, `fact_types` | New elements only, in the model's own element shapes; `quote` becomes `provenance.spans`. An element the model already has, its own or included, is named by its id where a field takes an id and is not repeated here; the host drops a repeated one and logs it. A subtype link or a rule on an element that belongs to an include is dropped and logged too: the root attaches rules to an included fact type under `fact_type_constraints`, which a reply does not write |
+| `rows` | Default reply without source-file admission: Rows for a new fact type only, one entry per sample row; `quote` becomes the row's `sample_spans` entry (U6 needs every row named once). A row whose quote does not locate is dropped and logged with kind `rows`, and the rows that remain are numbered from 0. Rows the document gives for a fact type the model already has are an `open_questions` entry: the additive policy refuses a changed sample row (`fact_types.modify` in the evolution contract's additive matrix) |
 | `subtype_links` | Sets `subtype_of` and `inherits_reference` on the subtype, appends the span to its `provenance.spans`, puts `rationale` in `provenance.rationale` |
-| `constraints` | `host` is a fact type id, or `model` for a top-level constraint. `constraint` is the constraint body as the [constraint reference](../../gnd-orm-core/references/constraint-reference.md) gives it, without `source`, `status`, `modality` or `provenance`. The host writes those: `text-cue` is `llm-inferred` with `rationale_world_fact` set to `cue`, `rows` is `sample`, `library` is `common-sense` with `library_entry`; always `proposed` and `deontic` |
+| `constraints` | `host` is a fact type id, or `model` for a top-level constraint. `constraint` is the constraint body as the [constraint reference](../../gnd-orm-core/references/constraint-reference.md) gives it, without `source`, `status`, `modality` or `provenance`. The host writes those: `text-cue` is `llm-inferred` with `rationale_world_fact` set to `cue`, `rows` is `sample`, `library` is `common-sense` with `provenance.library_entry` set to the entry's `library_entry` field, which a `library` entry must carry and no other may; always `proposed` and `deontic`. A rule whose `host` names no fact type of the root is dropped and logged |
 | `derived_fact_types` | The model's fact type shape with `derivation: derived`, `storage: computed` and a structured `derivation_rule`, the object form that `representation-format.md` defines under derived fact types. `quote` is the sentence that defines the term and becomes `provenance.spans`; `rationale` goes to `provenance.rationale`. No `rows`: its facts follow from the rule, so it holds no sample. A rule the grammar cannot express is an `open_questions` entry, never a string rule |
 | `open_questions` | Anything the evidence does not settle. Not written to the model; kept in the host's log for the owner |
+| `specification_gap` | Optional. An object with `note`, `quote` and an optional `quote_occurrence`: the document depends on something the documents so far do not state, so the round cannot be modelled. The quote must locate. The translation then writes no proposal and reports the round as held; nothing else of the reply is applied. The run resumes with a rerun once an amended document closes the gap ([run format](../../gnd-ontology/references/run-format.md)) |
 
 A host with the source file can submit located observations for an existing
 root-owned fact through a separate additive MODIFY. Pass `--sample-document`

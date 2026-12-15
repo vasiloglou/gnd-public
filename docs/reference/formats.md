@@ -28,7 +28,11 @@ a guide illustrates one construct and is not a complete loadable model.
 |---|---|
 | Model YAML/JSON, operations, derivations, temporal terms, references | [Representation format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md) |
 | Shared vocabulary and project-owned rules | [Model includes (version 5)](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md#model-includes-version-5) |
-| Needs files and the round-trip check of a binding (`gnd needs check`) | [Needs file format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/needs-format.md) |
+| Needs files, the round-trip check of a binding (`gnd needs check`) and the completeness review (`gnd needs review`) | [Needs file format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/needs-format.md) |
+| The catalogue of a closed list and its check (`gnd catalogue check`) | [Catalogue format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/catalogue-format.md) |
+| Decisions on the rules an unattended model proposes (`gnd ontology run decide`) | [Decisions format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/decisions-format.md) |
+| The run record, status report, checkpoint packet with its family outcomes, gap report, resolutions file and readiness report of an ontology run (`gnd ontology run`, `gnd ontology gap-report`) | [Run format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-ontology/references/run-format.md) |
+| The restructuring decision of the consolidation driver | [Restructuring](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-consolidate/references/restructuring.md) |
 | Constraint families and checkability | [Constraint reference](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/constraint-reference.md) |
 | Populations, typing, coverage and verdict bands | [Population format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/population-format.md) |
 | Rule origins, proposal status and modality | [Provenance and modality](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/provenance-and-modality.md) |

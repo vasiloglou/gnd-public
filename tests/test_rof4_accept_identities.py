@@ -432,6 +432,10 @@ def test_t1_only_the_exact_sites_still_compare_a_computed_digest() -> None:
         ("model/__init__.py", "resolve_context"),
         ("population.py", "matches_validation_marker"),
         ("ossie_import.py", "_bounded_model"),
+        # Unit U4 of ontology-from-questions: a run record binds the bytes of the root file each
+        # round left, as the evolution records do, so it compares the file's digest exactly.
+        ("runrecord.py", "add_round"),
+        ("runrecord.py", "status"),
     }
 
 

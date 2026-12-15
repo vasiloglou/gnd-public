@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "model_sha256": "a46dbbacb26f8dc744d52ce66cd53d1cd193e805e76835bc2c4dafb72bfdee72",
+  "groups": [
+    {
+      "members": [
+        "firm_acquired_stake_in_business_on",
+        "business_acquisition_consideration",
+        "firm_acquired_share_of_business",
+        "firm_holds_stake_in_business",
+        "business_is_investee_of_firm",
+        "acquisition_announced_on",
+        "acquisition_completed_on",
+        "business_acquisition_dated"
+      ],
+      "relation": "overlap",
+      "rationale": "The eight fact types hold parts of one acquisition: who acquired a stake in which business, for what consideration, and when it was announced and completed.",
+      "evidence": [
+        {
+          "member": "firm_acquired_stake_in_business_on",
+          "declaration": "firm_acquired_stake_in_business_on",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 107,
+            "end": 147
+          }
+        },
+        {
+          "member": "business_acquisition_consideration",
+          "declaration": "business_acquisition_consideration",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 764,
+            "end": 814
+          }
+        },
+        {
+          "member": "firm_acquired_share_of_business",
+          "declaration": "firm_acquired_share_of_business",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 875,
+            "end": 951
+          }
+        },
+        {
+          "member": "firm_holds_stake_in_business",
+          "declaration": "firm_holds_stake_in_business",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 1035,
+            "end": 1073
+          }
+        },
+        {
+          "member": "business_is_investee_of_firm",
+          "declaration": "business_is_investee_of_firm",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 1079,
+            "end": 1118
+          }
+        },
+        {
+          "member": "acquisition_announced_on",
+          "declaration": "acquisition_announced_on",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 672,
+            "end": 761
+          }
+        },
+        {
+          "member": "acquisition_completed_on",
+          "declaration": "acquisition_completed_on",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 672,
+            "end": 761
+          }
+        },
+        {
+          "member": "business_acquisition_dated",
+          "declaration": "business_acquisition_dated",
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 672,
+            "end": 761
+          }
+        }
+      ]
+    }
+  ],
+  "missing_entities": [
+    {
+      "id": "acquisition",
+      "rationale": "The text says each acquisition is one transaction with its own parties, dates and consideration, and no entity type stands for it.",
+      "roles": [
+        "acquirer",
+        "business",
+        "seller",
+        "announced",
+        "completed",
+        "share",
+        "consideration"
+      ],
+      "evidence": [
+        {
+          "bearing": "supports",
+          "span": {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 149,
+            "end": 298
+          }
+        }
+      ]
+    }
+  ]
+}

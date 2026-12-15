@@ -1028,3 +1028,382 @@ def test_s17_a_binding_constant_and_the_same_literal_give_one_result(tmp_path: P
         report, _code = _lending(tmp_path / label, short, standard)
         results.append(_outcomes(report))
     assert results[0] == results[1], results
+
+
+# --- Regressions from the third review round (entry to unit U3) ---
+
+B = "loan_by_member"
+T = "loan_has_term"
+D = "loan_due_on"
+O = "loan_of_book"
+
+
+def _atom(fact_type: str, **bind: Any) -> dict[str, Any]:
+    return {"fact_type": fact_type, "bind": bind}
+
+
+def _part(name: str, kind: str = "entity", **more: Any) -> dict[str, Any]:
+    return {"name": name, "kind": kind, **({"primitive": "String"} if kind == "value" and "primitive" not in more else {}), **more}
+
+
+@pytest.mark.parametrize("alias", ["trading profit", "no such alias"])
+@pytest.mark.parametrize("mode", ["customer", "internal"])
+def test_e1_a_protected_need_does_not_show_through_a_public_neighbour(tmp_path: Path, monkeypatch, alias: str,
+                                                                        mode: str) -> None:
+    """A need that reads a redact role is no neighbour: whether its literal matches a row must not show anywhere."""
+    monkeypatch.setenv("GND_DISCLOSURE", mode)
+    model = case.load_yaml(case.REPAIRED)
+    (fact,) = [item for item in model["fact_types"] if item["id"] == "measure_has_alias"]
+    (role,) = [item for item in fact["roles"] if item["role_name"] == "alias"]
+    role["redact"] = True
+    folder = tmp_path.resolve() / "case"
+    shutil.copytree(case.REPAIRED.parent, folder)
+    path = folder / "model.orm.yaml"
+    path.write_text(json.dumps(model, default=str), encoding="utf-8")
+    parts = [_part("measure", "value")]
+    public = _need("public", [_atom("observation_has_measure", observation="$o", measure="$s")], head={"measure": "$s"},
+                   parts=parts, grain="observation")
+    hidden = _need("hidden", [_atom("observation_has_measure", observation="$o", measure="$s"),
+                              _atom("measure_has_alias", measure="$s", alias=alias)], head={"measure": "$s"},
+                   parts=parts, grain="aliased observation")
+    built: list[str] = []
+    fitted: list[str] = []
+    fresh, fit = needs._Fresh.value, needs._reference_rows_fit
+    monkeypatch.setattr(needs._Fresh, "value", lambda self, shape, object_type, *rest: (
+        built.append(object_type), fresh(self, shape, object_type, *rest))[1])
+    monkeypatch.setattr(needs, "_reference_rows_fit", lambda shape, atoms, *rest: (
+        fitted.extend(name for name, _bind in atoms), fit(shape, atoms, *rest))[1])
+    for extra in ((), ("--population", folder.parent / "repaired.pop.json")):
+        if extra:
+            held = case.load_json(case.POPULATIONS / "repaired.pop.json")
+            held["population"]["model"] = "case/model.orm.yaml"
+            _write(folder.parent, "repaired.pop.json", held)
+        report, code = needs.check(path, _write(tmp_path.resolve(), "needs.json",
+                                                {"format": "gnd-needs-v1", "needs": [public, hidden]}),
+                                   **({"population": extra[1]} if extra else {}))
+        assert (code, _outcomes(report)) == (4, {"public": "pass", "hidden": "unchecked"}), report
+    assert "measure_has_alias" not in fitted and "alias" not in built
+
+
+def test_e2_a_value_of_another_type_does_not_use_up_an_allowed_value(tmp_path: Path) -> None:
+    """An unrelated book title that reads like a term must not hide the cross-join of two terms."""
+    for title in ("short", "novel"):
+        item = _need("terms", [_atom(T, loan="$l", term="$t"), _atom(D, loan="$l", due="$d"), _atom(O, loan="$l", book=title)],
+                     head={"loan": "$l", "term": "$t", "due": "$d"}, parts=TERM_PARTS)
+        report, code = _lending(tmp_path / title, item, model=_term_model(["standard", "short"], "deontic"))
+        assert (code, _outcomes(report)) == (1, {"terms": "instances-cross-joined"}), (title, report)
+
+
+def test_e5_a_neighbour_the_models_uniqueness_rules_out_is_not_judged(tmp_path: Path) -> None:
+    """A loan has one term (alethic): an instance of the neighbour with another term for the same loan cannot exist."""
+    for literal in ("short", "standard"):
+        x = _need("x", [_atom(T, loan="$l", term="$t")], head={"loan": "$l", "term": "$t"},
+                  parts=[_part("loan"), _part("term", "value")], grain="loan")
+        y = _need("y", [_atom(T, loan="$l", term=literal)], head={"loan": "$l"}, parts=[_part("loan")], grain="short loan")
+        report, code = _lending(tmp_path / literal, x, y)
+        assert (code, _outcomes(report)) == (0, {"x": "pass", "y": "pass"}), (literal, report)
+
+
+@pytest.mark.parametrize("extra", [{"where": [{"operator": "<", "left": 1, "right": 1}]},
+                                    {"negate": [{"fact_type": B, "bind": {"loan": "$l", "member": "$m"}}]}])
+def test_e8_a_clause_that_returns_nothing_is_not_hidden_by_another(tmp_path: Path, extra: dict[str, Any]) -> None:
+    clause = {"body": [_atom(B, loan="$l", member="$m")], "head": {"loan": "$l"}}
+    item = {"id": "loans", "parts": [_part("loan")], "grain": "loan", "rows_per_instance": "many",
+            "binding": {"clauses": [clause, {**copy.deepcopy(clause), **extra}]}}
+    report, code = _lending(tmp_path, item)
+    assert (code, _outcomes(report)) == (4, {"loans": "unchecked"}), report
+    assert any(reason.startswith("clause 2: no row from a true instance") for reason in report["needs"][0]["unchecked"])
+
+
+def test_e9_a_computed_part_stays_computed_when_another_atom_holds_its_variable(tmp_path: Path) -> None:
+    rule = {"body": [{"fact_type": D, "bind": {"loan": "$l", "due": "$d"}}],
+            "aggregate": {"fn": "max", "of": "$d", "over": ["$l"], "as": "$latest"}, "head": {"loan": "$l", "due": "$latest"}}
+    body = [*copy.deepcopy(DEADLINE), _atom(D, loan="$l", due="$due")]
+    parts = [{"name": "loan", "kind": "entity", "parameter": True}, {"name": "due", "kind": "value", "primitive": "Date"}]
+    item = _need("deadlines", body, head={"loan": "$l", "due": "$due"}, parts=parts, rows=1)
+    report, code = _lending(tmp_path, item, model=_derived_deadline(rule))
+    assert (code, _outcomes(report)) == (4, {"deadlines": "unchecked"}), report
+    assert report["needs"][0]["unchecked"] == ["clause 1: a part is computed, not read from a stored role"]
+
+
+@pytest.mark.parametrize("text", ["format: gnd-needs-v1\nneeds: !!omap x\n", "format: gnd-needs-v1\nneeds: !!set x\n",
+                                  "format: gnd-needs-v1\nneeds: !!python/name:os.system x\n", "!!binary x\n"])
+def test_e10_a_yaml_tag_this_reader_does_not_take_is_refused(tmp_path: Path, text: str) -> None:
+    folder = tmp_path.resolve()
+    path = folder / "needs.yaml"
+    path.write_text(text, encoding="utf-8")
+    result = _run("needs", "check", _write(folder, "model.orm.yaml", LENDING), path)
+    assert result.returncode == 3 and "Traceback" not in result.stderr, result.stderr
+
+
+@pytest.mark.parametrize("data", [b"!!int ''\n", b"!!bool xx\n", b"\xff", b"- 1\n", b"x" * (10 * 1024 * 1024 + 1)],
+                         ids=["int-tag", "bool-tag", "not-utf8", "a-list", "over-the-cap"])
+def test_e11_a_population_the_reader_refuses_exits_3(tmp_path: Path, data: bytes) -> None:
+    folder = tmp_path.resolve()
+    population = folder / "p.yaml"
+    population.write_bytes(data)
+    result = _cli(tmp_path, LENDING, [_need("loans", BY_LOAN)], "--population", population)
+    assert result.returncode == 3 and "Traceback" not in result.stderr, result.stderr
+
+
+def test_e11_a_missing_population_is_still_a_missing_file(tmp_path: Path) -> None:
+    result = _cli(tmp_path, LENDING, [_need("loans", BY_LOAN)], "--population", tmp_path.resolve() / "absent.json")
+    assert result.returncode == 66, result.stderr
+
+
+def test_e12_a_scalar_no_report_can_carry_is_refused(tmp_path: Path) -> None:
+    folder = tmp_path.resolve()
+    model = _write(folder, "model.orm.yaml", LENDING)
+    huge = folder / "huge.yaml"
+    item = _need("loans", [_atom(B, loan="$l", member="MEMBER")], head={"loan": "$l"}, parts=[_part("loan")])
+    huge.write_text(json.dumps({"format": "gnd-needs-v1", "needs": [item]}).replace('"MEMBER"', "0x" + "a" * 3700),
+                    encoding="utf-8")
+    lone = folder / "lone.json"
+    item["id"] = "SURROGATE"
+    lone.write_text(json.dumps({"format": "gnd-needs-v1", "needs": [item]}).replace("SURROGATE", "\\ud800"), encoding="utf-8")
+    for path in (huge, lone):
+        result = _run("needs", "check", model, path)
+        assert result.returncode == 3 and "Traceback" not in result.stderr, (path.name, result.stderr[-400:])
+
+
+def test_e13_reference_fitting_does_not_depend_on_variable_spelling(tmp_path: Path) -> None:
+    def body(shared: str) -> list[dict[str, Any]]:
+        return [_atom("measure_has_alias", measure="$p", alias=shared), _atom("measure_has_alias", measure="$q", alias=shared),
+                _atom("measure_has_alias", measure="$q", alias="trading profit"),
+                *[_atom("measure_has_alias", measure="$p", alias=f"$b{index}") for index in range(13)]]
+
+    outcomes = []
+    for shared in ("$a", "$z"):
+        item = _need("aliases", body(shared), head={"measure": "$p"},
+                     parts=[{"name": "measure", "kind": "value", "primitive": "String", "parameter": True}], rows=1)
+        report, code = needs.check(case.REPAIRED, _write(tmp_path.resolve() / shared[1:], "needs.json",
+                                                         {"format": "gnd-needs-v1", "needs": [item]}))
+        outcomes.append((code, _outcomes(report)))
+    assert outcomes == [(0, {"aliases": "pass"})] * 2, outcomes
+
+
+def _typed_model() -> dict[str, Any]:
+    model = copy.deepcopy(LENDING)
+    model["object_types"] += [{"id": "first", "kind": "value", "primitive": "String"},
+                              {"id": "second", "kind": "value", "primitive": "String"},
+                              {"id": "both", "kind": "value", "primitive": "String", "subtype_of": ["first", "second"], "inherits_reference": True}]
+    model["fact_types"] += [{"id": f"loan_{name}", "reading": "{Loan} has " + "{" + name + "}",
+                             "roles": [{"object_type": "loan", "role_name": "loan"}, {"object_type": name, "role_name": "tag"}]}
+                            for name in ("first", "second", "both")]
+    return model
+
+
+def test_e15_head_type_inference_does_not_depend_on_clause_order(tmp_path: Path) -> None:
+    import itertools
+
+    clauses = {name: {"body": [_atom(f"loan_{name}", loan="$l", tag="$v")], "head": {"loan": "$l", "tag": "$v"}}
+               for name in ("first", "second", "both")}
+    seen = set()
+    for position, order in enumerate(itertools.permutations(clauses)):
+        item = {"id": "tags", "parts": [_part("loan"), _part("tag", "value")], "grain": "loan", "rows_per_instance": "many",
+                "binding": {"clauses": [copy.deepcopy(clauses[name]) for name in order]}}
+        result = _cli(tmp_path / str(position), _typed_model(), [item])
+        assert "invalid model" not in result.stderr, result.stderr
+        seen.add((result.returncode, result.stderr.strip() if result.returncode == 3 else ""))
+    # No one of the three types is what the other two are: the binding is refused, the same in every order.
+    assert len(seen) == 1 and {code for code, _reason in seen} == {3}, seen
+
+
+def test_e3_clauses_fit_together_the_same_way_in_either_order(tmp_path: Path) -> None:
+    """The second clause is contained in the first: adding it cannot enlarge the answer, in any order."""
+    shared = [_atom(B, loan="$l", member="$m"), _atom(O, loan="$l", book="$b")]
+    wide = {"body": [*shared, _atom("member_borrowed_book", member="$x", book="$b")], "head": {"member": "$x"}}
+    narrow = {"body": [*shared, _atom("member_borrowed_book", member="$m", book="$b")], "head": {"member": "$m"}}
+    for position, clauses in enumerate(([wide, narrow], [narrow, wide])):
+        item = {"id": "borrowers", "parts": [_part("member")], "grain": "member", "rows_per_instance": "many",
+                "binding": {"clauses": copy.deepcopy(clauses)}}
+        report, code = _lending(tmp_path / str(position), item)
+        assert (code, _outcomes(report)) == (0, {"borrowers": "pass"}), (position, report)
+
+
+def test_e4_clauses_with_other_literals_keep_their_common_subject(tmp_path: Path) -> None:
+    """One loan cannot have both terms (alethic): the two clauses never hold of one loan, with no helping atom."""
+    clauses = [{"body": [_atom(T, loan="$l", term=term)], "head": {"loan": "$l", "tag": term}}
+               for term in ("standard", "short")]
+    item = {"id": "tagged", "parts": [{"name": "loan", "kind": "entity", "parameter": True}], "grain": "loan",
+            "rows_per_instance": 1, "binding": {"clauses": clauses, "head_types": {"tag": "term"}}}
+    report, code = _lending(tmp_path, item)
+    assert (code, _outcomes(report)) == (0, {"tagged": "pass"}), report
+
+
+def _review(tmp_path: Path, *items: dict[str, Any], model: dict[str, Any] | None = None) -> tuple[dict[str, Any], int]:
+    folder = tmp_path.resolve()
+    return needs.review(_write(folder, "model.orm.yaml", model or LENDING),
+                        _write(folder, "needs.json", {"format": "gnd-needs-v1", "needs": list(items)}))
+
+
+def _with_term(identifier: str, term: Any, *, where: str = "need", negate: bool = False) -> dict[str, Any]:
+    atom = {"fact_type": "loan_has_term", "bind": {"loan": "$l", "term": term if where == "inline" else "$kind"}}
+    item = _need(identifier, BY_LOAN if negate else [*BY_LOAN, atom])
+    if negate:
+        item["binding"]["negate"] = [atom]
+    if where == "need":
+        item["constants"] = {"kind": term}
+    elif where == "binding":
+        item["binding"]["constants"] = {"kind": term}
+    return item
+
+
+@pytest.mark.parametrize("where", ["need", "binding", "inline"])
+@pytest.mark.parametrize("negate", [False, True])
+def test_q2_the_review_reads_a_fixed_value_with_the_role_its_binding_gives_it(tmp_path: Path, where: str, negate: bool) -> None:
+    """The constant is named ``kind``: the tie to the closed list of ``term`` is the role, not the name."""
+    report, code = _review(tmp_path, _with_term("listed", "short", where=where, negate=negate),
+                           _with_term("unlisted", "overnight", where=where, negate=negate))
+    assert code == 1 and report["format"] == "gnd-needs-review-v1" and report["constants_checked"] == 2
+    assert report["outside_closed_list"] == [{
+        "need": "unlisted", "constant": None if where == "inline" else "kind", "value": "overnight",
+        "object_type": "term", "fact_type": "loan_has_term", "role": "term"}]
+
+
+def test_q2_the_review_passes_listed_values_and_ignores_roles_without_a_list(tmp_path: Path) -> None:
+    item = _with_term("listed", "standard")
+    item["binding"]["body"][2]["bind"]["due"] = "2026-03-01"  # due_date has no closed list
+    report, code = _review(tmp_path, item, _need("no-constant", BY_LOAN))
+    assert (code, report["outside_closed_list"], report["constants_checked"], report["needs"]) == (0, [], 1, 2)
+
+
+def test_q2_the_review_tells_a_value_of_another_type_from_a_listed_one(tmp_path: Path) -> None:
+    model = copy.deepcopy(LENDING)
+    model["constraints"][0]["allowed"] = ["1", "2"]
+    report, code = _review(tmp_path, _with_term("text", "1"), _with_term("number", 1), model=model)
+    assert code == 1 and [item["need"] for item in report["outside_closed_list"]] == ["number"]
+
+
+def test_q2_the_review_refuses_a_needs_file_it_cannot_read(tmp_path: Path) -> None:
+    folder = tmp_path.resolve()
+    model = _write(folder, "model.orm.yaml", LENDING)
+    code, report, message = needs.run(model, _write(folder, "needs.json", {"format": "other", "needs": []}), action="review")
+    assert (code, report) == (3, None) and "needs file refused" in message
+    assert needs.run(model, folder / "absent.json", action="review")[0] == 66
+
+
+# --- The review after its first independent review: which lists govern a role, and when two values are equal ---
+
+def _listed(allowed: list[Any], **more: Any) -> dict[str, Any]:
+    return {"type": "value", "allowed": allowed, "modality": "alethic", "source": "explicit", "provenance": QUOTE,
+            "status": "confirmed", **more}
+
+
+def _fixed(identifier: str, fact_type: str, role: str, value: Any, subject: str = "loan") -> dict[str, Any]:
+    """A need over the loans that also fixes VALUE in ROLE of FACT_TYPE."""
+    return _need(identifier, [*BY_LOAN, {"fact_type": fact_type, "bind": {subject: f"${subject[0]}", role: value}}])
+
+
+def test_q2_a_list_written_inside_a_fact_type_governs_its_type_all_the_same(tmp_path: Path) -> None:
+    model = copy.deepcopy(LENDING)
+    (rule,) = model.pop("constraints")
+    model["fact_types"][3]["constraints"].append(rule)
+    report, code = _review(tmp_path, _with_term("unlisted", "overnight"), _with_term("listed", "short"), model=model)
+    assert code == 1 and report["constants_checked"] == 2
+    assert [item["need"] for item in report["outside_closed_list"]] == ["unlisted"]
+
+
+def test_q2_a_list_on_a_supertype_or_on_the_identifying_value_type_governs_the_role(tmp_path: Path) -> None:
+    model = copy.deepcopy(LENDING)
+    model["object_types"].append({"id": "patron", "kind": "entity", "subtype_of": ["member"], "inherits_reference": True})
+    model["fact_types"].append({"id": "patron_sponsors_book", "reading": "{Patron} sponsors {Book}", "roles": [
+        {"object_type": "patron", "role_name": "patron"}, {"object_type": "book", "role_name": "book"}]})
+    model["constraints"] = [_listed(["ann", "bo"], object_type="member_name")]
+    by_reference = _need("member", [{**BY_LOAN[0], "bind": {"loan": "$l", "member": "zed"}}, *BY_LOAN])
+    by_supertype = _need("patron", [*BY_LOAN, {"fact_type": "patron_sponsors_book", "bind": {"patron": "zed", "book": "$book"}}])
+    listed = _need("ann", [*BY_LOAN, {"fact_type": "patron_sponsors_book", "bind": {"patron": "ann", "book": "$book"}}])
+    report, code = _review(tmp_path, by_reference, by_supertype, listed, model=model)
+    assert code == 1 and report["constants_checked"] == 3
+    assert [(item["need"], item["object_type"], item["role"]) for item in report["outside_closed_list"]] == [
+        ("member", "member", "member"), ("patron", "patron", "patron")]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_q2_every_list_of_a_type_holds_at_once_whatever_their_order(tmp_path: Path, reverse: bool) -> None:
+    model = copy.deepcopy(LENDING)
+    lists = [_listed(["standard", "short"], object_type="term"), _listed(["overnight", "short"], object_type="term")]
+    model["constraints"] = lists[::-1] if reverse else lists
+    report, code = _review(tmp_path, _with_term("in-one", "overnight"), _with_term("in-both", "short"), model=model)
+    assert code == 1 and [item["need"] for item in report["outside_closed_list"]] == ["in-one"]
+
+
+def test_q2_a_list_narrowed_to_one_role_governs_that_role_only(tmp_path: Path) -> None:
+    model = copy.deepcopy(LENDING)
+    model["fact_types"].append({"id": "book_has_term", "reading": "{Book} has {Term}", "roles": [
+        {"object_type": "book", "role_name": "book"}, {"object_type": "term", "role_name": "term"}]})
+    model["constraints"] = [_listed(["standard"], object_type="term", role_ref={"fact_type": "book_has_term", "role": "term"})]
+    elsewhere, _ = _review(tmp_path / "a", _with_term("loan", "overnight"), model=model)
+    assert (elsewhere["constants_checked"], elsewhere["outside_closed_list"]) == (0, [])
+    there, code = _review(tmp_path / "b", _need("book", [*BY_LOAN, {"fact_type": "book_has_term",
+                                                                    "bind": {"book": "$book", "term": "overnight"}}]), model=model)
+    assert code == 1 and [(item["fact_type"], item["role"]) for item in there["outside_closed_list"]] == [("book_has_term", "term")]
+
+
+def test_q2_a_number_is_one_value_however_the_model_writes_it(tmp_path: Path) -> None:
+    model = copy.deepcopy(LENDING)
+    next(item for item in model["object_types"] if item["id"] == "term")["primitive"] = "Integer"
+    model["constraints"] = [_listed([10, 18], object_type="term")]
+    folder = tmp_path.resolve()
+    folder.mkdir(exist_ok=True)
+    text = json.dumps(model)
+    assert text.count("[10, 18]") == 1
+    path = folder / "model.orm.yaml"
+    path.write_text(text.replace("[10, 18]", "[10, 0x12]"), encoding="utf-8")
+    items = [_with_term("hex", 18), _with_term("other", 11)]
+    report, code = needs.review(path, _write(folder, "needs.json", {"format": "gnd-needs-v1", "needs": items}))
+    assert code == 1 and [item["need"] for item in report["outside_closed_list"]] == ["other"]
+
+
+def test_q2_a_value_fixed_twice_in_a_need_is_counted_once_for_its_type(tmp_path: Path) -> None:
+    item = _with_term("twice", "overnight")
+    item["binding"]["body"].append({"fact_type": "loan_has_term", "bind": {"loan": "$l", "term": "overnight"}})
+    report, code = _review(tmp_path, item)
+    assert code == 1 and report["constants_checked"] == 1 and len(report["outside_closed_list"]) == 1
+
+
+def test_q2_the_review_reads_no_reference_population(tmp_path: Path) -> None:
+    """The model pins a catalogue file; the review reads the lists and never opens it."""
+    folder = tmp_path.resolve()
+    example = REPO / "src/gnd/skills/gnd-question-spec/examples"
+    shutil.copyfile(example / "vocabulary.orm.yaml", folder / "vocabulary.orm.yaml")
+    shutil.copyfile(example / "questions.needs.yaml", folder / "questions.needs.yaml")
+    assert not (folder / "references").exists()
+    with_file, _ = needs.review(example / "vocabulary.orm.yaml", example / "questions.needs.yaml")
+    without, _ = needs.review(folder / "vocabulary.orm.yaml", folder / "questions.needs.yaml")
+    assert without == with_file and without["constants_checked"] > 0
+
+
+def test_q2_a_root_with_includes_binds_whatever_its_files_and_rules_are_called(tmp_path: Path) -> None:
+    """The included file has the name the check gives its own probe, and a rule with the id the probe would take."""
+    import hashlib
+
+    said = {"source": "explicit", "status": "confirmed", "modality": "alethic", "provenance": {"user_quote": "made up"}}
+    included = {
+        "version": 4, "model_id": "urn:example:q2-included", "source": {"kind": "text-conversation", "mode": "one-shot"},
+        "object_types": [
+            {"id": "crate", "name": "Crate", "kind": "entity", "reference": {"mode": "popular", "value_type": "crate_tag"}},
+            {"id": "crate_tag", "name": "CrateTag", "kind": "value", "primitive": "String"},
+            {"id": "grade", "name": "Grade", "kind": "value", "primitive": "String"}],
+        "fact_types": [{"id": "crate_has_grade", "reading": "{Crate} has {Grade}",
+                        "roles": [{"object_type": "crate", "role_name": "crate"}, {"object_type": "grade", "role_name": "grade"}],
+                        "constraints": [{"id": "need_binding_0", "type": "uniqueness", "roles": ["crate"], **said}]}]}
+    part = tmp_path / "needs-check.orm.yaml"
+    part.write_text(json.dumps(included), encoding="utf-8")
+    root = tmp_path / "model.orm.yaml"
+    root.write_text(json.dumps({
+        "version": 5, "model_id": "urn:example:q2-root", "source": {"kind": "text-conversation", "mode": "one-shot"},
+        "includes": [{"id": "part", "path": part.name, "sha256": hashlib.sha256(part.read_bytes()).hexdigest()}],
+        "object_types": [], "fact_types": []}), encoding="utf-8")
+    wanted = tmp_path / "needs.json"
+    wanted.write_text(json.dumps({"format": "gnd-needs-v1", "needs": [{
+        "id": "grade-of-crate", "question": "What grade does the crate have?",
+        "parts": [{"name": "crate", "kind": "entity", "parameter": True}, {"name": "grade", "kind": "value", "primitive": "String"}],
+        "grain": "crate", "rows_per_instance": 1,
+        "binding": {"body": [{"fact_type": "crate_has_grade", "bind": {"crate": "$crate", "grade": "$grade"}}],
+                    "head": {"crate": "$crate", "grade": "$grade"}}}]}), encoding="utf-8")
+    before = part.read_bytes(), root.read_bytes()
+    report, _code = needs.check(root, wanted)
+    assert _code == 0 and report["counts"] == {"pass": 1}, report
+    assert (part.read_bytes(), root.read_bytes()) == before and sorted(path.name for path in tmp_path.iterdir()) == [
+        "model.orm.yaml", "needs-check.orm.yaml", "needs.json"]

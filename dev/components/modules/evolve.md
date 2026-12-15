@@ -40,7 +40,7 @@ Read-only consolidation signals for one validated conceptual model.
 | `partial_warning(reason, work)` | function | 24 | (no docstring) |
 | `name_grams(label)` | function | 98 | (no docstring) |
 | `counted_noun(tokens)` | function | 102 | (no docstring) |
-| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 170 | Return deterministic groups, provenance and explicit charged work. |
+| `discover_candidates(model, *, max_items, max_pairs, nominations, inventory, document_paths, _compar…` | function | 247 | Return deterministic groups, provenance and explicit charged work. |
 
 ## gnd.evolve.cli_service — `src/gnd/evolve/cli_service.py`
 Components: evolve.command
@@ -55,10 +55,11 @@ Drive one reviewed consolidation decision with the ordinary evolution transactio
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Move` | class(BaseModel) | 53 | (no docstring) |
-| `Decision` | class(BaseModel) | 60 | (no docstring) |
-| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 347 | Recover a pending decision, apply one supplied decision, or return the next group. |
-| `main(argv)` | function | 557 | (no docstring) |
+| `Move` | class(BaseModel) | 55 | (no docstring) |
+| `Decision` | class(BaseModel) | 62 | (no docstring) |
+| `step(model_path, *, decision, nominations_path, document_paths, minimum_score, max_decisions, max_i…` | function | 353 | Recover a pending decision, apply one supplied decision, or return the next group. |
+| `journal_entries(model_path)` | function | 649 | The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first. |
+| `main(argv)` | function | 694 | (no docstring) |
 
 ## gnd.evolve.consolidation_inputs — `src/gnd/evolve/consolidation_inputs.py`
 Components: evolve.candidates
@@ -220,14 +221,19 @@ Model-bound entity assessments shared by the candidate finder and decision drive
 | --- | --- | --- | --- |
 | `Span` | class(_Record) | 32 | (no docstring) |
 | `Citation` | class(_Record) | 38 | (no docstring) |
-| `Assessment` | class(_Record) | 45 | (no docstring) |
-| `read_input(path, max_bytes)` | function | 56 | (no docstring) |
-| `read_nominations(path, model_sha256)` | function | 68 | (no docstring) |
-| `located_spans(provenance, charge)` | function | 82 | Read model locators without assuming arbitrary authored metadata is well formed. |
-| `citation_resolver(model, required, allowance)` | function | 196 | Bind individual citations to this verified source and share its declaration indexes. |
-| `resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence)` | function | 256 | (no docstring) |
-| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 297 | Check all member and locator structure before reading the cited documents. |
-| `nomination_schema(inventory)` | function | 311 | Build a host-side output schema from the public finder inventory and v1 input types. |
+| `Passage` | class(_Record) | 45 | (no docstring) |
+| `MissingEntity` | class(_Record) | 50 | A reviewer's proposal that the model lacks an entity type, with the passages that say so. |
+| `Assessment` | class(_Record) | 59 | (no docstring) |
+| `read_input(path, max_bytes)` | function | 70 | (no docstring) |
+| `read_nomination_file(path, model_sha256)` | function | 82 | The groups and the missing-entity proposals of a nomination file bound to MODEL_SHA256. |
+| `read_nominations(path, model_sha256)` | function | 99 | (no docstring) |
+| `read_keeps(path)` | function | 107 | The reviewed keeps of a ``gnd-finder-keeps-v1`` file: group id, evidence digest and reason. |
+| `located_spans(provenance, charge)` | function | 127 | Read model locators without assuming arbitrary authored metadata is well formed. |
+| `citation_resolver(model, required, allowance)` | function | 247 | Bind individual citations to this verified source and share its declaration indexes. |
+| `resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence, facts)` | function | 307 | FACTS, when given, are the fact type ids a group may name instead of object types. |
+| `resolve_assessments(model, groups, document_paths, admission_limit)` | function | 354 | Check all member and locator structure before reading the cited documents. |
+| `resolve_missing_entities(model, proposals, document_paths)` | function | 381 | Check each missing-entity proposal and locate its passages in the given documents. |
+| `nomination_schema(inventory)` | function | 434 | Build a host-side output schema from the public finder inventory and v1 input types. |
 
 ## gnd.evolve.outcomes — `src/gnd/evolve/outcomes.py`
 Components: evolve.operation_outcomes
@@ -249,10 +255,10 @@ The additive policy for ``gnd evolve preview --policy additive`` (MG2).
 | `effective_populated(before, proposal, *, populated_args) -> frozenset[str]` | function | 73 | The fact types the policy treats as populated (plan MG-D4 (a)+(b)). |
 | `diff_paths(before, after) -> list[tuple[str, Any, Any]]` | function | 146 | (no docstring) |
 | `constraint_change(path, before, after, *, family) -> str` | function | 196 | The closed strengthening/weakening list (plan §2.2, MG-D3 (a), (p1) F). |
-| `ConstraintSubjects` | class | 305 | The fact types a constraint operation ranges over, before and after (MG2). |
-| `ConstraintSubjects.for_constraint(self, constraint, host_id) -> set[str]` | method | 344 | (no docstring) |
-| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 349 | (no docstring) |
-| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 381 | Every operation the additive policy refuses, in proposal order. |
+| `ConstraintSubjects` | class | 326 | The fact types a constraint operation ranges over, before and after (MG2). |
+| `ConstraintSubjects.for_constraint(self, constraint, host_id) -> set[str]` | method | 365 | (no docstring) |
+| `ConstraintSubjects.of(self, operation) -> set[str]` | method | 370 | (no docstring) |
+| `additive_policy_issues(before, proposal, *, populated, population_outcomes, verified_appends) -> tu…` | function | 402 | Every operation the additive policy refuses, in proposal order. |
 
 ## gnd.evolve.population_check — `src/gnd/evolve/population_check.py`
 Components: evolve.population_check
@@ -320,6 +326,16 @@ Scope checked type and role correspondences for constraint publication.
 | `mandatory_lift_domains(builder, groups)` | function | 207 | Find original role populations for precisely the mandatory rules being lifted. |
 | `scoped_mandatory_rules(builder, domains)` | function | 247 | Each original domain role must project into the original required role. |
 | `lifted_rules(builder, group, general, player_types, result_role)` | function | 278 | (no docstring) |
+
+## gnd.evolve.restructure — `src/gnd/evolve/restructure.py`
+Components: evolve.consolidation
+Build the proposal of one reviewed fact-level restructuring.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Rewire` | class(BaseModel) | 39 | One role of a surviving member that the introduced entity type plays from now on. |
+| `Restructure` | class(BaseModel) | 49 | (no docstring) |
+| `build(document, model_text, group, body, *, actor, taken, passages, serialize) -> tuple[EvolutionPr…` | function | 111 | The proposal for BODY over DOCUMENT, and the lists a reviewer reads: added, removed, rewired. |
 
 ## gnd.evolve.service — `src/gnd/evolve/service.py`
 Components: evolve.service

@@ -1,0 +1,266 @@
+{
+ "document": "rules.md",
+ "object_types": [
+  {
+   "id": "member",
+   "name": "Member",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "card_number"
+   },
+   "quote": "A member borrows books"
+  },
+  {
+   "id": "card_number",
+   "name": "CardNumber",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A member is identified by a card number"
+  },
+  {
+   "id": "branch",
+   "name": "Branch",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "branch_name"
+   },
+   "quote": "A member is registered at one branch"
+  },
+  {
+   "id": "branch_name",
+   "name": "BranchName",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A branch is identified by its name"
+  },
+  {
+   "id": "book",
+   "name": "Book",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "book_copy"
+   },
+   "quote": "A book is one printed copy"
+  },
+  {
+   "id": "book_copy",
+   "name": "BookCopy",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A book is one printed copy"
+  },
+  {
+   "id": "loan",
+   "name": "Loan",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "loan_ref"
+   },
+   "quote": "Each loan is of one book by one member"
+  },
+  {
+   "id": "loan_ref",
+   "name": "LoanRef",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "Each loan is of one book by one member"
+  },
+  {
+   "id": "due_date",
+   "name": "DueDate",
+   "kind": "value",
+   "primitive": "Date",
+   "quote": "A loan is due on a due date"
+  },
+  {
+   "id": "term",
+   "name": "Term",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A loan has a term"
+  },
+  {
+   "id": "genre",
+   "name": "Genre",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A book has a genre"
+  },
+  {
+   "id": "shelf",
+   "name": "Shelf",
+   "kind": "value",
+   "primitive": "String",
+   "quote": "A book stands on a numbered shelf"
+  }
+ ],
+ "fact_types": [
+  {
+   "id": "member_registered_at_branch",
+   "reading": "{Member} is registered at {Branch}",
+   "roles": [
+    {
+     "object_type": "member",
+     "role_name": "member"
+    },
+    {
+     "object_type": "branch",
+     "role_name": "branch"
+    }
+   ],
+   "quote": "A member is registered at one branch"
+  },
+  {
+   "id": "book_shelved_at_branch",
+   "reading": "{Book} is shelved at {Branch}",
+   "roles": [
+    {
+     "object_type": "book",
+     "role_name": "book"
+    },
+    {
+     "object_type": "branch",
+     "role_name": "branch"
+    }
+   ],
+   "quote": "A book is shelved at a branch"
+  },
+  {
+   "id": "book_has_genre",
+   "reading": "{Book} has {Genre}",
+   "roles": [
+    {
+     "object_type": "book",
+     "role_name": "book"
+    },
+    {
+     "object_type": "genre",
+     "role_name": "genre"
+    }
+   ],
+   "quote": "A book has a genre"
+  },
+  {
+   "id": "loan_of_book",
+   "reading": "{Loan} is of {Book}",
+   "roles": [
+    {
+     "object_type": "loan",
+     "role_name": "loan"
+    },
+    {
+     "object_type": "book",
+     "role_name": "book"
+    }
+   ],
+   "quote": "Each loan is of one book by one member"
+  },
+  {
+   "id": "loan_by_member",
+   "reading": "{Loan} is by {Member}",
+   "roles": [
+    {
+     "object_type": "loan",
+     "role_name": "loan"
+    },
+    {
+     "object_type": "member",
+     "role_name": "member"
+    }
+   ],
+   "quote": "of one book by one member"
+  },
+  {
+   "id": "loan_due_on",
+   "reading": "{Loan} is due on {DueDate}",
+   "roles": [
+    {
+     "object_type": "loan",
+     "role_name": "loan"
+    },
+    {
+     "object_type": "due_date",
+     "role_name": "due_date"
+    }
+   ],
+   "quote": "A loan is due on a due date"
+  },
+  {
+   "id": "loan_has_term",
+   "reading": "{Loan} has {Term}",
+   "roles": [
+    {
+     "object_type": "loan",
+     "role_name": "loan"
+    },
+    {
+     "object_type": "term",
+     "role_name": "term"
+    }
+   ],
+   "quote": "A loan has a term"
+  },
+  {
+   "id": "member_borrowed_book_at_branch",
+   "reading": "{Member} borrowed {Book} at {Branch}",
+   "roles": [
+    {
+     "object_type": "member",
+     "role_name": "member"
+    },
+    {
+     "object_type": "book",
+     "role_name": "book"
+    },
+    {
+     "object_type": "branch",
+     "role_name": "branch"
+    }
+   ],
+   "quote": "A loan of a book by a member is recorded at a branch"
+  }
+ ],
+ "subtype_links": [],
+ "constraints": [
+  {
+   "host": "loan_of_book",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "loan"
+    ]
+   },
+   "cue": "one book",
+   "quote": "Each loan is of one book by one member",
+   "rationale": "The text gives each loan one book."
+  },
+  {
+   "host": "model",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "value",
+    "object_type": "term",
+    "allowed": [
+     "short",
+     "long"
+    ]
+   },
+   "cue": "is short or long",
+   "quote": "The term is short or long",
+   "rationale": "The text gives a closed list of two terms."
+  }
+ ],
+ "derived_fact_types": [],
+ "open_questions": [
+  {
+   "step": 4,
+   "note": "Can a member be registered at two branches?",
+   "quote": "A member is registered at one branch"
+  }
+ ]
+}

@@ -17,13 +17,13 @@ Model loading with two-layer validation.
 | `BoundPopulationView` | class | 538 | (no docstring) |
 | `validate_reference_structure(document) -> None` | function | 545 | (no docstring) |
 | `validate_declarations(model) -> dict[str, str]` | function | 560 | (no docstring) |
-| `bind_references(model, *, root) -> BoundReferenceContext` | function | 667 | (no docstring) |
-| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 673 | Bind a model's declared reference populations at ``root``, or return None |
-| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 688 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
-| `resolve_context(model, references) -> BoundReferenceContext` | function | 697 | (no docstring) |
-| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 729 | (no docstring) |
-| `candidate_fact_count(view) -> int` | function | 805 | (no docstring) |
-| `is_bound_population(model, population, context) -> bool` | function | 809 | Recognize only a current combined population created by this binder. |
+| `bind_references(model, *, root) -> BoundReferenceContext` | function | 674 | (no docstring) |
+| `bind_declared_references(model, *, root, attach) -> BoundReferenceContext \| None` | function | 680 | Bind a model's declared reference populations at ``root``, or return None |
+| `load_model_bytes_bound(data, *, source, root, attach) -> tuple[Model, BoundReferenceContext \| None]` | function | 695 | ``load_model_bytes``, then ``bind_declared_references`` at ``root``; neither |
+| `resolve_context(model, references) -> BoundReferenceContext` | function | 704 | (no docstring) |
+| `bind_population(model, candidate, *, references) -> BoundPopulationView` | function | 736 | (no docstring) |
+| `candidate_fact_count(view) -> int` | function | 812 | (no docstring) |
+| `is_bound_population(model, population, context) -> bool` | function | 816 | Recognize only a current combined population created by this binder. |
 
 ## gnd.model._authoring — `src/gnd/model/_authoring.py`
 Components: model.loading

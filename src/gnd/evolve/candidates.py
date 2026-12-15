@@ -2,11 +2,11 @@
 
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 
 from gnd.artifacts import canonical_json_bytes, sha256_hex
-from gnd.evolve.nominations import located_spans, resolve_assessments
+from gnd.evolve.nominations import located_spans, resolve_assessments, resolve_missing_entities
 from gnd.model._validation import _PLACEHOLDER
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
@@ -124,7 +124,7 @@ def _reading_shape(reading, players, spans_by_object):
     )
 
 
-def _substitution_pairs(facts, objects, charge, counted):
+def _substitution_pairs(facts, objects, charge, counted, foreign=frozenset()):
     """Index single-slot holes in complete forward templates before pairing players."""
     buckets = defaultdict(dict)
     for fact_id, fact in facts:
@@ -146,7 +146,11 @@ def _substitution_pairs(facts, objects, charge, counted):
             charge("items", len(reading) + len(parts))
             position = 2 * slot + 1
             key = (*parts[:position], ("hole", parts[position][2]), *parts[position + 1:])
-            buckets[(key, slot)].setdefault(player, (fact_id, reading))
+            # The witness of a player is chosen by rule, not by the order the facts arrive in: a fact
+            # the root owns before a pinned one, then the least id.
+            held = buckets[(key, slot)].get(player)
+            if held is None or (fact_id in foreign, fact_id) < (held[0] in foreign, held[0]):
+                buckets[(key, slot)][player] = (fact_id, reading)
     found = defaultdict(list)
     for (key, slot), entries in sorted(buckets.items(), key=lambda row: canonical_json_bytes(row[0])):
         for a, b in combinations(sorted(entries), 2):
@@ -161,6 +165,79 @@ def _substitution_pairs(facts, objects, charge, counted):
     return found
 
 
+def _sub_multisets(counts, length, charge):
+    """Each distinct sub-multiset of LENGTH players of COUNTS (sorted player, number pairs), as a sorted tuple.
+
+    Every step is charged before it is taken, and a repeated player makes no
+    duplicate to discard.
+    """
+    if length == 0:
+        yield ()
+        return
+    for position, (player, number) in enumerate(counts):
+        for taken in range(1, min(number, length) + 1):
+            charge("items", taken)
+            for rest in _sub_multisets(counts[position + 1:], length - taken, charge):
+                yield (player,) * taken + rest
+
+
+def _contained_parts(signatures, charge):
+    """Each part signature with the fact types that have it and those that strictly include it.
+
+    A signature is the sorted multiset of a fact type's role players. A part
+    has two or more players. The cheaper of two searches is used for each
+    whole: its own sub-multisets, or every shorter signature there is.
+    """
+    by_signature = defaultdict(list)
+    for identifier, signature in sorted(signatures.items()):
+        charge("items")
+        if len(signature) >= 2:
+            by_signature[signature].append(identifier)
+    shorter = defaultdict(list)
+    for signature in sorted(by_signature):
+        shorter[len(signature)].append((signature, Counter(signature)))
+    wholes = defaultdict(set)
+    for identifier, signature in sorted(signatures.items()):
+        size = len(signature)
+        if size < 3:
+            continue
+        candidates = sum(len(rows) for length, rows in shorter.items() if length < size)
+        if 2 ** size <= candidates:
+            for length in range(2, size):
+                for part in _sub_multisets(sorted(Counter(signature).items()), length, charge):
+                    if part in by_signature:
+                        wholes[part].add(identifier)
+            continue
+        own = Counter(signature)
+        for length in sorted(shorter):
+            if length >= size:
+                break
+            for part, counted in shorter[length]:
+                charge("items", length)
+                if all(own[player] >= number for player, number in counted.items()):
+                    wholes[part].add(identifier)
+    return [(part, by_signature[part], sorted(found)) for part, found in sorted(wholes.items())]
+
+
+def _joined(pairs):
+    """The connected sets of the members of PAIRS, each sorted, in order."""
+    parent = {}
+
+    def find(member):
+        parent.setdefault(member, member)
+        while parent[member] != member:
+            parent[member] = parent[parent[member]]
+            member = parent[member]
+        return member
+
+    for left, right in pairs:
+        parent[find(left)] = find(right)
+    sets = defaultdict(list)
+    for member in sorted(parent):
+        sets[find(member)].append(member)
+    return sorted(sets.values())
+
+
 def _group_order(group):
     if group["signal"] == "reading-substitution":
         return -group["score"], 1, -group["distinct_templates"], group["members"]
@@ -168,8 +245,14 @@ def _group_order(group):
 
 
 def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT_MAX_PAIRS,
-                        nominations=(), inventory=False, document_paths=(), _compared=None):
-    """Return deterministic groups, provenance and explicit charged work."""
+                        nominations=(), inventory=False, document_paths=(), _compared=None,
+                        missing_entities=(), keeps=None, owned_only=True):
+    """Return deterministic groups, provenance and explicit charged work.
+
+    With OWNED_ONLY false a group whose members all belong to an include is
+    reported too. Nothing in it is the root's to change, so it allows only
+    ``leave``; a reviewer of the whole vocabulary still needs to see it.
+    """
     if min(max_items, max_pairs) < 0:
         raise ValueError("discovery budgets must be nonnegative")
     work = {"items": 0, "pairs": 0}
@@ -183,6 +266,9 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
 
     assessments, admission_work = resolve_assessments(model, nominations, document_paths, DEFAULT_MAX_ITEMS)
     nominated_ids = {m for claim, _ in assessments for m in claim['members']}
+    proposed_entities = resolve_missing_entities(model, missing_entities, document_paths)
+    signatures = {}
+    shape_of = {}
     declarations = []
     eligible = {"root": [], "read_only": []}
     global_constraints = []
@@ -197,9 +283,14 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
     name_index = defaultdict(list)
     labels = {}
     facts_by_arity = defaultdict(list)
+    shape_groups = {}
 
-    def emit(signal, kind, ids, score, assessment=None):
+    def emit(signal, kind, ids, score, assessment=None, witnesses=()):
         members = sorted(ids)
+        if owned_only and assessment is None and all(element in foreign for element in (*members, *witnesses)):
+            # Nothing in a group of pinned elements is the root's to change. WITNESSES are the
+            # elements that make the group without being its members.
+            return False
         items = []
         for identifier in members:
             item = evidence[kind, identifier]
@@ -221,6 +312,10 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 "evidence": items,
             }
         )
+        if assessment is None and kind == "fact" and all(element in foreign for element in members):
+            # Reported for a reader of the whole vocabulary only; an included fact type is changed in its own file.
+            groups[-1]["allowed_actions"] = ["leave"]
+            groups[-1]["leave_reason"] = "pinned ownership prevents this mutation"
 
         if assessment is not None:
             claim, rationale = assessment
@@ -234,9 +329,15 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 groups[-1]["leave_reason"] = ("pinned ownership prevents this mutation"
                                                if claim["relation"] in ("equivalent", "subtype")
                                                else "relation permits only a leave")
+            if kind == "fact":
+                # Fact types are never merged on a nomination; a reviewed restructuring may replace them.
+                actions = ["leave", "restructure"]
+                groups[-1]["relation"] = claim["relation"]
+                groups[-1].pop("leave_reason", None)
             groups[-1]["allowed_actions"] = actions
             groups[-1]["assessment"] = {**claim, "rationale": rationale}
             groups[-1]["evidence_sha256"] = _digest(claim)
+        return True
 
     def name_entry(kind, identifier, tokens):
         label = "".join(tokens)
@@ -313,6 +414,11 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                             "id": identifier, "reading": element["reading"], "spans": spans,
                             "role_players": tuple(roles.values()), "root_owned": False,
                         }
+                        if not owned_only:
+                            # The structural signals read role players alone, so an included fact type
+                            # overlaps as a root one does; the wording signals stay the root's.
+                            signatures[identifier] = role_player_signature(roles)
+                            buckets["role-players", kind, signatures[identifier]].append(identifier)
                     if kind == "object" and (identifier in nominated_ids or element.get("kind") == "entity"):
                         evidence[kind, identifier] = {"id": identifier, "name": element.get("name") or identifier,
                                                       "spans": spans, "root_owned": False}
@@ -355,9 +461,11 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                     player: object_locations.get(player, []) for player in sorted(set(players))
                 }
                 item["reading"] = element["reading"]
-                buckets["role-players", kind, role_player_signature(roles)].append(identifier)
+                signatures[identifier] = role_player_signature(roles)
+                buckets["role-players", kind, signatures[identifier]].append(identifier)
                 shape = _reading_shape(element["reading"], players, spans_by_object)
                 buckets["reading-shape", kind, shape].append(identifier)
+                shape_of[identifier] = shape
                 item["samples"] = sorted(sample_evidence, key=canonical_json_bytes)
         if inventory:
             for ref, constraint, host in index.iter_constraints_shared():
@@ -367,22 +475,24 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         for members in exact.values():
             if len(members) > 1:
                 emit("identical", "fact", members, 100)
-                if all(member in foreign for member in members):
-                    groups[-1]["allowed_actions"] = ["leave"]
-                    groups[-1]["leave_reason"] = "all identical facts belong to pinned includes"
         for identifier, values in sorted(observed.items()):
             if len(values) == 1 and identifier not in foreign and ("object", identifier) in evidence:
                 evidence["object", identifier]["observations"] = sorted(
                     observations[identifier], key=canonical_json_bytes
                 )
                 emit("singleton", "object", [identifier], 100)
-        for (signal, kind, _), ids in buckets.items():
+        for (signal, kind, bucket), ids in buckets.items():
             if len(ids) < 2:
                 continue
             qualifier = {"unit": "unit", "counted-noun": "counted_noun"}.get(signal)
             if qualifier and len({evidence[kind, member][qualifier] for member in ids}) < 2:
                 continue
-            emit(signal, kind, ids, 90)
+            if emit(signal, kind, ids, 90) and signal == "reading-shape":
+                shape_groups[bucket] = groups[-1]
+        if _compared is None:
+            for _part, parts, wholes in _contained_parts(signatures, charge):
+                if emit("contained-parts", "fact", [*parts, *wholes], 80):
+                    groups[-1]["parts"] = sorted(parts)
         compared = set()
         counted = compared if _compared is None else _compared
         for (kind, _), ids in sorted(name_index.items()):
@@ -398,28 +508,49 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
                 left, right = labels[kind, a], labels[kind, b]
                 charge("items", min(len(left), len(right)))
                 ratio = 2 * len(left & right) / (len(left) + len(right))
-                if ratio >= 0.85:
+                own_name = kind == "object" and any(
+                    (objects[entity].get("reference") or {}).get("value_type") == name
+                    for entity, name in ((a, b), (b, a)))
+                if ratio >= 0.85 and not own_name:
                     emit("near-name", kind, [a, b], round(100 * ratio))
         for claim, rationale in assessments:
             ordered = claim["members"]
             charge("items", 1 + len(ordered) + len(claim["evidence"]))
+            nominated_kind = "object" if ordered[0] in objects else "fact"
             for left, right in combinations(ordered, 2):
                 charge("items")
                 a, b = sorted((left, right))
-                key = "object", a, b
+                key = nominated_kind, a, b
                 if key not in counted:
                     charge("pairs")
                     counted.add(key)
                 interpretation = (claim["relation"], left if claim["relation"] == "subtype" else None)
-                if restrictions.setdefault((a, b), interpretation) != interpretation:
+                if restrictions.setdefault(key, interpretation) != interpretation:
                     raise ValueError("conflicting assessments of the same entity pair")
-            emit("nominated", "object", ordered, 90, (claim, rationale))
+            emit("nominated", nominated_kind, ordered, 90, (claim, rationale))
         if _compared is None:  # Cross-model discovery owns its own mapping signals.
             comparable = (row for rows in facts_by_arity.values() if len(rows) > 1 for row in rows)
-            for members, witnesses in _substitution_pairs(comparable, objects, charge, counted).items():
-                emit("reading-substitution", "object", members, 90)
+            found = _substitution_pairs(comparable, objects, charge, counted, foreign)
+            for members in _joined(found):
+                # One group for the entity types one reading pattern holds, however many pairs they make.
+                witnesses = [witness for pair in sorted(found) if set(pair) <= set(members) for witness in found[pair]]
+                charge("items", len(members) + len(witnesses))
+                shapes = {shape_of.get(witness[side]) for witness in witnesses for side in ("left_fact", "right_fact")}
+                (shape,) = shapes if len(shapes) == 1 else (None,)
+                if shape in shape_groups:
+                    # The pattern is reported once: its reading-shape group names the entity types.
+                    folded = shape_groups[shape]
+                    folded.setdefault("substitutions", []).append(members)
+                    # What a reviewer keeps includes the entity types named here: a keep given before
+                    # they were named is stale.
+                    folded["evidence_sha256"] = _digest([folded["evidence_sha256"], "substitutions", members])
+                    continue
+                read_by = {witness[side] for witness in witnesses for side in ("left_fact", "right_fact")}
+                if not emit("reading-substitution", "object", members, 90, witnesses=sorted(read_by)):
+                    continue
                 group = groups[-1]
-                group.update(distinct_templates=len(witnesses), witnesses=witnesses,
+                templates = {canonical_json_bytes([witness["slot"], witness["template"]]) for witness in witnesses}
+                group.update(distinct_templates=len(templates), witnesses=witnesses,
                              evidence_sha256=_digest([group["evidence"], witnesses]))
                 pinned = foreign.intersection(members)
                 if pinned:
@@ -428,6 +559,21 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         reason = str(error) + "-limit"
     else:
         reason = "complete"
+    kept = []
+    if keeps is not None:
+        reviewed = {keep["group_id"]: keep for keep in keeps}
+        remaining = []
+        for group in groups:
+            keep = reviewed.get(group["group_id"])
+            if keep is None:
+                remaining.append(group)
+            elif keep["evidence_sha256"] == group["evidence_sha256"]:
+                kept.append({"group_id": group["group_id"], "signal": group["signal"], "kind": group["kind"],
+                             "members": group["members"], "reason": keep["reason"]})
+            else:
+                # The evidence the reviewer saw has changed, so the keep no longer stands.
+                remaining.append({**group, "keep_stale": True})
+        groups = remaining
     return {
         **({"inventory": declarations, "global_constraints": global_constraints,
             "eligible_nomination_members": eligible} if inventory else {}),
@@ -436,4 +582,6 @@ def discover_candidates(model, *, max_items=DEFAULT_MAX_ITEMS, max_pairs=DEFAULT
         "reason": reason,
         "work": work,
         "groups": sorted(groups, key=_group_order),
+        **({"kept": sorted(kept, key=lambda row: row["group_id"])} if keeps is not None else {}),
+        **({"missing_entities": proposed_entities} if proposed_entities else {}),
     }

@@ -253,6 +253,9 @@
     "gnd.commands.flatten": {
       "layer": "entry"
     },
+    "gnd.commands.ontology": {
+      "layer": "entry"
+    },
     "gnd.commands.judgments": {
       "layer": "entry"
     },
@@ -357,6 +360,10 @@
       "layer": "lanes"
     },
     "gnd.discover.service": {
+      "lane": "discover",
+      "layer": "lanes"
+    },
+    "gnd.discover.from_reply": {
       "lane": "discover",
       "layer": "lanes"
     },
@@ -479,6 +486,10 @@
       "layer": "lanes"
     },
     "gnd.evolve.nominations": {
+      "lane": "evolve",
+      "layer": "lanes"
+    },
+    "gnd.evolve.restructure": {
       "lane": "evolve",
       "layer": "lanes"
     },
@@ -873,6 +884,21 @@
       "layer": "checking"
     },
     "gnd.needs": {
+      "layer": "entry"
+    },
+    "gnd.catalogue": {
+      "layer": "checking"
+    },
+    "gnd.datafile": {
+      "layer": "model"
+    },
+    "gnd.decisions": {
+      "layer": "entry"
+    },
+    "gnd.runrecord": {
+      "layer": "entry"
+    },
+    "gnd.gapreport": {
       "layer": "entry"
     },
     "gnd.patterns": {

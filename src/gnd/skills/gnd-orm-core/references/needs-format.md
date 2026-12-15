@@ -59,8 +59,8 @@ Each part:
 | `primitive` | no | For a value part, the primitive its values have |
 | `parameter` | no | `true` when the question supplies the part; default `false` |
 
-A text is at most `512` characters. A constant or a term is a text or an
-integer. A constant is a value: a text that starts with `$` is refused there.
+A text is at most `512` characters and is text that UTF-8 can write. A
+constant or a term is a text or an integer of at most `256` bits. A constant is a value: a text that starts with `$` is refused there.
 
 ## The binding
 
@@ -81,7 +81,7 @@ Beside its clause or `clauses` a binding may have:
 |---|---|
 | `constants` | Values this model needs to fix the need's meaning, by name. They are the binding's own: another model may need none. A name appears in the need's `constants` or here, not both |
 | `part_roles` | For a part whose head role has another name: part name to head role |
-| `head_types` | For a head role that no body variable fills: head role to object type |
+| `head_types` | For a head role that no body variable fills, or that the clauses fill with different types of which none is a supertype of the others: head role to object type |
 
 A term that starts with `$` is a variable. A variable named after a constant
 stands for that constant's value, so `$term` above reads `short`. Any other
@@ -122,9 +122,10 @@ reference population owns takes a row that population holds. `negate` and
 need is `unchecked`. So is a need with a part that the model computes as an
 aggregate result rather than stores, and a need whose binding reads a role
 that declares `redact`: nothing of it is built, compared or read in any
-disclosure mode. A literal in a derived fact type's head is the value of the
+disclosure mode, and it is no other need's neighbour. A part stays computed
+when another atom of the body also binds its variable. A literal in a derived fact type's head is the value of the
 variable it fills. A value-constrained type gives a second instance an
-allowed value the first does not have, where there is one. An instance is
+allowed value the first does not have for that type, where there is one. An instance is
 made consistent with the model's alethic uniqueness constraints before it is
 used.
 
@@ -138,7 +139,8 @@ this need's question constants. It shares this need's parameters, and its
 entity parts unless the neighbour holds only parts of other names in the same
 place, and has its own values elsewhere. The order in which parts are written
 does not matter. Adding it to the true instance must
-leave the rows as they were.
+leave the rows as they were. A neighbour's instance that the model's alethic
+uniqueness constraints rule out beside the true instance is not built.
 
 *Two instances sharing a part* are built for each bound part in turn. Where an
 alethic uniqueness constraint of the model ties a row of the second instance
@@ -148,10 +150,13 @@ rows of each alone. For a need with `rows_per_instance: 1` and one parameter,
 a second instance sharing that parameter is the same instance and is not
 built; a true instance of such a need must return one row.
 
-For a binding with `clauses`, one instance that satisfies every clause must
-return no more rows than one clause's instance does. Each later clause is laid
+For a binding with `clauses`, each clause must return a row from its own true
+instance; a clause that returns none leaves the need `unchecked`. One instance
+that satisfies every clause must
+return no more rows than one clause's instance does. The clauses share the
+need's parameters and entity parts. Each later clause is laid
 over the body so far: as many of its atoms as can be are taken to be atoms
-already there, whatever the order or spelling of atoms and variables, and the
+already there, by making their terms equal in both directions, and the
 others are added. Two atoms with different literals in one role stay two
 facts. Where alethic uniqueness makes such an instance impossible the clauses
 exclude each other and nothing is checked. A surplus is reported as
@@ -195,3 +200,33 @@ every disclosure mode.
 | 4 | No need fails and at least one is `unchecked` |
 | 66 | A file is missing |
 | 74 | A file cannot be read |
+
+## The completeness review (`gnd-needs-review-v1`)
+
+`gnd needs review MODEL NEEDS` writes one JSON report to standard output. It
+reads each value a need fixes: a constant of the need, a constant of its
+binding, and a value written in place of a variable in a body or negated atom.
+Each is read with the role its binding gives it. The closed lists of a role are
+the value constraints on its object type, on each supertype of it, on the value
+type that identifies it, and on the role itself. They are read wherever the
+model declares them, at model level or inside a fact type. A value that any one
+of those lists does not allow is an item. A value in a role with no closed list
+is not read. A value and a listed value are equal when both are texts and the
+same, both are truth values and the same, or both are numbers of the same
+amount, however each is written.
+
+The report's keys:
+
+- `format`: the text `gnd-needs-review-v1`;
+- `needs`: the number of needs read;
+- `constants_checked`: the number of distinct fixed values that fell on a
+  closed list. Within one need, a value is counted once for each object type,
+  however many times the need fixes it;
+- `outside_closed_list`: the items, in the order of the file. Each holds
+  `need`, `constant` (its name, or null for a value written in the binding),
+  `value`, `object_type`, `fact_type` and `role`.
+
+It exits 0 with no item, 1 with one or more, 3 for a refused model or needs
+file, 66 for a missing file and 74 for an I/O error. It evaluates nothing and
+reads no population: a reference population the model pins is not opened, so
+the review runs before the catalogue is complete.

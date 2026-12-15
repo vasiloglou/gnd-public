@@ -24,6 +24,7 @@ QUERY_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/bounded-graph-paths/evidence/GP2/query-successor.json',
     ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/query-successor.json',
     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/admission-query-successor.json',
+    ROOT / 'tests/fixtures/ontology-from-questions/successors/query-successor.json',
 ]
 
 

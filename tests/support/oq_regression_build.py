@@ -302,10 +302,7 @@ def write_growth() -> None:
         grown = case.replay_rounds(Path(scratch))
         shutil.copyfile(grown, case.GROWN)
     RERUN_PROPOSAL.write_text(proposal_text(rerun_proposal()), encoding="utf-8")
-    found = case.gnd("consolidate", "candidates", case.GROWN.name, cwd=case.GROWN.parent)
-    if found.returncode != 0:
-        raise AssertionError(f"finder: {found.returncode}\n{found.stderr.decode()}")
-    case.FINDER_BASELINE.write_bytes(found.stdout)
+    # expected/finder-baseline.json is the finder's output before OQ1a: a record, no longer regenerated.
     case.NOMINATIONS.parent.mkdir(exist_ok=True)
     case.NOMINATIONS.write_text(json.dumps(nominations(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

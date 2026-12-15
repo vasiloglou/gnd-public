@@ -28,6 +28,7 @@ MAX_CLAUSES = 8
 MAX_ATOMS = 32
 MAX_ROLES = 16
 MAX_TEXT = 512
+MAX_INTEGER_BITS = 256
 MAX_UNFOLDED_ATOMS = 256
 MAX_SCENARIOS = 256
 MAX_EVALUATIONS = 1024
@@ -51,6 +52,10 @@ class NeedsError(ValueError):
 def _text(value: Any, path: str) -> str:
     if not isinstance(value, str) or not value or len(value) > MAX_TEXT:
         raise NeedsError(path, f"expected a nonempty string of at most {MAX_TEXT} characters")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise NeedsError(path, "expected text that UTF-8 can write") from error
     return value
 
 
@@ -77,6 +82,8 @@ def _scalar(value: Any, path: str) -> Any:
         raise NeedsError(path, "expected a string or an integer")
     if isinstance(value, str):
         _text(value, path)
+    elif value.bit_length() > MAX_INTEGER_BITS:
+        raise NeedsError(path, f"expected an integer of at most {MAX_INTEGER_BITS} bits")
     return value
 
 
@@ -213,7 +220,11 @@ class _Shape:
         self.players = index.role_object_types()
         self.rules: dict[str, dict] = {}
         self.spans: dict[str, list] = {}
+        source = getattr(model, "source", None)
+        self.unattended = isinstance(source, dict) and source.get("mode") == "unattended"
         self.allowed: dict[str, list] = {}
+        self.type_lists: dict[str, list[list]] = {}
+        self.role_lists: dict[tuple[str, str], list[list]] = {}
         self.keys: dict[str, list[tuple[str, ...]]] = {}
         self.reference: dict[str, list[dict]] = {}
         for fact in index.iter_fact_types():
@@ -226,6 +237,14 @@ class _Shape:
         for _ref, constraint, fact in index.iter_constraints():
             if fact is None and constraint.get("type") == "value" and isinstance(constraint.get("allowed"), list):
                 self.allowed[str(constraint.get("object_type"))] = constraint["allowed"]
+            if constraint.get("type") == "value" and isinstance(constraint.get("allowed"), list):
+                # Where the rule is written does not change what it governs: its role when it names one, else its type.
+                narrowed = constraint.get("role_ref")
+                if isinstance(narrowed, dict):
+                    place = (str(narrowed.get("fact_type")), str(narrowed.get("role")))
+                    self.role_lists.setdefault(place, []).append(constraint["allowed"])
+                elif narrowed is None and constraint.get("object_type") is not None:
+                    self.type_lists.setdefault(str(constraint["object_type"]), []).append(constraint["allowed"])
             if fact is not None and constraint.get("type") == "uniqueness" and constraint.get("modality") == "alethic":
                 key = tuple(ModelIndex.constraint_roles(constraint))
                 if key:
@@ -233,6 +252,25 @@ class _Shape:
 
     def roles(self, fact_type: str) -> dict[str, str]:
         return self.players[fact_type]
+
+    def closed_lists(self, fact_type: str, role: str) -> list[list]:
+        """Every closed list a value in ROLE of FACT_TYPE must be in; all of them hold at once.
+
+        A type-wide list governs the members of its type: so it governs a role
+        of that type, of a subtype of it, and of an entity type the listed
+        value type identifies. A list narrowed to one role governs that role.
+        """
+        player = self.players.get(fact_type, {}).get(role)
+        if player is None:
+            return []
+        governing = {player, *self.index.supertype_closure(player)}
+        identifies = self.index.reference_value_types()
+        for name in tuple(governing):
+            value_type = identifies.get(name)
+            if value_type is not None:
+                governing |= {value_type, *self.index.supertype_closure(value_type)}
+        lists = [listed for name in sorted(governing) for listed in self.type_lists.get(name, ())]
+        return [*lists, *self.role_lists.get((fact_type, role), ())]
 
     def derived(self, fact_type: str) -> dict | None:
         return self.rules.get(fact_type)
@@ -342,12 +380,16 @@ class _Fresh:
     def __init__(self):
         self.count = 0
 
-    def value(self, shape: _Shape, object_type: str, used: set[str]) -> Any:
-        """A value for OBJECT_TYPE; where the type has few values, one whose token is not in USED if there is one."""
+    def value(self, shape: _Shape, object_type: str, used: set[tuple[str, str]]) -> Any:
+        """A value for OBJECT_TYPE; where the type has few values, one that USED does not hold for this type.
+
+        USED holds pairs of an object type and a value's token: a value of
+        another type that happens to read the same takes nothing away.
+        """
         self.count += 1
         allowed = shape.allowed.get(object_type)
         if allowed:
-            return next((value for value in allowed if _token(value) not in used), allowed[0])
+            return next((value for value in allowed if (object_type, _token(value)) not in used), allowed[0])
         primitive = shape.primitive(object_type)
         if primitive == "Integer":
             return 1000 + self.count
@@ -358,17 +400,19 @@ class _Fresh:
         if primitive == "DateTime":
             return (datetime(2001, 1, 1, tzinfo=UTC) + timedelta(hours=self.count)).isoformat()
         if primitive == "Boolean":
-            return next((value for value in (False, True) if _token(value) not in used), False)
+            return next((value for value in (False, True) if (object_type, _token(value)) not in used), False)
         return f"{object_type}-{self.count}"
 
 
 def _unfolded(shape: _Shape, atoms: list[dict[str, Any]], counter: list[int],
-              values: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+              values: dict[str, Any], computed: set[str] | None = None) -> list[tuple[str, dict[str, Any]]]:
     """ATOMS over stored fact types: a derived atom is replaced by its rule's first positive body.
 
     A variable that a rule's head fills with a literal gets that literal in
-    VALUES. A rule that leads back to itself is refused, and so is a body
-    that unfolds to more than MAX_UNFOLDED_ATOMS atoms.
+    VALUES. A variable that a rule's head fills with its aggregate's result
+    is added to COMPUTED: no stored role holds it, whatever else binds it. A
+    rule that leads back to itself is refused, and so is a body that unfolds
+    to more than MAX_UNFOLDED_ATOMS atoms.
     """
     result: list[tuple[str, dict[str, Any]]] = []
     pending: list[tuple[str, dict[str, Any], tuple[str, ...]]] = [
@@ -386,9 +430,12 @@ def _unfolded(shape: _Shape, atoms: list[dict[str, Any]], counter: list[int],
         clause = (rule.get("clauses") or [rule])[0]
         counter[0] += 1
         rename = {}
+        result_of = (clause.get("aggregate") or {}).get("as")
         for role, term in (clause.get("head") or {}).items():
             if role not in bind:
                 continue
+            if term == result_of and result_of is not None and _variable(bind[role]) and computed is not None:
+                computed.add(bind[role])
             if _variable(term):
                 rename.setdefault(term, bind[role])
             elif _variable(bind[role]):
@@ -403,30 +450,39 @@ def _unfolded(shape: _Shape, atoms: list[dict[str, Any]], counter: list[int],
 def _reference_rows_fit(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: dict[str, Any]) -> bool | None:
     """Value the variables of the reference-owned ATOMS from rows that fit the whole body together.
 
-    The atoms are tried most constrained first, whatever order the body
-    writes them in. None when the search limit was reached before an answer.
+    At each step the atom with the most roles already valued is tried next
+    (then the one with the fewest rows), so a variable one atom values
+    narrows the next: the order does not read how the body orders its atoms
+    or spells its variables. None when the search limit was reached before an
+    answer.
     """
-    owned = sorted(((fact_type, bind) for fact_type, bind in atoms if fact_type in shape.reference),
-                   key=lambda atom: (-sum(1 for term in atom[1].values() if not _variable(term) or term in values),
-                                     len(shape.reference[atom[0]]), atom[0], _token(atom[1])))
+    owned = [(fact_type, bind) for fact_type, bind in atoms if fact_type in shape.reference]
     budget = [MAX_REFERENCE_STEPS]
 
-    def fit(index: int, current: dict[str, Any]) -> bool:
-        if index == len(owned):
+    def rank(atom: tuple[str, dict[str, Any]], current: dict[str, Any]) -> tuple:
+        fact_type, bind = atom
+        valued = {role: (term if not _variable(term) else current[term]) for role, term in bind.items()
+                  if not _variable(term) or term in current}
+        return (-len(valued), len(shape.reference[fact_type]), fact_type, _token(valued), _token(sorted(bind)))
+
+    def fit(left: list[tuple[str, dict[str, Any]]], current: dict[str, Any]) -> bool:
+        if not left:
             values.update(current)
             return True
-        fact_type, bind = owned[index]
+        chosen = min(range(len(left)), key=lambda position: rank(left[position], current))
+        fact_type, bind = left[chosen]
+        rest = left[:chosen] + left[chosen + 1:]
         for row in shape.reference[fact_type]:
             budget[0] -= 1
             if budget[0] < 0:
                 return False
             trial = dict(current)
             if all(_token(trial.setdefault(term, row.get(role)) if _variable(term) else term) == _token(row.get(role))
-                   for role, term in bind.items()) and fit(index + 1, trial):
+                   for role, term in bind.items()) and fit(rest, trial):
                 return True
         return False
 
-    found = fit(0, dict(values))
+    found = fit(owned, dict(values))
     return None if not found and budget[0] < 0 else found
 
 
@@ -434,14 +490,14 @@ SEARCH_LIMIT = "the search for fitting reference rows reached its limit"
 
 
 def _instance(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: dict[str, Any], fresh: _Fresh,
-              used: frozenset[str] = frozenset()) -> dict[str, Any] | str | None:
+              used: frozenset[tuple[str, str]] = frozenset()) -> dict[str, Any] | str | None:
     """A made-up instance of ATOMS: VALUES gains a reference row's or a fresh value per unvalued variable.
 
     ``free`` names the variables that got a fresh value: only those may give
     way when a uniqueness constraint ties two rows. ``link`` maps a variable
-    to the one it was made equal to. USED holds the tokens of values another
-    instance already has: a value-constrained variable avoids them where it
-    can. None when no reference row fits; SEARCH_LIMIT when that is unknown.
+    to the one it was made equal to. USED holds, by object type, the tokens of
+    values another instance already has: a value-constrained variable avoids
+    them where it can. None when no reference row fits; SEARCH_LIMIT when that is unknown.
     """
     fitted = _reference_rows_fit(shape, atoms, values)
     if not fitted:
@@ -454,7 +510,7 @@ def _instance(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: di
         for role, term in bind.items():
             if _variable(term) and term not in values:
                 values[term] = fresh.value(shape, players[role], taken)
-                taken.add(_token(values[term]))
+                taken.add((players[role], _token(values[term])))
                 free.add(term)
     return {"atoms": stored, "values": values, "free": free, "link": {}}
 
@@ -678,30 +734,50 @@ def _merged(need: dict[str, Any], clause: dict[str, Any], other: dict[str, Any],
 
 # --- The check ---
 
-def _result_fact_type(shape: _Shape, need: dict[str, Any], identifier: str) -> dict[str, Any]:
+def _head_types(shape: _Shape, need: dict[str, Any]) -> dict[str, str]:
+    """The object type of each head role of NEED's binding, in head order; refuses a role with no one type."""
     clauses = [_substituted(need, clause) for clause in need["clauses"]]
-    inferred: dict[str, str] = {}
+    candidates: dict[str, set[str]] = {}
     for clause in clauses:  # a variable is local to its clause
-        players: dict[str, str] = {}
+        players: dict[str, set[str]] = {}
         for atom in clause["body"]:
             for role, term in atom["bind"].items():
                 if _variable(term):
-                    players.setdefault(term, shape.roles(atom["fact_type"])[role])
+                    players.setdefault(term, set()).add(shape.roles(atom["fact_type"])[role])
         for name, term in clause["head"].items():
             if _variable(term) and term in players:
-                inferred.setdefault(name, players[term])
-    roles = []
+                candidates.setdefault(name, set()).update(players[term])
+    types: dict[str, str] = {}
     for name in clauses[0]["head"]:
-        object_type = need["head_types"].get(name) or inferred.get(name)
+        object_type = need["head_types"].get(name)
         if object_type is None:
-            raise NeedsError(f"need {need['id']}", f"head role {name!r} has no type: bind it in the body or give head_types")
-        roles.append({"object_type": object_type, "role_name": name})
+            # Every clause and every atom has its say, in no order: the one type all the others are, or a refusal.
+            found = candidates.get(name, set())
+            widest = sorted(kind for kind in found
+                            if all(kind == other or kind in shape.index.supertype_closure(other) for other in found))
+            if len(widest) != 1:
+                raise NeedsError(f"need {need['id']}", f"head role {name!r} has no one type: "
+                                 + ("bind it in the body or give head_types" if not found else "give head_types"))
+            object_type = widest[0]
+        types[name] = object_type
+    return types
+
+
+def _result_fact_type(shape: _Shape, need: dict[str, Any], identifier: str) -> dict[str, Any]:
+    clauses = [_substituted(need, clause) for clause in need["clauses"]]
+    roles = [{"object_type": object_type, "role_name": name} for name, object_type in _head_types(shape, need).items()]
     reading = identifier.replace("_", " ") + " " + " ".join("{" + r["object_type"] + ":" + r["role_name"] + "}" for r in roles)
     rule = clauses[0] if len(clauses) == 1 else {"clauses": clauses}
     fact_type = {"id": identifier, "reading": reading, "roles": roles, "derivation": "derived", "storage": "computed",
                  "derivation_rule": rule}
-    spans = shape.spans.get(clauses[0]["body"][0]["fact_type"])
-    if spans:  # an unattended model wants a cited source on every fact type
+    # An unattended root asks every fact type it owns for a cited passage, and the result fact type is the root's
+    # for the length of the check. It cites what it reads: the passages of the fact types in its clauses. Where
+    # those are reviewed declarations that cite none, it cites the passages of the root's other declarations.
+    read = [atom["fact_type"] for clause in clauses for key in ("body", "negate") for atom in clause.get(key, ())]
+    spans = [span for name in dict.fromkeys(read) for span in shape.spans.get(name, ())]
+    if not spans and shape.unattended:
+        spans = [span for name in sorted(shape.spans) for span in shape.spans[name]][:1]
+    if spans:
         fact_type["provenance"] = {"spans": spans}
     return fact_type
 
@@ -709,71 +785,82 @@ def _result_fact_type(shape: _Shape, need: dict[str, Any], identifier: str) -> d
 def _every_clause(need: dict[str, Any]) -> list[dict[str, Any]] | None:
     """The bodies of all clauses as one body: one instance that satisfies every clause.
 
-    Each later clause is laid over the body so far: as many of its atoms as
-    can be are taken to be atoms already there (same fact type, no two
-    different literals in one role, each of its variables standing for one
-    term), whatever the order or spelling of atoms and variables. The other
-    atoms are added. None when the search limit was reached.
+    The clauses share their parameters and entity parts: a head variable
+    that holds such a part is one term in every clause. Each later clause is
+    then laid over the body so far: as many of its atoms as can be are taken
+    to be atoms already there (same fact type, the terms of each role made
+    equal, no two different literals made equal). Making terms equal works
+    both ways, so a variable of the body so far may become a variable or a
+    literal of the later clause as well as the reverse. The other atoms are
+    added. None when the search limit was reached.
     """
-    clauses = [_substituted(need, clause)["body"] for clause in need["clauses"]]
+    clauses = [_substituted(need, clause) for clause in need["clauses"]]
+    shared = {part["name"] for part in need["parts"] if part["parameter"] or part["kind"] == "entity"}
+    roles = {need["part_roles"].get(name, name) for name in shared}
 
     def node(index: int, term: Any) -> tuple:
         return ("variable", index, term) if _variable(term) else ("literal", type(term).__name__, _token(term), term)
 
-    merged = [(atom["fact_type"], {role: node(0, term) for role, term in atom["bind"].items()}) for atom in clauses[0]]
-    forced: dict[tuple, tuple] = {}  # a variable of the body so far that a later clause fixes to a literal
-    budget = [MAX_MATCH_STEPS]
-    for index, body in enumerate(clauses[1:], 1):
-        atoms = [(atom["fact_type"], {role: node(index, term) for role, term in atom["bind"].items()}) for atom in body]
-        best: list[Any] = [-1, None, None, None]
+    def find(parent: dict[tuple, tuple], item: tuple) -> tuple:
+        while item in parent:
+            item = parent[item]
+        return item
 
-        def lay(position: int, matched: tuple, stands: dict, fixes: dict, count: int,
-                atoms=atoms, best=best) -> None:
+    def unify(parent: dict[tuple, tuple], left: tuple, right: tuple) -> bool:
+        left, right = find(parent, left), find(parent, right)
+        if left == right:
+            return True
+        if left[0] == "literal" and right[0] == "literal":
+            return False
+        if left[0] == "literal":
+            left, right = right, left
+        parent[left] = right
+        return True
+
+    parent: dict[tuple, tuple] = {}
+    for role in sorted(roles):
+        held = [node(index, clause["head"][role]) for index, clause in enumerate(clauses) if role in clause["head"]]
+        for other in held[1:]:
+            unify(parent, held[0], other)  # two different literals stay two: the clauses then differ there
+    merged = [(atom["fact_type"], {role: node(0, term) for role, term in atom["bind"].items()})
+              for atom in clauses[0]["body"]]
+    budget = [MAX_MATCH_STEPS]
+    for index, clause in enumerate(clauses[1:], 1):
+        atoms = [(atom["fact_type"], {role: node(index, term) for role, term in atom["bind"].items()})
+                 for atom in clause["body"]]
+        best: list[Any] = [-1, None, None]
+
+        def lay(position: int, matched: tuple, equal: dict, count: int, atoms=atoms, best=best) -> None:
             budget[0] -= 1
             if budget[0] < 0 or count + len(atoms) - position <= best[0]:
                 return
             if position == len(atoms):
-                best[:] = [count, matched, stands, fixes]
+                best[:] = [count, matched, equal]
                 return
             fact_type, bind = atoms[position]
             for target, (other_type, other) in enumerate(merged):
                 if other_type != fact_type or target in matched:
                     continue
-                trial, fixed, fits = dict(stands), dict(fixes), True
-                for role, mine in bind.items():
-                    theirs = other.get(role)
-                    if theirs is None:
-                        continue
-                    theirs = fixed.get(theirs, forced.get(theirs, theirs))
-                    if mine[0] == "variable":
-                        fits = trial.setdefault(mine, theirs) == theirs
-                    elif theirs[0] == "variable":
-                        fixed[theirs] = mine
-                    else:
-                        fits = mine == theirs
-                    if not fits:
-                        break
-                if fits:
-                    lay(position + 1, (*matched, target), trial, fixed, count + 1)
-            lay(position + 1, (*matched, None), stands, fixes, count)
+                trial = dict(equal)
+                if all(unify(trial, mine, other[role]) for role, mine in bind.items() if role in other):
+                    lay(position + 1, (*matched, target), trial, count + 1)
+            lay(position + 1, (*matched, None), equal, count)
 
-        lay(0, (), {}, {}, 0)
+        lay(0, (), parent, 0)
         if budget[0] < 0 or best[1] is None:
             return None
-        _count, matched, stands, fixes = best
-        forced.update(fixes)
+        _count, matched, parent = best
         for (fact_type, bind), target in zip(atoms, matched, strict=True):
-            placed = {role: stands.get(term, term) for role, term in bind.items()}
             if target is None:
-                merged.append((fact_type, placed))
+                merged.append((fact_type, bind))
             else:
-                merged[target] = (fact_type, {**placed, **merged[target][1]})
+                merged[target] = (fact_type, {**bind, **merged[target][1]})
     names: dict[tuple, str] = {}
     result, done = [], set()
     for fact_type, bind in merged:
         written = {}
         for role, term in bind.items():
-            term = forced.get(term, term)
+            term = find(parent, term)
             written[role] = term[3] if term[0] == "literal" else names.setdefault(term, f"$c{len(names)}")
         key = (fact_type, _token(written))
         if key not in done:
@@ -813,11 +900,15 @@ PROTECTED = "the binding reads a role that declares redact: its rows are not rea
 
 
 def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]], evaluate, *,
-               skip: bool = False, protected: bool = False) -> dict[str, Any]:
+               skip: bool = False, protected: bool = False, evaluate_clause=None) -> dict[str, Any]:
     """One need's report. EVALUATE maps rows to the binding's rows, or to a reason string.
 
-    With SKIP nothing is evaluated (a part is not bound). With PROTECTED
-    nothing is built or compared either: no value the binding reads may show.
+    NEEDS are the needs it may be compared with: a protected one is not among
+    them. EVALUATE_CLAUSE maps a clause's position and rows to what that
+    clause alone returns; with it, each clause of several has to return a
+    row of its own from its own instance. With SKIP nothing is evaluated (a
+    part is not bound). With PROTECTED nothing is built or compared either:
+    no value the binding reads may show.
     """
     found = _static(need, shape)
     unchecked: list[str] = []
@@ -829,8 +920,10 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
             return f"more than {MAX_SCENARIOS} made-up populations for one need"
         return evaluate(rows)
 
+    computed: set[str] = set()
+
     def instance(atoms, values, used=frozenset()):
-        return _instance(shape, _unfolded(shape, atoms, counter, values), values, fresh, used)
+        return _instance(shape, _unfolded(shape, atoms, counter, values, computed), values, fresh, used)
 
     if protected:
         unchecked.append(PROTECTED)
@@ -852,8 +945,15 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
             if isinstance(base, str) or not base:
                 unchecked.append(f"clause {index + 1}: no row from a true instance ({base or 'the binding returned nothing'})")
                 continue
+            if evaluate_clause is not None and len(need["clauses"]) > 1:
+                spent[0] += 1
+                alone = evaluate_clause(index, first)
+                if isinstance(alone, str) or not alone:
+                    unchecked.append(f"clause {index + 1}: no row from a true instance "
+                                     f"({alone or 'the clause returned nothing'})")
+                    continue
             parts = _part_variables(need, clause)
-            if any(variable not in own["values"] for variable in parts.values()):
+            if any(variable not in own["values"] or variable in computed for variable in parts.values()):
                 # A part the binding computes: the made-up values do not hold it, so no second instance can share it.
                 unchecked.append(f"clause {index + 1}: a part is computed, not read from a stored role")
                 continue
@@ -861,7 +961,8 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
             if need["rows_per_instance"] == 1 and len(base) > 1:
                 found.setdefault("instances-cross-joined", []).append(f"one instance returned {len(base)} rows")
             given = {name: _value(own, variable) for name, variable in parts.items()}
-            used = frozenset(_token(value) for _fact_type, row in first for value in row.values())
+            used = frozenset((shape.roles(fact_type)[role], _token(value))
+                             for fact_type, row in first for role, value in row.items())
             for other in needs:
                 if other is need or not _is_neighbour(need, other):
                     continue
@@ -873,7 +974,8 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
                     if isinstance(near, str):
                         unchecked.append(f"neighbour {other['id']}: {near}")
                         continue
-                    _chase(shape, first, near)
+                    if _chase(shape, first, near):
+                        continue  # the model's uniqueness constraints leave no such instance beside this one
                     both = rows_of(first + _rows(shape, near))
                     if isinstance(both, str):
                         unchecked.append(f"neighbour {other['id']}: {both}")
@@ -920,49 +1022,15 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
             "unchecked": unchecked}
 
 
-def _plain(value: Any) -> Any:
-    """VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones.
-
-    An anchored or specially written integer is an integer, an anchored
-    boolean is a boolean. A value of any other class is left as it is and is
-    refused where it is read.
-    """
-    from collections.abc import Mapping
-
-    from ruamel.yaml.scalarbool import ScalarBoolean
-
-    if isinstance(value, ScalarBoolean):
-        return bool(value)
-    if value is None or isinstance(value, bool):
-        return value
-    for kind in (int, float, str):
-        if isinstance(value, kind):
-            return kind(value)
-    if isinstance(value, Mapping):
-        return {_plain(key): _plain(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_plain(item) for item in value]
-    return value
-
-
 def load_needs(path: str | Path) -> dict[str, Any]:
     """The needs file at PATH, read under the size cap; raises NeedsError."""
-    from ruamel.yaml.error import YAMLError
+    from gnd.datafile import DataFileError, read_data_file
 
-    from gnd.errors import ModelLoadError
-    from gnd.model._parsing import _parse_model_document
-    from gnd.safefs import read_bytes_bounded
-
-    try:
-        data = read_bytes_bounded(path, max_bytes=MAX_BYTES)
-    except ValueError as error:
-        raise NeedsError("$", f"larger than {MAX_BYTES} bytes") from error
     try:
         # The guarded reader of model files, without the authoring keys a model file may carry.
-        document = _plain(_parse_model_document(data, source=Path(path)))
-    except (ModelLoadError, YAMLError, ArithmeticError, AssertionError, LookupError, TypeError, ValueError,
-            RecursionError) as error:  # a YAML tag's constructor can fail in any of these ways
-        raise NeedsError("$", "not a YAML or JSON document this reader accepts") from error
+        document = read_data_file(path, max_bytes=MAX_BYTES)
+    except DataFileError as error:
+        raise NeedsError("$", str(error)) from error
     return parse_needs(document)
 
 
@@ -972,16 +1040,19 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
     Exit 1 when a need fails, else 4 when one could not be checked, else 0.
     With POPULATION each need also reports its binding's rows over it.
     """
+    from ruamel.yaml.error import YAMLError
+
     from gnd import api
+    from gnd.datafile import load_model_file
     from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
-    from gnd.model import load_model, load_model_bytes
+    from gnd.model import load_model_bytes
     from gnd.model_queries import reference_fact_ids
     from gnd.population import MAX_POPULATION_BYTES, load_population, load_population_bytes
     from gnd.redaction import RedactionPolicy
     from gnd.safefs import read_bytes_bounded
 
     parsed = load_needs(needs)
-    loaded = load_model(model)
+    loaded = load_model_file(model)
     shape = _Shape(loaded)
     # The document as it was written: a key the model leaves out stays out, whatever its version allows.
     shown = loaded.model_dump(mode="json", exclude_none=True, exclude_unset=True, exclude={"warnings"})
@@ -993,15 +1064,34 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
             held += [(fact_type, row) for row in shape.reference[fact_type]]
     base = {key: value for key, value in shown.items() if key not in ("fact_types", "reference_populations")}
     stored = list(shape.index.iter_fact_types())
+    composed = bool(shown.get("includes"))
+    if composed:
+        # A root that includes other files is bound as it is written: its own document with the
+        # result fact type added, composed again under its folder. The included files keep their
+        # own standing (a reviewed file's confirmed rules stay the reviewed file's).
+        from gnd.discover.output import candidate_text
+        from gnd.model import load_model_bytes_composed, parse_model_document
+
+        folder = Path(model).absolute().parent
+        own = parse_model_document(read_bytes_bounded(model, max_bytes=MAX_POPULATION_BYTES), source=model)
+        base = {key: value for key, value in own.items() if key not in ("fact_types", "reference_populations")}
+        stored = [fact for fact in own.get("fact_types") or []]
     gold = None
     if population is not None:
         # One read of the caller's population serves both its admission and the rows: admitted as
         # gnd check admits it, reference ownership included.
-        data = read_bytes_bounded(population, max_bytes=MAX_POPULATION_BYTES)
-        gold = load_population_bytes(data, source=Path(population), model=loaded)
+        try:
+            data = read_bytes_bounded(population, max_bytes=MAX_POPULATION_BYTES)
+            gold = load_population_bytes(data, source=Path(population), model=loaded)
+        except OSError:
+            raise
+        except (YAMLError, ArithmeticError, AssertionError, AttributeError, LookupError, TypeError, ValueError,
+                RecursionError) as error:  # over the cap, not UTF-8, or a YAML tag whose constructor fails
+            raise PopulationLoadError("the population is not one this reader accepts") from error
         if api.check(loaded, gold).get("exit_code") in (3, 70):
             raise PopulationLoadError("the model refuses the population")
-    taken = {str(key) for key in (*shape.players, *(item.get("id") for item in shown.get("object_types", [])))}
+    taken = {str(key) for key in (*shape.players, *(item.get("id") for item in shown.get("object_types", [])),
+                                  *(rule.get("id") for _ref, rule, _fact in shape.index.iter_constraints()))}
     # Every need is read against the model before any is checked: a later need the model refuses
     # refuses the file, whatever its place.
     prepared = []
@@ -1012,21 +1102,39 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
         while identifier in taken:
             identifier += "_"
         bound_model = protected = None
-        if not skip:
-            bound = {**base, "fact_types": [*stored, _result_fact_type(shape, need, identifier)]}
+        alone: list[Any] = []
+
+        def bind(fact_type: dict[str, Any], need=need):
             try:
-                bound_model = load_model_bytes(json.dumps(bound).encode(), source="needs-check.json")
+                if composed:
+                    return load_model_bytes_composed(
+                        candidate_text({**base, "fact_types": [*stored, fact_type]}).encode("utf-8"),
+                        source=Path(model).absolute(), root=folder, bind_references=False)
+                return load_model_bytes(json.dumps({**base, "fact_types": [*stored, fact_type]}).encode(),
+                                        source="needs-check.json")
             except ModelValidationError as error:
                 codes = ", ".join(sorted({issue.rule_id for issue in error.issues}))
                 raise NeedsError(f"need {need['id']}", f"the model refuses the binding: {codes}") from error
             except ModelLoadError as error:
                 raise NeedsError(f"need {need['id']}", "the model refuses the binding") from error
+
+        if not skip:
+            whole = _result_fact_type(shape, need, identifier)
+            bound_model = bind(whole)
             policy = RedactionPolicy.from_model(bound_model)
             protected = bool(policy.fact_roles(identifier) or policy.derivation_roles(identifier))
-        prepared.append((need, identifier, skip, bound_model, protected))
+            if len(need["clauses"]) > 1 and not protected:
+                # Each clause on its own, with the head types the whole binding has.
+                types = _head_types(shape, need)
+                alone = [bind(_result_fact_type(shape, {**need, "clauses": [clause], "head_types": types}, identifier))
+                         for clause in need["clauses"]]
+        prepared.append((need, identifier, skip, bound_model, protected, alone))
     budget = [MAX_EVALUATIONS]
     reports = []
-    for need, identifier, skip, bound_model, protected in prepared:
+    # A protected need is compared with nothing and nothing is compared with it: no other need's
+    # scenario is built from its body.
+    comparable = [need for need, _identifier, _skip, _model, protected, _alone in prepared if not protected]
+    for need, identifier, skip, bound_model, protected, alone in prepared:
 
         def rows_over(document: dict[str, Any], *, limited: bool = True, identifier=identifier, bound_model=bound_model):
             if limited:
@@ -1047,7 +1155,12 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
             result = rows_over(_population(str(loaded.model_id), shape, held + rows))
             return result if isinstance(result, str) else frozenset(_token(row) for row in result)
 
-        report = check_need(shape, need, parsed["needs"], evaluate, skip=skip, protected=bool(protected))
+        def evaluate_clause(index, rows, rows_over=rows_over, alone=alone):
+            result = rows_over(_population(str(loaded.model_id), shape, held + rows), bound_model=alone[index])
+            return result if isinstance(result, str) else frozenset(_token(row) for row in result)
+
+        report = check_need(shape, need, comparable, evaluate, skip=skip, protected=bool(protected),
+                            evaluate_clause=evaluate_clause if alone else None)
         if gold is not None:
             if skip:
                 report["population_rows"] = {"status": "not evaluated"}
@@ -1074,9 +1187,88 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
             "counts": dict(sorted(counts.items()))}, code
 
 
-def run(model: str | Path, needs: str | Path, *, population: str | Path | None = None,
+REVIEW_FORMAT = "gnd-needs-review-v1"
+
+
+def _scalar_key(value: Any) -> tuple[str, Any]:
+    """The identity of a scalar as a value constraint compares it: a boolean is not a number, and a number has one value however it is written."""
+    from decimal import Decimal
+
+    if isinstance(value, bool):
+        return ("boolean", value)
+    if isinstance(value, (int, float, Decimal)):
+        try:
+            return ("number", Decimal(str(value)) if isinstance(value, float) else Decimal(int(value) if isinstance(value, int) else value))
+        except ArithmeticError:
+            return ("number", repr(value))
+    if isinstance(value, str):
+        return ("string", str(value))
+    return (type(value).__name__, repr(value))
+
+
+def review(model: str | Path, needs: str | Path) -> tuple[dict[str, Any], int]:
+    """The completeness review of NEEDS against the closed lists of MODEL, and its exit code.
+
+    A value a need fixes, as a constant or written in its binding, is read
+    with the role its binding gives it. Where that role's player has a closed
+    list, a value the list does not allow is an item: the vocabulary cannot
+    say what the question asks about. Exit 1 with an item, else 0.
+    """
+    from gnd.datafile import parse_failures
+    from gnd.errors import (
+        ModelLoadError,
+        ModelValidationError,
+        PopulationLoadError,
+        ReferenceInputError,
+    )
+    from gnd.model import load_model_bytes_composed
+    from gnd.population import MAX_POPULATION_BYTES
+    from gnd.safefs import read_bytes_bounded
+
+    parsed = load_needs(needs)
+    try:
+        # Composed and validated as every reader composes it, without the reference populations: the review reads lists.
+        loaded = load_model_bytes_composed(read_bytes_bounded(model, max_bytes=MAX_POPULATION_BYTES), source=Path(model),
+                                           root=Path(model).absolute().parent, bind_references=False)
+    except (ModelLoadError, ModelValidationError, PopulationLoadError, ReferenceInputError, OSError):
+        raise
+    except parse_failures() as error:
+        raise ModelLoadError("not a model file this reader accepts") from error
+    shape = _Shape(loaded)
+    items: list[dict[str, Any]] = []
+    checked = 0
+    for need in parsed["needs"]:
+        names = {"$" + name: name for name in (*need["constants"], *need["fixed"])}
+        values = {"$" + name: value for name, value in {**need["constants"], **need["fixed"]}.items()}
+        seen: set[tuple[Any, ...]] = set()
+        for clause in need["clauses"]:
+            for key in ("body", "negate"):
+                for atom in clause.get(key, ()):
+                    roles = shape.players.get(atom["fact_type"], {})
+                    for role, term in atom["bind"].items():
+                        if _variable(term) and term not in values:
+                            continue
+                        lists = shape.closed_lists(atom["fact_type"], role)
+                        if not lists:
+                            continue
+                        value = values[term] if _variable(term) else term
+                        mark = (*_scalar_key(value), roles[role])
+                        if mark in seen:
+                            continue
+                        seen.add(mark)
+                        checked += 1
+                        if not all(any(_scalar_key(value) == _scalar_key(listed) for listed in allowed) for allowed in lists):
+                            items.append({"need": need["id"], "constant": names.get(term) if _variable(term) else None,
+                                          "value": value, "object_type": roles[role], "fact_type": atom["fact_type"],
+                                          "role": role})
+    report = {"format": REVIEW_FORMAT, "needs": len(parsed["needs"]), "constants_checked": checked,
+              "outside_closed_list": items}
+    return report, 1 if items else 0
+
+
+def run(model: str | Path, needs: str | Path, *, population: str | Path | None = None, action: str = "check",
         ) -> tuple[int, dict[str, Any] | None, str | None]:
-    """``check`` for a command: the exit code, and the report or the reason there is none."""
+    """``check`` or ``review`` for a command: the exit code, and the report or the reason there is none."""
     from ruamel.yaml.error import YAMLError
 
     from gnd.errors import (
@@ -1088,7 +1280,7 @@ def run(model: str | Path, needs: str | Path, *, population: str | Path | None =
     from gnd.exits import EXIT_ILL_FORMED, EXIT_IO, EXIT_NO_INPUT
 
     try:
-        report, code = check(model, needs, population=population)
+        report, code = review(model, needs) if action == "review" else check(model, needs, population=population)
     except FileNotFoundError as error:
         return EXIT_NO_INPUT, None, str(error)
     except NeedsError as error:

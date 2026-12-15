@@ -1,0 +1,52 @@
+# Three questions of the worked example as needs. Each fixes its measure as a
+# constant, so the completeness review can ask whether the closed list has it.
+format: gnd-needs-v1
+needs:
+  - id: total-revenue
+    question: "What was the firm's revenue for the quarter?"
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: revenue}
+    grain: figure
+    rows_per_instance: 1
+    binding:
+      body:
+        - {fact_type: observation_of_firm, bind: {observation: "$o", firm: "$firm"}}
+        - {fact_type: observation_for_period, bind: {observation: "$o", period: "$period"}}
+        - {fact_type: observation_has_measure, bind: {observation: "$o", measure: "$measure"}}
+        - {fact_type: observation_has_amount, bind: {observation: "$o", amount: "$amount"}}
+      head: {firm: "$firm", period: "$period", amount: "$amount"}
+  - id: operating-profit
+    question: "What was the firm's operating profit for the quarter?"
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: operating_profit}
+    grain: figure
+    rows_per_instance: 1
+    binding:
+      body:
+        - {fact_type: observation_of_firm, bind: {observation: "$o", firm: "$firm"}}
+        - {fact_type: observation_for_period, bind: {observation: "$o", period: "$period"}}
+        - {fact_type: observation_has_measure, bind: {observation: "$o", measure: "$measure"}}
+        - {fact_type: observation_has_amount, bind: {observation: "$o", amount: "$amount"}}
+      head: {firm: "$firm", period: "$period", amount: "$amount"}
+  - id: attributable-profit
+    question: "What profit for the quarter was attributable to owners of the firm's parent?"
+    parts:
+      - {name: firm, kind: entity, parameter: true}
+      - {name: period, kind: value, primitive: String, parameter: true}
+      - {name: amount, kind: value, primitive: Decimal}
+    constants: {measure: profit_attributable_to_owners}
+    grain: figure
+    rows_per_instance: 1
+    binding:
+      body:
+        - {fact_type: observation_of_firm, bind: {observation: "$o", firm: "$firm"}}
+        - {fact_type: observation_for_period, bind: {observation: "$o", period: "$period"}}
+        - {fact_type: observation_has_measure, bind: {observation: "$o", measure: "$measure"}}
+        - {fact_type: observation_has_amount, bind: {observation: "$o", amount: "$amount"}}
+      head: {firm: "$firm", period: "$period", amount: "$amount"}

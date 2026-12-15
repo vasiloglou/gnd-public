@@ -20,9 +20,14 @@ from gnd.evolve import models as evolve_models
 from gnd.evolve import service as evolve_service
 from gnd.exp import session_eval
 
-EXPECTED_PARSERS = 70  # OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
+EXPECTED_PARSERS = 83  # Unit U5 adds `gnd needs review` and `gnd ontology run readiness`; Unit U4 adds `gnd evolve from-reply`, `gnd ontology gap-report` and `gnd ontology run init`, `round`, `status` and `checkpoint`; Unit U3 adds `gnd catalogue`, `gnd catalogue check`, `gnd ontology`, `gnd ontology run` and `gnd ontology run decide`; OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
 COUNT_CLI_PATHS = {"gnd consolidate", "gnd consolidate candidates", "gnd", "gnd witness-count", "gnd replay-count",
-                   "gnd needs", "gnd needs check"}  # OQ2a (unit U2) adds the needs group after compose
+                   "gnd needs", "gnd needs check",  # OQ2a (unit U2) adds the needs group after compose
+                   "gnd catalogue", "gnd catalogue check",  # unit U3 (OQ1b), after needs
+                   "gnd ontology", "gnd ontology run", "gnd ontology run decide",  # unit U3 (OQ2c), last
+                   "gnd ontology run init", "gnd ontology run round", "gnd ontology run status",  # unit U4 (OQ1d)
+                   "gnd ontology run checkpoint", "gnd ontology gap-report",  # unit U4 (OQ1d, OQ2b)
+                   "gnd needs review", "gnd ontology run readiness"}  # unit U5 (OQ3a, OQ3b)
 COMPILED_SUCCESSOR = json.loads(
     (Path(__file__).parent / 'fixtures/compiled-snapshot-cli/expected.json').read_text()
 )
@@ -491,7 +496,7 @@ def _sample_document_successor(command):
     return tree, parser
 
 
-ROUND_SUMMARY_PATHS = {"gnd evolve", "gnd evolve summary"}
+ROUND_SUMMARY_PATHS = {"gnd evolve", "gnd evolve summary", "gnd evolve from-reply"}  # unit U4 (OQ1d) adds from-reply
 
 
 def _round_summary_successor(base):
@@ -521,10 +526,38 @@ def _round_summary_successor(base):
                           help="the outcome report of the round's refused preview")
     leaf.add_argument("--record", metavar="FILE",
                       help="the evolution record of the applied round; requires --preview")
+    # Unit U4 (OQ1d): the from-reply leaf, written out again here.
+    from gnd.commands import evolve as evolve_commands
+
+    reply = children.add_parser(
+        "from-reply",
+        help="turn one growth reply into an evolution proposal",
+        description=(
+            "Read a growth REPLY about one document and write the proposal it makes over MODEL. Each quote "
+            "is located in the document; an entry whose quote does not locate, or that restates an element "
+            "the model has, is dropped and listed in the report and the round file. A reply that declares a "
+            "specification gap yields no proposal and the report says the round is held. Prints one "
+            "gnd-from-reply-v1 JSON report. Exits 0, 3 for a refused reply, model or document, 66 for a "
+            "missing file and 74 for an I/O error."
+        ),
+    )
+    reply.add_argument("model", help="path to the model the round grows")
+    reply.add_argument("reply", help="path to the growth reply (JSON)")
+    reply.add_argument("--document", required=True, help="the document the reply is about")
+    reply.add_argument("--proposal-id", required=True, help="the id of the proposal and the round")
+    reply.add_argument("--actor", required=True, help="who requests the round (the audit's actor)")
+    reply.add_argument(
+        "--at", required=True, type=evolve_commands._utc_time, metavar="TIME",
+        help="when, as ISO-8601 with a UTC offset (the audit time; keeps output reproducible)")
+    reply.add_argument("--origin", default="unattended-growth.md",
+                                          help="the procedure the round follows (default %(default)s)")
+    reply.add_argument("--out", required=True, help="where to write the proposal")
+    reply.add_argument("--round-file", help="where to write the round's gnd-round file")
     parsers = {}
     observed = _walk(root, ("gnd", "evolve"), parsers)
     evolve["actions"][-1] = observed["actions"][-1]
     evolve["subcommands"]["summary"] = observed["subcommands"]["summary"]
+    evolve["subcommands"]["from-reply"] = observed["subcommands"]["from-reply"]
     return {path: parsers[path] for path in ROUND_SUMMARY_PATHS}
 
 
@@ -670,6 +703,7 @@ def _count_cli_successor(base):
             leaf.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
             leaf.add_argument("--mappings", help="source-bound proposed fact and role mappings")
             leaf.add_argument("--nominations", help="review a model-bound entity assessment file")
+            leaf.add_argument("--keeps", help="a gnd-finder-keeps-v1 file of groups a reviewer has kept")  # unit U4 (OQ1a)
             leaf.add_argument("--inventory", action="store_true", help="include the declaration inventory")
             leaf.add_argument("--max-items", type=_at_least(0), default=20_000_000, help="maximum charged work items (default %(default)s)")
             leaf.add_argument("--max-pairs", type=_at_least(0), default=1_000_000, help="maximum distinct candidate pairs compared (default %(default)s)")
@@ -685,6 +719,120 @@ def _count_cli_successor(base):
             leaf.add_argument("model", help="path to the model file")
             leaf.add_argument("needs", help="path to the needs file")
             leaf.add_argument("--population", help="also report each binding's rows over this population")
+            leaf = actions.add_parser(  # unit U5 (OQ3a)
+                "review", help="report each value a need fixes that its closed list does not allow",
+                description=("Reads each value a need of a gnd-needs-v1 file fixes, as a constant or in its binding, with "
+                             "the role the binding gives it, and reports a value that the closed list of the role's object "
+                             "type does not allow. Exits 0 when there is none, 1 when there is one, 3 for a refused model "
+                             "or needs file, 66 for a missing file and 74 for an I/O error."))
+            leaf.add_argument("model", help="path to the model file")
+            leaf.add_argument("needs", help="path to the needs file")
+            # Unit U3 (OQ1b): the catalogue group, written out again here.
+            group = children.add_parser("catalogue", help="check the catalogue of a model's closed lists")
+            actions = group.add_subparsers(dest="catalogue_action", required=True)
+            leaf = actions.add_parser(
+                "check", help="check that every value of a catalogued closed list has a definition",
+                description=("Reads the catalogue each closed String list holds as fixed reference facts and reports, per "
+                             "list, a value with no definition, a value with several and a catalogue row for a value the "
+                             "list does not allow. Exits 0 when no catalogued list has a finding, 1 when one has, 4 when "
+                             "none has and a catalogue is protected by redact, 3 for a refused model or reference file, "
+                             "66 for a missing file and 74 for an I/O error."))
+            leaf.add_argument("model", help="path to the model file")
+        if name == "judgments":   # unit U3 (OQ2c): the ontology group, written out again here
+            group = children.add_parser("ontology", help="tools of an ontology run over a growing model")
+            runs = group.add_subparsers(dest="ontology_command", required=True)
+            run = runs.add_parser("run", help="steps of an ontology run")
+            actions = run.add_subparsers(dest="run_action", required=True)
+            leaf = actions.add_parser(
+                "decide", help="apply an owner's decisions on the rules an unattended root proposes",
+                description=(
+                    "Reads a gnd-decisions-v1 file and applies it to an unattended root. A confirmed rule moves, with "
+                    "the elements it needs, to <stem>.confirmed.orm.json, which the root includes by pin; a kept rule "
+                    "stays proposed and its reason is logged in <stem>.decisions.json; a rejected rule is removed. "
+                    "Nothing is written unless the new root and the reviewed file compose and validate. Exits 0 when "
+                    "the decisions are applied, 3 for a refused decisions file, log or root, 66 for a missing file "
+                    "and 74 for an I/O error."))
+            leaf.add_argument("root", help="path to the unattended root model")
+            leaf.add_argument("--decisions", required=True, help="path to the decisions file")
+            # Unit U4 (OQ1d, OQ2b): the run record's actions and the gap report, written out again here.
+            from gnd.commands import ontology as ontology_commands
+
+            refusals = ("Exits 0, 3 for a refused run record, model or input, 66 for a missing file and 74 for an "
+                        "I/O error.")
+            init_parser = actions.add_parser(
+                "init", help="start the record of a run",
+                description=("Writes a new gnd-run-v1 record at RUN: the model, the documents in order with their "
+                             "digests, and the review interval. Every file lies in the record's directory. " + refusals))
+            init_parser.add_argument("run", help="path of the run record to write")
+            init_parser.add_argument("--model", required=True, help="the model the run grows")
+            init_parser.add_argument("--document", action="append", required=True, default=None,
+                                     help="a document of the run, in order (repeatable)")
+            init_parser.add_argument("--interval", type=ontology_commands._interval, default=10,
+                                     help="completed documents between reviewed checkpoints (default %(default)s)")
+            init_parser.add_argument("--needs", help="the run's gnd-needs-v1 file, which the gap report reads")
+            init_parser.add_argument("--document-type", help="the object type that stands for a source document")
+            round_parser = actions.add_parser(
+                "round", help="record one growth round",
+                description=("Appends one round to RUN from its reply: applied, with the model's digest now, or held "
+                             "when the reply declares a specification gap, which leaves the model as it was. "
+                             + refusals))
+            round_parser.add_argument("run", help="path of the run record")
+            round_parser.add_argument("--reply", required=True, help="the round's growth reply")
+            round_parser.add_argument("--round", required=True, dest="round_id", help="the round's id")
+            round_parser.add_argument("--proposal", help="the proposal an applied round applied; it ties the round to the model")
+            round_parser.add_argument("--round-file", help="the round's gnd-round file, for its reuse and drops")
+            round_parser.add_argument("--rerun-of", help="the held round this round reruns")
+            round_parser.add_argument("--amended-document", help="an amended document to admit to the run")
+            round_parser.add_argument("--amends", help="the document the amended one amends")
+            status_parser = actions.add_parser(
+                "status", help="say what a run has done and what it owes next",
+                description=("Prints one gnd-run-status-v1 report: the documents, the rounds with the model digest "
+                             "each left, the held rounds, and the next step with the reasons a review is due. "
+                             + refusals))
+            status_parser.add_argument("run", help="path of the run record")
+            checkpoint_parser = actions.add_parser(
+                "checkpoint", help="write the packet a reviewer reads at a checkpoint",
+                description=("Writes a gnd-checkpoint-packet-v1 file: what is due and why, the finder's output, the "
+                             "gap report, the rules awaiting a decision and an outcome for each family of overlapping "
+                             "fact types. Exits 0, 1 when the checkpoint is held by an uncleared item of the gap report "
+                             "or a family without an outcome, 3 for a refused input, 66 for a missing file and 74 for "
+                             "an I/O error."))
+            checkpoint_parser.add_argument("run", help="path of the run record")
+            checkpoint_parser.add_argument("--out", required=True, help="where to write the packet")
+            checkpoint_parser.add_argument("--resolutions", help="a gnd-resolutions-v1 file: reasons and statuses that clear items")
+            checkpoint_parser.add_argument("--population", help="a population in which to look for colliding names")
+            checkpoint_parser.add_argument("--keeps", help="a gnd-finder-keeps-v1 file of groups a reviewer has kept")
+            checkpoint_parser.add_argument("--nominations",
+                                            help="a nominations file bound to the model's digest, as the finder reads it")
+            checkpoint_parser.add_argument("--document", action="append", default=[],
+                                            help="a source document the nominations cite (repeatable)")
+            checkpoint_parser.add_argument("--record-review", action="store_true",
+                                           help="record a checkpoint that is not held as reviewed")
+            readiness_parser = actions.add_parser(  # unit U5 (OQ3b)
+                "readiness", help="report whether the run's model answers its needs",
+                description=("Prints one gnd-readiness-v1 report. Its headline is the result of the round-trip check for each "
+                             "need, the gap report's uncleared count, the families without an outcome and whether the "
+                             "checkpoint is held; document support and kind grades are diagnostics. Exits 0 when every "
+                             "need passes and the checkpoint is not held, 1 otherwise, 3 for a refused input, 66 for a "
+                             "missing file and 74 for an I/O error."))
+            readiness_parser.add_argument("run", help="path of the run record")
+            readiness_parser.add_argument("--resolutions", help="a gnd-resolutions-v1 file: reasons and statuses that clear items")
+            readiness_parser.add_argument("--population", help="a population in which to look for colliding names")
+            readiness_parser.add_argument("--keeps", help="a gnd-finder-keeps-v1 file of groups a reviewer has kept")
+            readiness_parser.add_argument("--nominations",
+                                           help="a nominations file bound to the model's digest, as the finder reads it")
+            readiness_parser.add_argument("--document", action="append", default=[],
+                                           help="a source document the nominations cite (repeatable)")
+            readiness_parser.add_argument("--kind-report", action="append", default=[],
+                                          help="a preview or kind report whose grades the diagnostics list (repeatable)")
+            gap_parser = runs.add_parser(
+                "gap-report", help="list what a run's model still leaves open",
+                description=("Prints one gnd-gap-report-v1 report over the run's model, needs file and replies: seven "
+                             "kinds of item, each cleared or not. Exits 0, 1 when an item is uncleared, 3 for a refused "
+                             "input, 66 for a missing file and 74 for an I/O error."))
+            gap_parser.add_argument("run", help="path of the run record")
+            gap_parser.add_argument("--resolutions", help="a gnd-resolutions-v1 file: reasons and statuses that clear items")
+            gap_parser.add_argument("--population", help="a population in which to look for colliding names")
         if name != "why-not":
             continue
         for count_name, help_text in additions.items():
@@ -700,7 +848,7 @@ def _count_cli_successor(base):
     parsers = {}
     observed = _walk(root, ("gnd",), parsers)
     base["actions"][-1] = observed["actions"][-1]
-    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate", "needs")})
+    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate", "needs", "catalogue", "ontology")})
     return parsers
 
 
@@ -885,7 +1033,7 @@ def test_cli_exit_probe(path, monkeypatch):
             expected["unknown_flag"]["stderr"] = expected["unknown_flag"]["stderr"].replace(
                 "witness,replay,witness-view,why-not,import",
                 "witness,replay,witness-view,why-not,witness-count,replay-count,import",
-            ).replace("discover,extract", "discover,consolidate,extract").replace("compose,verify", "compose,needs,verify")
+            ).replace("discover,extract", "discover,consolidate,extract").replace("compose,verify", "compose,needs,catalogue,verify").replace("judgments}", "judgments,ontology}")
         _assert_successor("cli-exit", path, observed, expected)
         return
     if path in {"gnd export", "gnd export ossie", "gnd import", "gnd import ossie"}:

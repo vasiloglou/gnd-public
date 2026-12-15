@@ -161,7 +161,7 @@ def test_all_parser_paths_receive_command_handlers(monkeypatch):
     from test_rf1_cli_pins import _root, _walk
     parsers = {}
     _walk(_root(monkeypatch), ('gnd',), parsers)
-    assert len(parsers) == 70  # OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; MC2 adds `gnd verbalize model`; RN0 records `gnd export ossie` and `gnd import ossie`; include-root-routes IR2 adds `gnd flatten`; AC1 adds the COUNT membership producer and replay; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
+    assert len(parsers) == 83  # Unit U5 adds needs review and ontology run readiness; Unit U4 adds evolve from-reply, ontology gap-report and four ontology run actions; Unit U3 adds the catalogue group (2) and the ontology group (3); OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; MC2 adds `gnd verbalize model`; RN0 records `gnd export ossie` and `gnd import ossie`; include-root-routes IR2 adds `gnd flatten`; AC1 adds the COUNT membership producer and replay; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
     for path in parsers:
         if path != 'gnd':
             assert callable(parsers[' '.join(path.split()[:2])].get_default('handler')), path
@@ -177,7 +177,7 @@ def test_entrypoint_rule_covers_all_groups_and_rejects_forbidden_imports():
     metrics = arch.measure(ROOT, ROOT / 'tools/gnd_layers.json')
     policy = json.loads((ROOT / 'tools/gnd_entrypoints.json').read_text())
     result = arch.entrypoint_rule(metrics, policy)
-    assert len(result['scope']) == 21  # IK4 adds gnd.commands.discover; include-root-routes IR2 adds gnd.commands.flatten
+    assert len(result['scope']) == 22  # unit U3 adds gnd.commands.ontology; IK4 adds gnd.commands.discover; include-root-routes IR2 adds gnd.commands.flatten
     assert result['violations'] == []
     for source, target in [('gnd.commands.verify', 'gnd.cli'), ('gnd.commands.verify', 'gnd.checker')]:
         altered = copy.deepcopy(metrics)

@@ -144,3 +144,41 @@ def ordered_declared_roles(fact: dict[str, Any]) -> Any:
 def reference_fact_ids(declaration: dict[str, Any]) -> Any:
     """Return the required, ordered fact IDs owned by a reference population."""
     return declaration["fact_types"]
+
+
+# --- which elements a declaration names -------------------------------------
+
+#: How a rule or a derivation names a model element: the keys the validator resolves.
+_NAMES = {"object_types": (("object_type", "supertype", "objectified_as"), ("object_types", "subtypes")),
+          "fact_types": (("fact_type",), ("fact_types", "depends_on"))}
+
+#: Keys whose values describe an element or hold its data; nothing under them is a reference the validator resolves.
+_DESCRIPTIVE = frozenset({"provenance", "rationale", "description", "sample_population"})
+
+
+def named_elements(value: Any, section: str):
+    """Every element of SECTION that VALUE names, under the keys that name one; descriptive keys are not read."""
+    single, several = _NAMES[section]
+    if isinstance(value, dict):
+        for name, item in value.items():
+            if name in _DESCRIPTIVE:
+                continue
+            if name in single and isinstance(item, str):
+                yield item
+            elif name in several and isinstance(item, list):
+                yield from (member for member in item if isinstance(member, str))
+            else:
+                yield from named_elements(item, section)
+    elif isinstance(value, list):
+        for item in value:
+            yield from named_elements(item, section)
+
+
+def named_fact_types(rule: Any) -> set[str]:
+    """The fact types RULE names, under the keys the validator resolves as fact type names."""
+    return set(named_elements(rule, "fact_types"))
+
+
+def named_object_types(rule: Any) -> set[str]:
+    """The object types RULE names, under the keys the validator resolves as object type names."""
+    return set(named_elements(rule, "object_types"))

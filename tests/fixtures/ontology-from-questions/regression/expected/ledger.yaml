@@ -78,7 +78,7 @@ findings:
     observed: "the finder groups the date family (3 of 3, same role players) and the registry-number family (2 of 2); of the relationship family it groups 2 of 4, the two with the same role players"
     discriminating_instance: "firm_acquired_stake_in_business_on and firm_acquired_share_of_business hold the same relationship with one more part each, and no group holds either"
     expected: {families_grouped_whole: [dates, registry-number], relationship_members_grouped: [business_is_investee_of_firm, firm_holds_stake_in_business]}
-    target: {kind: xfail, tests: [test_g03_x07_each_family_is_one_group], owners: [OQ1a]}
+    target: {kind: met, met_by: OQ1a, tests: [test_g03_x07_each_family_is_one_group], owners: [OQ1a]}
   - finding: 8
     title: The finder's output is mostly noise, and it cannot take a reviewer's nomination
     kind: tool
@@ -100,7 +100,8 @@ findings:
       nominations_groups_only: {exit: 3, message: "ERROR: consolidation refused: duplicate or invalid nomination members"}
       pinned_only_groups: 1
     target:
-      kind: xfail
+      kind: met
+      met_by: OQ1a
       tests:
         - test_g03_x08a_noise_is_bounded_and_pairs_are_grouped
         - test_g03_x08b_nominations_are_accepted
@@ -152,6 +153,8 @@ findings:
     expected:
       rerun: {exit: 3, policy_issue: constraint.populated.modify, detail_ends: "provenance.spans neither", operation: widen-model-0}
       allowed_only: {preview_exit: 0, apply_exit: 0}
+    # OQ2b: the policy now admits a rule's spans that follow a declared document,
+    # so the rerun previews with exit 0. `expected.rerun` stays as OQ0 measured it.
     target: {kind: datum, rows: [T13-gap-held, T13-rerun-applies], owners: [OQ2b]}
   - finding: 14
     title: A reply becomes a proposal by hand
@@ -161,6 +164,7 @@ findings:
     observed: "gnd evolve has no from-reply subcommand (usage error, exit 64); a reply given to preview as a proposal is refused with exit 3; the committed proposals are made by tests/support/oq_regression_build.py"
     discriminating_instance: "round 2's reply restates measure and round 4's reply cites a passage that is not in its document; the host drops both"
     expected: {from_reply_exit: 64, reply_as_proposal_exit: 3}
+    # OQ1d: gnd evolve from-reply now exists. `expected` stays as OQ0 measured it.
     target: {kind: datum, rows: [T14-from-reply], owners: [OQ1d]}
   - finding: 15
     title: Fixed tables are offered to the extractor as facts to find
@@ -169,10 +173,49 @@ findings:
     reproduction: [test_g03_r15_fixed_tables_stay_in_covers]
     observed: "on the grown model header_template.covers lists scale_has_exponent and exponent_has_power; on the repaired model, where both are a declared reference population, they leave the projection and stay in covers and in the verbalization"
     discriminating_instance: "the scale table (units, thousands, millions) and the power table (0, 3, 6)"
-    expected: {tables: [scale_has_exponent, exponent_has_power], grown_in_covers: 2, repaired_in_projection: 0, repaired_in_covers: 2}
-    target: {kind: xfail, tests: [test_g03_x15_fixed_tables_leave_covers], owners: [OQ1b]}
+    expected: {tables: [scale_has_exponent, exponent_has_power], grown_in_covers: 2, repaired_in_projection: 0}
+    target: {kind: met, met_by: OQ1b, tests: [test_g03_x15_fixed_tables_leave_covers], owners: [OQ1b]}
 
 counts:
+  family_outcomes:
+    # Unit U5 (OQ3b). A family is a group of fact types the finder reports by
+    # structure: the same role players, or one's players contained in another's.
+    # The three families of this ledger are a person's grouping of the same
+    # fact types; the finder reports them as six groups. After the restructuring
+    # decision is applied four groups remain, two of them among the new
+    # acquisition fact types (its two dates, and its share and consideration);
+    # each is a keep for a reviewer to give a reason for.
+    rule: "a group of fact types the finder reports with signal role-players or contained-parts, or that a nomination names"
+    grown_without_outcome: 6
+    grown_after_restructuring: {consolidated: 1, into: acquisition, without_outcome: 4}
+    # The repaired run's rules are confirmed, so its fact types are declared in
+    # the reviewed file the root includes. The checkpoint reads the whole
+    # vocabulary and reports five families there. Two are tied by a derivation
+    # rule: one member is computed from another. Three are pairs that share
+    # their role players and say different things; a reviewer keeps each with
+    # the reason below. Without the keeps the run is held on those three.
+    repaired:
+      families: 5
+      without_keeps: 3
+      tied_by_a_rule:
+        - members: [firm_has_later_reported_period, firm_has_no_non_controlling_interests_for, firm_latest_reported_period]
+          derivation_of: firm_latest_reported_period
+          reads: firm_has_later_reported_period
+        - members: [firm_has_later_reported_period, firm_has_no_non_controlling_interests_for, firm_latest_reported_period, firm_reported_period_ending]
+          derivation_of: firm_has_later_reported_period
+          reads: firm_reported_period_ending
+      kept:
+        - members: [acquisition_announced_on, acquisition_completed_on]
+          reason: "The announcement and the completion are two dates of one acquisition, and a question may ask for either."
+        - members: [acquisition_has_consideration, acquisition_has_share]
+          reason: "The consideration paid and the share acquired are two measures of one acquisition."
+        - members: [business_has_registry_number, business_registry_number_figure]
+          reason: "The first states the number a business holds; the second gives the figure a document reports for it."
+    repaired_without_outcome: 0
+  readiness:
+    # Unit U5 (OQ3b), target T11-readiness-headline.
+    grown: {needs_passed: 3, needs_total: 15, checkpoint_held: true}
+    repaired: {needs_passed: 15, needs_total: 15, checkpoint_held: false}
   gap_report_grown:
     # The seven item kinds of the gap report, before any repair. No command
     # computes them today; each count follows from the rule beside it.
@@ -208,6 +251,10 @@ counts:
       items: [observation_has_amount, firm_reports_profit_attributable_to_owners]
   gap_report_repaired:
     uncleared: 0
+    # Added by OQ2b: the repaired replies give `document` a label and no passage
+    # that states its key, and the specification states none. The report lists
+    # it; the repaired run keeps it with a reason.
+    2-name-keyed-entities: {count: 1, items: [document], cleared_with_reason: 1}
     3-unconstrained-fact-types: {count: 1, items: [firm_has_trading_name], cleared_with_reason: 1}
     6-open-questions: {count: 7}
   finder:
@@ -215,7 +262,11 @@ counts:
     noise_groups_today: 5
     noise_groups_post_fix: 3
     post_fix_noise: "one group for the readings of the shape '{A} has {B}', one for the readings 'is for', and the near-name pair observation_for_period and observation_for_period_ending"
-    contained_pairs: 7
+    # Seven pairs lie inside the families. The eighth was found when OQ1a's signal
+    # was written: it meets the same rule (every role player of the first is a
+    # role player of the second, which has more) and belongs to no family.
+    contained_pairs: 8
+    contained_pairs_in_families: 7
     contained_pairs_grouped_today: 0
     entity_and_own_name_pairs_today: 1
     pinned_only_groups_today: 1
@@ -234,6 +285,7 @@ counts:
     - [acquisition_announced_on, firm_acquired_stake_in_business_on]
     - [acquisition_completed_on, firm_acquired_stake_in_business_on]
     - [business_acquisition_dated, firm_acquired_stake_in_business_on]
+    - [firm_latest_reported_period, firm_reports_profit_attributable_to_owners]
   replies:
     # What the host's log of each defective round records.
     1: {reused_object_types: [], reused_fact_types: [], dropped: []}
@@ -242,6 +294,11 @@ counts:
     4: {reused_object_types: [amount, firm, period], reused_fact_types: [], dropped: [{kind: object_types, id: parent_company, reason: quote does not locate}]}
   open_questions: 7
   proposed_rules: 4
+  # Added by OQ1d: the plan's gate reads the due reason from the ledger, and OQ0
+  # recorded none. After the four rounds the gnd-ontology skill's rule makes a
+  # review due because fact types of those rounds share role players and
+  # because every document has had its round.
+  checkpoint_due: [shared-role-players, end-of-documents]
   c1_outcomes:
     # The outcome the round-trip check should give each as-grown binding.
     # Where several failures apply, the first in the order part-not-bound,

@@ -33,6 +33,22 @@ Portable structural validator for GND model.orm.yaml files.
 | `yaml_stream_guard_error(path, *, text) -> str \| None` | function | 126 | Walk the same bounded text the constructor receives. |
 | `main(argv) -> int` | function | 177 | (no docstring) |
 
+## gnd.skills.gnd-ontology.examples.specification_replay — `src/gnd/skills/gnd-ontology/examples/specification_replay.py`
+Components: skills.specification_replay
+Replay one small specification-mode run end to end, with the commands a host runs.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `declared(identifier, kind, detail) -> dict` | function | 59 | (no docstring) |
+| `roles(player) -> list[dict]` | function | 65 | (no docstring) |
+| `vocabulary() -> dict` | function | 69 | The reviewed vocabulary of the specification: what the questions are about, the closed list, its definitions. |
+| `reply() -> dict` | function | 90 | What a grower would answer for the document: the same declarations, each with the passage it rests on. |
+| `gnd(folder, *arguments, allowed) -> dict` | function | 121 | Run one GND command in FOLDER; its JSON output, or an empty mapping when it prints none. |
+| `write(path, document) -> Path` | function | 135 | (no docstring) |
+| `digest(path) -> str` | function | 141 | (no docstring) |
+| `replay(folder) -> dict` | function | 145 | (no docstring) |
+| `main(arguments) -> int` | function | 222 | (no docstring) |
+
 ## gnd.skills.gnd-update-review-panel.scripts.update_harnesses — `src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py`
 Components: skills.harness_update
 Update the five GND review harnesses without changing install source.

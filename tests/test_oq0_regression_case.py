@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+from collections import Counter
 from datetime import UTC, datetime
 from decimal import Decimal
 from fractions import Fraction
@@ -37,7 +38,7 @@ from gnd.vocabulary import reading_text
 PHASES = {"OQ1a", "OQ1b", "OQ1c", "OQ1d", "OQ2a", "OQ2b", "OQ2c", "OQ2d", "OQ3a", "OQ3b", "OQ3c", "OQ3d", "OQ4a",
           "OQ4b", "OQ5"}
 XFAIL_FINDINGS = {7, 8, 10, 15}
-MET_FINDINGS = {10}  # targets a later unit has delivered: the test carries no mark
+MET_FINDINGS = {7, 8, 10, 15}  # targets a later unit has delivered: the test carries no mark
 REPLY_KEYS = {"document", "object_types", "fact_types", "subtype_links", "constraints", "derived_fact_types",
               "open_questions"}
 OQ_SOURCES = sorted([*(REPO_ROOT / "tests").glob("test_oq*.py"), *(REPO_ROOT / "tests" / "support").glob("oq*.py")])
@@ -142,8 +143,10 @@ def _blocks(verbalization: str, model: Path, fact_types: list[str]) -> dict[str,
 
 
 def _marked_fixed(paragraph: str) -> bool:
-    """Whether PARAGRAPH carries the word ``fixed``. OQ1b's spec settles the mark's exact text."""
-    return "fixed" in {word.lower() for word, _ in case.words(paragraph)}
+    """Whether PARAGRAPH carries the line OQ1b writes under the reading of a fixed, supplied fact type."""
+    from gnd.vocabulary import FIXED_FACTS_LINE
+
+    return FIXED_FACTS_LINE in paragraph.split("\n")
 
 
 def _real_group(group: set[str], counts: dict[str, Any]) -> bool:
@@ -562,8 +565,14 @@ def test_g02_t07_ledger_counts_match_the_fixture() -> None:
     members = [member for family in counts["families"] for member in family["members"]]
     assert len(members) == len(set(members)) == 9 and set(members) <= set(fact_types)
     pairs = counts["contained_pairs"]
-    assert len(pairs) == len({tuple(pair) for pair in pairs}) == counts["finder"]["contained_pairs"] == 7
-    assert {name for pair in pairs for name in pair} <= set(members)
+    assert len(pairs) == len({tuple(pair) for pair in pairs}) == counts["finder"]["contained_pairs"] == 8
+    assert len([pair for pair in pairs if set(pair) <= set(members)]) == counts["finder"]["contained_pairs_in_families"] == 7
+    # The ledger's list is every pair the rule admits: no fact type is inside another without being listed.
+    players = {name: sorted(role["object_type"] for role in fact["roles"]) for name, fact in fact_types.items()}
+    admitted = {(part, whole) for part in players for whole in players
+                if len(players[part]) >= 2 and len(players[part]) < len(players[whole])
+                and not Counter(players[part]) - Counter(players[whole])}
+    assert admitted == {tuple(pair) for pair in pairs}
     for part, whole in pairs:
         players = [sorted(role["object_type"] for role in fact_types[name]["roles"]) for name in (part, whole)]
         assert len(players[0]) < len(players[1]) and all(player in players[1] for player in players[0])
@@ -689,10 +698,10 @@ def test_g03_t07_targets_are_classified() -> None:
 
 def test_g03_t11_xfail_markers_are_strict() -> None:
     marked = {name: _xfail_marks(function) for name, function in _tests().items() if _xfail_marks(function)}
-    assert sorted(marked) == [
-        "test_g03_x07_each_family_is_one_group", "test_g03_x08a_noise_is_bounded_and_pairs_are_grouped",
-        "test_g03_x08b_nominations_are_accepted", "test_g03_x08c_no_group_of_pinned_elements_only",
-        "test_g03_x15_fixed_tables_leave_covers"]
+    assert sorted(marked) == []  # every target is met since OQ1a
+    # One marked test group per finding whose target is still owed, and none for a finding that is met.
+    owed = {row["finding"] for row in _ledger()["findings"] if row["target"]["kind"] == "xfail"}
+    assert {int(name.split("_x")[1][:2]) for name in marked} == owed and not owed & MET_FINDINGS
     for marks in marked.values():
         assert len(marks) == 1 and marks[0].kwargs["strict"] is True and "owned by OQ" in marks[0].kwargs["reason"]
 
@@ -800,9 +809,10 @@ def test_g03_g05_r06_same_named_divisions_merge(tmp_path: Path) -> None:
 
 
 def test_g03_r07_finder_groups_only_identical_parts() -> None:
+    """What the finder gave before OQ1a, read from the recorded output (the reproduction is retired)."""
     expected = _finding(7)
     families = {family["id"]: set(family["members"]) for family in _ledger()["counts"]["families"]}
-    groups = [set(group["members"]) for group in _groups(case.GROWN)]
+    groups = [set(group["members"]) for group in case.load_json(case.FINDER_BASELINE)["groups"]]
     whole = sorted(name for name, members in families.items() if members in groups)
     assert whole == sorted(expected["families_grouped_whole"])
     (partial,) = [group for group in groups if group < families["relationship"]]
@@ -811,10 +821,10 @@ def test_g03_r07_finder_groups_only_identical_parts() -> None:
 
 
 def test_g03_r08_finder_baseline_and_noise() -> None:
+    """The recorded output of the finder before OQ1a, and its classification (the reproduction is retired)."""
     expected = _finding(8)
-    found = _finder(case.GROWN)
-    assert found.returncode == expected["exit"] and found.stdout == case.FINDER_BASELINE.read_bytes()
-    document = json.loads(found.stdout)
+    document = case.load_json(case.FINDER_BASELINE)
+    assert _finder(case.GROWN).stdout != case.FINDER_BASELINE.read_bytes()
     assert document["complete"] is True
     groups = document["groups"]
     classified = case.load_yaml(case.EXPECTED / "finder-classification.yaml")["groups"]
@@ -904,7 +914,13 @@ def test_g03_r12_open_questions_are_only_in_the_replies() -> None:
 
 
 def test_g03_r13_widening_preview_today(tmp_path: Path) -> None:
-    """What ``gnd evolve preview`` does today with the widened list (measured; decides OQ2b's scope)."""
+    """What ``gnd evolve preview`` does with the widened list.
+
+    OQ0 measured a refusal of the rerun, which the ledger keeps as its record.
+    OQ2b admitted a rule's spans following a declared document, so the rerun
+    now previews with exit 0 (the gate is in ``test_oq2b_gap_report.py``).
+    The widening that keeps the first document's spans is admitted as before.
+    """
     expected = _finding(13)
 
     def preview(workspace: Path, proposal: str) -> tuple[Any, list[str], Path]:
@@ -918,10 +934,10 @@ def test_g03_r13_widening_preview_today(tmp_path: Path) -> None:
     built = build.rerun_proposal()
     refused, _, model = preview(tmp_path / "rerun", build.proposal_text(built))
     before = case.sha256_file(model)
-    (issue,) = case.load_json(model.parent / "rerun.json")["policy_issues"]
-    assert {"exit": refused.returncode, "policy_issue": issue["cell"], "operation": issue["operation_id"],
-            "detail_ends": expected["rerun"]["detail_ends"]} == expected["rerun"]
-    assert issue["detail"].endswith(expected["rerun"]["detail_ends"]) and case.sha256_file(model) == before
+    assert expected["rerun"] == {"exit": 3, "policy_issue": "constraint.populated.modify",
+                                 "detail_ends": "provenance.spans neither", "operation": "widen-model-0"}  # as recorded
+    assert refused.returncode == 0 and case.load_json(model.parent / "rerun.json")["policy_issues"] == []
+    assert case.sha256_file(model) == before  # a preview changes nothing
 
     (widen,) = [operation for operation in built.operations if operation.kind is build.EvolutionOperationKind.MODIFY]
     kept = build.EvolutionOperation(operation_id=widen.operation_id, kind=widen.kind, locator=widen.locator,
@@ -939,8 +955,10 @@ def test_g03_r13_widening_preview_today(tmp_path: Path) -> None:
 
 
 def test_g03_r14_no_command_reads_a_reply(tmp_path: Path) -> None:
+    """OQ0 recorded that no command read a reply. OQ1d added ``gnd evolve from-reply``; the rest holds."""
     expected = _finding(14)
-    assert case.gnd("evolve", "from-reply", case.reply_path(1)).returncode == expected["from_reply_exit"]
+    assert expected["from_reply_exit"] == 64  # as recorded: the subcommand did not exist
+    assert case.gnd("evolve", "from-reply", "--help").returncode == 0
     workspace = tmp_path.resolve()
     model = workspace / "model.orm.yaml"
     shutil.copyfile(case.SEED, model)
@@ -963,8 +981,9 @@ def test_g03_r15_fixed_tables_stay_in_covers(tmp_path: Path) -> None:
     assert set(tables) <= declared
     repaired = _bundle(tmp_path / "repaired", case.REPAIRED)
     assert len([name for name in tables if name in repaired["projection"]]) == expected["repaired_in_projection"]
-    assert len([name for name in tables if name in repaired["covers"]]) == expected["repaired_in_covers"]
-    blocks = _blocks(repaired["files"]["model.verbalization.txt"], case.REPAIRED, tables)
+    # Since OQ1b the repaired model's tables leave covers and are marked fixed: test_g03_x15 pins that.
+    # The grown model declares no reference population, so its tables stay facts to find.
+    blocks = _blocks(grown["files"]["model.verbalization.txt"], case.GROWN, tables)
     assert sorted(blocks) == sorted(tables)
     assert len([name for name, text in blocks.items() if _marked_fixed(text)]) == 0
 
@@ -982,16 +1001,14 @@ def test_g03_r16_nominations_are_refused(tmp_path: Path) -> None:
     assert {entry["member"] for entry in group["evidence"]} == set(group["members"])
     for entry in cited:
         assert entry["span"]["document_sha256"] == digest and 0 <= entry["span"]["start"] < entry["span"]["end"] <= len(text)
-    documents = case.spec_document_args()
-    refused = _finder(case.GROWN, "--nominations", case.NOMINATIONS, *documents)
+    # Before OQ1a the file was refused twice over; the ledger keeps both messages as the record.
+    assert expected["nominations"]["exit"] == expected["nominations_groups_only"]["exit"] == 3
+    # A file of an unknown version is still refused with the first of them.
+    stale = tmp_path / "version-2.json"
+    stale.write_text(json.dumps({**nominations, "version": 2}), encoding="utf-8")
+    refused = _finder(case.GROWN, "--nominations", stale, *case.spec_document_args())
     assert (refused.returncode, refused.stderr.decode().strip()) == (
         expected["nominations"]["exit"], expected["nominations"]["message"])
-    groups_only = tmp_path / "groups-only.json"
-    groups_only.write_text(json.dumps({key: nominations[key] for key in ("version", "model_sha256", "groups")}),
-                           encoding="utf-8")
-    refused = _finder(case.GROWN, "--nominations", groups_only, *documents)
-    assert (refused.returncode, refused.stderr.decode().strip()) == (
-        expected["nominations_groups_only"]["exit"], expected["nominations_groups_only"]["message"])
 
 
 def _pinned_only(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1002,10 +1019,11 @@ def _pinned_only(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def test_g03_r17_pinned_only_group_is_emitted() -> None:
-    groups = _groups(case.PINNED_ROOT)
-    assert len(_pinned_only(groups)) == _finding(8)["pinned_only_groups"] == 1
-    assert groups[0]["allowed_actions"] == ["leave"] and groups[0]["signal"] == "identical"
-    assert not any(item["root_owned"] for item in groups[0]["evidence"])
+    """The fixture that gave one group of pinned elements before OQ1a (the reproduction is retired)."""
+    assert _finding(8)["pinned_only_groups"] == 1
+    reviewed = case.load_yaml(case.PINNED_ROOT.parent / "reviewed.orm.yaml")
+    readings = [fact["reading"] for fact in reviewed["fact_types"]]
+    assert len(readings) - len(set(readings)) == 1
     root = case.load_yaml(case.PINNED_ROOT)
     assert not root.get("fact_types") and not root.get("object_types")
     (include,) = root["includes"]
@@ -1104,9 +1122,8 @@ def test_g07_t09_phase_sources_are_lint_clean(tmp_path: Path) -> None:
     assert checked.returncode == 0, checked.stdout
 
 
-# --- G0.3: the six strict xfail targets ---
+# --- G0.3: the targets that were strict xfail until their unit met them ---
 
-@pytest.mark.xfail(strict=True, reason="F7 -- owned by OQ1a")
 def test_g03_x07_each_family_is_one_group() -> None:
     """Each family is reported as exactly one group of its own members."""
     groups = [set(group["members"]) for group in _groups(case.GROWN)]
@@ -1114,7 +1131,6 @@ def test_g03_x07_each_family_is_one_group() -> None:
         assert groups.count(set(family["members"])) == 1, family["id"]
 
 
-@pytest.mark.xfail(strict=True, reason="F8 -- owned by OQ1a")
 def test_g03_x08a_noise_is_bounded_and_pairs_are_grouped() -> None:
     """Every contained pair sits in a group within one family or one whole and its parts; any other group is noise."""
     counts = _ledger()["counts"]
@@ -1126,7 +1142,6 @@ def test_g03_x08a_noise_is_bounded_and_pairs_are_grouped() -> None:
     assert not [group for group in groups if group == {"observation", "observation_id"}]
 
 
-@pytest.mark.xfail(strict=True, reason="F8 -- owned by OQ1a")
 def test_g03_x08b_nominations_are_accepted() -> None:
     """The nominated group and the missing entity both appear in the output."""
     nominations = case.load_json(case.NOMINATIONS)
@@ -1140,7 +1155,6 @@ def test_g03_x08b_nominations_are_accepted() -> None:
         (entity["id"], entity["roles"]) for entity in nominations["missing_entities"]]
 
 
-@pytest.mark.xfail(strict=True, reason="F8 -- owned by OQ1a")
 def test_g03_x08c_no_group_of_pinned_elements_only() -> None:
     assert _pinned_only(_groups(case.PINNED_ROOT)) == []
 
@@ -1165,7 +1179,6 @@ def test_g03_x10_date_max_evaluates(tmp_path: Path) -> None:
         assert code == 0, order
 
 
-@pytest.mark.xfail(strict=True, reason="F15 -- owned by OQ1b")
 def test_g03_x15_fixed_tables_leave_covers(tmp_path: Path) -> None:
     tables = _finding(15)["tables"]
     bundle = _bundle(tmp_path, case.REPAIRED)

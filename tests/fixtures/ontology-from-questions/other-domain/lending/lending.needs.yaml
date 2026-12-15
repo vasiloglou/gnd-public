@@ -1,0 +1,32 @@
+# Two made-up needs over the lending model. The second leaves its question constant unused on purpose.
+format: gnd-needs-v1
+needs:
+  - id: loans-of-genre
+    question: Which books of a genre does a member have on loan, and when are they due?
+    parts:
+      - {name: member, kind: entity, parameter: true}
+      - {name: book, kind: entity}
+      - {name: due, kind: value, primitive: Date}
+    constants: {genre: fiction}
+    grain: loan
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: loan_by_member, bind: {loan: "$l", member: "$member"}}
+        - {fact_type: loan_of_book, bind: {loan: "$l", book: "$book"}}
+        - {fact_type: loan_due_on, bind: {loan: "$l", due_date: "$due"}}
+        - {fact_type: book_has_genre, bind: {book: "$book", genre: "$genre"}}
+      head: {member: "$member", book: "$book", due: "$due"}
+  - id: short-loans-due
+    question: When are the short loans of a member due?
+    parts:
+      - {name: member, kind: entity, parameter: true}
+      - {name: due, kind: value, primitive: Date}
+    constants: {term: short}
+    grain: loan
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: loan_by_member, bind: {loan: "$l", member: "$member"}}
+        - {fact_type: loan_due_on, bind: {loan: "$l", due_date: "$due"}}
+      head: {member: "$member", due: "$due"}

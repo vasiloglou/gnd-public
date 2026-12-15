@@ -3,12 +3,15 @@
 A needs file lists what a set of questions asks of one model. Each need names
 its parts and gives a *binding*: a derivation body over the model that returns
 the need's rows. `gnd needs check MODEL NEEDS` tests every binding against
-made-up populations before any document is read. This page is the normative
-home of the format and of the check's outcomes.
+made-up populations. A pass gives evidence about storing inputs. It does
+not establish that the question's answer is right. This page is the
+normative home of the format and of the check's outcomes.
 
 A needs file is untrusted input. It is YAML or JSON of at most `1048576`
-bytes, without aliases. Unknown keys are refused. A refused file
-makes the command exit 3.
+bytes, without aliases. An explicit YAML string such as `!!str 007` means
+the same as `"007"`, including in a key. Unknown tags, duplicate keys after
+conversion and unknown keys are refused. A refused file makes the command
+exit 3.
 
 ## The file
 
@@ -115,17 +118,31 @@ and `also` lists the rest.
 
 A *true instance* of a clause is its body with a fresh value for every
 variable. A value is typed by the object type that plays the role; a type with
-a value constraint takes an allowed value. An atom over a derived fact type is
-replaced by the first clause of its rule. An atom over a fact type that a
-reference population owns takes a row that population holds. `negate` and
-`where` are evaluated, not solved for: when a true instance returns no row the
-need is `unchecked`. So is a need with a part that the model computes as an
-aggregate result rather than stores, and a need whose binding reads a role
-that declares `redact`: nothing of it is built, compared or read in any
-disclosure mode, and it is no other need's neighbour. A part stays computed
-when another atom of the body also binds its variable. A literal in a derived fact type's head is the value of the
-variable it fills. A value-constrained type gives a second instance an
-allowed value the first does not have for that type, where there is one. An instance is
+a value constraint takes an allowed value. Rational witnesses use fraction
+text, Float and Number use JSON numbers, and Duration uses whole days.
+An atom over a fact type that a reference population owns takes a row
+from its pinned population. The evaluator retains that ownership.
+
+For structured derived and semiderived facts, the check unfolds a single
+positive derivation clause into stored atoms.
+Local variables are private to each invocation. Repeated head positions
+must agree, even through nested calls. Conflicting assignments leave the
+probe `unchecked`. So do multiple alternatives, a derived `where`, or a
+computed head (including functions and aggregates), even when another atom
+binds the same variable. A derived `negate` is supported only when the
+binding projects the entire single atom, its positive witness supplies
+all required fact types and the evaluator verifies the projected witness.
+Otherwise it leaves the probe `unchecked`. The original rule still governs
+the rows reported over a supplied population.
+
+The evaluator applies the binding's own `negate` and `where` to the
+made-up values. When a true instance returns no row the
+need is `unchecked`. A binding that reads a role declaring `redact` is
+protected. Its probe is never built, compared or evaluated in either
+disclosure mode, and it is no other need's neighbour. A literal in a
+derived head supplies the value of the variable it fills. A constrained
+type gives a second instance an allowed value the first does not have
+for that type, where there is one. An instance is
 made consistent with the model's alethic uniqueness constraints before it is
 used.
 
@@ -137,8 +154,10 @@ its own body joined with this need's body on the fact types both use. Where the
 two disagree the neighbour's binding wins, except that the instance answers
 this need's question constants. It shares this need's parameters, and its
 entity parts unless the neighbour holds only parts of other names in the same
-place, and has its own values elsewhere. The order in which parts are written
-does not matter. Adding it to the true instance must
+place, and has its own values elsewhere. A binding constant acts exactly
+like an inline literal at each occurrence.
+Equal literals in separate positions do not join those positions. The
+order in which parts are written does not matter. Adding it to the true instance must
 leave the rows as they were. A neighbour's instance that the model's alethic
 uniqueness constraints rule out beside the true instance is not built.
 
@@ -154,7 +173,9 @@ For a binding with `clauses`, each clause must return a row from its own true
 instance; a clause that returns none leaves the need `unchecked`. One instance
 that satisfies every clause must
 return no more rows than one clause's instance does. The clauses share the
-need's parameters and entity parts. Each later clause is laid
+need's parameters and entity parts. Variables for a shared part stay equal.
+If its head literals disagree, they stay distinct and the check does not
+choose one of them for the shared variable. Each later clause is laid
 over the body so far: as many of its atoms as can be are taken to be atoms
 already there, by making their terms equal in both directions, and the
 others are added. Two atoms with different literals in one role stay two
@@ -162,18 +183,38 @@ facts. Where alethic uniqueness makes such an instance impossible the clauses
 exclude each other and nothing is checked. A surplus is reported as
 `neighbour-matched`.
 
-All needs of a file are read against the model before any is checked. A head
-variable that no body atom of its own clause binds refuses the file, unless
+For neighbours and for clauses, repeated uses of a fact type are paired
+one to one. The check tries every equally large fit within its budget.
+Incompatible assignments cannot supply evidence of a mismatch. A proven
+failure stands even if a later probe is incomplete.
+
+Two independent lists joined through one part can produce a many-to-many
+result. The check flags the extra combinations even when the question
+intends every pair. Name each part consistently across needs and give
+different meanings different names. Use `part_roles` to preserve the mapping
+when a part name differs from a model role.
+
+All needs of a file are read against the model before any is checked.
+Includes keep their pins and ownership. An unattended model must supply
+a citable source passage for the temporary binding. Only passages from
+documents the root declares qualify. Without one, the file is refused at
+the affected need. A head variable that no body atom of its own clause binds refuses the file, unless
 no clause binds the part it holds: that need is `part-not-bound`.
 
 ### Limits
 
 One need is evaluated over at most `256` made-up populations and one file over
-at most `1024`; a body unfolds to at most `256` atoms. Past a population limit
-the remaining checks are `unchecked`; a longer unfolding, or a rule that leads
-back to itself, refuses the file. A search for fitting reference rows, or for
-how clauses fit together, that reaches `100000` steps leaves its check
-`unchecked` and says so.
+at most `1024`. Past a population limit the remaining checks are `unchecked`.
+Before evaluation, the checker verifies that a body unfolds to at most `256` atoms.
+The size check counts all alternative bodies of a derived rule together,
+including repeated atoms. Two alternatives of `128` stored atoms each meet
+the limit but still leave the probe `unchecked`. Two of `129` exceed it.
+A longer unfolding or a rule that leads back to itself refuses the file.
+Each need has separate budgets for fitting
+reference rows, pairing neighbours and fitting clauses together. Each
+budget allows `100000` steps. Exhausting the
+budget before completion leaves an explicit `unchecked` reason. Separate
+evaluations of individual clauses count toward both population limits.
 
 ### The report (`gnd-needs-report-v1`)
 

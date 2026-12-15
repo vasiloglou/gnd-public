@@ -1958,7 +1958,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
 - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
-- used_by: check.decisions, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, infra.data_file, model.loading, model.operation_obligations, … +2 more (graph.md)
+- used_by: check.decisions, check.needs_round_trip, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, infra.data_file, model.loading, … +3 more (graph.md)
 - tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py
 - checked: partial
 - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.
@@ -2763,13 +2763,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.needs_round_trip
-- does: Read a typed needs file and report, per need, whether its binding over the model returns the rows of made-up instances and of their neighbours [check]. Review the values the needs fix against the closed list of the role each binding gives them [review]. A root that includes other files is bound over its composed view.
+- does: Read a typed needs file and report, per need, whether its binding over the model returns the rows of made-up instances and of their neighbours [check]. Review the values the needs fix against the closed list of the role each binding gives them [review]. Bind over composed sources with reference ownership intact. Check tied fits within budget and report unsupported derivations as unchecked.
 - verbs: needs file, needs check, round trip of a binding, question need, part not bound, join not connected, neighbour matched, instances cross joined, kind mismatch, made-up instances, gnd-needs-v1, parse_needs, load_needs, check_need, completeness review, needs review, value outside its closed list, gnd-needs-review-v1, review
 - in: Model path, needs file path (gnd-needs-v1), optional population path
 - out: Report gnd-needs-report-v1 with one outcome per need and an exit code; review report gnd-needs-review-v1; NeedsError for a refused file
 - status: experimental
 - modules: src/gnd/needs.py
-- uses: cli.api, discover.output, infra.data_file, infra.errors, infra.exit_codes, infra.report_redaction, infra.safe_filesystem, model.loading, model.population_loading, model.query_index, model.reference_resolution
+- uses: cli.api, discover.output, infra.data_file, infra.errors, infra.exit_codes, infra.report_redaction, infra.safe_filesystem, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.validation
 - used_by: check.gap_report, check.run_record, cli.checking_command
 - tests: tests/test_oq2a_needs_check.py, tests/test_oq3a_question_spec.py, tests/test_oq_other_domain.py
 
@@ -2829,7 +2829,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_oq2b_gap_report.py
 
 ### infra.data_file
-- does: Read one bounded JSON or YAML data file into plain values, refusing duplicate keys, aliases, non-finite numbers and what is not UTF-8 [read_data_file].
+- does: Read one bounded JSON or YAML data file into plain values, refusing duplicate keys, aliases, non-finite numbers and what is not UTF-8 [read_data_file]. Needs files opt into explicit YAML strings with collision checks.
 - verbs: read a data file, bounded yaml, bounded json, duplicate key refusal, plain values, data file error, parse_data, read_data_file
 - in: A path or bytes, a size cap
 - out: Plain mappings, lists and scalars; DataFileError naming the place

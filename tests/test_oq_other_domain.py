@@ -38,12 +38,23 @@ def test_the_needs_check_names_each_outcome_on_the_staffing_example() -> None:
     code, report = _needs_check(STAFFING, FIXTURES / "staffing.needs.yaml")
     written = [need["id"] for need in case.load_yaml(FIXTURES / "staffing.needs.yaml")["needs"]]
     assert [need["id"] for need in report["needs"]] == written and len(set(written)) == 8
-    found = {need["id"]: need["outcome"] for need in report["needs"]}
-    assert code == 1
-    for identifier, outcome in found.items():
-        wanted = {"sound": "pass", "neighbour": "neighbour-matched", "missing": "part-not-bound",
-                  "unconnected": "join-not-connected", "cross": "instances-cross-joined"}[identifier.split("-")[0]]
-        assert outcome == wanted, (identifier, outcome)
+    assert code == 1 and report["format"] == "gnd-needs-report-v1" and report["model_id"] == "staffing"
+    cross, neighbour = "instances-cross-joined", "neighbour-matched"
+    expected = {
+        "cross-joined-team-sites": [(cross, "two instances sharing team return 4 rows where 2 are wanted")],
+        "sound-team-of-a-staff-member": [],
+        "sound-contractors": [],
+        "neighbour-base-site": [(neighbour, "an instance of neighbour-parking-site changes the rows from 1 to 2")],
+        "neighbour-parking-site": [(neighbour, "an instance of neighbour-base-site changes the rows from 1 to 2")],
+        "missing-part-mentee": [("part-not-bound", "no head role holds part mentee"),
+                                 (neighbour, "an instance of cross-joined-teams-and-mentees changes the rows from 1 to 2")],
+        "unconnected-team-and-site": [("join-not-connected", "the body falls into 2 groups sharing no variable")],
+        "cross-joined-teams-and-mentees": [(cross, "two instances sharing staff return 4 rows where 2 are wanted")],
+    }
+    assert report["needs"] == [
+        {"id": name, "outcome": issues[0][0] if issues else "pass", "also": [kind for kind, _ in issues[1:]],
+         "findings": [{"outcome": kind, "detail": detail} for kind, detail in issues], "unchecked": []}
+        for name, issues in expected.items()]
     assert report["counts"] == {"instances-cross-joined": 2, "join-not-connected": 1, "neighbour-matched": 2,
                                 "part-not-bound": 1, "pass": 2}
     assert all(not need["unchecked"] for need in report["needs"])
@@ -59,12 +70,22 @@ def test_the_needs_check_on_the_approvals_example_and_its_own_population() -> No
     assert code == 1 and {name: need["outcome"] for name, need in by_id.items()} == {
         "sound-reimbursement": "pass", "sound-approved-and-paid": "pass", "mismatch-paid-on-as-text": "kind-mismatch"}
     stated = case.load_yaml(APPROVALS.parent / "state.pop.yaml")["facts"]
-    paid = by_id["sound-reimbursement"]["population_rows"]
-    assert paid["status"] == "complete" and case.ordered(paid["rows"]) == case.ordered(stated["expense_reimbursed"])
-    approver = {row["expense"]: row["approver"] for row in stated["expense_approved_by"]}
-    wanted = [{"approver": approver[row["expense"]], "expense": row["expense"], "paid_on": row["paid_on"]}
-              for row in stated["expense_reimbursed"] if row["expense"] in approver]
-    assert wanted and case.ordered(by_id["sound-approved-and-paid"]["population_rows"]["rows"]) == case.ordered(wanted)
+    assert report["model_id"] == "urn:gnd-example:approvals" and report["format"] == "gnd-needs-report-v1"
+    assert report["counts"] == {"pass": 2, "kind-mismatch": 1}
+    paid = stated["expense_reimbursed"]
+    joined = [{"approver": approval["approver"], "expense": row["expense"], "paid_on": row["paid_on"]}
+              for row in paid for approval in stated["expense_approved_by"] if approval["expense"] == row["expense"]]
+    dates = [{"expense": row["expense"], "paid_on": row["paid_on"]} for row in paid]
+    assert joined
+    for name, wanted in (("sound-reimbursement", paid), ("sound-approved-and-paid", joined),
+                         ("mismatch-paid-on-as-text", dates)):
+        entry = by_id[name]
+        issues = [{"outcome": "kind-mismatch", "detail": "part paid_on is Integer and is bound to the Date type paid_on"}]
+        assert entry["findings"] == (issues if name == "mismatch-paid-on-as-text" else [])
+        assert entry["also"] == entry["unchecked"] == []
+        observed = entry["population_rows"]
+        assert observed["status"] == "complete" and observed["count"] == len(wanted)
+        assert case.ordered(observed["rows"]) == case.ordered(wanted)
 
 
 PAID = [(1, "ada", "2026-10-09"), (2, "ada", "2026-09-30"), (3, "ada", "2026-11-02"), (4, "bo", "2025-12-31"),

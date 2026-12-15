@@ -9,6 +9,7 @@ case.
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 import shutil
 import time
@@ -86,6 +87,11 @@ def test_t1_projection_keeps_every_binding_of_the_v0_file(key: str) -> None:
         original = source[need["id"]][key]
         clauses = original.get("clauses", [original])
         for clause, wanted in zip(need["clauses"], clauses, strict=True):
+            constants = {**need["constants"], **need["fixed"]}
+            for atom, expected in zip(clause["body"], wanted["body"], strict=True):
+                for role, term in expected["bind"].items():
+                    if role in constants and term == constants[role]:
+                        assert atom["bind"][role] == "$" + role
             written = needs._substituted(need, clause)
             assert written["body"] == wanted["body"]
             assert written["head"] == (wanted.get("head") or original["head"])
@@ -103,6 +109,14 @@ def test_t1_projection_keeps_every_binding_of_the_v0_file(key: str) -> None:
         assert need["part_roles"] == {renamed.get(part, part): role
                                       for part, role in (original.get("part_roles") or {}).items()}
     assert case.NEEDS_PART_NAMES == {"N08-share-or-amount": {"amount": "consideration"}}
+    if key == "repaired":
+        by_id = {need["id"]: need for need in parsed["needs"]}
+        acquisition, choice = by_id["N07-acquisition"], by_id["N08-share-or-amount"]
+        assert not needs._is_neighbour(acquisition, choice)
+        assert choice["part_roles"].pop("consideration") == "quantity"
+        choice["part_roles"]["amount"] = "quantity"
+        next(part for part in choice["parts"] if part["name"] == "consideration")["name"] = "amount"
+        assert needs._is_neighbour(acquisition, choice)
 
 
 # --- Gates over the grown model ---
@@ -535,7 +549,8 @@ def test_t7_neighbour_generation_is_bounded(tmp_path: Path) -> None:
     report = needs.check_need(shape, parsed[0], parsed, evaluate)
     assert time.monotonic() - started < 20
     assert len(calls) == needs.MAX_SCENARIOS and max(calls) <= 2 * len(BY_LOAN)
-    assert any("more than 256 made-up populations for one need" in reason for reason in report["unchecked"])
+    assert report["outcome"] == "neighbour-matched" and report["findings"]
+    assert report["unchecked"] == ["more than 256 made-up populations for one need"]
 
 
 def test_t7_an_unfolding_that_does_not_end_is_refused(tmp_path: Path) -> None:
@@ -565,11 +580,16 @@ def test_t7_an_unfolding_that_does_not_end_is_refused(tmp_path: Path) -> None:
 
 def _table_rows(page: str) -> dict[str, list[str]]:
     """Each table row of PAGE by its first cell, without the backticks around that cell."""
-    rows: dict[str, list[str]] = {}
-    for line in page.splitlines():
-        if line.startswith("|") and not line.startswith("|---"):
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            rows[cells[0].strip("`")] = cells[1:]
+    from support.markdown_sections import markdown_blocks
+
+    rows = {}
+    for block in markdown_blocks(page):
+        if block.kind == "table":
+            for name, *cells in block.rows:
+                key = name.strip("`")
+                if key in rows:
+                    assert key == "constants" and len(rows[key]) == 2 and len(cells) == 1
+                rows[key] = cells
     return rows
 
 
@@ -578,8 +598,12 @@ def test_t9_the_reference_page_states_the_format_and_formats_cites_it() -> None:
     rows = _table_rows(page)
     keys = {"format", "needs", "id", "question", "parts", "constants", "grain", "rows_per_instance", "binding",
             "name", "kind", "primitive", "parameter", "body", "negate", "where", "head", "part_roles", "head_types"}
-    assert keys <= set(rows), sorted(keys - set(rows))
-    assert {*needs.OUTCOMES, "pass", "unchecked"} <= set(rows)
+    assert set(rows) == keys | {*needs.OUTCOMES, "pass", "unchecked", "0", "1", "3", "4", "66", "74"}
+    assert rows["0"] == ["Every need passes"]
+    assert rows["4"] == ["No need fails and at least one is `unchecked`"]
+    assert rows["1"] == ["At least one need fails"]
+    assert rows["name"] == ["yes", ("Unique in the need. Part names are the file's vocabulary: "
+                             "one name means one thing in every need, and two names mean two things")]
     # Each limit stands in the row or sentence of the thing it limits.
     assert rows["needs"] == ["yes", f"1 to `{needs.MAX_NEEDS}` needs"]
     assert rows["parts"][1].startswith(f"1 to `{needs.MAX_PARTS}` parts")
@@ -588,7 +612,14 @@ def test_t9_the_reference_page_states_the_format_and_formats_cites_it() -> None:
     assert rows["rows_per_instance"][1].startswith("`1` or `many`")
     assert rows["format"] == ["yes", f"The text `{needs.FORMAT}`"]
     text = " ".join(page.split())
-    for sentence in (f"`clauses` holding 1 to `{needs.MAX_CLAUSES}` of them",
+    assert "first clause" not in text
+    for sentence in ("A pass gives evidence about storing inputs. It does not establish that the question's answer is right.",
+                     "The check flags the extra combinations even when the question intends every pair.",
+                     "The check tries every equally large fit within its budget.",
+                     "Local variables are private to each invocation.",
+                     ("Each need has separate budgets for fitting reference rows, pairing neighbours "
+                      "and fitting clauses together. Each budget allows `100000` steps."),
+                     f"`clauses` holding 1 to `{needs.MAX_CLAUSES}` of them",
                      f"A text is at most `{needs.MAX_TEXT}` characters",
                      f"at most `{needs.MAX_SCENARIOS}` made-up populations and one file over at most `{needs.MAX_EVALUATIONS}`",
                      f"a body unfolds to at most `{needs.MAX_UNFOLDED_ATOMS}` atoms",
@@ -679,7 +710,9 @@ def test_r5_a_derived_value_the_instance_does_not_hold_is_not_a_crash(tmp_path: 
     # A head literal is a value the instance holds, so the need is checked; an aggregate result is computed.
     wanted = (4, "unchecked") if "aggregate" in rule else (0, "pass")
     assert (code, report["needs"][0]["outcome"]) == wanted, report
-    assert bool(report["needs"][0]["unchecked"]) == ("aggregate" in rule), report
+    assert report["needs"] == [_evidence("deadlines", wanted[1], reason=(
+        "clause 1: a part is computed, not read from a stored role" if "aggregate" in rule else None))]
+    assert report["counts"] == {wanted[1]: 1}
 
 
 def test_r7_the_repaired_acquisition_needs_pass_in_any_part_order(tmp_path: Path) -> None:
@@ -691,7 +724,9 @@ def test_r7_the_repaired_acquisition_needs_pass_in_any_part_order(tmp_path: Path
         result = _run("needs", "check", case.REPAIRED,
                       _write(tmp_path.resolve() / label, "needs.json", {"format": "gnd-needs-v1", "needs": items}))
         assert result.returncode == 0, (label, result.stdout)
-        assert _outcomes(json.loads(result.stdout)) == {"N07-acquisition": "pass", "N08-share-or-amount": "pass"}
+        report = json.loads(result.stdout)
+        assert report["counts"] == {"pass": 2}
+        assert report["needs"] == [_evidence("N07-acquisition"), _evidence("N08-share-or-amount")]
 
 
 @pytest.mark.parametrize("allowed,modality,wanted", [
@@ -754,8 +789,8 @@ def test_r15_reference_rows_are_chosen_across_the_whole_body(tmp_path: Path, ord
     result = _run("needs", "check", case.REPAIRED,
                   _write(tmp_path.resolve(), "needs.json", {"format": "gnd-needs-v1", "needs": [item]}))
     assert result.returncode == 0, result.stdout
-    (only,) = json.loads(result.stdout)["needs"]
-    assert (only["id"], only["outcome"], only["unchecked"]) == ("aliased", "pass", [])
+    report = json.loads(result.stdout)
+    assert report["needs"] == [_evidence("aliased")] and report["counts"] == {"pass": 1}
 
 
 def test_r17_names_the_check_makes_do_not_collide_with_the_caller_s(tmp_path: Path) -> None:
@@ -766,6 +801,7 @@ def test_r17_names_the_check_makes_do_not_collide_with_the_caller_s(tmp_path: Pa
             for atom in copy.deepcopy(BY_LOAN)]
     report, code = _lending(tmp_path / "id", _need("loans", body), model=model)
     assert (code, report["counts"]) == (0, {"pass": 1})
+    assert report["needs"] == [_evidence("loans")]
     literal_first = {"id": "dues", "parts": copy.deepcopy(DEADLINE_PARTS), "grain": "loan", "rows_per_instance": "many",
                      "binding": {"clauses": [
                          {"body": [{"fact_type": "loan_by_member", "bind": {"loan": "$l", "member": "$m"}}],
@@ -774,7 +810,9 @@ def test_r17_names_the_check_makes_do_not_collide_with_the_caller_s(tmp_path: Pa
                           "head": {"loan": "$l", "due": "$due"}}]}}
     report, code = _lending(tmp_path / "head", literal_first)
     # Every loan with a member gets the literal date as well as its own: one row per loan is not kept.
-    assert (code, _outcomes(report)) == (1, {"dues": "neighbour-matched"}), report
+    assert (code, report["counts"]) == (1, {"neighbour-matched": 1})
+    assert report["needs"] == [_evidence("dues", "neighbour-matched",
+        detail="an instance of every clause returns 2 rows where 1 are wanted")]
 
 
 @pytest.mark.parametrize("order", [(0, 1), (1, 0)])
@@ -799,7 +837,8 @@ def _cli(tmp_path: Path, model: Any, items: list[dict[str, Any]], *extra: Any):
 
 
 @pytest.mark.parametrize("alias", ["trading profit", "no such alias"])
-def test_s1_a_redacted_reference_value_is_not_compared(tmp_path: Path, alias: str) -> None:
+@pytest.mark.parametrize("mode", ["customer", "internal"])
+def test_s1_a_redacted_reference_value_is_not_compared(tmp_path: Path, alias: str, monkeypatch, mode) -> None:
     """Whether a protected value matches must not show: both literals give the same protected result."""
     model = case.load_yaml(case.REPAIRED)
     (fact,) = [item for item in model["fact_types"] if item["id"] == "measure_has_alias"]
@@ -811,10 +850,21 @@ def test_s1_a_redacted_reference_value_is_not_compared(tmp_path: Path, alias: st
     path.write_text(json.dumps(model, default=str), encoding="utf-8")
     item = _need("aliased", [{"fact_type": "measure_has_alias", "bind": {"measure": "$s", "alias": alias}}],
                  head={"measure": "$s"}, parts=[{"name": "measure", "kind": "value", "primitive": "String"}])
+    from gnd import api
+
+    monkeypatch.setenv("GND_DISCLOSURE", mode)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("protected probe reached construction, fitting or evaluation")
+
+    monkeypatch.setattr(needs._Fresh, "value", forbidden)
+    monkeypatch.setattr(needs, "_reference_rows_fit", forbidden)
+    monkeypatch.setattr(api, "check_with_extensions", forbidden)
     result = _cli(tmp_path, path, [item])
     report = json.loads(result.stdout)
-    assert result.returncode == 4 and report["needs"][0]["unchecked"] == [
-        "the binding reads a role that declares redact: its rows are not read"], result.stdout
+    assert result.returncode == 4 and report["counts"] == {"unchecked": 1}
+    assert report["needs"] == [_evidence("aliased", "unchecked",
+        reason="the binding reads a role that declares redact: its rows are not read")]
 
 
 def _term_model(allowed: list[str], modality: str) -> dict[str, Any]:
@@ -873,9 +923,9 @@ def test_s5_a_clause_written_twice_is_one_clause_whatever_its_atom_order(tmp_pat
     twice = {**copy.deepcopy(alone), "id": "twice",
              "binding": {"clauses": [{"body": copy.deepcopy(atoms), "head": {"loan": "$other"}},
                                      {"body": copy.deepcopy(second), "head": {"loan": "$other"}}]}}
-    one, _code = _lending(tmp_path / "one", alone)
-    two, _code = _lending(tmp_path / "two", twice)
-    assert one["needs"][0]["outcome"] == two["needs"][0]["outcome"], (one, two)
+    for item in (alone, twice):
+        report, code = _lending(tmp_path / item["id"], item)
+        assert (code, report["counts"], report["needs"]) == (0, {"pass": 1}, [_evidence(item["id"])])
 
 
 def test_s6_a_clause_with_an_unbound_head_variable_is_refused_with_or_without_a_population(tmp_path: Path) -> None:
@@ -901,10 +951,19 @@ def test_s7_neighbours_do_not_depend_on_part_order(tmp_path: Path, order: tuple[
     assert _outcomes(report) == {"x": "pass", "y": "pass"}, report
 
 
-def test_s9_a_later_need_the_model_lacks_is_refused_before_any_check(tmp_path: Path) -> None:
+@pytest.mark.parametrize("mode", ["customer", "internal"])
+def test_s9_a_later_need_the_model_lacks_is_refused_before_any_check(tmp_path: Path, monkeypatch, mode) -> None:
+    from gnd import api
+
+    monkeypatch.setenv("GND_DISCLOSURE", mode)
+    monkeypatch.setattr(api, "check_with_extensions", lambda *a, **k: pytest.fail("early evaluation"))
+    monkeypatch.setattr(api, "check", lambda *a, **k: pytest.fail("early admission check"))
     bogus = _need("later", [*BY_LOAN, {"fact_type": "bogus", "bind": {"l": "$l"}}], grain="other")
-    result = _cli(tmp_path, LENDING, [_need("loans", BY_LOAN), bogus])
-    assert result.returncode == 3 and "needs file refused" in result.stderr, result.stderr
+    hidden = _need("hidden", SHELF_BODY, head={"book": "$book", "shelf": "$shelf"}, parts=SHELF_PARTS)
+    result = _cli(tmp_path, _redacting(), [_need("loans", BY_LOAN), hidden, bogus],
+                  "--population", _shelf_population(tmp_path))
+    assert result.returncode == 3 and not result.stdout
+    assert "needs file refused: need later" in result.stderr and "bogus" in result.stderr
 
 
 @pytest.mark.parametrize("line", ["needs: !!int ''", "needs: !!bool xx", "needs: !!omap [{a: a},{a: b}]",
@@ -948,7 +1007,16 @@ def test_s13_a_model_authoring_key_is_an_unknown_key_of_a_needs_file(tmp_path: P
     assert result.returncode == 3 and "defaults" in result.stderr, result.stderr
 
 
-def test_s14_a_finite_unfolding_of_exactly_the_limit_is_read(tmp_path: Path) -> None:
+def test_s14_a_finite_unfolding_of_exactly_the_limit_is_read(tmp_path: Path, monkeypatch) -> None:
+    original = needs._instance
+    sizes = []
+
+    def observe(shape, atoms, *args, **kwargs):
+        sizes.append(len(atoms))
+        assert all(name == D for name, _bind in atoms)
+        return original(shape, atoms, *args, **kwargs)
+
+    monkeypatch.setattr(needs, "_instance", observe)
     model = copy.deepcopy(LENDING)
     previous = "loan_due_on"
     for level in range(8):  # two atoms over the level below, eight times: 256 stored atoms
@@ -961,8 +1029,14 @@ def test_s14_a_finite_unfolding_of_exactly_the_limit_is_read(tmp_path: Path) -> 
         previous = name
     item = _need("deep", [{"fact_type": previous, "bind": {"loan": "$l", "due": "$d"}}], head={"loan": "$l"}, rows=1,
                  parts=[{"name": "loan", "kind": "entity", "parameter": True}])
+    started = time.monotonic()
     report, code = _lending(tmp_path, item, model=model)
-    assert (code, report["counts"]) == (0, {"pass": 1}), report
+    assert time.monotonic() - started < 20
+    assert (code, report["needs"], sizes) == (0, [_evidence("deep")], [256])
+    item["binding"]["body"].append(_atom(D, loan="$l", due="$d"))
+    result = _cli(tmp_path, model, [_need("first", BY_LOAN), item])
+    assert result.returncode == 3 and "unfolds to more than 256" in result.stderr
+    assert sizes == [256]
 
 
 @pytest.mark.parametrize("literal_first", [True, False])
@@ -984,7 +1058,9 @@ def test_s16_a_head_role_is_typed_clause_by_clause(tmp_path: Path, variable: str
                 {"body": [{"fact_type": "loan_due_on", "bind": {"loan": "$l", "due": variable}}],
                  "head": {"loan": "$l", "due": variable}}]}}
     report, code = _lending(tmp_path, item)
-    assert (code, _outcomes(report)) == (1, {"dues": "neighbour-matched"}), report
+    assert (code, report["counts"]) == (1, {"neighbour-matched": 1})
+    assert report["needs"] == [_evidence("dues", "neighbour-matched",
+        detail="an instance of every clause returns 2 rows where 1 are wanted")]
 
 
 def test_s19_a_missing_population_exits_66(tmp_path: Path) -> None:
@@ -1001,7 +1077,9 @@ def test_s8_the_population_is_read_once(tmp_path: Path, monkeypatch) -> None:
     file = _write(folder, "needs.json", {"format": "gnd-needs-v1", "needs": [_need("loans", BY_LOAN)]})
     population = _write(folder, "gold.pop.json", {
         "population": {"model": "model.orm.yaml", "model_id": "urn:example:lending", "source": "fixture",
-                       "covers": STORED}, "facts": {}})
+                       "covers": STORED},
+        "facts": {B: [{"loan": "1", "member": "Pat"}], O: [{"loan": "1", "book": "North"}],
+                  D: [{"loan": "1", "due": "2027-01-01"}]}})
     opened = []
     original = safefs.open_regular
 
@@ -1010,12 +1088,22 @@ def test_s8_the_population_is_read_once(tmp_path: Path, monkeypatch) -> None:
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(safefs, "open_regular", counted)
-    _report, code = needs.check(model, file, population=population)
-    assert code == 0 and opened.count("gold.pop.json") == 1, opened
+    read = safefs.read_bytes_bounded
+
+    def replace_after_read(path, **kwargs):
+        data = read(path, **kwargs)
+        if Path(path) == population:
+            population.write_bytes(b"invalid")
+        return data
+
+    monkeypatch.setattr(safefs, "read_bytes_bounded", replace_after_read)
+    report, code = needs.check(model, file, population=population)
+    assert code == 0 and opened.count("gold.pop.json") == 1 and population.read_bytes() == b"invalid"
+    assert report["needs"] == [{**_evidence("loans"), "population_rows": {
+        "status": "complete", "count": 1, "rows": [{"member": "Pat", "book": "North", "due": "2027-01-01"}]}}]
 
 
 def test_s17_a_binding_constant_and_the_same_literal_give_one_result(tmp_path: Path) -> None:
-    results = []
     for label in ("constant", "literal"):
         short, standard = _terms(fixed=True)
         standard["binding"].pop("constants")
@@ -1025,9 +1113,10 @@ def test_s17_a_binding_constant_and_the_same_literal_give_one_result(tmp_path: P
             for atom in short["binding"]["body"]:
                 if atom["fact_type"] == "loan_has_term":
                     atom["bind"]["term"] = "short"
-        report, _code = _lending(tmp_path / label, short, standard)
-        results.append(_outcomes(report))
-    assert results[0] == results[1], results
+        report, code = _lending(tmp_path / label, short, standard)
+        assert (code, report["counts"]) == (1, {"pass": 1, "neighbour-matched": 1})
+        assert report["needs"] == [_evidence("short-loans"), _evidence("standard-loans", "neighbour-matched",
+            detail="an instance of short-loans changes the rows from 1 to 2")]
 
 
 # --- Regressions from the third review round (entry to unit U3) ---
@@ -1407,3 +1496,437 @@ def test_q2_a_root_with_includes_binds_whatever_its_files_and_rules_are_called(t
     assert _code == 0 and report["counts"] == {"pass": 1}, report
     assert (part.read_bytes(), root.read_bytes()) == before and sorted(path.name for path in tmp_path.iterdir()) == [
         "model.orm.yaml", "needs-check.orm.yaml", "needs.json"]
+
+
+# Questions feedback, phase 2. Exact evidence includes empty lists on clean outcomes.
+def _evidence(identifier, outcome="pass", *, detail=None, reason=None):
+    return {"id": identifier, "outcome": outcome, "also": [],
+            "findings": [{"outcome": outcome, "detail": detail}] if detail else [],
+            "unchecked": [reason] if reason else []}
+
+
+def _shared_dates():
+    parts = copy.deepcopy(DEADLINE_PARTS)
+    parts[1]["parameter"] = True
+    by = _atom(B, loan="$l", member="$m")
+    clauses = [{"body": [by, _atom(D, loan="$l", due=day)], "head": {"loan": "$l", "due": day}}
+               for day in ("2027-01-01", "2027-02-01")]
+    clauses.append({"body": [by, _atom("member_has_due_date", member="$m", due="$d")],
+                    "head": {"loan": "$l", "due": "$d"}})
+    return {"id": "dates", "parts": parts, "grain": "loan", "rows_per_instance": "many",
+            "binding": {"clauses": clauses, "head_types": {"due": "due_date"}}}
+
+
+@pytest.mark.parametrize("order", list(itertools.permutations(range(3))))
+def test_shared_head_literals(tmp_path, order):
+    item = _shared_dates()
+    item["binding"]["clauses"] = [item["binding"]["clauses"][i] for i in order]
+    report, code = _lending(tmp_path, item)
+    assert (code, report["needs"]) == (1, [_evidence("dates", "neighbour-matched",
+        detail="an instance of every clause returns 3 rows where 1 are wanted")])
+
+
+def test_shared_head_variables_stay_equal_despite_conflicting_literals(tmp_path):
+    model = copy.deepcopy(LENDING)
+    due = next(f for f in model["fact_types"] if f["id"] == D)
+    model["fact_types"].append({**due, "id": "loan_extended_to", "reading": "{Loan} extended to {DueDate}"})
+    item = _shared_dates()
+    item["binding"]["clauses"].append({"body": [_atom("loan_extended_to", loan="$x", due="$when")],
+                                       "head": {"loan": "$x", "due": "$when"}})
+    # Two distinct constants and one shared variable, even across different facts.
+    report, code = _lending(tmp_path, item, model=model)
+    assert (code, report["needs"]) == (1, [_evidence("dates", "neighbour-matched",
+        detail="an instance of every clause returns 3 rows where 1 are wanted")])
+    due["constraints"] = next(f for f in model["fact_types"] if f["id"] == B)["constraints"]
+    report, code = _lending(tmp_path, item, model=model)
+    assert (code, report["needs"]) == (0, [_evidence("dates")])
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("loan", ["$a", "$renamed"])
+def test_competing_neighbours(tmp_path, reverse, loan):
+    # Pairing with the first loan shares the subject. Only the differently named
+    # second loan can add a new deadline to the answer.
+    mine = _need("dated", [_atom(B, loan="$l", member="$m"), _atom(D, loan="$l", due="$d")],
+                 head={"loan": "$l"}, parts=[_part("loan")])
+    pair = [_atom(B, loan=loan, member="$person"), _atom(B, loan="$b", member="$person")]
+    other = _need("pair", list(reversed(pair)) if reverse else pair, grain="pair",
+                  head={"second": "$b"}, parts=[_part("second")])
+    report, code = _lending(tmp_path, mine, other)
+    assert code == 1
+    assert report["needs"][0] == _evidence("dated", "neighbour-matched",
+                                          detail="an instance of pair changes the rows from 1 to 2")
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_competing_clauses(tmp_path, reverse):
+    # Two equally large fits identify the holiday with either date. Only the
+    # second gives two distinct answers, one backed by each clause.
+    model = copy.deepcopy(LENDING)
+    model["fact_types"].append({"id": "holiday", "reading": "{DueDate} is a holiday",
+                                "roles": [{"object_type": "due_date", "role_name": "day"}]})
+    pair = [_atom(D, loan="$l", due="$first"), _atom(D, loan="$l", due="$second")]
+    if reverse:
+        pair.reverse()
+    item = _need("dates", [], parts=[DEADLINE_PARTS[1]])
+    item["binding"] = {"clauses": [
+        {"body": [*pair, _atom("member_has_due_date", member="$m", due="$first")], "head": {"due": "$first"}},
+        {"body": [_atom(D, loan="$x", due="$other"), _atom("holiday", day="$other")], "head": {"due": "$other"}}]}
+    report, code = _lending(tmp_path, item, model=model)
+    assert (code, report["needs"]) == (1, [_evidence("dates", "neighbour-matched",
+        detail="an instance of every clause returns 2 rows where 1 are wanted")])
+
+
+@pytest.mark.parametrize("fixed", [False, True])
+def test_equal_literals_do_not_link_unrelated_positions(tmp_path, fixed):
+    # The question fixes the copy. It must not also change the unrelated book
+    # of the neighbour's borrowing record just because both read "East".
+    mine = _need("loans", [_atom(B, loan="$l", member="$m"), _atom(O, loan="$l", book="$copy"),
+                           _atom("member_borrowed_book", member="$m", book="West")],
+                 head={"member": "$m"}, parts=[_part("member")])
+    mine["constants"] = {"copy": "West"}
+    other = _need("copies", [_atom(O, loan="$x", book="$title" if fixed else "East"),
+                             _atom("member_borrowed_book", member="$who", book="East"),
+                             _atom(B, loan="$x", member="$who")],
+                  head={"borrower": "$who"}, parts=[_part("borrower")], grain="copy",
+                  constants={"title": "East"} if fixed else {})
+    report, code = _lending(tmp_path, mine, other)
+    assert (code, report["needs"]) == (0, [_evidence("loans"), _evidence("copies")])
+
+
+def _same_loan():
+    model = copy.deepcopy(LENDING)
+    body = [_atom(B, loan="$source", member="$private")]
+    for name, head in (("same_loan", {"loan": "$source", "again": "$source"}),
+                       ("nested", {"loan": "$outer", "again": "$inner"})):
+        model["fact_types"].append({
+            "id": name, "reading": "{Loan:loan} repeats {Loan:again}", "derivation": "derived", "storage": "computed",
+            "roles": [{"object_type": "loan", "role_name": role} for role in head],
+            "derivation_rule": {"body": body, "head": head}})
+        body = [_atom(name, loan="$outer", again="$inner")]
+    return model
+
+
+@pytest.mark.parametrize("fact", ["same_loan", "nested"])
+def test_repeated_head(tmp_path, fact):
+    item = _need("repeat", [_atom(fact, loan="$a", again="$b"), _atom(D, loan="$b", due="$d")],
+                 head={"loan": "$a", "again": "$b"}, parts=[_part("loan"), _part("again")])
+    report, code = _lending(tmp_path, item, model=_same_loan())
+    assert (code, report["needs"]) == (0, [_evidence("repeat")])
+
+
+@pytest.mark.parametrize("fact", ["same_loan", "nested"])
+def test_repeated_head_conflict(tmp_path, fact):
+    item = _need("conflict", [_atom(fact, loan="one", again="$b"), _atom(fact, loan="two", again="$b")],
+                 head={"loan": "$b"}, parts=[_part("loan")])
+    report, code = _lending(tmp_path, item, model=_same_loan())
+    assert (code, report["needs"]) == (4, [_evidence("conflict", "unchecked",
+        reason="clause 1: conflicting assignments to a derived head")])
+
+
+@pytest.mark.parametrize("caller", ["$u1_private", "$u1", "$outside"])
+def test_private_variables_do_not_capture(tmp_path, caller):
+    # A local Member cannot supply a Date. Both must get their own typed value.
+    item = _need("private", [_atom("same_loan", loan="$a", again="$a"), _atom(D, loan="$a", due=caller)],
+                 head={"loan": "$a", "due": caller}, parts=DEADLINE_PARTS)
+    report, code = _lending(tmp_path, item, model=_same_loan())
+    assert (code, report["needs"]) == (0, [_evidence("private")])
+
+
+def test_function_head(tmp_path):
+    model = _derived_deadline({"body": [_atom(D, loan="$l", due="$d")],
+                               "head": {"loan": "$l", "due": {"fn": "abs", "args": ["$d"]}}})
+    next(t for t in model["object_types"] if t["id"] == "due_date")["primitive"] = "Integer"
+    item = _need("computed", [*DEADLINE, _atom(D, loan="$l", due="$due")],
+                 head={"loan": "$l", "due": "$due"},
+                 parts=[_part("loan"), _part("due", "value", primitive="Integer")])
+    report, code = _lending(tmp_path, item, model=model)
+    assert (code, report["needs"]) == (4, [_evidence("computed", "unchecked",
+        reason="clause 1: a part is computed, not read from a stored role")])
+
+
+@pytest.mark.parametrize("size", [128, 129])
+def test_unfolding_counts_alternate_bodies_together(tmp_path, size):
+    clause = {**STORED_DUE, "body": STORED_DUE["body"] * size}
+    item = _need("dates", DEADLINE, head=STORED_DUE["head"], parts=DEADLINE_PARTS)
+    result = _cli(tmp_path, _derived_deadline(clause, clause), [item])
+    if size == 128:
+        assert result.returncode == 4
+        assert json.loads(result.stdout)["needs"] == [_evidence("dates", "unchecked",
+            reason="clause 1: cannot unfold loan_deadline with clauses")]
+    else:
+        assert result.returncode == 3 and "unfolds to more than 256" in result.stderr
+
+
+@pytest.mark.parametrize("condition", ["where", "negate", "clauses"])
+def test_derived_condition(tmp_path, condition):
+    rule = copy.deepcopy(STORED_DUE)
+    extra = []
+    if condition == "where":
+        rule["body"].append(_atom(T, loan="$l", term="$term"))
+        rule["where"] = [{"operator": "!=", "left": "$term", "right": "short"}]
+    elif condition == "negate":
+        rule["negate"] = [_atom(T, loan="$l", term="short")]
+    else:
+        extra.append({**STORED_DUE, "head": {"loan": "$l", "due": "2025-01-01"}})
+    item = _need("conditional", DEADLINE, head=STORED_DUE["head"], parts=DEADLINE_PARTS)
+    pop = _write(tmp_path, "state.pop.json", {
+        "population": {"model": "model.orm.yaml", "model_id": "urn:example:lending",
+                       "source": "fixture", "covers": STORED},
+        "facts": {D: [{"loan": "A", "due": "2026-03-01"}], T: [{"loan": "A", "term": "short"}]}})
+    result = _cli(tmp_path, _derived_deadline(rule, *extra), [item], "--population", pop)
+    assert result.returncode == 4, (result.stdout, result.stderr)
+    rows = [{"loan": "A", "due": day} for day in ("2025-01-01", "2026-03-01")] if extra else []
+    assert json.loads(result.stdout)["needs"] == [
+        {**_evidence("conditional", "unchecked", reason=f"clause 1: cannot unfold loan_deadline with {condition}"),
+         "population_rows": {"status": "complete", "count": len(rows), "rows": rows}}]
+
+
+@pytest.mark.parametrize("primitive", ["Rational", "Float", "Number", "Duration"])
+def test_typed_witness(tmp_path, primitive, monkeypatch):
+    from gnd import api
+
+    model = copy.deepcopy(LENDING)
+    next(t for t in model["object_types"] if t["id"] == "shelf")["primitive"] = primitive
+    item = _need("typed", SHELF_BODY, head={"book": "$book", "shelf": "$shelf"},
+                 parts=[_part("book"), _part("shelf", "value", primitive=primitive)])
+    evaluate = api.check_with_extensions
+    returned = set()
+
+    def observe(*args, **kwargs):
+        result = evaluate(*args, **kwargs)
+        extension, = result["extensions"]
+        assert extension["status"] == "complete"
+        returned.update(row["shelf"] for row in extension["rows"])
+        return result
+
+    monkeypatch.setattr(api, "check_with_extensions", observe)
+    report, code = _lending(tmp_path, item, model=model)
+    assert (code, report["needs"]) == (0, [_evidence("typed")])
+    assert len(returned) == 2
+
+
+@pytest.mark.parametrize("spelling", ['"007"', "!!str 007", "!<tag:yaml.org,2002:str> 007"])
+def test_explicit_text(tmp_path, spelling):
+    path = tmp_path / "needs.yaml"
+    path.write_text(json.dumps(_valid()).replace('"loans"', spelling).replace('"many"', '!!str many' if spelling.startswith("!") else '"many"'))
+    code, report, error = needs.run(_write(tmp_path, "model.orm.yaml", LENDING), path)
+    assert (code, error) == (0, None)
+    assert report["needs"] == [_evidence("007")]
+
+
+@pytest.mark.parametrize("key", ['!!str id: second, "id"', '!unknown id', '!!python/name:foo id'])
+def test_refuse_tagged_keys(tmp_path, key):
+    path = tmp_path / "needs.yaml"
+    path.write_text(json.dumps(_valid()).replace('"id"', key))
+    assert needs.run(_write(tmp_path, "model.orm.yaml", LENDING), path)[:2] == (3, None)
+
+
+@pytest.mark.parametrize("tag", ["!unknown", "!!python/object:example"])
+def test_refuse_tagged_container(tmp_path, tag):
+    path = tmp_path / "needs.yaml"
+    path.write_text(tag + " " + json.dumps(_valid()))
+    assert needs.run(_write(tmp_path, "model.orm.yaml", LENDING), path)[:2] == (3, None)
+
+
+@pytest.mark.parametrize("cited", [False, True])
+@pytest.mark.parametrize("foreign", [False, True])
+def test_composed_reference(tmp_path, cited, foreign, monkeypatch):
+    import hashlib
+
+    from gnd import api
+
+    library = copy.deepcopy(LENDING)
+    if foreign:
+        # A reviewed include may cite a document this root does not declare.
+        span = {"document_sha256": "a" * 64, "start": 1, "end": 5, "excerpt_sha256": "b" * 64}
+        library["fact_types"][0]["provenance"] = {"spans": [span]}
+    included = _write(tmp_path, "book.orm.yaml", {**library, "version": 4})
+    reference = _write(tmp_path, "reference.pop.json", {
+        "population": {"model": "model.orm.yaml", "model_id": "urn:example:root", "source": "fixture", "covers": [B]},
+        "facts": {B: [{"loan": "L1", "member": "Ada"}]}})
+    source = case.load_yaml(REPO / "tests/fixtures/unattended/conforming.orm.yaml")
+    root = _write(tmp_path, "model.orm.yaml", {
+        "version": 5, "model_id": "urn:example:root", "source": source["source"],
+        "object_types": source["object_types"][:2] if cited else [], "fact_types": [],
+        "includes": [{"id": "library", "path": included.name, "sha256": hashlib.sha256(included.read_bytes()).hexdigest()}],
+        "reference_populations": [{"id": "loans", "path": reference.name, "fact_types": [B],
+                                   "sha256": hashlib.sha256(reference.read_bytes()).hexdigest()}]})
+    pop = _write(tmp_path, "input.pop.json", {
+        "population": {"model": root.name, "model_id": "urn:example:root", "source": "fixture", "covers": [D]},
+        "facts": {D: [{"loan": "L1", "due": "2025-11-30"}, {"loan": "L2", "due": "2026-01-02"}]}})
+    item = _need("borrowers", [_atom(B, loan="$l", member="$m"), _atom(D, loan="$l", due="$d")],
+                 head={"member": "$m", "due": "$d"}, parts=[PARTS[0], PARTS[2]])
+    path = _write(tmp_path, "needs.json", {"format": "gnd-needs-v1", "needs": [item]})
+    before = {p: p.read_bytes() for p in (root, included, reference)}
+    original = api.check_with_extensions
+
+    def check_owner(model, population, **kwargs):
+        assert model.reference_populations and B not in population.facts
+        return original(model, population, **kwargs)
+
+    monkeypatch.setattr(api, "check_with_extensions", check_owner)
+    code, report, reason = needs.run(root, path, population=pop)
+    assert {p: p.read_bytes() for p in before} == before
+    if not cited:
+        assert (code, report) == (3, None) and "need borrowers" in reason and "passage" in reason
+    else:
+        assert code == 0, reason
+        assert report["needs"] == [{**_evidence("borrowers"), "population_rows": {
+            "status": "complete", "count": 1, "rows": [{"member": "Ada", "due": "2025-11-30"}]}}]
+
+
+def test_exact_file_budget(tmp_path, monkeypatch):
+    from gnd import api
+
+    calls = []
+
+    def evaluate(*args, **kwargs):
+        calls.append(kwargs["fact_types"])
+        return {"extensions": [{"status": "complete", "rows": [{"loan": "A"}]}]}
+
+    monkeypatch.setattr(api, "check_with_extensions", evaluate)
+    items = [_need(str(n), [BY_LOAN[0]], grain=str(n), head={"loan": "$l"},
+                   parts=[_part("loan", parameter=True)], rows=1) for n in range(32)]
+    # 32 baselines and 32 x 31 neighbours. The last need shares no atom.
+    started = time.monotonic()
+    report, code = _lending(tmp_path, *items, _need("last", SHELF_BODY, head={"book": "$book"}, parts=[_part("book")]))
+    assert time.monotonic() - started < 30
+    assert len(calls) == needs.MAX_EVALUATIONS == 1024 and code == 4
+    assert report["needs"][:-1] == [_evidence(str(i)) for i in range(32)]
+    assert "more than 1024 made-up populations for one file" in report["needs"][-1]["unchecked"][0]
+
+
+def test_reference_search_boundary(tmp_path):
+    from gnd.model import load_model
+
+    shape = needs._Shape(load_model(_write(tmp_path, "model.orm.yaml", LENDING)))
+    assert needs.MAX_REFERENCE_STEPS == needs.MAX_MATCH_STEPS == 100_000
+    atoms = [(B, {"member": "Pat", "loan": "$l"})]
+    shape.reference[B] = [{"loan": "x", "member": "Lee"}] * 99_999 + [{"loan": "last", "member": "Pat"}]
+    values = {}
+    started = time.monotonic()
+    assert needs._reference_rows_fit(shape, atoms, values) is True and values == {"$l": "last"}
+    shape.reference[B].insert(0, {"loan": "0", "member": "Lee"})
+    assert needs._reference_rows_fit(shape, atoms, {}) is None
+    assert time.monotonic() - started < 10
+
+
+@pytest.mark.parametrize("neighbour", [True, False])
+def test_fit_exhaustion(tmp_path, neighbour):
+    from gnd.model import load_model
+
+    shape = needs._Shape(load_model(_write(tmp_path, "model.orm.yaml", LENDING)))
+    atoms = [_atom(B, loan=f"$l{i}", member="$m") for i in range(10)]
+    item = _need("group", atoms, parts=[_part("member")], head={"member": "$m"})
+    if neighbour:
+        items = [item, {**item, "id": "others", "grain": "pair"}]
+    else:
+        items = [{**item, "binding": {"clauses": [item["binding"]] * 2}}]
+    parsed = needs.parse_needs({"format": "gnd-needs-v1", "needs": items})["needs"]
+    started = time.monotonic()
+    report = needs.check_need(shape, parsed[0], parsed, lambda rows: frozenset({"one"}))
+    assert time.monotonic() - started < 10
+    assert report["outcome"] == "unchecked" and any("limit" in why or "256" in why for why in report["unchecked"])
+
+
+def test_exact_scenario_budget(tmp_path):
+    from gnd.model import load_model
+
+    shape = needs._Shape(load_model(_write(tmp_path, "model.orm.yaml", LENDING)))
+    first = _need("first", [BY_LOAN[0]], head={"loan": "$l"}, rows=1, parts=[_part("loan", parameter=True)])
+    others = [{**first, "id": str(i), "grain": str(i), "binding": {"clauses": [first["binding"]] * (3 if i == 0 else 2)}}
+              for i in range(127)]
+    parsed = needs.parse_needs({"format": "gnd-needs-v1", "needs": [first, *others]})["needs"]
+    calls = []
+
+    def evaluate(rows):
+        calls.append(len(rows))
+        return frozenset({"one"})
+
+    started = time.monotonic()
+    assert needs.check_need(shape, parsed[0], parsed, evaluate) == _evidence("first")
+    assert len(calls) == needs.MAX_SCENARIOS == 256
+    assert time.monotonic() - started < 10
+
+
+@pytest.mark.parametrize("neighbour", [True, False])
+def test_matching_step_limit(neighbour):
+    from math import factorial
+
+    # Seven repeated facts have 5040 different bijections. Eight run out
+    # of work even without evaluating any of the resulting populations.
+    started = time.monotonic()
+    budget = [100_000]
+    atoms = [(B, {})] * 7
+    assert sum(1 for _ in needs._overlays(atoms, atoms, {}, budget, neighbour=neighbour)) == factorial(7)
+    assert 0 < budget[0] < 50_000
+    budget = [100_000]
+    atoms.append((B, {}))
+    with pytest.raises(needs._Limit, match="reached its limit"):
+        for _ in needs._overlays(atoms, atoms, {}, budget, neighbour=neighbour):
+            pass
+    assert budget[0] == -1 and time.monotonic() - started < 10
+
+
+@pytest.mark.parametrize("mode", ["customer", "internal"])
+def test_hidden_unsupported_and_unbound(tmp_path, monkeypatch, mode):
+    monkeypatch.setenv("GND_DISCLOSURE", mode)
+    model = _derived_deadline({**STORED_DUE, "where": [{"operator": "<", "left": "$due", "right": "$due"}]})
+    model["fact_types"][-2]["roles"][1]["redact"] = True
+    hidden = _need("hidden", [*DEADLINE, _atom(O, loan="$l", book="$book"), *SHELF_BODY],
+                   head={"missing": "$free"}, parts=[_part("missing")], grain="other")
+    public = _need("public", [BY_LOAN[1]], head={"book": "$book"}, parts=[_part("book")])
+    result = _cli(tmp_path, model, [public, hidden], "--population", _shelf_population(tmp_path))
+    assert result.returncode == 1 and "ONLY_IN_POP" not in result.stdout + result.stderr
+    assert json.loads(result.stdout)["needs"] == [
+        {**_evidence("public"), "population_rows": {"status": "complete", "count": 0, "rows": []}},
+        {**_evidence("hidden", "part-not-bound", detail="no head role holds part missing",
+                     reason="the binding reads a role that declares redact: its rows are not read"),
+         "population_rows": {"status": "protected"}}]
+
+
+@pytest.mark.parametrize("block", [False, True])
+def test_self_contained_negation_uses_the_original_rule(tmp_path, block):
+    # The positive witness already supplies the whole relation the negation
+    # reads. The evaluator can establish whether this exact row survives.
+    rule = {**STORED_DUE, "negate": [_atom(D, loan="$l", due="$due" if block else "2027-05-01")]}
+    item = _need("dates", DEADLINE, head=STORED_DUE["head"], parts=DEADLINE_PARTS)
+    report, code = _lending(tmp_path, item, model=_derived_deadline(rule))
+    expected = _evidence("dates", "unchecked",
+                         reason="clause 1: no row from a true instance (the binding returned nothing)")
+    assert (code, report["needs"]) == ((4, [expected]) if block else (0, [_evidence("dates")]))
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_distinct_givens_cannot_be_one_neighbour_value(tmp_path, reverse):
+    dates = [_atom(D, loan="$mine", due="$early"), _atom(D, loan="$mine", due="$late")]
+    mine = _need("mine", list(reversed(dates)) if reverse else dates, head={"loan": "$mine"}, parts=[_part("loan")])
+    mine["constants"] = {"early": "2027-01-01", "late": "2027-02-01"}
+    other = _need("other", [_atom(D, loan="$x", due="$single")] * 2, grain="copy",
+                  head={"copy": "$x"}, parts=[_part("copy")])
+    report, code = _lending(tmp_path, mine, other)
+    assert (code, report["needs"]) == (0, [_evidence("mine"), _evidence("other")])
+
+
+def test_string_tagged_key_and_nested_collision(tmp_path):
+    path = tmp_path / "needs.yaml"
+    model = _write(tmp_path, "model.orm.yaml", LENDING)
+    tagged = json.dumps(_valid()).replace('"id":', '!!str id:')
+    path.write_text(tagged)
+    assert needs.run(model, path)[0] == 0
+    path.write_text(tagged.replace('"member":', '!!str member: "x", "member":'))
+    assert needs.run(model, path)[:2] == (3, None)
+
+
+@pytest.mark.parametrize("filtered", [False, True])
+def test_semiderived_probe_uses_only_stored_inputs(tmp_path, filtered):
+    rule = copy.deepcopy(STORED_DUE)
+    if filtered:
+        rule["where"] = [{"operator": "<", "left": "$due", "right": "$due"}]
+    model = _derived_deadline(rule)
+    model["fact_types"][-1]["derivation"] = "semiderived"
+    item = _need("dates", DEADLINE, head=STORED_DUE["head"], parts=DEADLINE_PARTS)
+    report, code = _lending(tmp_path, item, model=model)
+    expected = _evidence("dates", "unchecked", reason="clause 1: cannot unfold loan_deadline with where")
+    assert (code, report["needs"]) == ((4, [expected]) if filtered else (0, [_evidence("dates")]))

@@ -19,16 +19,24 @@ class DataFileError(ValueError):
     """A data file that is too large or is not a YAML or JSON document this reader accepts."""
 
 
-def plain(value: Any) -> Any:
+def plain(value: Any, *, explicit_strings: bool = False) -> Any:
     """VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones.
 
     An anchored or specially written integer is an integer, an anchored
-    boolean is a boolean. A value of any other class is left as it is and is
-    refused where it is read.
+    boolean is a boolean. With explicit_strings, normalize !!str on keys
+    and values, refusing collisions and unsupported tags. Other callers
+    retain their original scalar and key policies.
     """
     from collections.abc import Mapping
 
+    from ruamel.yaml.comments import CommentedOrderedMap, TaggedScalar
     from ruamel.yaml.scalarbool import ScalarBoolean
+
+    if explicit_strings:
+        if isinstance(value, TaggedScalar) and value.tag.value == "tag:yaml.org,2002:str":
+            return str(value.value)
+        if getattr(getattr(value, "tag", None), "value", None) or isinstance(value, CommentedOrderedMap):
+            raise DataFileError("unsupported YAML tag")
 
     if isinstance(value, ScalarBoolean):
         return bool(value)
@@ -38,9 +46,15 @@ def plain(value: Any) -> Any:
         if isinstance(value, kind):
             return kind(value)
     if isinstance(value, Mapping):
-        return {plain(key): plain(item) for key, item in value.items()}
+        result = {}
+        for key, item in value.items():
+            normalized = plain(key, explicit_strings=explicit_strings)
+            if explicit_strings and normalized in result:
+                raise DataFileError("duplicate key after scalar conversion")
+            result[normalized] = plain(item, explicit_strings=explicit_strings)
+        return result
     if isinstance(value, (list, tuple)):
-        return [plain(item) for item in value]
+        return [plain(item, explicit_strings=explicit_strings) for item in value]
     return value
 
 
@@ -51,7 +65,7 @@ def parse_failures() -> tuple[type[BaseException], ...]:
     return (YAMLError, ArithmeticError, AssertionError, AttributeError, LookupError, TypeError, ValueError, RecursionError)
 
 
-def parse_data(data: bytes, *, source: str | Path, max_bytes: int) -> Any:
+def parse_data(data: bytes, *, source: str | Path, max_bytes: int, explicit_strings: bool = False) -> Any:
     """The document in DATA as plain data; raises DataFileError."""
     from gnd.errors import ModelLoadError
     from gnd.model._parsing import _parse_model_document
@@ -59,7 +73,7 @@ def parse_data(data: bytes, *, source: str | Path, max_bytes: int) -> Any:
     if len(data) > max_bytes:
         raise DataFileError(f"larger than {max_bytes} bytes")
     try:
-        return plain(_parse_model_document(data, source=Path(source)))
+        return plain(_parse_model_document(data, source=Path(source)), explicit_strings=explicit_strings)
     except (ModelLoadError, *parse_failures()) as error:
         raise DataFileError("not a YAML or JSON document this reader accepts") from error
 
@@ -86,7 +100,7 @@ def load_model_file(path: str | Path) -> Any:
         raise ModelLoadError("not a model file this reader accepts") from error
 
 
-def read_data_file(path: str | Path, *, max_bytes: int) -> Any:
+def read_data_file(path: str | Path, *, max_bytes: int, explicit_strings: bool = False) -> Any:
     """The document at PATH as plain data, read under MAX_BYTES; raises DataFileError.
 
     A missing file raises FileNotFoundError and an unreadable one OSError, as
@@ -98,4 +112,4 @@ def read_data_file(path: str | Path, *, max_bytes: int) -> Any:
         data = read_bytes_bounded(path, max_bytes=max_bytes)
     except ValueError as error:
         raise DataFileError(f"larger than {max_bytes} bytes") from error
-    return parse_data(data, source=path, max_bytes=max_bytes)
+    return parse_data(data, source=path, max_bytes=max_bytes, explicit_strings=explicit_strings)

@@ -230,6 +230,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/maintenance/2026-12-03-hosted-ci/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/souffle_integer/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-2/dynamic-query-successor.json',
 ]
 
 

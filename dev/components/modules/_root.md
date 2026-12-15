@@ -445,11 +445,11 @@ One guarded reader for the small data files GND takes from a host or an agent.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `DataFileError` | class(ValueError) | 18 | A data file that is too large or is not a YAML or JSON document this reader accepts. |
-| `plain(value) -> Any` | function | 22 | VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones. |
-| `parse_failures() -> tuple[type[BaseException], ...]` | function | 47 | The ways the guarded reader, or a YAML tag's constructor under it, can fail on bytes it does not accept. |
-| `parse_data(data, *, source, max_bytes) -> Any` | function | 54 | The document in DATA as plain data; raises DataFileError. |
-| `load_model_file(path) -> Any` | function | 67 | The model at PATH, composed and validated; bytes the reader cannot parse raise ModelLoadError, never another class. |
-| `read_data_file(path, *, max_bytes) -> Any` | function | 89 | The document at PATH as plain data, read under MAX_BYTES; raises DataFileError. |
+| `plain(value, *, explicit_strings) -> Any` | function | 22 | VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones. |
+| `parse_failures() -> tuple[type[BaseException], ...]` | function | 61 | The ways the guarded reader, or a YAML tag's constructor under it, can fail on bytes it does not accept. |
+| `parse_data(data, *, source, max_bytes, explicit_strings) -> Any` | function | 68 | The document in DATA as plain data; raises DataFileError. |
+| `load_model_file(path) -> Any` | function | 81 | The model at PATH, composed and validated; bytes the reader cannot parse raise ModelLoadError, never another class. |
+| `read_data_file(path, *, max_bytes, explicit_strings) -> Any` | function | 103 | The document at PATH as plain data, read under MAX_BYTES; raises DataFileError. |
 
 ## gnd.decisions — `src/gnd/decisions.py`
 Components: check.decisions
@@ -881,13 +881,13 @@ Typed needs files and the round-trip check of a need's binding.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `NeedsError` | class(ValueError) | 41 | A needs file this reader refuses, with the JSON path of the fault. |
-| `parse_needs(document) -> dict[str, Any]` | function | 148 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
-| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 902 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
-| `load_needs(path) -> dict[str, Any]` | function | 1025 | The needs file at PATH, read under the size cap; raises NeedsError. |
-| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1037 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
-| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1209 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
-| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1269 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
+| `NeedsError` | class(ValueError) | 48 | A needs file this reader refuses, with the JSON path of the fault. |
+| `parse_needs(document) -> dict[str, Any]` | function | 155 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
+| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 1007 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
+| `load_needs(path) -> dict[str, Any]` | function | 1169 | The needs file at PATH, read under the size cap; raises NeedsError. |
+| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1181 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
+| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1360 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
+| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1420 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import

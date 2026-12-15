@@ -231,6 +231,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/souffle_integer/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/questions-feedback/phase-2/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-3/dynamic-query-successor.json',
 ]
 
 

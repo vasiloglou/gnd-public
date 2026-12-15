@@ -73,8 +73,10 @@ def test_s1_gate_the_repaired_run_has_an_outcome_for_each_family(repaired: Run) 
     assert (code, summary["families_without_outcome"]) == (0, COUNTS["family_outcomes"]["repaired_without_outcome"])
     rows = {tuple(row["members"]): row for row in packet["families"]}
     assert len(rows) == wanted["families"]
+    assert len({entry["reason"] for entry in wanted["kept"]}) == 3
     for kept in wanted["kept"]:
         row = rows.pop(tuple(kept["members"]))
+        assert row["owners"] == {member: "includes[confirmed]" for member in kept["members"]}
         assert (row["outcome"], row["reason"]) == ("kept with a reason", kept["reason"])
     model = load_model_file(repaired.model)
     rules = {str(fact["id"]): fact.get("derivation_rule") for fact in ModelIndex.for_model(model).iter_fact_types()}
@@ -117,6 +119,7 @@ def test_s1_a_restructuring_is_read_from_the_journal_as_consolidated(tmp_path: P
     _code, summary, packet = made.checkpoint()
     wanted = COUNTS["family_outcomes"]["grown_after_restructuring"]
     consolidated = [row for row in packet["families"] if row["outcome"] == "consolidated"]
+    assert all("owners" not in row for row in consolidated)
     assert len(consolidated) == wanted["consolidated"] and consolidated[0]["into"] == [wanted["into"]]
     assert consolidated[0]["members"] == group["members"] and consolidated[0]["decision"] == done["decision"]["id"]
     assert summary["families_without_outcome"] == wanted["without_outcome"]
@@ -137,7 +140,8 @@ def test_s1_a_keep_gives_a_family_its_reason_until_the_evidence_changes(tmp_path
         ("kept with a reason", "these two say different things about a branch")] * 2
     stale = json.loads(keeps.read_text())
     stale["keeps"][0]["evidence_sha256"] = "0" * 64
-    _code, summary, packet = made.checkpoint("--keeps", made.write("stale.json", stale))
+    code, summary, packet = made.checkpoint("--keeps", made.write("stale.json", stale))
+    assert code == 1 and summary["held"]
     (lacking,) = [row for row in packet["families"] if row["outcome"] is None]
     assert summary["families_without_outcome"] == 1 and lacking["keep_stale"] is True
 
@@ -176,6 +180,7 @@ def test_s1_only_a_confirmed_rule_that_names_two_members_ties_a_family(tmp_path:
     assert _family(tmp_path, _two_facts(_subset("proposed")))["outcome"] is None
     tied = _family(tmp_path, _two_facts(_subset("confirmed")))
     assert tied["outcome"] == "tied by a rule"
+    assert tied["owners"] == {"parcel_sent_by": "root", "parcel_billed_to": "root"}
     assert tied["rule"] == {"constraint": tied["rule"]["constraint"], "type": "subset",
                             "names": ["parcel_billed_to", "parcel_sent_by"]}
     # A confirmed rule on one member alone ties nothing.
@@ -189,6 +194,7 @@ def test_s1_a_derivation_rule_that_reads_another_member_ties_the_family(tmp_path
                "derivation_rule": {"body": [{"fact_type": "parcel_sent_by", "bind": {"parcel": "$p", "sender": "$s"}}],
                                    "head": {"parcel": "$p", "sender": "$s"}}}
     tied = _family(tmp_path, _two_facts(None, **derived))
+    assert tied["owners"] == {"parcel_sent_by": "root", "parcel_billed_to": "root"}
     assert tied["rule"] == {"derivation_of": "parcel_billed_to", "names": ["parcel_billed_to", "parcel_sent_by"]}
 
 
@@ -342,7 +348,7 @@ def test_s5_gate_the_repaired_run_is_ready(repaired: Run) -> None:
     wanted = COUNTS["readiness"]["repaired"]
     assert code == 0 and report["ready"] is True
     assert report["headline"] == {
-        "needs": {"status": "checked", "passed": wanted["needs_passed"], "failed": 0, "total": wanted["needs_total"]},
+        "needs": {"status": "checked", "passed": wanted["needs_passed"], "failed": 0, "unchecked": 0, "total": wanted["needs_total"]},
         "uncleared": 0, "families_without_outcome": 0, "checkpoint_held": wanted["checkpoint_held"]}
     assert report["diagnostics"]["kind_grades"] == []
     _code, summary, _packet = repaired.checkpoint("--resolutions", resolutions, "--keeps", keeps, name="ready.json")
@@ -366,7 +372,7 @@ def test_s3_readiness_on_the_lending_library(tmp_path: Path) -> None:
     bare = oq_run.lending_run(tmp_path / "without", needs=False, interval=1)
     code, report = _readiness(bare)
     # A run without a needs file cannot be ready: nothing says what it must answer.
-    assert code == 1 and report["headline"]["needs"] == {"status": "no needs file", "passed": 0, "failed": 0, "total": 0}
+    assert code == 1 and report["headline"]["needs"] == {"status": "no needs file", "passed": 0, "failed": 0, "unchecked": 0, "total": 0}
     assert report["needs"] == [] and report["ready"] is False
 
 
@@ -445,3 +451,76 @@ def test_s6_the_skill_names_the_order_of_work_and_the_command_for_each_design_ch
 
 def test_s6_the_lending_fixture_is_not_the_regression_case() -> None:
     assert LENDING.is_dir() and not {path.name for path in LENDING.iterdir()} & {path.name for path in case.SPEC.iterdir()}
+
+
+def test_p3_readiness_counts_real_nonpasses(tmp_path):
+    from test_oq1d_run import _resolved
+
+    made = oq_run.lending_run(tmp_path)
+    source = case.load_yaml(LENDING / "lending.needs.yaml")
+    good, bad = source["needs"]
+    bad["binding"]["head"].pop("due")
+    unknown = {**good, "id": "impossible", "binding": {**good["binding"], "where": [
+        {"operator": "<", "left": "$due", "right": "$due"}]}}
+    keeps = made.keep_families()
+    for entries, outcomes, counts in (
+        ([good, unknown, bad], ["pass", "unchecked", "part-not-bound"], (3, 1, 2, 1)),
+        ([unknown], ["unchecked"], (1, 0, 1, 1)),
+        ([good], ["pass"], (1, 1, 0, 0)),
+    ):
+        made.write("lending.needs.yaml", {**source, "needs": entries})
+        resolutions = _resolved(made)
+        for held, extra in ((True, ()), (False, ("--keeps", keeps))):
+            code, report = _readiness(made, "--resolutions", resolutions, *extra)
+            assert [row["outcome"] for row in report["needs"]] == outcomes
+            assert report["headline"]["checkpoint_held"] is held
+            needs = report["headline"]["needs"]
+            assert (needs["total"], needs["passed"], needs["failed"], needs["unchecked"]) == counts
+            ready = outcomes == ["pass"] and not held
+            assert (report["ready"], code) == (ready, int(not ready))
+    bare = oq_run.lending_run(tmp_path / "bare", needs=False)
+    code, report = _readiness(bare, "--resolutions", _resolved(bare), "--keeps", bare.keep_families())
+    assert code == 1 and not report["ready"] and not report["headline"]["checkpoint_held"]
+    assert report["headline"]["needs"] == {"status": "no needs file", "passed": 0, "failed": 0, "unchecked": 0, "total": 0}
+    made.write("lending.needs.yaml", {**source, "needs": []})
+    assert run("ontology", "run", "readiness", made.record, cwd=made.folder).returncode == 3
+
+
+def test_p3_family_owners(tmp_path):
+    flat = _two_facts(None)
+    for count in (1, 2):
+        folder = tmp_path / str(count)
+        folder.mkdir()
+        child = folder / "fleet.orm.json"
+        child.write_text(json.dumps({**flat, "version": 4, "model_id": "dispatch-reviewed",
+                                     "fact_types": flat["fact_types"][:count]}))
+        seed = {**flat, "version": 5, "model_id": "dispatch", "object_types": [],
+                "fact_types": flat["fact_types"][count:],
+                "includes": [{"id": "archive", "path": child.name, "sha256": case.sha256_file(child)}]}
+        made = Run(folder, [LENDING / "fees.md"], seed=json.dumps(seed))
+        code, summary, packet = made.checkpoint()
+        assert code == 1 and summary["held"]
+        (family,) = packet["families"]
+        expected = {fact["id"]: "includes[archive]" if i < count else "root"
+                    for i, fact in enumerate(flat["fact_types"])}
+        assert family["owners"] == expected and str(folder) not in json.dumps(family)
+        keeps = made.keep_families()
+        (kept,) = made.checkpoint("--keeps", keeps)[2]["families"]
+        assert kept["owners"] == expected and kept["outcome"] == "kept with a reason"
+
+
+def test_p3_nested_family_owner_uses_logical_ids(tmp_path):
+    flat = _two_facts(None)
+    base = tmp_path / "internal-data.json"
+    base.write_text(json.dumps({**flat, "version": 4, "model_id": "dispatch-base",
+                                "fact_types": flat["fact_types"][:1]}))
+    middle = tmp_path / "team.json"
+    middle.write_text(json.dumps({**flat, "version": 5, "model_id": "dispatch-team",
+                                  "object_types": [], "fact_types": flat["fact_types"][1:],
+                                  "includes": [{"id": "base", "path": base.name, "sha256": case.sha256_file(base)}]}))
+    seed = {**flat, "version": 6, "model_id": "dispatch", "object_types": [], "fact_types": [],
+            "includes": [{"id": "shared", "path": middle.name, "sha256": case.sha256_file(middle)}]}
+    made = Run(tmp_path, [LENDING / "fees.md"], seed=json.dumps(seed))
+    (family,) = made.checkpoint()[2]["families"]
+    first, second = flat["fact_types"]
+    assert family["owners"] == {first["id"]: 'includes[["shared","base"]]', second["id"]: 'includes[["shared"]]'}

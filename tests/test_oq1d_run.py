@@ -675,3 +675,49 @@ def test_v13_only_the_roots_own_decision_log_explains_a_change(tmp_path: Path) -
          "decisions": []}]}))
     made.model.write_bytes(made.model.read_bytes() + b"\n")
     assert made.status()["next"] == "reconcile"
+
+
+def test_p3_grow_again_after_rejection(tmp_path):
+    from gnd import decisions
+    from gnd.datafile import load_model_file
+    from gnd.model_index import ModelIndex
+
+    made = oq_run.lending_run(tmp_path)
+    root = made.model
+    reviewed, log = decisions.reviewed_paths(root)
+
+    def decide(entry):
+        request = made.write("request.json", {"format": "gnd-decisions-v1", "root_sha256": case.sha256_file(root),
+                                               "decisions": [entry]})
+        result = run("ontology", "run", "decide", root, "--decisions", request, cwd=made.folder)
+        assert result.returncode == 0, result.stderr
+
+    decide({"decision": "confirm", "rule": {"type": "uniqueness"}, "modality": "alethic"})
+    original = reviewed.read_bytes()
+    pin = json.loads(root.read_bytes())["includes"]
+    assert pin == [{"id": "confirmed", "path": reviewed.name, "sha256": hashlib.sha256(original).hexdigest()}]
+    (proposal,) = decisions.pending_rules(root)
+    decide({"decision": "reject", "proposal": proposal["proposal"], "reason": "list may grow"})
+    logged = log.read_bytes()
+    assert [row["decisions"][0]["decision"] for row in json.loads(logged)["checkpoints"]] == ["confirm", "reject"]
+    assert json.loads(logged)["checkpoints"][1]["decisions"] == [
+        {key: proposal[key] for key in ("proposal", "host", "rule")} | {"decision": "reject", "reason": "list may grow"}]
+    assert not decisions.proposal_ids(root) and not json.loads(root.read_bytes()).get("rejected_proposals")
+    reply = _reply()
+    reply["fact_types"].append({"id": "loan_for_branch", "reading": "{Loan} is for {Branch}",
+                                "roles": [{"role_name": name, "object_type": name} for name in ("loan", "branch")],
+                                "quote": "A loan of a book by a member is recorded at a branch"})
+    result = made.from_reply(made.write("repeat.reply.json", reply), "again")
+    assert result.returncode == 0, result.stderr
+    dropped = [(row["kind"], row["id"]) for row in json.loads(result.stdout)["host_drops"]]
+    for key, name in (("object_types", "book"), ("object_types", "loan"), ("fact_types", "loan_of_book")):
+        assert dropped.count((key, name)) == 1
+    made.apply("again")
+    assert run("validate", root).returncode == 0
+    index = ModelIndex.for_model(load_model_file(root))
+    facts = [fact["id"] for fact in index.iter_fact_types()]
+    assert facts.count("loan_for_branch") == facts.count("loan_of_book") == 1
+    assert {"loan", "book"} <= index.object_types_by_id().keys()
+    assert decisions.pending_rules(root) == [proposal]
+    assert json.loads(root.read_bytes())["includes"] == pin
+    assert (reviewed.read_bytes(), log.read_bytes()) == (original, logged)

@@ -15,13 +15,16 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final
 
-from gnd import model_queries
+from gnd import model_queries, safefs
+from gnd.artifacts import ArtifactError, ArtifactIdentityError
 from gnd.datafile import DataFileError, parse_data, plain, read_data_file
+from gnd.model._parsing import MAX_MODEL_BYTES
 from gnd.model_queries import named_elements
 
 __all__ = [
@@ -49,6 +52,11 @@ REPORT_FORMAT: Final = "gnd-decide-report-v1"
 INCLUDE_ID: Final = "confirmed"
 MAX_BYTES: Final = 1024 * 1024
 MAX_LOG_BYTES: Final = 8 * MAX_BYTES
+_LIMITS: Final = (MAX_LOG_BYTES, MAX_MODEL_BYTES, MAX_MODEL_BYTES)
+_HEADER: Final = 1024
+_BACKUP_LIMIT: Final = sum(_LIMITS) + _HEADER
+_RESTORE: Final = ("restore the root, reviewed file and decision log from the same known checkpoint "
+                   "and set aside the recovery file before retrying")
 MAX_DECISIONS: Final = 1000
 MAX_TEXT: Final = 2000
 DECISIONS: Final = ("confirm", "keep", "reject")
@@ -165,12 +173,12 @@ def _parse_log(document: Any) -> dict[str, Any]:
     for position, checkpoint in enumerate(document["checkpoints"]):
         path = f"$.checkpoints[{position}]"
         checkpoint = _mapping(checkpoint, path, ("checkpoint", "root_before", "root_after", "reviewed_sha256", "decisions"))
-        if checkpoint["checkpoint"] != position + 1:
+        if type(checkpoint["checkpoint"]) is not int or checkpoint["checkpoint"] != position + 1:
             raise DecisionsError(f"{path}.checkpoint", "not numbered from 1 in order")
         for key in ("root_before", "root_after", "reviewed_sha256"):
             _digest(checkpoint[key], f"{path}.{key}")
-        if not isinstance(checkpoint["decisions"], list):
-            raise DecisionsError(f"{path}.decisions", "not a list")
+        if not isinstance(checkpoint["decisions"], list) or not 1 <= len(checkpoint["decisions"]) <= MAX_DECISIONS:
+            raise DecisionsError(f"{path}.decisions", f"not a list of 1 to {MAX_DECISIONS} decisions")
         for index, entry in enumerate(checkpoint["decisions"]):
             where = f"{path}.decisions[{index}]"
             entry = _mapping(entry, where, ("proposal", "host", "decision", "rule"), ("modality", "reason"))
@@ -306,28 +314,46 @@ class _State:
     unfinished: dict[str, Any] | None
 
 
-def _read_state(root: Path) -> _State:
+def _read_leaf(path: Path, limit: int) -> bytes | None:
+    """Read a bounded regular sibling without following a link, distinguishing absence."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return None
+    if path.is_symlink():
+        raise DecisionsError(path.name, f"is a symbolic link; {_RESTORE}")
+    try:
+        return safefs.artifact_read_regular_bounded(path.parent, path.name, max_bytes=limit)[0]
+    except ArtifactIdentityError as error:
+        raise safefs.InstallError(f"{path.name} changed during the read; {_RESTORE}") from error
+    except ArtifactError as error:
+        if isinstance(error.__cause__, OSError):
+            raise OSError(f"cannot read {path.name}; {_RESTORE}") from error
+        raise DecisionsError(path.name, f"expected a regular file of at most {limit} bytes; {_RESTORE}") from error
+
+
+def _read_state(root: Path, *, prior: tuple[bytes | None, ...] | None = None) -> _State:
     from gnd.datafile import load_model_file
     from gnd.errors import ModelLoadError, ModelValidationError
-    from gnd.model._parsing import MAX_MODEL_BYTES, parse_model_document
-    from gnd.safefs import read_bytes_bounded
+    from gnd.model._parsing import parse_model_document
 
     reviewed_path, log_path = reviewed_paths(root)
-    for path in (root, reviewed_path, log_path):
-        if path.is_symlink():
-            raise DecisionsError(path.name, "is a symbolic link; the root, the reviewed file and the log are plain files")
-    data = read_bytes_bounded(root, max_bytes=MAX_MODEL_BYTES)
+    if prior is None:
+        data = _read_leaf(root, MAX_MODEL_BYTES)
+        if data is None:
+            raise FileNotFoundError(root)
+        if reviewed_path.is_symlink():
+            raise DecisionsError(reviewed_path.name, f"is a symbolic link; {_RESTORE}")
+        log_bytes = _read_leaf(log_path, MAX_LOG_BYTES)
+    else:
+        log_bytes, held, data = prior
+        if data is None:
+            raise DecisionsError("recovery", "missing original root")
     document = _authored(data, root, parse_model_document)
     source = document.get("source") if isinstance(document, dict) else None
     if not isinstance(source, dict) or source.get("mode") != "unattended":
         raise DecisionsError("$.source.mode", "the root is not an unattended model; only an unattended root's rules await confirmation")
-    log, log_bytes, unfinished = None, None, None
-    try:
-        log_bytes = read_bytes_bounded(log_path, max_bytes=MAX_LOG_BYTES)
-    except FileNotFoundError:
-        pass
-    except ValueError as error:
-        raise DecisionsError("decision log", f"larger than {MAX_LOG_BYTES} bytes") from error
+    log, unfinished = None, None
     if log_bytes is not None:
         log = _parsed_log(log_bytes, log_path)
         if log["include"] != {"id": INCLUDE_ID, "path": reviewed_path.name}:
@@ -336,13 +362,23 @@ def _read_state(root: Path) -> _State:
         if last is not None and last["root_before"] == _sha(data) != last["root_after"]:
             # The log is written first: a checkpoint whose root never arrived did not happen.
             unfinished, log = last, {**log, "checkpoints": log["checkpoints"][:-1]}
+    if prior is not None:
+        # Recompose the original with exactly the include its own pin names.
+        declared = document.get("includes", [])
+        if not isinstance(declared, list):
+            raise DecisionsError("recovery", "invalid original includes")
+        pin = _own_include(document, reviewed_path, log)
+        if pin is not None and (held is None or pin["sha256"] != _sha(held)):
+            raise DecisionsError("recovery", "original pin mismatch")
+        model = _validate_staged(root, document, pin, held)
+        return _State(data, document, model, log, log_bytes, unfinished)
     try:
         model = load_model_file(root)  # the root as it stands must compose and validate
     except (ModelLoadError, ModelValidationError) as error:
         if unfinished is None:
             raise
         raise DecisionsError("decision log", f"checkpoint {unfinished['checkpoint']} did not finish, or the root was put back "
-                             f"to before it: put {reviewed_path.name} back to the bytes the root pins, then decide again") from error
+                             f"to before it: put {reviewed_path.name} back to the bytes the root pins, then decide again or {_RESTORE}") from error
     return _State(data, document, model, log, log_bytes, unfinished)
 
 
@@ -368,6 +404,8 @@ def _own_include(document: dict[str, Any], reviewed: Path, log: dict[str, Any] |
     """The root's include of the reviewed file, checked against the log; None when there is none yet."""
     declared = [entry for entry in document.get("includes") or [] if isinstance(entry, dict) and entry.get("id") == INCLUDE_ID]
     checkpoints = (log or {}).get("checkpoints", [])
+    if len(declared) > 1:
+        raise DecisionsError("$.includes", "duplicate reviewed include")
     if not declared:
         if checkpoints:
             raise DecisionsError("$.includes", f"the decision log records a reviewed file and the root includes none as {INCLUDE_ID!r}")
@@ -493,20 +531,29 @@ def _sha(data: bytes) -> str:
 
 # --- decide ----------------------------------------------------------------
 
-def decide(root: str | Path, decisions: str | Path) -> dict[str, Any]:
-    """Apply the decisions file DECISIONS to the unattended root at ROOT; the report of what changed.
+_Write = tuple[Path, bytes, bytes | None]
 
-    Raises DecisionsError, or the model loader's own errors, and then writes
-    nothing. On success the decision log, the reviewed file and the root are
-    replaced in that order, each only if it still holds the bytes that were
-    read; a failure on the way puts back what was replaced.
-    """
-    from gnd.model._parsing import MAX_MODEL_BYTES
-    from gnd.safefs import read_bytes_bounded
 
-    root = Path(root)
-    parsed = load_decisions(decisions)
-    state = _read_state(root)
+def _prepare(root: Path, parsed: dict[str, Any], state: _State, held: bytes | None) -> tuple[list[_Write], dict[str, Any]]:
+    """Check a legacy unfinished tail before allowing a retry to replace it."""
+    last = state.unfinished
+    if last is not None:
+        # A manually restored pin can make an older checkpoint loadable
+        # again. Reproduce the exact tail, including the claim and its host,
+        # before accepting another decision in its place.
+        entries = [{key: value for key, value in row.items() if key not in ("host", "rule")}
+                   for row in last["decisions"]]
+        previous = parse_decisions({"format": DECISIONS_FORMAT, "root_sha256": last["root_before"], "decisions": entries})
+        prior = replace(state, document=copy.deepcopy(state.document), unfinished=None)
+        initial = not state.log["checkpoints"]
+        expected, _ = _derive(root, previous, prior, None if initial else held)
+        if state.log_bytes != expected[0][1] or (initial and held is not None and held != expected[1][1]):
+            raise DecisionsError("decision log", f"unverified interrupted checkpoint; {_RESTORE}")
+    return _derive(root, parsed, state, held)
+
+
+def _derive(root: Path, parsed: dict[str, Any], state: _State, held: bytes | None) -> tuple[list[_Write], dict[str, Any]]:
+    """Derive the exact three outputs from one validated snapshot, also on restart."""
     document, log = state.document, state.log
     if parsed["root_sha256"] != _sha(state.data):
         raise DecisionsError("$.root_sha256", "the decisions were taken on other bytes than the root now holds")
@@ -531,13 +578,8 @@ def decide(root: str | Path, decisions: str | Path) -> dict[str, Any]:
         chosen[proposal] = decision
 
     # The reviewed file as it stands, or a new one.
-    held: bytes | None = None
-    try:
-        held = read_bytes_bounded(reviewed_path, max_bytes=MAX_MODEL_BYTES)
-    except FileNotFoundError:
-        pass
     if include is None:
-        if held is not None and (state.unfinished is None or _sha(held) != state.unfinished["reviewed_sha256"]):
+        if held is not None and state.unfinished is None:
             raise DecisionsError(reviewed_path.name, "exists and this root's decision log does not record it; it is not overwritten")
         reviewed: dict[str, Any] = {"version": 4}
         if isinstance(document.get("model_id"), str):
@@ -610,7 +652,9 @@ def decide(root: str | Path, decisions: str | Path) -> dict[str, Any]:
 
     if not confirmed and include is None:
         raise DecisionsError("$.decisions", "no rule is confirmed and no reviewed file exists yet; a first checkpoint confirms at least one rule")
-    reviewed_bytes = _bytes(reviewed, reviewed_path.name)
+    # A keep or rejection changes no reviewed declaration. Preserve even a
+    # noncanonical encoding so the existing pin stays exact.
+    reviewed_bytes = held if not confirmed and held is not None else _bytes(reviewed, reviewed_path.name)
     pin = {"id": INCLUDE_ID, "path": reviewed_path.name, "sha256": _sha(reviewed_bytes)}
     document["includes"] = ([*(document.get("includes") or []), pin] if include is None else
                             [pin if entry is include else entry for entry in document["includes"]])
@@ -631,8 +675,8 @@ def decide(root: str | Path, decisions: str | Path) -> dict[str, Any]:
     if len(log_bytes) > MAX_LOG_BYTES:
         raise DecisionsError("decision log", f"would grow past {MAX_LOG_BYTES} bytes")
     _parsed_log(log_bytes, log_path)  # what is written is what the reader takes
-    _publish([(log_path, log_bytes, state.log_bytes), (reviewed_path, reviewed_bytes, held), (root, new_root, state.data)])
-    return {
+    writes = [(log_path, log_bytes, state.log_bytes), (reviewed_path, reviewed_bytes, held), (root, new_root, state.data)]
+    return writes, {
         "format": REPORT_FORMAT,
         "checkpoint": checkpoint,
         "pending_before": pending_before,
@@ -653,7 +697,7 @@ def _reviewed_rules(reviewed: dict[str, Any]) -> list[dict[str, Any]]:
     return [rule for rule in rules if isinstance(rule, dict) and rule.get("status") == "confirmed"]
 
 
-def _validate_staged(root: Path, document: dict[str, Any], pin: dict[str, Any], reviewed_bytes: bytes) -> None:
+def _validate_staged(root: Path, document: dict[str, Any], pin: dict[str, Any] | None, reviewed_bytes: bytes | None) -> Any:
     """Compose the new root with the new reviewed file under staging names beside the root; raise what the loader raises.
 
     Every other include and every reference file is read where it is, by the
@@ -665,54 +709,149 @@ def _validate_staged(root: Path, document: dict[str, Any], pin: dict[str, Any], 
     from gnd.datafile import load_model_file
 
     prefix = f".decide-staging-{secrets.token_hex(8)}-"
-    staged_root, staged_reviewed = root.with_name(prefix + root.name), root.with_name(prefix + pin["path"])
-    staged = {**document, "includes": [{**entry, "path": staged_reviewed.name} if entry is pin else entry
-                                       for entry in document["includes"]]}
-    created: list[Path] = []
+    staged_root = root.with_name(prefix + root.name)
+    files = []
+    staged = document
+    if pin is not None:
+        staged_reviewed = root.with_name(prefix + reviewed_paths(root)[0].name)
+        files.append((staged_reviewed, reviewed_bytes))
+        staged = {**document, "includes": [{**entry, "path": staged_reviewed.name} if entry is pin else entry
+                                           for entry in document["includes"]]}
+    files.append((staged_root, _bytes(staged, root.name)))
+    created: list[tuple[Path, bytes]] = []
     try:
-        for path, data in ((staged_reviewed, reviewed_bytes), (staged_root, _bytes(staged, root.name))):
+        for path, data in files:
             with path.open("xb") as stream:   # refuses a name that exists: that file is not this call's
-                created.append(path)
                 stream.write(data)
-        load_model_file(staged_root)
+                created.append((path, data))
+        return load_model_file(staged_root)
     finally:
-        for path in created:
-            path.unlink(missing_ok=True)
+        for path, data in created:
+            _remove(path, data)
 
 
-def _publish(writes: list[tuple[Path, bytes, bytes | None]]) -> None:
-    """Replace each file whose bytes change, in order, each only where it still holds the bytes read.
+def _backup(writes: list[_Write]) -> bytes:
+    """One bounded sibling. Its header describes three raw preimages in publication order.
 
-    A failure puts back what this call replaced, so a decide that does not
-    finish leaves the three files as it found them. Only a process that is
-    stopped between two replacements leaves them apart; the log is first, so
-    the next decide sees a checkpoint whose root never arrived and drops it.
+    Save the original bytes even for the root. They let a retry reproduce the
+    report after the last replacement without deciding anything a second time.
     """
+    header = {"sizes": [len(old) if old is not None else None for _, _, old in writes],
+              "before": [_sha(old) if old is not None else None for _, _, old in writes],
+              "after": [_sha(new) for _, new, _ in writes],
+              "root": _sha(writes[-1][0].name.encode("utf-8"))}
+    return _bytes(header, "recovery") + b"".join(old for _, _, old in writes if old is not None)
+
+
+def _original(saved: bytes, digest: str) -> tuple[bytes | None, ...]:
+    """Read only fixed slots. No name or replacement content comes from the backup."""
+    stream = io.BytesIO(saved)
+    header = _mapping(parse_data(stream.readline(_HEADER), source="header.json", max_bytes=_HEADER),
+                      "recovery", ("sizes", "before", "after", "root"))
+    sizes = header["sizes"]
+    if not isinstance(sizes, list) or len(sizes) != len(_LIMITS):
+        raise DecisionsError("recovery", "expected three files")
+    prior = []
+    for size, limit in zip(sizes, _LIMITS, strict=True):
+        if size is not None and (type(size) is not int or not 0 < size <= limit):
+            raise DecisionsError("recovery", "invalid size")
+        prior.append(None if size is None else stream.read(size))
+    if (stream.read(1) or prior[-1] is None or _sha(prior[-1]) != digest
+            or header["before"] != [_sha(old) if old is not None else None for old in prior]):
+        raise DecisionsError("recovery", "invalid preimage")
+    return tuple(prior)
+
+
+def _resume(root: Path, parsed: dict[str, Any], saved: bytes) -> tuple[list[_Write], dict[str, Any]]:
+    """Accept only an exact prefix of the transition the caller authorized."""
+    from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
+
+    try:
+        prior = _original(saved, parsed["root_sha256"])
+        state = _read_state(root, prior=prior)
+        writes, report = _prepare(root, parsed, state, prior[1])
+        if saved != _backup(writes):
+            raise DecisionsError("recovery", "checkpoint differs")
+        pending = False
+        remaining = []
+        for (path, new, old), limit in zip(writes, _LIMITS, strict=True):
+            actual = _read_leaf(path, limit)
+            if actual != new or pending:
+                if actual != old:
+                    raise DecisionsError("recovery", "unknown bytes or order")
+                pending = True
+            remaining.append((path, new, actual))
+        return remaining, report
+    except (ValueError, ModelLoadError, ModelValidationError, PopulationLoadError) as error:
+        raise DecisionsError("recovery", f"cannot verify interrupted decision; {_RESTORE}") from error
+
+
+def decide(root: str | Path, decisions: str | Path) -> dict[str, Any]:
+    """Apply a validated decision, or finish its interrupted publication with the same input."""
+    root = Path(root)
+    parsed = load_decisions(decisions)
+    backup = root.with_name(f".{root.name}.decide")
+    saved = _read_leaf(backup, _BACKUP_LIMIT)
+    if saved is None:
+        state = _read_state(root)
+        held = _read_leaf(reviewed_paths(root)[0], MAX_MODEL_BYTES)
+        writes, report = _prepare(root, parsed, state, held)
+        record = _backup(writes)
+    else:
+        writes, report = _resume(root, parsed, saved)
+        record = saved
+    try:
+        _publish([(backup, record, saved), *writes])
+        _remove(backup, record)
+    except (safefs.InstallError, OSError) as error:
+        raise safefs.InstallError(f"checkpoint publication interrupted; retry the same decisions or {_RESTORE}") from error
+    return report
+
+
+def _remove(path: Path, data: bytes) -> None:
+    """Withdraw only a still-identical regular file, including during rollback."""
+    try:
+        current, snapshot = safefs.artifact_read_regular_bounded(path.parent, path.name, max_bytes=len(data))
+        if data != current:
+            raise safefs.InstallError(f"{path.name} changed during publication; {_RESTORE}")
+        safefs.artifact_remove_regular_if_unchanged(path.parent, path.name, expected=snapshot)
+    except ArtifactError as error:
+        raise safefs.InstallError(f"cannot safely remove {path.name}; {_RESTORE}") from error
+
+
+def _check_current(current: dict[Path, bytes | None]) -> None:
+    for path, data in current.items():
+        try:
+            if _read_leaf(path, len(data) if data is not None else 0) == data:
+                continue
+        except DecisionsError:
+            pass
+        raise safefs.InstallError(f"{path.name} changed during publication; {_RESTORE}")
+
+
+def _publish(writes: list[_Write]) -> None:
+    """Preflight the entire checkpoint and recheck it across each guarded write."""
     from gnd.safefs import LeafIdentity, atomic_write
 
     def identity(data: bytes | None) -> LeafIdentity:
         return LeafIdentity(kind="absent") if data is None else LeafIdentity(kind="file", sha256=_sha(data))
 
-    done: list[tuple[Path, bytes, bytes | None]] = []
+    current = {path: old for path, _, old in writes}
+    done: list[_Write] = []
     try:
         for path, new, old in writes:
             if new != old:
+                _check_current(current)
                 atomic_write(path.parent, path.name, new, expected=identity(old))
                 done.append((path, new, old))
+                current[path] = new
+        _check_current(current)
     except BaseException:
-        from gnd.safefs import read_bytes_bounded
-
         for path, new, old in reversed(done):
             if old is not None:
                 atomic_write(path.parent, path.name, old, expected=identity(new))
-                continue
-            # A file this call created is withdrawn only while it still holds the bytes this call wrote.
-            try:
-                still_ours = not path.is_symlink() and read_bytes_bounded(path, max_bytes=len(new)) == new
-            except (OSError, ValueError):
-                still_ours = False
-            if still_ours:
-                path.unlink(missing_ok=True)
+            else:
+                _remove(path, new)
         raise
 
 

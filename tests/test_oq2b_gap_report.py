@@ -542,3 +542,46 @@ def test_x2_the_page_names_every_kind_status_and_key() -> None:
                  "unchecked", "uncleared", "cleared", "kept", "name_type"):
         assert f"`{name}`" in page, name
     assert LENDING.exists()
+
+
+@pytest.mark.parametrize("unique", ["loan", "book", None])
+def test_p3_collision_directions(tmp_path, unique):
+    made = Run(tmp_path, [LENDING / "rules.md"], seed=oq_run.seed_text("library", LENDING / "rules.md"))
+    reply = case.load_json(LENDING / "rules.reply.json")
+    if unique:
+        reply["constraints"][0]["constraint"]["roles"] = [unique]
+    else:
+        reply["constraints"].pop(0)
+    made.grow(made.write("shape.json", reply), "shape")
+    population = made.write("sample.pop.json", {"facts": {"loan_of_book": [
+        {"loan": "L1", "book": "B1"}, {"loan": "L1", "book": "B2"}, {"loan": "L2", "book": "B1"}]}})
+    code, report = made.gap_report("--population", population)
+    assert code == 1
+    collisions = {row["item"]: row["candidate_collisions"] for row in report["kinds"]["name-keyed-entities"]["items"]}
+    assert collisions == {
+        "loan": [] if unique else [{"fact_type": "loan_of_book", "role": "loan", "instance": "'L1'",
+                                    "partners": ["'B1'", "'B2'"]}],
+        "book": [] if unique else [{"fact_type": "loan_of_book", "role": "book", "instance": "'B1'",
+                                    "partners": ["'L1'", "'L2'"]}]}
+
+
+@pytest.mark.parametrize("name", ["loan_due_on", "short_loan_due_on"])
+def test_p3_constant_candidates_ignore_spelling(tmp_path, name):
+    needs = case.load_yaml(LENDING / "lending.needs.yaml")
+    reply = case.load_json(LENDING / "rules.reply.json")
+    for fact in reply["fact_types"]:
+        if fact["id"] == "loan_due_on":
+            fact["id"] = name
+    for need in needs["needs"]:
+        for atom in need["binding"]["body"]:
+            if atom["fact_type"] == "loan_due_on":
+                atom["fact_type"] = name
+    made = Run(tmp_path, [LENDING / "rules.md"], seed=oq_run.seed_text("library", LENDING / "rules.md"), needs=needs)
+    made.grow(made.write("shape.json", reply), "shape")
+    assert made.gap_report()[1]["kinds"]["constants-named-in-fact-types"]["items"] == [
+        {"item": name, "needs": ["short-loans-due"], "constants": ["term"], "cleared": False}]
+    needs["needs"][1]["binding"]["body"].append(
+        {"fact_type": "loan_has_term", "bind": {"loan": "$l", "term": "$term"}})
+    made.write("needs.json", needs)
+    report = made.gap_report()[1]
+    assert _items(report, "constants-named-in-fact-types") == _items(report, "needs-with-unused-constant") == []

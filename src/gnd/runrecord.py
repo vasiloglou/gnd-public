@@ -382,10 +382,19 @@ def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]],
                 and entry["after"] in reached and entry["group_id"] not in present):
             rows.append({"group_id": entry["group_id"], "signal": group["signal"], "members": group.get("members"),
                          "outcome": "consolidated", "into": group.get("into"), "decision": entry["id"]})
+    # Only active members have a current declaration. Match the exact composed
+    # address so a constraint or object with the same id cannot supply its owner.
+    origins = {entry.composed_address: entry.origin for entry in model._provenance if entry.origin != "model"}
+    owners = {str(fact["id"]): origins.get(f"$.fact_types[{position}]", "root")
+              for position, fact in enumerate(index.iter_fact_types_shared())}
+
+    def ownership(group):
+        return {member: owners[member] for member in group["members"]}
+
     for keep in finder.get("kept", ()):
         if keep.get("kind") == "fact" and keep.get("signal") in FAMILY_SIGNALS:
             rows.append({"group_id": keep["group_id"], "signal": keep["signal"], "members": keep["members"],
-                         "outcome": "kept with a reason", "reason": keep["reason"]})
+                         "outcome": "kept with a reason", "reason": keep["reason"], "owners": ownership(keep)})
     derived = {str(fact.get("id")): {key: value for key, value in fact.items() if key != "constraints"}
                for fact in index.iter_fact_types_shared()}
     constraints = list(index.iter_constraints_shared())
@@ -394,7 +403,8 @@ def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]],
             continue
         members = frozenset(group["members"])
         row: dict[str, Any] = {"group_id": group["group_id"], "evidence_sha256": group["evidence_sha256"],
-                               "signal": group["signal"], "members": group["members"], "outcome": None}
+                               "signal": group["signal"], "members": group["members"], "outcome": None,
+                               "owners": ownership(group)}
         for reference, rule, host in constraints:
             named = (named_fact_types(rule) | ({str(host.get("id"))} if host is not None else set())) & members
             if rule.get("status") == "confirmed" and len(named) >= 2:
@@ -759,6 +769,7 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
             raise RunError(f"needs file refused: {error}") from None
         results = [{"need": item["id"], "outcome": item["outcome"]} for item in checked["needs"]]
     passed = sum(1 for item in results if item["outcome"] == "pass")
+    unchecked = sum(1 for item in results if item["outcome"] == "unchecked")
     ready = bool(results) and passed == len(results) and not held
     index = ModelIndex.for_model(load_model_file(root))
     declared = {row["sha256"] for row in run["documents"]}
@@ -770,7 +781,8 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
         "format": READINESS_FORMAT, "run_sha256": packet["run_sha256"], "model_sha256": packet["model_sha256"],
         "ready": ready,
         "headline": {"needs": {"status": "checked" if run["needs"] is not None else "no needs file",
-                               "passed": passed, "failed": len(results) - passed, "total": len(results)},
+                               "passed": passed, "failed": len(results) - passed, "total": len(results),
+                               "unchecked": unchecked},
                      "uncleared": packet["gap_report"]["uncleared"],
                      "families_without_outcome": packet["without_outcome"], "checkpoint_held": held},
         "needs": results,

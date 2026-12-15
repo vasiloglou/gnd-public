@@ -2108,7 +2108,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.duckdb, check.element_coverage, check.evaluation_feedback, check.run_record, check.service, … +87 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.run_record, … +88 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2785,13 +2785,13 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_oq1b_catalogue.py
 
 ### check.decisions
-- does: Read a decisions file bound to a root's bytes and move each confirmed proposed rule, with the root's own elements it needs, into a reviewed include that later unattended growth cannot change; keep a log of every decision beside it [apply]. Name the fact types a rule cites and the root digests each recorded checkpoint led from and to.
+- does: Read a decisions file bound to a root's bytes and move each confirmed proposed rule, with the root's own elements it needs, into a reviewed include that later unattended growth cannot change; keep a log of every decision beside it [decide]. Resume an interrupted checkpoint from verified original bytes and rederived outputs. Name the fact types a rule cites and the root digests each recorded checkpoint led from and to.
 - verbs: confirmation gate, confirm a proposed rule, reject a proposed rule, keep a rule proposed, decisions file, proposal id, reviewed include, confirmed rules, decision log, checkpoint of an unattended model, gnd-decisions-v1, proposal_ids, parse_decisions, fact types a rule names, root_changes, root digest before and after a checkpoint
 - in: Unattended root model path, decisions file path (gnd-decisions-v1)
-- out: The rewritten root, the reviewed include and its log, written together or not at all; report gnd-decisions-report-v1; DecisionsError for a refusal
+- out: The root, reviewed include and log with recoverable publication, report gnd-decide-report-v1, DecisionsError for a refusal
 - status: experimental
 - modules: src/gnd/decisions.py
-- uses: infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.validation
+- uses: infra.artifacts, infra.data_file, infra.errors, infra.exit_codes, infra.safe_filesystem, model.query_index, model.reference_resolution, model.validation
 - used_by: check.gap_report, check.run_record, cli.ontology_command
 - tests: tests/test_oq2c_decisions.py
 
@@ -2807,7 +2807,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_oq1d_run.py
 
 ### check.run_record
-- does: Keep the record of an ontology run: its ordered documents, one entry per round with the model digest it left, held rounds and their reruns, and reviewed checkpoints. Say what the run owes next by the skill's due rule, and write the checkpoint packet with the finder's output, the gap report, the pending rules and one outcome per family of overlapping fact types (consolidated, tied by a rule, kept with a reason, or none) [run_command]. Report readiness: how many needs pass, what is uncleared and whether the checkpoint is held, with document support and kind grades as diagnostics [readiness].
+- does: Keep the record of an ontology run: its ordered documents, one entry per round with the model digest it left, held rounds and their reruns, and reviewed checkpoints. Say what the run owes next by the skill's due rule, and write the checkpoint packet with the finder's output, the gap report, the pending rules, active member ownership and one outcome per family of overlapping fact types (consolidated, tied by a rule, kept with a reason, or none) [run_command]. Report readiness: how many needs pass, fail or remain unchecked within the failures, what is uncleared and whether the checkpoint is held, with document support and kind grades as diagnostics [readiness].
 - verbs: run record, ontology run, run init, record a round, run status, checkpoint due, review interval, shared role players, excess entities, end of documents, reconcile a moved model, held round, rerun of a held round, amended document, checkpoint packet, record a review, gnd-run-v1, gnd-run-status-v1, gnd-checkpoint-packet-v1, parse_run, load_run, add_round, status, checkpoint, family outcome, families without outcome, readiness report, gnd-readiness-v1, readiness, specification mode
 - in: Run record path; for a round its reply and round file; for a checkpoint optional resolutions, population and keeps files
 - out: The record written whole or not at all; the status report; the packet file; RunError for a refusal

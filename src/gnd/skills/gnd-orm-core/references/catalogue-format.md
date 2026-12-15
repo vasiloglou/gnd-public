@@ -121,6 +121,12 @@ no line. A value with no definition has `definition null`; one with several
 has the list of them. Without `--value-lists` the bundle carries no catalogue
 text.
 
+Check the pairing of each value with its own definition. For example, swapping
+two definitions preserves the count but changes both meanings. If a reference
+population omits one definition, the check names that value under
+`missing-definition` until its definition is supplied. A growth reply alone
+does not supply a reference population.
+
 ## Fixed supplied facts and extraction
 
 A fact type that a reference population owns holds supplied facts, not facts

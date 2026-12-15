@@ -74,12 +74,27 @@ def test_native_learning_inventory_rejects_skips_and_missing_pages(group,total,n
             module.verify_learning_paths({'count':total,'records':bad},group,'pyrel')
 
 
-def test_payload_cap_refuses(tmp_path):
-    target=tmp_path/'large.whl'
-    with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr('padding',b'x'*(tool().CAP+1))
-    with pytest.raises(ValueError,match='payload'):
-        tool().verify_wheel_resources(target,ROOT)
+def test_payload_cap_is_inclusive(tmp_path):
+    module = tool()
+    target = wheel(tmp_path)
+    with zipfile.ZipFile(target, "a", compression=zipfile.ZIP_DEFLATED) as archive:
+        remaining = module.CAP - sum(item.file_size for item in archive.infolist())
+        assert remaining >= 0
+        archive.writestr("padding", b"x" * remaining)
+    assert module.verify_wheel_resources(target, ROOT)["resources"]
+    with zipfile.ZipFile(target, "a") as archive:
+        archive.writestr("extra", b"x")
+    with pytest.raises(ValueError, match="payload"):
+        module.verify_wheel_resources(target, ROOT)
+
+
+def test_archive_size_cap_refuses(tmp_path):
+    module = tool()
+    target = tmp_path / "large.whl"
+    with target.open("wb") as stream:
+        stream.truncate(module.CAP + 1)
+    with pytest.raises(ValueError, match="compressed size"):
+        module.verify_wheel_resources(target, ROOT)
 
 
 @pytest.mark.parametrize('value',[None,[],{}, {'count':52,'records':[None]}])

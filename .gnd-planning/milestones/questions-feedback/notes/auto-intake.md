@@ -94,3 +94,32 @@ implementation. The following baseline command exited 0 with
 ```sh
 uv run pytest -q tests/test_validation_hints.py tests/test_model_validation.py tests/test_v62_phase4_validation.py tests/test_v62_phase4_aggregate.py tests/test_oq1c_date_aggregates.py tests/test_disclosure_mode.py --tb=short
 ```
+
+## 2026-12-14 · Owner selection for all seven phases and close
+
+> I approve GLM phase reviews, the full GND panel at close, the Codex controller and manual commit checks for all seven phases. Amend D7 to require zero new failures against the pinned base and continue in auto.
+
+The owner's message in this chat supersedes the pending intake above.
+Use GLM via stdin for each phase diff, then the full maintained GND panel
+at close (Gemini via agy, four valid opinions required). Limit each artifact
+to the initial round and at most one repair round subject to convergence.
+Send only the public spec, diff, tests and supporting evidence. Keep the
+plan review closed. No additional external actions were selected.
+
+For phase-1, phase-2, phase-3, phase-4, phase-5, phase-6 and phase-7
+individually the owner accepts the missing hook with manual staged checks
+before every commit. Retain the original inspection result for each.
+Leave the shared Git settings alone.
+
+The owner selected the proposed one-driver Codex App Server controller
+with hooks disabled for its own process, private local transcripts and
+journal, and no client settings changes. Arm the linked worktree per phase
+and check entry and completion for every turn. Codex 0.177.4 verification
+in phase 1 returned 0 for arm, live entry and completed checks. The driver
+read the history for the integrated validation module. Three observations
+covered 10145 fresh and 53282 cached input tokens, 269 output, zero unknown
+rows and no trace issues. The earlier unarmed preflight was before capture.
+No implementation changes were made in this verification turn.
+
+[Amendment 1](plan-amendment-1.md) replaces D7 for this milestone. Upstream
+maintenance retains the inherited failures for resolution before release.

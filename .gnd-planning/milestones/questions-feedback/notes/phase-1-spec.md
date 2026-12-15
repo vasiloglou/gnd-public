@@ -1,12 +1,12 @@
 # Phase 1 · Verify the fixes a rule author sees
 
-Awaiting owner review · draft r1 · auto=false · blocked for execution pending the plan and spec rulings and coordination with #440.
+Delegated approval (auto=true) · December 14, 2026 · revision 2 · see §11 and the separate digest ruling.
 
 ## 2. Provenance
 
-[Questions feedback r1](questions-feedback-plan.md) §§0–10, December 14, 2026. [Amendment 6 F4](../../ontology-from-questions/notes/plan-amendment-6.md#f4-not-in-this-milestone) and [028 PA6-Q3](../../ontology-from-questions/028-close.md#open-questions-sweep) put these hints first. [Issue 440](https://github.com/vasiloglou/gnd-public/issues/440) supplies the external use case. No review covers this draft.
+[Questions feedback r3](questions-feedback-plan.md) §§0–10, December 14, 2026. [Amendment 6 F4](../../ontology-from-questions/notes/plan-amendment-6.md#f4-not-in-this-milestone) and [028 PA6-Q3](../../ontology-from-questions/028-close.md#open-questions-sweep) put these hints first. [Issue 440](https://github.com/vasiloglou/gnd-public/issues/440) supplies the external use case. [Amendment 1](plan-amendment-1.md) replaces D7. No panel reviewed this spec.
 
-Base `02a68de1` lacks the hints. Local candidate `4aaf1017` adds them in model validation, updates the format reference and includes focused validator tests. It is outside this branch. Inspect the integrated revision before starting. Reuse any public tests it adds and cover only missing behavior. If no such revision is available, leave the product change with #440 until the owner explicitly reallocates it. Do not take another branch's code or claim its tests here.
+PR 441 is integrated at `507ee843711a1874e13d95b96a9de3f4b17ac220`. Phase 1 starts at b7c5a4d4 with identical production and test files. The earlier candidate is superseded. Exercise the public behavior and reuse the tests listed in the [coverage inventory](auto-intake.md#phase-1-preparation).
 
 ## 3. Obligations
 
@@ -16,7 +16,7 @@ Base `02a68de1` lacks the hints. Local candidate `4aaf1017` adds them in model v
 | O2 · #440 request 3, 028 PA6-Q3 | Give a usable order only for a supported permutation | §6 B, T4–T6 |
 | O3 · #440 “What worked”, plan §§2, 9 | Follow the advice through the CLI and check actual rows | §6 C, T2, T4 |
 | O4 · Plan §§0, 5–7 and 9 | Preserve issue identity, order, disclosure, exit bands and evaluator behavior. Exercise unrelated data and bounded work | §§4, 6, T1–T7 and G2 |
-| O5 · Plan §§3, 8, 10 D1/D7 | Resolve overlapping work and baseline failures. Keep gates, capture, review and records independent | §§7–8, 11, G3–G6 |
+| O5 · Plan §§3, 8, 10 D1/D7 | Verify the integrated diagnostics and enforce zero new lint or scaffold failures. Keep gates, capture, review and records independent | §§7–8, 11, G3–G6 |
 
 ## 4. Standing rules applied
 
@@ -31,7 +31,7 @@ Protect against fixtures fitted to examples by changing domain, order, names and
 
 ## 5. Goal
 
-On integrated code a writer can repair both invalid models using the messages alone. Both invalid inputs exit 3. Each repaired model exits 0. The repaired calculation returns one typed row whose sum is 200. Changes here are public regression tests only, subject to D1.
+On integrated code a writer can repair both invalid models using the messages alone. Both invalid inputs exit 3. Each repaired model exits 0. The repaired calculation returns one typed row whose sum is 200. Product coverage changes are public regression tests only. A separate planning check enforces D7.
 
 ## 6. Design
 
@@ -41,7 +41,7 @@ On integrated code a writer can repair both invalid models using the messages al
 | Reading order | `reading placeholders`, `validate model`, `validate` | The first found vocabulary rendering. `git grep` for semantic:reading-placeholders identifies model.validation as the actual owner. Reuse its decisions |
 | Command and answer | `check with extensions`, `validate` | Reuse cli.checking_command, cli.api and semantics.extensions. Use support.cli_runner and support.v62_phase4_corpus, located in tests/support |
 
-**Write set.** Proposed `tests/test_questions_feedback_validation.py`, about 150 lines, plus a catalog test association if needed. No edits to production, existing fixtures, pins or discovery links. Reconcile the exact paths with the integrated #440 tests before approval. Do not import a test module for helpers.
+**Write set.** Proposed `tests/test_questions_feedback_validation.py`, about 150 lines, plus a catalog test association if needed. No edits to production, existing fixtures, pins or discovery links. Reuse tests/test_validation_hints.py unchanged. Add evidence/d7.py under this milestone for the amended gate. Use the existing scaffold document reader and Ruff JSON, fail closed on errors, and exercise both substitutions from amendment 1. Keep verdicts independent of sample filenames or diagnostic counts. Do not import a test module for helpers.
 
 **A. Aggregate projection.** Exercise `gnd validate MODEL` and `gnd validate MODEL --format json` through `run_gnd_text(*args: str, cwd: Path = REPO_ROOT) -> subprocess.CompletedProcess[str]`. Read JSON with its loader. Use `gnd.api.validate(model, *, unredacted=False, references=None)` for structured parity. Check the ordinary internal output against these fields, leaving all existing envelope fields intact.
 
@@ -66,9 +66,9 @@ Both messages should explain that `where` runs after aggregation, name group var
 
 | Open | Proposed ruling | Cost of the alternative |
 |---|---|---|
-| D1 · plan D1 | Integrate against #440 once available, checking gaps at the public boundary | Taking responsibility for the validator requires an amended write set, design and fresh review |
+| D1 · plan D1 | Use the integrated #440 revision in §2 and cover public gaps | Taking responsibility for the validator requires an amended write set, design and fresh review |
 | D2 · ambiguous readings | Allow declaration-order assignment among interchangeable roles of one type after reserving named matches. Suppress conflicting assignments | Guessing across types can recommend a wrong binding. Suppressing all repeats loses useful hints. Exits stay 3 |
-| D3 · plan D7 | Retain whole-repository lint and the scaffold check | Existing lint errors and broken links in predecessor documents prevent a green record. A narrower gate loses repository coverage and requires an explicit amendment |
+| D3 · plan D7 | Retain both whole-tree checks and require zero new failures under amendment 1 (o) | Baseline debt stays with repository maintenance before release. Counts alone could hide a new failure |
 | D4 · approval | Use prose plus the case table, with no optional spec panel proposed | A separate fixture-first gate would duplicate the existing model and base observations. Changing admission or an exit requires reconsideration |
 
 ## 8. Tests and verification selection
@@ -90,22 +90,24 @@ The December 14 probes on the base reproduced T1 shorthand, T4's mismatch and T2
 | Gate and obligations | Selection | Boundary, justification and invalidation |
 |---|---|---|
 | G1 O1–O4 | Run first command, exit 0 | Direct CLI/API and existing validation, exact aggregation and disclosure consumers. Rerun for changed test data, reader, renderer, evaluator or candidate revision |
-| G2 O4 | Run second command, exit 0 | Full project guard list covers imports, inventories, packaging and links. Baseline fails on a prior record linking to an unpublished intake. Refresh on tree or generated-input change |
+| G2 O4 | Run second command and G7. Require all other nodes green | Full project guard list covers imports, inventories, packaging and links. Baseline fails on a prior record linking to an unpublished intake. Refresh on tree or generated-input change |
 | G3 O5 | Run third command, exit 0 | Selector includes changed tests and component consumers. Recompute after any diff or merge-base change |
-| G4 O5 | Run fourth command, exit 0 required | Whole tree and lint config. Red on the planning baseline. Recheck after upstream cleanup or version change |
+| G4 O5 | Run fourth command and G7. Preserve raw exit | Whole tree and lint config. Red on the planning baseline. Recheck after upstream cleanup or version change |
 | G5 O5 | Run last two commands, exit 0 | Component inventory and strict delta. Refresh against current base, catalog and modules. Also compare against the actual phase base at record time |
 | G6 O5 | Cadence below | Historical evidence and exhaustive census are separate. Revisit if a pinned contract changes. Main CI owns the full suite |
 
 ```sh
-uv run pytest -q tests/test_questions_feedback_validation.py tests/test_model_validation.py tests/test_v62_phase4_validation.py tests/test_v62_phase4_aggregate.py tests/test_oq1c_date_aggregates.py tests/test_disclosure_mode.py --tb=short
+uv run pytest -q tests/test_questions_feedback_validation.py tests/test_validation_hints.py tests/test_model_validation.py tests/test_v62_phase4_validation.py tests/test_v62_phase4_aggregate.py tests/test_oq1c_date_aggregates.py tests/test_disclosure_mode.py --tb=short
 uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short
 uv run python scripts/test_affected.py
 uv run ruff check
 uv run python scripts/components_index.py --check
 uv run python scripts/components_index.py changed --base main --strict
+uv run python scripts/components_index.py changed --base b7c5a4d4 --strict
+uv run python .gnd-planning/milestones/questions-feedback/evidence/d7.py "$BASE"
 ```
 
-Add the integrated #440 module to G1 if present before ruling. The driver selection below is proposed for the spec gate.
+G7 · O5. Use the last command with the pinned checkout from amendment 1, exit 0. Preserve raw G2 and G4 failures when present. Fail any new diagnostic, link, bootstrap or other test failure. Rerun after input changes. The integrated module supplies T5, part of T1 and T3, and timing for T6. Use the full suggested order for the remaining T6 assertion without parsing rendered text. G1 also includes every new control. The [inventory](auto-intake.md#phase-1-preparation) names each reused node.
 
 ```text
 dvt-verification {"driver":"codex","slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection","reason":"Focused checks cover current contracts. Historical replays and exhaustive tree scans are separate."}}
@@ -121,4 +123,6 @@ Estimate 0 production lines, 130–180 hand-written test lines and up to one cat
 
 ## 11. Approval instrument
 
-Prose and the test table are proposed because the admission predicate, wire format and exits stay fixed. Record D1–D4 against the integrated revision and exact plan and spec hashes before implementation. Follow plan §8 for hook inspection, private capture, review, refactoring and the phase record. No phase gate has been exercised.
+Under the owner's milestone delegation on December 14, 2026, adopt D1–D4 above. D3 applies the owner's later D7 direction. Use prose and T1–T7 because the existing validation predicate, error codes and wire format stay fixed. The integrated hints and fixture support both repairs. The existing timing test asserts only a suffix, so full multiplicity still needs a separate assertion. No new parser or rule semantics are needed.
+
+Use the measured Codex driver, no spec panel, then GLM on stdin for the diff and a separate refactoring review. Budget one initial and at most one repair round under plan §8. The hook inspector exited 1 as recorded in the intake. Apply the explicit phase 1 manual exception and run the staged checker on every commit. Reachability is disabled. No implementation claim precedes verification.

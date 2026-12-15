@@ -1,0 +1,13 @@
+{
+ "document": "fees.md",
+ "object_types": [],
+ "fact_types": [],
+ "subtype_links": [],
+ "constraints": [],
+ "derived_fact_types": [],
+ "open_questions": [],
+ "specification_gap": {
+  "note": "The rules do not say what makes a loan late, so a fee cannot be tied to a loan.",
+  "quote": "A late loan carries a fee"
+ }
+}

@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "documents_reviewed": 1,
+      "excess_entities": false,
+      "model_sha256": "9e3f6aece296cf1c731b7b311281088c1aac38c11dbcd0b786ef69a2519a4408"
+    }
+  ],
+  "document_type": null,
+  "documents": [
+    {
+      "amends": null,
+      "id": "marina-spec.md",
+      "path": "marina-spec.md",
+      "sha256": "e9e34e81cbbeea55aa0de750cfe576b8b6342e44aa77ee6a7a570ea1eed5b166"
+    }
+  ],
+  "format": "gnd-run-v1",
+  "interval": 1,
+  "model": {
+    "path": "model.orm.yaml",
+    "sha256_at_init": "ab8ad22e7bafe66308fb6768a5191c1d5a68f9b8450d0ea67f5f32c0a1fb6584"
+  },
+  "needs": "needs.yaml",
+  "rounds": [
+    {
+      "document": "marina-spec.md",
+      "excess_entities": false,
+      "host_drops": [],
+      "model_sha256": "2e209cfc4ae4496e634d5af27473ac8db2e47c87416163cd505eb9f265b3a90e",
+      "open_questions": [],
+      "outcome": "applied",
+      "reply_sha256": "20149e85f1a85b2617e4dd4f7b1cd9d2dc5abb4d7f856836af40120458214475",
+      "reused": {
+        "fact_types": [],
+        "object_types": []
+      },
+      "round": "round-01"
+    }
+  ]
+}

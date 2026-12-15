@@ -1,0 +1,116 @@
+{
+  "population": {
+    "model": "../grown/model.orm.yaml",
+    "model_id": "urn:example:oq-regression",
+    "source": "fixture",
+    "covers": [
+      "observation_for_period",
+      "observation_for_period_ending",
+      "observation_of_firm"
+    ]
+  },
+  "facts": {
+    "observation_for_period": [
+      {
+        "observation": "A-1-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "A-1-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "A-1-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "B-1-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "B-1-Q2",
+        "period": "2026-Q2"
+      },
+      {
+        "observation": "B-1-Q3",
+        "period": "2026-Q3"
+      },
+      {
+        "observation": "C-1-Q1",
+        "period": "2026-Q1"
+      },
+      {
+        "observation": "C-1-Q2",
+        "period": "2026-Q2"
+      }
+    ],
+    "observation_for_period_ending": [
+      {
+        "observation": "A-1-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "A-1-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "A-1-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "B-1-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "B-1-Q2",
+        "period_end": "2026-06-30"
+      },
+      {
+        "observation": "B-1-Q3",
+        "period_end": "2026-09-30"
+      },
+      {
+        "observation": "C-1-Q1",
+        "period_end": "2026-03-31"
+      },
+      {
+        "observation": "C-1-Q2",
+        "period_end": "2026-06-30"
+      }
+    ],
+    "observation_of_firm": [
+      {
+        "observation": "A-1-Q1",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-1-Q2",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "A-1-Q3",
+        "firm": "Alderbrook Pantry plc"
+      },
+      {
+        "observation": "B-1-Q1",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-1-Q2",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "B-1-Q3",
+        "firm": "Birchmoor Haulage plc"
+      },
+      {
+        "observation": "C-1-Q1",
+        "firm": "Cobwell Instruments plc"
+      },
+      {
+        "observation": "C-1-Q2",
+        "firm": "Cobwell Instruments plc"
+      }
+    ]
+  }
+}

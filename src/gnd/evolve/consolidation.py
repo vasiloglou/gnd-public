@@ -45,9 +45,11 @@ from .models import (
     RoleLocator,
     canonical_sha256,
 )
-from .nominations import read_nominations
+from .nominations import read_nomination_file
 from .population_check import sample_population_report
-from .service import EvolutionError, EvolutionService, _missing_artifact
+from .restructure import Restructure
+from .restructure import build as build_restructure
+from .service import EvolutionError, EvolutionService, _missing_artifact, _parse_model_text
 
 
 class Move(BaseModel):
@@ -59,13 +61,14 @@ class Move(BaseModel):
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    action: Literal["leave", "merge", "demote-to-row", "link-subtype"]
+    action: Literal["leave", "merge", "demote-to-row", "link-subtype", "restructure"]
     actor: str = Field(min_length=1)
     model_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     group_id: str = Field(pattern=r"^[a-f0-9]{64}$")
     evidence_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     preview: EvolutionPreview | None = None
     moves: tuple[Move, ...] = ()
+    restructure: Restructure | None = None
     supersedes: tuple[str, ...] = ()
     supersession_reason: str | None = None
 
@@ -74,6 +77,9 @@ def _payload(decision, *, exclude=()):
     omitted = set(exclude)
     if not decision.supersedes and decision.supersession_reason is None:
         omitted.update(("supersedes", "supersession_reason"))
+    if decision.restructure is None:
+        # Left out when unset, so every earlier decision keeps its identity.
+        omitted.add("restructure")
     return decision.model_dump(mode="json", exclude=omitted)
 
 
@@ -354,8 +360,15 @@ def step(
     max_decisions=100,
     max_items=DEFAULT_MAX_ITEMS,
     max_pairs=DEFAULT_MAX_PAIRS,
+    group_id=None,
+    preview_only=False,
 ):
-    """Recover a pending decision, apply one supplied decision, or return the next group."""
+    """Recover a pending decision, apply one supplied decision, or return the next group.
+
+    GROUP_ID selects a group other than the first eligible one. With
+    PREVIEW_ONLY a restructuring decision is built and previewed, and nothing
+    is written.
+    """
     from fcntl import LOCK_EX, flock
 
     original = Path(model_path).absolute()
@@ -366,13 +379,49 @@ def step(
     try:
         flock(descriptor, LOCK_EX)
         return _step_locked(
-            path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths
+            path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
+            group_id, preview_only,
         )
     finally:
         os.close(descriptor)
 
 
-def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths):
+def _restructured(supplied, group, model, raw, report, service, path, root):
+    """The preview of a restructuring decision, built here, and the lists a reviewer reads."""
+    body = supplied.restructure
+    if body is None or supplied.preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
+        raise ValueError("a restructuring carries its restructure body and no preview, row move or supersession")
+    if "restructure" not in group.get("allowed_actions", ("restructure",)):
+        raise ValueError("action conflicts with entity assessment or pinned ownership")
+    from gnd.discover.output import candidate_text
+
+    index = ModelIndex.for_model(model)
+    taken = {*index.object_types_by_id(), *(row.get("id") for row in index.iter_fact_types_shared()),
+             *(rule.get("id") for _ref, rule, _host in index.iter_constraints_shared()),
+             *(getattr(operation, "id", None) if not isinstance(operation, dict) else operation.get("id")
+               for operation in getattr(model, "operations", None) or ())}
+    taken.discard(None)
+    passages = {row["id"]: [entry["span"] for entry in row["evidence"] if entry["bearing"] == "supports"]
+                for row in report.get("missing_entities", ())}
+    text = raw.decode("utf-8")
+    proposal, summary = build_restructure(
+        _parse_model_text(text, "model"), text, group, body, actor=supplied.actor, taken=taken, passages=passages,
+        serialize=candidate_text)
+    preview = service.preview(proposal)
+    if preview.breaking and body.accepted_blast_radius_sha256 is not None:
+        # The service takes an acceptance only for what its operation kinds call breaking; the driver asks for one always.
+        preview = service.preview(proposal, accepted_blast_radius_sha256=body.accepted_blast_radius_sha256)
+    candidate = load_model_bytes_composed(preview.candidate_model.text.encode(), source=path, root=root)
+    if model._included != candidate._included:
+        raise ValueError("mutation changed pinned includes")
+    # Removing a fact type or giving a role another player changes what stored facts mean, whatever the operation kinds say.
+    summary.update(breaking=True, blast_radius_sha256=preview.blast_radius.report_sha256,
+                   candidate_model_sha256=preview.candidate_model.sha256)
+    return preview, summary
+
+
+def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, max_pairs, nominations_path, document_paths,
+                 group_id=None, preview_only=False):
     if min(max_decisions, max_items, max_pairs, minimum_score) < 0 or minimum_score > 100:
         raise ValueError("invalid consolidation limits")
     folder = ".gnd-consolidation/" + sha256_hex(path.name.encode())
@@ -403,8 +452,12 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     decision_id = (
         sha256_hex(canonical_json_bytes(_payload(supplied))) if supplied else None
     )
-    if pending and supplied and pending["id"] != decision_id:
+    if preview_only and (supplied is None or supplied.action != "restructure"):
+        raise ValueError("--preview-only reads a restructuring decision")
+    if pending and (preview_only or (supplied and pending["id"] != decision_id)):
         raise ValueError("recover the pending decision before submitting another")
+    if pending and group_id is not None and pending["decision"].get("group_id") != group_id:
+        raise ValueError("the pending decision is for another group: recover it before selecting this one")
     if not pending:
         if supplied and any(row["id"] == decision_id for row in state["completed"]):
             return {"reason": "already-completed", "decision_id": decision_id}
@@ -425,7 +478,7 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
         if document_paths and nominations_path is None:
             raise ValueError("--document requires a submitted nominations file")
         if nominations_path is not None:
-            options["nominations"] = read_nominations(nominations_path, observed.sha256)
+            options["nominations"], options["missing_entities"] = read_nomination_file(nominations_path, observed.sha256)
             options["document_paths"] = document_paths
         report = discover_candidates(model, max_items=available["items"], max_pairs=available["pairs"], **options)
         if not report["complete"]:
@@ -443,10 +496,13 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
                 for g in report["groups"]
                 if g["score"] >= minimum_score
                 and (g["group_id"], g["evidence_sha256"]) not in declined
+                and group_id in (None, g["group_id"])
             ),
             None,
         )
         if group is None:
+            if group_id is not None:
+                raise ValueError("no eligible group has the selected id")
             return {"reason": "no-eligible-group", "work": report["work"]}
         successors = state.get("leave_successors", {})
         contrary = _contrary_evidence(group, report["groups"], leaves, successors)
@@ -466,9 +522,19 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             raise ValueError("decision differs from the current model or selected group")
         redirected = {}
         preview = supplied.preview
+        built = None
+        if supplied.action != "restructure" and supplied.restructure is not None:
+            raise ValueError("only a restructuring carries a restructure body")
         if supplied.action == "leave":
             if preview or supplied.moves or supplied.supersedes or supplied.supersession_reason is not None:
                 raise ValueError("a leave cannot carry a mutation")
+        elif supplied.action == "restructure":
+            built, summary = _restructured(supplied, group, model, raw, report, service, path, root)
+            if preview_only:
+                return {"reason": "preview", "model_sha256": observed.sha256, "group_id": group["group_id"],
+                        "restructure": summary}
+            if supplied.restructure.accepted_blast_radius_sha256 != built.blast_radius.report_sha256:
+                raise ValueError("mutation needs acceptance of the reviewed blast radius")
         else:
             if not preview or preview.before_model.sha256 != observed.sha256:
                 raise ValueError("mutation requires the reviewed preview for this model")
@@ -498,13 +564,25 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
                             sorted((set(options) - removed) | survivors) if removed.intersection(options)
                             else options for options in endpoints
                         ]
+        after_ids = set()
+        if supplied.action != "leave":
+            mutated = load_model_bytes_composed((built or preview).candidate_model.text.encode(), source=path, root=root)
+            after_index = ModelIndex.for_model(mutated)
+            after_ids = ({fact["id"] for fact in after_index.iter_fact_types_shared()} if group["kind"] == "fact"
+                         else set(after_index.object_types_by_id()))
         pending = {
             "id": decision_id,
             "decision": _payload(supplied),
+            # What a later reader needs to say which declarations this decision consolidated, and into what.
+            **({"group": {"kind": group["kind"], "signal": group["signal"], "members": group["members"],
+                          "into": summary["introduced"][:1] if built is not None
+                          else sorted(after_ids.intersection(group["members"]))}}
+               if supplied.action != "leave" else {}),
             **({"superseded_evidence": [r for r in contrary if r["id"] in supplied.supersedes]}
                if supplied.supersedes else {}),
             **({"redirected": redirected} if redirected else {}),
             **({"assessment": group["assessment"]} if "assessment" in group else {}),
+            **({"preview": built.model_dump(mode="json"), "restructure": summary} if built is not None else {}),
             "work": report["work"],
         }
         state["pending"] = pending
@@ -512,10 +590,12 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     accepted = Decision.model_validate(pending["decision"])
     if pending["id"] != sha256_hex(canonical_json_bytes(_payload(accepted))):
         raise ValueError("pending decision identity differs from its contents")
-    if accepted.preview:
+    # A restructuring's preview is built by the driver and journalled with the pending decision.
+    reviewed = accepted.preview or (EvolutionPreview.model_validate(pending["preview"]) if "preview" in pending else None)
+    if reviewed:
         _, live = read_regular_bounded(root, path.name, max_bytes=input_policy.MAX_BYTES)
-        if live.sha256 not in (accepted.model_sha256, accepted.preview.candidate_model.sha256):
-            relative = folder + "/" + accepted.preview.proposal.proposal_id + "/proposal.json"
+        if live.sha256 not in (accepted.model_sha256, reviewed.candidate_model.sha256):
+            relative = folder + "/" + reviewed.proposal.proposal_id + "/proposal.json"
             try:
                 read_regular_bounded(root, relative, max_bytes=cap)
             except (FileNotFoundError, ArtifactError) as error:
@@ -530,17 +610,20 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
             raise ValueError(
                 "model changed after evolution evidence was staged; reconcile the recorded proposal"
             )
-        record = service.finalize(service.apply(accepted.preview))
+        record = service.finalize(service.apply(reviewed))
         result = {
             "after": record.new_model_sha256,
+            "proposal_id": reviewed.proposal.proposal_id,
             "proposal_sha256": record.proposal_sha256,
             "conformance_exit": record.conformance_exit_code,
         }
     else:
         result = {"after": accepted.model_sha256}
     completed = {
-        **_payload(accepted, exclude={"preview", "moves"}),
+        **_payload(accepted, exclude={"preview", "moves", "restructure"}),
         **({"assessment": pending["assessment"]} if "assessment" in pending else {}),
+        **({"restructure": pending["restructure"]} if "restructure" in pending else {}),
+        **({"group": pending["group"]} if "group" in pending else {}),
         **({"superseded_evidence": pending["superseded_evidence"]} if "superseded_evidence" in pending else {}),
         **result,
         "id": pending["id"],
@@ -554,13 +637,69 @@ def _step_locked(path, root, decision, minimum_score, max_decisions, max_items, 
     return {"reason": "completed", "decision": completed}
 
 
+_HEX = frozenset("0123456789abcdef")
+#: The actions of a decision that change the model.
+MUTATIONS = ("merge", "demote-to-row", "link-subtype", "restructure")
+
+
+def _digest(value):
+    return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX
+
+
+def journal_entries(model_path):
+    """The completed mutations in the consolidation journal of the model at MODEL_PATH that their records prove, oldest first.
+
+    Read-only. An entry counts when it is a completed decision other than a
+    leave, it names the proposal that made the change, and the evolution
+    record of that proposal, kept beside the journal, reads and gives the same
+    proposal digest and the same model digests before and after. An entry
+    that fails any of this is left out: it accounts for nothing. A model
+    without a journal has none; a journal that does not read as one raises
+    ValueError.
+    """
+    from .service import read_evolution_record
+
+    original = Path(model_path).absolute()
+    root = original.parent.resolve(strict=True)
+    folder = ".gnd-consolidation/" + sha256_hex(original.name.encode())
+    try:
+        raw, _ = read_regular_bounded(root, folder + "/decisions.json", max_bytes=64 * 1024 * 1024)
+    except (FileNotFoundError, ArtifactError) as error:
+        if not _missing_artifact(error):
+            raise
+        return []
+    state = input_policy.loads(raw, max_bytes=64 * 1024 * 1024)
+    completed = state.get("completed") if isinstance(state, dict) else None
+    if not isinstance(completed, list) or not all(isinstance(entry, dict) for entry in completed):
+        raise ValueError("the consolidation journal does not read as one")
+    proven = []
+    for entry in completed:
+        name = entry.get("proposal_id")
+        if (entry.get("action") not in MUTATIONS
+                or not all(_digest(entry.get(key)) for key in ("id", "model_sha256", "after", "proposal_sha256"))
+                or not isinstance(entry.get("group_id"), str)
+                or not isinstance(name, str) or not name or name in (".", "..") or "/" in name or "\\" in name):
+            continue
+        try:
+            record = read_evolution_record(root / folder / name / "record.json", anchor=root,
+                                           relative=f"{folder}/{name}/record.json")
+        except (EvolutionError, ArtifactError, ValueError, OSError):
+            continue
+        if (record.proposal_id, record.proposal_sha256, record.old_model_sha256, record.new_model_sha256) == (
+                name, entry["proposal_sha256"], entry["model_sha256"], entry["after"]):
+            proven.append(entry)
+    return proven
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog="Work limits are cumulative across completed decisions. Partial discovery exits 19.")
     parser.add_argument("model", type=Path)
     parser.add_argument("other_models", type=Path, nargs="*")
     parser.add_argument("--review-dir", type=Path, help="shared decision directory for multiple sources")
     parser.add_argument("--mappings", type=Path, help="source-bound proposed fact and role mappings")
-    parser.add_argument("--group-id", help="inspect an explicitly selected qualified group")
+    parser.add_argument("--group-id", help="select a group by id; for several sources, a qualified group")
+    parser.add_argument("--preview-only", action="store_true",
+                        help="build and print the preview of a restructuring decision; write nothing")
     parser.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
     parser.add_argument("--nominations", type=Path, help="model-bound entity assessments")
     parser.add_argument("--decision", type=Path, help="one reviewed JSON decision")
@@ -591,6 +730,8 @@ def main(argv=None):
         if publication and not args.review_dir:
             raise ValueError("publication requires --review-dir")
         multiple = bool(args.other_models or args.review_dir)
+        if multiple and args.preview_only:
+            raise ValueError("--preview-only reads a restructuring decision on one model")
         if multiple:
             from gnd.evolve.consolidation_inputs import envelope_at
             from gnd.evolve.cross_review import step_bundle
@@ -606,9 +747,9 @@ def main(argv=None):
                 result = step_bundle([args.model, *args.other_models], envelope, args.review_dir,
                                      group_id=args.group_id, mappings_path=args.mappings, **options)
         else:
-            if args.group_id or args.mappings:
-                raise ValueError("--group-id requires a multiple-source review directory")
-            result = step(args.model, **options)
+            if args.mappings:
+                raise ValueError("--mappings requires a multiple-source review directory")
+            result = step(args.model, group_id=args.group_id, preview_only=args.preview_only, **options)
     except (
         OSError,
         ValueError,

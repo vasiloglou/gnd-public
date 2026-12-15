@@ -72,7 +72,7 @@ from gnd import verbalize
 from gnd.documents import Model
 from gnd.errors import ValidationIssue
 from gnd.exact_numbers import valid as valid_exact
-from gnd.extraction_scope import fact_type_scope
+from gnd.extraction_scope import REFERENCE_OWNED_INAPPLICABLE_REASON, fact_type_scope
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 from gnd.terms import valid_duration
@@ -337,7 +337,8 @@ def _rule_uncovered_structured_derived_facts(
 
     issues: list[ValidationIssue] = []
     for fact_type_id, inapplicable_reason in fact_type_scope(model).items():
-        if inapplicable_reason is None or fact_type_id in covered:
+        # Supplied facts are another rule's: this one reports every other fact type that is outside the scope.
+        if inapplicable_reason in (None, REFERENCE_OWNED_INAPPLICABLE_REASON) or fact_type_id in covered:
             continue
         rows = facts.get(fact_type_id)
         if not isinstance(rows, list) or not rows:

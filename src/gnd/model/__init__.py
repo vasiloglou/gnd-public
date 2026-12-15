@@ -359,7 +359,7 @@ def _load_model_at(data, *, source, descriptor, historical=None, analysis=False,
             warnings = []
             try:
                 warnings = _model_warnings(doc, origins)
-                _validate_reference_document(doc)
+                _validate_reference_document(doc, origins)
             except ModelValidationError as error:
                 issues.extend(error.issues)
             except ReferenceInputError as error:
@@ -561,17 +561,24 @@ def validate_declarations(model: Model) -> dict[str, str]:
     document = (model.model_dump(exclude={"warnings"}) if model.reference_populations else
                 {"version": model.version, "reference_populations": model.reference_populations,
                  "fact_types": model.fact_types, "operations": model.operations})
-    return _validate_reference_document(document)
+    return _validate_reference_document(document, model._provenance)
 
 
-def _validate_reference_document(document) -> dict[str, str]:
+def _validate_reference_document(document, origins=()) -> dict[str, str]:
     declarations = document.get("reference_populations", [])
     if declarations:
         from gnd.model import _layer1_structural, semantic_validate
+        from gnd.model._includes import included_rows
+        from gnd.model._unattended import _INCLUDED
 
-        if _layer1_structural(document) or any(
-            i.severity == "error" for i in semantic_validate(document)
-        ):
+        # The unattended rules read which elements came from an include, here as in the first validation.
+        token = _INCLUDED.set(included_rows(document, origins))
+        try:
+            invalid = _layer1_structural(document) or any(
+                i.severity == "error" for i in semantic_validate(document))
+        finally:
+            _INCLUDED.reset(token)
+        if invalid:
             raise ReferenceInputError("reference-bearing model structure or semantics are invalid")
     if declarations and document.get("version") not in {4, 5, 6}:
         raise ReferenceInputError("reference_populations requires model version 4")

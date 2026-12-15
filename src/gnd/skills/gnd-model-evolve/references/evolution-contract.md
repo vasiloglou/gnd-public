@@ -292,6 +292,10 @@ neither, and refused on a populated subject.
 | `modality` | `deontic` to `alethic` | `alethic` to `deontic` |
 | `status` | `proposed` to `confirmed` | `confirmed` to `proposed` |
 
+A changed `provenance.spans` of a constraint is admitted when every span the
+change adds cites a document the model declares, or one the same proposal declares. A span of
+an undeclared document leaves the key refused.
+
 D-12 runs first, so a changed constraint still has to be llm-inferred, sample or common-sense
 and proposed/deontic, user-supplied/confirmed, or a reviewed induced confirmation; the policy
 judges what D-12 admits.

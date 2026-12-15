@@ -181,6 +181,7 @@ from gnd.commands import flatten as _group_flatten
 from gnd.commands import judgments as _group_judgments
 from gnd.commands import lifecycle as _group_lifecycle
 from gnd.commands import measure as _group_measure
+from gnd.commands import ontology as _group_ontology
 from gnd.commands import recovery as _group_recovery
 from gnd.commands import review as _group_review
 from gnd.commands import solve as _group_solve
@@ -657,6 +658,8 @@ def main(argv: list[str] | None = None) -> int:
     _group_checking.add_parsers(subparsers, command='check')
     _group_checking.add_parsers(subparsers, command='verbalize')
     _group_checking.add_parsers(subparsers, command='compose')
+    _group_checking.add_parsers(subparsers, command='needs')
+    _group_checking.add_parsers(subparsers, command='catalogue')
     _group_verify.add_parsers(subparsers, command='verify')
     _group_synth.add_parsers(subparsers, command='synth')
     _group_measure.add_parsers(subparsers, command='measure')
@@ -678,6 +681,7 @@ def main(argv: list[str] | None = None) -> int:
     _group_lifecycle.add_parsers(subparsers, command='doctor')
     _group_lifecycle.add_parsers(subparsers, command='uninstall')
     _group_judgments.add_parsers(subparsers, command='judgments')
+    _group_ontology.add_parsers(subparsers, command='ontology')
 
     args = parser.parse_args(argv)
     try:

@@ -24,6 +24,23 @@ Candidate generation and the suppression catalogue (IK4 spec §6).
 | `Catalogue.rule(self, candidate) -> str \| None` | method | 304 | The first catalogue row that suppresses ``candidate``, or None. |
 | `redundancy(emitted) -> tuple[list[Candidate], dict[str, int]]` | function | 334 | Candidate-against-candidate rules, applied after admission, in spec order. |
 
+## gnd.discover.from_reply — `src/gnd/discover/from_reply.py`
+Components: discover.reply_translation
+One growth reply as an evolve proposal: ``gnd evolve from-reply``.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `ReplyError` | class(ValueError) | 69 | A reply, or a document it cites, that the host refuses. |
+| `parse_reply(document) -> dict[str, Any]` | function | 113 | DOCUMENT as a checked reply; raises ReplyError naming the first key it refuses. |
+| `locate(text, quote, occurrence, *, budget) -> tuple[int, int] \| None` | function | 193 | The half-open code-point span of QUOTE in TEXT, by the host's locating rule. |
+| `translate(model, reply, document, *, known) -> tuple[tuple[EvolutionOperation, ...], dict[str, Any]]` | function | 302 | REPLY as operations over MODEL, with the host's log of the round. |
+| `proposal_text(built) -> str` | function | 450 | (no docstring) |
+| `round_file(round_id, reply, log) -> dict[str, Any]` | function | 454 | The round's ``gnd-round/1`` file: what the host knows that no artifact holds. |
+| `build(model_text, model, reply, document, *, proposal_id, actor, origin, requested_at, rationale, k…` | function | 462 | The proposal REPLY makes over MODEL (whose bytes are MODEL_TEXT), and the host's log. |
+| `read_reply(path) -> tuple[dict[str, Any], str]` | function | 476 | The checked reply at PATH and the digest of its bytes. |
+| `gap_of(reply, document) -> dict[str, Any] \| None` | function | 488 | The reply's specification gap with its located span, or None; a gap whose quote does not locate is refused. |
+| `run(model, reply_path, *, document, proposal_id, actor, requested_at, out, round_file_path, origin)…` | function | 522 | Run ``gnd evolve from-reply``: (exit code, report or None, message). |
+
 ## gnd.discover.joined — `src/gnd/discover/joined.py`
 Components: discover.joined
 Bounded discovery of guards over a binary relation and classifier.
@@ -98,7 +115,7 @@ Components: discover.service
 | `DiscoveryDefect` | class(Exception) | 76 | An internal invariant failed (exit 70). |
 | `near_miss(violations, subjects) -> bool` | function | 80 | IK4-D3: ``1 <= v <= min(32, floor(0.05 d))``. |
 | `discover(model_path, population_path, *, families, max_values, max_pairs, min_support, show_values,…` | function | 208 | Run discovery; return the report fields plus private build inputs. |
-| `run_candidates(args)` | function | 769 | Read a model and emit its consolidation report. |
+| `run_candidates(args)` | function | 771 | Read a model and emit its consolidation report. |
 
 ## gnd.discover.solver_audit — `src/gnd/discover/solver_audit.py`
 Components: discover.solver

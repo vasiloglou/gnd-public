@@ -1,0 +1,27 @@
+{
+  "document": "01-measures-amended.md",
+  "object_types": [],
+  "fact_types": [],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "model",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "value",
+        "object_type": "measure",
+        "allowed": [
+          "revenue",
+          "operating_profit",
+          "profit_for_period",
+          "profit_attributable_to_owners"
+        ]
+      },
+      "cue": "is one of",
+      "quote": "The reported measure is one of: revenue, operating profit, profit for the period, profit attributable to owners of the parent",
+      "rationale": "The amended text gives a closed list of four reported measures. The attributable profit is then an ordinary figure whose measure is the fourth value."
+    }
+  ],
+  "derived_fact_types": [],
+  "open_questions": []
+}

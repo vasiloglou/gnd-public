@@ -1,0 +1,141 @@
+# Vocabulary model of the marina question specification (made-up material).
+version: 5
+model_id: urn:example:marina:vocabulary
+source: {kind: text-conversation, mode: one-shot}
+reference_populations:
+  - id: catalogue
+    path: references/vocabulary.catalogue.pop.json
+    sha256: 25dd897c6a586ee0601985cae3f4295da03d9832e9b9fac20337ec1bf4b270ba
+    fact_types: [fee_class_has_definition]
+object_types:
+  - {id: vessel, kind: entity, name: Vessel, reference: {mode: popular, value_type: registration_mark}}
+  - {id: registration_mark, kind: value, name: RegistrationMark, primitive: String}
+  - {id: length, kind: value, name: Length, primitive: Decimal}
+  - {id: mooring, kind: entity, name: Mooring, reference: {mode: popular, value_type: mooring_number}}
+  - {id: mooring_number, kind: value, name: MooringNumber, primitive: String}
+  - {id: berth, kind: entity, name: Berth, reference: {mode: popular, value_type: berth_code}}
+  - {id: berth_code, kind: value, name: BerthCode, primitive: String}
+  - {id: pier, kind: entity, name: Pier, reference: {mode: popular, value_type: pier_name}}
+  - {id: pier_name, kind: value, name: PierName, primitive: String}
+  - {id: fee_class, kind: value, name: FeeClass, primitive: String}
+  - {id: vessel_count, kind: value, name: VesselCount, primitive: Integer}
+  - {id: definition, kind: value, name: Definition, primitive: String}
+fact_types:
+  - id: vessel_has_length
+    reading: "{Vessel} has {Length}"
+    roles:
+      - {object_type: vessel, role_name: vessel}
+      - {object_type: length, role_name: length}
+    constraints:
+      - type: uniqueness
+        roles: [vessel]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each vessel has one length in metres."}
+  - id: mooring_of_vessel
+    reading: "{Mooring} is of {Vessel}"
+    roles:
+      - {object_type: mooring, role_name: mooring}
+      - {object_type: vessel, role_name: vessel}
+    constraints:
+      - type: uniqueness
+        roles: [mooring]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A mooring places one vessel at one berth."}
+      - type: mandatory
+        role: mooring
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A mooring places one vessel at one berth."}
+  - id: mooring_at_berth
+    reading: "{Mooring} is at {Berth}"
+    roles:
+      - {object_type: mooring, role_name: mooring}
+      - {object_type: berth, role_name: berth}
+    constraints:
+      - type: uniqueness
+        roles: [mooring]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A mooring places one vessel at one berth."}
+      - type: mandatory
+        role: mooring
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A mooring places one vessel at one berth."}
+  - id: berth_on_pier
+    reading: "{Berth} is on {Pier}"
+    roles:
+      - {object_type: berth, role_name: berth}
+      - {object_type: pier, role_name: pier}
+    constraints:
+      - type: uniqueness
+        roles: [berth]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A berth is on exactly one pier."}
+      - type: mandatory
+        role: berth
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "A berth is on exactly one pier."}
+  - id: mooring_has_fee_class
+    reading: "{Mooring} has {FeeClass}"
+    roles:
+      - {object_type: mooring, role_name: mooring}
+      - {object_type: fee_class, role_name: fee_class}
+    constraints:
+      - type: uniqueness
+        roles: [mooring]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every mooring has exactly one fee class."}
+      - type: mandatory
+        role: mooring
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every mooring has exactly one fee class."}
+  - id: fee_class_has_definition
+    reading: "{FeeClass} has {Definition}"
+    roles:
+      - {object_type: fee_class, role_name: fee_class}
+      - {object_type: definition, role_name: definition}
+    constraints:
+      - type: uniqueness
+        roles: [fee_class]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each fee class has one definition."}
+  - id: pier_has_vessel_count
+    reading: "{Pier} has {VesselCount}"
+    roles:
+      - {object_type: pier, role_name: pier}
+      - {object_type: vessel_count, role_name: vessel_count}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: mooring_of_vessel, bind: {mooring: "$m", vessel: "$v"}}
+        - {fact_type: mooring_at_berth, bind: {mooring: "$m", berth: "$b"}}
+        - {fact_type: berth_on_pier, bind: {berth: "$b", pier: "$p"}}
+      aggregate: {fn: count, of: "$v", over: ["$v"], as: "$n"}
+      head: {pier: "$p", vessel_count: "$n"}
+constraints:
+  - type: value
+    object_type: fee_class
+    allowed: [visitor, seasonal, resident]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "The fee class is one of: visitor, seasonal, resident."}

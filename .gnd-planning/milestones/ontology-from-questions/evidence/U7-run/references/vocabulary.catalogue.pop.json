@@ -1,0 +1,15 @@
+{
+  "population": {
+    "model": "../vocabulary.orm.yaml",
+    "model_id": "urn:example:marina:vocabulary",
+    "source": "fixture",
+    "covers": ["fee_class_has_definition"]
+  },
+  "facts": {
+    "fee_class_has_definition": [
+      {"fee_class": "visitor", "definition": "a mooring taken for a short stay and charged by the night"},
+      {"fee_class": "seasonal", "definition": "a mooring taken for one sailing season and charged once for that season"},
+      {"fee_class": "resident", "definition": "a mooring held all year by a vessel whose home is the marina, charged by the year"}
+    ]
+  }
+}

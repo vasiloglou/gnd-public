@@ -1,0 +1,39 @@
+3 gnd needs check RUN/vocabulary.orm.yaml RUN/questions.needs.yaml
+0 gnd catalogue check RUN/vocabulary.orm.yaml
+3 gnd needs review RUN/vocabulary.orm.yaml RUN/questions.needs.yaml
+4 gnd needs check RUN/vocabulary.orm.yaml RUN/questions.needs.yaml
+0 gnd catalogue check RUN/vocabulary.orm.yaml
+0 gnd needs review RUN/vocabulary.orm.yaml RUN/questions.needs.yaml
+0 gnd needs check --help
+0 gnd ontology run --help
+0 gnd ontology run init --help
+0 gnd needs check RUN/vocabulary.orm.yaml RUN/questions-rows.needs.yaml
+0 gnd needs review RUN/vocabulary.orm.yaml RUN/questions-rows.needs.yaml
+0 gnd ontology run init RUN/run-a/run.json --model RUN/run-a/model.orm.yaml --document RUN/run-a/marina-spec.md --needs RUN/run-a/needs.yaml --interval 1
+0 gnd evolve from-reply RUN/run-a/model.orm.yaml RUN/run-a/round-01.reply.json --document RUN/run-a/marina-spec.md --proposal-id round-01 --actor agent:grower --at 2026-12-14T09:00:00Z --out RUN/run-a/round-01.proposal.json --round-file RUN/run-a/round-01.round.json
+0 gnd evolve preview RUN/run-a/model.orm.yaml RUN/run-a/round-01.proposal.json --workspace RUN/run-a --records RUN/run-a/records --policy additive --out RUN/run-a/round-01.preview.json
+0 gnd evolve apply RUN/run-a/model.orm.yaml RUN/run-a/round-01.proposal.json --preview RUN/run-a/round-01.preview.json --workspace RUN/run-a --records RUN/run-a/records --policy additive
+0 gnd ontology run round RUN/run-a/run.json --reply RUN/run-a/round-01.reply.json --round round-01 --proposal RUN/run-a/round-01.proposal.json --round-file RUN/run-a/round-01.round.json
+0 gnd ontology run status RUN/run-a/run.json
+1 gnd ontology run checkpoint RUN/run-a/run.json --out RUN/run-a/packet-before.json
+0 gnd ontology run decide RUN/run-a/model.orm.yaml --decisions RUN/run-a/decisions.json
+4 gnd needs check RUN/run-a/model.orm.yaml RUN/run-a/needs.yaml
+0 gnd needs review RUN/run-a/model.orm.yaml RUN/run-a/needs.yaml
+1 gnd ontology gap-report RUN/run-a/run.json
+0 gnd ontology run checkpoint RUN/run-a/run.json --out RUN/run-a/packet.json --resolutions RUN/run-a/resolutions.json --record-review
+1 gnd ontology run readiness RUN/run-a/run.json --resolutions RUN/run-a/resolutions.json
+0 gnd ontology run init RUN/run-b/run.json --model RUN/run-b/model.orm.yaml --document RUN/run-b/marina-spec.md --needs RUN/run-b/needs.yaml --interval 1
+0 gnd evolve from-reply RUN/run-b/model.orm.yaml RUN/run-b/round-01.reply.json --document RUN/run-b/marina-spec.md --proposal-id round-01 --actor agent:grower --at 2026-12-14T09:00:00Z --out RUN/run-b/round-01.proposal.json --round-file RUN/run-b/round-01.round.json
+0 gnd evolve preview RUN/run-b/model.orm.yaml RUN/run-b/round-01.proposal.json --workspace RUN/run-b --records RUN/run-b/records --policy additive --out RUN/run-b/round-01.preview.json
+0 gnd evolve apply RUN/run-b/model.orm.yaml RUN/run-b/round-01.proposal.json --preview RUN/run-b/round-01.preview.json --workspace RUN/run-b --records RUN/run-b/records --policy additive
+0 gnd ontology run round RUN/run-b/run.json --reply RUN/run-b/round-01.reply.json --round round-01 --proposal RUN/run-b/round-01.proposal.json --round-file RUN/run-b/round-01.round.json
+0 gnd ontology run status RUN/run-b/run.json
+1 gnd ontology run checkpoint RUN/run-b/run.json --out RUN/run-b/packet-before.json
+0 gnd ontology run decide RUN/run-b/model.orm.yaml --decisions RUN/run-b/decisions.json
+0 gnd needs check RUN/run-b/model.orm.yaml RUN/run-b/needs.yaml
+0 gnd needs review RUN/run-b/model.orm.yaml RUN/run-b/needs.yaml
+1 gnd ontology gap-report RUN/run-b/run.json
+0 gnd ontology run checkpoint RUN/run-b/run.json --out RUN/run-b/packet.json --resolutions RUN/run-b/resolutions.json --record-review
+0 gnd ontology run readiness RUN/run-b/run.json --resolutions RUN/run-b/resolutions.json
+4 gnd needs check RUN/run-a/model.orm.yaml RUN/questions.needs.yaml --population RUN/marina.pop.json
+0 gnd needs check RUN/run-b/model.orm.yaml RUN/questions-rows.needs.yaml --population RUN/marina.pop.json

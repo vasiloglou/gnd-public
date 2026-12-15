@@ -303,6 +303,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `time_relative_operand(constraint, fact_type) -> str \| None` | function | 1407 | The first inline clock operand, preserving the evaluator's role precedence. |
 | `constraint_variant(constraint, fact_type) -> str` | function | 1418 | Classify the evaluator's representation variant, without evaluating it. |
 
+## gnd.catalogue — `src/gnd/catalogue.py`
+Components: check.catalogue
+The catalogue of a closed list: what each allowed value means.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `type_wide_string_lists(index) -> Iterator[tuple[str, dict[str, Any], str, list[Any]]]` | function | 53 | Every type-wide value constraint on a String value type: location, rule, target, allowed. |
+| `read_lists(model) -> list[dict[str, Any]]` | function | 110 | Each type-wide String list of MODEL with what its catalogue holds. |
+| `check(model) -> tuple[int, dict[str, Any]]` | function | 155 | The catalogue report of MODEL and its exit code. |
+| `catalogue_lines(model) -> tuple[str, ...]` | function | 210 | One line per allowed value of each catalogued list, for the disclosed vocabulary block. |
+| `run(model_path) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 240 | ``gnd catalogue check MODEL``: the exit code, and the report or the reason there is none. |
+
 ## gnd.checking_service — `src/gnd/checking_service.py`
 Components: check.service
 Shared checking, admission and report orchestration below entry points.
@@ -317,7 +329,7 @@ Components: cli.dispatch
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `main(argv) -> int` | function | 627 | (no docstring) |
+| `main(argv) -> int` | function | 628 | (no docstring) |
 
 ## gnd.compiled_obligations — `src/gnd/compiled_obligations.py`
 Components: check.compiled_obligations
@@ -426,6 +438,35 @@ Read-only element coverage over models and previously emitted evidence.
 | `read_evidence_document(path, *, kind, payload_version, census_model_digest, census_model) -> tuple[…` | function | 628 | Read and validate one document as exactly the evidence kind declared. |
 | `build_coverage(model, *, model_path, experiments, check, verify, conformance, transition) -> Covera…` | function | 961 | Build one coverage view by indexing sources, then walking elements once. |
 
+## gnd.datafile — `src/gnd/datafile.py`
+Components: infra.data_file
+One guarded reader for the small data files GND takes from a host or an agent.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `DataFileError` | class(ValueError) | 18 | A data file that is too large or is not a YAML or JSON document this reader accepts. |
+| `plain(value) -> Any` | function | 22 | VALUE as plain data: the YAML reader's own scalar and container classes become the built-in ones. |
+| `parse_failures() -> tuple[type[BaseException], ...]` | function | 47 | The ways the guarded reader, or a YAML tag's constructor under it, can fail on bytes it does not accept. |
+| `parse_data(data, *, source, max_bytes) -> Any` | function | 54 | The document in DATA as plain data; raises DataFileError. |
+| `load_model_file(path) -> Any` | function | 67 | The model at PATH, composed and validated; bytes the reader cannot parse raise ModelLoadError, never another class. |
+| `read_data_file(path, *, max_bytes) -> Any` | function | 89 | The document at PATH as plain data, read under MAX_BYTES; raises DataFileError. |
+
+## gnd.decisions — `src/gnd/decisions.py`
+Components: check.decisions
+The confirmation gate: an owner's decisions on the rules an unattended root proposes.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `DecisionsError` | class(ValueError) | 65 | A decisions file, a decision log or a root this tool refuses; ``path`` locates it. |
+| `parse_decisions(document) -> dict[str, Any]` | function | 109 | The decisions in DOCUMENT, checked; raises DecisionsError. |
+| `load_decisions(path) -> dict[str, Any]` | function | 148 | The decisions file at PATH, read under the size cap; raises DecisionsError. |
+| `reviewed_paths(root) -> tuple[Path, Path]` | function | 286 | Where the reviewed model file and the decision log of ROOT live: beside it, named after it. |
+| `proposal_ids(root) -> list[dict[str, Any]]` | function | 383 | Every proposal the root at ROOT owns, standing keeps included. |
+| `root_changes(root) -> list[tuple[str, str]]` | function | 388 | The root digests each finished checkpoint of ROOT's decision log led from and to, in order. |
+| `pending_rules(root) -> list[dict[str, Any]]` | function | 407 | The proposals of the root at ROOT that await a decision: those without a standing keep. |
+| `decide(root, decisions) -> dict[str, Any]` | function | 496 | Apply the decisions file DECISIONS to the unattended root at ROOT; the report of what changed. |
+| `run(root, decisions) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 719 | ``decide`` for a command: the exit code, and the report or the reason there is none. |
+
 ## gnd.declared_adapter — `src/gnd/declared_adapter.py`
 Components: agent.declared_adapter
 Caller-selected command and one-turn OpenAI-compatible adapters.
@@ -462,7 +503,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 159 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 185 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -563,18 +604,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DerivationFinding` | class(BaseModel) | 97 | One missing or offending row in a structured derivation claim. |
-| `DerivationVerdict` | class(BaseModel) | 105 | One alethic comparison obligation for one derived fact type. |
-| `JoinDisconnectedError` | class(Exception) | 161 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 278 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2169 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2205 | (no docstring) |
-| `StructuredExtensionView` | class | 2235 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2293 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2551 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2722 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2749 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3149 | Validated effective facts for applicability, using the checker policies. |
+| `DerivationFinding` | class(BaseModel) | 98 | One missing or offending row in a structured derivation claim. |
+| `DerivationVerdict` | class(BaseModel) | 106 | One alethic comparison obligation for one derived fact type. |
+| `JoinDisconnectedError` | class(Exception) | 162 | The referenced fact types cannot be chained through shared anchor object |
+| `RelationUnavailable` | class | 279 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2192 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2228 | (no docstring) |
+| `StructuredExtensionView` | class | 2258 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2316 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2574 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2745 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2772 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3172 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -582,7 +623,19 @@ One policy walk for document-extraction fact-type scope.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `fact_type_scope(model) -> dict[str, str \| None]` | function | 18 | Classify every fact type once; ``None`` means document-extractable. |
+| `reference_owned_ids(model) -> frozenset[str]` | function | 26 | The fact types a declared reference population owns. |
+| `fact_type_scope(model) -> dict[str, str \| None]` | function | 35 | Classify every fact type once; ``None`` means document-extractable. |
+
+## gnd.gapreport — `src/gnd/gapreport.py`
+Components: check.gap_report
+The gap report of an ontology run: what a model still leaves open before it is used.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `GapReportError` | class(ValueError) | 47 | A resolutions file or a population that the gap report refuses. |
+| `parse_resolutions(document) -> dict[str, Any]` | function | 81 | DOCUMENT as checked resolutions: the kept items by kind, and a status per open question. |
+| `report(run, base, *, run_sha256, read, inside, resolutions, population) -> dict[str, Any]` | function | 262 | The gap report (``gnd-gap-report-v1``) of the checked run record RUN, whose paths are relative to BASE. |
+| `uncleared_items(report_document) -> list[str]` | function | 378 | The uncleared items of a report, each as ``kind: item``. |
 
 ## gnd.graph_snapshot — `src/gnd/graph_snapshot.py`
 Components: api.graph_paths
@@ -805,6 +858,9 @@ Shared strict reference traversal with compatibility entry points.
 | `primitive_for(object_type_id, object_types, *, variant, seen) -> str \| None` | function | 125 | Retain both predecessor variant names under the approved strict policy. |
 | `ordered_declared_roles(fact) -> Any` | function | 139 | Read authored role declarations in place, with a fresh empty fallback. |
 | `reference_fact_ids(declaration) -> Any` | function | 144 | Return the required, ordered fact IDs owned by a reference population. |
+| `named_elements(value, section)` | function | 159 | Every element of SECTION that VALUE names, under the keys that name one; descriptive keys are not read. |
+| `named_fact_types(rule) -> set[str]` | function | 177 | The fact types RULE names, under the keys the validator resolves as fact type names. |
+| `named_object_types(rule) -> set[str]` | function | 182 | The object types RULE names, under the keys the validator resolves as object type names. |
 
 ## gnd.model_verbalization — `src/gnd/model_verbalization.py`
 Components: model.verbalization
@@ -818,6 +874,20 @@ Deterministic, complete stakeholder verbalization of an ORM model.
 | `RuleVerbalization` | class | 760 | One derived fact type's rule, rendered or reported as not renderable. |
 | `check_fact_type_selection(fact_types) -> None` | function | 769 | The one argument check for a fact-type selection: None or a list or tuple of str. |
 | `render_rule_verbalizations(model, *, fact_types) -> tuple[RuleVerbalization, ...]` | function | 778 | Render each selected derived fact type's rule in stable id order. |
+
+## gnd.needs — `src/gnd/needs.py`
+Components: check.needs_round_trip
+Typed needs files and the round-trip check of a need's binding.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `NeedsError` | class(ValueError) | 41 | A needs file this reader refuses, with the JSON path of the fault. |
+| `parse_needs(document) -> dict[str, Any]` | function | 148 | The needs file DOCUMENT holds, checked whole; raises NeedsError. |
+| `check_need(shape, need, needs, evaluate, *, skip, protected, evaluate_clause) -> dict[str, Any]` | function | 902 | One need's report. EVALUATE maps rows to the binding's rows, or to a reason string. |
+| `load_needs(path) -> dict[str, Any]` | function | 1025 | The needs file at PATH, read under the size cap; raises NeedsError. |
+| `check(model, needs, *, population) -> tuple[dict[str, Any], int]` | function | 1037 | The round-trip report for the needs file NEEDS over MODEL, and its exit code. |
+| `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1209 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
+| `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1269 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
 
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
@@ -905,8 +975,8 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `accepts_population_scalar(primitive, value) -> bool` | function | 224 | Test a value against a declared scalar population wire type. |
-| `population_validate(doc, model) -> list[ValidationIssue]` | function | 629 | Run every layer-2 rule over a parsed population document, given a model. |
-| `composite_population_shape(doc, model)` | function | 637 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
+| `population_validate(doc, model) -> list[ValidationIssue]` | function | 630 | Run every layer-2 rule over a parsed population document, given a model. |
+| `composite_population_shape(doc, model)` | function | 638 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process
@@ -1052,6 +1122,22 @@ Halpin's relational mapping (Rmap) of a loaded GND model.
 | `name_foreign_keys(references) -> dict[str, tuple[ForeignKey, ...]]` | function | 866 | Name each table's foreign keys, given as (columns, target table, target columns). |
 | `map_model(model, *, variant) -> RelationalSchema` | function | 893 | Map one loaded model to its relational schema; never raises for an admitted model. |
 | `dispositions(model, schema) -> tuple[Disposition, ...]` | function | 898 | Exactly one row per fact type and per constraint: carried (where) or unmapped (why). |
+
+## gnd.runrecord — `src/gnd/runrecord.py`
+Components: check.run_record
+The record of an ontology run: its documents, its rounds and its checkpoints.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `RunError` | class(ValueError) | 56 | A run record, or a step on one, that is refused. |
+| `parse_run(document) -> dict[str, Any]` | function | 128 | DOCUMENT as a checked run record; raises RunError naming the first key it refuses. |
+| `load_run(path) -> tuple[dict[str, Any], bytes]` | function | 248 | The checked run record at PATH and its bytes. |
+| `init(run_path, *, model, documents, interval, needs, document_type) -> dict[str, Any]` | function | 292 | Write a new run record at RUN_PATH for MODEL over DOCUMENTS, in order. |
+| `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 448 | Record one round of the run from its REPLY; returns the round as recorded. |
+| `status(run_path) -> dict[str, Any]` | function | 571 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
+| `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 630 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports) -> tup…` | function | 729 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 784 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem
@@ -1529,10 +1615,10 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `reading_text(reading) -> str` | function | 19 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
-| `exact_reading_key(fact) -> tuple[str, tuple[str, ...]]` | function | 39 | The published forward reading and its ordered role-player IDs. |
-| `reading_collisions(model, *, before, renames)` | function | 46 | Group distinct IDs by exact reading and partition members by prior key. |
-| `render_verbalization(model) -> str` | function | 134 | The constraint-blind verbalization document for ``model``. |
+| `reading_text(reading) -> str` | function | 20 | A reading with placeholders instantiated as type names — ``{X}`` becomes |
+| `exact_reading_key(fact) -> tuple[str, tuple[str, ...]]` | function | 40 | The published forward reading and its ordered role-player IDs. |
+| `reading_collisions(model, *, before, renames)` | function | 47 | Group distinct IDs by exact reading and partition members by prior key. |
+| `render_verbalization(model) -> str` | function | 139 | The constraint-blind verbalization document for ``model``. |
 
 ## gnd.yaml_comments — `src/gnd/yaml_comments.py`
 Components: infra.yaml_comments

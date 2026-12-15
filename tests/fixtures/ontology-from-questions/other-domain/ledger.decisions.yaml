@@ -1,0 +1,16 @@
+# Made-up decisions on the three rules the shipped unattended ledger models
+# propose (tests/fixtures/unattended/conforming.orm.yaml and
+# tests/fixtures/unattended-model-growth/ug3/models/rounds.orm.yaml). The test
+# writes the root's digest in place of the zeros.
+format: gnd-decisions-v1
+root_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+decisions:
+  - rule: {host: order_placed_by_customer, type: uniqueness}
+    decision: confirm
+    modality: alethic
+  - rule: {type: mandatory, role: customer}
+    decision: keep
+    reason: "a customer may be listed before their first order"
+  - rule: {type: mandatory, role: order}
+    decision: reject
+    reason: "two sampled rows are not enough"

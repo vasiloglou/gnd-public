@@ -1,0 +1,26 @@
+{
+  "population": {
+    "model": "../vocabulary.orm.yaml",
+    "model_id": "urn:example:question-spec",
+    "source": "fixture",
+    "covers": [
+      "measure_has_definition"
+    ]
+  },
+  "facts": {
+    "measure_has_definition": [
+      {
+        "measure": "revenue",
+        "definition": "income from the sale of goods and services in the period, net of discounts and sales taxes"
+      },
+      {
+        "measure": "operating_profit",
+        "definition": "revenue less operating costs, after exceptional items and before finance costs and tax"
+      },
+      {
+        "measure": "profit_for_period",
+        "definition": "profit after finance costs and tax, for the whole group"
+      }
+    ]
+  }
+}

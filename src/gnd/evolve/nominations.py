@@ -42,6 +42,20 @@ class Citation(_Record):
     span: Span | None = None
 
 
+class Passage(_Record):
+    bearing: Literal["supports", "conflicts"]
+    span: Span
+
+
+class MissingEntity(_Record):
+    """A reviewer's proposal that the model lacks an entity type, with the passages that say so."""
+
+    id: Text
+    rationale: Text
+    roles: list[Text] = Field(min_length=1)
+    evidence: list[Passage] = Field(min_length=1)
+
+
 class Assessment(_Record):
     members: list[Text] = Field(min_length=2)
     relation: Literal["equivalent", "subtype", "overlap", "distinct", "uncertain"]
@@ -65,18 +79,49 @@ def read_input(path, max_bytes):
         raise
 
 
-def read_nominations(path, model_sha256):
+def read_nomination_file(path, model_sha256):
+    """The groups and the missing-entity proposals of a nomination file bound to MODEL_SHA256."""
     raw, _ = read_input(path, input_policy.MAX_BYTES)
     data = input_policy.loads(raw)
-    if (not isinstance(data, dict) or set(data) != {"version", "model_sha256", "groups"}
+    required = {"version", "model_sha256", "groups"}
+    if (not isinstance(data, dict) or not required <= set(data) <= required | {"missing_entities"}
             or type(data["version"]) is not int or data["version"] != 1
-            or not isinstance(data["groups"], list)):
+            or not isinstance(data["groups"], list)
+            or not isinstance(data.get("missing_entities", []), list)):
         raise ValueError("invalid nomination envelope")
     if not is_sha256_hex(data["model_sha256"]):
         raise ValueError("invalid nomination model digest")
     if data["model_sha256"] != model_sha256:
         raise ValueError("stale nomination model digest")
-    return data["groups"]
+    return data["groups"], data.get("missing_entities", [])
+
+
+def read_nominations(path, model_sha256):
+    return read_nomination_file(path, model_sha256)[0]
+
+
+KEEPS_FORMAT = "gnd-finder-keeps-v1"
+MAX_KEEPS = 4096
+
+
+def read_keeps(path):
+    """The reviewed keeps of a ``gnd-finder-keeps-v1`` file: group id, evidence digest and reason."""
+    raw, _ = read_input(path, input_policy.MAX_BYTES)
+    data = input_policy.loads(raw)
+    if (not isinstance(data, dict) or set(data) != {"format", "keeps"} or data["format"] != KEEPS_FORMAT
+            or not isinstance(data["keeps"], list) or len(data["keeps"]) > MAX_KEEPS):
+        raise ValueError("invalid keeps envelope")
+    keeps = []
+    for entry in data["keeps"]:
+        if (not isinstance(entry, dict) or set(entry) != {"group_id", "evidence_sha256", "reason"}
+                or not is_sha256_hex(entry["group_id"]) or not is_sha256_hex(entry["evidence_sha256"])
+                or not isinstance(entry["reason"], str) or not entry["reason"].strip()):
+            raise ValueError("invalid keep: a keep has a group_id, an evidence_sha256 and a reason")
+        _writable(entry["reason"], "a keep")
+        keeps.append(dict(entry))
+    if len({keep["group_id"] for keep in keeps}) != len(keeps):
+        raise ValueError("invalid keeps: a group is kept once")
+    return keeps
 
 
 def located_spans(provenance, charge=None):
@@ -145,6 +190,12 @@ def _descendant_witnesses(children, ancestor, allowance):
 def _connection(member, key, objects, roles, children, paths, allowance):
     if member == key:
         return {"self": member}
+    if member not in objects:
+        # A fact type is cited by its own passages or by those of a type that plays one of its roles.
+        played = sorted(role for role, player in roles.get(member, {}).items() if player == key)
+        if not played:
+            raise ValueError("cited declaration has no structural connection to member")
+        return {"role_player": {"roles": played}}
     if key in objects and member in (objects[key].get("subtype_of") or ()):
         return {"subtype": [key, member]}
     if key in objects and key in (objects[member].get("subtype_of") or ()):
@@ -253,7 +304,8 @@ def citation_resolver(model, required, allowance):
     return resolve
 
 
-def resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence=False):
+def resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence=False, facts=frozenset()):
+    """FACTS, when given, are the fact type ids a group may name instead of object types."""
     assessed = set()
     result = []
     for data in groups:
@@ -263,12 +315,17 @@ def resolve_groups(groups, objects, foreign, resolve, *, allow_value_equivalence
             fields = ", ".join(".".join(map(str, e["loc"])) for e in error.errors(include_input=False)[:4])
             raise ValueError(f"invalid nomination group or citation fields: {fields}") from error
         members = frozenset(group.members)
+        of_facts = bool(members) and not members & objects.keys() and members <= facts
         if (len(members) != len(group.members) or members in assessed
-                or (len(members) != 2 and group.relation != "equivalent")):
+                or (len(members) != 2 and group.relation != "equivalent" and not of_facts)
+                or (of_facts and group.relation == "subtype")):
             raise ValueError("duplicate or invalid nomination members")
-        if members - objects.keys():
+        if of_facts:
+            kinds = {"entity"}
+        elif members - objects.keys():
             raise ValueError("unknown nominated object")
-        kinds = {objects[m].get("kind") for m in members}
+        else:
+            kinds = {objects[m].get("kind") for m in members}
         if kinds != {"entity"}:
             if not allow_value_equivalence:
                 raise ValueError("a nominated member is not an entity")
@@ -303,9 +360,75 @@ def resolve_assessments(model, groups, document_paths, admission_limit):
     resolver = citation_resolver(model, required, allowance)
     objects = ModelIndex.for_model(model).object_types_by_id()
     foreign = {r.element_id for r in model._provenance if r.origin != "model"}
-    claims = resolve_groups(groups, objects, foreign, resolver)
+    facts = frozenset(ModelIndex.for_model(model).role_object_types())
+    claims = resolve_groups(groups, objects, foreign, resolver, facts=facts)
     _verify_documents(sorted(required), tuple(document_paths))
     return claims, admission_limit - allowance[0]
+
+
+def _id_of(element):
+    return element.get("id") if isinstance(element, dict) else getattr(element, "id", None)
+
+
+def _writable(text, what):
+    """Refuse TEXT the finder could not write out again: its output is UTF-8."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(f"{what} holds text that UTF-8 cannot write") from None
+
+
+def resolve_missing_entities(model, proposals, document_paths):
+    """Check each missing-entity proposal and locate its passages in the given documents.
+
+    The id must be new to the model, a role is named once, and every span must
+    lie inside a document of DOCUMENT_PATHS with that digest. The result
+    carries each passage's excerpt digest.
+    """
+    if not proposals:
+        return []
+    index = ModelIndex.for_model(model)
+    # One id namespace holds object types, fact types, operations and the ids constraints carry.
+    taken = {*index.object_types_by_id(), *(row.get("id") for row in index.iter_fact_types_shared()),
+             *(rule.get("id") for _ref, rule, _host in index.iter_constraints_shared()),
+             *(_id_of(operation) for operation in getattr(model, "operations", None) or ())}
+    texts = {}
+    for path in document_paths:
+        raw, stamp = read_input(path, input_policy.MAX_BYTES)
+        texts[stamp.sha256] = canonical_document_text(raw)
+    seen = set()
+    result = []
+    for data in proposals:
+        try:
+            proposal = MissingEntity.model_validate(data)
+        except ValidationError as error:
+            fields = ", ".join(".".join(map(str, e["loc"])) for e in error.errors(include_input=False)[:4])
+            raise ValueError(f"invalid missing-entity proposal fields: {fields}") from error
+        if proposal.id in taken or proposal.id in seen:
+            raise ValueError("a missing-entity proposal names an id the model or the file already has")
+        if len(set(proposal.roles)) != len(proposal.roles) or not proposal.rationale.strip():
+            raise ValueError("a missing-entity proposal needs a reason and names each role once")
+        if proposal.id != proposal.id.strip() or any(not role.strip() for role in proposal.roles):
+            raise ValueError("a missing-entity proposal's id and roles are names, not blank or padded text")
+        for text in (proposal.id, proposal.rationale, *proposal.roles):
+            _writable(text, "a missing-entity proposal")
+        seen.add(proposal.id)
+        passages = {}
+        for passage in proposal.evidence:
+            span = passage.span
+            text = texts.get(span.document_sha256)
+            if text is None:
+                if not document_paths:
+                    raise FileNotFoundError(f"cited document is missing: {span.document_sha256}")
+                raise ValueError(f"cited document digest unavailable: {span.document_sha256}")
+            if not span.start < span.end <= len(text):
+                raise ValueError("a missing-entity passage does not locate in its document")
+            entry = {"bearing": passage.bearing,
+                     "span": {**span.model_dump(), "excerpt_sha256": sha256_hex(text[span.start:span.end].encode("utf-8"))}}
+            passages[canonical_json_bytes(entry)] = entry
+        result.append({"id": proposal.id, "rationale": proposal.rationale, "roles": list(proposal.roles),
+                       "evidence": [passages[key] for key in sorted(passages)]})
+    return result
 
 
 def nomination_schema(inventory):
@@ -345,10 +468,29 @@ def nomination_schema(inventory):
             group["allOf"] = [{"if": {"properties": {"members": {"contains": {"enum": values}}}},
                                "then": {"properties": {"members": {"items": {"enum": values}},
                                                        "relation": {"const": "equivalent"}}}}]
-    groups = {"type": "array", "items": group}
-    if not eligible["root"] or len(allowed) < 2:
-        groups["maxItems"] = 0
     multi = inventory.get("schema_version") == 2
+    facts = [] if multi else sorted(row["id"] for row in inventory["inventory"] if row["kind"] == "fact")
+    own_facts = [] if multi else [row["id"] for row in inventory["inventory"]
+                                  if row["kind"] == "fact" and row["root_owned"]]
+    entity_group = bool(eligible["root"]) and len(allowed) >= 2
+    fact_group = bool(own_facts) and len(facts) >= 2
+    if fact_group:
+        # A group names object types, or fact types with any relation but subtype; never both.
+        of_facts = {"properties": {"members": {"items": {"enum": facts}},
+                                   "relation": {"enum": ["equivalent", "overlap", "distinct", "uncertain"]}}}
+        of_objects = {"properties": {"members": {"items": {"enum": allowed}}}}
+        group["properties"]["members"]["items"].pop("enum", None)
+        definitions["Citation"]["properties"]["member"]["enum"] = sorted({*allowed, *facts})
+        group["anyOf"] = [of_facts, *([of_objects] if entity_group else [])]
+    groups = {"type": "array", "items": group}
+    if not entity_group and not fact_group:
+        groups["maxItems"] = 0
+    extra = {}
+    if not multi:
+        entity = MissingEntity.model_json_schema()
+        for name, definition in entity.pop("$defs").items():
+            definitions.setdefault(name, definition)
+        extra = {"missing_entities": {"type": "array", "items": entity}}
     binding = "subject" if multi else "model_sha256"
     return {
         "$defs": definitions,
@@ -356,5 +498,5 @@ def nomination_schema(inventory):
         "additionalProperties": False,
         "required": ["version", binding, "groups"],
         "properties": {"version": {"const": 2 if multi else 1}, binding: {"const": inventory[binding]},
-                       "groups": groups},
+                       "groups": groups, **extra},
     }

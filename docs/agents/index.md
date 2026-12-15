@@ -43,6 +43,7 @@ For an existing repository moving to the goal-based skills, start with `gnd-migr
 | Check a generated project against its model | `gnd-conformance` | `conformance.json` evidence | `gnd conformance` | 0 aligned, 13 drift |
 | Run a bounded agent session until the checker accepts | `gnd-dev-session` | `SPEC.md`, `session.contract.json`, conclusions | `gnd exp run`, `gnd exp close` | 0 accepted, 15 not accepted, 14 open |
 | Change a rule, rename or delete an element | `gnd-model-evolve` | `proposal.json` | `gnd evolve preview`, `apply` | 13 published but a project drifts |
+| Turn a set of questions into a typed specification | `gnd-question-spec` | needs file, closed vocabularies with a catalogue | `gnd needs check`, `gnd catalogue check`, `gnd needs review` | 0 complete, 1 a need fails or a value is outside its list |
 | Extract facts from a document | `gnd-extract` | `extracted.population.json` + sidecar | `gnd verify` | 0–4 verdict bands |
 | Render a document from facts | `gnd-render-doc` | `document.md` + manifest | `gnd doccheck` | 0 obligations met |
 | Judge whether induced fact types duplicate existing ones | `gnd-judge-fact-types` | `duplicates` judgements file | `gnd discover --duplicate-judgements`, `gnd evolve preview` | 3 a refused verdict |

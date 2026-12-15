@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "run_sha256": "6ed48ddcf080175b25e7d657433fc3a5c4ae9737f75854b1176df70d803a1fb1",
+  "summary": "Three of six seats returned schema-valid responses (codex, qwen, kimi; kimi's response is incomplete). claude and glm were not installed and gemini exited nonzero. All three asked for revision. Each confirmed the dependency graph is acyclic, every group is closed under its dependencies and each finding has an owning phase. Two concerns are agreed: the ruled document-link item has no gate, and several gates name no exit code or exact count. Six divergent concerns tighten individual gates.",
+  "agreed_concerns": [
+    {
+      "group_id": "A-document-link",
+      "severity": "high",
+      "title": "The ruled document-link item has no deliverable or gate",
+      "summary": "Question 17's accepted answer puts figures with no document link in OQ2b's gap report, but OQ2b's deliverable, gate and the obligations table do not carry it.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-DOCUMENT-LINK"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "q17-document-link-ruling-unabsorbed"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "group_id": "B-exit-codes",
+      "severity": "medium",
+      "title": "Several gates name no exit code or exact count",
+      "summary": "OQ1b's catalogue check defers its exit code; the OQ3c, OQ2d, OQ3d and OQ4b gates state no exit code or exact expected count.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-ACCEPTANCE-SCORES"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq1b-catalogue-exit-code-open"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1b-catalogue-gate-no-exit-code"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "kimi"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "OQ-C4-ITEMS"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "OQ-C3-DECISIONS"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "OQ-C1-JOIN"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "OQ-C2-METADATA"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "OQ-C7A-TYPES"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "oq2c-decision-file-b9-gate"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Carry the document-link item into OQ2b",
+      "action": "Add figures with no document link to OQ2b's deliverable, gate and the obligations table, with an exact count before repair and zero after.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-DOCUMENT-LINK"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "q17-document-link-ruling-unabsorbed"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-DOCUMENT-LINK",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "q17-document-link-ruling-unabsorbed",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "State exit codes and counts on every gate",
+      "action": "Give OQ1b's catalogue check a pass condition for each branch of question 6, and give the OQ3c, OQ2d, OQ3d and OQ4b gates exit codes and exact counts from the ledger.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-ACCEPTANCE-SCORES"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq1b-catalogue-exit-code-open"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1b-catalogue-gate-no-exit-code"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-ACCEPTANCE-SCORES",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq1b-catalogue-exit-code-open",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "oq1b-catalogue-gate-no-exit-code",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Cover every C4 item kind in OQ2b's gate",
+      "action": "Plant unconstrained fact types and needs whose figure lacks a measure, with exact counts before and after repair.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C4-ITEMS"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C4-ITEMS",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "Prove the whole confirmation workflow in OQ2c",
+      "action": "One made-up rule per decision, exact reviewed-file contents and proposal links, the digest pin, and a hostile decision file at exit 3 with a time-bound test.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C3-DECISIONS"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq2c-decision-file-b9-gate"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C3-DECISIONS",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "oq2c-decision-file-b9-gate",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen"
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "Add a disconnected-join case to OQ2a",
+      "action": "A made-up binding whose join is not connected, reported by that failure name at exit 1.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C1-JOIN"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C1-JOIN",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Check every catalogue field in OQ1b",
+      "action": "Assert the rendered definition, aliases, exclusions and example for every allowed value.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C2-METADATA"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C2-METADATA",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Cover each Date and DateTime pair in OQ1c",
+      "action": "Exact results and exits for min and max over Date and DateTime.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C7A-TYPES"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "OQ-C7A-TYPES",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ]
+    }
+  ]
+}

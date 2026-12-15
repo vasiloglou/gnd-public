@@ -1,0 +1,3558 @@
+{
+ "schema_version": 1,
+ "reason": "The needs-file reader and its round-trip check (gnd.needs), the catalogue reader (gnd.catalogue), the data-file reader (gnd.datafile) and the confirmation gate (gnd.decisions, gnd.commands.ontology) read a needs document, made-up rows, a report entry, a decisions document, a decision log or a section of the authored root by key; each difference is such a lookup, a local table or a type annotation. Model queries in them go through ModelIndex.",
+ "predecessor": "tests/fixtures/souffle_integer/dynamic-query-successor.json",
+ "predecessor_sha256": "2e7c34dfb579a5bdcb1d1657366d342e6d9c617446662d6d34ffa9c79a94b867",
+ "removed": [
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "buckets['role-players', kind, role_player_signature(roles)]",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "Decision",
+   "Literal['leave', 'merge', 'demote-to-row', 'link-subtype']",
+   1
+  ],
+  [
+   "src/gnd/extract/guidelines.py",
+   "_type_wide_string_lists",
+   "Iterator[tuple[str, dict[str, Any], str, list[Any]]]",
+   1
+  ],
+  [
+   "src/gnd/extract/guidelines.py",
+   "_type_wide_string_lists",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/extract/guidelines.py",
+   "_type_wide_string_lists",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/extract/guidelines.py",
+   "_type_wide_string_lists",
+   "tuple[str, dict[str, Any], str, list[Any]]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/catalogue.py",
+   "<module>",
+   "Final[dict[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "<module>",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_catalogue_fact_types",
+   "dict[str, dict[str, list[tuple[str, str, str]]]]",
+   2
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_catalogue_fact_types",
+   "dict[str, list[tuple[str, str, str]]]",
+   2
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_catalogue_fact_types",
+   "list[tuple[str, str, str]]",
+   2
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_catalogue_fact_types",
+   "tuple[str, str, str]",
+   2
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_protected_roles",
+   "frozenset[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_protected_roles",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_reference_rows",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_reference_rows",
+   "dict[str, list[dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "_reference_rows",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "catalogue_lines",
+   "entry['entries'].get(value, {})",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "catalogue_lines",
+   "held.get(field, [])",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "catalogue_lines",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "FIELDS[field]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "counts.get(entry['outcome'], 0)",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "entry['entries'].get(value, {})",
+   2
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "entry['entries'].get(value, {}).get(field, [])",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "list[dict[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "listed[entry['object_type']]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "check",
+   "tuple[int, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "catalogues.get(target, {})",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "dict[str, dict[str, list[str]]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "dict[str, list[str]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "row.get(field_role)",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "row.get(value_role)",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "read_lists",
+   "rows.get(fact_type, ())",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "run",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "run",
+   "tuple[int, dict[str, Any] | None, str | None]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "type_wide_string_lists",
+   "Iterator[tuple[str, dict[str, Any], str, list[Any]]]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "type_wide_string_lists",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "type_wide_string_lists",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/catalogue.py",
+   "type_wide_string_lists",
+   "tuple[str, dict[str, Any], str, list[Any]]",
+   1
+  ],
+  [
+   "src/gnd/commands/ontology.py",
+   "handle",
+   "{'init': lambda: {'run': args.run, 'model': args.model, 'documents': args.document, 'interval': args.interval, 'needs': args.needs, 'document_type': args.document_type}, 'round': lambda: {'run': args.run, 'reply': args.reply, 'round_id': args.round_id, 'proposal': args.proposal, 'round_file': args.round_file, 'rerun_of': args.rerun_of, 'amended_document': args.amended_document, 'amends': args.amends}, 'status': lambda: {'run': args.run}, 'checkpoint': lambda: {'run': args.run, 'out': args.out, 'resolutions': args.resolutions, 'population': args.population, 'keeps': args.keeps, 'nominations': args.nominations, 'documents': args.document, 'record_review': args.record_review}, 'readiness': lambda: {'run': args.run, 'resolutions': args.resolutions, 'population': args.population, 'keeps': args.keeps, 'nominations': args.nominations, 'documents': args.document, 'kind_reports': args.kind_report}}[action]",
+   1
+  ],
+  [
+   "src/gnd/datafile.py",
+   "parse_failures",
+   "tuple[type[BaseException], ...]",
+   1
+  ],
+  [
+   "src/gnd/datafile.py",
+   "parse_failures",
+   "type[BaseException]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_Rule",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_Rule",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_State",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_bytes",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_choice",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_claim",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_closure",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_closure",
+   "players.get(name, {})",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_closure",
+   "set[str]",
+   4
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_closure",
+   "tuple[set[str], set[str]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_closure",
+   "value_types.get(name)",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_closure",
+   "value_types[name]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_confirmed",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_described",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_mapping",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_mapping",
+   "f'has the unknown key {unknown[0]!r}'[:200]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_mapping",
+   "tuple[str, ...]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_matching",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_matching",
+   "dict[str, list[_Rule]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_matching",
+   "entries[0].rule[key]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_matching",
+   "list[_Rule]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_own_include",
+   "checkpoints[-1]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_own_include",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_own_rules",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_own_rules",
+   "hashlib.sha256(entry.identity.encode('utf-8', 'surrogatepass')).hexdigest()[:16]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_own_rules",
+   "list[_Rule]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_parse_log",
+   "checkpoint[key]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_parse_log",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_parsed_log",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_pending",
+   "dict[str, list[_Rule]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_pending",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_pending",
+   "kept.get(proposal)",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_pending",
+   "list[_Rule]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_proposed",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_proposed",
+   "dict[str, list[_Rule]]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_proposed",
+   "list[_Rule]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_publish",
+   "list[tuple[Path, bytes, bytes | None]]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_publish",
+   "tuple[Path, bytes, bytes | None]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_read_state",
+   "log['checkpoints'][-1]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_read_state",
+   "log['checkpoints'][:-1]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_reviewed_rules",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_reviewed_rules",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_section",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_section",
+   "document.get(key)",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_section",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_standing_keeps",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_standing_keeps",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_standing_keeps",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_validate_staged",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_validate_staged",
+   "list[Path]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "grouped[proposal]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "list[tuple[_Rule, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "reviewed_facts[entry.host]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "tuple[_Rule, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "load_decisions",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "parse_decisions",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "pending_rules",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "pending_rules",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "proposal_ids",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "proposal_ids",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "reviewed_paths",
+   "name[:-len(suffix)]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "reviewed_paths",
+   "tuple[Path, Path]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "root_changes",
+   "list[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "root_changes",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "run",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "run",
+   "tuple[int, dict[str, Any] | None, str | None]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_add",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_checked",
+   "issues[:5]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_constraint",
+   "BASIS_SOURCE[entry['basis']]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_constraint",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_elements",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_elements",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_elements",
+   "model.get(collection, [])",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_named",
+   "clause.get(key, [])",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_named",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_named",
+   "entry[key]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_named",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_quoted",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_quoted",
+   "tuple[str, ...]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_restated",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_restated",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "_roles",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "admitted",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "admitted",
+   "known[collection]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "build",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "build",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "build",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "build",
+   "tuple[EvolutionProposal, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "gap_of",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "linked",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "linked",
+   "list[tuple[dict[str, Any], dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "linked",
+   "tuple[dict[str, Any], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "locate",
+   "list[int]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "locate",
+   "tuple[int, int]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "parse_reply",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "parse_reply",
+   "document.get(key, [])",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "parse_reply",
+   "entry[key]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "parse_reply",
+   "reply[key]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "read_reply",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "read_reply",
+   "tuple[dict[str, Any], str]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "round_file",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "round_file",
+   "log['reused'][collection]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "run",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "run",
+   "tuple[int, dict[str, Any] | None, str]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "span",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "span",
+   "self.text[start:end]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "(known or {}).get(collection, set())",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "dict[str, Any]",
+   10
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "dict[str, list[dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "dict[str, list[tuple[dict[str, Any], dict[str, Any]]]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "existing[subtype]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "known[collection]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "list[EvolutionOperation]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "list[dict[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "list[tuple[dict[str, Any], dict[str, Any]]]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "own[collection]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "tuple[EvolutionOperation, ...]",
+   1
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "tuple[dict[str, Any], dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/discover/from_reply.py",
+   "translate",
+   "tuple[tuple[EvolutionOperation, ...], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_contained_parts",
+   "by_signature[part]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_contained_parts",
+   "by_signature[signature]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_contained_parts",
+   "own[player]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_contained_parts",
+   "shorter[len(signature)]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_contained_parts",
+   "shorter[length]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_contained_parts",
+   "wholes[part]",
+   2
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_joined",
+   "sets[find(member)]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_sub_multisets",
+   "counts[position + 1:]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_substitution_pairs",
+   "buckets[key, slot]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "_substitution_pairs",
+   "buckets[key, slot].get(player)",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "buckets['role-players', kind, signatures[identifier]]",
+   2
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "found[pair]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "objects[entity]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "reviewed.get(group['group_id'])",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "shape_groups[shape]",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "shape_of.get(witness[side])",
+   1
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "signatures[identifier]",
+   2
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "discover_candidates",
+   "witness[side]",
+   2
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "emit",
+   "groups[-1]",
+   4
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "find",
+   "parent[member]",
+   3
+  ],
+  [
+   "src/gnd/evolve/candidates.py",
+   "find",
+   "parent[parent[member]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "Decision",
+   "Literal['leave', 'merge', 'demote-to-row', 'link-subtype', 'restructure']",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "_step_locked",
+   "summary['introduced'][:1]",
+   1
+  ],
+  [
+   "src/gnd/evolve/consolidation.py",
+   "journal_entries",
+   "entry.get(key)",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "MissingEntity",
+   "list[Passage]",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "MissingEntity",
+   "list[Text]",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "Passage",
+   "Literal['supports', 'conflicts']",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "_connection",
+   "roles.get(member, {})",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "resolve_missing_entities",
+   "error.errors(include_input=False)[:4]",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "resolve_missing_entities",
+   "passages[key]",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "resolve_missing_entities",
+   "text[span.start:span.end]",
+   1
+  ],
+  [
+   "src/gnd/evolve/nominations.py",
+   "resolve_missing_entities",
+   "texts.get(span.document_sha256)",
+   1
+  ],
+  [
+   "src/gnd/evolve/policy.py",
+   "_constraint_modify_detail",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/evolve/policy.py",
+   "_spans_follow_documents",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "Restructure",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "Restructure",
+   "tuple[Rewire, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "Restructure",
+   "tuple[dict[str, Any], ...]",
+   3
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "Restructure",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_computed",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_elements",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_elements",
+   "document.get(collection)",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_elements",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_readers",
+   "dict[Any, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_readers",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_readers",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_rules",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_rules",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_spans",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "_spans",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "dict[bytes, Any]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "dict[str, list[Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "facts[entry.fact_type]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "facts[name]",
+   2
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "list[Any]",
+   3
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "list[EvolutionOperation]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "passages.get(introduced, ())",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "rule[key]",
+   2
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/evolve/restructure.py",
+   "build",
+   "tuple[EvolutionProposal, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/extraction_scope.py",
+   "reference_owned_ids",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "__init__",
+   "dict[str, list[set[str]]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "__init__",
+   "list[set[str]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "__init__",
+   "set[str]",
+   3
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_closed",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_closed",
+   "tuple[str, ...]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "dict[str, list[dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "row[other]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "row[others[0]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "row[role]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "rows[name]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_collisions",
+   "view.unique_roles.get(name, [])",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_entries",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_item",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "dict[str, set[str]]",
+   4
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "head[role]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "need['part_roles'].get(part['name'], part['name'])",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "parts_of.get(term, set())",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "parts_of[term]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "roles.get(role)",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "set[str]",
+   7
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "term[1:]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "types[term]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_need_facts",
+   "view.players.get(atom['fact_type'], {})",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_population_rows",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_population_rows",
+   "dict[str, list[dict[str, Any]]]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "_population_rows",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "asserted",
+   "self.fact_types[identifier]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "kind",
+   "self.objects.get(identifier, {})",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "parse_resolutions",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "parse_resolutions",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "parse_resolutions",
+   "dict[tuple[str, int], dict[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "parse_resolutions",
+   "dict[tuple[str, str], str]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "parse_resolutions",
+   "tuple[str, int]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "parse_resolutions",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "dict[str, dict[str, list[str]]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "dict[str, list[str]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "dict[str, set[str]]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "kinds[kind]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "resolved['kept'].get((kind, item['item']))",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "resolved['open_questions'].get((item['round'], item['question']))",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "report",
+   "view.players.get(fact_type, {})",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "spans",
+   "self.objects.get(identifier, {})",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "spans",
+   "set[tuple[Any, ...]]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "spans",
+   "tuple[Any, ...]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "uncleared_items",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/gapreport.py",
+   "uncleared_items",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/model_queries.py",
+   "named_elements",
+   "_NAMES[section]",
+   1
+  ],
+  [
+   "src/gnd/model_queries.py",
+   "named_fact_types",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/model_queries.py",
+   "named_object_types",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "dict[str, dict]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "dict[str, list[dict]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "dict[str, list[list]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "dict[str, list[tuple[str, ...]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "dict[str, list]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "dict[tuple[str, str], list[list]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "list[dict]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "list[list]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "list[tuple[str, ...]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "__init__",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_atoms",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_atoms",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_bound_rows",
+   "bind[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_bound_rows",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "_bound_rows",
+   "instance['values'][roots[role]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_bound_rows",
+   "list[tuple[str, dict[str, Any], dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_bound_rows",
+   "roots[role]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_bound_rows",
+   "tuple[str, dict[str, Any], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "dict[str, Any]",
+   4
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "dict[tuple, tuple[dict[str, Any], dict[str, Any] | None]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "kept[role]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "kept_roots[role]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "roots[role]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "row[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "shape.keys.get(fact_type, ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "tuple[dict[str, Any], dict[str, Any] | None]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_chase",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_clause",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_clause",
+   "test[key]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_constants",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "clause['head'][role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "clauses[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "dict[tuple, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "dict[tuple, tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "held[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "merged[target]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "need['part_roles'].get(name, name)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_fact_types",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_fact_types",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_fit",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "candidates.get(name, set())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "dict[str, set[str]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "dict[str, str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "need['head_types'].get(name)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "players[term]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_head_types",
+   "shape.roles(atom['fact_type'])[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_held",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_held",
+   "dict[tuple[str, str], set[str]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_held",
+   "parts[term]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_held",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_held",
+   "tuple[str, str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "frozenset[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "players[role]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "values[term]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_is_neighbour",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_is_neighbour",
+   "mine[key]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_is_neighbour",
+   "theirs[key]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_mapping",
+   "tuple[str, ...]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[str, Any]",
+   9
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[tuple, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[tuple, list[tuple]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[tuple, tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "first.get(atom['fact_type'])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "list[tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "match['bind'][role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "tuple[list[dict[str, Any]], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_names",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_optional",
+   "container[key]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_names",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_names",
+   "dict[str, list[str]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_names",
+   "list[str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_variables",
+   "clause['head'].get(need['part_roles'].get(part['name'], part['name']))",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_variables",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_variables",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_part_variables",
+   "need['part_roles'].get(part['name'], part['name'])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_population",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "_population",
+   "dict[str, list[dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_population",
+   "facts[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_population",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_population",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_population",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_reference_rows_fit",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_reference_rows_fit",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_reference_rows_fit",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "[span for name in sorted(shape.spans) for span in shape.spans[name]][:1]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "clause.get(key, ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "shape.spans.get(name, ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "shape.spans[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_root",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_root",
+   "link[variable]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_rows",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_rows",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_rows",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_scalar_key",
+   "tuple[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "dict[str, list[str]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "groups[index + 1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "list[str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "players[variables[part['name']]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "shape.roles(atom['fact_type'])[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_static",
+   "variables[part['name']]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_substituted",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "_terms",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_terms_of",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_terms_of",
+   "term[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unbound",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unbound",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unbound",
+   "need['part_roles'].get(part['name'], part['name'])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unbound",
+   "roles.get(role)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unbound",
+   "roles[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unbound",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "bind[role]",
+   5
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "dict[str, Any]",
+   5
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[tuple[str, dict[str, Any], tuple[str, ...]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[tuple[str, dict[str, Any]]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "rename.get(term, f'$u{counter[0]}_{term[1:]}')",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "term[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, dict[str, Any], tuple[str, ...]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_value",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_value",
+   "instance['values'][_root(instance, variable)]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "atoms",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "atoms",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "bind",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "counts.get(report['outcome'], 0)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "dict[str, int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "facts.get(fact_type, [])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "shape.reference[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "tuple[dict[str, Any], int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "failures[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "found[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "given[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "parts[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "shape.roles(fact_type)[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "closed_lists",
+   "identifies.get(name)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "closed_lists",
+   "list[list]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "closed_lists",
+   "self.players.get(fact_type, {})",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "closed_lists",
+   "self.players.get(fact_type, {}).get(role)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "closed_lists",
+   "self.role_lists.get((fact_type, role), ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "closed_lists",
+   "self.type_lists.get(name, ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "derived",
+   "self.rules.get(fact_type)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "evaluate_clause",
+   "alone[index]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "find",
+   "dict[tuple, tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "find",
+   "parent[item]",
+   4
+  ],
+  [
+   "src/gnd/needs.py",
+   "find",
+   "parent[parent[item]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "left[:chosen]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "left[chosen + 1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "left[chosen]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "left[position]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "row.get(role)",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "shape.reference[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "fit",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "lay",
+   "atoms[position]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "lay",
+   "other[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "load_needs",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "parse_needs",
+   "binding[key]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "parse_needs",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "primitive",
+   "self.index.reference_value_types().get(object_type)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "rank",
+   "current[term]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "rank",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "rank",
+   "shape.reference[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "rank",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "clause.get(key, ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "names.get(term)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "roles[role]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "set[tuple[Any, ...]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "shape.players.get(atom['fact_type'], {})",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "tuple[Any, ...]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "tuple[dict[str, Any], int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "review",
+   "values[term]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "roles",
+   "dict[str, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "roles",
+   "self.players[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "rows_over",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "run",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "run",
+   "tuple[int, dict[str, Any] | None, str | None]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "given[part]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "list[tuple[int, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "members.get(root, [root])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "my_parts.get('$' + item[2], ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "names[root]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "need['constants'][item[1]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "need['fixed'][item[2]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "other['constants'][item[1]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "other['fixed'][item[2]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "their_parts.get('$' + item[2], ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "tuple[int, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "term",
+   "constants.get(value, value)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "unify",
+   "dict[tuple, tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "value",
+   "set[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "value",
+   "shape.allowed.get(object_type)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "value",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_applied_by",
+   "[run['model']['sha256_at_init'], *(entry['model_sha256'] for entry in run['rounds'])][-1]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_applied_by",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_bytes",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_completed",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_completed",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_distinct_output",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_families",
+   "derived.get(member)",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_families",
+   "dict[str, Any]",
+   5
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_families",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_families",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "list[tuple[str, str]]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "reached[-1]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_followed",
+   "tuple[str, str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_ids",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_journal",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_journal",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_kind_grades",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_kind_grades",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_kind_grades",
+   "list[str | Path]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_kind_grades",
+   "tuple[str | Path, ...]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_mapping",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_mapping",
+   "tuple[str, ...]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_model_digest",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_recorded_digest",
+   "[run['model']['sha256_at_init'], *(entry['model_sha256'] for entry in run['rounds'])][-1]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_recorded_digest",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_sequence",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_signals",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_signals",
+   "dict[tuple[str, ...], list[str]]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_signals",
+   "list[str]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_signals",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_span",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_waiting",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_waiting",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "add_round",
+   "by_id.get(parsed['document'])",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "add_round",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "add_round",
+   "entry['reused'][item.collection]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "add_round",
+   "question[key]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "checkpoint",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "checkpoint",
+   "list[str | Path]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "checkpoint",
+   "tuple[dict[str, Any], bool, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "checkpoint",
+   "tuple[str | Path, ...]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "init",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "init",
+   "list[str | Path]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "load_run",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "load_run",
+   "tuple[dict[str, Any], bytes]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "parse_run",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "parse_run",
+   "item[key]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "parse_run",
+   "reused[key]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "parse_run",
+   "run['checkpoints'][-1]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "parse_run",
+   "set[str]",
+   4
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "readiness",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "readiness",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "readiness",
+   "list[str | Path]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "readiness",
+   "tuple[dict[str, Any], bool]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "readiness",
+   "tuple[str | Path, ...]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "run_command",
+   "arguments.get(key)",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "run_command",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "run_command",
+   "tuple[int, dict[str, Any] | None, str]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "status",
+   "[entry for entry in run['rounds'] if entry['outcome'] == 'applied'][reviewed:]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "status",
+   "completed[reviewed:]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "status",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "status",
+   "entry[key]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "status",
+   "run['checkpoints'][-1]",
+   2
+  ],
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "<module>",
+   "sys.argv[1:]",
+   1
+  ],
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "gnd",
+   "tuple[int, ...]",
+   1
+  ],
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "main",
+   "list[str]",
+   1
+  ],
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "replay",
+   "reasons.get(kind, 'reviewed and kept as it is')",
+   1
+  ],
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "roles",
+   "list[dict]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9829,
+ "result_occurrences": 12200
+}

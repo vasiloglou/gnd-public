@@ -1091,6 +1091,67 @@ def _register_verbalize(subparsers):
             'verbalize_model_parser': verbalize_model_parser}
 
 
+def _register_needs(subparsers):
+    needs_parser = subparsers.add_parser("needs", help="check a typed needs file against a model")
+    actions = needs_parser.add_subparsers(dest="needs_action", required=True)
+    check_parser = actions.add_parser(
+        "check", help="round-trip each need's binding over made-up populations",
+        description=("Builds made-up populations for each need of a gnd-needs-v1 file, evaluates its binding "
+                     "over them and names one outcome per need. Exits 0 when every need passes, 1 when a need "
+                     "fails, 4 when none fails and one could not be checked, 3 for a refused model, needs file, "
+                     "population or binding, 66 for a missing file and 74 for an I/O error."))
+    check_parser.add_argument("model", help="path to the model file")
+    check_parser.add_argument("needs", help="path to the needs file")
+    check_parser.add_argument("--population", help="also report each binding's rows over this population")
+    review_parser = actions.add_parser(
+        "review", help="report each value a need fixes that its closed list does not allow",
+        description=("Reads each value a need of a gnd-needs-v1 file fixes, as a constant or in its binding, with "
+                     "the role the binding gives it, and reports a value that the closed list of the role's object "
+                     "type does not allow. Exits 0 when there is none, 1 when there is one, 3 for a refused model "
+                     "or needs file, 66 for a missing file and 74 for an I/O error."))
+    review_parser.add_argument("model", help="path to the model file")
+    review_parser.add_argument("needs", help="path to the needs file")
+    return {'needs_parser': needs_parser}
+
+
+def _cmd_needs_check(model: str, needs: str, population: str | None, action: str = "check") -> int:
+    from gnd import needs as needs_module
+
+    code, report, message = needs_module.run(model, needs, population=population, action=action)
+    if report is None:
+        print(f"ERROR: {message}", file=sys.stderr)
+        return code
+    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+    sys.stdout.write("\n")
+    return code
+
+
+def _register_catalogue(subparsers):
+    catalogue_parser = subparsers.add_parser("catalogue", help="check the catalogue of a model's closed lists")
+    actions = catalogue_parser.add_subparsers(dest="catalogue_action", required=True)
+    check_parser = actions.add_parser(
+        "check", help="check that every value of a catalogued closed list has a definition",
+        description=("Reads the catalogue each closed String list holds as fixed reference facts and reports, per "
+                     "list, a value with no definition, a value with several and a catalogue row for a value the "
+                     "list does not allow. Exits 0 when no catalogued list has a finding, 1 when one has, 4 when "
+                     "none has and a catalogue is protected by redact, 3 for a refused model or reference file, "
+                     "66 for a missing file and 74 for an I/O error."))
+    check_parser.add_argument("model", help="path to the model file")
+    return {'catalogue_parser': catalogue_parser}
+
+
+def _cmd_catalogue_check(model: str) -> int:
+    from gnd import catalogue as catalogue_module
+
+    code, report, message = catalogue_module.run(model)
+    if report is None:
+        print(f"ERROR: {message}", file=sys.stderr)
+        return code
+    json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+    sys.stdout.write("\n")
+    return code
+
+
 def add_parsers(subparsers, *, command: str | None = None):
     parsers = {}
     if command is None or command == 'import':
@@ -1121,6 +1182,14 @@ def add_parsers(subparsers, *, command: str | None = None):
         selected = _register_verbalize(subparsers)
         parsers.update(selected)
         selected['verbalize_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
+    if command is None or command == 'needs':
+        selected = _register_needs(subparsers)
+        parsers.update(selected)
+        selected['needs_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
+    if command is None or command == 'catalogue':
+        selected = _register_catalogue(subparsers)
+        parsers.update(selected)
+        selected['catalogue_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
     if not parsers:
         raise ValueError(f"unsupported command: {command}")
     return parsers
@@ -1306,6 +1375,12 @@ def handle(args, parsers) -> int:
             **({"identity": True} if args.identity else {}),
             **({"require_documents": True} if args.require_documents else {}),
         )
+
+    if args.command == "needs":
+        return _cmd_needs_check(args.model, args.needs, getattr(args, "population", None), args.needs_action)
+
+    if args.command == "catalogue":
+        return _cmd_catalogue_check(args.model)
 
     if args.command == "coverage":
         return _cmd_coverage(

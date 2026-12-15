@@ -60,7 +60,7 @@ def leaves(parser, path=("gnd",)):
         yield from leaves(child, (*path, name))
 
 
-TYPED = {"requested_at": "2026-11-01T00:00:00Z"}   # arguments whose type rejects "x"
+TYPED = {"requested_at": "2026-11-01T00:00:00Z", "at": "2026-11-01T00:00:00Z"}   # arguments whose type rejects "x"
 
 
 def minimal_argv(path, parser, extra=()):
@@ -215,7 +215,7 @@ def assert_table(surfaces, keys):
 def test_t13_the_table_is_total_and_live(monkeypatch):
     from gnd.disclosure import SURFACES
     keys = table_keys(monkeypatch)
-    assert sum(k.startswith("gnd ") for k in keys) == 58  # GR-D13 adds exp list; CG2 adds consolidate candidates; MC2 model-review leaf; RN0: gnd export ossie and gnd import ossie; IR2: gnd flatten; AC1: gnd witness-count and gnd replay-count; GO5: gnd evolve summary
+    assert sum(k.startswith("gnd ") for k in keys) == 69  # unit U5 adds needs review and ontology run readiness; unit U4 adds evolve from-reply, ontology run init, round, status and checkpoint, and ontology gap-report; unit U3 adds catalogue check and ontology run decide; OQ2a (unit U2) adds needs check; GR-D13 adds exp list; CG2 adds consolidate candidates; MC2 model-review leaf; RN0: gnd export ossie and gnd import ossie; IR2: gnd flatten; AC1: gnd witness-count and gnd replay-count; GO5: gnd evolve summary
     assert_table(SURFACES, keys)
 
 
@@ -497,7 +497,7 @@ def test_t26_every_mode_and_value_free_leaves_see_no_mode(monkeypatch):
             assert {k: v for k, v in other[0].items() if k != "disclosure"} == \
                    {k: v for k, v in unset[0].items() if k != "disclosure"}, path
         checked += 1
-    assert checked == 58 - 18 - 4   # minus the site leaves and the spawners (IR2 adds gnd flatten; AC1 adds two site leaves; GO5 adds gnd evolve summary)
+    assert checked == 69 - 18 - 4   # minus the site leaves and the spawners (unit U5 adds two leaves; unit U4 adds six leaves; unit U3 adds two leaves; OQ2a adds gnd needs check; IR2 adds gnd flatten; AC1 adds two site leaves; GO5 adds gnd evolve summary)
 
 
 # -- T28-T34b: child processes -------------------------------------------------------------

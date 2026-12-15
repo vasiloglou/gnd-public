@@ -737,7 +737,7 @@ def _cmd_discover(
 
 
 def _single_candidate_report(args):
-    from gnd.evolve.nominations import read_input, read_nominations
+    from gnd.evolve.nominations import read_input, read_keeps, read_nomination_file
     from gnd.model import load_model, load_model_bytes_composed
 
     if getattr(args, "mappings", None):
@@ -752,10 +752,12 @@ def _single_candidate_report(args):
         raw, stamp = read_input(path, _rf7_input.MAX_BYTES)
         model = load_model_bytes_composed(raw, source=path, root=path.parent)
         if has_nominations:
-            options["nominations"] = read_nominations(args.nominations, stamp.sha256)
+            options["nominations"], options["missing_entities"] = read_nomination_file(args.nominations, stamp.sha256)
             options["document_paths"] = getattr(args, "document", ())
     else:
         model = load_model(args.model)
+    if getattr(args, "keeps", None) is not None:
+        options["keeps"] = read_keeps(args.keeps)
     if inventory:
         options["inventory"] = True
     report = consolidation.discover_candidates(
@@ -818,7 +820,8 @@ def run_candidates(args):
         _stderr("invalid model: " + ", ".join(sorted({issue.rule_id for issue in error.issues})))
         return EXIT_ILL_FORMED
     except (ModelLoadError, PopulationLoadError, ReferenceInputError, YAMLError, ValueError) as error:
-        if multiple or isinstance(error, TransportSizeError) or getattr(args, "nominations", None):
+        if (multiple or isinstance(error, TransportSizeError) or getattr(args, "nominations", None)
+                or getattr(args, "keeps", None)):
             _stderr(f"consolidation refused: {error}")
         else:
             _stderr("could not load the model or its references")

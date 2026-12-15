@@ -1,0 +1,88 @@
+# The vocabulary of the worked example: what a figure is, and the closed list of
+# measures with a definition for each. The amended list has the fourth measure.
+version: 5
+model_id: urn:example:question-spec-amended
+source: {kind: text-conversation, mode: one-shot}
+reference_populations:
+  - id: catalogue
+    path: references/vocabulary-amended.catalogue.pop.json
+    sha256: 443fd9a727c114c8e0dc7544d15dd1177ce0904fc6fdbd4dbe6c3ff4250a9135
+    fact_types: [measure_has_definition]
+object_types:
+  - {id: measure, kind: value, name: Measure, primitive: String}
+  - {id: definition, kind: value, name: Definition, primitive: String}
+  - {id: firm, kind: entity, name: Firm, reference: {mode: popular, value_type: firm_name}}
+  - {id: firm_name, kind: value, name: FirmName, primitive: String}
+  - {id: period, kind: value, name: Period, primitive: String}
+  - {id: amount, kind: value, name: Amount, primitive: Decimal}
+  - {id: observation, kind: entity, name: Observation, reference: {mode: popular, value_type: line_reference}}
+  - {id: line_reference, kind: value, name: LineReference, primitive: String}
+fact_types:
+  - id: measure_has_definition
+    reading: "{Measure} has {Definition}"
+    roles:
+      - {object_type: measure, role_name: measure}
+      - {object_type: definition, role_name: definition}
+    constraints:
+      - type: uniqueness
+        roles: [measure]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Each measure has one definition."}
+  - id: observation_of_firm
+    reading: "{Observation} is of {Firm}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: firm, role_name: firm}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure belongs to one firm."}
+  - id: observation_for_period
+    reading: "{Observation} is for {Period}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: period, role_name: period}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure has exactly one measure and one period."}
+  - id: observation_has_measure
+    reading: "{Observation} has {Measure}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: measure, role_name: measure}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure has exactly one measure and one period."}
+  - id: observation_has_amount
+    reading: "{Observation} has {Amount}"
+    roles:
+      - {object_type: observation, role_name: observation}
+      - {object_type: amount, role_name: amount}
+    constraints:
+      - type: uniqueness
+        roles: [observation]
+        source: explicit
+        status: confirmed
+        modality: alethic
+        provenance: {user_quote: "Every reported figure has one amount."}
+constraints:
+  - type: value
+    object_type: measure
+    allowed: [revenue, operating_profit, profit_for_period, profit_attributable_to_owners]
+    source: explicit
+    status: confirmed
+    modality: alethic
+    provenance: {user_quote: "The reported measure is one of: revenue, operating profit, profit for the period, profit attributable to owners of the parent."}

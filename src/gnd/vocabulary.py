@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from gnd.extraction_scope import reference_owned_ids
 from gnd.model_index import ModelIndex
 from gnd.model_queries import ordered_declared_roles
 from gnd.refscheme import reference_identity
@@ -131,6 +132,10 @@ def _object_type_sentence(
     return f"{name} is an entity type with no declared reference scheme."
 
 
+#: The mark under the reading of a fact type that a reference population owns.
+FIXED_FACTS_LINE = "  Fixed supplied facts: not extracted from documents."
+
+
 def render_verbalization(model: Any) -> str:
     """The constraint-blind verbalization document for ``model``.
 
@@ -159,6 +164,10 @@ def render_verbalization(model: Any) -> str:
         lines.extend(f"  {label}: '{text}'" for label, text in description_lines(object_type.get("description")))
     lines.append("")
     lines.append("=== Fact Types ===")
+    # A fact type a reference population owns is supplied, never extracted.
+    # The mark is emitted only for such a fact type, so a model that declares
+    # no reference population renders byte-identically.
+    owned = reference_owned_ids(model)
     for fact_type in ModelIndex.for_model(model).iter_fact_types_shared():
         lines.append(reading_text(fact_type.get("reading")))
         for role in ordered_declared_roles(fact_type):
@@ -169,6 +178,8 @@ def render_verbalization(model: Any) -> str:
                 f"  - {_neutralize(role.get('role_name'))}: "
                 f"{_display(by_id, oid)}{suffix}"
             )
+        if str(fact_type.get("id")) in owned:
+            lines.append(FIXED_FACTS_LINE)
         lines.append("")
 
     # ORM+ v2 operations, under the SAME blindness rule as everything above:

@@ -1,0 +1,89 @@
+# Targets that are data, not strict xfail tests. The owning phase's test reads
+# its row, so the expected result is fixed before the interface is designed.
+# `why_not_xfail` is given where the interface exists today.
+format: oq-targets-v0
+targets:
+  - id: T01-definitions-in-bundle
+    finding: 1
+    owner: OQ1b
+    subject: measure_has_definition
+    expected: "every definition of the catalogue is in the extraction bundle, labelled with its measure"
+    why_not_xfail: "the mechanism that carries the catalogue is chosen in OQ1b's spec (plan question 6), so no assertion on today's bundle names the right place"
+  - id: T02-measure-in-fact-type
+    finding: 2
+    owner: OQ2b
+    subject: firm_reports_profit_attributable_to_owners
+    expected: "the gap report lists the fact type under measures named in fact types: 1 item"
+  - id: T02-definition-missing
+    finding: 2
+    owner: OQ1b
+    subject: profit_attributable_to_owners
+    expected: "the catalogue check reports the measure as having no definition until the amended document is admitted"
+    why_not_xfail: "it follows finding 1's mechanism (plan question 6)"
+  - id: T03-confirmed-list-blocks
+    finding: 3
+    owner: OQ2c
+    subject: populations/gross-bookings.pop.json
+    expected: "after run decide confirms the closed list as alethic, gnd verify exits 1 on the population and the extraction bundle gives the list as strict"
+    why_not_xfail: "a model confirmed by hand already makes gnd verify exit 1 today, so a strict xfail would pass early"
+  - id: T04-n01-neighbour-matched
+    finding: 4
+    owner: OQ2a
+    subject: N01-total-revenue
+    expected: neighbour-matched
+  - id: T05-n07-cross-joined
+    finding: 5
+    owner: OQ2a
+    subject: N07-acquisition
+    expected: instances-cross-joined
+  - id: T05-restructured
+    finding: 5
+    owner: OQ3c
+    subject: acquisition
+    expected: "the restructuring decision of the ledger previews and applies; N07 bound to acquisition returns 2 rows"
+  - id: T05-document-link
+    finding: 5
+    owner: OQ2b
+    subject: [observation_has_amount, firm_reports_profit_attributable_to_owners]
+    expected: "the gap report lists both under figures with no document link: 2 items"
+  - id: T06-name-keyed-entities
+    finding: 6
+    owner: OQ2b
+    subject: [division, observation]
+    expected: "the gap report lists both as name-keyed, division with its collision facts: 2 items"
+  - id: T06-n10-instance-check
+    finding: 6
+    owner: OQ2a
+    subject: N10-division-by-name
+    expected: "neighbour-matched is reported first; the instance check also shows the two Retail divisions returning 4 rows"
+  - id: T09-c1-outcomes
+    finding: 9
+    owner: OQ2a
+    subject: needs.v0.yaml
+    expected: "the outcome per need and the count per outcome of the ledger's c1_outcomes"
+  - id: T11-readiness-headline
+    finding: 11
+    owner: OQ3b
+    subject: the grown run
+    expected: "the readiness report's headline is the per-need result of the round-trip check and the gap report's uncleared count: 3 of 15 needs pass, and the checkpoint is held"
+  - id: T12-open-question-statuses
+    finding: 12
+    owner: OQ2b
+    subject: the seven open questions
+    expected: "the gap report lists all seven; on the repaired run each has the status of the ledger's repaired-run-open-questions and none is uncleared"
+  - id: T13-gap-held
+    finding: 13
+    owner: OQ2b
+    subject: growth/round-04-gap.reply.json
+    expected: "the round is held as a specification gap; run status exits 0 and reports it; the model digest does not move"
+  - id: T13-rerun-applies
+    finding: 13
+    owner: OQ2b
+    subject: growth/round-04-rerun.proposal.json
+    expected: "the preview exits 0, the round applies, and the widened list cites the amended document's spans"
+    why_not_xfail: "this phase's measurement decides what has to change. Measured on 2026-12-13: the preview is refused because the spans change, so OQ2b owns a change to the additive policy and the evolution contract"
+  - id: T14-from-reply
+    finding: 14
+    owner: OQ1d
+    subject: the four defective replies
+    expected: "from-reply reproduces the four committed proposals and the grown model's digest, with the reuse counts and dropped entries of the ledger"

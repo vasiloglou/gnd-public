@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "reason": "Unit U4 of ontology-from-questions. The reply translation reads the keys of a growth reply, which is an untrusted document and not a model; the gap report reads the role list of a uniqueness rule from the shared constraint iteration of ModelIndex; the run status reads a count of its own report. After the unit's review the translation also reads its own two sets of known ids, and a recorded round reads the same count of the run's signals. Unit U5: a restructuring builds its proposal over the root's authored document and the fact types a reviewed decision adds, which are documents and not a loaded model; the needs check binds a root that includes other files from the root's own document.",
+  "predecessor": ".gnd-planning/maintenance/2026-12-02-linux-ci/admission-query-successor.json",
+  "predecessor_sha256": "8a13c5998422058c600b20877296799b45d6cabeeb93cc658c0bcf433c1005ee",
+  "removed": [],
+  "added": [
+    [
+      "src/gnd/discover/from_reply.py",
+      "_named",
+      "entry['roles']",
+      1
+    ],
+    [
+      "src/gnd/discover/from_reply.py",
+      "_named",
+      "reply['fact_types']",
+      1
+    ],
+    [
+      "src/gnd/discover/from_reply.py",
+      "_roles",
+      "entry.get('roles')",
+      1
+    ],
+    [
+      "src/gnd/discover/from_reply.py",
+      "translate",
+      "known['fact_types']",
+      1
+    ],
+    [
+      "src/gnd/discover/from_reply.py",
+      "translate",
+      "own['fact_types']",
+      1
+    ],
+    [
+      "src/gnd/discover/from_reply.py",
+      "translate",
+      "reply['fact_types']",
+      1
+    ],
+    [
+      "src/gnd/evolve/restructure.py",
+      "build",
+      "after['roles']",
+      1
+    ],
+    [
+      "src/gnd/evolve/restructure.py",
+      "build",
+      "before.get('roles')",
+      1
+    ],
+    [
+      "src/gnd/evolve/restructure.py",
+      "build",
+      "fact.get('roles')",
+      1
+    ],
+    [
+      "src/gnd/gapreport.py",
+      "__init__",
+      "rule.get('roles')",
+      1
+    ],
+    [
+      "src/gnd/gapreport.py",
+      "__init__",
+      "rule['roles']",
+      1
+    ],
+    [
+      "src/gnd/gapreport.py",
+      "asserted",
+      "self.fact_types",
+      1
+    ],
+    [
+      "src/gnd/gapreport.py",
+      "report",
+      "view.fact_types",
+      1
+    ],
+    [
+      "src/gnd/needs.py",
+      "check",
+      "own.get('fact_types')",
+      1
+    ],
+    [
+      "src/gnd/runrecord.py",
+      "add_round",
+      "counts['fact_types']",
+      1
+    ],
+    [
+      "src/gnd/runrecord.py",
+      "status",
+      "signals['fact_types']",
+      1
+    ]
+  ],
+  "result_distinct_rows": 240,
+  "result_occurrences": 299,
+  "original_metric_current": 235
+}

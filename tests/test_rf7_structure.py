@@ -24,6 +24,7 @@ def assert_routing(sources):
         if path in {
             'src/gnd/skills/gnd-adopt/scripts/verify_migration.py',
             'src/gnd/skills/gnd-model-from-text/scripts/validate_model.py',
+            'src/gnd/skills/gnd-ontology/examples/specification_replay.py',
             'src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py',
         }:
             continue  # Standalone skill executables, outside GND module readers.

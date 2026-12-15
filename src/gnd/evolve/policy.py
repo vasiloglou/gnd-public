@@ -231,8 +231,27 @@ def constraint_change(path: str, before: Any, after: Any, *, family: Any = None)
     return _NEITHER
 
 
-def _constraint_modify_detail(before: Any, after: Any) -> str | None:
-    """None when the MODIFY is admitted; otherwise the refusing key and verdict."""
+def _spans_follow_documents(before: Any, after: Any, declared: frozenset[str]) -> bool:
+    """Whether every span AFTER adds to BEFORE's cites a document of DECLARED.
+
+    A rule that follows its amended document cites the passages that now
+    state it. Evidence from a document the model does not declare is no
+    evidence, so such a change stays refused.
+    """
+    if not isinstance(after, (list, tuple)) or not after:
+        return False
+    held = before if isinstance(before, (list, tuple)) else ()
+    added = [span for span in after if span not in held]
+    return all(isinstance(span, Mapping) and span.get("document_sha256") in declared for span in added)
+
+
+def _constraint_modify_detail(before: Any, after: Any, declared: frozenset[str] = frozenset()) -> str | None:
+    """None when the MODIFY is admitted; otherwise the refusing key and verdict.
+
+    DECLARED holds the digests of the documents the model declares after the
+    proposal: a change of ``provenance.spans`` to passages of those documents
+    is admitted beside the other admitted keys.
+    """
 
     changes = diff_paths(before, after)
     if not changes:
@@ -241,6 +260,8 @@ def _constraint_modify_detail(before: Any, after: Any) -> str | None:
     for path, left, right in changes:
         verdict = constraint_change(path, left, right, family=family)
         if verdict in (_ADMITTED, _WEAKENING):
+            continue
+        if path == "provenance.spans" and _spans_follow_documents(left, right, declared):
             continue
         return f"{path} {verdict}"
     return None
@@ -408,6 +429,12 @@ def additive_policy_issues(
     added_fact_types: set[str] = set()
     issues: list[PolicyIssue] = []
     subjects_of = ConstraintSubjects(index)
+    held_documents = before.source.get("documents") if isinstance(before.source, Mapping) else None
+    declared = frozenset(
+        {str(entry.get("sha256")) for entry in (held_documents if isinstance(held_documents, (list, tuple)) else ())
+         if isinstance(entry, Mapping)}
+        | {operation.locator.sha256 for operation in proposal.operations
+           if operation.locator.locator_kind == "source-document" and operation.kind is _ADD})
 
     def refuse(position: int, operation: Any, cell: str, detail: str) -> None:
         if population_outcomes is not None and cell.startswith("constraint.populated."):
@@ -470,7 +497,7 @@ def additive_policy_issues(
             if kind is _ADD:
                 refuse(position, operation, "constraint.populated.add", "new constraint on a populated fact type")
             elif kind is _MODIFY:
-                detail = _constraint_modify_detail(operation.before, operation.after)
+                detail = _constraint_modify_detail(operation.before, operation.after, declared)
                 if detail is not None:
                     refuse(position, operation, "constraint.populated.modify", detail)
             # DELETE: removing a constraint cannot invalidate an admitted fact.

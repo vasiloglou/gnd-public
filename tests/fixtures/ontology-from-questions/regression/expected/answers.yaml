@@ -1,0 +1,62 @@
+# The answer key of the regression case. Amounts are whole units: the printed
+# amount times its scale. Every row here is recomputed from facts.yaml by the
+# tests with exact arithmetic.
+format: oq-answers-v0
+answers:
+  Q01-alderbrook-2026-Q3:
+    - {amount: '410000000'}
+  Q02-alderbrook-2026-Q3:
+    - {division: Wholesale, amount: '110000000'}
+    - {division: Retail, amount: '300000000'}
+  Q03-alderbrook-2026-Q3:
+    - {region: South, amount: '160000000'}
+    - {region: North, amount: '250000000'}
+  Q04-alderbrook-2026-Q3:
+    - {division: Retail, region: South, amount: '120000000'}
+    - {division: Retail, region: North, amount: '180000000'}
+    - {division: Wholesale, region: South, amount: '40000000'}
+    - {division: Wholesale, region: North, amount: '70000000'}
+  Q05-cobwell-2026-Q2:
+    - {amount: '1402500'}
+  Q06-cobwell-2026-Q2:
+    - {amount: '1402500'}
+  Q07-alderbrook:
+    - {business: Juniper Lane Bakeries Ltd, seller: the founding shareholders, announced: '2026-01-20', completed: '2026-02-14', consideration: '12000000'}
+    - {business: Juniper Lane Bakeries Ltd, seller: the founding shareholders, announced: '2026-07-15', completed: '2026-08-03', consideration: '20500000'}
+  Q07-birchmoor:
+    - {business: Fennick Yard Storage Ltd, seller: its former owner, announced: '2026-04-09', completed: '2026-05-01', consideration: '3400000'}
+  Q08-alderbrook-juniper-lane:
+    - {completed: '2026-02-14', share_percent: '40'}
+    - {completed: '2026-08-03', share_percent: '60'}
+  Q08-birchmoor-fennick-yard:
+    - {completed: '2026-05-01', amount: '3400000'}
+  Q09-alderbrook:
+    - {quarter: 2026-Q3}
+  Q09-birchmoor:
+    - {quarter: 2026-Q3}
+  Q09-cobwell:
+    - {quarter: 2026-Q2}
+  Q10-retail-2026-Q3:
+    - {firm: Alderbrook Pantry plc, amount: '300000000'}
+    - {firm: Birchmoor Haulage plc, amount: '41200000'}
+  Q11-all-2026-Q2:
+    - {amount: '37850000'}
+  Q12-all-2026-Q2:
+    - {firm: Alderbrook Pantry plc}
+  Q13-all-2026-Q1-2026-Q2:
+    - {firm: Cobwell Instruments plc}
+  Q14-birchmoor-2026-Q3:
+    - {count: '2'}
+checks:
+  first_reported_quarter: {Alderbrook Pantry plc: 2026-Q1, Birchmoor Haulage plc: 2026-Q1, Cobwell Instruments plc: 2026-Q1}
+  publication:
+    latest: {report: birchmoor-haulage.md, published_at: '2026-10-21T07:45:00+00:00'}
+    earliest: {report: cobwell-instruments.md, published_at: '2026-07-30T18:00:00.5-04:00'}
+    greatest_as_text: {report: alderbrook-pantry.md, published_at: '2026-10-21T08:30:00.250+01:00'}
+  q13_growth:
+    Alderbrook Pantry plc: {fraction: 3/76, absolute_change: '15000000'}
+    Birchmoor Haulage plc: {fraction: 6/235, absolute_change: '2400000'}
+    Cobwell Instruments plc: {fraction: 1157/20000, absolute_change: '1157000'}
+  q13_growth_percent: {Cobwell Instruments plc: '5.785'}
+  q13_by_absolute_change: Alderbrook Pantry plc
+  revenue_sums: {firm: Alderbrook Pantry plc, quarter: 2026-Q3, total: '410000000'}

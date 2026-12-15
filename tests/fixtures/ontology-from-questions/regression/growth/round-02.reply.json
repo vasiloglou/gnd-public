@@ -1,0 +1,321 @@
+{
+  "document": "02-figures.md",
+  "object_types": [
+    {
+      "id": "firm",
+      "name": "Firm",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "firm_name"
+      },
+      "quote": "A figure is reported by a firm"
+    },
+    {
+      "id": "firm_name",
+      "name": "FirmName",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A firm is identified by its registered name"
+    },
+    {
+      "id": "period",
+      "name": "Period",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A period is a quarter, written like 2026-Q3"
+    },
+    {
+      "id": "period_end",
+      "name": "PeriodEnd",
+      "kind": "value",
+      "primitive": "Date",
+      "quote": "Each quarter ends on its quarter-end date"
+    },
+    {
+      "id": "observation",
+      "name": "Observation",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "observation_id"
+      },
+      "quote": "A reported figure is one printed amount in a report"
+    },
+    {
+      "id": "observation_id",
+      "name": "ObservationId",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A reported figure is one printed amount in a report"
+    },
+    {
+      "id": "amount",
+      "name": "Amount",
+      "kind": "value",
+      "primitive": "Decimal",
+      "quote": "A figure has an amount"
+    },
+    {
+      "id": "division",
+      "name": "Division",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "division_name"
+      },
+      "quote": "A firm reports its results by division"
+    },
+    {
+      "id": "division_name",
+      "name": "DivisionName",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A firm reports its results by division"
+    },
+    {
+      "id": "region",
+      "name": "Region",
+      "kind": "entity",
+      "reference": {
+        "mode": "popular",
+        "value_type": "region_name"
+      },
+      "quote": "A firm reports revenue by region"
+    },
+    {
+      "id": "region_name",
+      "name": "RegionName",
+      "kind": "value",
+      "primitive": "String",
+      "quote_occurrence": 1,
+      "quote": "A region"
+    },
+    {
+      "id": "trading_name",
+      "name": "TradingName",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A firm may trade under a trading name"
+    },
+    {
+      "id": "former_name",
+      "name": "FormerName",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A firm may have had a former name"
+    },
+    {
+      "id": "measure",
+      "name": "Measure",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "exactly one measure"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "observation_of_firm",
+      "reading": "{Observation} is reported by {Firm}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        }
+      ],
+      "quote": "A figure is reported by a firm"
+    },
+    {
+      "id": "observation_for_period",
+      "reading": "{Observation} is for {Period}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        }
+      ],
+      "quote": "Every reported figure has exactly one measure and one period"
+    },
+    {
+      "id": "observation_for_period_ending",
+      "reading": "{Observation} is for the period ending {PeriodEnd}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "period_end",
+          "role_name": "period_end"
+        }
+      ],
+      "quote": "Each quarter ends on its quarter-end date"
+    },
+    {
+      "id": "observation_has_measure",
+      "reading": "{Observation} has {Measure}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "measure",
+          "role_name": "measure"
+        }
+      ],
+      "quote": "Every reported figure has exactly one measure and one period"
+    },
+    {
+      "id": "observation_has_amount",
+      "reading": "{Observation} has {Amount}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "amount",
+          "role_name": "amount"
+        }
+      ],
+      "quote": "A figure has an amount"
+    },
+    {
+      "id": "observation_in_scale",
+      "reading": "{Observation} is printed in {Scale}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "scale",
+          "role_name": "scale"
+        }
+      ],
+      "quote": "The amount is printed in the scale of its report"
+    },
+    {
+      "id": "observation_for_division",
+      "reading": "{Observation} is for {Division}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "division",
+          "role_name": "division"
+        }
+      ],
+      "quote": "A division figure is for one division"
+    },
+    {
+      "id": "observation_for_region",
+      "reading": "{Observation} is for {Region}",
+      "roles": [
+        {
+          "object_type": "observation",
+          "role_name": "observation"
+        },
+        {
+          "object_type": "region",
+          "role_name": "region"
+        }
+      ],
+      "quote": "A region figure is for one region"
+    },
+    {
+      "id": "division_of_firm",
+      "reading": "{Division} belongs to {Firm}",
+      "roles": [
+        {
+          "object_type": "division",
+          "role_name": "division"
+        },
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        }
+      ],
+      "quote": "A firm reports its results by division"
+    },
+    {
+      "id": "firm_has_trading_name",
+      "reading": "{Firm} trades as {TradingName}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "trading_name",
+          "role_name": "trading_name"
+        }
+      ],
+      "quote": "A firm may trade under a trading name"
+    },
+    {
+      "id": "firm_has_former_name",
+      "reading": "{Firm} was formerly named {FormerName}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "former_name",
+          "role_name": "former_name"
+        }
+      ],
+      "quote": "A firm may have had a former name"
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "observation_has_measure",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "mandatory",
+        "role": "observation"
+      },
+      "cue": "Every reported figure has",
+      "quote": "Every reported figure has exactly one measure and one period",
+      "rationale": "The text gives every reported figure a measure."
+    },
+    {
+      "host": "observation_for_period",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "mandatory",
+        "role": "observation"
+      },
+      "cue": "Every reported figure has",
+      "quote": "Every reported figure has exactly one measure and one period",
+      "rationale": "The text gives every reported figure a period."
+    }
+  ],
+  "derived_fact_types": [],
+  "open_questions": [
+    {
+      "step": 4,
+      "note": "Can one division belong to two firms?",
+      "quote": "Two firms may each have a division of the same name"
+    },
+    {
+      "step": 4,
+      "note": "What identifies a figure when a report restates it?",
+      "quote": "A restated figure is a new figure"
+    }
+  ]
+}

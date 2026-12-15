@@ -1,0 +1,53 @@
+{
+  "population": {
+    "model": "../grown/model.orm.yaml",
+    "model_id": "urn:example:oq-regression",
+    "source": "fixture",
+    "covers": [
+      "observation_for_period",
+      "observation_for_period_ending",
+      "observation_has_amount",
+      "observation_has_measure",
+      "observation_in_scale",
+      "observation_of_firm"
+    ]
+  },
+  "facts": {
+    "observation_for_period": [
+      {
+        "observation": "B-9",
+        "period": "2026-Q3"
+      }
+    ],
+    "observation_for_period_ending": [
+      {
+        "observation": "B-9",
+        "period_end": "2026-09-30"
+      }
+    ],
+    "observation_has_amount": [
+      {
+        "observation": "B-9",
+        "amount": "98700"
+      }
+    ],
+    "observation_has_measure": [
+      {
+        "observation": "B-9",
+        "measure": "gross_bookings"
+      }
+    ],
+    "observation_in_scale": [
+      {
+        "observation": "B-9",
+        "scale": "thousands"
+      }
+    ],
+    "observation_of_firm": [
+      {
+        "observation": "B-9",
+        "firm": "Birchmoor Haulage plc"
+      }
+    ]
+  }
+}

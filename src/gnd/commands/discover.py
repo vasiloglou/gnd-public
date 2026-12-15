@@ -148,6 +148,7 @@ def add_consolidate_parser(subparsers):
     candidates.add_argument("--document", action="append", default=[], help="source document for cited passages (repeatable)")
     candidates.add_argument("--mappings", help="source-bound proposed fact and role mappings")
     candidates.add_argument("--nominations", help="review a model-bound entity assessment file")
+    candidates.add_argument("--keeps", help="a gnd-finder-keeps-v1 file of groups a reviewer has kept")
     candidates.add_argument("--inventory", action="store_true", help="include the declaration inventory")
     candidates.add_argument("--max-items", type=_at_least(0), default=limits.DEFAULT_MAX_ITEMS, help=limits.ITEMS_HELP)
     candidates.add_argument("--max-pairs", type=_at_least(0), default=limits.DEFAULT_MAX_PAIRS, help=limits.PAIRS_HELP)

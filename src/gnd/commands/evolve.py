@@ -1,7 +1,23 @@
 from __future__ import annotations
 
+import argparse
+import json
+import sys
+from datetime import datetime
+
 import gnd.evolve.cli_service as _handler_evolve_cli_service
 from gnd.commands._arguments import _add_format_argument
+
+
+def _utc_time(text: str) -> datetime:
+    """An ISO-8601 time with a UTC offset; anything else is a usage error."""
+    try:
+        value = datetime.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not an ISO-8601 time") from None
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise argparse.ArgumentTypeError(f"{text!r} has no UTC offset")
+    return value
 
 
 def _register_evolve(subparsers):
@@ -196,7 +212,32 @@ def _register_evolve(subparsers):
         "--record", metavar="FILE", help="the evolution record of the applied round; requires --preview"
     )
 
-    return {'evolve_apply_parser': evolve_apply_parser, 'evolve_finalize_parser': evolve_finalize_parser, 'evolve_parser': evolve_parser, 'evolve_preview_parser': evolve_preview_parser, 'evolve_summary_parser': evolve_summary_parser}
+    evolve_from_reply_parser = evolve_subparsers.add_parser(
+        "from-reply",
+        help="turn one growth reply into an evolution proposal",
+        description=(
+            "Read a growth REPLY about one document and write the proposal it makes over MODEL. Each quote "
+            "is located in the document; an entry whose quote does not locate, or that restates an element "
+            "the model has, is dropped and listed in the report and the round file. A reply that declares a "
+            "specification gap yields no proposal and the report says the round is held. Prints one "
+            "gnd-from-reply-v1 JSON report. Exits 0, 3 for a refused reply, model or document, 66 for a "
+            "missing file and 74 for an I/O error."
+        ),
+    )
+    evolve_from_reply_parser.add_argument("model", help="path to the model the round grows")
+    evolve_from_reply_parser.add_argument("reply", help="path to the growth reply (JSON)")
+    evolve_from_reply_parser.add_argument("--document", required=True, help="the document the reply is about")
+    evolve_from_reply_parser.add_argument("--proposal-id", required=True, help="the id of the proposal and the round")
+    evolve_from_reply_parser.add_argument("--actor", required=True, help="who requests the round (the audit's actor)")
+    evolve_from_reply_parser.add_argument(
+        "--at", required=True, type=_utc_time, metavar="TIME",
+        help="when, as ISO-8601 with a UTC offset (the audit time; keeps output reproducible)")
+    evolve_from_reply_parser.add_argument("--origin", default="unattended-growth.md",
+                                          help="the procedure the round follows (default %(default)s)")
+    evolve_from_reply_parser.add_argument("--out", required=True, help="where to write the proposal")
+    evolve_from_reply_parser.add_argument("--round-file", help="where to write the round's gnd-round file")
+
+    return {'evolve_from_reply_parser': evolve_from_reply_parser, 'evolve_apply_parser': evolve_apply_parser, 'evolve_finalize_parser': evolve_finalize_parser, 'evolve_parser': evolve_parser, 'evolve_preview_parser': evolve_preview_parser, 'evolve_summary_parser': evolve_summary_parser}
 
 
 def add_parsers(subparsers, *, command: str | None = None):
@@ -213,6 +254,18 @@ def add_parsers(subparsers, *, command: str | None = None):
 @_handler_evolve_cli_service.parse_scoped  # GO1 (#228): one command parses each model text once per reader
 def handle(args, parsers) -> int:
     if args.command == "evolve":
+        if args.evolve_command == "from-reply":
+            from gnd.discover import from_reply
+
+            code, report, message = from_reply.run(
+                args.model, args.reply, document=args.document, proposal_id=args.proposal_id, actor=args.actor,
+                requested_at=args.at, out=args.out, round_file_path=args.round_file, origin=args.origin)
+            if report is None:
+                print(f"ERROR: {message}", file=sys.stderr)
+                return code
+            json.dump(report, sys.stdout, ensure_ascii=False, sort_keys=True)
+            sys.stdout.write("\n")
+            return code
         if args.evolve_command == "preview":
             return _handler_evolve_cli_service._cmd_evolve_preview(
                 args.model,

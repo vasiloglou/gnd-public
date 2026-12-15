@@ -1,0 +1,40 @@
+# Made-up needs over the packaged approvals example (src/gnd/examples/approvals/model.orm.yaml):
+# a version-2 model with operations, a three-role fact type, a Date role and uniqueness constraints.
+format: gnd-needs-v1
+needs:
+  - id: sound-reimbursement
+    question: How much was an expense reimbursed, and when?
+    parts:
+      - {name: expense, kind: entity, parameter: true}
+      - {name: amount, kind: value, primitive: Integer}
+      - {name: paid_on, kind: value, primitive: Date}
+    grain: expense
+    rows_per_instance: 1
+    binding:
+      body:
+        - {fact_type: expense_reimbursed, bind: {expense: "$expense", amount: "$amount", paid_on: "$paid_on"}}
+      head: {expense: "$expense", amount: "$amount", paid_on: "$paid_on"}
+  - id: sound-approved-and-paid
+    question: Which approver's expenses were paid on which day?
+    parts:
+      - {name: approver, kind: entity, parameter: true}
+      - {name: expense, kind: entity}
+      - {name: paid_on, kind: value, primitive: Date}
+    grain: expense
+    rows_per_instance: many
+    binding:
+      body:
+        - {fact_type: expense_approved_by, bind: {expense: "$expense", approver: "$approver"}}
+        - {fact_type: expense_reimbursed, bind: {expense: "$expense", amount: "$amount", paid_on: "$paid_on"}}
+      head: {approver: "$approver", expense: "$expense", paid_on: "$paid_on"}
+  - id: mismatch-paid-on-as-text
+    question: On which day was an expense paid? (the part is declared as an amount)
+    parts:
+      - {name: expense, kind: entity, parameter: true}
+      - {name: paid_on, kind: value, primitive: Integer}
+    grain: expense
+    rows_per_instance: 1
+    binding:
+      body:
+        - {fact_type: expense_reimbursed, bind: {expense: "$expense", amount: "$amount", paid_on: "$paid_on"}}
+      head: {expense: "$expense", paid_on: "$paid_on"}

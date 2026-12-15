@@ -29,8 +29,8 @@ Components: cli.checking_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 1094 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 1129 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 1155 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 1198 | (no docstring) |
 
 ## gnd.commands.codegen — `src/gnd/commands/codegen.py`
 Components: cli.codegen_command
@@ -57,8 +57,8 @@ Components: cli.discover_command
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `add_consolidate_parser(subparsers)` | function | 138 | (no docstring) |
-| `add_parsers(subparsers, *, command)` | function | 156 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 169 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 157 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 170 | (no docstring) |
 
 ## gnd.commands.doccheck — `src/gnd/commands/doccheck.py`
 Components: cli.doccheck_command
@@ -75,8 +75,8 @@ Components: cli.evolve_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 202 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 214 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 243 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 255 | (no docstring) |
 
 ## gnd.commands.exp — `src/gnd/commands/exp.py`
 Components: cli.exp_command
@@ -149,6 +149,15 @@ Components: cli.measure_command
 | --- | --- | --- | --- |
 | `add_parsers(subparsers, *, command)` | function | 63 | (no docstring) |
 | `handle(args, parsers) -> int` | function | 74 | (no docstring) |
+
+## gnd.commands.ontology — `src/gnd/commands/ontology.py`
+Components: cli.ontology_command
+(no docstring)
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `add_parsers(subparsers, *, command)` | function | 115 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 127 | (no docstring) |
 
 ## gnd.commands.recovery — `src/gnd/commands/recovery.py`
 Components: cli.recovery_command

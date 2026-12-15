@@ -3009,6 +3009,11 @@ def _aggregate_variables(rule: Any) -> tuple[set[str], str | None]:
     return over, _derivation_variable(aggregate.get("as"))
 
 
+#: Primitives that min and max order without arithmetic: a Date by its day, a
+#: DateTime by its instant. sum and avg over them stay refused.
+ORDERED_TEMPORAL_PRIMITIVES = frozenset({"Date", "DateTime"})
+
+
 @dataclass(frozen=True, slots=True)
 class AggregateAnalysis:
     """The one shared, total interpretation of a structured aggregate."""
@@ -3180,7 +3185,8 @@ def analyze_aggregate(
                 value.variables,
                 "semantic:aggregate-where-scope",
             )
-    if function != "count" and value.primitive not in NUMERIC_PRIMITIVES | exact_numbers.KINDS:
+    ordered = function in ("min", "max") and value.primitive in ORDERED_TEMPORAL_PRIMITIVES
+    if function != "count" and not ordered and value.primitive not in NUMERIC_PRIMITIVES | exact_numbers.KINDS:
         return AggregateAnalysis(
             function,
             aggregate.get("of"),
@@ -4143,7 +4149,14 @@ def _derivation_head_term_issues(doc: dict[str, Any]) -> list[ValidationIssue]:
                                 and legacy_variable == aggregate.result_variable)
             if binary_projection or binary_aggregate:
                 compatible = role_primitive in {"Float", "Number"}
-            if role_primitive is not None and not compatible:
+            temporal_result = False
+            if (aggregate is not None and legacy_variable == aggregate.result_variable
+                    and aggregate.result_primitive in ORDERED_TEMPORAL_PRIMITIVES):
+                # The result is one of the Date or DateTime inputs, unchanged:
+                # only a role of that primitive can hold it.
+                compatible = role_primitive == aggregate.result_primitive
+                temporal_result = True
+            if (role_primitive is not None or temporal_result) and not compatible:
                 issues.append(
                     ValidationIssue(
                         path=f"{path}.head[{role_name}]",

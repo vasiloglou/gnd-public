@@ -1,0 +1,87 @@
+{
+ "document": "fees.md",
+ "object_types": [
+  {
+   "id": "student_member",
+   "name": "StudentMember",
+   "kind": "entity",
+   "quote": "A student member is a kind of member"
+  },
+  {
+   "id": "member",
+   "name": "Member",
+   "kind": "entity",
+   "reference": {
+    "mode": "popular",
+    "value_type": "card_number"
+   },
+   "quote": "A student member is a kind of member"
+  },
+  {
+   "id": "fee",
+   "name": "Fee",
+   "kind": "value",
+   "primitive": "Decimal",
+   "quote": "A fee is an amount"
+  }
+ ],
+ "fact_types": [
+  {
+   "id": "loan_carries_fee",
+   "reading": "{Loan} carries {Fee}",
+   "roles": [
+    {
+     "object_type": "loan",
+     "role_name": "loan"
+    },
+    {
+     "object_type": "fee",
+     "role_name": "fee"
+    }
+   ],
+   "quote": "A late loan carries a fee"
+  },
+  {
+   "id": "fee_waived_for_student_member",
+   "reading": "{Fee} is waived for {StudentMember}",
+   "roles": [
+    {
+     "object_type": "fee",
+     "role_name": "fee"
+    },
+    {
+     "object_type": "student_member",
+     "role_name": "student_member"
+    }
+   ],
+   "quote": "A fee is waived for",
+   "quote_occurrence": 0
+  }
+ ],
+ "subtype_links": [
+  {
+   "subtype": "student_member",
+   "supertype": "member",
+   "inherits_reference": true,
+   "quote": "A student member is a kind of member",
+   "rationale": "A defined term naming a kind of member."
+  }
+ ],
+ "constraints": [
+  {
+   "host": "loan_carries_fee",
+   "basis": "text-cue",
+   "constraint": {
+    "type": "uniqueness",
+    "roles": [
+     "loan"
+    ]
+   },
+   "cue": "a fee",
+   "quote": "A late loan carries a fee",
+   "rationale": "The text gives a late loan one fee."
+  }
+ ],
+ "derived_fact_types": [],
+ "open_questions": []
+}

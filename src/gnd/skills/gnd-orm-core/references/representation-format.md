@@ -153,7 +153,7 @@ object_types:
   - `general` — `Book(ISBN)`. Carries `value_type` only.
   - `external` — composite identifier; the actual external UC lives in top-level `constraints` and is cross-checked by `semantic:external-ref-uc`.
   - `value_type` must resolve to a value-kind object type (`semantic:reference-value-type`).
-- **`primitive`**: required for `kind: value`. One of `String | Integer | Float | Number | Date | DateTime | Boolean | Binary | Duration`. For `Number` with non-zero scale, record `precision` and `scale`.
+- **`primitive`**: required for `kind: value`. One of `String | Integer | Decimal | Rational | Float | Number | Date | DateTime | Boolean | Binary | Duration`. `Decimal` and `Rational` are exact and carried as quoted text. For `Number` with non-zero scale, record `precision` and `scale`.
 - **`independent`**: optional, default `false`. `true` means the object type's instances may exist without playing any elementary fact roles (Halpin's `!` marker).
 - **`subtype_of`**: optional list. Empty / absent means the object type is not a subtype. Targets must resolve (`semantic:subtype-ref`).
 - **`inherits_reference`**: required when `subtype_of` is non-empty. Maps to Halpin's solid (false) vs dashed (true) subtype arrow.
@@ -1174,9 +1174,11 @@ A function-valued head must be statically Integer-valued **or** wrapped in an
 outer `round(term, digits)` call; `floor` and `ceil` are the one exception,
 because their range is always exactly Integer-representable and may bind a
 head directly with no `round` wrapper. `round`'s stored value is the binary64
-nearest the rounded decimal — correctly rounded, ties to even. No rational or
-decimal wire scalar is added; a float head is carried as an ordinary binary64
-scalar, identity-tokened the same way any other number is.
+nearest the rounded decimal — correctly rounded, ties to even. A float head is
+carried as an ordinary binary64 scalar, identity-tokened the same way any other
+number is. `round` does not produce a `Decimal` or `Rational` value: those two
+primitives are opt-in wire scalars of their own, carried as quoted text, and a
+role declares them.
 
 Every function has a named undefined case rather than an exception or a
 silent value: `mod` by zero (`term:mod-zero`), `div` by zero
@@ -1204,15 +1206,43 @@ by the ordered `over` binding paired with its evaluated `of` value. Thus two
 different `over` bindings with equal values both contribute, while duplicate
 proof paths for one pair do not.
 
-Only non-empty body groups exist. `count` is Integer and accepts any scalar
-`of`; `sum`, `min`, `max`, and `avg` require an Integer-valued `of`. `count`,
-`sum`, `min`, and `max` materialize as Integer; `avg` is an exact rational,
-usable directly in a post-aggregate `where` comparison, and admitted into a
-head only through an outer `round(term, digits)` call (Phase 5) — a bare
-`avg` result in any head shape, wrapped or not, is refused
-(`semantic:aggregate-head-needs-round`). Runtime order is body join,
-negation, aggregate, `where`, head, then relation publication. An unavailable
-`of` makes the whole relation unavailable; it never drops only that group.
+Only non-empty body groups exist, unless a `count` declares a `domain` atom:
+then every domain member has a group, and a member with no contribution
+counts 0. `count` is Integer and accepts any scalar `of`. The other functions
+accept these input kinds:
+
+| Input kind of `of` | `sum` | `min`, `max` | `avg` |
+|---|---|---|---|
+| Integer | Integer | Integer | exact rational, see below |
+| Decimal, Rational | the input kind | the input kind | Rational |
+| Float, Number | the input kind | the input kind | Float for Float, otherwise Number |
+| Date, DateTime | refused | the input kind | refused |
+
+Any other input kind, and `sum` or `avg` over a Date or a DateTime, is refused
+at validation (`semantic:aggregate-input-type`).
+
+An Integer `avg` is an exact rational, usable directly in a post-aggregate
+`where` comparison, and admitted into a head only through an outer
+`round(term, digits)` call (Phase 5) — a bare Integer `avg` result in any head
+shape, wrapped or not, is refused (`semantic:aggregate-head-needs-round`).
+Float and Number aggregates operate on the exact ratios of the presented
+values and round once at the result. Decimal, Rational, Float and Number
+aggregates admit up to 10,000 candidate body bindings and require each
+intermediate numerator and denominator to fit in 4,096 bits.
+
+`min` and `max` over a Date compare calendar days. Over a DateTime they compare
+instants, not text: `2026-10-21T07:45:00+00:00` is later than
+`2026-10-21T08:30:00+01:00`. The result is one of the inputs, with its text
+unchanged, and a head binds it only to a role of the same primitive
+(`semantic:derivation-head-term-type`). When several inputs of a group denote the same instant, the result
+is the one whose text sorts first by code point, so row order cannot change it.
+A group that holds both a value with a UTC offset and a value without one has
+no order: the relation is unavailable with reason `aggregate:mixed-offset`,
+reported `unchecked`.
+
+Runtime order is body join, negation, aggregate, `where`, head, then relation
+publication. An unavailable `of` makes the whole relation unavailable; it
+never drops only that group.
 
 The normative aggregate order is:
 
@@ -1230,8 +1260,9 @@ For example, two samples with equal resource-block values still add twice when
 their `over` sample identities differ. A non-injective `of` such as
 `mod($rb, 2)` likewise retains two different sample identities even if both
 evaluate to zero; duplicate proof paths for one sample/value pair add once.
-An empty body produces no group and never a fabricated `count: 0` row. To
-describe scenarios with no samples, derive a lower-stratum
+An empty body produces no group and never a fabricated `count: 0` row, unless
+the `count` declares a `domain`. To
+describe scenarios with no samples without one, derive a lower-stratum
 `scenario_has_sample` relation from observations, then derive
 `zero_sample_scenario` from a catalog body with `negate` on
 `scenario_has_sample`.
@@ -1270,10 +1301,10 @@ that build a document in process and never pass layer 1.
 | `semantic:aggregate-over-unbound` | an `over` variable not bound by the positive body |
 | `semantic:aggregate-over-duplicate` | a duplicate variable in the ordered `over` contribution identity |
 | `semantic:aggregate-as-not-fresh` | an `as` result variable already used by the body, `over`, or `of` term |
-| `semantic:aggregate-input-type` | a non-Integer input to `sum`, `min`, `max`, or `avg` |
+| `semantic:aggregate-input-type` | an input to `sum` or `avg` that is not Integer, Decimal, Rational, Float or Number, or an input to `min` or `max` that is none of those and not Date or DateTime |
 | `semantic:aggregate-where-scope` | a post-aggregate comparison reading outside the group key and aggregate result |
 | `semantic:aggregate-head-scope` | a head term reading outside the group key and aggregate result, including an unbound group variable |
-| `semantic:aggregate-head-needs-round` | an `avg` result read by a head term whose outer function is not `round` — bare or nested alike |
+| `semantic:aggregate-head-needs-round` | an Integer `avg` result read by a head term whose outer function is not `round` — bare or nested alike |
 | `semantic:derivation-structured-on-object-type` | a structured rule on an **object type** — derived subtypes and computed rosters are out of scope in this version |
 | `semantic:derivation-role-claim` | an atom omitting a declared role of its fact type |
 | `semantic:derivation-head-role-claim` | a head omitting a declared role of the fact type it derives |
@@ -1695,10 +1726,10 @@ The normative meta-schema ([`orm-meta.schema.json`](orm-meta.schema.json)) enfor
 | `semantic:aggregate-over-unbound` | error | every aggregate `over` variable is positively bound |
 | `semantic:aggregate-over-duplicate` | error | aggregate `over` variables are unique while retaining their declared order |
 | `semantic:aggregate-as-not-fresh` | error | the aggregate `as` variable is fresh with respect to the body, `over`, and `of` term |
-| `semantic:aggregate-input-type` | error | `sum`, `min`, `max`, and `avg` receive Integer-valued inputs; `count` accepts any admitted scalar |
+| `semantic:aggregate-input-type` | error | `sum` and `avg` receive Integer, Decimal, Rational, Float or Number inputs; `min` and `max` also receive Date and DateTime inputs; `count` accepts any admitted scalar |
 | `semantic:aggregate-where-scope` | error | post-aggregate comparisons read only group variables and the aggregate result |
 | `semantic:aggregate-head-scope` | error | aggregate heads read only positively bound group variables and the aggregate result |
-| `semantic:aggregate-head-needs-round` | error | an `avg` result reaches a head only through an outer `round(term, digits)` call |
+| `semantic:aggregate-head-needs-round` | error | an Integer `avg` result reaches a head only through an outer `round(term, digits)` call |
 | `semantic:derivation-structured-on-object-type` | error | a structured rule on an object type is refused: derived subtypes and computed rosters are out of scope in this version |
 | `semantic:derivation-role-claim` | error | every structured derivation atom binds every role its fact type declares |
 | `semantic:derivation-head-role-claim` | error | the head binds every role of the fact type it derives |

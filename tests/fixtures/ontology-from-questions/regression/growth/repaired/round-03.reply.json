@@ -1,0 +1,415 @@
+{
+  "document": "03-transactions.md",
+  "object_types": [
+    {
+      "id": "business",
+      "kind": "entity",
+      "name": "Business",
+      "reference": {
+        "mode": "popular",
+        "value_type": "business_name"
+      },
+      "quote": "A firm may acquire a stake in a business"
+    },
+    {
+      "id": "business_name",
+      "kind": "value",
+      "name": "BusinessName",
+      "primitive": "String",
+      "quote": "A business is identified by its registered name"
+    },
+    {
+      "id": "acquisition",
+      "kind": "entity",
+      "name": "Acquisition",
+      "reference": {
+        "mode": "external"
+      },
+      "quote": "Each acquisition is one transaction"
+    },
+    {
+      "id": "party_description",
+      "kind": "value",
+      "name": "PartyDescription",
+      "primitive": "String",
+      "quote": "it may be described only in words"
+    },
+    {
+      "id": "transaction_date",
+      "kind": "value",
+      "name": "TransactionDate",
+      "primitive": "Date",
+      "quote": "An acquisition is announced on its announcement date and completed on its completion date"
+    },
+    {
+      "id": "stated_quantity",
+      "kind": "value",
+      "name": "StatedQuantity",
+      "primitive": "Decimal",
+      "quote": "An acquisition may state the share of the business acquired, as a percentage"
+    },
+    {
+      "id": "quantity_basis",
+      "kind": "value",
+      "name": "QuantityBasis",
+      "primitive": "String",
+      "quote": "Where no share is given, the consideration is still stated"
+    },
+    {
+      "id": "registry_number",
+      "kind": "value",
+      "name": "RegistryNumber",
+      "primitive": "String",
+      "quote": "A business has a registry number"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "acquisition_by_firm",
+      "reading": "{Acquisition} is made by {Firm}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "firm",
+          "role_name": "acquirer"
+        }
+      ],
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."
+    },
+    {
+      "id": "acquisition_of_business",
+      "reading": "{Acquisition} is of a stake in {Business}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "business",
+          "role_name": "business"
+        }
+      ],
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."
+    },
+    {
+      "id": "acquisition_from_seller",
+      "reading": "{Acquisition} is bought from {PartyDescription}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "party_description",
+          "role_name": "seller"
+        }
+      ],
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."
+    },
+    {
+      "id": "acquisition_announced_on",
+      "reading": "{Acquisition} was announced on {TransactionDate}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "transaction_date",
+          "role_name": "date"
+        }
+      ],
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."
+    },
+    {
+      "id": "acquisition_completed_on",
+      "reading": "{Acquisition} was completed on {TransactionDate}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "transaction_date",
+          "role_name": "date"
+        }
+      ],
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."
+    },
+    {
+      "id": "acquisition_has_consideration",
+      "reading": "{Acquisition} has consideration {StatedQuantity}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "stated_quantity",
+          "role_name": "amount"
+        }
+      ],
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration."
+    },
+    {
+      "id": "acquisition_consideration_in_scale",
+      "reading": "the consideration of {Acquisition} is printed in {Scale}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "scale",
+          "role_name": "scale"
+        }
+      ],
+      "quote": "It is printed in the scale of the report of the acquirer."
+    },
+    {
+      "id": "acquisition_has_share",
+      "reading": "{Acquisition} is of {StatedQuantity} per cent of the business",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "stated_quantity",
+          "role_name": "share"
+        }
+      ],
+      "quote": "An acquisition may state the share of the business acquired, as a percentage."
+    },
+    {
+      "id": "business_has_registry_number",
+      "reading": "{Business} has {RegistryNumber}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "registry_number",
+          "role_name": "registry_number"
+        }
+      ],
+      "quote": "A business has a registry number, which is an identifier and is never an amount."
+    },
+    {
+      "id": "business_registry_number_figure",
+      "reading": "{Business} reports the figure {RegistryNumber}",
+      "roles": [
+        {
+          "object_type": "business",
+          "role_name": "business"
+        },
+        {
+          "object_type": "registry_number",
+          "role_name": "registry_number"
+        }
+      ],
+      "quote": "A business has a registry number, which is an identifier and is never an amount."
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "acquisition_by_firm",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_of_business",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_from_seller",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_announced_on",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_completed_on",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_has_consideration",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "quote": "Each acquisition is one transaction: it has one acquirer, one business, one seller, one announcement date, one completion date and one consideration.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_consideration_in_scale",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "It is printed in the scale of the report of the acquirer.",
+      "quote": "It is printed in the scale of the report of the acquirer.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "acquisition_has_share",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "acquisition"
+        ]
+      },
+      "cue": "An acquisition may state the share of the business acquired, as a percentage.",
+      "quote": "An acquisition may state the share of the business acquired, as a percentage.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "business_has_registry_number",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "business"
+        ]
+      },
+      "cue": "A business has a registry number, which is an identifier and is never an amount.",
+      "quote": "A business has a registry number, which is an identifier and is never an amount.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "business_registry_number_figure",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "roles": [
+          "business"
+        ]
+      },
+      "cue": "A business has a registry number, which is an identifier and is never an amount.",
+      "quote": "A business has a registry number, which is an identifier and is never an amount.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    },
+    {
+      "host": "model",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "uniqueness",
+        "scope": "external",
+        "role_refs": [
+          {
+            "fact_type": "acquisition_of_business",
+            "role": "business"
+          },
+          {
+            "fact_type": "acquisition_completed_on",
+            "role": "date"
+          }
+        ],
+        "preferred": true
+      },
+      "cue": "No two acquisitions of the same business are completed on the same date, so the business and the completion date together identify an acquisition.",
+      "quote": "No two acquisitions of the same business are completed on the same date, so the business and the completion date together identify an acquisition.",
+      "rationale": "The text states the rule; it is to be confirmed as alethic."
+    }
+  ],
+  "derived_fact_types": [
+    {
+      "id": "acquisition_states_share",
+      "reading": "{Acquisition} states a share",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        }
+      ],
+      "derivation": "derived",
+      "storage": "computed",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "acquisition_has_share",
+            "bind": {
+              "acquisition": "$a",
+              "share": "$s"
+            }
+          }
+        ],
+        "head": {
+          "acquisition": "$a"
+        }
+      },
+      "quote": "An acquisition may state the share of the business acquired, as a percentage",
+      "rationale": "A defined term computed from the stated facts."
+    }
+  ],
+  "open_questions": [
+    {
+      "step": 3,
+      "note": "Is the seller always a firm?",
+      "quote": "The seller is not always a firm"
+    },
+    {
+      "step": 6,
+      "note": "Is the registry number ever printed as an amount?",
+      "quote": "which is an identifier and is never an amount"
+    }
+  ]
+}

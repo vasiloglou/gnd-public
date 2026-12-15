@@ -1,0 +1,240 @@
+{
+  "base": "b5d7fe98",
+  "base_commit": "b5d7fe981836c7ff5327b8f996be0e8e07f7e919",
+  "claims": [
+    "Each reproduction test asserts exact counts or strings, so it fails on a fixture that misses the defect it names.",
+    "The expected values in expected/ledger.yaml and expected/answers.yaml agree with the gold facts, the reports and the models.",
+    "The name check of the test module covers every string of every fixture file and fails on a name outside the roster.",
+    "No test of this module can read a file under the planning folder without failing.",
+    "The needs file's repaired bindings return exactly the rows the questions want, and the as-grown bindings carry the planted errors of spec section 6.4.",
+    "The repaired, gap-declaring and rerun replies are consistent with the specification documents and the repaired model."
+  ],
+  "created": "2026-12-14T01:27:26.529051+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/reviews/phase-OQ0-r1/diff.patch",
+      "sha256": "85323839945d83cdbe2acf67e6945424a109ab0cb3bb41eca16eb8e3ebb12590"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/README.md",
+      "sha256": "44be062ff1905b018f063f4118f370014f5cacc5b2beb20f56517e46545a7ae3"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/answers.yaml",
+      "sha256": "eb24c059e5e2df604a595b5fb9a3c63a1ec6b505f2c0ad9577b2924fdadd3e96"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/facts.yaml",
+      "sha256": "f211edf901acbc34c86ddb934bd656813796c12be159a446ccc28bec6c690a71"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/finder-baseline.json",
+      "sha256": "fe5351ce3c533fd8d5d9023f5261b8844d5a67ab01de45cd1c653474bcbf94b9"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/finder-classification.yaml",
+      "sha256": "eb7f145b84903bec96ad6f2ae279e18871d75572eba8655931cafd1314c9ad8f"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/ledger.yaml",
+      "sha256": "490d639d777c1b4823ef75512dd14427947f47bcd20299cfc582c60a06fae8cd"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/expected/targets.yaml",
+      "sha256": "050e7f25672e2c6435c3af9d821067283ba39ff36134af05d290c515a081f03e"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/grown/model.orm.yaml",
+      "sha256": "2c4c2df57903c11756ea5c52608c944b21a140e6a7d6b4d9a66ceb86b541e438"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/repaired/round-01.reply.json",
+      "sha256": "8332846ce5823ae4967ae6999304bdb104ca2122555707917f6aba8530ade9aa"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/repaired/round-02.reply.json",
+      "sha256": "bbb739cfdd3a026918504122577ca6f576ae97efbc4173e3678a7aeeb2b90cd6"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/repaired/round-03.reply.json",
+      "sha256": "6c0f4ff0df9a5e87921cde64e3a218c58db7f75d4f726b6b0f87373fe19bb873"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/repaired/round-04.reply.json",
+      "sha256": "ebf26b524eb514d237af4387367ed57605922dc6a98d80960d46c0a69c190beb"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-01.proposal.json",
+      "sha256": "b6484d54236644b0e00030b3e8ab6c34321085266862f731f1d7234d940351ea"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-01.reply.json",
+      "sha256": "b9574e170444e35bbe3a9020cab69716195b58c7e160ea5edb4b6836ae660740"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-02.proposal.json",
+      "sha256": "b67570a10b10117e16b1e999c0fbe40877091db4ba177890d897b5ef9e6da281"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-02.reply.json",
+      "sha256": "58550fc2b4e7ff92541c8c1529482e00aaba19ec8395438539405373a9aaf5fd"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-03.proposal.json",
+      "sha256": "d860b4403c5e3c679eb500fabfe2b0225961c89e4e42b98b85dac0dcc021620e"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-03.reply.json",
+      "sha256": "da94278ce6981ca5b802f5f12946e3fcb77a1722a1136e2ab22148afb970e139"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04-gap.reply.json",
+      "sha256": "26fffd412b630f632104ae31944c8f7e39e32e1e7c3c2452728a250c41f96223"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04-rerun.proposal.json",
+      "sha256": "684b312f87e54f2f14b52234a055c2c1c1f032f534f1894ec868c064d00a056f"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04-rerun.reply.json",
+      "sha256": "f491e8a25ef7fb540e2f898b6a44a9197ed1d9c83add63ef37db50bafacdf2ad"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04.proposal.json",
+      "sha256": "b7d0abf5ff74b425a84c70f8647e666fc961c8d0f2e1b8eac68bb87ddf160306"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/round-04.reply.json",
+      "sha256": "01c19d4830debf73eaa2a4f56ebbc977ddccea1787c1a980101b9e3055df52cd"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/growth/seed.orm.yaml",
+      "sha256": "d2d81059f2d2001911f19340178248336860d8a98c26a6eecdb442010bdab606"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/names.yaml",
+      "sha256": "a3811383738220d717ba9a4dfc9c8404009980fbd4990e5bc68a15bb5e1f5730"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/needs.v0.yaml",
+      "sha256": "a55cc21946de58afbfb3208885a6d9d0ef41b05ecdaaf136c10b617bae9e64b5"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/nominations/transaction-family.json",
+      "sha256": "c421cb2f17e577a89bb75e98ed58d819f36ded2c3cb949667ed211aeea8dd592"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/pinned/reviewed.orm.yaml",
+      "sha256": "e7e24f80c1ec8af15520a4b8922b01c592f4f93314e71d47854f65031e4032de"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/pinned/root.orm.yaml",
+      "sha256": "7c72821956eb1f04fbadae9aaf545eb4330d401dc59e169d230f7c799b0eaeac"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/acquisitions-grown.pop.json",
+      "sha256": "9cef410a7496b47647fe2e22101f480370ffa805ed20fd36f2714b5444f34b7c"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/figures-grown.pop.json",
+      "sha256": "5bff33e8ea4889fd644e4eb240dd8830c67eac6f55b735fd4fcb5878c0769564"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/gross-bookings.pop.json",
+      "sha256": "8fb395b0519c11aaa38635350851e99f23e3841cc478ebd1989e8c86ad76b1fb"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/no-measure.pop.json",
+      "sha256": "6be3611f1f3a18381f237847ec666e310fc3eeb7dc01dc52c3da8d59ba495e5c"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/periods-grown.pop.json",
+      "sha256": "c30fb52cb598b9452ec65f2a197f1e85259c4aa6ed5ec30e0353417e28fc7c27"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/profit-grown.pop.json",
+      "sha256": "111f05614a42c6127e1e59398156abd93119a20b405e457e277022a7a16b69af"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/repaired.pop.json",
+      "sha256": "c4f42cbba4a6dccd16a989cacd64a47935c6b313855148c2f5fdfa7131e6c6a0"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/populations/retail-grown.pop.json",
+      "sha256": "0cffb0e7dd3c1d01cbf99b19d84ef11d6e36342973e0a01e925e11256169fa5d"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/questions.yaml",
+      "sha256": "4c42c44a2900195a69ec5f3f355f98b2d2fa861bc53b9de4d326f27472ee7689"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/repaired/model.orm.yaml",
+      "sha256": "aae7f5fe97f43325703aa1d853b8373e474f763be325175059eb2bb38c621c5c"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/repaired/references/catalogue.pop.json",
+      "sha256": "8c2ddb41cc670c0601665e327aadd6d276fe4781b1d7574f8f1715cac6c5bf3f"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/repaired/references/tables.pop.json",
+      "sha256": "29becb6c6de778c2b6bdfa5941fe856558b9f864157207647ff67be30b475dd3"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/reports/alderbrook-pantry.md",
+      "sha256": "9e2c91fd3a651c94da46b35adef6421d840318051eb679387a4de1682ecbf641"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/reports/birchmoor-haulage.md",
+      "sha256": "7ddce56c4ece48c72745eaae8eadc410c22bad3b31b115fbe001622b8836de8e"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/reports/cobwell-instruments.md",
+      "sha256": "beb4033fbd2078f669531a8757298bef60cff67267c2fa4796ff610bd20082d8"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/spec/01-measures-amended.md",
+      "sha256": "3cf6fcced41040768c2fd71ace356faf685775fd3b076eab074a4931c230a95b"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/spec/01-measures.md",
+      "sha256": "3b4bfa03ba18072d22267d41314786168484597fc1b9882b31db8b9b2258c42a"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/spec/02-figures.md",
+      "sha256": "ea7ae565dbf63abc25fbf034089dd7b67182e05422cc6953c65369964cae5585"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/spec/03-transactions.md",
+      "sha256": "8603ef5348ae8ab66dd6cf7afbc24c9a7162e209a4d165d17e5535900a6b6dbe"
+    },
+    {
+      "path": "tests/fixtures/ontology-from-questions/regression/spec/04-profit-attribution.md",
+      "sha256": "b42e378f55af647a1688c2d8341cbff4afa1fae757acd073da169f22b11df6cc"
+    },
+    {
+      "path": "tests/support/oq_regression.py",
+      "sha256": "7e404f82985b34da2c0d63704b4068b09cb6590fcb32ad0e198e5e9427b865ab"
+    },
+    {
+      "path": "tests/support/oq_regression_build.py",
+      "sha256": "d9a2b7b95ecfecd329899158a7c0cf4ef79328a66a7e2e77d609344730d7b2eb"
+    },
+    {
+      "path": "tests/test_oq0_regression_case.py",
+      "sha256": "0450f2ad838fb3f8a7645abdd517a73a091cb836a2d19d889f1287901ee09b08"
+    },
+    {
+      "path": ".gnd-planning/milestones/ontology-from-questions/notes/phase-OQ0-spec.md",
+      "sha256": "decc0908028c7889d942e22be36c37d2145600d0581bf3833d821493678a97b8"
+    }
+  ],
+  "head": "812591c809d78466f80c461fa3b31dca88424144",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the fixture corpus and its test module reproduce each of findings 1 to 15 on the made-up case as the phase spec requires, and can each reproduction and each strict xfail target fail on a fixture or a product that lacks the behaviour it names?",
+  "subject": "phase",
+  "version": 1
+}

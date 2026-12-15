@@ -1,0 +1,63 @@
+{
+  "document": "04-profit-attribution.md",
+  "object_types": [
+    {
+      "id": "parent_company",
+      "name": "ParentCompany",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "the parent company of the group"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "firm_reports_profit_attributable_to_owners",
+      "reading": "{Firm} reports for {Period} profit attributable to owners of {Amount}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        },
+        {
+          "object_type": "amount",
+          "role_name": "amount"
+        }
+      ],
+      "quote": "A firm reports the profit attributable to owners of the parent for a period"
+    },
+    {
+      "id": "firm_latest_reported_period",
+      "reading": "{Firm} has latest reported {Period}",
+      "roles": [
+        {
+          "object_type": "firm",
+          "role_name": "firm"
+        },
+        {
+          "object_type": "period",
+          "role_name": "period"
+        }
+      ],
+      "quote": "The latest reported quarter of a firm"
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [],
+  "derived_fact_types": [],
+  "open_questions": [
+    {
+      "step": 6,
+      "note": "Where does profit attributable to owners of the parent belong?",
+      "quote": "A firm reports the profit attributable to owners of the parent for a period"
+    },
+    {
+      "step": 3,
+      "note": "How is the latest reported quarter computed?",
+      "quote": "It is computed from the reported figures and is printed in no report"
+    }
+  ]
+}

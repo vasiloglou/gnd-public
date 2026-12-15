@@ -105,12 +105,38 @@ SURFACES: Mapping[str, Surface] = {
     "gnd doccheck": Surface("every-mode", note="quotes the population values a rendered document misses"),
     "gnd compose": Surface("every-mode", note="writes the caller's own composed population"),
     "gnd verbalize model": Surface("every-mode", note="reviews the caller's own model and authored samples"),
+    "gnd needs check": Surface(
+        "every-mode",
+        note="reports outcomes over made-up values; with --population it prints the binding's rows over the "
+             "caller's own population, and a binding over a role that declares redact reports protected"),
+    "gnd catalogue check": Surface(
+        "every-mode", note="prints the values of a closed list and of its catalogue rows, and counts of texts; "
+                           "never a catalogue text, and nothing of a catalogue whose role declares redact"),
+    "gnd extract": Surface(
+        "every-mode", note="with --value-lists the bundle carries the catalogue texts of closed lists from the "
+                           "model's pinned reference populations, except a role that declares redact"),
+    "gnd ontology gap-report": Surface(
+        "every-mode", note="prints ids, counts and the notes of open questions; with --population it prints the "
+                           "instances and partners of candidate collisions"),
+    "gnd ontology run checkpoint": Surface(
+        "every-mode", note="writes the packet, which holds the gap report and the finder's output; with "
+                           "--population the gap report holds the instances and partners of candidate collisions"),
+    "gnd needs review": Surface(
+        "value-free", note="prints need ids and the values the needs file itself fixes; it reads no population"),
+    "gnd ontology run readiness": Surface(
+        "value-free", note="prints need ids, outcomes and counts; a population given with --population is only "
+                           "counted over"),
+    "gnd ontology run decide": Surface(
+        "value-free", note="prints proposal ids, hosts, decisions and digests; the rules it moves are the "
+                           "model's own declarations"),
     **_rows("value-free", [f"gnd {leaf}" for leaf in (
         "codegen", "conformance", "consolidate candidates", "coverage", "doctor", "evolve apply",
-        "evolve finalize", "evolve preview", "evolve summary", "exp author-expectation", "exp close", "exp init", "exp list",
+        "evolve finalize", "evolve from-reply", "evolve preview", "evolve summary", "exp author-expectation",
+        "exp close", "exp init", "exp list",
         "exp validate", "export lean-compile", "export lean-verify", "export pyrel",
-        "export souffle-verify", "extract", "flatten", "import ilp-rules", "import mined-rules",
-        "import rai-orm", "install", "recovery inventory", "recovery verify", "review finalize",
+        "export souffle-verify", "flatten", "import ilp-rules", "import mined-rules",
+        "import rai-orm", "install", "ontology run init", "ontology run round", "ontology run status",
+        "recovery inventory", "recovery verify", "review finalize",
         "synth", "uninstall")]),
     "gnd export ossie": Surface(
         "every-mode",

@@ -1,0 +1,10 @@
+{"schema_version":1,"kind":"plan",
+ "plan":{"path":".gnd-planning/milestones/ontology-from-questions/notes/ontology-from-questions-plan.md","sha256":"59673b12c6114e9d43efecb0b04e9d05d75b66a8790aabcc7d2f21bc5fc11c86","media_type":"text/markdown"},
+ "rubric":{"name":"milestone plan review","criteria":[
+  "Cite one concrete artifact location for every concern.",
+  "Check that every phase gate is measurable on the made-up regression case and names an exit code or exact count.",
+  "Check that the phase dependency graph is acyclic and that each publication group is closed under its dependencies.",
+  "Check that each of findings 1 to 15 in the source plan has an owning phase and gate.",
+  "Check the plan's claims about current GND behaviour against the code where cheap, and say which you verified.",
+  "Check that the plan keeps all material made-up and that no test reads .gnd-planning.",
+  "The first draft phase spec notes/phase-OQ0-spec.md may be read as context for OQ0's design."]}}

@@ -1,0 +1,20 @@
+{
+  "population": {
+    "model": "../model.orm.yaml",
+    "model_id": "urn:example:oq-regression-repaired",
+    "source": "fixture",
+    "covers": ["scale_has_exponent", "exponent_has_power"]
+  },
+  "facts": {
+    "scale_has_exponent": [
+      {"scale": "units", "exponent": 0},
+      {"scale": "thousands", "exponent": 3},
+      {"scale": "millions", "exponent": 6}
+    ],
+    "exponent_has_power": [
+      {"exponent": 0, "power": "1"},
+      {"exponent": 3, "power": "1000"},
+      {"exponent": 6, "power": "1000000"}
+    ]
+  }
+}

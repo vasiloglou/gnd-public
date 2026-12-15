@@ -1,0 +1,38 @@
+{
+  "population": {
+    "model": "../model.orm.yaml",
+    "model_id": "urn:example:oq-regression-repaired",
+    "source": "fixture",
+    "covers": ["measure_has_definition", "measure_has_alias", "measure_has_exclusion", "measure_has_example"]
+  },
+  "facts": {
+    "measure_has_definition": [
+      {"measure": "revenue", "definition": "income from the sale of goods and services in the period, net of discounts and sales taxes"},
+      {"measure": "operating_profit", "definition": "revenue less operating costs, after exceptional items and before finance costs and tax"},
+      {"measure": "profit_for_period", "definition": "profit after finance costs and tax, for the whole group"},
+      {"measure": "profit_attributable_to_owners", "definition": "the part of the profit for the period that belongs to the shareholders of the parent company, after non-controlling interests"}
+    ],
+    "measure_has_alias": [
+      {"measure": "revenue", "alias": "turnover"},
+      {"measure": "revenue", "alias": "net sales"},
+      {"measure": "operating_profit", "alias": "profit from operations"},
+      {"measure": "operating_profit", "alias": "trading profit"},
+      {"measure": "profit_for_period", "alias": "net profit"},
+      {"measure": "profit_for_period", "alias": "profit after tax"},
+      {"measure": "profit_attributable_to_owners", "alias": "attributable profit"},
+      {"measure": "profit_attributable_to_owners", "alias": "profit attributable to shareholders"}
+    ],
+    "measure_has_exclusion": [
+      {"measure": "revenue", "exclusion": "other operating income"},
+      {"measure": "operating_profit", "exclusion": "the share of results of associates"},
+      {"measure": "profit_for_period", "exclusion": "other comprehensive income"},
+      {"measure": "profit_attributable_to_owners", "exclusion": "profit attributable to non-controlling interests"}
+    ],
+    "measure_has_example": [
+      {"measure": "revenue", "example": "a table row captioned turnover with the amount 410.0"},
+      {"measure": "operating_profit", "example": "a table row captioned trading profit with the amount 29.0"},
+      {"measure": "profit_for_period", "example": "a table row captioned net profit with the amount 19.5"},
+      {"measure": "profit_attributable_to_owners", "example": "a line captioned attributable to owners of the parent with the amount 1,402,500"}
+    ]
+  }
+}

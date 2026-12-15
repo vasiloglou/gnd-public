@@ -1,0 +1,283 @@
+{
+  "entity": {
+    "id": "acquisition",
+    "kind": "entity",
+    "name": "Acquisition",
+    "reference": {
+      "mode": "external"
+    }
+  },
+  "object_types": [
+    {
+      "id": "party_description",
+      "kind": "value",
+      "name": "PartyDescription",
+      "primitive": "String",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 603,
+            "end": 670,
+            "excerpt_sha256": "84e4c28e05ad70908af04651aa0e692061cca41e400b36a81cf4ba2dfb587f00"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stated_quantity",
+      "kind": "value",
+      "name": "StatedQuantity",
+      "primitive": "Decimal",
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 764,
+            "end": 815,
+            "excerpt_sha256": "0d0dc390a6322feb160ba0e1c5a3cf24edcffe038dd2d31db307c91f480178dc"
+          }
+        ]
+      }
+    }
+  ],
+  "add": [
+    {
+      "id": "acquisition_by_firm",
+      "reading": "{Acquisition} is made by {Firm}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "firm",
+          "role_name": "acquirer"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 149,
+            "end": 298,
+            "excerpt_sha256": "800078ebaa959b33b522c6c80c7db2a5ff82732463c76e5bff617f3b4221a29d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acquisition_of_business",
+      "reading": "{Acquisition} is of a stake in {Business}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "business",
+          "role_name": "business"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 149,
+            "end": 298,
+            "excerpt_sha256": "800078ebaa959b33b522c6c80c7db2a5ff82732463c76e5bff617f3b4221a29d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acquisition_from_seller",
+      "reading": "{Acquisition} is bought from {PartyDescription}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "party_description",
+          "role_name": "seller"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 553,
+            "end": 602,
+            "excerpt_sha256": "dd302fdc03c1cde5c167602203efcdc2fe81b53a40ad097097b8e24d99ff9e7b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acquisition_has_consideration",
+      "reading": "{Acquisition} has consideration {StatedQuantity}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "stated_quantity",
+          "role_name": "amount"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 764,
+            "end": 815,
+            "excerpt_sha256": "0d0dc390a6322feb160ba0e1c5a3cf24edcffe038dd2d31db307c91f480178dc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acquisition_consideration_in_scale",
+      "reading": "the consideration of {Acquisition} is printed in {Scale}",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "scale",
+          "role_name": "scale"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 816,
+            "end": 873,
+            "excerpt_sha256": "fad55eb979fc388e9eb7a26337aac19a58525a5ae32be465061ff927e7e834f7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acquisition_has_share",
+      "reading": "{Acquisition} is of {StatedQuantity} per cent of the business",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        },
+        {
+          "object_type": "stated_quantity",
+          "role_name": "share"
+        }
+      ],
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 875,
+            "end": 952,
+            "excerpt_sha256": "9cedc515942ea5b3043f4db1f7a7f72376fb6dfcc71b3cea4c2849a6d02dd76c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acquisition_states_share",
+      "reading": "{Acquisition} states a share",
+      "roles": [
+        {
+          "object_type": "acquisition",
+          "role_name": "acquisition"
+        }
+      ],
+      "derivation": "derived",
+      "storage": "computed",
+      "derivation_rule": {
+        "body": [
+          {
+            "fact_type": "acquisition_has_share",
+            "bind": {
+              "acquisition": "$a",
+              "share": "$s"
+            }
+          }
+        ],
+        "head": {
+          "acquisition": "$a"
+        }
+      },
+      "provenance": {
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 953,
+            "end": 1012,
+            "excerpt_sha256": "c8ad80fe43d9b16d753a2cb61a28fe9f1c105c60caa9c9c6ad9e7e9f922d92e3"
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "type": "uniqueness",
+      "scope": "external",
+      "role_refs": [
+        {
+          "fact_type": "acquisition_of_business",
+          "role": "business"
+        },
+        {
+          "fact_type": "acquisition_completed_on",
+          "role": "date"
+        }
+      ],
+      "preferred": true,
+      "source": "llm-inferred",
+      "status": "proposed",
+      "modality": "deontic",
+      "rationale": "The text says the business and the completion date together identify an acquisition.",
+      "provenance": {
+        "rationale_world_fact": "the business and the completion date together identify an acquisition",
+        "spans": [
+          {
+            "document_sha256": "bdcab02be5ecf7a5d2020dfcb71a39f1c81d9b5da792ab1f77d3842930e604c2",
+            "start": 405,
+            "end": 551,
+            "excerpt_sha256": "a2c5bcfc92dbd66a443813d486ed109559151fdfce88b8e737b3e74e17a9edeb"
+          }
+        ]
+      }
+    }
+  ],
+  "remove": [
+    "firm_acquired_stake_in_business_on",
+    "business_acquisition_consideration",
+    "firm_acquired_share_of_business",
+    "firm_holds_stake_in_business",
+    "business_is_investee_of_firm",
+    "business_acquisition_dated"
+  ],
+  "rewire": [
+    {
+      "fact_type": "acquisition_announced_on",
+      "role": "business",
+      "role_name": "acquisition",
+      "reading": "{Acquisition} was announced on {TransactionDate}"
+    },
+    {
+      "fact_type": "acquisition_completed_on",
+      "role": "business",
+      "role_name": "acquisition",
+      "reading": "{Acquisition} was completed on {TransactionDate}"
+    }
+  ],
+  "proposal_id": "restructure-acquisition",
+  "requested_at": "2026-12-14T12:00:00+00:00",
+  "rationale": "Each acquisition is one transaction with its own parties, dates and consideration; eight fact types held it in parts keyed by the business."
+}

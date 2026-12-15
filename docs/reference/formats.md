@@ -28,6 +28,11 @@ a guide illustrates one construct and is not a complete loadable model.
 |---|---|
 | Model YAML/JSON, operations, derivations, temporal terms, references | [Representation format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md) |
 | Shared vocabulary and project-owned rules | [Model includes (version 5)](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md#model-includes-version-5) |
+| Needs files, the round-trip check of a binding (`gnd needs check`) and the completeness review (`gnd needs review`) | [Needs file format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/needs-format.md) |
+| The catalogue of a closed list and its check (`gnd catalogue check`) | [Catalogue format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/catalogue-format.md) |
+| Decisions on the rules an unattended model proposes (`gnd ontology run decide`) | [Decisions format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/decisions-format.md) |
+| The run record, status report, checkpoint packet with its family outcomes, gap report, resolutions file and readiness report of an ontology run (`gnd ontology run`, `gnd ontology gap-report`) | [Run format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-ontology/references/run-format.md) |
+| The restructuring decision of the consolidation driver | [Restructuring](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-consolidate/references/restructuring.md) |
 | Constraint families and checkability | [Constraint reference](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/constraint-reference.md) |
 | Populations, typing, coverage and verdict bands | [Population format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/population-format.md) |
 | Rule origins, proposal status and modality | [Provenance and modality](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/provenance-and-modality.md) |
@@ -140,6 +145,14 @@ matched intermediate joins and component products. A source relation may be
 larger when the join filters it down. These aggregates require each intermediate
 numerator and denominator to fit in 4,096 bits. An unavailable aggregate
 emits no partial group. Native integer aggregate behavior is unchanged.
+
+`min` and `max` also accept Date and DateTime inputs and return one of the
+inputs unchanged. DateTime values are compared as instants, so the offset
+matters and the text order does not. A group that mixes values with and without
+a UTC offset has no result, and the derivation is reported `unchecked`. `sum`
+and `avg` over a Date or a DateTime are refused when the model is validated.
+The rules for every input kind, for ties and for refusals are in
+[Exact aggregates in derivation bodies](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md#exact-aggregates-in-derivation-bodies).
 
 Same-kind exact operands support add, sub, mul, neg and abs. For example,
 `{fn: add, args: [{rational: "1/10"}, {rational: "2/10"}]}` yields

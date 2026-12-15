@@ -192,7 +192,10 @@ fact_types:
       dialogue_turn: 14
 ```
 
-Arithmetic and aggregation are outside the current structured grammar. A
+Arithmetic and aggregation are written in the structured grammar too: exact
+terms, and one `aggregate` per rule, as
+[Exact aggregates in derivation bodies](../../gnd-orm-core/references/representation-format.md#exact-aggregates-in-derivation-bodies)
+states. A
 free-text `derivation_rule` remains readable only for legacy compatibility: it
 is opaque, never interpreted, and unchecked. If compatibility requires one,
 label that limitation explicitly instead of presenting the text as executable

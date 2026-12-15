@@ -1,0 +1,113 @@
+# Gold observations of the regression case, model-neutral. This file is part of
+# the answer key: the entry README names it and quotes nothing from it.
+#
+# Every quote is located in its report by the host's rule: exactly one match in
+# the NFC text, or the match a quote_occurrence selects. An amount is the
+# printed amount without its thousands separators; its scale is the report's.
+format: oq-gold-facts-v0
+reports:
+  alderbrook-pantry.md: {firm: Alderbrook Pantry plc, scale: millions, published_at: "2026-10-21T08:30:00.250+01:00", published_instant_utc: "2026-10-21T07:30:00.250Z", quote: "Published: 2026-10-21T08:30:00.250+01:00"}
+  birchmoor-haulage.md: {firm: Birchmoor Haulage plc, scale: thousands, published_at: "2026-10-21T07:45:00+00:00", published_instant_utc: "2026-10-21T07:45:00Z", quote: "Published: 2026-10-21T07:45:00+00:00"}
+  cobwell-instruments.md: {firm: Cobwell Instruments plc, scale: units, published_at: "2026-07-30T18:00:00.5-04:00", published_instant_utc: "2026-07-30T22:00:00.5Z", quote: "Published: 2026-07-30T18:00:00.5-04:00"}
+scales: {units: 0, thousands: 3, millions: 6}
+period_ends: {2026-Q1: "2026-03-31", 2026-Q2: "2026-06-30", 2026-Q3: "2026-09-30"}
+observations:
+  - {id: A-1-Q1, report: alderbrook-pantry.md, line_ref: "1:2026-Q1", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "380.0", amount: "380.0", scale: millions, quote: "| 1 | Revenue | 380.0 | 395.0 | 410.0 |"}
+  - {id: A-1-Q2, report: alderbrook-pantry.md, line_ref: "1:2026-Q2", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "395.0", amount: "395.0", scale: millions, quote: "| 1 | Revenue | 380.0 | 395.0 | 410.0 |"}
+  - {id: A-1-Q3, report: alderbrook-pantry.md, line_ref: "1:2026-Q3", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: company, printed_amount: "410.0", amount: "410.0", scale: millions, quote: "| 1 | Revenue | 380.0 | 395.0 | 410.0 |"}
+  - {id: A-2-Q1, report: alderbrook-pantry.md, line_ref: "2:2026-Q1", firm: Alderbrook Pantry plc, measure: operating_profit, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "27.5", amount: "27.5", scale: millions, quote: "| 2 | Operating profit | 27.5 | 29.0 | 31.0 |"}
+  - {id: A-2-Q2, report: alderbrook-pantry.md, line_ref: "2:2026-Q2", firm: Alderbrook Pantry plc, measure: operating_profit, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "29.0", amount: "29.0", scale: millions, quote: "| 2 | Operating profit | 27.5 | 29.0 | 31.0 |"}
+  - {id: A-2-Q3, report: alderbrook-pantry.md, line_ref: "2:2026-Q3", firm: Alderbrook Pantry plc, measure: operating_profit, period: 2026-Q3, period_end: "2026-09-30", scope: company, printed_amount: "31.0", amount: "31.0", scale: millions, quote: "| 2 | Operating profit | 27.5 | 29.0 | 31.0 |"}
+  - {id: A-3-Q1, report: alderbrook-pantry.md, line_ref: "3:2026-Q1", firm: Alderbrook Pantry plc, measure: profit_for_period, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "18.0", amount: "18.0", scale: millions, quote: "| 3 | Profit for the period | 18.0 | 19.5 | 21.0 |"}
+  - {id: A-3-Q2, report: alderbrook-pantry.md, line_ref: "3:2026-Q2", firm: Alderbrook Pantry plc, measure: profit_for_period, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "19.5", amount: "19.5", scale: millions, quote: "| 3 | Profit for the period | 18.0 | 19.5 | 21.0 |"}
+  - {id: A-3-Q3, report: alderbrook-pantry.md, line_ref: "3:2026-Q3", firm: Alderbrook Pantry plc, measure: profit_for_period, period: 2026-Q3, period_end: "2026-09-30", scope: company, printed_amount: "21.0", amount: "21.0", scale: millions, quote: "| 3 | Profit for the period | 18.0 | 19.5 | 21.0 |"}
+  - {id: A-4-N, report: alderbrook-pantry.md, line_ref: "4:North", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division_by_region, division: Retail, region: North, printed_amount: "180.0", amount: "180.0", scale: millions, quote: "| 4 | Retail | 180.0 | 120.0 | 300.0 |"}
+  - {id: A-4-S, report: alderbrook-pantry.md, line_ref: "4:South", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division_by_region, division: Retail, region: South, printed_amount: "120.0", amount: "120.0", scale: millions, quote: "| 4 | Retail | 180.0 | 120.0 | 300.0 |"}
+  - {id: A-4-ALL, report: alderbrook-pantry.md, line_ref: "4:All regions", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division, division: Retail, printed_amount: "300.0", amount: "300.0", scale: millions, quote: "| 4 | Retail | 180.0 | 120.0 | 300.0 |"}
+  - {id: A-5-N, report: alderbrook-pantry.md, line_ref: "5:North", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division_by_region, division: Wholesale, region: North, printed_amount: "70.0", amount: "70.0", scale: millions, quote: "| 5 | Wholesale | 70.0 | 40.0 | 110.0 |"}
+  - {id: A-5-S, report: alderbrook-pantry.md, line_ref: "5:South", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division_by_region, division: Wholesale, region: South, printed_amount: "40.0", amount: "40.0", scale: millions, quote: "| 5 | Wholesale | 70.0 | 40.0 | 110.0 |"}
+  - {id: A-5-ALL, report: alderbrook-pantry.md, line_ref: "5:All regions", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division, division: Wholesale, printed_amount: "110.0", amount: "110.0", scale: millions, quote: "| 5 | Wholesale | 70.0 | 40.0 | 110.0 |"}
+  - {id: A-6-N, report: alderbrook-pantry.md, line_ref: "6:North", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: region, region: North, printed_amount: "250.0", amount: "250.0", scale: millions, quote: "| 6 | All divisions | 250.0 | 160.0 | 410.0 |"}
+  - {id: A-6-S, report: alderbrook-pantry.md, line_ref: "6:South", firm: Alderbrook Pantry plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: region, region: South, printed_amount: "160.0", amount: "160.0", scale: millions, quote: "| 6 | All divisions | 250.0 | 160.0 | 410.0 |"}
+  - {id: B-1-Q1, report: birchmoor-haulage.md, line_ref: "1:2026-Q1", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "94,000", amount: "94000", scale: thousands, quote: "| 1 | Revenue | 94,000 | 96,400 | 98,700 |"}
+  - {id: B-1-Q2, report: birchmoor-haulage.md, line_ref: "1:2026-Q2", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "96,400", amount: "96400", scale: thousands, quote: "| 1 | Revenue | 94,000 | 96,400 | 98,700 |"}
+  - {id: B-1-Q3, report: birchmoor-haulage.md, line_ref: "1:2026-Q3", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: company, printed_amount: "98,700", amount: "98700", scale: thousands, quote: "| 1 | Revenue | 94,000 | 96,400 | 98,700 |"}
+  - {id: B-2-Q1, report: birchmoor-haulage.md, line_ref: "2:2026-Q1", firm: Birchmoor Haulage plc, measure: operating_profit, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "6,500", amount: "6500", scale: thousands, quote: "| 2 | Operating profit | 6,500 | 6,900 | 7,100 |"}
+  - {id: B-2-Q2, report: birchmoor-haulage.md, line_ref: "2:2026-Q2", firm: Birchmoor Haulage plc, measure: operating_profit, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "6,900", amount: "6900", scale: thousands, quote: "| 2 | Operating profit | 6,500 | 6,900 | 7,100 |"}
+  - {id: B-2-Q3, report: birchmoor-haulage.md, line_ref: "2:2026-Q3", firm: Birchmoor Haulage plc, measure: operating_profit, period: 2026-Q3, period_end: "2026-09-30", scope: company, printed_amount: "7,100", amount: "7100", scale: thousands, quote: "| 2 | Operating profit | 6,500 | 6,900 | 7,100 |"}
+  - {id: B-3-Q1, report: birchmoor-haulage.md, line_ref: "3:2026-Q1", firm: Birchmoor Haulage plc, measure: profit_for_period, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "4,100", amount: "4100", scale: thousands, quote: "| 3 | Profit for the period | 4,100 | 4,400 | 4,600 |"}
+  - {id: B-3-Q2, report: birchmoor-haulage.md, line_ref: "3:2026-Q2", firm: Birchmoor Haulage plc, measure: profit_for_period, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "4,400", amount: "4400", scale: thousands, quote: "| 3 | Profit for the period | 4,100 | 4,400 | 4,600 |"}
+  - {id: B-3-Q3, report: birchmoor-haulage.md, line_ref: "3:2026-Q3", firm: Birchmoor Haulage plc, measure: profit_for_period, period: 2026-Q3, period_end: "2026-09-30", scope: company, printed_amount: "4,600", amount: "4600", scale: thousands, quote: "| 3 | Profit for the period | 4,100 | 4,400 | 4,600 |"}
+  - {id: B-4, report: birchmoor-haulage.md, line_ref: "4", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division, division: Retail, printed_amount: "41,200", amount: "41200", scale: thousands, quote: "| 4 | Retail | 41,200 |"}
+  - {id: B-5, report: birchmoor-haulage.md, line_ref: "5", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: division, division: Contract Logistics, printed_amount: "57,500", amount: "57500", scale: thousands, quote: "| 5 | Contract Logistics | 57,500 |"}
+  - {id: B-6, report: birchmoor-haulage.md, line_ref: "6", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: region, region: North, printed_amount: "60,000", amount: "60000", scale: thousands, quote: "| 6 | North | 60,000 |"}
+  - {id: B-7, report: birchmoor-haulage.md, line_ref: "7", firm: Birchmoor Haulage plc, measure: revenue, period: 2026-Q3, period_end: "2026-09-30", scope: region, region: West, printed_amount: "38,700", amount: "38700", scale: thousands, quote: "| 7 | West | 38,700 |"}
+  - {id: C-1-Q1, report: cobwell-instruments.md, line_ref: "1:2026-Q1", firm: Cobwell Instruments plc, measure: revenue, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "20,000,000", amount: "20000000", scale: units, quote: "| 1 | Revenue | 20,000,000 | 21,157,000 |"}
+  - {id: C-1-Q2, report: cobwell-instruments.md, line_ref: "1:2026-Q2", firm: Cobwell Instruments plc, measure: revenue, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "21,157,000", amount: "21157000", scale: units, quote: "| 1 | Revenue | 20,000,000 | 21,157,000 |"}
+  - {id: C-2-Q1, report: cobwell-instruments.md, line_ref: "2:2026-Q1", firm: Cobwell Instruments plc, measure: operating_profit, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "1,800,000", amount: "1800000", scale: units, quote: "| 2 | Operating profit | 1,800,000 | 1,950,000 |"}
+  - {id: C-2-Q2, report: cobwell-instruments.md, line_ref: "2:2026-Q2", firm: Cobwell Instruments plc, measure: operating_profit, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "1,950,000", amount: "1950000", scale: units, quote: "| 2 | Operating profit | 1,800,000 | 1,950,000 |"}
+  - {id: C-3, report: cobwell-instruments.md, line_ref: "3", firm: Cobwell Instruments plc, measure: revenue, period: 2026-Q2, period_end: "2026-06-30", scope: division, division: Sensors, printed_amount: "14,157,000", amount: "14157000", scale: units, quote: "| 3 | Sensors | 14,157,000 |"}
+  - {id: C-4, report: cobwell-instruments.md, line_ref: "4", firm: Cobwell Instruments plc, measure: revenue, period: 2026-Q2, period_end: "2026-06-30", scope: division, division: Services, printed_amount: "7,000,000", amount: "7000000", scale: units, quote: "| 4 | Services | 7,000,000 |"}
+  - {id: C-5, report: cobwell-instruments.md, line_ref: "5", firm: Cobwell Instruments plc, measure: profit_for_period, period: 2026-Q1, period_end: "2026-03-31", scope: company, printed_amount: "1,300,000", amount: "1300000", scale: units, quote: "Line 5. Profit for the period for 2026-Q1 was 1,300,000."}
+  - {id: C-6, report: cobwell-instruments.md, line_ref: "6", firm: Cobwell Instruments plc, measure: profit_attributable_to_owners, period: 2026-Q2, period_end: "2026-06-30", scope: company, printed_amount: "1,402,500", amount: "1402500", scale: units, quote: "Line 6. For 2026-Q2: Profit for the period, attributable to owners of the parent: 1,402,500"}
+acquisitions:
+  - id: A-7
+    report: alderbrook-pantry.md
+    line_ref: "7"
+    acquirer: Alderbrook Pantry plc
+    business: Juniper Lane Bakeries Ltd
+    seller: the founding shareholders
+    announced: "2026-01-20"
+    completed: "2026-02-14"
+    share_percent: "40"
+    printed_consideration: "12.0"
+    consideration: "12.0"
+    scale: millions
+    quote: "On 2026-01-20 the company announced the acquisition of a 40 per cent stake in Juniper Lane Bakeries Ltd from the founding shareholders for 12.0."
+    completed_quote: "The acquisition was completed on 2026-02-14."
+  - id: A-8
+    report: alderbrook-pantry.md
+    line_ref: "8"
+    acquirer: Alderbrook Pantry plc
+    business: Juniper Lane Bakeries Ltd
+    seller: the founding shareholders
+    announced: "2026-07-15"
+    completed: "2026-08-03"
+    share_percent: "60"
+    printed_consideration: "20.5"
+    consideration: "20.5"
+    scale: millions
+    quote: "On 2026-07-15 the company announced the acquisition of a further 60 per cent stake in Juniper Lane Bakeries Ltd from the founding shareholders for 20.5."
+    completed_quote: "The acquisition was completed on 2026-08-03."
+  - id: B-8
+    report: birchmoor-haulage.md
+    line_ref: "8"
+    acquirer: Birchmoor Haulage plc
+    business: Fennick Yard Storage Ltd
+    seller: its former owner
+    announced: "2026-04-09"
+    completed: "2026-05-01"
+    share_percent: null
+    printed_consideration: "3,400"
+    consideration: "3400"
+    scale: thousands
+    quote: "On 2026-04-09 the company announced the acquisition of Fennick Yard Storage Ltd from its former owner for 3,400."
+    completed_quote: "The acquisition was completed on 2026-05-01."
+statements:
+  - {id: C-NCI, report: cobwell-instruments.md, firm: Cobwell Instruments plc, period: 2026-Q2, kind: no_non_controlling_interests, quote: "The group has no non-controlling interests."}
+names:
+  - {firm: Alderbrook Pantry plc, kind: trading, name: Pantry Direct, report: alderbrook-pantry.md, quote: "Alderbrook Pantry plc trades as Pantry Direct."}
+  - {firm: Alderbrook Pantry plc, kind: former, name: Alderbrook Provisions plc, report: alderbrook-pantry.md, quote: "It was formerly named Alderbrook Provisions plc."}
+  - {firm: Birchmoor Haulage plc, kind: trading, name: Birchmoor Freight, report: birchmoor-haulage.md, quote: "Birchmoor Haulage plc trades as Birchmoor Freight and as Pantry Direct."}
+  - {firm: Birchmoor Haulage plc, kind: trading, name: Pantry Direct, report: birchmoor-haulage.md, quote: "Birchmoor Haulage plc trades as Birchmoor Freight and as Pantry Direct."}
+  - {firm: Birchmoor Haulage plc, kind: former, name: Birchmoor Carriers plc, report: birchmoor-haulage.md, quote: "It was formerly named Birchmoor Carriers plc."}
+registry_numbers:
+  - {business: Juniper Lane Bakeries Ltd, number: JL-204417, report: alderbrook-pantry.md, quote: "Juniper Lane Bakeries Ltd is registered under the number JL-204417."}
+  - {business: Fennick Yard Storage Ltd, number: FY-118052, report: birchmoor-haulage.md, quote: "Fennick Yard Storage Ltd is registered under the number FY-118052."}
+divisions:
+  - {firm: Alderbrook Pantry plc, name: Retail}
+  - {firm: Alderbrook Pantry plc, name: Wholesale}
+  - {firm: Birchmoor Haulage plc, name: Retail}
+  - {firm: Birchmoor Haulage plc, name: Contract Logistics}
+  - {firm: Cobwell Instruments plc, name: Sensors}
+  - {firm: Cobwell Instruments plc, name: Services}

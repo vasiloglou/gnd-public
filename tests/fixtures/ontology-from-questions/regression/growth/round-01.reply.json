@@ -1,0 +1,183 @@
+{
+  "document": "01-measures.md",
+  "object_types": [
+    {
+      "id": "measure",
+      "name": "Measure",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "The reported measure is one of"
+    },
+    {
+      "id": "definition",
+      "name": "Definition",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "Each measure has a definition"
+    },
+    {
+      "id": "scale",
+      "name": "Scale",
+      "kind": "value",
+      "primitive": "String",
+      "quote": "A figure is printed in a scale"
+    },
+    {
+      "id": "exponent",
+      "name": "Exponent",
+      "kind": "value",
+      "primitive": "Integer",
+      "quote": "The scale units means times 10 to the power 0"
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "kind": "value",
+      "primitive": "Integer",
+      "quote": "The value of 10 to the power 0 is 1"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "measure_has_definition",
+      "reading": "{Measure} has {Definition}",
+      "roles": [
+        {
+          "object_type": "measure",
+          "role_name": "measure"
+        },
+        {
+          "object_type": "definition",
+          "role_name": "definition"
+        }
+      ],
+      "quote": "Each measure has a definition",
+      "rows": [
+        {
+          "values": {
+            "measure": "revenue",
+            "definition": "income from the sale of goods and services in the period, net of discounts and sales taxes"
+          },
+          "quote": "income from the sale of goods and services in the period, net of discounts and sales taxes"
+        },
+        {
+          "values": {
+            "measure": "operating_profit",
+            "definition": "revenue less operating costs, before finance costs and tax"
+          },
+          "quote": "revenue less operating costs, before finance costs and tax"
+        },
+        {
+          "values": {
+            "measure": "profit_for_period",
+            "definition": "profit after finance costs and tax, for the whole group"
+          },
+          "quote": "profit after finance costs and tax, for the whole group"
+        }
+      ]
+    },
+    {
+      "id": "scale_has_exponent",
+      "reading": "{Scale} has {Exponent}",
+      "roles": [
+        {
+          "object_type": "scale",
+          "role_name": "scale"
+        },
+        {
+          "object_type": "exponent",
+          "role_name": "exponent"
+        }
+      ],
+      "quote": "A figure is printed in a scale",
+      "rows": [
+        {
+          "values": {
+            "scale": "units",
+            "exponent": 0
+          },
+          "quote": "The scale units means times 10 to the power 0"
+        },
+        {
+          "values": {
+            "scale": "thousands",
+            "exponent": 3
+          },
+          "quote": "The scale thousands means times 10 to the power 3"
+        },
+        {
+          "values": {
+            "scale": "millions",
+            "exponent": 6
+          },
+          "quote": "The scale millions means times 10 to the power 6"
+        }
+      ]
+    },
+    {
+      "id": "exponent_has_power",
+      "reading": "{Exponent} has {Power}",
+      "roles": [
+        {
+          "object_type": "exponent",
+          "role_name": "exponent"
+        },
+        {
+          "object_type": "power",
+          "role_name": "power"
+        }
+      ],
+      "quote": "The value of 10 to the power 0 is 1",
+      "rows": [
+        {
+          "values": {
+            "exponent": 0,
+            "power": 1
+          },
+          "quote": "The value of 10 to the power 0 is 1"
+        },
+        {
+          "values": {
+            "exponent": 3,
+            "power": 1000
+          },
+          "quote": "The value of 10 to the power 3 is 1000"
+        },
+        {
+          "values": {
+            "exponent": 6,
+            "power": 1000000
+          },
+          "quote": "The value of 10 to the power 6 is 1000000"
+        }
+      ]
+    }
+  ],
+  "subtype_links": [],
+  "constraints": [
+    {
+      "host": "model",
+      "basis": "text-cue",
+      "constraint": {
+        "type": "value",
+        "object_type": "measure",
+        "allowed": [
+          "revenue",
+          "operating_profit",
+          "profit_for_period"
+        ]
+      },
+      "cue": "is one of",
+      "quote": "The reported measure is one of: revenue, operating profit, profit for the period",
+      "rationale": "The text gives a closed list of three reported measures."
+    }
+  ],
+  "derived_fact_types": [],
+  "open_questions": [
+    {
+      "step": 6,
+      "note": "Is operating profit before or after exceptional items?",
+      "quote": "revenue less operating costs, before finance costs and tax"
+    }
+  ]
+}

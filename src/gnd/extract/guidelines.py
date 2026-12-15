@@ -20,10 +20,11 @@ text and never rendered (review R-F5). Model reads go through
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
 from typing import Any, Final
 
+from gnd.catalogue import type_wide_string_lists as _type_wide_string_lists
 from gnd.documents import Model
+from gnd.extraction_scope import reference_owned_ids
 from gnd.model_index import ModelIndex
 from gnd.refscheme import entity_reference, fact_type_signatures
 from gnd.verbalize import description_lines, line_text, neutralize_text
@@ -76,20 +77,6 @@ def _role_lines(index: ModelIndex, model: Model, role_name: str, object_type_id:
     return lines
 
 
-def _type_wide_string_lists(index: ModelIndex) -> Iterator[tuple[str, dict[str, Any], str, list[Any]]]:
-    for location, rule, _owner in index.iter_constraints_shared():
-        if rule.get("type") != "value" or "role_ref" in rule:
-            continue
-        target = rule.get("object_type")
-        allowed = rule.get("allowed")
-        if not isinstance(target, str) or not isinstance(allowed, list) or not allowed:
-            continue
-        if (index.object_type(target) or {}).get("kind") == "value" and index.primitive(
-            target, variant="truthy"
-        ) == "String":
-            yield location, rule, target, allowed
-
-
 def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
     """Intersect confirmed type-wide String enumerations on each declared target."""
     index = ModelIndex.for_model(model)
@@ -115,7 +102,13 @@ def string_code_lists(model: Model) -> dict[str, tuple[str, ...]]:
 
 
 def labelled_code_lines(model: Model) -> tuple[str, ...]:
-    """Render each directly declared proposed or deontic String list independently."""
+    """Render each directly declared proposed or deontic String list independently.
+
+    The catalogue lines of each catalogued closed list follow them
+    (``gnd.catalogue.catalogue_lines``): one line per allowed value.
+    """
+    from gnd.catalogue import catalogue_lines
+
     lines = []
     for location, rule, target, allowed in _type_wide_string_lists(ModelIndex.for_model(model)):
         status, modality = rule.get("status"), rule.get("modality")
@@ -130,7 +123,7 @@ def labelled_code_lines(model: Model) -> tuple[str, ...]:
             f"status {status}, modality {modality}): {json.dumps(sorted(set(allowed)))}"
         )
         lines.append((target, reference, location, line))
-    return tuple(line for _, _, _, line in sorted(lines))
+    return (*(line for _, _, _, line in sorted(lines)), *catalogue_lines(model))
 
 
 def code_dictionary(code_lists: dict[str, tuple[str, ...]], *, labelled_lines: tuple[str, ...] = ()) -> str:
@@ -171,6 +164,7 @@ def render_guidelines(
             "Extract what the document says, even when it breaks a rule.",
         ])
     lines.append("")
+    owned = reference_owned_ids(model)
     for fact_type in index.iter_fact_types_shared():
         fact_type_id = str(fact_type.get("id"))
         lines.extend([f"## Fact type {_code(fact_type_id)}", ""])
@@ -180,6 +174,8 @@ def render_guidelines(
             lines.append(f"- Inverse reading: {_quoted(inverse)}")
         if fact_type.get("derivation") == "derived":
             lines.append("- Derived by a rule: not extracted from documents")
+        if fact_type_id in owned:
+            lines.append("- Fixed supplied facts: not extracted from documents")
         others = [other for other in shared.get(signatures.get(fact_type_id, ()), []) if other != fact_type_id]
         if others:
             lines.append(f"- Same role players as: {', '.join(_code(other) for other in sorted(others))}")

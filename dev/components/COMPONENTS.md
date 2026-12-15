@@ -1936,7 +1936,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_growth_rows.py
 
 ### model.loading
-- does: Load bounded models, resolve version-6 vocabulary trees for rooted consumers, recover their direct declarations and authenticate transport snapshots [direct_declarations, CapturedFiles], compose pinned vocabularies, expand source-local constraint defaults, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
+- does: Load bounded models, resolve version-6 vocabulary trees for rooted consumers, recover their direct declarations and authenticate transport snapshots [direct_declarations, CapturedFiles], compose pinned vocabularies, expand source-local constraint defaults, diagnose reading placeholder order, record flattened origins and bind reference populations [load_model, flatten_model, bind_population]; tell which composed elements came from an include and count what each include declares [included_rows, include_attribution].
 - verbs: load model, parse model document, read YAML, read JSON, load_model_bytes, bind references, reference populations, bind_population, reference ownership, retained root, reference digest, candidate facts, combine populations, resolve context, invocation binding, candidate label and producer carried, model includes, shared vocabulary, pinned vocabulary, compose model, guard unsupported route, element provenance, flatten includes, projected model bytes, iter_constraint_lists
 - in: Model path or immutable bytes; optional composition/reference root, declared content hashes and validated candidate population.
 - out: Validated Model with warnings, include provenance/private authored-byte binding and compiled side table; bound reference context or combined population.
@@ -1947,7 +1947,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py, tests/test_nested_model_includes.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns v5 direct composition, bounded v6 tree resolution and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
-- reread: 2026-11-26, beside the diff of its modules since 6034a65 (code at a223ac7); still accurate.
+- reread: 2026-12-14, compared with 02a68de1. The authoring helpers also check placeholder order for model validation.
 
 
 ### model.validation

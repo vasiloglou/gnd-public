@@ -33,7 +33,6 @@ if TYPE_CHECKING:
 import json
 import math
 import re
-from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -67,6 +66,7 @@ from gnd.errors import (
 )
 from gnd.graphs import strongly_connected_components
 from gnd.model._authoring import load_meta_schema as _load_meta_schema
+from gnd.model._authoring import reading_placeholder_error, reading_spellings
 from gnd.model._guarded import (
     _GUARDED_LITERAL_DOMAIN_WORK,
     _guarded_alternatives,
@@ -445,111 +445,21 @@ def _rule_depends_on(doc: dict[str, Any]) -> list[ValidationIssue]:
     return issues
 
 
-def _reading_order_hint(
-    parts: list[tuple[str, str]],
-    roles: list[dict[str, Any]],
-    spellings: dict[str, set[str]],
-) -> str:
-    """Suggest a permutation only if every placeholder can claim a distinct role."""
-    remaining: dict[str, str] = {}
-    for role in roles:
-        name, kind = role.get("role_name"), role.get("object_type")
-        if (not isinstance(name, str) or name in remaining
-                or not isinstance(kind, str) or kind not in spellings):
-            return ""
-        remaining[name] = kind
-
-    # Reserve named roles before assigning unqualified occurrences of the same type.
-    for label, qualifier in parts:
-        if qualifier:
-            kind = remaining.pop(qualifier, None)
-            if kind is None or label not in spellings[kind]:
-                return ""
-
-    # An id and a display name can normalize to the same label across types.
-    # Resolve unique matches first and avoid guessing between competing types.
-    names: dict[str, list[str]] = {}
-    for name, kind in reversed(remaining.items()):
-        names.setdefault(kind, []).append(name)
-    candidates: dict[str, set[str]] = {}
-    for kind in names:
-        for label in spellings[kind]:
-            candidates.setdefault(label, set()).add(kind)
-    available = Counter(remaining.values())
-    pending = Counter(label for label, qualifier in parts if not qualifier)
-    resolved = {}
-    ready = [label for label in pending if len(candidates.get(label, ())) == 1]
-    while ready:
-        label = ready.pop()
-        if not candidates[label]:
-            return ""
-        kind, = candidates[label]
-        resolved[label] = kind
-        available[kind] -= pending.pop(label)
-        if available[kind] < 0:
-            return ""
-        if not available[kind]:
-            for alias in spellings[kind]:
-                candidates[alias].remove(kind)
-                if alias in pending and len(candidates[alias]) == 1:
-                    ready.append(alias)
-    if pending:
-        return ""
-    order = [qualifier or names[resolved[label]].pop() for label, qualifier in parts]
-    return ". The placeholders are out of order. Suggested role order: " + ", ".join(order)
-
-
 def _rule_reading_placeholders(doc: dict[str, Any]) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
-
-    def normalize(label: str) -> str:
-        return "".join(character for character in label.casefold() if character.isalnum())
-
-    def placeholder_parts(placeholder: str) -> tuple[str, str]:
-        label, _, qualifier = placeholder[1:-1].partition(":")
-        return normalize(label), qualifier.strip()
-
-    spellings = {
-        str(item["id"]): {normalize(str(item["id"])), normalize(str(item.get("name", item["id"])))}
-        for item in doc.get("object_types") or []
-        if item.get("id") is not None
-    }
-
+    spellings = reading_spellings(doc.get("object_types") or [])
     for fact_type in doc.get("fact_types") or []:
         fact_type_id = fact_type.get("id", "?")
-        reading = str(fact_type.get("reading", ""))
-        placeholders = _PLACEHOLDER.findall(reading)
-        roles = fact_type.get("roles") or []
-        if len(placeholders) != len(roles):
-            issues.append(
-                ValidationIssue(
-                    path=f"$.fact_types[id={fact_type_id}].reading",
-                    message=(
-                        f"reading of '{fact_type_id}' has {len(placeholders)} placeholder(s) "
-                        f"but {len(roles)} role(s)"
-                    ),
-                    rule_id="semantic:reading-placeholders",
-                )
-            )
-            continue
-        parts = [placeholder_parts(placeholder) for placeholder in placeholders]
-        for index, ((label, _), role) in enumerate(zip(parts, roles, strict=True)):
-            object_type_id = str(role.get("object_type"))
-            if object_type_id not in spellings:
-                continue  # semantic:role-ref owns undeclared object types
-            if label not in spellings[object_type_id]:
-                issues.append(
-                    ValidationIssue(
-                        path=f"$.fact_types[id={fact_type_id}].reading",
-                        message=(
-                            f"reading placeholder {placeholders[index]!r} at position {index} does "
-                            f"not name role {index}'s object type '{object_type_id}'"
-                            + _reading_order_hint(parts, roles, spellings)
-                        ),
-                        rule_id="semantic:reading-placeholders",
-                    )
-                )
-                break
+        placeholders = _PLACEHOLDER.findall(str(fact_type.get("reading", "")))
+        message = reading_placeholder_error(
+            fact_type_id, placeholders, fact_type.get("roles") or [], spellings
+        )
+        if message:
+            issues.append(ValidationIssue(
+                path=f"$.fact_types[id={fact_type_id}].reading",
+                message=message,
+                rule_id="semantic:reading-placeholders",
+            ))
     return issues
 
 

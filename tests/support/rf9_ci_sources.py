@@ -29,6 +29,7 @@ PHASE_SUCCESSORS = (
     LINUX_CI / 'source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/milestones/nested-includes/evidence/source-successors.json',
     EVIDENCE.parents[4] / '.gnd-planning/milestones/assurance-check-performance/evidence/source-successors.json',
+    EVIDENCE.parents[4] / '.gnd-planning/maintenance/2026-12-14-issue-440/source-successors.json',
 )
 
 

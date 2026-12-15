@@ -30,7 +30,7 @@ Components: cli.checking_command
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `add_parsers(subparsers, *, command)` | function | 1179 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 1226 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 1233 | (no docstring) |
 
 ## gnd.commands.codegen — `src/gnd/commands/codegen.py`
 Components: cli.codegen_command

@@ -234,6 +234,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/questions-feedback/phase-2/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/questions-feedback/phase-3/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/questions-feedback/phase-4/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-5/dynamic-query-successor.json',
 ]
 
 

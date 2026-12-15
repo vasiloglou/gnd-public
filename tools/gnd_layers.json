@@ -895,6 +895,9 @@
     "gnd.question_values": {
       "layer": "checking"
     },
+    "gnd.acceptance": {
+      "layer": "checking"
+    },
     "gnd.questionrules": {
       "layer": "checking"
     },

@@ -24,6 +24,13 @@ stored. Test the answer separately.
    Keep an unavailable or protected result open. Never adjust the answer key
    to match a run. Leave model and population unchanged.
 
+## Answering from complete instances
+
+Before answering from an extraction, run `gnd accept MODEL POPULATION --view FILE`
+with a new output path. Inspect the [acceptance report](references/acceptance-format.md).
+Use the new file with `gnd rules check --population` only if acceptance wrote it.
+Keep the original for extraction measurements.
+
 ## Worked example
 
 Run from this skill's directory with GND installed.
@@ -49,6 +56,11 @@ alongside the [cases](examples/questions.cases.yaml).
   Each case supplies its own customers. Join the `fn: max` result back
   in `compared_customer_owes_most` to keep both AC-10 and AC-20 at 42.50.
   Removing AC-10 leaves AC-20 alone.
+
+To see why the choice of population matters, run
+`gnd accept examples/model.orm.yaml examples/hires.pop.json --view accepted.json`.
+H-5 lacks a return date. AC-30 owes 27 on the full population and 18 on
+the accepted view. The six supplied cases describe the full population.
 
 For fastest relative growth, join the two periods for each candidate. With
 positive starting amounts, compare the ratios by cross multiplication and

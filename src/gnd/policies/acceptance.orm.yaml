@@ -1,0 +1,80 @@
+# Invocation-local identifiers only. Each subject has at least one obligation.
+version: 4
+model_id: urn:gnd:acceptance:1
+source: {kind: text-conversation, mode: one-shot}
+object_types:
+  - {id: subject, kind: value, name: Subject, primitive: Integer}
+  - {id: obligation, kind: value, name: Obligation, primitive: Integer}
+fact_types:
+  - id: requires_check
+    reading: "{Subject} is subject to {Obligation}"
+    roles: [{object_type: subject, role_name: subject}, {object_type: obligation, role_name: obligation}]
+  - id: covered
+    reading: "{Obligation} has complete coverage"
+    roles: [{object_type: obligation, role_name: obligation}]
+  - id: passed
+    reading: "{Obligation} passed"
+    roles: [{object_type: obligation, role_name: obligation}]
+  - id: breached
+    reading: "{Obligation} was breached"
+    roles: [{object_type: obligation, role_name: obligation}]
+  - id: offender
+    reading: "{Subject} was named in the breach of {Obligation}"
+    roles: [{object_type: subject, role_name: subject}, {object_type: obligation, role_name: obligation}]
+  - id: witnessed
+    reading: "{Obligation} has a named offender"
+    roles: [{object_type: obligation, role_name: obligation}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: offender, bind: {subject: "$s", obligation: "$o"}}]
+      head: {obligation: "$o"}
+  - id: conclusive
+    reading: "{Obligation} has consistent evidence"
+    roles: [{object_type: obligation, role_name: obligation}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      clauses:
+        - body:
+            - {fact_type: covered, bind: {obligation: "$o"}}
+            - {fact_type: passed, bind: {obligation: "$o"}}
+          negate:
+            - {fact_type: breached, bind: {obligation: "$o"}}
+            - {fact_type: witnessed, bind: {obligation: "$o"}}
+          head: {obligation: "$o"}
+        - body:
+            - {fact_type: covered, bind: {obligation: "$o"}}
+            - {fact_type: breached, bind: {obligation: "$o"}}
+            - {fact_type: witnessed, bind: {obligation: "$o"}}
+          negate: [{fact_type: passed, bind: {obligation: "$o"}}]
+          head: {obligation: "$o"}
+  - id: unknown
+    reading: "{Subject} lacks conclusive evidence"
+    roles: [{object_type: subject, role_name: subject}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: requires_check, bind: {subject: "$s", obligation: "$o"}}]
+      negate: [{fact_type: conclusive, bind: {obligation: "$o"}}]
+      head: {subject: "$s"}
+  - id: excluded
+    reading: "{Subject} is excluded"
+    roles: [{object_type: subject, role_name: subject}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: offender, bind: {subject: "$s", obligation: "$o"}}]
+      negate: [{fact_type: unknown, bind: {subject: "$s"}}]
+      head: {subject: "$s"}
+  - id: usable
+    reading: "{Subject} is usable"
+    roles: [{object_type: subject, role_name: subject}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: requires_check, bind: {subject: "$s", obligation: "$o"}}]
+      negate:
+        - {fact_type: unknown, bind: {subject: "$s"}}
+        - {fact_type: excluded, bind: {subject: "$s"}}
+      head: {subject: "$s"}

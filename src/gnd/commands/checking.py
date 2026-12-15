@@ -1206,6 +1206,13 @@ def add_parsers(subparsers, *, command: str | None = None):
         selected = _register_verbalize(subparsers)
         parsers.update(selected)
         selected['verbalize_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
+    if command is None or command == 'accept':
+        parser = subparsers.add_parser("accept", help="report mandatory exclusions and create an accepted population")
+        parser.add_argument("model", help="model file")
+        parser.add_argument("population", help="population to assess")
+        parser.add_argument("--view", help="new file for the validated accepted population")
+        parsers["accept_parser"] = parser
+        parser.set_defaults(handler=lambda args, selected=parsers: handle(args, selected))
     if command is None or command == 'rules':
         selected = _register_rules(subparsers)
         parsers.update(selected)
@@ -1404,6 +1411,15 @@ def handle(args, parsers) -> int:
             **({"require_documents": True} if args.require_documents else {}),
         )
 
+    if args.command == "accept":
+        from gnd import acceptance
+
+        code, report, message = acceptance.run(args.model, args.population, view=args.view)
+        if report is None:
+            print(f"ERROR: {message}", file=sys.stderr)
+        else:
+            print(json.dumps(report, sort_keys=True, ensure_ascii=False, allow_nan=False))
+        return code
     if args.command == "rules":
         return _cmd_rules_check(args)
     if args.command == "needs":

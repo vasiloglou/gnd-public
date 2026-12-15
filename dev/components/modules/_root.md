@@ -17,6 +17,17 @@ Entry point for ``python -m gnd``.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 
+## gnd.acceptance — `src/gnd/acceptance.py`
+Components: check.acceptance
+Select an accepted population by repeated checking and native GND inference.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Withheld` | class(Exception) | 53 | The bounded operation could not establish a complete result. |
+| `accepted(model, population) -> tuple[dict, Population \| None]` | function | 493 | Evaluate loaded inputs without publication. The returned view is model-validated. |
+| `accept(model, population, *, view) -> dict` | function | 531 | Report on a population and optionally create a separate checked view. |
+| `run(model, population, *, view)` | function | 558 | Translate failures without disclosing any input values or paths. |
+
 ## gnd.address — `src/gnd/address.py`
 Components: model.address
 Canonical production and parsing of GND model-element addresses.
@@ -503,7 +514,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 187 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 189 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document

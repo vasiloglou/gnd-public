@@ -9,6 +9,11 @@ procedure](releasing.md). Changes on `main` after a release are listed in an
 
 ## Unreleased
 
+`gnd accept MODEL POPULATION --view FILE` reports which entities lack a
+required part and writes a separate population for question answering when
+the evidence is complete. A packaged GND model determines eligibility from
+checker verdicts. See the [acceptance format](reference/formats.md).
+
 Use `gnd-question-rules` to write and test answers against independent cases.
 `gnd rules check` reports mismatches, unavailable answers and questions that
 still need cases. See [question rules and cases](reference/formats.md).

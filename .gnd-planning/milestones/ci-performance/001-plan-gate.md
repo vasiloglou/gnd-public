@@ -12,7 +12,7 @@ evidence:
     sha256: 668f6b034d815841bffda507192cb623c32184614af1772371d54df1274819b6
   - path: .gnd-planning/milestones/ci-performance/notes/auto-intake.md
     sha256: 405c850bc437c0c5eadd8e54de745dc73add74492246a12ef56454c60302ccc6
-  - path: .gnd-planning/milestones/ci-performance/notes/reviews/advisory-r1/ci-performance-plan.md
+  - path: .gnd-planning/milestones/ci-performance/notes/ci-performance-draft-1.md
     sha256: 94ab57b80fe3420cac6d7dd26b3d3a208f2c5d3f2c5e0b0fd82bd5cf902d77d4
   - path: .gnd-planning/milestones/ci-performance/notes/reviews/advisory-r1/PANEL-REVIEW.md
     sha256: ec6cf7c918313d0b38a4f548a70281020432579523e58a2561c1e8d4ae7f68e7
@@ -38,7 +38,7 @@ The owner approved [r2](notes/ci-performance-plan.md) and [one phase in auto](no
 
 ## Review and disposition
 
-The Full panel returned four valid opinions asking for changes. Claude hit its weekly limit and GLM supplied invalid identifiers. The 17 concerns cover elapsed time, selection, replay, refresh and the early demonstration. The [review](notes/reviews/advisory-r1/PANEL-REVIEW.md) covers [draft 1](notes/reviews/advisory-r1/ci-performance-plan.md) only. The owner approved retaining that round under the ordinary protocol. No reviewer evaluated r2.
+The Full panel returned four valid opinions asking for changes. Claude hit its weekly limit and GLM supplied invalid identifiers. The 17 concerns cover elapsed time, selection, replay, refresh and the early demonstration. The [review](notes/reviews/advisory-r1/PANEL-REVIEW.md) covers [draft 1](notes/ci-performance-draft-1.md) only. The owner approved retaining that round under the ordinary protocol. No reviewer evaluated r2.
 
 dvt-plan-delta {"reviewed": "94ab57b80fe3420cac6d7dd26b3d3a208f2c5d3f2c5e0b0fd82bd5cf902d77d4", "ruled": "668f6b034d815841bffda507192cb623c32184614af1772371d54df1274819b6", "reason": "Bound elapsed time separately from replay, required complete timings and outcome parity, and strengthened the imbalance test."}
 

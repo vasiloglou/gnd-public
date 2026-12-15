@@ -1,0 +1,2389 @@
+{
+ "format": "gnd-question-rules-v1",
+ "object_types": [
+  {
+   "id": "division_number",
+   "name": "DivisionNumber",
+   "kind": "value",
+   "primitive": "Integer"
+  }
+ ],
+ "fact_types": [
+  {
+   "id": "question_compares_firm",
+   "reading": "the question compares {Firm}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    }
+   ]
+  },
+  {
+   "id": "firm_revenue_for_period",
+   "reading": "{Firm} had revenue for {Period} of {Amount}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_division_revenue_for_period",
+   "reading": "{Firm} had revenue for {Period} in the division named {DivisionName} of {Amount}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "division_name",
+     "role_name": "division"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "division"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     },
+     {
+      "fact_type": "observation_for_division",
+      "bind": {
+       "observation": "$o",
+       "division": "$o_division"
+      }
+     },
+     {
+      "fact_type": "division_has_name",
+      "bind": {
+       "division": "$o_division",
+       "name": "$division"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "division": "$division",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_region_revenue_for_period",
+   "reading": "{Firm} had revenue for {Period} in {Region} of {Amount}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "region",
+     "role_name": "region"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "region"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     },
+     {
+      "fact_type": "observation_for_region",
+      "bind": {
+       "observation": "$o",
+       "region": "$region"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "region": "$region",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_division_region_revenue_for_period",
+   "reading": "{Firm} had revenue for {Period} in the division named {DivisionName} within {Region} of {Amount}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "division_name",
+     "role_name": "division"
+    },
+    {
+     "object_type": "region",
+     "role_name": "region"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "division_by_region"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     },
+     {
+      "fact_type": "observation_for_division",
+      "bind": {
+       "observation": "$o",
+       "division": "$o_division"
+      }
+     },
+     {
+      "fact_type": "division_has_name",
+      "bind": {
+       "division": "$o_division",
+       "name": "$division"
+      }
+     },
+     {
+      "fact_type": "observation_for_region",
+      "bind": {
+       "observation": "$o",
+       "region": "$region"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "division": "$division",
+     "region": "$region",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_profit_for_period",
+   "reading": "{Firm} had profit for {Period} of {Amount}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "clauses": [
+     {
+      "body": [
+       {
+        "fact_type": "observation_of_firm",
+        "bind": {
+         "observation": "$o",
+         "firm": "$firm"
+        }
+       },
+       {
+        "fact_type": "observation_for_period",
+        "bind": {
+         "observation": "$o",
+         "period": "$period"
+        }
+       },
+       {
+        "fact_type": "observation_has_measure",
+        "bind": {
+         "observation": "$o",
+         "measure": "profit_for_period"
+        }
+       },
+       {
+        "fact_type": "observation_has_scope",
+        "bind": {
+         "observation": "$o",
+         "scope": "company"
+        }
+       },
+       {
+        "fact_type": "observation_has_amount",
+        "bind": {
+         "observation": "$o",
+         "amount": "$amount"
+        }
+       },
+       {
+        "fact_type": "observation_in_scale",
+        "bind": {
+         "observation": "$o",
+         "scale": "$o_scale"
+        }
+       },
+       {
+        "fact_type": "scale_has_exponent",
+        "bind": {
+         "scale": "$o_scale",
+         "exponent": "$o_exponent"
+        }
+       },
+       {
+        "fact_type": "exponent_has_power",
+        "bind": {
+         "exponent": "$o_exponent",
+         "power": "$power"
+        }
+       }
+      ]
+     },
+     {
+      "body": [
+       {
+        "fact_type": "observation_of_firm",
+        "bind": {
+         "observation": "$o",
+         "firm": "$firm"
+        }
+       },
+       {
+        "fact_type": "observation_for_period",
+        "bind": {
+         "observation": "$o",
+         "period": "$period"
+        }
+       },
+       {
+        "fact_type": "observation_has_measure",
+        "bind": {
+         "observation": "$o",
+         "measure": "profit_attributable_to_owners"
+        }
+       },
+       {
+        "fact_type": "observation_has_scope",
+        "bind": {
+         "observation": "$o",
+         "scope": "company"
+        }
+       },
+       {
+        "fact_type": "observation_has_amount",
+        "bind": {
+         "observation": "$o",
+         "amount": "$amount"
+        }
+       },
+       {
+        "fact_type": "observation_in_scale",
+        "bind": {
+         "observation": "$o",
+         "scale": "$o_scale"
+        }
+       },
+       {
+        "fact_type": "scale_has_exponent",
+        "bind": {
+         "scale": "$o_scale",
+         "exponent": "$o_exponent"
+        }
+       },
+       {
+        "fact_type": "exponent_has_power",
+        "bind": {
+         "exponent": "$o_exponent",
+         "power": "$power"
+        }
+       },
+       {
+        "fact_type": "firm_has_no_non_controlling_interests_for",
+        "bind": {
+         "firm": "$firm",
+         "period": "$period"
+        }
+       }
+      ]
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_profit_attributable_to_owners_for_period",
+   "reading": "{Firm} had profit attributable to owners for {Period} of {Amount}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "profit_attributable_to_owners"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_acquired_stake",
+   "reading": "{Firm} acquired a stake in {Business} from {PartyDescription}, announced on {TransactionDate:announced} and completed on {TransactionDate:completed}, for {StatedQuantity}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "business",
+     "role_name": "business"
+    },
+    {
+     "object_type": "party_description",
+     "role_name": "seller"
+    },
+    {
+     "object_type": "transaction_date",
+     "role_name": "announced"
+    },
+    {
+     "object_type": "transaction_date",
+     "role_name": "completed"
+    },
+    {
+     "object_type": "stated_quantity",
+     "role_name": "consideration"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "acquisition_by_firm",
+      "bind": {
+       "acquisition": "$a",
+       "acquirer": "$firm"
+      }
+     },
+     {
+      "fact_type": "acquisition_of_business",
+      "bind": {
+       "acquisition": "$a",
+       "business": "$business"
+      }
+     },
+     {
+      "fact_type": "acquisition_completed_on",
+      "bind": {
+       "acquisition": "$a",
+       "date": "$completed"
+      }
+     },
+     {
+      "fact_type": "acquisition_from_seller",
+      "bind": {
+       "acquisition": "$a",
+       "seller": "$seller"
+      }
+     },
+     {
+      "fact_type": "acquisition_announced_on",
+      "bind": {
+       "acquisition": "$a",
+       "date": "$announced"
+      }
+     },
+     {
+      "fact_type": "acquisition_has_consideration",
+      "bind": {
+       "acquisition": "$a",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "acquisition_consideration_in_scale",
+      "bind": {
+       "acquisition": "$a",
+       "scale": "$scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$scale",
+       "exponent": "$exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "business": "$business",
+     "seller": "$seller",
+     "announced": "$announced",
+     "completed": "$completed",
+     "consideration": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_acquired_share_of_business",
+   "reading": "{Firm} acquired of {Business} on {TransactionDate} the share {StatedQuantity}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "business",
+     "role_name": "business"
+    },
+    {
+     "object_type": "transaction_date",
+     "role_name": "completed"
+    },
+    {
+     "object_type": "stated_quantity",
+     "role_name": "share"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "acquisition_by_firm",
+      "bind": {
+       "acquisition": "$a",
+       "acquirer": "$firm"
+      }
+     },
+     {
+      "fact_type": "acquisition_of_business",
+      "bind": {
+       "acquisition": "$a",
+       "business": "$business"
+      }
+     },
+     {
+      "fact_type": "acquisition_completed_on",
+      "bind": {
+       "acquisition": "$a",
+       "date": "$completed"
+      }
+     },
+     {
+      "fact_type": "acquisition_has_share",
+      "bind": {
+       "acquisition": "$a",
+       "share": "$share"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "business": "$business",
+     "completed": "$completed",
+     "share": "$share"
+    }
+   }
+  },
+  {
+   "id": "firm_acquired_business_for_amount",
+   "reading": "{Firm} acquired {Business} on {TransactionDate} for {StatedQuantity}, no share given",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "business",
+     "role_name": "business"
+    },
+    {
+     "object_type": "transaction_date",
+     "role_name": "completed"
+    },
+    {
+     "object_type": "stated_quantity",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "acquisition_by_firm",
+      "bind": {
+       "acquisition": "$a",
+       "acquirer": "$firm"
+      }
+     },
+     {
+      "fact_type": "acquisition_of_business",
+      "bind": {
+       "acquisition": "$a",
+       "business": "$business"
+      }
+     },
+     {
+      "fact_type": "acquisition_completed_on",
+      "bind": {
+       "acquisition": "$a",
+       "date": "$completed"
+      }
+     },
+     {
+      "fact_type": "acquisition_has_consideration",
+      "bind": {
+       "acquisition": "$a",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "acquisition_consideration_in_scale",
+      "bind": {
+       "acquisition": "$a",
+       "scale": "$scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$scale",
+       "exponent": "$exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "negate": [
+     {
+      "fact_type": "acquisition_states_share",
+      "bind": {
+       "acquisition": "$a"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "business": "$business",
+     "completed": "$completed",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "firm_latest_quarter",
+   "reading": "{Firm} last reported for {Period}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "firm_latest_reported_period",
+      "bind": {
+       "firm": "$firm",
+       "period": "$period"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period"
+    }
+   }
+  },
+  {
+   "id": "division_named_revenue_for_period",
+   "reading": "a division named {DivisionName} of {Firm} had revenue for {Period} of {Amount}",
+   "roles": [
+    {
+     "object_type": "division_name",
+     "role_name": "division"
+    },
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_for_division",
+      "bind": {
+       "observation": "$o",
+       "division": "$d"
+      }
+     },
+     {
+      "fact_type": "division_has_name",
+      "bind": {
+       "division": "$d",
+       "name": "$division"
+      }
+     },
+     {
+      "fact_type": "division_of_firm",
+      "bind": {
+       "division": "$d",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$reporter"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "division"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "head": {
+     "division": "$division",
+     "firm": "$firm",
+     "period": "$period",
+     "amount": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "compared_firms_operating_profit_for_period",
+   "reading": "the compared firms had combined operating profit for {Period} of {Amount}",
+   "roles": [
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "amount",
+     "role_name": "amount"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "operating_profit"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "aggregate": {
+     "fn": "sum",
+     "of": {
+      "fn": "mul",
+      "args": [
+       "$amount",
+       "$power"
+      ]
+     },
+     "over": [
+      "$firm"
+     ],
+     "as": "$total"
+    },
+    "head": {
+     "period": "$period",
+     "amount": "$total"
+    }
+   }
+  },
+  {
+   "id": "compared_firm_revenue_is_exceeded",
+   "reading": "the revenue of {Firm} for {Period} is exceeded by a compared firm",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$other"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$u",
+       "firm": "$other"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$u",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$u",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$u",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$u",
+       "amount": "$theirs"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$u",
+       "scale": "$u_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$u_scale",
+       "exponent": "$u_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$u_exponent",
+       "power": "$their_power"
+      }
+     }
+    ],
+    "where": [
+     {
+      "operator": ">",
+      "left": {
+       "fn": "mul",
+       "args": [
+        "$theirs",
+        "$their_power"
+       ]
+      },
+      "right": {
+       "fn": "mul",
+       "args": [
+        "$amount",
+        "$power"
+       ]
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period"
+    }
+   }
+  },
+  {
+   "id": "compared_firm_has_largest_revenue",
+   "reading": "{Firm} had the largest revenue of the compared firms for {Period}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o",
+       "amount": "$amount"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o",
+       "scale": "$o_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o_scale",
+       "exponent": "$o_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o_exponent",
+       "power": "$power"
+      }
+     }
+    ],
+    "negate": [
+     {
+      "fact_type": "compared_firm_revenue_is_exceeded",
+      "bind": {
+       "firm": "$firm",
+       "period": "$period"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "period": "$period"
+    }
+   }
+  },
+  {
+   "id": "compared_firm_growth_is_exceeded",
+   "reading": "the revenue growth of {Firm} from {Period:earlier} to {Period:later} is exceeded",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "earlier"
+    },
+    {
+     "object_type": "period",
+     "role_name": "later"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$other"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o1",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o1",
+       "period": "$earlier"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o1",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o1",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o1",
+       "amount": "$a1"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o1",
+       "scale": "$o1_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o1_scale",
+       "exponent": "$o1_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o1_exponent",
+       "power": "$p1"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o2",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o2",
+       "period": "$later"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o2",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o2",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o2",
+       "amount": "$a2"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o2",
+       "scale": "$o2_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o2_scale",
+       "exponent": "$o2_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o2_exponent",
+       "power": "$p2"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$u1",
+       "firm": "$other"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$u1",
+       "period": "$earlier"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$u1",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$u1",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$u1",
+       "amount": "$b1"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$u1",
+       "scale": "$u1_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$u1_scale",
+       "exponent": "$u1_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$u1_exponent",
+       "power": "$r1"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$u2",
+       "firm": "$other"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$u2",
+       "period": "$later"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$u2",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$u2",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$u2",
+       "amount": "$b2"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$u2",
+       "scale": "$u2_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$u2_scale",
+       "exponent": "$u2_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$u2_exponent",
+       "power": "$r2"
+      }
+     }
+    ],
+    "where": [
+     {
+      "operator": ">",
+      "left": "$a1",
+      "right": {
+       "fn": "sub",
+       "args": [
+        "$a1",
+        "$a1"
+       ]
+      }
+     },
+     {
+      "operator": ">",
+      "left": "$b1",
+      "right": {
+       "fn": "sub",
+       "args": [
+        "$b1",
+        "$b1"
+       ]
+      }
+     },
+     {
+      "operator": ">",
+      "left": {
+       "fn": "mul",
+       "args": [
+        {
+         "fn": "sub",
+         "args": [
+          {
+           "fn": "mul",
+           "args": [
+            "$b2",
+            "$r2"
+           ]
+          },
+          {
+           "fn": "mul",
+           "args": [
+            "$b1",
+            "$r1"
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "mul",
+         "args": [
+          "$a1",
+          "$p1"
+         ]
+        }
+       ]
+      },
+      "right": {
+       "fn": "mul",
+       "args": [
+        {
+         "fn": "sub",
+         "args": [
+          {
+           "fn": "mul",
+           "args": [
+            "$a2",
+            "$p2"
+           ]
+          },
+          {
+           "fn": "mul",
+           "args": [
+            "$a1",
+            "$p1"
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "mul",
+         "args": [
+          "$b1",
+          "$r1"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "earlier": "$earlier",
+     "later": "$later"
+    }
+   }
+  },
+  {
+   "id": "compared_firm_grew_fastest",
+   "reading": "{Firm} grew revenue fastest of the compared firms from {Period:earlier} to {Period:later}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "earlier"
+    },
+    {
+     "object_type": "period",
+     "role_name": "later"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "question_compares_firm",
+      "bind": {
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o1",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o1",
+       "period": "$earlier"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o1",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o1",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o1",
+       "amount": "$a1"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o1",
+       "scale": "$o1_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o1_scale",
+       "exponent": "$o1_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o1_exponent",
+       "power": "$p1"
+      }
+     },
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o2",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o2",
+       "period": "$later"
+      }
+     },
+     {
+      "fact_type": "observation_has_measure",
+      "bind": {
+       "observation": "$o2",
+       "measure": "revenue"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o2",
+       "scope": "company"
+      }
+     },
+     {
+      "fact_type": "observation_has_amount",
+      "bind": {
+       "observation": "$o2",
+       "amount": "$a2"
+      }
+     },
+     {
+      "fact_type": "observation_in_scale",
+      "bind": {
+       "observation": "$o2",
+       "scale": "$o2_scale"
+      }
+     },
+     {
+      "fact_type": "scale_has_exponent",
+      "bind": {
+       "scale": "$o2_scale",
+       "exponent": "$o2_exponent"
+      }
+     },
+     {
+      "fact_type": "exponent_has_power",
+      "bind": {
+       "exponent": "$o2_exponent",
+       "power": "$p2"
+      }
+     }
+    ],
+    "where": [
+     {
+      "operator": ">",
+      "left": "$a1",
+      "right": {
+       "fn": "sub",
+       "args": [
+        "$a1",
+        "$a1"
+       ]
+      }
+     }
+    ],
+    "negate": [
+     {
+      "fact_type": "compared_firm_growth_is_exceeded",
+      "bind": {
+       "firm": "$firm",
+       "earlier": "$earlier",
+       "later": "$later"
+      }
+     }
+    ],
+    "head": {
+     "firm": "$firm",
+     "earlier": "$earlier",
+     "later": "$later"
+    }
+   }
+  },
+  {
+   "id": "firm_reports_number_of_divisions",
+   "reading": "{Firm} reports for {Period} a number of divisions of {DivisionNumber}",
+   "roles": [
+    {
+     "object_type": "firm",
+     "role_name": "firm"
+    },
+    {
+     "object_type": "period",
+     "role_name": "period"
+    },
+    {
+     "object_type": "division_number",
+     "role_name": "count"
+    }
+   ],
+   "derivation": "derived",
+   "storage": "computed",
+   "derivation_rule": {
+    "body": [
+     {
+      "fact_type": "observation_of_firm",
+      "bind": {
+       "observation": "$o",
+       "firm": "$firm"
+      }
+     },
+     {
+      "fact_type": "observation_for_period",
+      "bind": {
+       "observation": "$o",
+       "period": "$period"
+      }
+     },
+     {
+      "fact_type": "observation_has_scope",
+      "bind": {
+       "observation": "$o",
+       "scope": "division"
+      }
+     },
+     {
+      "fact_type": "observation_for_division",
+      "bind": {
+       "observation": "$o",
+       "division": "$o_division"
+      }
+     },
+     {
+      "fact_type": "division_has_name",
+      "bind": {
+       "division": "$o_division",
+       "name": "$division"
+      }
+     },
+     {
+      "fact_type": "division_of_firm",
+      "bind": {
+       "division": "$o_division",
+       "firm": "$firm"
+      }
+     }
+    ],
+    "aggregate": {
+     "fn": "count",
+     "of": "$division",
+     "over": [
+      "$division"
+     ],
+     "as": "$count"
+    },
+    "head": {
+     "firm": "$firm",
+     "period": "$period",
+     "count": "$count"
+    }
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q01",
+   "answer": "computed",
+   "needs": [
+    "N01-total-revenue"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_revenue_for_period",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q02",
+   "answer": "computed",
+   "needs": [
+    "N02-division-revenue"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_division_revenue_for_period",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "division": "division",
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q03",
+   "answer": "computed",
+   "needs": [
+    "N03-region-revenue"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_region_revenue_for_period",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "region": "region",
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q04",
+   "answer": "computed",
+   "needs": [
+    "N04-division-region-revenue"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_division_region_revenue_for_period",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "division": "division",
+      "region": "region",
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q05",
+   "answer": "computed",
+   "needs": [
+    "N05-profit-for-period"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_profit_for_period",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q06",
+   "answer": "computed",
+   "needs": [
+    "N06-attributable-profit"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_profit_attributable_to_owners_for_period",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q07",
+   "answer": "computed",
+   "needs": [
+    "N07-acquisition",
+    "N07a-completion-date",
+    "N07b-announcement-date",
+    "N07c-seller"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_acquired_stake",
+     "parameters": {
+      "firm": "firm"
+     },
+     "returns": {
+      "business": "business",
+      "seller": "seller",
+      "announced": "announced",
+      "completed": "completed",
+      "consideration": "consideration"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q08",
+   "answer": "computed",
+   "needs": [
+    "N08-share-or-amount"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_acquired_share_of_business",
+     "parameters": {
+      "firm": "firm",
+      "business": "business"
+     },
+     "returns": {
+      "completed": "completed",
+      "share_percent": "share"
+     }
+    },
+    {
+     "fact_type": "firm_acquired_business_for_amount",
+     "parameters": {
+      "firm": "firm",
+      "business": "business"
+     },
+     "returns": {
+      "completed": "completed",
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q09",
+   "answer": "computed",
+   "needs": [
+    "N09-latest-quarter"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_latest_quarter",
+     "parameters": {
+      "firm": "firm"
+     },
+     "returns": {
+      "quarter": "period"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q10",
+   "answer": "computed",
+   "needs": [
+    "N10-division-by-name"
+   ],
+   "results": [
+    {
+     "fact_type": "division_named_revenue_for_period",
+     "parameters": {
+      "division": "division",
+      "quarter": "period"
+     },
+     "returns": {
+      "firm": "firm",
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q11",
+   "answer": "computed",
+   "needs": [
+    "N11-scaled-operating-profit"
+   ],
+   "sets": {
+    "firms": {
+     "fact_type": "question_compares_firm",
+     "role": "firm"
+    }
+   },
+   "results": [
+    {
+     "fact_type": "compared_firms_operating_profit_for_period",
+     "parameters": {
+      "quarter": "period"
+     },
+     "returns": {
+      "amount": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q12",
+   "answer": "computed",
+   "needs": [],
+   "sets": {
+    "firms": {
+     "fact_type": "question_compares_firm",
+     "role": "firm"
+    }
+   },
+   "results": [
+    {
+     "fact_type": "compared_firm_has_largest_revenue",
+     "parameters": {
+      "quarter": "period"
+     },
+     "returns": {
+      "firm": "firm"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q13",
+   "answer": "computed",
+   "needs": [],
+   "sets": {
+    "firms": {
+     "fact_type": "question_compares_firm",
+     "role": "firm"
+    }
+   },
+   "results": [
+    {
+     "fact_type": "compared_firm_grew_fastest",
+     "parameters": {
+      "quarter1": "earlier",
+      "quarter2": "later"
+     },
+     "returns": {
+      "firm": "firm"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q14",
+   "answer": "computed",
+   "needs": [
+    "N14-divisions-reported"
+   ],
+   "results": [
+    {
+     "fact_type": "firm_reports_number_of_divisions",
+     "parameters": {
+      "firm": "firm",
+      "quarter": "period"
+     },
+     "returns": {
+      "count": "count"
+     }
+    }
+   ]
+  }
+ ]
+}

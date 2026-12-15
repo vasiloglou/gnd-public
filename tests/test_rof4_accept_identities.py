@@ -356,6 +356,7 @@ EXACT = {
     ("assurance/transport.py", "consume_receipt"),
     ("model/__init__.py", "resolve_context"),
     ("population.py", "matches_validation_marker"),
+    ("runrecord.py", "readiness"),
 }
 # Copy or produce an identity (C1) and the generated plan's constant (G1).
 COPIES = {
@@ -436,6 +437,9 @@ def test_t1_only_the_exact_sites_still_compare_a_computed_digest() -> None:
         # round left, as the evolution records do, so it compares the file's digest exactly.
         ("runrecord.py", "add_round"),
         ("runrecord.py", "status"),
+        # Questions feedback §4 binds a score to the exact authored root bytes.
+        # Recheck the file against the checkpoint even after a whitespace-only edit.
+        ("runrecord.py", "readiness"),
     }
 
 

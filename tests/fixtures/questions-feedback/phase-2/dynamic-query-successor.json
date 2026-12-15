@@ -1,0 +1,468 @@
+{
+ "schema_version": 1,
+ "reason": "Needs probes read local variable links, role assignments, reference rows and bounded search states. Model queries use ModelIndex and the existing dependency closure.",
+ "predecessor": "tests/fixtures/ontology-from-questions/successors/dynamic-query-successor.json",
+ "predecessor_sha256": "afce905c298328664810dd9266d02ef4f08887816a2c8799329fbd7ce99f1d2e",
+ "removed": [
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "clauses[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "dict[tuple, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "held[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "list[Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "merged[target]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[str, Any]",
+   9
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[tuple, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[tuple, list[tuple]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "dict[tuple, tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "first.get(atom['fact_type'])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "list[tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "match['bind'][role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_merged",
+   "tuple[list[dict[str, Any]], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "[span for name in sorted(shape.spans) for span in shape.spans[name]][:1]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_result_fact_type",
+   "shape.spans[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_root",
+   "link[variable]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_terms_of",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_terms_of",
+   "term[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "bind[role]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "dict[str, Any]",
+   5
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[tuple[str, dict[str, Any], tuple[str, ...]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[tuple[str, dict[str, Any]]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "rename.get(term, f'$u{counter[0]}_{term[1:]}')",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "term[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, dict[str, Any], tuple[str, ...]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "atoms",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/needs.py",
+   "atoms",
+   "list[dict[str, Any]]",
+   2
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "facts.get(fact_type, [])",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "list[tuple[str, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "shape.reference[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "tuple[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "given[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "parts[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check_need",
+   "shape.roles(fact_type)[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "find",
+   "dict[tuple, tuple]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "find",
+   "parent[item]",
+   4
+  ],
+  [
+   "src/gnd/needs.py",
+   "find",
+   "parent[parent[item]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "rows_over",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "need['fixed'][item[2]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "settle",
+   "other['fixed'][item[2]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "unify",
+   "dict[tuple, tuple]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/needs.py",
+   "_every_clause",
+   "variables[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_find",
+   "parent[item]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_instance",
+   "list[int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_overlays",
+   "targets[target]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_reference_rows_fit",
+   "list[int]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_settled",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_settled",
+   "dict[tuple, Any]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[dict]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "list[tuple[str, dict]]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "rename.get(term, term)",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "shape.dependencies[fact_type]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "shape.dependencies[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_unfolded",
+   "tuple[str, dict]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "_written",
+   "dict[tuple, str]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "check",
+   "clause.get(key, ())",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "extend",
+   "clauses[index]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "lay",
+   "bind[role]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "lay",
+   "choices[position]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "lay",
+   "targets[target]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "node",
+   "owner['fixed'][name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "node",
+   "term[1:]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "probe",
+   "given[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "probe",
+   "parts[name]",
+   1
+  ],
+  [
+   "src/gnd/needs.py",
+   "probe",
+   "shape.roles(fact_type)[role]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9804,
+ "result_occurrences": 12150
+}

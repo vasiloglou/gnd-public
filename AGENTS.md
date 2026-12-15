@@ -51,6 +51,7 @@ stated scope; handoffs between skills require an explicit user selection.
 | gnd-model | [gnd-model](src/gnd/skills/gnd-model/SKILL.md) |
 | gnd-ontology | [gnd-ontology](src/gnd/skills/gnd-ontology/SKILL.md) |
 | gnd-populate | [gnd-populate](src/gnd/skills/gnd-populate/SKILL.md) |
+| gnd-question-rules | [gnd-question-rules](src/gnd/skills/gnd-question-rules/SKILL.md) |
 | gnd-question-spec | [gnd-question-spec](src/gnd/skills/gnd-question-spec/SKILL.md) |
 | gnd-review | [gnd-review](src/gnd/skills/gnd-review/SKILL.md) |
 | gnd-migrate | [gnd-migrate](src/gnd/skills/gnd-migrate/SKILL.md) |

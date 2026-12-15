@@ -1,0 +1,5 @@
+format: gnd-scoring-v1
+kind: mooring
+source_unit:
+  - {fact_type: mooring_at_berth, role: berth}
+one_value: {fact_type: mooring_of_vessel, role: vessel}

@@ -1,0 +1,11 @@
+{"format":"gnd-needs-v1","needs":[{
+ "id":"vessels","question":"Which moorings put which vessels at berths on this pier?",
+ "parts":[{"name":"pier","kind":"entity","parameter":true},{"name":"mooring","kind":"entity"},
+          {"name":"vessel","kind":"entity"},{"name":"berth","kind":"entity"}],
+ "grain":"mooring","rows_per_instance":"many",
+ "binding":{"body":[
+   {"fact_type":"mooring_of_vessel","bind":{"mooring":"$m","vessel":"$v"}},
+   {"fact_type":"mooring_at_berth","bind":{"mooring":"$m","berth":"$b"}},
+   {"fact_type":"berth_on_pier","bind":{"berth":"$b","pier":"$p"}}],
+  "head":{"pier":"$p","mooring":"$m","vessel":"$v","berth":"$b"}}
+}]}

@@ -25,26 +25,14 @@ Report two fractions with counts. For the first, divide grown fact types support
 
 ## Specification mode
 
-Use this mode when the corpus is a specification written to answer a known set of questions, and the model is done when it answers them. The [question specification](../gnd-question-spec/SKILL.md) supplies the needs file and the closed vocabularies before the first round. The rounds are the document rounds above, with four differences.
+Start with a [question specification](../gnd-question-spec/SKILL.md). Keep the document rounds and review triggers above. Use the [run format](references/run-format.md) for the record, packet, resolutions and readiness examples.
 
-1. **Start from the needs.** Give the needs file to `gnd ontology run init --needs`. Before the first round, `gnd needs check`, `gnd needs review` and `gnd catalogue check` exit 0 on the vocabulary model of the specification. After the checkpoint decisions, the first two run again on the grown model.
-2. **Stop on a gap.** A reply that cannot place a passage reports a `specification_gap` in place of a guess. `gnd ontology run round` records the round as held, and the run waits for an amended document and a rerun. Never fill a gap from general knowledge.
-3. **Keep the open questions.** Each question a reply asks stays listed in the gap report until a resolution answers it or keeps it with a reason.
-4. **Confirm at the checkpoint.** The checkpoint packet lists the proposed rules. `gnd ontology run decide` confirms, changes or rejects each one. A rule nobody decided stays proposed and is not relied on.
+1. **Check the vocabulary.** Require `gnd needs check`, `gnd catalogue check` and `gnd needs review` to exit 0. Keep the catalogue with the reviewed vocabulary. Growth replies cite declarations and samples but carry no reference population. Pin a reviewed population separately where needed.
+2. **Start and record rounds.** For example, run `gnd ontology run init run.json --model model.orm.yaml --document requests.md --needs needs.json --interval 2`. Use the existing IDs. If an unnamed event lacks a source key, request clarification with a located `specification_gap`. Record the held reply with `gnd ontology run round` without applying a proposal. Verify the model digest is unchanged.
+3. **Resume from evidence.** Translate, preview and apply the amended reply. Record it with `--rerun-of gap --amended-document register.md --amends requests.md`. Follow `gnd ontology run status`. The original document can still need its own applied round.
+4. **Review.** Read `gnd ontology run checkpoint` and `gnd ontology gap-report`. Each exits 1 while held. Use `gnd ontology run decide` to confirm, keep proposed or reject each pending rule. Run `gnd needs check` and `gnd needs review` again on the grown model. Resolve each gap, including open questions. Refresh the packet after decisions before copying family evidence.
+5. **Record the review.** Consolidate a family that describes a single event in parts via [restructuring](../gnd-consolidate/references/restructuring.md), tie members by a confirmed rule or keep distinct meanings with a reason. Supply `--resolutions` and `--keeps` as needed. Repeat the clear checkpoint with `--record-review`. Follow status until it says `verify`.
 
-Six design checks decide whether the model is ready. Each has a command, and none is a matter of opinion.
+Read `gnd ontology run readiness` with the same evidence. Report passed and failed needs, the unchecked subset of failed, uncleared items, families without an outcome and the checkpoint hold. Document support and kind grades are diagnostics. For a computed question bind its input rows and put the calculation in a derived fact type. Use `gnd accept` to make a view and `gnd rules check` to check answers for individual case parameters. `gnd needs check --population` shows every parameter value. A historical `gnd score` report cannot clear a hold. See [question rules](../gnd-question-rules/SKILL.md).
 
-| Design check | Command | Held when |
-|---|---|---|
-| Each answer has one grain, and its parts join | `gnd needs check` | a need fails |
-| A value the questions fix is in its closed list | `gnd needs review` | a value is outside its list |
-| A closed list has a definition for each value | `gnd catalogue check` | a value lacks one |
-| A thing has an identity, a figure has one home, a required part has a rule | `gnd ontology gap-report` | an item is uncleared |
-| Fact types that overlap are consolidated, tied by a rule or kept with a reason | `gnd ontology run checkpoint` | a family has no outcome |
-| Rules are confirmed by a reviewer | `gnd ontology run decide` | the packet lists a pending rule |
-
-A family that should be one thing is consolidated with the [restructuring](../gnd-consolidate/references/restructuring.md) decision of the consolidation procedure. A family that is rightly two things is kept, with the reason, in the keeps file.
-
-`gnd ontology run readiness` gives the result. Report its headline: how many needs pass, how many items are uncleared, how many families lack an outcome and whether the checkpoint is held. Report the document-support count and the kind grades as diagnostics only. They describe the growth, and they do not say whether a question can be answered. [examples/specification_replay.py](examples/specification_replay.py) runs one small made-up run through every step with the commands: the three entry checks on the specification, one round, the decisions, the checks on the grown model, the gap report and the readiness report.
-
-`gnd ontology run init|round|status|checkpoint|readiness` keep the run evidence of step 3 and apply the due rule, and `gnd ontology gap-report` lists what a model still leaves open; the [run format](references/run-format.md) defines their files. The [host replay example](references/host-replay.md) gives executable checkpoint decisions and both count calculations for a host that already has verified evidence.
+Run [specification_replay.py](examples/specification_replay.py) with an empty workspace for tool hire or add `--marina` for the amendment, family review and distinct count. Both use prepared replies offline. The [host replay example](references/host-replay.md) covers checkpoint scheduling and both count calculations for a host that already has verified evidence.

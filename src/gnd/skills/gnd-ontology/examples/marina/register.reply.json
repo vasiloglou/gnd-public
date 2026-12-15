@@ -1,0 +1,48 @@
+{
+ "document": "register.md",
+ "object_types": [
+  {"id":"mooring","kind":"entity","name":"Mooring","reference":{"mode":"popular","value_type":"entry"},"quote":"The marina register identifies each mooring by its unique log entry"},
+  {"id":"entry","kind":"value","name":"Entry","primitive":"String","quote":"The marina register identifies each mooring by its unique log entry"},
+  {"id":"vessel","kind":"entity","name":"Vessel","reference":{"mode":"popular","value_type":"hull"},"quote":"The fleet register identifies each vessel by its unique hull code"},
+  {"id":"hull","kind":"value","name":"Hull","primitive":"String","quote":"The fleet register identifies each vessel by its unique hull code"},
+  {"id":"berth","kind":"entity","name":"Berth","reference":{"mode":"popular","value_type":"berth_code"},"quote":"Each berth has a unique berth code"},
+  {"id":"berth_code","kind":"value","name":"BerthCode","primitive":"String","quote":"Each berth has a unique berth code"},
+  {"id":"pier","kind":"entity","name":"Pier","reference":{"mode":"popular","value_type":"pier_code"},"quote":"Each pier has a unique pier code"},
+  {"id":"pier_code","kind":"value","name":"PierCode","primitive":"String","quote":"Each pier has a unique pier code"},
+  {"id":"length","kind":"value","name":"Length","primitive":"Integer","quote":"Each vessel has one length in metres"},
+  {"id":"vessel_count","kind":"value","name":"VesselCount","primitive":"Integer","quote":"The vessel count of a pier"}
+ ],
+ "fact_types": [
+  {"id":"mooring_of_vessel","reading":"{Mooring} records {Vessel}","quote":"Each mooring records one vessel",
+   "roles":[{"object_type":"mooring","role_name":"mooring"},{"object_type":"vessel","role_name":"vessel"}]},
+  {"id":"mooring_at_berth","reading":"{Mooring} occupies {Berth}","quote":"Each mooring occupies one actual berth",
+   "roles":[{"object_type":"mooring","role_name":"mooring"},{"object_type":"berth","role_name":"berth"}]},
+  {"id":"berth_on_pier","reading":"{Berth} belongs to {Pier}","quote":"Each berth belongs to one pier",
+   "roles":[{"object_type":"berth","role_name":"berth"},{"object_type":"pier","role_name":"pier"}]},
+  {"id":"vessel_length","reading":"{Vessel} measures {Length} metres","quote":"Each vessel has one length in metres",
+   "roles":[{"object_type":"vessel","role_name":"vessel"},{"object_type":"length","role_name":"length"}]}
+ ],
+ "derived_fact_types": [
+  {"id":"pier_vessel_count","reading":"{Pier} has {VesselCount} distinct vessels",
+   "quote":"The vessel count of a pier counts each distinct vessel occupying an actual berth on that pier once",
+   "roles":[{"object_type":"pier","role_name":"pier"},{"object_type":"vessel_count","role_name":"count"}],
+   "derivation":"derived","storage":"computed",
+   "derivation_rule":{
+    "body":[
+     {"fact_type":"mooring_of_vessel","bind":{"mooring":"$m","vessel":"$v"}},
+     {"fact_type":"mooring_at_berth","bind":{"mooring":"$m","berth":"$b"}},
+     {"fact_type":"berth_on_pier","bind":{"berth":"$b","pier":"$p"}}],
+    "aggregate":{"fn":"count","of":"$v","over":["$v"],"as":"$n"},
+    "head":{"pier":"$p","count":"$n"}}}
+ ],
+ "constraints": [
+  {"host":"mooring_of_vessel","basis":"text-cue","constraint":{"type":"uniqueness","roles":["mooring"]},
+   "cue":"one vessel","quote":"Each mooring records one vessel","rationale":"One vessel per log entry."},
+  {"host":"mooring_at_berth","basis":"text-cue","constraint":{"type":"uniqueness","roles":["mooring"]},
+   "cue":"one actual berth","quote":"Each mooring occupies one actual berth","rationale":"Each entry has one actual berth."},
+  {"host":"berth_on_pier","basis":"text-cue","constraint":{"type":"uniqueness","roles":["berth"]},
+   "cue":"one pier","quote":"Each berth belongs to one pier","rationale":"Each berth lies on one pier."},
+  {"host":"vessel_length","basis":"text-cue","constraint":{"type":"uniqueness","roles":["vessel"]},
+   "cue":"one length","quote":"Each vessel has one length in metres","rationale":"The register gives one length per hull."}
+ ]
+}

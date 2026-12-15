@@ -320,6 +320,13 @@ def test_c2_t01_the_repaired_bundle_carries_the_sixteen_fields(tmp_path: Path) -
     assert sorted(line["value"] for line in lines) == sorted(listed["allowed"]) and len(lines) == 4
     assert {(line["status"], line["modality"]) for line in lines} == {(listed["status"], listed["modality"])}
     assert sum(len(line["fields"]) for line in lines) == 16
+    targets = {row["id"]: row for row in case.load_yaml(case.EXPECTED / "targets.yaml")["targets"]}
+    target = targets["T01-definitions-in-bundle"]
+    assert (target["owner"], target["finding"], target["subject"]) == ("OQ1b", 1, "measure_has_definition")
+    definitions = sorted((row["measure"], row["definition"]) for row in held[target["subject"]])
+    actual = sorted((line["value"], line["fields"]["definition"]) for line in lines)
+    assert actual == definitions
+    assert [(name, text) for (name, _), (_, text) in zip(actual, reversed(actual), strict=True)] != definitions
     for line in lines:
         for field, label in catalogue.FIELDS.items():
             texts = sorted(row[field] for row in held[f"measure_has_{field}"] if row["measure"] == line["value"])
@@ -338,8 +345,8 @@ def test_c3_gate_the_full_catalogue_passes_and_a_removed_definition_is_named(tmp
     held = folder / "references" / "catalogue.pop.json"
     document = json.loads(held.read_text())
     subject = "profit_attributable_to_owners"   # T02: no definition until the amended document is admitted
-    document["facts"]["measure_has_definition"] = [row for row in document["facts"]["measure_has_definition"]
-                                                   if row["measure"] != subject]
+    definitions = document["facts"]["measure_has_definition"]
+    document["facts"]["measure_has_definition"] = [row for row in definitions if row["measure"] != subject]
     data = json.dumps(document).encode()
     held.write_bytes(data)
     model = case.load_yaml(folder / "model.orm.yaml")
@@ -347,7 +354,22 @@ def test_c3_gate_the_full_catalogue_passes_and_a_removed_definition_is_named(tmp
     (folder / "model.orm.yaml").write_text(json.dumps(model, default=str), encoding="utf-8")
     code, report = _check(folder / "model.orm.yaml")
     (entry,) = [item for item in report["lists"] if item["object_type"] == "measure"]
-    assert (code, entry["findings"]) == (1, [{"finding": "missing-definition", "value": subject}])
+    targets = {row["id"]: row for row in case.load_yaml(case.EXPECTED / "targets.yaml")["targets"]}
+    target = targets["T02-definition-missing"]
+    assert (target["owner"], target["finding"]) == ("OQ1b", 2)
+    assert (code, entry["findings"]) == (1, [{"finding": "missing-definition", "value": target["subject"]}])
+    assert target["subject"] == subject
+    # The same count with a different missing definition must fail the target.
+    other = next(row["measure"] for row in definitions if row["measure"] != subject)
+    document["facts"]["measure_has_definition"] = [row for row in definitions if row["measure"] != other]
+    data = json.dumps(document).encode()
+    held.write_bytes(data)
+    model["reference_populations"][0]["sha256"] = hashlib.sha256(data).hexdigest()
+    (folder / "model.orm.yaml").write_text(json.dumps(model, default=str), encoding="utf-8")
+    code, report = _check(folder / "model.orm.yaml")
+    (different,) = [item for item in report["lists"] if item["object_type"] == "measure"]
+    assert (code, different["findings"]) == (1, [{"finding": "missing-definition", "value": other}])
+    assert different["findings"] != entry["findings"]
     held.write_bytes(data + b" ")   # the pin no longer matches: refused, not checked
     assert _check(folder / "model.orm.yaml")[0] == 3
     # The grown model holds its definitions as samples, not as a reference population: no catalogue yet.
@@ -423,13 +445,24 @@ BUNDLE_BEFORE = {(): "26bec4ac3f5f54b587f92a0d8e32e71dd7a9d55870e5168bf02d29960d
                  ("--value-lists", "--guidelines"): "ae8c8ba22be9a5465942df74ed6d01fca75e35ec24e493b48f4758a079a56e18"}
 
 
-def test_c6_a_model_without_reference_populations_has_no_mark_and_no_catalogue_line(tmp_path: Path) -> None:
+def test_c6_a_model_without_reference_populations_has_no_mark_and_no_catalogue_line(tmp_path: Path, monkeypatch) -> None:
+    from gnd import resolve_version
+    from gnd.extract import service
+
     for position, flags in enumerate(((), ("--value-lists", "--guidelines"))):
         bundle = _bundle(tmp_path / str(position), case.GROWN.relative_to(REPO), *flags)
+        # Reproduce dd35e950's version for its original byte pins, then verify
+        # the entire live bundle with only the installed version substituted.
+        with monkeypatch.context() as patch:
+            patch.setattr(service, "resolve_version", lambda: "0.7.2")
+            captured = _bundle(tmp_path / f"historical-{position}", case.GROWN.relative_to(REPO), *flags)["files"]
         digest = hashlib.sha256()
-        for name, text in sorted(bundle["files"].items()):
+        for name, text in sorted(captured.items()):
             digest.update(name.encode() + b"\0" + text.encode("utf-8") + b"\0")
         assert digest.hexdigest() == BUNDLE_BEFORE[flags]
+        (index,) = [name for name in captured if name.endswith(".artifacts.json")]
+        expected = {**json.loads(captured[index]), "gnd_version": resolve_version()}
+        assert bundle["files"] == {**captured, index: json.dumps(expected, indent=2, sort_keys=True, ensure_ascii=False) + "\n"}
         assert not [name for name, text in bundle["files"].items()
                     if FIXED_FACTS_LINE in text or "Fixed supplied facts" in text or "String catalogue" in text]
         stored = [item["id"] for item in case.load_yaml(case.GROWN)["fact_types"] if item.get("derivation") != "derived"]

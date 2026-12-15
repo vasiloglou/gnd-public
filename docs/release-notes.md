@@ -7,6 +7,27 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased
+
+[Build a model from questions](how-to/build-a-model-from-questions.md)
+now includes two offline runs. The marina example follows a missing
+event key through amendment and review, then checks a distinct count
+against independent cases after the input rows pass.
+
+`gnd score` measures raw extractions and accepted answers with six exact
+fractions. Packaged GND models determine credit and readiness. Use
+`gnd ontology run readiness RUN --scores FILE` to attach a historical
+[measurement](reference/formats.md) without changing the readiness decision.
+
+`gnd accept MODEL POPULATION --view FILE` reports which entities lack a
+required part and writes a separate population for question answering when
+the evidence is complete. A packaged GND model determines eligibility from
+checker verdicts. See the [acceptance format](reference/formats.md).
+
+Use `gnd-question-rules` to write and test answers against independent cases.
+`gnd rules check` reports mismatches, unavailable answers and questions that
+still need cases. See [question rules and cases](reference/formats.md).
+
 ## 0.7.3 (tagged 2026-12-14, not published on PyPI)
 
 Soufflé exports now support Integer filters in derivation rules when GND can

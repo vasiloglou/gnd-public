@@ -161,7 +161,7 @@ def test_all_parser_paths_receive_command_handlers(monkeypatch):
     from test_rf1_cli_pins import _root, _walk
     parsers = {}
     _walk(_root(monkeypatch), ('gnd',), parsers)
-    assert len(parsers) == 83  # Unit U5 adds needs review and ontology run readiness; Unit U4 adds evolve from-reply, ontology gap-report and four ontology run actions; Unit U3 adds the catalogue group (2) and the ontology group (3); OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; MC2 adds `gnd verbalize model`; RN0 records `gnd export ossie` and `gnd import ossie`; include-root-routes IR2 adds `gnd flatten`; AC1 adds the COUNT membership producer and replay; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
+    assert len(parsers) == 87  # Score and acceptance each add a parser. Question rules adds two parsers. Unit U5 adds needs review and ontology run readiness; Unit U4 adds evolve from-reply, ontology gap-report and four ontology run actions; Unit U3 adds the catalogue group (2) and the ontology group (3); OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; MC2 adds `gnd verbalize model`; RN0 records `gnd export ossie` and `gnd import ossie`; include-root-routes IR2 adds `gnd flatten`; AC1 adds the COUNT membership producer and replay; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
     for path in parsers:
         if path != 'gnd':
             assert callable(parsers[' '.join(path.split()[:2])].get_default('handler')), path

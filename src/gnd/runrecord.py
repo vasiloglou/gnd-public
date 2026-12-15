@@ -382,10 +382,19 @@ def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]],
                 and entry["after"] in reached and entry["group_id"] not in present):
             rows.append({"group_id": entry["group_id"], "signal": group["signal"], "members": group.get("members"),
                          "outcome": "consolidated", "into": group.get("into"), "decision": entry["id"]})
+    # Only active members have a current declaration. Match the exact composed
+    # address so a constraint or object with the same id cannot supply its owner.
+    origins = {entry.composed_address: entry.origin for entry in model._provenance if entry.origin != "model"}
+    owners = {str(fact["id"]): origins.get(f"$.fact_types[{position}]", "root")
+              for position, fact in enumerate(index.iter_fact_types_shared())}
+
+    def ownership(group):
+        return {member: owners[member] for member in group["members"]}
+
     for keep in finder.get("kept", ()):
         if keep.get("kind") == "fact" and keep.get("signal") in FAMILY_SIGNALS:
             rows.append({"group_id": keep["group_id"], "signal": keep["signal"], "members": keep["members"],
-                         "outcome": "kept with a reason", "reason": keep["reason"]})
+                         "outcome": "kept with a reason", "reason": keep["reason"], "owners": ownership(keep)})
     derived = {str(fact.get("id")): {key: value for key, value in fact.items() if key != "constraints"}
                for fact in index.iter_fact_types_shared()}
     constraints = list(index.iter_constraints_shared())
@@ -394,7 +403,8 @@ def _families(model: Any, finder: dict[str, Any], journal: list[dict[str, Any]],
             continue
         members = frozenset(group["members"])
         row: dict[str, Any] = {"group_id": group["group_id"], "evidence_sha256": group["evidence_sha256"],
-                               "signal": group["signal"], "members": group["members"], "outcome": None}
+                               "signal": group["signal"], "members": group["members"], "outcome": None,
+                               "owners": ownership(group)}
         for reference, rule, host in constraints:
             named = (named_fact_types(rule) | ({str(host.get("id"))} if host is not None else set())) & members
             if rule.get("status") == "confirmed" and len(named) >= 2:
@@ -730,6 +740,7 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
               keeps: str | Path | None = None, nominations: str | Path | None = None,
               documents: list[str | Path] | tuple[str | Path, ...] = (),
               kind_reports: list[str | Path] | tuple[str | Path, ...] = (),
+              scores: str | Path | None = None,
               ) -> tuple[dict[str, Any], bool]:
     """The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready.
 
@@ -740,6 +751,7 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
     cite a fact type and how a kind report grades an entity type say nothing
     about the questions; they are diagnostics.
     """
+    from gnd import acceptance, score_policy, scoring
     from gnd import needs as needs_module
     from gnd.datafile import load_model_file
     from gnd.evolve.nominations import located_spans
@@ -747,10 +759,24 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
 
     path = Path(run_path)
     base = path.absolute().parent
+    run, raw = load_run(path)
+    root = _inside(base, run["model"]["path"])
+    attached = None
+    if scores is not None:
+        try:
+            count, digest = 0, None
+            if run["needs"] is not None:
+                need_path = _inside(base, run["needs"])
+                data = _read(need_path, needs_module.MAX_BYTES)
+                digest = _sha(data)
+                declared = parse_data(data, source=need_path, max_bytes=needs_module.MAX_BYTES, explicit_strings=True)
+                count = len(needs_module.parse_needs(declared)["needs"])
+            attached = scoring.attachment(scores, _model_digest(base, run),
+                                          scoring.context_digest(load_model_file(root)), digest, count)
+        except ValueError:
+            raise RunError("invalid or mismatched score attachment") from None
     packet, held, _ = checkpoint(path, resolutions=resolutions, population=population, keeps=keeps,
                                  nominations=nominations, documents=documents)
-    run, _raw = load_run(path)
-    root = _inside(base, run["model"]["path"])
     results: list[dict[str, Any]] = []
     if run["needs"] is not None:
         try:
@@ -759,8 +785,13 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
             raise RunError(f"needs file refused: {error}") from None
         results = [{"need": item["id"], "outcome": item["outcome"]} for item in checked["needs"]]
     passed = sum(1 for item in results if item["outcome"] == "pass")
-    ready = bool(results) and passed == len(results) and not held
-    index = ModelIndex.for_model(load_model_file(root))
+    unchecked = sum(1 for item in results if item["outcome"] == "unchecked")
+    try:
+        ready = score_policy.readiness(results, held)
+    except acceptance.Withheld:
+        raise RunError("readiness policy unavailable") from None
+    loaded = load_model_file(root)
+    index = ModelIndex.for_model(loaded)
     declared = {row["sha256"] for row in run["documents"]}
     cited = []
     for fact_type in index.iter_fact_types_shared():
@@ -770,7 +801,8 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
         "format": READINESS_FORMAT, "run_sha256": packet["run_sha256"], "model_sha256": packet["model_sha256"],
         "ready": ready,
         "headline": {"needs": {"status": "checked" if run["needs"] is not None else "no needs file",
-                               "passed": passed, "failed": len(results) - passed, "total": len(results)},
+                               "passed": passed, "failed": len(results) - passed, "total": len(results),
+                               "unchecked": unchecked},
                      "uncleared": packet["gap_report"]["uncleared"],
                      "families_without_outcome": packet["without_outcome"], "checkpoint_held": held},
         "needs": results,
@@ -778,6 +810,16 @@ def readiness(run_path: str | Path, *, resolutions: str | Path | None = None, po
             "document_support": {"fact_types": len(cited), "cited_by_two_documents": sum(1 for count in cited if count >= 2),
                                  "cited_by_no_document": sum(1 for count in cited if count == 0)},
             "kind_grades": _kind_grades(kind_reports)}}
+    if attached is not None:
+        # The checkpoint and round-trip check each read their own inputs.
+        # Recheck the run's named snapshots after both have completed.
+        if (packet["run_sha256"] != _sha(raw) or _read(path) != raw
+                or packet["model_sha256"] != attached["inputs"]["model"]
+                or _model_digest(base, run) != packet["model_sha256"]
+                or scoring.context_digest(loaded) != attached["inputs"]["context"]
+                or (digest is not None and (len(results) != count or _sha(_read(need_path, needs_module.MAX_BYTES)) != digest))):
+            raise RunError("run changed during score verification")
+        report["scores"] = attached
     return report, ready
 
 

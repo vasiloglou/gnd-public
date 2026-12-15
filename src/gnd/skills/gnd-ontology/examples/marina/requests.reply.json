@@ -1,0 +1,12 @@
+{
+ "document":"requests.md",
+ "fact_types":[
+  {"id":"mooring_requested_berth","reading":"{Mooring} requested {Berth}",
+   "quote":"Each mooring has one requested berth",
+   "roles":[{"object_type":"mooring","role_name":"mooring"},{"object_type":"berth","role_name":"berth"}]}
+ ],
+ "constraints":[
+  {"host":"mooring_requested_berth","basis":"text-cue","constraint":{"type":"uniqueness","roles":["mooring"]},
+   "cue":"one requested berth","quote":"Each mooring has one requested berth","rationale":"Each entry names one request."}
+ ]
+}

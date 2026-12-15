@@ -105,6 +105,12 @@ SURFACES: Mapping[str, Surface] = {
     "gnd doccheck": Surface("every-mode", note="quotes the population values a rendered document misses"),
     "gnd compose": Surface("every-mode", note="writes the caller's own composed population"),
     "gnd verbalize model": Surface("every-mode", note="reviews the caller's own model and authored samples"),
+    "gnd score": Surface(
+        "every-mode", note="withholds the entire measurement for protected or incomplete evidence"),
+    "gnd accept": Surface(
+        "every-mode", note="reports unprotected exclusions and withholds protected views in every mode"),
+    "gnd rules check": Surface(
+        "every-mode", note="prints complete case answers, withholding protected dependencies in every mode"),
     "gnd needs check": Surface(
         "every-mode",
         note="reports outcomes over made-up values; with --population it prints the binding's rows over the "

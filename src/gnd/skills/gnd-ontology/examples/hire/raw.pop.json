@@ -1,0 +1,14 @@
+{
+ "population":{"model":"model.orm.yaml","model_id":"urn:example:tool-hire","source":"fixture",
+  "covers":["hire_by_customer","hire_of_tool","hire_has_period","hire_due_on"]},
+ "facts":{
+  "hire_by_customer":[{"hire":"H1","customer":"AC-1"},{"hire":"H2","customer":"AC-1"},
+                      {"hire":"H3","customer":"AC-1"},{"hire":"H4","customer":"AC-2"}],
+  "hire_of_tool":[{"hire":"H1","tool":"Saw"},{"hire":"H2","tool":"Drill"},
+                  {"hire":"H3","tool":"Sander"},{"hire":"H4","tool":"Mixer"}],
+  "hire_has_period":[{"hire":"H1","period":"week"},{"hire":"H2","period":"week"},
+                     {"hire":"H3","period":"day"},{"hire":"H4","period":"week"}],
+  "hire_due_on":[{"hire":"H1","return_date":"2026-03-08"},{"hire":"H2","return_date":"2026-03-09"},
+                 {"hire":"H3","return_date":"2026-03-02"},{"hire":"H4","return_date":"2026-03-08"}]
+ }
+}

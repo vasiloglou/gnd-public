@@ -439,8 +439,10 @@ def test_x2_a_confirmed_rule_is_not_carried_onto_another_role_player(tmp_path: P
     body = copy.deepcopy(DISPATCH)
     del body["rewire"][0]["role_name"]
     path, info = _dispatch(tmp_path, _with_rule(_dispatch_model(), "parcel_billed_to", "confirmed"))
+    before = _files(path.parent)
     with pytest.raises(ValueError, match="parcel_billed_to is read by a confirmed rule"):
         _preview(path, info, body)
+    assert _files(path.parent) == before
     model = _dispatch_model()
     model["constraints"] = [{"type": "subset", "subset_role_seq": [{"fact_type": "parcel_sent_on", "role": "parcel"}],
                              "superset_role_seq": [{"fact_type": "parcel_billed_to", "role": "parcel"}],
@@ -448,8 +450,10 @@ def test_x2_a_confirmed_rule_is_not_carried_onto_another_role_player(tmp_path: P
     folder = tmp_path / "elsewhere"
     folder.mkdir()
     path, info = _dispatch(folder, model)
+    before = _files(path.parent)
     with pytest.raises(ValueError, match="parcel_billed_to is read by a confirmed rule"):
         _preview(path, info, body)
+    assert _files(path.parent) == before
 
 
 def test_x2_a_recovery_is_for_the_group_the_caller_selected(tmp_path: Path, monkeypatch) -> None:

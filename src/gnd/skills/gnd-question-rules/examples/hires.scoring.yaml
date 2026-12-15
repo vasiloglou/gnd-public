@@ -1,0 +1,5 @@
+format: gnd-scoring-v1
+kind: hire
+source_unit:
+  - {fact_type: hire_of_tool, role: tool}
+one_value: {fact_type: hire_has_charge, role: charge}

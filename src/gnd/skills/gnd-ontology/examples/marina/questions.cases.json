@@ -1,0 +1,4 @@
+{"format":"gnd-question-cases-v1","cases":[
+ {"id":"north","question":"vessels","parameters":{"pier":"North"},"expect":[{"count":4}]},
+ {"id":"south","question":"vessels","parameters":{"pier":"South"},"expect":[{"count":2}]}
+]}

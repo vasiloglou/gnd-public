@@ -25,6 +25,7 @@ QUERY_SUCCESSORS = [
     ROOT / '.gnd-planning/milestones/model-query-migration/evidence/MQ2/query-successor.json',
     ROOT / '.gnd-planning/maintenance/2026-12-02-linux-ci/admission-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-4/query-successor.json',
 ]
 
 
@@ -230,6 +231,12 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/maintenance/2026-12-03-hosted-ci/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/souffle_integer/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/ontology-from-questions/successors/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-2/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-3/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-4/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-5/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-6/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/questions-feedback/phase-7/dynamic-query-successor.json',
 ]
 
 

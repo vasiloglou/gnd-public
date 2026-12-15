@@ -1,0 +1,49 @@
+# The model of the worked example: a shop that hires out tools. Made up.
+version: 4
+model_id: urn:example:question-rules
+source: {kind: text-conversation, mode: one-shot}
+object_types:
+  - {id: customer, kind: entity, name: Customer, reference: {mode: popular, value_type: account_number}}
+  - {id: account_number, kind: value, name: AccountNumber, primitive: String}
+  - {id: tool, kind: entity, name: Tool, reference: {mode: popular, value_type: asset_tag}}
+  - {id: asset_tag, kind: value, name: AssetTag, primitive: String}
+  - {id: hire, kind: entity, name: Hire, reference: {mode: popular, value_type: hire_number}}
+  - {id: hire_number, kind: value, name: HireNumber, primitive: String}
+  - {id: return_date, kind: value, name: ReturnDate, primitive: Date}
+  - {id: charge, kind: value, name: Charge, primitive: Decimal}
+fact_types:
+  - id: hire_by_customer
+    reading: "{Hire} is by {Customer}"
+    roles:
+      - {object_type: hire, role_name: hire}
+      - {object_type: customer, role_name: customer}
+    constraints:
+      - {type: uniqueness, roles: [hire], source: explicit, status: confirmed, modality: alethic,
+         provenance: {user_quote: "Each hire is by one customer."}}
+  - id: hire_of_tool
+    reading: "{Hire} is of {Tool}"
+    roles:
+      - {object_type: hire, role_name: hire}
+      - {object_type: tool, role_name: tool}
+    constraints:
+      - {type: uniqueness, roles: [hire], source: explicit, status: confirmed, modality: alethic,
+         provenance: {user_quote: "Each hire is of one tool."}}
+  - id: hire_due_on
+    reading: "{Hire} is due back on {ReturnDate}"
+    roles:
+      - {object_type: hire, role_name: hire}
+      - {object_type: return_date, role_name: return_date}
+    constraints:
+      - {type: uniqueness, roles: [hire], source: explicit, status: confirmed, modality: alethic,
+         provenance: {user_quote: "Each hire has one return date."}}
+      # A required part. Deontic: a hire without it is reported and stays in the population.
+      - {type: mandatory, role: hire, source: explicit, status: confirmed, modality: deontic,
+         provenance: {user_quote: "Every hire has a return date."}}
+  - id: hire_has_charge
+    reading: "{Hire} has {Charge}"
+    roles:
+      - {object_type: hire, role_name: hire}
+      - {object_type: charge, role_name: charge}
+    constraints:
+      - {type: uniqueness, roles: [hire], source: explicit, status: confirmed, modality: alethic,
+         provenance: {user_quote: "Each hire has one charge."}}

@@ -20,8 +20,9 @@ from gnd.evolve import models as evolve_models
 from gnd.evolve import service as evolve_service
 from gnd.exp import session_eval
 
-EXPECTED_PARSERS = 83  # Unit U5 adds `gnd needs review` and `gnd ontology run readiness`; Unit U4 adds `gnd evolve from-reply`, `gnd ontology gap-report` and `gnd ontology run init`, `round`, `status` and `checkpoint`; Unit U3 adds `gnd catalogue`, `gnd catalogue check`, `gnd ontology`, `gnd ontology run` and `gnd ontology run decide`; OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
+EXPECTED_PARSERS = 87  # Score and acceptance each add a parser. Question rules adds two parsers. Unit U5 adds `gnd needs review` and `gnd ontology run readiness`; Unit U4 adds `gnd evolve from-reply`, `gnd ontology gap-report` and `gnd ontology run init`, `round`, `status` and `checkpoint`; Unit U3 adds `gnd catalogue`, `gnd catalogue check`, `gnd ontology`, `gnd ontology run` and `gnd ontology run decide`; OQ2a (unit U2) adds `gnd needs` and `gnd needs check`; OS1 and OS3 add one Ossie leaf each; include-root-routes IR2 adds `gnd flatten`; AC1 adds two COUNT membership leaves; GO5 adds `gnd evolve summary`; GR-D13 adds `gnd exp list`.
 COUNT_CLI_PATHS = {"gnd consolidate", "gnd consolidate candidates", "gnd", "gnd witness-count", "gnd replay-count",
+                   "gnd rules", "gnd rules check", "gnd accept", "gnd score",
                    "gnd needs", "gnd needs check",  # OQ2a (unit U2) adds the needs group after compose
                    "gnd catalogue", "gnd catalogue check",  # unit U3 (OQ1b), after needs
                    "gnd ontology", "gnd ontology run", "gnd ontology run decide",  # unit U3 (OQ2c), last
@@ -727,6 +728,27 @@ def _count_cli_successor(base):
                              "or needs file, 66 for a missing file and 74 for an I/O error."))
             leaf.add_argument("model", help="path to the model file")
             leaf.add_argument("needs", help="path to the needs file")
+            group = children.add_parser("rules", help="check question rules against independent cases")
+            actions = group.add_subparsers(dest="rules_action", required=True)
+            leaf = actions.add_parser("check", help="compare complete typed answers to expected rows",
+                                      description="Exit 0 for complete passing coverage, 1 for incomplete or wrong answers, "
+                                                  "3 for invalid inputs, 66 for a missing file and 74 for I/O errors.")
+            leaf.add_argument("model", help="model file")
+            leaf.add_argument("rules", help="question rules file")
+            leaf.add_argument("--population", required=True, help="population to evaluate")
+            leaf.add_argument("--cases", required=True, help="independent cases and expected answers")
+            leaf = children.add_parser("accept", help="report mandatory exclusions and create an accepted population")
+            leaf.add_argument("model", help="model file")
+            leaf.add_argument("population", help="population to assess")
+            leaf.add_argument("--view", help="new file for the validated accepted population")
+            leaf = children.add_parser("score", help="measure raw extraction and accepted question answers")
+            leaf.add_argument("model", help="model file")
+            leaf.add_argument("--rules", required=True, help="question rules file")
+            leaf.add_argument("--cases", required=True, help="cases with expected answers")
+            leaf.add_argument("--expected", required=True, help="expected population")
+            leaf.add_argument("--extracted", required=True, help="raw extraction")
+            leaf.add_argument("--scoring", required=True, help="gnd-scoring-v1 selectors")
+            leaf.add_argument("--needs", help="gnd-needs-v1 file for explicit links")
             # Unit U3 (OQ1b): the catalogue group, written out again here.
             group = children.add_parser("catalogue", help="check the catalogue of a model's closed lists")
             actions = group.add_subparsers(dest="catalogue_action", required=True)
@@ -816,6 +838,7 @@ def _count_cli_successor(base):
                              "need passes and the checkpoint is not held, 1 otherwise, 3 for a refused input, 66 for a "
                              "missing file and 74 for an I/O error."))
             readiness_parser.add_argument("run", help="path of the run record")
+            readiness_parser.add_argument("--scores", help="attach a historical gnd-scores-v1 report")
             readiness_parser.add_argument("--resolutions", help="a gnd-resolutions-v1 file: reasons and statuses that clear items")
             readiness_parser.add_argument("--population", help="a population in which to look for colliding names")
             readiness_parser.add_argument("--keeps", help="a gnd-finder-keeps-v1 file of groups a reviewer has kept")
@@ -848,7 +871,7 @@ def _count_cli_successor(base):
     parsers = {}
     observed = _walk(root, ("gnd",), parsers)
     base["actions"][-1] = observed["actions"][-1]
-    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate", "needs", "catalogue", "ontology")})
+    base["subcommands"].update({name: observed["subcommands"][name] for name in (*additions, "consolidate", "needs", "rules", "accept", "score", "catalogue", "ontology")})
     return parsers
 
 
@@ -1033,7 +1056,7 @@ def test_cli_exit_probe(path, monkeypatch):
             expected["unknown_flag"]["stderr"] = expected["unknown_flag"]["stderr"].replace(
                 "witness,replay,witness-view,why-not,import",
                 "witness,replay,witness-view,why-not,witness-count,replay-count,import",
-            ).replace("discover,extract", "discover,consolidate,extract").replace("compose,verify", "compose,needs,catalogue,verify").replace("judgments}", "judgments,ontology}")
+            ).replace("discover,extract", "discover,consolidate,extract").replace("compose,verify", "compose,needs,rules,accept,score,catalogue,verify").replace("judgments}", "judgments,ontology}")
         _assert_successor("cli-exit", path, observed, expected)
         return
     if path in {"gnd export", "gnd export ossie", "gnd import", "gnd import ossie"}:

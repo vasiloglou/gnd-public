@@ -12,12 +12,30 @@ populations were built to give. The format's normative home is the
 from __future__ import annotations
 
 import json
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from gnd.model import Model
+from gnd import question_binding
+from gnd.model import (
+    Model,
+    _derivation_dependency_closures,
+    iter_derivation_clauses,
+    structured_derivation_ids,
+)
+from gnd.model._unattended import _declared_spans
 from gnd.model_index import ModelIndex
+from gnd.question_binding import (
+    MAX_INTEGER_BITS,
+    TemporaryDeclarations,
+    _mapping,
+    _sequence,
+    _text,
+)
+
+NeedsError = question_binding.ShapeError
+MAX_TEXT = question_binding.MAX_TEXT
 
 FORMAT = "gnd-needs-v1"
 OUTCOMES = ("part-not-bound", "join-not-connected", "neighbour-matched", "instances-cross-joined", "kind-mismatch")
@@ -27,8 +45,6 @@ MAX_PARTS = 32
 MAX_CLAUSES = 8
 MAX_ATOMS = 32
 MAX_ROLES = 16
-MAX_TEXT = 512
-MAX_INTEGER_BITS = 256
 MAX_UNFOLDED_ATOMS = 256
 MAX_SCENARIOS = 256
 MAX_EVALUATIONS = 1024
@@ -36,45 +52,6 @@ MAX_REFERENCE_STEPS = 100_000
 MAX_MATCH_STEPS = 100_000
 REPORT_FORMAT = "gnd-needs-report-v1"
 RESULT_PREFIX = "need_binding_"
-
-
-class NeedsError(ValueError):
-    """A needs file this reader refuses, with the JSON path of the fault."""
-
-    def __init__(self, path: str, message: str):
-        super().__init__(f"{path}: {message}")
-        self.path = path
-        self.message = message
-
-
-# --- Reader ---
-
-def _text(value: Any, path: str) -> str:
-    if not isinstance(value, str) or not value or len(value) > MAX_TEXT:
-        raise NeedsError(path, f"expected a nonempty string of at most {MAX_TEXT} characters")
-    try:
-        value.encode("utf-8")
-    except UnicodeEncodeError as error:
-        raise NeedsError(path, "expected text that UTF-8 can write") from error
-    return value
-
-
-def _mapping(value: Any, path: str, allowed: tuple[str, ...], required: tuple[str, ...] = ()) -> dict:
-    if not isinstance(value, dict) or not all(isinstance(key, str) for key in value):
-        raise NeedsError(path, "expected a mapping with string keys")
-    unknown = sorted(set(value) - set(allowed))
-    if unknown:
-        raise NeedsError(path, f"unknown key {unknown[0]!r}")
-    for key in required:
-        if key not in value:
-            raise NeedsError(path, f"missing key {key!r}")
-    return value
-
-
-def _sequence(value: Any, path: str, most: int, least: int = 1) -> list:
-    if not isinstance(value, list) or not least <= len(value) <= most:
-        raise NeedsError(path, f"expected a list of {least} to {most} items")
-    return value
 
 
 def _scalar(value: Any, path: str) -> Any:
@@ -219,22 +196,38 @@ class _Shape:
         self.index = index
         self.players = index.role_object_types()
         self.rules: dict[str, dict] = {}
+        self.dependencies = _derivation_dependency_closures(model.model_dump())
         self.spans: dict[str, list] = {}
         source = getattr(model, "source", None)
         self.unattended = isinstance(source, dict) and source.get("mode") == "unattended"
+        declared = {d["sha256"] for d in source.get("documents", [])} if self.unattended else set()
+        self.fallback = None
+
+        def passages(owner):
+            spans = [span for _, span in _declared_spans(owner, declared, samples=False)]
+            if spans and self.fallback is None:
+                self.fallback = spans[0]
+            return spans
+
         self.allowed: dict[str, list] = {}
         self.type_lists: dict[str, list[list]] = {}
         self.role_lists: dict[tuple[str, str], list[list]] = {}
         self.keys: dict[str, list[tuple[str, ...]]] = {}
         self.reference: dict[str, list[dict]] = {}
+        structured = set(structured_derivation_ids(model))
         for fact in index.iter_fact_types():
-            rule = fact.get("derivation_rule")
-            if isinstance(rule, dict) and fact.get("derivation") == "derived":
-                self.rules[str(fact.get("id"))] = rule
-            cited = fact.get("provenance")
-            if isinstance(cited, dict) and isinstance(cited.get("spans"), list):
-                self.spans[str(fact.get("id"))] = cited["spans"]
+            name = str(fact.get("id"))
+            if name in structured:
+                self.rules[name] = fact["derivation_rule"]
+            if self.unattended:
+                self.spans[name] = passages(fact)
+        if self.unattended and self.fallback is None:
+            for obj in index.object_types_by_id().values():
+                if passages(obj):
+                    break
         for _ref, constraint, fact in index.iter_constraints():
+            if self.unattended and self.fallback is None:
+                passages(constraint)
             if fact is None and constraint.get("type") == "value" and isinstance(constraint.get("allowed"), list):
                 self.allowed[str(constraint.get("object_type"))] = constraint["allowed"]
             if constraint.get("type") == "value" and isinstance(constraint.get("allowed"), list):
@@ -391,9 +384,13 @@ class _Fresh:
         if allowed:
             return next((value for value in allowed if (object_type, _token(value)) not in used), allowed[0])
         primitive = shape.primitive(object_type)
-        if primitive == "Integer":
+        if primitive in ("Integer", "Duration"):
             return 1000 + self.count
-        if primitive in ("Decimal", "Rational", "Float"):
+        if primitive in ("Float", "Number"):
+            return 1000.5 + self.count
+        if primitive == "Rational":
+            return f"{2001 + 2 * self.count}/2"
+        if primitive == "Decimal":
             return f"{1000 + self.count}.5"
         if primitive == "Date":
             return (date(2001, 1, 1) + timedelta(days=self.count)).isoformat()
@@ -404,19 +401,39 @@ class _Fresh:
         return f"{object_type}-{self.count}"
 
 
-def _unfolded(shape: _Shape, atoms: list[dict[str, Any]], counter: list[int],
-              values: dict[str, Any], computed: set[str] | None = None) -> list[tuple[str, dict[str, Any]]]:
-    """ATOMS over stored fact types: a derived atom is replaced by its rule's first positive body.
+COMPUTED = "a part is computed, not read from a stored role"
 
-    A variable that a rule's head fills with a literal gets that literal in
-    VALUES. A variable that a rule's head fills with its aggregate's result
-    is added to COMPUTED: no stored role holds it, whatever else binds it. A
-    rule that leads back to itself is refused, and so is a body that unfolds
-    to more than MAX_UNFOLDED_ATOMS atoms.
+
+def _unfolded(shape: _Shape, atoms: list[dict], values: dict | None = None, link: dict | None = None,
+              *, projected: bool = False) -> list[tuple[str, dict]] | str:
+    """Expand positive bodies. With no assignments, check size and cycles only.
+
+    Each rule invocation has a private namespace. Equate repeated head
+    positions before fitting references, including earlier occurrences and
+    values supplied by the caller. Keep links for the uniqueness chase.
     """
-    result: list[tuple[str, dict[str, Any]]] = []
-    pending: list[tuple[str, dict[str, Any], tuple[str, ...]]] = [
-        (atom["fact_type"], dict(atom["bind"]), ()) for atom in reversed(atoms)]
+    result = []
+    pending = [(atom["fact_type"], atom["bind"], ()) for atom in reversed(atoms)]
+    reserved = {term for _, bind, _ in pending for term in bind.values() if _variable(term)}
+    counter = 0
+    if link is None:
+        link = {}
+
+    def equate(left, right):
+        left, right = _find(link, left), _find(link, right)
+        if not _variable(left):
+            left, right = right, left
+        if not _variable(left):
+            return _token(left) == _token(right)
+        if _variable(right):
+            if left == right:
+                return True
+            link[right] = left
+            if right not in values:
+                return True
+            right = values.pop(right)
+        return _token(values.setdefault(left, right)) == _token(right)
+
     while pending:
         if len(result) + len(pending) > MAX_UNFOLDED_ATOMS:
             raise NeedsError("binding", f"unfolds to more than {MAX_UNFOLDED_ATOMS} atoms")
@@ -427,27 +444,53 @@ def _unfolded(shape: _Shape, atoms: list[dict[str, Any]], counter: list[int],
             continue
         if fact_type in path:
             raise NeedsError("binding", f"unfolds without end: the rule of {fact_type} leads back to itself")
-        clause = (rule.get("clauses") or [rule])[0]
-        counter[0] += 1
+        clauses = iter_derivation_clauses(rule)
+        if len(result) + len(pending) + sum(len(c["body"]) for c in clauses) > MAX_UNFOLDED_ATOMS:
+            raise NeedsError("binding", f"unfolds to more than {MAX_UNFOLDED_ATOMS} atoms")
+        if values is None:
+            pending.extend((atom["fact_type"], atom["bind"], (*path, fact_type))
+                           for clause in clauses for atom in clause["body"])
+            continue
+        if len(clauses) != 1:
+            return f"cannot unfold {fact_type} with clauses"
+        clause, = clauses
+        if clause.get("aggregate") or any(isinstance(term, dict) for term in clause["head"].values()):
+            return COMPUTED
+        if clause.get("where"):
+            return f"cannot unfold {fact_type} with where"
+        if clause.get("negate"):
+            # A fully projected anti-join can be checked by the original
+            # evaluator when all its inputs are in the positive witness.
+            leaves, complete, _ = shape.dependencies[fact_type]
+            positive = set()
+            for atom in clause["body"]:
+                name = atom["fact_type"]
+                positive.update(shape.dependencies[name][0] if shape.derived(name) else [name])
+            if path or not projected or not complete or not leaves <= positive:
+                return f"cannot unfold {fact_type} with negate"
         rename = {}
-        result_of = (clause.get("aggregate") or {}).get("as")
-        for role, term in (clause.get("head") or {}).items():
-            if role not in bind:
-                continue
-            if term == result_of and result_of is not None and _variable(bind[role]) and computed is not None:
-                computed.add(bind[role])
-            if _variable(term):
-                rename.setdefault(term, bind[role])
-            elif _variable(bind[role]):
-                values.setdefault(bind[role], term)
-        for atom in reversed(clause.get("body") or []):
-            inner = {role: (rename.get(term, f"$u{counter[0]}_{term[1:]}") if _variable(term) else term)
-                     for role, term in atom["bind"].items()}
+        for role, term in clause["head"].items():
+            if role in bind:
+                target = rename.setdefault(term, bind[role]) if _variable(term) else term
+                if not equate(bind[role], target):
+                    return "conflicting assignments to a derived head"
+        for atom in reversed(clause["body"]):
+            inner = {}
+            for role, term in atom["bind"].items():
+                if _variable(term) and term not in rename:
+                    counter += 1
+                    while f"$u{counter}" in reserved:
+                        counter += 1
+                    rename[term] = f"$u{counter}"
+                inner[role] = rename.get(term, term) if _variable(term) else term
             pending.append((atom["fact_type"], inner, (*path, fact_type)))
-    return result
+    if values is None or not link:
+        return result
+    return [(name, {role: _find(link, term) for role, term in bind.items()}) for name, bind in result]
 
 
-def _reference_rows_fit(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: dict[str, Any]) -> bool | None:
+def _reference_rows_fit(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: dict[str, Any],
+                        budget: list[int] | None = None) -> bool | None:
     """Value the variables of the reference-owned ATOMS from rows that fit the whole body together.
 
     At each step the atom with the most roles already valued is tried next
@@ -457,7 +500,8 @@ def _reference_rows_fit(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], 
     answer.
     """
     owned = [(fact_type, bind) for fact_type, bind in atoms if fact_type in shape.reference]
-    budget = [MAX_REFERENCE_STEPS]
+    if budget is None:
+        budget = [MAX_REFERENCE_STEPS]
 
     def rank(atom: tuple[str, dict[str, Any]], current: dict[str, Any]) -> tuple:
         fact_type, bind = atom
@@ -490,7 +534,7 @@ SEARCH_LIMIT = "the search for fitting reference rows reached its limit"
 
 
 def _instance(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: dict[str, Any], fresh: _Fresh,
-              used: frozenset[tuple[str, str]] = frozenset()) -> dict[str, Any] | str | None:
+              used: frozenset[tuple[str, str]] = frozenset(), budget: list[int] | None = None) -> dict[str, Any] | str | None:
     """A made-up instance of ATOMS: VALUES gains a reference row's or a fresh value per unvalued variable.
 
     ``free`` names the variables that got a fresh value: only those may give
@@ -499,7 +543,7 @@ def _instance(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: di
     values another instance already has: a value-constrained variable avoids
     them where it can. None when no reference row fits; SEARCH_LIMIT when that is unknown.
     """
-    fitted = _reference_rows_fit(shape, atoms, values)
+    fitted = _reference_rows_fit(shape, atoms, values, budget)
     if not fitted:
         return SEARCH_LIMIT if fitted is None else None
     stored = [(fact_type, bind) for fact_type, bind in atoms if fact_type not in shape.reference]
@@ -516,10 +560,7 @@ def _instance(shape: _Shape, atoms: list[tuple[str, dict[str, Any]]], values: di
 
 
 def _root(instance: dict[str, Any], variable: str) -> str:
-    link = instance["link"]
-    while variable in link:
-        variable = link[variable]
-    return variable
+    return _find(instance["link"], variable)
 
 
 def _value(instance: dict[str, Any], variable: str) -> Any:
@@ -602,15 +643,69 @@ def _population(model_id: str, shape: _Shape, rows: list[tuple[str, dict[str, An
 
 # --- Neighbours ---
 
-def _terms_of(need: dict[str, Any], side: str, term: Any) -> tuple:
-    if not _variable(term):
-        return ("literal", side, type(term).__name__, term)
-    name = term[1:]
-    if name in need["constants"]:
-        return ("given", name)
-    if name in need["fixed"]:
-        return ("fixed", side, name)
-    return ("variable", side, name)
+class _Limit(Exception):
+    """An incomplete search or probe. Earlier counterexamples still stand."""
+
+
+def _find(parent, item):
+    while item in parent:
+        item = parent[item]
+    return item
+
+
+def _overlays(atoms, targets, parent, budget, *, neighbour=False):
+    """Stream all maximum one-to-one fits, without retaining a frontier.
+
+    Try sizes downwards from the multiset intersection. Every edge tried
+    costs a step, including incompatible pairs. Clause literals unify only
+    with equal literals. Neighbours resolve competing values by source.
+    """
+    choices = [[i for i, (name, _) in enumerate(targets) if name == fact] for fact, _ in atoms]
+    maximum = sum((Counter(name for name, _ in atoms) & Counter(name for name, _ in targets)).values())
+
+    def lay(position, remaining, matched, equal):
+        if position == len(atoms):
+            yield matched, equal
+            return
+        _, bind = atoms[position]
+        for target in (*choices[position], None):
+            budget[0] -= 1
+            if budget[0] < 0:
+                subject = "neighbours" if neighbour else "clauses"
+                raise _Limit(f"the search for how the {subject} fit together reached its limit")
+            if target is None:
+                if remaining < len(atoms) - position:
+                    yield from lay(position + 1, remaining, (*matched, None), equal)
+                continue
+            if not remaining or target in matched:
+                continue
+            other = targets[target][1]
+            trial = equal.copy()
+            for role in bind.keys() & other.keys():
+                left, right = _find(trial, bind[role]), _find(trial, other[role])
+                if left == right:
+                    continue
+                if not neighbour and left[0] == "literal":
+                    if right[0] == "literal":
+                        break
+                    left, right = right, left
+                trial[left] = right
+            else:
+                yield from lay(position + 1, remaining - 1, (*matched, target), trial)
+
+    for size in range(maximum, -1, -1):
+        found = False
+        for matched, equal in lay(0, size, (), parent):
+            found = True
+            merged = targets.copy()
+            for (fact, bind), target in zip(atoms, matched, strict=True):
+                if target is None:
+                    merged.append((fact, bind))
+                else:
+                    merged[target] = (fact, {**bind, **targets[target][1]})
+            yield merged, equal
+        if found:
+            return
 
 
 def _part_names(need: dict[str, Any], clause: dict[str, Any]) -> dict[str, list[str]]:
@@ -647,43 +742,35 @@ def _is_neighbour(need: dict[str, Any], other: dict[str, Any]) -> bool:
     return any(not mine[key] & theirs[key] for key in mine.keys() & theirs.keys())
 
 
-def _merged(need: dict[str, Any], clause: dict[str, Any], other: dict[str, Any], theirs: dict[str, Any],
-            given: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """A true instance of OTHER that is as near NEED as OTHER's binding allows.
-
-    It holds OTHER's body and NEED's, joined on the fact types both use. Where
-    they disagree OTHER's binding wins, except that the instance answers
-    NEED's question constants. GIVEN holds the values NEED's own instance gave
-    its parts; the result shares its parameters and entity parts.
+def _merged(need, clause, other, theirs, given, budget):
+    """Question constants are shared by name. A binding constant, like a
+    literal, fixes only the position where it occurs, never a join key.
     """
-    parent: dict[tuple, tuple] = {}
+    def nodes(owner, side, body):
+        def node(term, position, role):
+            if _variable(term):
+                name = term[1:]
+                if name in owner["constants"]:
+                    return ("given", name)
+                if name not in owner["fixed"]:
+                    return ("variable", side, name)
+                term = owner["fixed"][name]
+            return ("literal", side, position, term, role)
 
-    def find(item: tuple) -> tuple:
-        parent.setdefault(item, item)
-        while parent[item] != item:
-            parent[item] = parent[parent[item]]
-            item = parent[item]
-        return item
+        return [(atom["fact_type"], {role: node(term, i, role) for role, term in atom["bind"].items()})
+                for i, atom in enumerate(body)]
 
-    first: dict[str, dict[str, Any]] = {}
-    for atom in theirs["body"]:
-        first.setdefault(atom["fact_type"], atom)
-    joined, extra = set(), []
-    for atom in clause["body"]:
-        match = first.get(atom["fact_type"])
-        if match is None or atom["fact_type"] in joined:
-            extra.append(atom)
-            continue
-        joined.add(atom["fact_type"])
-        for role, term in atom["bind"].items():
-            if role in match["bind"]:
-                parent[find(_terms_of(need, "need", term))] = find(_terms_of(other, "other", match["bind"][role]))
-        extra_roles = {role: term for role, term in atom["bind"].items() if role not in match["bind"]}
-        if extra_roles:
-            extra.append({"fact_type": atom["fact_type"], "bind": atom["bind"]})
-    members: dict[tuple, list[tuple]] = {}
-    for item in list(parent):
-        members.setdefault(find(item), []).append(item)
+    mine = nodes(need, "need", clause["body"])
+    targets = nodes(other, "other", theirs["body"])
+    for merged, parent in _overlays(mine, targets, {}, budget, neighbour=True):
+        members = {}
+        for item in parent.keys() | set(parent.values()):
+            members.setdefault(_find(parent, item), []).append(item)
+        yield _settled(need, clause, other, theirs, given, merged, parent, members)
+
+
+def _settled(need, clause, other, theirs, given, merged, parent, members):
+    """Resolve one fit. Reject incompatible assignments at equal priority."""
     parameters = {part["name"] for part in need["parts"] if part["parameter"]}
     shared = parameters | {part["name"] for part in need["parts"] if part["kind"] == "entity"}
     their_parts, my_parts = _part_names(other, theirs), _part_names(need, clause)
@@ -700,8 +787,6 @@ def _merged(need: dict[str, Any], clause: dict[str, Any], other: dict[str, Any],
         for item in group:
             if item[0] == "literal":
                 ranked.append((0 if item[1] == "other" else 4, item[3]))
-            elif item[0] == "fixed":
-                ranked.append((0, other["fixed"][item[2]]) if item[1] == "other" else (4, need["fixed"][item[2]]))
             elif item[0] == "given":
                 ranked.append((-1, need["constants"][item[1]]) if item[1] in need["constants"]
                               else (1, other["constants"][item[1]]))
@@ -711,25 +796,31 @@ def _merged(need: dict[str, Any], clause: dict[str, Any], other: dict[str, Any],
                 theirs_here.update(their_parts.get("$" + item[2], ()))
         # Which part's value the place shares, decided over every part held there, in no order of writing:
         # a parameter always; another entity part unless the neighbour holds only parts of other names here.
-        part = None
-        if mine_here & parameters:
-            part = min(mine_here & parameters)
-        elif mine_here and (not theirs_here or mine_here & theirs_here):
-            part = min(mine_here & theirs_here or mine_here)
+        parts = mine_here & parameters
+        if not parts:
+            parts = mine_here & theirs_here if theirs_here else mine_here
         if ranked:
-            names[root] = min(ranked, key=lambda entry: entry[0])[1]
+            priority = min(rank for rank, _ in ranked)
+            choices = {value for rank, value in ranked if rank == priority}
+            names[root] = choices.pop() if len(choices) == 1 else None
         else:
             names[root] = f"$m{len(names)}"
-            if part is not None:
-                values[names[root]] = given[part]
+            # A reference value can be a composite. Use the same equality as
+            # reference fitting, retaining the original wire value for evaluation.
+            shared_values = {_token(given[part]): given[part] for part in parts}
+            if len(shared_values) > 1:
+                return None
+            if shared_values:
+                values[names[root]] = next(iter(shared_values.values()))
         return names[root]
 
-    def atoms(items: list[dict[str, Any]], owner: dict[str, Any], side: str) -> list[dict[str, Any]]:
-        return [{"fact_type": atom["fact_type"],
-                 "bind": {role: settle(find(_terms_of(owner, side, term))) for role, term in atom["bind"].items()}}
-                for atom in items]
-
-    return atoms(theirs["body"], other, "other") + atoms(extra, need, "need"), values
+    result = []
+    for fact, bind in merged:
+        written = {role: settle(_find(parent, term)) for role, term in bind.items()}
+        if None in written.values():
+            return None
+        result.append({"fact_type": fact, "bind": written})
+    return result, values
 
 
 # --- The check ---
@@ -776,13 +867,15 @@ def _result_fact_type(shape: _Shape, need: dict[str, Any], identifier: str) -> d
     read = [atom["fact_type"] for clause in clauses for key in ("body", "negate") for atom in clause.get(key, ())]
     spans = [span for name in dict.fromkeys(read) for span in shape.spans.get(name, ())]
     if not spans and shape.unattended:
-        spans = [span for name in sorted(shape.spans) for span in shape.spans[name]][:1]
+        if shape.fallback is None:
+            raise NeedsError(f"need {need['id']}", "no citable source passage for the binding")
+        spans = [shape.fallback]
     if spans:
         fact_type["provenance"] = {"spans": spans}
     return fact_type
 
 
-def _every_clause(need: dict[str, Any]) -> list[dict[str, Any]] | None:
+def _every_clause(need: dict[str, Any]):
     """The bodies of all clauses as one body: one instance that satisfies every clause.
 
     The clauses share their parameters and entity parts: a head variable
@@ -792,7 +885,7 @@ def _every_clause(need: dict[str, Any]) -> list[dict[str, Any]] | None:
     equal, no two different literals made equal). Making terms equal works
     both ways, so a variable of the body so far may become a variable or a
     literal of the later clause as well as the reverse. The other atoms are
-    added. None when the search limit was reached.
+    added. Carry each equally large fit through every remaining clause.
     """
     clauses = [_substituted(need, clause) for clause in need["clauses"]]
     shared = {part["name"] for part in need["parts"] if part["parameter"] or part["kind"] == "entity"}
@@ -801,66 +894,50 @@ def _every_clause(need: dict[str, Any]) -> list[dict[str, Any]] | None:
     def node(index: int, term: Any) -> tuple:
         return ("variable", index, term) if _variable(term) else ("literal", type(term).__name__, _token(term), term)
 
-    def find(parent: dict[tuple, tuple], item: tuple) -> tuple:
-        while item in parent:
-            item = parent[item]
-        return item
-
-    def unify(parent: dict[tuple, tuple], left: tuple, right: tuple) -> bool:
-        left, right = find(parent, left), find(parent, right)
-        if left == right:
-            return True
-        if left[0] == "literal" and right[0] == "literal":
-            return False
-        if left[0] == "literal":
-            left, right = right, left
-        parent[left] = right
-        return True
-
     parent: dict[tuple, tuple] = {}
+    # A variable may hold several shared roles. Finish their equivalence
+    # classes before deciding whether a class has one unambiguous literal.
+    assignments = []
     for role in sorted(roles):
         held = [node(index, clause["head"][role]) for index, clause in enumerate(clauses) if role in clause["head"]]
-        for other in held[1:]:
-            unify(parent, held[0], other)  # two different literals stay two: the clauses then differ there
+        variables = [term for term in held if term[0] == "variable"]
+        if not variables:
+            continue
+        root = _find(parent, variables[0])
+        for other in variables[1:]:
+            other = _find(parent, other)
+            if other != root:
+                parent[other] = root
+        assignments.extend((root, term) for term in held if term[0] == "literal")
+    literals = {}
+    for variable, literal in assignments:
+        literals.setdefault(_find(parent, variable), set()).add(literal)
+    for root, choices in literals.items():
+        if len(choices) == 1:
+            parent[root] = choices.pop()
     merged = [(atom["fact_type"], {role: node(0, term) for role, term in atom["bind"].items()})
               for atom in clauses[0]["body"]]
     budget = [MAX_MATCH_STEPS]
-    for index, clause in enumerate(clauses[1:], 1):
+
+    def extend(index, body, equal):
+        if index == len(clauses):
+            yield _written(body, equal)
+            return
         atoms = [(atom["fact_type"], {role: node(index, term) for role, term in atom["bind"].items()})
-                 for atom in clause["body"]]
-        best: list[Any] = [-1, None, None]
+                 for atom in clauses[index]["body"]]
+        for joined, trial in _overlays(atoms, body, equal, budget):
+            yield from extend(index + 1, joined, trial)
 
-        def lay(position: int, matched: tuple, equal: dict, count: int, atoms=atoms, best=best) -> None:
-            budget[0] -= 1
-            if budget[0] < 0 or count + len(atoms) - position <= best[0]:
-                return
-            if position == len(atoms):
-                best[:] = [count, matched, equal]
-                return
-            fact_type, bind = atoms[position]
-            for target, (other_type, other) in enumerate(merged):
-                if other_type != fact_type or target in matched:
-                    continue
-                trial = dict(equal)
-                if all(unify(trial, mine, other[role]) for role, mine in bind.items() if role in other):
-                    lay(position + 1, (*matched, target), trial, count + 1)
-            lay(position + 1, (*matched, None), equal, count)
+    yield from extend(1, merged, parent)
 
-        lay(0, (), parent, 0)
-        if budget[0] < 0 or best[1] is None:
-            return None
-        _count, matched, parent = best
-        for (fact_type, bind), target in zip(atoms, matched, strict=True):
-            if target is None:
-                merged.append((fact_type, bind))
-            else:
-                merged[target] = (fact_type, {**bind, **merged[target][1]})
+
+def _written(merged, parent):
     names: dict[tuple, str] = {}
     result, done = [], set()
     for fact_type, bind in merged:
         written = {}
         for role, term in bind.items():
-            term = find(parent, term)
+            term = _find(parent, term)
             written[role] = term[3] if term[0] == "literal" else names.setdefault(term, f"$c{len(names)}")
         key = (fact_type, _token(written))
         if key not in done:
@@ -914,25 +991,51 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
     unchecked: list[str] = []
     spent = [0]
 
-    def rows_of(rows):
+    def rows_of(rows, clause_index=None):
         spent[0] += 1
         if spent[0] > MAX_SCENARIOS:
-            return f"more than {MAX_SCENARIOS} made-up populations for one need"
+            raise _Limit(f"more than {MAX_SCENARIOS} made-up populations for one need")
+        if clause_index is not None:
+            return evaluate_clause(clause_index, rows)
         return evaluate(rows)
 
-    computed: set[str] = set()
+    # Tied overlays that fail before evaluation still cost reference work.
+    reference_budget = [MAX_REFERENCE_STEPS]
 
-    def instance(atoms, values, used=frozenset()):
-        return _instance(shape, _unfolded(shape, atoms, counter, values, computed), values, fresh, used)
+    def instance(atoms, values, used=frozenset(), *, projected=False):
+        link = {}
+        stored = _unfolded(shape, atoms, values, link, projected=projected)
+        if isinstance(stored, str):
+            return stored
+        made = _instance(shape, stored, values, fresh, used, reference_budget)
+        if made == SEARCH_LIMIT:
+            raise _Limit(SEARCH_LIMIT)
+        if isinstance(made, dict):
+            made["link"] = link
+        return made
 
-    if protected:
-        unchecked.append(PROTECTED)
-    elif "join-not-connected" not in found and not skip:
-        fresh, counter = _Fresh(), [0]
+    fresh = _Fresh()
+
+    def probe():
+        budget = [MAX_MATCH_STEPS]
         baselines = []
         for index, clause in enumerate(need["clauses"]):
-            body = _substituted(need, clause)["body"]
-            own = instance(body, {})
+            binding = _substituted(need, clause)
+            body = binding["body"]
+            projected = (len(body) == len(need["clauses"]) == 1
+                         and set(body[0]["bind"]) == set(shape.roles(body[0]["fact_type"]))
+                         and set(body[0]["bind"].values()) <= set(binding["head"].values()))
+            conditional = projected and any(c.get("negate") for c in
+                iter_derivation_clauses(shape.derived(body[0]["fact_type"])))
+
+            def witnessed(made, rows, head=binding["head"]):
+                return _token({role: _value(made, term) if _variable(term) else term
+                               for role, term in head.items()}) in rows
+
+            own = instance(body, {}, projected=projected)
+            if isinstance(own, str):
+                unchecked.append(f"clause {index + 1}: {own}")
+                continue
             if not isinstance(own, dict):
                 unchecked.append(f"clause {index + 1}: no row from a true instance "
                                  f"({own or 'no reference row fits the body'})")
@@ -945,15 +1048,17 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
             if isinstance(base, str) or not base:
                 unchecked.append(f"clause {index + 1}: no row from a true instance ({base or 'the binding returned nothing'})")
                 continue
+            if conditional and not witnessed(own, base):
+                unchecked.append(f"clause {index + 1}: the projected witness did not survive negation")
+                continue
             if evaluate_clause is not None and len(need["clauses"]) > 1:
-                spent[0] += 1
-                alone = evaluate_clause(index, first)
+                alone = rows_of(first, index)
                 if isinstance(alone, str) or not alone:
                     unchecked.append(f"clause {index + 1}: no row from a true instance "
                                      f"({alone or 'the clause returned nothing'})")
                     continue
             parts = _part_variables(need, clause)
-            if any(variable not in own["values"] or variable in computed for variable in parts.values()):
+            if any(_root(own, variable) not in own["values"] for variable in parts.values()):
                 # A part the binding computes: the made-up values do not hold it, so no second instance can share it.
                 unchecked.append(f"clause {index + 1}: a part is computed, not read from a stored role")
                 continue
@@ -967,26 +1072,29 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
                 if other is need or not _is_neighbour(need, other):
                     continue
                 for theirs in other["clauses"]:
-                    merged, shared = _merged(need, clause, other, theirs, given)
-                    near = instance(merged, shared, used)
-                    if near is None:
-                        continue
-                    if isinstance(near, str):
-                        unchecked.append(f"neighbour {other['id']}: {near}")
-                        continue
-                    if _chase(shape, first, near):
-                        continue  # the model's uniqueness constraints leave no such instance beside this one
-                    both = rows_of(first + _rows(shape, near))
-                    if isinstance(both, str):
-                        unchecked.append(f"neighbour {other['id']}: {both}")
-                    elif both != base:
-                        found.setdefault("neighbour-matched", []).append(
-                            f"an instance of {other['id']} changes the rows from {len(base)} to {len(both)}")
+                    for fit in _merged(need, clause, other, theirs, given, budget):
+                        if fit is None:
+                            continue
+                        merged, shared = fit
+                        near = instance(merged, shared, used)
+                        if near is None:
+                            continue
+                        if isinstance(near, str):
+                            unchecked.append(f"neighbour {other['id']}: {near}")
+                            continue
+                        if _chase(shape, first, near):
+                            continue  # the model's uniqueness constraints leave no such instance beside this one
+                        both = rows_of(first + _rows(shape, near))
+                        if isinstance(both, str):
+                            unchecked.append(f"neighbour {other['id']}: {both}")
+                        elif both != base:
+                            found.setdefault("neighbour-matched", []).append(
+                                f"an instance of {other['id']} changes the rows from {len(base)} to {len(both)}")
             parameters = {part["name"] for part in need["parts"] if part["parameter"]}
             for name in sorted(parts):
                 if need["rows_per_instance"] == 1 and parameters == {name}:
                     continue  # one instance per parameter value: a second one sharing it is the same instance
-                second = instance(body, {parts[name]: given[name]}, used)
+                second = instance(body, {parts[name]: given[name]}, used, projected=projected)
                 if second is None:
                     continue
                 if isinstance(second, str):
@@ -998,28 +1106,36 @@ def check_need(shape: _Shape, need: dict[str, Any], needs: list[dict[str, Any]],
                 alone, both = rows_of(rows), rows_of(first + rows)
                 if isinstance(alone, str) or isinstance(both, str):
                     unchecked.append(f"two instances sharing {name}: {alone if isinstance(alone, str) else both}")
+                elif conditional and not witnessed(second, alone):
+                    unchecked.append(f"two instances sharing {name}: the projected witness did not survive negation")
                 elif both != base | alone:
                     found.setdefault("instances-cross-joined", []).append(
                         f"two instances sharing {name} return {len(both)} rows where {len(base | alone)} are wanted")
         if len(need["clauses"]) > 1 and len(baselines) == len(need["clauses"]):
-            joined = _every_clause(need)
-            made = instance(joined, {}) if joined is not None else SEARCH_LIMIT
-            if joined is None:
-                unchecked.append("an instance of every clause: the search for how the clauses fit together reached its limit")
-            elif isinstance(made, str):
-                unchecked.append(f"an instance of every clause: {made}")
-            elif made is not None and not _chase(shape, [], made):
-                both = rows_of(_rows(shape, made))
-                if isinstance(both, str):
-                    unchecked.append(f"an instance of every clause: {both}")
-                elif len(both) > max(baselines):
-                    found.setdefault("neighbour-matched", []).append(
-                        f"an instance of every clause returns {len(both)} rows where {max(baselines)} are wanted")
+            for joined in _every_clause(need):
+                made = instance(joined, {})
+                if isinstance(made, str):
+                    unchecked.append(f"an instance of every clause: {made}")
+                elif made is not None and not _chase(shape, [], made):
+                    both = rows_of(_rows(shape, made))
+                    if isinstance(both, str):
+                        unchecked.append(f"an instance of every clause: {both}")
+                    elif len(both) > max(baselines):
+                        found.setdefault("neighbour-matched", []).append(
+                            f"an instance of every clause returns {len(both)} rows where {max(baselines)} are wanted")
+
+    if protected:
+        unchecked.append(PROTECTED)
+    elif "join-not-connected" not in found and not skip:
+        try:
+            probe()
+        except _Limit as error:
+            unchecked.append(str(error))
     failures = [outcome for outcome in OUTCOMES if outcome in found]
     outcome = failures[0] if failures else ("unchecked" if unchecked else "pass")
     return {"id": need["id"], "outcome": outcome, "also": failures[1:],
-            "findings": [{"outcome": name, "detail": detail} for name in failures for detail in found[name]],
-            "unchecked": unchecked}
+            "findings": [{"outcome": name, "detail": detail} for name in failures for detail in dict.fromkeys(found[name])],
+            "unchecked": list(dict.fromkeys(unchecked))}
 
 
 def load_needs(path: str | Path) -> dict[str, Any]:
@@ -1028,7 +1144,7 @@ def load_needs(path: str | Path) -> dict[str, Any]:
 
     try:
         # The guarded reader of model files, without the authoring keys a model file may carry.
-        document = read_data_file(path, max_bytes=MAX_BYTES)
+        document = read_data_file(path, max_bytes=MAX_BYTES, explicit_strings=True)
     except DataFileError as error:
         raise NeedsError("$", str(error)) from error
     return parse_needs(document)
@@ -1045,73 +1161,49 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
     from gnd import api
     from gnd.datafile import load_model_file
     from gnd.errors import ModelLoadError, ModelValidationError, PopulationLoadError
-    from gnd.model import load_model_bytes
+    from gnd.model import resolve_context
     from gnd.model_queries import reference_fact_ids
-    from gnd.population import MAX_POPULATION_BYTES, load_population, load_population_bytes
+    from gnd.population import MAX_POPULATION_BYTES, load_population_bytes
     from gnd.redaction import RedactionPolicy
     from gnd.safefs import read_bytes_bounded
 
     parsed = load_needs(needs)
     loaded = load_model_file(model)
     shape = _Shape(loaded)
-    # The document as it was written: a key the model leaves out stays out, whatever its version allows.
-    shown = loaded.model_dump(mode="json", exclude_none=True, exclude_unset=True, exclude={"warnings"})
-    held: list[tuple[str, dict[str, Any]]] = []
-    for declaration in loaded.reference_populations or []:
-        facts = load_population(Path(model).parent / str(declaration.get("path"))).facts
-        for fact_type in reference_fact_ids(declaration):
-            shape.reference[fact_type] = [dict(row) for row in facts.get(fact_type, [])]
-            held += [(fact_type, row) for row in shape.reference[fact_type]]
-    base = {key: value for key, value in shown.items() if key not in ("fact_types", "reference_populations")}
-    stored = list(shape.index.iter_fact_types())
-    composed = bool(shown.get("includes"))
-    if composed:
-        # A root that includes other files is bound as it is written: its own document with the
-        # result fact type added, composed again under its folder. The included files keep their
-        # own standing (a reviewed file's confirmed rules stay the reviewed file's).
-        from gnd.discover.output import candidate_text
-        from gnd.model import load_model_bytes_composed, parse_model_document
+    if loaded.reference_populations:
+        # Fit against the authenticated snapshot. Evaluation keeps ownership
+        # and coverage with the loader, including reference-only populations.
+        context = resolve_context(loaded)
+        for declaration in loaded.reference_populations:
+            for fact_type in reference_fact_ids(declaration):
+                shape.reference[fact_type] = []
+        for reference in context._populations:
+            for fact_type, rows in reference.facts.items():
+                shape.reference[fact_type] = list(rows)
 
-        folder = Path(model).absolute().parent
-        own = parse_model_document(read_bytes_bounded(model, max_bytes=MAX_POPULATION_BYTES), source=model)
-        base = {key: value for key, value in own.items() if key not in ("fact_types", "reference_populations")}
-        stored = [fact for fact in own.get("fact_types") or []]
-    gold = None
-    if population is not None:
-        # One read of the caller's population serves both its admission and the rows: admitted as
-        # gnd check admits it, reference ownership included.
-        try:
-            data = read_bytes_bounded(population, max_bytes=MAX_POPULATION_BYTES)
-            gold = load_population_bytes(data, source=Path(population), model=loaded)
-        except OSError:
-            raise
-        except (YAMLError, ArithmeticError, AssertionError, AttributeError, LookupError, TypeError, ValueError,
-                RecursionError) as error:  # over the cap, not UTF-8, or a YAML tag whose constructor fails
-            raise PopulationLoadError("the population is not one this reader accepts") from error
-        if api.check(loaded, gold).get("exit_code") in (3, 70):
-            raise PopulationLoadError("the model refuses the population")
-    taken = {str(key) for key in (*shape.players, *(item.get("id") for item in shown.get("object_types", [])),
-                                  *(rule.get("id") for _ref, rule, _fact in shape.index.iter_constraints()))}
+    declarations = TemporaryDeclarations(model, loaded)
+    taken = declarations.taken
     # Every need is read against the model before any is checked: a later need the model refuses
     # refuses the file, whatever its place.
+    base_policy = RedactionPolicy.from_model(loaded)
     prepared = []
     for position, need in enumerate(parsed["needs"]):
         _fit(need, shape)
         skip = _unbound(need)
+        for clause in need["clauses"]:
+            _unfolded(shape, clause["body"])
         identifier = f"{RESULT_PREFIX}{position}"
         while identifier in taken:
             identifier += "_"
-        bound_model = protected = None
+        bound_model = None
+        inputs = {atom["fact_type"] for clause in need["clauses"] for key in ("body", "negate")
+                  for atom in clause.get(key, ())}
+        protected = any(base_policy.fact_roles(name) or base_policy.derivation_roles(name) for name in inputs)
         alone: list[Any] = []
 
         def bind(fact_type: dict[str, Any], need=need):
             try:
-                if composed:
-                    return load_model_bytes_composed(
-                        candidate_text({**base, "fact_types": [*stored, fact_type]}).encode("utf-8"),
-                        source=Path(model).absolute(), root=folder, bind_references=False)
-                return load_model_bytes(json.dumps({**base, "fact_types": [*stored, fact_type]}).encode(),
-                                        source="needs-check.json")
+                return declarations.load([fact_type])
             except ModelValidationError as error:
                 codes = ", ".join(sorted({issue.rule_id for issue in error.issues}))
                 raise NeedsError(f"need {need['id']}", f"the model refuses the binding: {codes}") from error
@@ -1122,13 +1214,27 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
             whole = _result_fact_type(shape, need, identifier)
             bound_model = bind(whole)
             policy = RedactionPolicy.from_model(bound_model)
-            protected = bool(policy.fact_roles(identifier) or policy.derivation_roles(identifier))
+            protected = protected or bool(policy.fact_roles(identifier) or policy.derivation_roles(identifier))
             if len(need["clauses"]) > 1 and not protected:
                 # Each clause on its own, with the head types the whole binding has.
                 types = _head_types(shape, need)
                 alone = [bind(_result_fact_type(shape, {**need, "clauses": [clause], "head_types": types}, identifier))
                          for clause in need["clauses"]]
         prepared.append((need, identifier, skip, bound_model, protected, alone))
+    population_bytes = None
+    if population is not None:
+        # One read of the caller's population serves both its admission and the rows: admitted as
+        # gnd check admits it, reference ownership included.
+        try:
+            population_bytes = read_bytes_bounded(population, max_bytes=MAX_POPULATION_BYTES)
+            gold = load_population_bytes(population_bytes, source=Path(population), model=loaded)
+        except OSError:
+            raise
+        except (YAMLError, ArithmeticError, AssertionError, AttributeError, LookupError, TypeError, ValueError,
+                RecursionError) as error:  # over the cap, not UTF-8, or a YAML tag whose constructor fails
+            raise PopulationLoadError("the population is not one this reader accepts") from error
+        if api.check(loaded, gold).get("exit_code") in (3, 70):
+            raise PopulationLoadError("the model refuses the population")
     budget = [MAX_EVALUATIONS]
     reports = []
     # A protected need is compared with nothing and nothing is compared with it: no other need's
@@ -1136,14 +1242,17 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
     comparable = [need for need, _identifier, _skip, _model, protected, _alone in prepared if not protected]
     for need, identifier, skip, bound_model, protected, alone in prepared:
 
-        def rows_over(document: dict[str, Any], *, limited: bool = True, identifier=identifier, bound_model=bound_model):
+        def rows_over(document: Any, *, limited: bool = True, identifier=identifier, bound_model=bound_model):
             if limited:
                 if budget[0] <= 0:
-                    return f"more than {MAX_EVALUATIONS} made-up populations for one file"
+                    raise _Limit(f"more than {MAX_EVALUATIONS} made-up populations for one file")
                 budget[0] -= 1
             try:
-                made = load_population_bytes(json.dumps(document).encode(), source="needs-check.pop.json",
-                                             model=bound_model)
+                if limited:
+                    made = load_population_bytes(json.dumps(document).encode(), source="needs-check.pop.json",
+                                                 model=bound_model)
+                else:
+                    made = load_population_bytes(document, source=Path(population), model=bound_model)
             except PopulationLoadError:
                 return "the model refuses the made-up population"
             extension = api.check_with_extensions(bound_model, made, fact_types=[identifier])["extensions"][0]
@@ -1152,27 +1261,22 @@ def check(model: str | Path, needs: str | Path, *, population: str | Path | None
             return extension["rows"]
 
         def evaluate(rows, rows_over=rows_over):
-            result = rows_over(_population(str(loaded.model_id), shape, held + rows))
+            result = rows_over(_population(str(loaded.model_id), shape, rows))
             return result if isinstance(result, str) else frozenset(_token(row) for row in result)
 
         def evaluate_clause(index, rows, rows_over=rows_over, alone=alone):
-            result = rows_over(_population(str(loaded.model_id), shape, held + rows), bound_model=alone[index])
+            result = rows_over(_population(str(loaded.model_id), shape, rows), bound_model=alone[index])
             return result if isinstance(result, str) else frozenset(_token(row) for row in result)
 
         report = check_need(shape, need, comparable, evaluate, skip=skip, protected=bool(protected),
                             evaluate_clause=evaluate_clause if alone else None)
-        if gold is not None:
-            if skip:
-                report["population_rows"] = {"status": "not evaluated"}
-            elif protected:
+        if population_bytes is not None:
+            if protected:
                 report["population_rows"] = {"status": "protected"}
+            elif skip:
+                report["population_rows"] = {"status": "not evaluated"}
             else:
-                facts = {key: [dict(row) for row in rows] for key, rows in gold.facts.items()}
-                for fact_type, row in held:
-                    facts.setdefault(fact_type, []).append(row)
-                covers = sorted({*gold.covers, *shape.reference})
-                result = rows_over({"population": {"model": "model.orm.yaml", "model_id": str(loaded.model_id),
-                                                   "source": "synthetic", "covers": covers}, "facts": facts}, limited=False)
+                result = rows_over(population_bytes, limited=False)
                 if result == "the model refuses the made-up population":
                     raise PopulationLoadError("the model refuses the population")
                 report["population_rows"] = ({"status": result} if isinstance(result, str)

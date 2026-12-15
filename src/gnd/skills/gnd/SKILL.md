@@ -12,6 +12,8 @@ Identify the source and the desired result from the request. If both are known, 
 | Existing GND repository upgrading its dependencies, plugin pins or skill prompts to 0.7.0 | [Migrate the repository](../gnd-migrate/SKILL.md) |
 | One paper, a standalone formal account of its claims | [Formalize](../gnd-formalize/SKILL.md) |
 | Many documents, one shared vocabulary, or redundant declarations within one grown model | [Grow or consolidate an ontology](../gnd-ontology/SKILL.md) |
+| Questions to turn into typed input needs | [Write the specification](../gnd-question-spec/SKILL.md) |
+| An existing model and expected answers to check | [Write and test question rules](../gnd-question-rules/SKILL.md) |
 | A fixed model and a document to extract, or a population to render | [Populate or render](../gnd-populate/SKILL.md) |
 | Independently authored roots to compare, a verified union envelope, or a published merge whose premises need tracing | [Merge](../gnd-merge/SKILL.md) |
 | Design an ORM model with stakeholders (guided, MVP-fast prototype, or one-shot), recover one from code, adopt GSD requirements, or translate a database schema via external rai-orm-from-schema and gnd import rai-orm | [gnd-model](../gnd-model/SKILL.md) |

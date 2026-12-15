@@ -15,6 +15,8 @@ from pathlib import Path
 
 from run_tutorials import GROUP_EXTRAS
 
+WHEEL_BUDGET = int(Path(__file__).with_name("wheel_budget_mib.txt").read_bytes()) * 1024 * 1024
+
 
 def declared_extras(archive: zipfile.ZipFile) -> list[str]:
     """The extras a wheel declares, read from its METADATA headers."""
@@ -67,8 +69,7 @@ def main():
         wheel = next((out / origin).glob('*.whl'))
         with zipfile.ZipFile(wheel) as archive:
             payload = sum(info.file_size for info in archive.infolist())
-            # 13 MiB: the owner raised the wheel budget at induction-skill IS2 checkpoint C2.
-            assert payload < 13 * 1024 * 1024, payload
+            assert payload <= WHEEL_BUDGET, payload
             for domain in ('bookrec', 'expense', 'dispatch', 'release', 'release_governance', 'approvals', 'plan_apps', 'refunds', 'quoted_claims'):
                 assert any(name.startswith(f'gnd/examples/{domain}/') for name in archive.namelist())
             declared = declared_extras(archive)

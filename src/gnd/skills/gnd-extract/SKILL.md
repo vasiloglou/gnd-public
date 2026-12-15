@@ -61,6 +61,10 @@ gnd extract MODEL --out DIR --value-lists
 
 Use this mode for ordinary assisted extraction. Read each proposed or deontic list as guidance at its labelled status and modality. For blind fidelity work omit `--value-lists`. Authenticate each file against the index before reading it. In blind mode refuse a bundle whose index declares `value_lists: true`. Honor the requested mode when supplied a bundle. Preserve an explicit source literal even when it falls outside the code list.
 
+When the bundle includes value lists, read each [catalogue](../gnd-orm-core/references/catalogue-format.md)
+definition, alias, exclusion and example before assigning a value. Keep
+the source wording when the catalogue offers no match.
+
 That writes four files named after the model's stem, and a fifth with `--guidelines`:
 
 | File | What it gives you |

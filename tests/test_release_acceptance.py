@@ -21,6 +21,7 @@ from support.recorded_version import move_version
 
 pytestmark = pytest.mark.distribution
 ROOT = Path(__file__).resolve().parents[1]
+WHEEL_BUDGET = int((ROOT / "tools/wheel_budget_mib.txt").read_bytes()) * 1024 * 1024
 FAMILIES = [
     'test_checker_families.py', 'test_population_load.py', 'test_public_api.py',
     'test_derivation_rule.py', 'test_transition_mapping_totality.py',
@@ -87,7 +88,7 @@ def test_retained_candidate_identity(candidate):
         with zipfile.ZipFile(wheel) as archive:
             names = archive.namelist()
             assert len(names) == len(set(names))
-            assert sum(p.file_size for p in archive.infolist()) <= 13 * 1024 * 1024   # IS2 C2
+            assert sum(p.file_size for p in archive.infolist()) <= WHEEL_BUDGET
             assert 'gnd/yaml_comments.py' in names
             from test_packaged_skills import EXPECTED_SKILL_FILES, EXPECTED_SKILL_NAMES
             skill_names = {n.removeprefix('gnd/skills/') for n in names

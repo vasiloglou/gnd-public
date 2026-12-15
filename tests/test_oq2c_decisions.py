@@ -601,7 +601,7 @@ def test_r2_a_file_that_changes_while_deciding_stops_the_publication_and_all_is_
     assert after[reviewed_path.name] == before[reviewed_path.name] + b" "   # the rival's bytes are not overwritten
 
 
-@pytest.mark.parametrize("failing", [1, 2, 3], ids=["log", "reviewed", "root"])
+@pytest.mark.parametrize("failing", [1, 2, 3, 4], ids=["backup", "log", "reviewed", "root"])
 def test_r2_a_write_that_fails_leaves_the_three_files_as_they_were(tmp_path: Path, monkeypatch, failing: int) -> None:
     from gnd import safefs
 
@@ -947,9 +947,12 @@ def test_v21_a_failed_publication_withdraws_only_what_it_still_owns(tmp_path, mo
     # Another writer replaces the created file before the failure: it is theirs now, and it stays.
     real = safefs.atomic_write
 
+    blocked.write_bytes(b"what this call read")  # pass the whole-set preflight, then race the second write
+
     def write_then_lose(folder, name, data, **keywords):
         result = real(folder, name, data, **keywords)
         if name == created.name:
+            blocked.write_bytes(b"someone else's bytes")
             created.write_bytes(b"another writer's bytes")
         return result
 
@@ -957,3 +960,295 @@ def test_v21_a_failed_publication_withdraws_only_what_it_still_owns(tmp_path, mo
     with pytest.raises(safefs.InstallError):
         decisions._publish([(created, b"new", None), (blocked, b"next", b"what this call read")])
     assert created.read_bytes() == b"another writer's bytes"
+
+
+def _interrupt(root, request, target, when):
+    """A process exit bypasses both exception rollback and finally cleanup."""
+    import subprocess
+    import sys
+
+    program = """
+import os, sys
+from gnd import decisions, safefs
+root, request, target, when = sys.argv[1:]
+write = safefs.atomic_write
+def interrupted(folder, name, data, **options):
+    if name == target and when == 'before':
+        os._exit(91)
+    write(folder, name, data, **options)
+    if name == target and when == 'after':
+        os._exit(91)
+safefs.atomic_write = interrupted
+decisions.decide(root, request)
+"""
+    result = subprocess.run([sys.executable, "-c", program, root, request, target.name, when],
+                            cwd=REPO, timeout=30, capture_output=True, check=False)
+    assert result.returncode == 91, result.stderr
+
+
+def _checkpoint(folder, number):
+    root = _copy(folder, CONFORMING)
+    if number == 2:
+        assert _decide(root, [UNIQUE], "first.json")[0] == 0
+    reviewed, log = decisions.reviewed_paths(root)
+    request = _decisions(root.parent, root, [ORDER if number == 2 else UNIQUE])
+    return root, request, (log, reviewed, root)
+
+
+@pytest.mark.parametrize("number", [1, 2])
+@pytest.mark.parametrize("target", [0, 1, 2], ids=["log", "reviewed", "root"])
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_p3_restart(tmp_path, number, target, when, monkeypatch):
+    other, original, _ = _checkpoint(tmp_path / "clean", number)
+    expected = decisions.decide(other, original)
+    root, request, paths = _checkpoint(tmp_path / "run", number)
+    before = _snapshot(root.parent)
+    after = _snapshot(other.parent)
+    _interrupt(root, request, paths[target], when)
+    progress = _snapshot(root.parent)
+    for index, path in enumerate(paths):
+        source = after if index < target + (when == "after") else before
+        assert progress.get(path.name) == source.get(path.name)
+    write, replaced = decisions.safefs.atomic_write, []
+
+    def record(folder, name, data, **options):
+        replaced.append(name)
+        write(folder, name, data, **options)
+
+    monkeypatch.setattr(decisions.safefs, "atomic_write", record)
+    assert decisions.run(root, request) == (0, expected, None)
+    assert replaced == [path.name for path in paths if progress.get(path.name) != after[path.name]]
+    assert _snapshot(root.parent) == after
+    log, reviewed, _ = paths
+    entries = json.loads(log.read_bytes())["checkpoints"]
+    assert [row["checkpoint"] for row in entries] == list(range(1, number + 1))
+    assert entries[-1]["root_after"] == _sha(root)
+    assert entries[-1]["reviewed_sha256"] == _sha(reviewed) == json.loads(root.read_bytes())["includes"][0]["sha256"]
+    assert _run("validate", root).returncode == 0
+    assert decisions.run(root, request)[0] == 3 and _snapshot(root.parent) == after
+
+
+def test_p3_interrupted_retry(tmp_path):
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    _interrupt(root, request, log, "after")
+    _interrupt(root, request, reviewed, "after")
+    assert decisions.decide(root, request)["checkpoint"] == 2
+    assert len(json.loads(log.read_bytes())["checkpoints"]) == 2
+    assert _run("validate", root).returncode == 0
+
+
+@pytest.mark.parametrize("target", ["log", "reviewed", "root"])
+@pytest.mark.parametrize("damage", ["edit", "link"])
+def test_p3_unknown_identity(tmp_path, target, damage):
+    root, request, paths = _checkpoint(tmp_path, 2)
+    _interrupt(root, request, paths[0], "after")
+    path = dict(zip(("log", "reviewed", "root"), paths, strict=True))[target]
+    if damage == "link":
+        other = path.rename(tmp_path / "private")
+        path.symlink_to(other)
+    else:
+        path.write_bytes(path.read_bytes() + b" ")
+    before = _snapshot(root.parent)
+    code, report, error = decisions.run(root, request)
+    assert _snapshot(root.parent) == before and path.is_symlink() == (damage == "link")
+    assert (code, report) == (3, None) and "restore" in error
+
+
+def test_p3_forged_unfinished_log_cannot_claim_unknown_reviewed_bytes(tmp_path):
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 1)
+    _interrupt(root, request, reviewed, "after")
+    reviewed.write_bytes(b"owner's document")
+    fake = json.loads(log.read_bytes())
+    fake["checkpoints"][0]["reviewed_sha256"] = _sha(reviewed)
+    log.write_text(json.dumps(fake, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
+    before = _snapshot(root.parent)
+    assert decisions.run(root, request)[0] == 3
+    assert _snapshot(root.parent) == before
+
+
+@pytest.mark.parametrize("problem", ["missing", "corrupt", "oversize", "link", "forged", "wrong-request"])
+def test_p3_refuse_damaged_recovery(tmp_path, problem):
+    root, request, (_log, reviewed, _) = _checkpoint(tmp_path, 2)
+    old = _snapshot(root.parent)
+    _interrupt(root, request, reviewed, "after")
+    (name,) = _snapshot(root.parent).keys() - old.keys()
+    backup = root.parent / name
+    if problem == "missing":
+        backup.unlink()
+    elif problem == "link":
+        backup.symlink_to(backup.rename(tmp_path / "someone-else"))
+    elif problem == "oversize":
+        with backup.open("wb") as stream:
+            stream.truncate(29 * 1024 * 1024)
+    elif problem == "wrong-request":
+        request = _decisions(root.parent, root, [CUSTOMER])
+    elif problem == "forged":
+        # Alter even the recorded output digest. The root pin and recomputed
+        # transition, not assertions in a backup, determine the allowed bytes.
+        known = _sha(reviewed)
+        reviewed.write_bytes(b"unrelated file")
+        forged = backup.read_bytes().replace(known.encode(), _sha(reviewed).encode())
+        assert forged != backup.read_bytes()
+        backup.write_bytes(forged)
+    else:
+        backup.write_bytes(b'{"path":"../unexpected"}\n')
+    before = _snapshot(root.parent)
+    code, report, error = decisions.run(root, request)
+    assert _snapshot(root.parent) == before and backup.is_symlink() == (problem == "link")
+    assert (code, report) == (3, None) and "restore" in error
+
+
+def test_p3_changed_log_after_publication_stops_before_reviewed(tmp_path, monkeypatch):
+    from gnd import safefs
+
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    before = root.read_bytes(), reviewed.read_bytes()
+    write = safefs.atomic_write
+
+    def rival(folder, name, data, **options):
+        write(folder, name, data, **options)
+        if name == log.name:
+            log.write_bytes(b"my edit")
+
+    monkeypatch.setattr(safefs, "atomic_write", rival)
+    assert decisions.run(root, request)[0] == 74
+    assert (root.read_bytes(), reviewed.read_bytes()) == before and log.read_bytes() == b"my edit"
+
+
+@pytest.mark.parametrize("mode", ["internal", "customer"])
+def test_p3_legacy_forgery_and_invalid_request(tmp_path, mode, monkeypatch):
+    monkeypatch.setenv("GND_DISCLOSURE", mode)
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 1)
+    fresh = root.read_bytes()
+    decisions.decide(root, request)
+    root.write_bytes(fresh)
+    reviewed.write_bytes(b"UNKNOWN PRIVATE MATERIAL")
+    fake = json.loads(log.read_bytes())
+    fake["checkpoints"][0]["reviewed_sha256"] = _sha(reviewed)
+    log.write_text(json.dumps(fake, sort_keys=True, indent=1) + "\n")
+    before = _snapshot(root.parent)
+    result = _run("ontology", "run", "decide", root, "--decisions", request)
+    assert result.returncode == 3 and "restore" in result.stderr
+    assert "UNKNOWN PRIVATE MATERIAL" not in result.stdout + result.stderr and _snapshot(root.parent) == before
+    request.write_text("{}")
+    result = _run("ontology", "run", "decide", root, "--decisions", request)
+    assert result.returncode == 3 and "lacks format" in result.stderr
+
+
+def test_p3_log_only_commit_is_not_replayed(tmp_path):
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    _decisions(root.parent, root, [{"rule": ORDER["rule"], "decision": "keep", "reason": "pending review"}])
+    unchanged = root.read_bytes(), reviewed.read_bytes()
+    _interrupt(root, request, log, "after")
+    committed = log.read_bytes()
+    assert decisions.decide(root, request)["checkpoint"] == 2
+    assert (root.read_bytes(), reviewed.read_bytes(), log.read_bytes()) == (*unchanged, committed)
+
+
+def test_p3_recovery_refuses_out_of_order_and_cleanup_race(tmp_path, monkeypatch):
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    old_log = log.read_bytes()
+    original = _snapshot(root.parent)
+    _interrupt(root, request, reviewed, "after")
+    new_log = log.read_bytes()
+    log.write_bytes(old_log)
+    before = _snapshot(root.parent)
+    assert decisions.run(root, request)[0] == 3 and _snapshot(root.parent) == before
+    log.write_bytes(new_log)
+    (name,) = before.keys() - original.keys()
+    backup = root.parent / name
+    remove = decisions.safefs.artifact_remove_regular_if_unchanged
+
+    def race(folder, leaf, **options):
+        if leaf == name:
+            backup.write_bytes(b"owner edit")
+        remove(folder, leaf, **options)
+
+    monkeypatch.setattr(decisions.safefs, "artifact_remove_regular_if_unchanged", race)
+    assert decisions.run(root, request)[0] == 74 and backup.read_bytes() == b"owner edit"
+    assert log.read_bytes() == new_log and _run("validate", root).returncode == 0
+    before = _snapshot(root.parent)
+    assert decisions.run(root, request)[0] == 3 and _snapshot(root.parent) == before
+
+
+def test_p3_recovery_input_limits(tmp_path):
+    from gnd.model._parsing import MAX_MODEL_BYTES
+
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    # A valid snapshot with trailing whitespace on all three files. Pin
+    # the inputs independently, without using the transaction writer.
+    reviewed.write_bytes(reviewed.read_bytes().ljust(MAX_MODEL_BYTES))
+    document = json.loads(root.read_bytes())
+    document["includes"][0]["sha256"] = _sha(reviewed)
+    root.write_bytes(json.dumps(document).encode().ljust(MAX_MODEL_BYTES))
+    history = json.loads(log.read_bytes())
+    history["checkpoints"][0].update(reviewed_sha256=_sha(reviewed), root_after=_sha(root))
+    log.write_bytes(json.dumps(history).encode().ljust(decisions.MAX_LOG_BYTES))
+    _decisions(root.parent, root, [ORDER])
+    _interrupt(root, request, reviewed, "after")
+    started = time.monotonic()
+    assert decisions.decide(root, request)["checkpoint"] == 2
+    elapsed = time.monotonic() - started
+    print(f"28 MiB recovery {elapsed:.4f} s")
+    assert elapsed < 20 and _run("validate", root).returncode == 0
+
+
+@pytest.mark.parametrize("action", ["keep", "reject"])
+def test_p3_no_confirmation_preserves_exact_pinned_bytes(tmp_path, action):
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    original = reviewed.read_bytes() + b"\n"
+    reviewed.write_bytes(original)
+    document = json.loads(root.read_bytes())
+    document["includes"][0]["sha256"] = _sha(reviewed)
+    root.write_text(json.dumps(document))
+    history = json.loads(log.read_bytes())
+    history["checkpoints"][0].update(reviewed_sha256=_sha(reviewed), root_after=_sha(root))
+    log.write_text(json.dumps(history))
+    assert _run("validate", root).returncode == 0
+    _decisions(root.parent, root, [{"rule": ORDER["rule"], "decision": action, "reason": "not decided here"}])
+    report = decisions.decide(root, request)
+    assert reviewed.read_bytes() == original
+    assert json.loads(root.read_bytes())["includes"] == document["includes"]
+    assert report["reviewed"]["sha256"] == _sha(reviewed)
+    assert _run("validate", root).returncode == 0
+
+
+def test_p3_legacy_partial_log_must_match_the_decided_rule(tmp_path):
+    root, request, (log, reviewed, _) = _checkpoint(tmp_path, 2)
+    prior = root.read_bytes(), reviewed.read_bytes()
+    decisions.decide(root, request)
+    root.write_bytes(prior[0])
+    reviewed.write_bytes(prior[1])
+    forged = json.loads(log.read_bytes())
+    forged["checkpoints"][-1]["decisions"][0]["rule"]["role"] = "customer"
+    log.write_text(json.dumps(forged, sort_keys=True, indent=1) + "\n")
+    before = _snapshot(root.parent)
+    assert decisions.run(root, request)[0] == 3
+    assert _snapshot(root.parent) == before
+
+
+def test_failed_staging_write_removes_partial_bytes(tmp_path, monkeypatch):
+    import errno
+    import os
+    from contextlib import contextmanager
+
+    root = _copy(tmp_path, CONFORMING)
+    before = _snapshot(root.parent)
+    original = os.fdopen
+
+    @contextmanager
+    def interrupted(fd, mode):
+        with original(fd, mode) as stream:
+            class Broken:
+                def write(self, data):
+                    stream.write(data[:7])
+                    stream.flush()
+                    raise OSError(errno.ENOSPC, "full disk")
+
+            yield Broken()
+
+    monkeypatch.setattr(os, "fdopen", interrupted)
+    with pytest.raises(OSError) as error:
+        decisions._validate_staged(root, {"version": 5}, None, None)
+    assert error.value.errno == errno.ENOSPC
+    assert _snapshot(root.parent) == before

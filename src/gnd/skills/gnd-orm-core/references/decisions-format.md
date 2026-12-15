@@ -98,7 +98,9 @@ written.
 **Keep.** The rule stays proposed in the root. The reason is logged. A kept
 rule is no longer pending; a later decisions file may still decide it.
 
-**Reject.** The rule is removed from the root. The log keeps its claim.
+**Reject.** The rule is removed from the root. The log keeps its claim and
+any reason. Growth does not consult the log for suppression. A later reply
+can propose the same claim again. No entry is added to `rejected_proposals`.
 
 **The reviewed file** is `<stem>.confirmed.orm.json` beside the root, where
 `<stem>` is the root's file name without its model suffix. It is a version-4
@@ -126,24 +128,36 @@ root, with every other include and reference file read where it is, and the
 new log is read back by the log's own reader. A refusal exits 3 and changes
 nothing. Then the log, the reviewed file and the root are each replaced
 atomically, in that order, and each only if it still holds the bytes that
-were read: a file that changed meanwhile stops the decide (exit 74). When a
-replacement fails, the ones already made are put back. The root and the
+were read: a file that changed meanwhile stops the decide (exit 74). On a write failure,
+rollback restores only files that still match what this call wrote. The root and the
 reviewed file are written as compact JSON, as `gnd evolve apply` writes a
 model; a root that holds a value JSON cannot carry, such as a bare YAML
 date, is refused. A checkpoint of keeps alone leaves the root's bytes. A
 first checkpoint must confirm at least one rule: the log pins a reviewed
 file.
 
-**A decide that was stopped.** Only a process stopped between two
-replacements leaves the files apart. The log is written first, so the next
-decide finds a last checkpoint whose `root_before` is the root's digest and
-whose `root_after` is not: that checkpoint did not happen, and it is
-dropped from the log. If the reviewed file had already been replaced, the
-root pins bytes that are gone; the decide then names the checkpoint and
-asks for the reviewed file to be put back to the bytes the root pins (from
-version control, or removed when the root includes none), after which it
-proceeds. Putting a root back to before its last checkpoint is read the
-same way.
+**A decide that was stopped.** Retry with the same decisions file. Before
+replacing the log, the command saves the original log, reviewed file and
+root in one temporary sibling named `.<root filename>.decide`. The limits
+are 8 MiB for the log, 10 MiB each for the two model files and 1 KiB for
+the sizes and SHA-256 digests. Keep this file private like the models.
+
+The retry checks the original root against the decision digest and the old
+reviewed bytes against its pin. It composes the original model and derives
+and validates the proposed files again. The live files must match an exact
+prefix of the ordered replacements, including absence before creation.
+Only the remaining writes run. If all three files already match, the retry
+removes the backup and returns the original report without another log entry.
+The command also checks identities before each write and before cleanup.
+
+If recovery cannot verify those bytes, preserve any edits separately. Restore
+the root, reviewed file and log together from one known checkpoint, setting
+aside the recovery file. Before the first confirmation the reviewed file
+and log are normally absent. For an older interrupted checkpoint without a
+backup, restore the reviewed bytes the old root pins. Never change the pin
+to fit an unexpected file. A retry of an interrupted first confirmation
+can reuse an existing reviewed file only when the decision reproduces
+both that file and its log exactly.
 
 Afterwards a changed or missing reviewed file makes `gnd validate ROOT` exit
 3, and a growth proposal that changes the pin is refused with
@@ -168,4 +182,4 @@ One JSON object on standard output, `gnd-decide-report-v1`:
 | 0 | The decisions are applied |
 | 3 | The decisions file, the log or the root is refused, or the result would not validate. Nothing is written |
 | 66 | A file is missing |
-| 74 | An I/O error, or a file that changed while deciding. The three files are as they were |
+| 74 | An I/O error or concurrent edit. Preserve edits and retry with the same input if the backup remains |

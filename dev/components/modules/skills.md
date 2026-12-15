@@ -35,19 +35,28 @@ Portable structural validator for GND model.orm.yaml files.
 
 ## gnd.skills.gnd-ontology.examples.specification_replay — `src/gnd/skills/gnd-ontology/examples/specification_replay.py`
 Components: skills.specification_replay
-Replay one small specification-mode run end to end, with the commands a host runs.
+Replay specification mode offline, then check a wrong and a correct answer.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `declared(identifier, kind, detail) -> dict` | function | 59 | (no docstring) |
-| `roles(player) -> list[dict]` | function | 65 | (no docstring) |
-| `vocabulary() -> dict` | function | 69 | The reviewed vocabulary of the specification: what the questions are about, the closed list, its definitions. |
-| `reply() -> dict` | function | 90 | What a grower would answer for the document: the same declarations, each with the passage it rests on. |
-| `gnd(folder, *arguments, allowed) -> dict` | function | 121 | Run one GND command in FOLDER; its JSON output, or an empty mapping when it prints none. |
-| `write(path, document) -> Path` | function | 135 | (no docstring) |
-| `digest(path) -> str` | function | 141 | (no docstring) |
-| `replay(folder) -> dict` | function | 145 | (no docstring) |
-| `main(arguments) -> int` | function | 222 | (no docstring) |
+| `declared(identifier, kind, detail) -> dict` | function | 65 | (no docstring) |
+| `roles(player) -> list[dict]` | function | 71 | (no docstring) |
+| `vocabulary() -> dict` | function | 75 | The reviewed vocabulary of the specification: what the questions are about, the closed list, its definitions. |
+| `reply() -> dict` | function | 96 | What a grower would answer for the document: the same declarations, each with the passage it rests on. |
+| `require(condition, step)` | function | 127 | (no docstring) |
+| `gnd(folder, *arguments, exit_code, text) -> dict` | function | 132 | Run one bounded command and check its exit before reading any report. |
+| `write(path, document) -> Path` | function | 152 | (no docstring) |
+| `raw(path)` | function | 158 | (no docstring) |
+| `digest(path) -> str` | function | 162 | (no docstring) |
+| `prepare(folder, domain, *files)` | function | 166 | (no docstring) |
+| `start(folder, identifier, document, interval)` | function | 172 | (no docstring) |
+| `grow(folder, name, document, answer, *amendment, held)` | function | 183 | Translate the prepared reply. Only a proposal goes through preview and apply. |
+| `confirm(folder, claims)` | function | 208 | The prepared review confirms only the expected claims. |
+| `review(folder, reasons, *, families)` | function | 230 | Match gaps by kind and item, then bind each keep to fresh family evidence. |
+| `answers(folder, domain, flags, wrong_count)` | function | 264 | Check both case files against the same accepted view and compare readiness before and after. |
+| `replay(folder) -> dict` | function | 295 | Tool hire, starting with the reviewed vocabulary and catalogue. |
+| `marina(folder)` | function | 325 | Recover from a gap and replace a computed output with the rows needed to count it. |
+| `main(arguments) -> int` | function | 387 | (no docstring) |
 
 ## gnd.skills.gnd-update-review-panel.scripts.update_harnesses — `src/gnd/skills/gnd-update-review-panel/scripts/update_harnesses.py`
 Components: skills.harness_update

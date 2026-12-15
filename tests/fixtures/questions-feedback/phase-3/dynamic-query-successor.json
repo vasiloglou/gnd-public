@@ -1,0 +1,234 @@
+{
+ "schema_version": 1,
+ "reason": "Decision recovery checks bounded snapshots and exact publication order. Active family owners come from loader origins by composed address and ModelIndex declaration order.",
+ "predecessor": "tests/fixtures/questions-feedback/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "4a241bdca7da7d0b85fc19a1080294ca9cb9925168f5b079186cebc9b5f6fa92",
+ "removed": [
+  [
+   "src/gnd/decisions.py",
+   "_publish",
+   "list[tuple[Path, bytes, bytes | None]]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_publish",
+   "tuple[Path, bytes, bytes | None]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_validate_staged",
+   "list[Path]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "dict[str, Any]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "grouped[proposal]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "list[tuple[_Rule, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "reviewed_facts[entry.host]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "decide",
+   "tuple[_Rule, dict[str, Any]]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/decisions.py",
+   "<module>",
+   "tuple[Path, bytes, bytes | None]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_backup",
+   "list[_Write]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_backup",
+   "writes[-1]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_check_current",
+   "dict[Path, bytes | None]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "dict[str, Any]",
+   5
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "grouped[proposal]",
+   3
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "list[_Write]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "list[tuple[_Rule, dict[str, Any]]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "reviewed_facts[entry.host]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "tuple[_Rule, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_derive",
+   "tuple[list[_Write], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_original",
+   "prior[-1]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_original",
+   "tuple[bytes | None, ...]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_prepare",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_prepare",
+   "list[_Write]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_prepare",
+   "tuple[list[_Write], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_publish",
+   "list[_Write]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_read_state",
+   "tuple[bytes | None, ...]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_resume",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_resume",
+   "list[_Write]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_resume",
+   "tuple[list[_Write], dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_validate_staged",
+   "list[tuple[Path, bytes]]",
+   1
+  ],
+  [
+   "src/gnd/decisions.py",
+   "_validate_staged",
+   "tuple[Path, bytes]",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "_families",
+   "origins.get(f'$.fact_types[{position}]', 'root')",
+   1
+  ],
+  [
+   "src/gnd/runrecord.py",
+   "ownership",
+   "owners[member]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9822,
+ "result_occurrences": 12171
+}

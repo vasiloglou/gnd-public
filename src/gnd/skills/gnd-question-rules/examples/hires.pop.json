@@ -1,0 +1,37 @@
+{
+ "population": {
+  "model": "model.orm.yaml",
+  "model_id": "urn:example:question-rules",
+  "source": "fixture",
+  "covers": ["hire_by_customer", "hire_of_tool", "hire_due_on", "hire_has_charge"]
+ },
+ "facts": {
+  "hire_by_customer": [
+   {"hire": "H-1", "customer": "AC-10"},
+   {"hire": "H-2", "customer": "AC-10"},
+   {"hire": "H-3", "customer": "AC-20"},
+   {"hire": "H-4", "customer": "AC-30"},
+   {"hire": "H-5", "customer": "AC-30"}
+  ],
+  "hire_of_tool": [
+   {"hire": "H-1", "tool": "T-drill"},
+   {"hire": "H-2", "tool": "T-sander"},
+   {"hire": "H-3", "tool": "T-mixer"},
+   {"hire": "H-4", "tool": "T-saw"},
+   {"hire": "H-5", "tool": "T-ladder"}
+  ],
+  "hire_due_on": [
+   {"hire": "H-1", "return_date": "2026-03-02"},
+   {"hire": "H-2", "return_date": "2026-03-09"},
+   {"hire": "H-3", "return_date": "2026-03-04"},
+   {"hire": "H-4", "return_date": "2026-03-05"}
+  ],
+  "hire_has_charge": [
+   {"hire": "H-1", "charge": "12.50"},
+   {"hire": "H-2", "charge": "30.00"},
+   {"hire": "H-3", "charge": "42.50"},
+   {"hire": "H-4", "charge": "18.00"},
+   {"hire": "H-5", "charge": "9.00"}
+  ]
+ }
+}

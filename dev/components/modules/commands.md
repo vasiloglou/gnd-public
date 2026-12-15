@@ -29,8 +29,8 @@ Components: cli.checking_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 1155 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 1198 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 1179 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 1244 | (no docstring) |
 
 ## gnd.commands.codegen — `src/gnd/commands/codegen.py`
 Components: cli.codegen_command
@@ -156,8 +156,8 @@ Components: cli.ontology_command
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `add_parsers(subparsers, *, command)` | function | 115 | (no docstring) |
-| `handle(args, parsers) -> int` | function | 127 | (no docstring) |
+| `add_parsers(subparsers, *, command)` | function | 116 | (no docstring) |
+| `handle(args, parsers) -> int` | function | 128 | (no docstring) |
 
 ## gnd.commands.recovery — `src/gnd/commands/recovery.py`
 Components: cli.recovery_command

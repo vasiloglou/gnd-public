@@ -1,0 +1,37 @@
+# Made-up cases: each asks one question and says which rows the answer holds.
+format: gnd-question-cases-v1
+cases:
+  - id: tools-due-ac-10
+    question: tools-due
+    parameters: {customer: AC-10}
+    expect:
+      - {tool: T-drill, due: "2026-03-02"}
+      - {tool: T-sander, due: "2026-03-09"}
+  # H-5 has no return date, so the reported answer does not list its tool.
+  - id: tools-due-ac-30
+    question: tools-due
+    parameters: {customer: AC-30}
+    expect:
+      - {tool: T-saw, due: "2026-03-05"}
+  - id: total-owed-ac-10
+    question: total-owed
+    parameters: {customer: AC-10}
+    expect:
+      - {total: "42.50"}
+  - id: tools-on-hire-ac-10
+    question: tools-on-hire
+    parameters: {customer: AC-10}
+    expect:
+      - {count: 2}
+  # AC-10 and AC-20 both owe 42.50: a tie returns both.
+  - id: owes-most-all
+    question: owes-most
+    parameters: {customers: [AC-10, AC-20, AC-30]}
+    expect:
+      - {customer: AC-10}
+      - {customer: AC-20}
+  - id: owes-most-two
+    question: owes-most
+    parameters: {customers: [AC-20, AC-30]}
+    expect:
+      - {customer: AC-20}

@@ -28,6 +28,9 @@ a guide illustrates one construct and is not a complete loadable model.
 |---|---|
 | Model YAML/JSON, operations, derivations, temporal terms, references | [Representation format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md) |
 | Shared vocabulary and project-owned rules | [Model includes (version 5)](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md#model-includes-version-5) |
+| Extraction and answer scores (`gnd score`) | [Scoring format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-question-rules/references/scoring-format.md) |
+| Accepted population and report (`gnd accept`) | [Acceptance format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-question-rules/references/acceptance-format.md) |
+| Question rules, cases and comparison reports (`gnd rules check`) | [Rules and cases format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-question-rules/references/rules-format.md) |
 | Needs files, the round-trip check of a binding (`gnd needs check`) and the completeness review (`gnd needs review`) | [Needs file format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/needs-format.md) |
 | The catalogue of a closed list and its check (`gnd catalogue check`) | [Catalogue format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/catalogue-format.md) |
 | Decisions on the rules an unattended model proposes (`gnd ontology run decide`) | [Decisions format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/decisions-format.md) |

@@ -8,6 +8,8 @@ Start with the source you have and the result you want. If you need help choosin
 | Choose a workflow | `gnd` | One recommendation, or a question if the source or goal is unclear |
 | Formalize one paper on its own | `gnd-formalize` | A standalone ORM program and population compared with the source |
 | Grow one vocabulary across documents | `gnd-ontology` | Reviewed additions and whole-model checkpoints |
+| Specify the input facts a question needs | `gnd-question-spec` | Typed needs and a checked vocabulary |
+| Check the answers a model returns | `gnd-question-rules` | Rules, independent cases and a report of answers and untested questions |
 | Compare independent roots | `gnd-merge` | Inventory and preview, or a read-only trace through a published receipt |
 | Extract or render with a fixed model | `gnd-populate` | Verified population and sidecar, or rendered document and manifest |
 | Design, recover or adopt a model | `gnd-model` | Validated model with evidence appropriate to its source |

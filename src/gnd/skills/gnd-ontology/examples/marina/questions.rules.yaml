@@ -1,0 +1,19 @@
+format: gnd-question-rules-v1
+fact_types:
+  - id: vessels_at_pier
+    reading: "{Pier} reports {VesselCount} vessels"
+    roles:
+      - {object_type: pier, role_name: pier}
+      - {object_type: vessel_count, role_name: count}
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: pier_vessel_count, bind: {pier: "$p", count: "$n"}}
+      head: {pier: "$p", count: "$n"}
+questions:
+  - id: vessels
+    needs: [vessels]
+    answer: computed
+    results:
+      - {fact_type: vessels_at_pier, parameters: {pier: pier}, returns: {count: count}}

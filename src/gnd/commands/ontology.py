@@ -78,6 +78,7 @@ def _register_ontology(subparsers):
                      "need passes and the checkpoint is not held, 1 otherwise, 3 for a refused input, 66 for a "
                      "missing file and 74 for an I/O error."))
     readiness_parser.add_argument("run", help="path of the run record")
+    readiness_parser.add_argument("--scores", help="attach a historical gnd-scores-v1 report")
     _add_review_inputs(readiness_parser)
     readiness_parser.add_argument("--keeps", help="a gnd-finder-keeps-v1 file of groups a reviewer has kept")
     readiness_parser.add_argument("--nominations", help="a nominations file bound to the model's digest, as the finder reads it")
@@ -159,7 +160,7 @@ def handle(args, parsers) -> int:
                 "readiness": lambda: {"run": args.run, "resolutions": args.resolutions,
                                       "population": args.population, "keeps": args.keeps,
                                       "nominations": args.nominations, "documents": args.document,
-                                      "kind_reports": args.kind_report},
+                                      "kind_reports": args.kind_report, "scores": args.scores},
             }[action]()
         code, report, message = runrecord.run_command(action, **arguments)
         if report is None:

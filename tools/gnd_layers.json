@@ -716,6 +716,9 @@
       "lane": "export",
       "layer": "lanes"
     },
+    "gnd.extension_selection": {
+      "layer": "checking"
+    },
     "gnd.extensions": {
       "layer": "checking"
     },
@@ -881,6 +884,30 @@
       "layer": "checking"
     },
     "gnd.model_verbalization": {
+      "layer": "checking"
+    },
+    "gnd.question_binding": {
+      "layer": "checking"
+    },
+    "gnd.question_inputs": {
+      "layer": "checking"
+    },
+    "gnd.question_values": {
+      "layer": "checking"
+    },
+    "gnd.score_facts": {
+      "layer": "checking"
+    },
+    "gnd.score_policy": {
+      "layer": "checking"
+    },
+    "gnd.scoring": {
+      "layer": "checking"
+    },
+    "gnd.acceptance": {
+      "layer": "checking"
+    },
+    "gnd.questionrules": {
       "layer": "checking"
     },
     "gnd.needs": {

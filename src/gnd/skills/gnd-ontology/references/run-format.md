@@ -104,7 +104,16 @@ by wording alone is not a family. The packet's finder reads the whole vocabulary
 with the fact types of its pinned includes. A group whose members are all in pinned includes
 is reported with `leave` as its only action, and it is a family like any other. A nominated
 group is read from the `--nominations` file, with the documents it quotes. Each row of
-`families` holds `group_id`, `evidence_sha256`, `signal`, `members` and one `outcome`:
+`families` holds `group_id`, `signal`, `members` and one `outcome`.
+For every active family, `owners` maps each member id to `root` or the
+loader's logical include identifier, such as `includes[confirmed]`. Nested
+includes use the logical id sequence, for example `includes[["base","terms"]]`.
+These names identify declarations without exposing host paths. Active groups
+awaiting review carry `evidence_sha256`. Historical consolidation rows have
+no current ownership map. A reviewer must resolve confirmed dependencies
+before restructuring a member they reference.
+
+The packet reports the following outcomes.
 
 | `outcome` | When | Also in the row |
 |---|---|---|
@@ -131,14 +140,14 @@ a later round leaves the counts level, a new imbalance is due again.
 ## The readiness report
 
 `gnd ontology run readiness RUN [--resolutions FILE] [--population FILE] [--keeps FILE]
-[--nominations FILE --document FILE ...] [--kind-report FILE ...]` prints `gnd-readiness-v1`. It builds the checkpoint packet, without
+[--nominations FILE --document FILE ...] [--kind-report FILE ...] [--scores FILE]` prints `gnd-readiness-v1`. It builds the checkpoint packet, without
 writing it, and runs the round-trip check of the [needs format](../../gnd-orm-core/references/needs-format.md)
 over the run's needs file.
 
 | Key | Meaning |
 |---|---|
-| `ready` | true when every need passes and the checkpoint is not held |
-| `headline.needs` | `status` (`checked`, or `no needs file`), and how many needs `passed`, `failed` and there are in `total` |
+| `ready` | true when at least one need is present, every need passes and the checkpoint is clear |
+| `headline.needs` | `status` (`checked`, or `no needs file`), and counts `total`, `passed`, `failed` and `unchecked` |
 | `headline.uncleared` | the gap report's uncleared count |
 | `headline.families_without_outcome` | the packet's `without_outcome` |
 | `headline.checkpoint_held` | the packet's `held` |
@@ -146,11 +155,48 @@ over the run's needs file.
 | `diagnostics.document_support` | `fact_types`, and how many are `cited_by_two_documents` and `cited_by_no_document` of the run |
 | `diagnostics.kind_grades` | for each `--kind-report` file, the entity types it grades: `report`, `id`, `evidence_grade` |
 
-The headline says whether the model answers the questions. The diagnostics say how the
+With `--scores`, the optional `scores` field holds a checked historical
+[score report](../../gnd-question-rules/references/scoring-format.md).
+The packaged readiness policy receives only need outcomes and the checkpoint hold.
+
+The headline reports storage readiness. `failed` equals `total` minus
+`passed`. Its `unchecked` subset counts needs whose own outcome is
+`unchecked`. One pass, one unchecked need and one other failure give
+`total` 3, `passed` 1, `failed` 2 and `unchecked` 1. With no needs file
+all four counts are zero. An empty needs list is invalid input (exit 3).
+A clear checkpoint alone cannot establish readiness or answer correctness. The diagnostics say how the
 growth went: a fact type that one document cites, or an entity type a kind report grades
 `insufficient`, is not a failed need and does not make a run unready. A `--kind-report` file
 is a preview that holds a `kind_report`, or a kind report itself. A run without a needs file
 is never ready. The command exits `0` when the run is ready and `1` when it is not.
+
+### Readiness examples
+
+From the project root after installing the skills, use a fresh workspace
+outside the skill directories. A symlinked skill points into the package.
+
+```sh
+python .codex/skills/gnd-ontology/examples/specification_replay.py "$PWD/marina" --marina
+```
+
+Compare these snapshots under `marina/` for the same model and recorded review.
+
+| Evidence | Needs passed | Failed | Of those unchecked | Checkpoint held | Readiness exit |
+|---|---:|---:|---:|---|---:|
+| `unchecked.json`, computed count in the need | 0 | 1 | 1 | no | 1 |
+| `ready-before.json`, input rows in the need | 1 | 0 | 0 | no | 0 |
+| Same rows and `--scores scores.json`, omit `--keeps` | 1 | 0 | 0 | yes | 1 |
+
+From that workspace reproduce the last result, then supply both files.
+
+```sh
+gnd ontology run readiness run.json --resolutions resolutions.json --scores scores.json
+gnd ontology run readiness run.json --resolutions resolutions.json --keeps keeps.json --scores scores.json
+```
+
+The second command exits 0. Compare `wrong.json` and `correct.json` for
+the separate answer checks. The North count of five fails even though
+the run is ready. Four passes because two visits belong to one vessel.
 
 ## The gap report
 
@@ -163,7 +209,7 @@ total `uncleared`, the `unchecked` kinds and `resolutions_without_item`. Each ki
 | Kind | An item is |
 |---|---|
 | `unclosed-text-types` | a text value type a need fixes or joins on, in a positive or a negated atom, with no value list, that is not the key of an entity type |
-| `name-keyed-entities` | an entity type identified by one text value, `name_type`, with no passage that states the key apart from the entity's own passage. With a population, `candidate_collisions` lists, for every role the entity type plays in a fact type of two or more roles, each instance that the rows relate to more than one partner (what the other roles hold) where no uniqueness rule covers that role alone |
+| `name-keyed-entities` | an entity type identified by one text value, `name_type`, with no passage that states the key apart from the entity's own passage. With a population, `candidate_collisions` lists, for every role the entity type plays in a fact type of two or more roles, each instance that the rows relate to more than one partner (what the other roles hold) unless a uniqueness rule covers that role alone or keys the fact type from the other side by omitting that role |
 | `unconstrained-fact-types` | an asserted fact type that no rule names |
 | `constants-named-in-fact-types` | a candidate: a fact type that a need returns a value from while a constant of that need, listed under `constants`, restricts no role. Either the fact type's name or reading carries the constant's meaning, or the need's binding has left the constant out. The report reads no names: a reviewer decides which, and clears the item with a reason when it is the second |
 | `needs-with-unused-constant` | a need with a constant that no atom of its binding uses |
@@ -184,7 +230,9 @@ does not hold a checkpoint; the report says so in `unchecked`.
 
 The statuses are `resolved by a change`, `kept with a reason` and
 `sent back as an amendment`. An entry that matches no item of the report is listed in
-`resolutions_without_item` and clears nothing.
+`resolutions_without_item` and clears nothing. A resolution clears a gap item
+only. A family keep needs its own reason and matching evidence. Stale evidence
+leaves the family open unless a rule ties it.
 
 ## Limits
 

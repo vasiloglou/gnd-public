@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "reason": "Track bounded command reports, prepared claims and independent case checks in the offline specification replay.",
+ "predecessor": "tests/fixtures/questions-feedback/phase-6/dynamic-query-successor.json",
+ "predecessor_sha256": "5f3774e0bbd3ade44fc73f4f284f80db11e7a63b22c2eb82c176202d9f675b02",
+ "removed": [
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "gnd",
+   "tuple[int, ...]",
+   1
+  ],
+  [
+   "src/gnd/skills/gnd-ontology/examples/specification_replay.py",
+   "replay",
+   "reasons.get(kind, 'reviewed and kept as it is')",
+   1
+  ]
+ ],
+ "added": [],
+ "result_distinct_rows": 9946,
+ "result_occurrences": 12315
+}

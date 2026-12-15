@@ -44,3 +44,4 @@ Trip ends on Day
 
 Vendor is on the approved vendor list
   - vendor: Vendor (String)
+  Fixed supplied facts: not extracted from documents.

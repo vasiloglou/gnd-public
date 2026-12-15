@@ -220,7 +220,7 @@ def test_additive_admits_a_constraint_with_the_fact_type_that_adds_it() -> None:
 _CODE_SPAN = re.compile(r"(?<!`)`([^`]+)`(?!`)")
 _FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.DOTALL | re.MULTILINE)
 #: The commands the procedure drives; every option it names belongs to one of them.
-_COMMANDS = (("validate",), ("evolve", "preview"), ("evolve", "apply"))
+_COMMANDS = (("validate",), ("evolve", "preview"), ("evolve", "apply"), ("evolve", "from-reply"))
 
 
 def _parsers() -> dict[tuple[str, ...], Any]:

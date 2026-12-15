@@ -5,6 +5,11 @@ belong to four vessels because Gull visited twice. Both South moorings
 belong to different vessels. Check the rows the model can store, the evidence
 the reviewer needs and the answers to those two cases separately.
 
+!!! info "Files on GitHub"
+    The [replay script](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-ontology/examples/specification_replay.py)
+    runs the shop and marina examples. The [run format](https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-ontology/references/run-format.md)
+    describes the files each step reads and writes.
+
 ## Try the offline examples
 
 Use the Python environment where GND is installed. From a fresh project
@@ -45,7 +50,7 @@ gnd needs review vocabulary.orm.json needs.json
 cd ..
 ```
 
-Fix any failed check and repeat until all three exit 0. The last check
+Fix any failed check and repeat until all three pass. The last check
 catches a fixed value outside its closed list. A growth reply carries
 declarations and located samples but no catalogue reference population.
 Keep the reviewed definitions and pin the population separately if the
@@ -108,8 +113,8 @@ gnd ontology run decide model.orm.yaml --decisions decisions.json
 gnd ontology gap-report run.json
 ```
 
-Checkpoint exits 1 while held and still writes the packet. Gap-report
-exits 1 while items remain uncleared. Decide each pending rule on the
+A held checkpoint still writes its packet. The gap report flags
+each item that needs a decision. Decide each pending rule on the
 current root. The following file excerpts show the shapes. Copy real IDs
 and digests from the current packet and include every reviewed entry.
 The replay retains complete files. See the [formats reference](../reference/formats.md)
@@ -135,7 +140,7 @@ gnd ontology gap-report run.json --resolutions resolutions.json
 gnd ontology run checkpoint run.json --out family.json --resolutions resolutions.json
 ```
 
-The gap report now exits 0. The checkpoint still exits 1. Inspect the
+The gap report is now clear. The checkpoint is still on hold. Inspect the
 family's members and owners in the refreshed packet. Consolidate duplicates,
 link related facts by a confirmed rule or explain why the meanings differ.
 
@@ -168,12 +173,11 @@ gnd needs review model.orm.yaml needs.json
 gnd ontology run readiness run.json --resolutions resolutions.json --keeps keeps.json
 ```
 
-The first command exits 4 for unchecked needs alone. Any outright failure
-gives exit 1. When the run used the computed need, readiness exited 1 with
-a clear checkpoint. In `unchecked.json`, the one unchecked need is already
+The first command distinguishes unchecked needs from outright failures.
+The computed need blocked readiness even after the checkpoint cleared. In `unchecked.json`, the one unchecked need is already
 included in the one failed need. The replay replaces that need with
 `rows.needs.json` at the run's registered path `needs.json`. The last three
-commands exit 0. The seven rows follow vessel, mooring, occupied berth and
+commands pass. The seven rows follow vessel, mooring, occupied berth and
 pier. The population option shows **all** parameter values. Select a
 specific pier in a case.
 
@@ -192,11 +196,11 @@ gnd ontology run readiness run.json --resolutions resolutions.json --keeps keeps
 ```
 
 Continue only if acceptance produced the view. The wrong North expectation
-of five fails with exit 1. Inspect the case outcome because an unavailable
-answer can also give exit 1. North four and South two pass with exit 0.
+of five fails. Inspect the case outcome to distinguish a wrong count from
+an unavailable answer. North four and South two pass.
 Both checks leave readiness unchanged.
 
 The clean scoring control uses the same raw fixture twice. For real
 measurements supply separate expected and extracted populations. The score
 is historical. Even with six perfect grades, omitting the family keep
-holds readiness at exit 1. Restoring it gives exit 0.
+blocks readiness. Restoring it clears the hold.

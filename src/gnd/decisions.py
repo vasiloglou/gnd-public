@@ -23,6 +23,7 @@ from typing import Any, Final
 
 from gnd import model_queries, safefs
 from gnd.artifacts import ArtifactError, ArtifactIdentityError
+from gnd.artifacts import sha256_hex as _sha
 from gnd.datafile import DataFileError, parse_data, plain, read_data_file
 from gnd.model._parsing import MAX_MODEL_BYTES
 from gnd.model_queries import named_elements
@@ -523,10 +524,6 @@ def _bytes(document: dict[str, Any], what: str, *, readable: bool = False) -> by
         return (text + "\n").encode("utf-8")
     except (TypeError, ValueError) as error:  # UnicodeEncodeError is a ValueError
         raise DecisionsError(what, "holds a value that JSON in UTF-8 cannot carry") from error
-
-
-def _sha(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 # --- decide ----------------------------------------------------------------

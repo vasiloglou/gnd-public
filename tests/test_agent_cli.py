@@ -473,13 +473,17 @@ def test_agent_wrapper_refuses_an_unproven_process_cleanup(
 def test_timeout_escalates_term_to_kill_and_awaits_descendants(tmp_path: Path) -> None:
     program = _write_program(tmp_path / "program")
     marker = tmp_path / "descendant-survived"
+    # Allow a cold interpreter to install SIG_IGN and spawn its descendant.
+    # The bound below still rejects spending the TERM grace twice.
+    timeout = 0.5
+    grace = 0.2
 
     result = asyncio.run(
         run_bounded_process(
             (sys.executable, str(program), "ignore-term", str(marker)),
             cwd=tmp_path,
             env={},
-            limits=_limits(timeout_seconds=0.05, terminate_grace_seconds=0.2),
+            limits=_limits(timeout_seconds=timeout, terminate_grace_seconds=grace),
         )
     )
     time.sleep(1.1)
@@ -489,7 +493,7 @@ def test_timeout_escalates_term_to_kill_and_awaits_descendants(tmp_path: Path) -
     assert "sigterm" in result.termination_steps
     assert "sigkill" in result.termination_steps
     assert result.process_group_cleaned is True
-    assert result.elapsed_seconds < 0.4, "group and direct child spent separate TERM grace"
+    assert result.elapsed_seconds < timeout + grace + 0.15, "group and direct child spent separate TERM grace"
     assert not marker.exists()
 
 

@@ -98,7 +98,8 @@ def mc1_definition(module, name):
     chain = ('.gnd-planning/milestones/model-composition/evidence/MC3/definition-successors.json',
              '.gnd-planning/maintenance/2026-11-16-main-ci-repair/definition-successors.json',
              '.gnd-planning/maintenance/2026-11-24-loader-single-parse/definition-successors.json',
-             '.gnd-planning/milestones/nested-includes/evidence/definition-successors.json')
+             '.gnd-planning/milestones/nested-includes/evidence/definition-successors.json',
+             '.gnd-planning/maintenance/2026-12-15-integrated-ci/definition-successors.json')
     predecessor = path
     for successor_name in chain:
         successor_path = ROOT / successor_name

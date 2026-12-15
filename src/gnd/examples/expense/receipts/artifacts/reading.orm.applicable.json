@@ -1,9 +1,9 @@
 {
   "fact_types": [
     {
-      "applicable": true,
+      "applicable": false,
       "id": "approved_vendor",
-      "reason": null
+      "reason": "reference-owned fact types are fixed supplied facts and are outside document extraction scope"
     },
     {
       "applicable": true,

@@ -2686,7 +2686,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_index.py
 - uses: infra.artifacts, infra.input_policy, model.address, model.document, model.reference_resolution
-- used_by: api.graph_paths, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.gap_report, check.incremental_reuse, check.needs_round_trip, … +58 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.batch, check.catalogue, check.compiled_obligations, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, check.gap_report, check.incremental_reuse, check.needs_round_trip, … +59 more (graph.md)
 - tests: tests/test_rf6_index.py, tests/test_tp1_index_scope.py, tests/test_vg1_object_type_scaling.py
 - in: Loaded Model and query identifiers.
 - out: Detached lookup results, scoped ModelIndex snapshots and compatibility maps with live last-wins fact rows. Stable display iteration preserves live rows and equal-ID order.

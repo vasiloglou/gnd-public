@@ -1,8 +1,8 @@
 {
  "schema_version": 1,
  "reason": "The needs-file reader and its round-trip check (gnd.needs), the catalogue reader (gnd.catalogue), the data-file reader (gnd.datafile) and the confirmation gate (gnd.decisions, gnd.commands.ontology) read a needs document, made-up rows, a report entry, a decisions document, a decision log or a section of the authored root by key; each difference is such a lookup, a local table or a type annotation. Model queries in them go through ModelIndex.",
- "predecessor": ".gnd-planning/maintenance/2026-12-03-hosted-ci/dynamic-query-successor.json",
- "predecessor_sha256": "9b13c3accd6f6d803518a5d6b2e856a286d5b09c8dfeb333ddb43d96de4d6a5a",
+ "predecessor": "tests/fixtures/souffle_integer/dynamic-query-successor.json",
+ "predecessor_sha256": "2e7c34dfb579a5bdcb1d1657366d342e6d9c617446662d6d34ffa9c79a94b867",
  "removed": [
   [
    "src/gnd/evolve/candidates.py",
@@ -3553,6 +3553,6 @@
    1
   ]
  ],
- "result_distinct_rows": 9817,
- "result_occurrences": 12188
+ "result_distinct_rows": 9829,
+ "result_occurrences": 12200
 }

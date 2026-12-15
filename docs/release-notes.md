@@ -9,6 +9,11 @@ procedure](releasing.md). Changes on `main` after a release are listed in an
 
 ## Unreleased
 
+`gnd score` measures raw extractions and accepted answers with six exact
+fractions. Packaged GND models determine credit and readiness. Use
+`gnd ontology run readiness RUN --scores FILE` to attach a historical
+[measurement](reference/formats.md) without changing the readiness decision.
+
 `gnd accept MODEL POPULATION --view FILE` reports which entities lack a
 required part and writes a separate population for question answering when
 the evidence is complete. A packaged GND model determines eligibility from

@@ -895,6 +895,15 @@
     "gnd.question_values": {
       "layer": "checking"
     },
+    "gnd.score_facts": {
+      "layer": "checking"
+    },
+    "gnd.score_policy": {
+      "layer": "checking"
+    },
+    "gnd.scoring": {
+      "layer": "checking"
+    },
     "gnd.acceptance": {
       "layer": "checking"
     },

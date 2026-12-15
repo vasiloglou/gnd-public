@@ -31,6 +31,22 @@ with a new output path. Inspect the [acceptance report](references/acceptance-fo
 Use the new file with `gnd rules check --population` only if acceptance wrote it.
 Keep the original for extraction measurements.
 
+## Score an extraction
+
+Choose source roles and a measure in the [scoring specification](references/scoring-format.md).
+Keep the raw extraction for the command. It builds its own accepted view.
+Supply `--needs` to measure explicit question links against the declared needs.
+Use this clean control from the skill directory.
+
+```sh
+gnd score examples/model.orm.yaml --rules examples/questions.rules.yaml \
+  --cases examples/questions.cases.yaml --expected examples/hires.pop.json \
+  --extracted examples/hires.pop.json --scoring examples/hires.scoring.yaml
+```
+
+All six scores are one. Five hires count toward extraction. Four remain
+for answering. Check the raw counts before interpreting a reduced fraction.
+
 ## Worked example
 
 Run from this skill's directory with GND installed.

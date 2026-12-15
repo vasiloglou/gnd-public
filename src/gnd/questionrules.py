@@ -36,6 +36,10 @@ MAX_WORK = 2_000_000
 MAX_INPUT_WORK = 128 * 1024 * 1024
 
 
+class EvaluationLimit(RulesError):
+    """Valid case declarations whose evaluation exceeds a work or output ceiling."""
+
+
 @dataclass
 class _Budget:
     rows_left: int = MAX_TOTAL_ROWS
@@ -45,18 +49,22 @@ class _Budget:
     def rows(self, count):
         self.rows_left -= count
         if self.rows_left < 0:
-            raise RulesError("$.cases", "more than 100000 cumulative rows")
+            raise EvaluationLimit("$.cases", "more than 100000 cumulative rows")
 
     def work(self, count):
         self.work_left -= count
         if self.work_left < 0:
-            raise RulesError("$.cases", "case work limit exceeded")
+            raise EvaluationLimit("$.cases", "case work limit exceeded")
+
+    def inputs(self, size):
+        if size > MAX_INPUT_WORK:
+            raise EvaluationLimit("$.cases", "repeated model, population and reference work exceeds 128 MiB")
 
     def evidence(self, value):
         for chunk in json.JSONEncoder(ensure_ascii=False, allow_nan=False, sort_keys=True).iterencode(value):
             self.evidence_left -= len(chunk.encode())
             if self.evidence_left < 0:
-                raise RulesError("$.cases", "serialized evidence exceeds 32 MiB")
+                raise EvaluationLimit("$.cases", "serialized evidence exceeds 32 MiB")
 
 
 def _policy(model, index, sets, budget):
@@ -189,13 +197,18 @@ class Bound:
             self.questions[q["id"]] = _Question(q, parameters, columns, sets, bool(targets & self.protected))
         self.remaining_work = budget.work_left
 
-    def _prepare(self, item, path, domains, budget):
+    def _prepare(self, item, path, domains, *, preflight=False):
         q = self.questions.get(item["question"])
         if q is None:
             raise RulesError(path, f"no question {item['question']!r}")
-        budget.rows(len(item["expect"]))
         if "inexpressible" in q.definition:
             return _Case(item["id"], q, {}, set(), "inexpressible"), {}, ()
+
+        def token(player, value):
+            domain = domains[player]
+            read = domain.decode if preflight else domain.supplied
+            return read(value, path)[0]
+
         names = q.parameters.keys() | q.sets.keys()
         if item["parameters"].keys() != names:
             raise RulesError(path, f"question takes {sorted(names)}")
@@ -207,31 +220,55 @@ class Bound:
                 if not isinstance(value, list):
                     raise RulesError(path, "a set parameter is a list")
                 place = q.definition["sets"][name]
+                if preflight:
+                    # Equivalent spellings may share a wire in the accepted population.
+                    group[place["fact_type"]] = frozenset(token(q.sets[name], member) for member in value)
+                    continue
                 members = domains[q.sets[name]].members(value, path)
                 group[place["fact_type"]] = frozenset(members)
                 sets[place["fact_type"]] = [{place["role"]: member} for member in members.values()]
             else:
                 if isinstance(value, list):
                     raise RulesError(path, "this parameter holds one value")
-                parameters[name] = domains[q.parameters[name]].supplied(value, path)[0]
+                parameters[name] = token(q.parameters[name], value)
         expected = set()
         for row in item["expect"]:
             cells = []
             for column, value in row.items():
                 if column in q.columns:
-                    token = domains[q.columns[column]].supplied(value, path)[0]
+                    cell = token(q.columns[column], value)
                 else:
                     # An additional column makes a well-formed row a different answer.
-                    token = json.dumps(value, sort_keys=True)
-                cells.append((column, token))
+                    cell = json.dumps(value, sort_keys=True)
+                cells.append((column, cell))
             expected.add(frozenset(cells))
         return _Case(item["id"], q, parameters, expected, status), sets, frozenset(group.items())
 
-    def answer(self, population: Population, cases: list[dict]) -> list[dict]:
-        """Evaluate already parsed cases, preserving their order and the caller’s population."""
+    def validate(self, cases):
+        """Validate all typed inputs and count the minimum distinct set selections."""
+        selections = set()
+        for i, item in enumerate(cases):
+            case, _, key = self._prepare(item, f"$.cases[{i}]", self.domains, preflight=True)
+            if not case.status and len(selections) <= MAX_EVALUATIONS:
+                selections.add(key)
+        return len(selections)
+
+    def reserve(self, population, cases, count, budget, *, encoded=None):
+        """Charge all supplied rows and repeated inputs after validating the last case."""
+        if count > MAX_EVALUATIONS:
+            raise EvaluationLimit("$.cases", "more than 256 distinct evaluations")
+        if encoded is None:
+            encoded = _encode(_document(population))
+        size = len(encoded) + len(self.model.model_dump_json().encode())
+        if self.base.reference_populations:
+            size += sum(len(raw) for _, _, raw in resolve_context(self.base)._snapshots)
+        budget.rows(sum(len(item["expect"]) for item in cases))
+        budget.inputs(size * count)
+
+    def prepare(self, population: Population, cases: list[dict], budget):
+        """Resolve all case inputs and reserve the batches before any evaluation."""
         from copy import deepcopy
 
-        budget = _Budget(work_left=self.remaining_work)
         # Binding validates every declaration. Only exercised questions need
         # population identities, including those of their filters and sets.
         asked = {item["question"] for item in cases}
@@ -239,14 +276,12 @@ class Bound:
         required = {player for q in active for player in q.players()}
         domains = {player: deepcopy(domain) for player, domain in self.domains.items() if player in required}
         document = _document(population)
-        data = json.dumps(document, ensure_ascii=False, allow_nan=False).encode()
-        size = len(data) + len(self.model.model_dump_json().encode())
+        data = _encode(document)
         if not population.matches_validation_marker(self.base):
             population = load_population_bytes(data, source="case.json", model=self.base)
         view = population
         if self.base.reference_populations:
             context = resolve_context(self.base)
-            size += sum(len(raw) for _, _, raw in context._snapshots)
             view = bind_population(self.base, population, references=context).combined
         for domain in domains.values():
             domain.resolve(view, budget)
@@ -265,20 +300,23 @@ class Bound:
         groups = {}
         prepared = []
         for i, item in enumerate(cases):
-            case, sets, key = self._prepare(item, f"$.cases[{i}]", domains, budget)
+            case, sets, key = self._prepare(item, f"$.cases[{i}]", domains)
             prepared.append(case)
-            if not case.status:
+            if not case.status and len(groups) <= MAX_EVALUATIONS:
                 group = groups.setdefault(key, _Batch(sets))
                 group.names.update(result["fact_type"] for result in case.question.definition["results"])
                 group.cases.append(case)
-                if len(groups) > MAX_EVALUATIONS:
-                    raise RulesError("$.cases", "more than 256 distinct evaluations")
-        if size * len(groups) > MAX_INPUT_WORK:
-            raise RulesError("$.cases", "repeated model, population and reference work exceeds 128 MiB")
+        self.reserve(population, cases, len(groups), budget, encoded=data)
         budget.work(len(groups) * (len(self.players) + sum(map(len, view.facts.values())) + sum(map(len, view.instances.values()))))
         if any(len(batch.names) > 64 for batch in groups.values()):
-            raise RulesError("$.cases", "more than 64 extensions for one set selection")
+            raise EvaluationLimit("$.cases", "more than 64 extensions for one set selection")
 
+        return document, domains, prepared, groups
+
+    def answer(self, population: Population, cases: list[dict], *, budget=None, typed=False) -> list[dict]:
+        """Evaluate in input order. Scoring consumes the typed sets before comparison."""
+        budget = budget or _Budget(work_left=self.remaining_work)
+        document, domains, prepared, groups = self.prepare(population, cases, budget)
         results = {}
         for batch in groups.values():
             rows = self._evaluate(document, batch.sets, batch.names, budget)
@@ -286,22 +324,26 @@ class Bound:
             budget.work(sum(len(rows[p["fact_type"]].get("rows", ())) * (len(p["parameters"]) + len(p["returns"]))
                             for case in batch.cases for p in case.question.definition["results"]))
             for case in batch.cases:
-                results[case.identifier] = _compare(case, rows, domains, budget)
+                results[case.identifier] = _compare(case, rows, domains, budget, typed)
         return [results[c.identifier] if not c.status else _outcome(c, c.status) for c in prepared]
 
     def _evaluate(self, document, sets, names, budget):
         header = document["population"]
         facts = {**document["facts"], **{name: [] for name in self.asserted}, **sets}
         source = {**document, "facts": facts, "population": {**header, "covers": sorted(set(header["covers"]) | self.asserted)}}
-        made = load_population_bytes(json.dumps(source, ensure_ascii=False, allow_nan=False).encode(), source="case.json", model=self.model)
+        made = load_population_bytes(_encode(source), source="case.json", model=self.model)
         limit = min(MAX_ROWS, budget.rows_left)
         with selected_extensions(extension_request(sorted(names), limit), limit) as rows:
             checker.check(self.model, made)
         for extension in rows.values():
             if extension["status"] == "output-limit":
-                raise RulesError("$.cases", "more than 10000 joint extension rows or 100000 cumulative rows")
+                raise EvaluationLimit("$.cases", "more than 10000 joint extension rows or 100000 cumulative rows")
             budget.rows(len(extension.get("rows", ())))
         return rows
+
+
+def _encode(document):
+    return json.dumps(document, ensure_ascii=False, allow_nan=False).encode()
 
 
 def _document(population):
@@ -318,7 +360,7 @@ def _outcome(case, status):
     return result
 
 
-def _compare(case, extensions, domains, budget):
+def _compare(case, extensions, domains, budget, typed):
     q = case.question
     projections = q.definition["results"]
     statuses = {extensions[p["fact_type"]]["status"] for p in projections}
@@ -335,12 +377,14 @@ def _compare(case, extensions, domains, budget):
             token = frozenset((name, cell[0]) for name, cell in cells.items())
             if token not in got:
                 if len(got) >= MAX_ROWS:
-                    raise RulesError("$.cases", "more than 10000 rows in a case result")
+                    raise EvaluationLimit("$.cases", "more than 10000 rows in a case result")
                 budget.rows(1)
                 output = {name: cell[1] for name, cell in cells.items()}
                 budget.evidence(output)
                 shown.append(output)
                 got.add(token)
+    if typed:
+        return {"question": q.definition["id"], "wanted": case.expected, "returned": got}
     return {**_outcome(case, "pass" if got == case.expected else "fail"), "answer": q.definition["answer"],
             "rows": shown, "missing": len(case.expected - got), "surplus": len(got - case.expected)}
 

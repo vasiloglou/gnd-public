@@ -9,7 +9,7 @@ from gnd.model_index import ModelIndex
 from gnd.model_queries import CompositePrimitive
 from gnd.popvalidate import accepts_population_scalar
 from gnd.question_inputs import RulesError, case_value
-from gnd.refscheme import reference_identity
+from gnd.refscheme import _select_role_refs
 from gnd.rmap import is_confirmed_alethic
 from gnd.universe import instance_values_of
 from gnd.values import canonical_scalar, identity_key
@@ -47,7 +47,7 @@ class Domain:
 
     primitive: str | None
     # Qualified names also distinguish components with identical role names.
-    parts: dict[tuple[str, str], tuple[str, str]] = field(default_factory=dict)
+    parts: dict[tuple[str, str], tuple[str, str | None]] = field(default_factory=dict)
     by_id: dict = field(default_factory=dict)
     by_key: dict = field(default_factory=dict)
     status: str | None = None
@@ -60,10 +60,16 @@ class Domain:
         return tuple(_scalar(kind, value[name][role], path, supplied=True)[0]
                      for (name, role), (_, kind) in self.parts.items())
 
-    def supplied(self, value, path):
+    def decode(self, value, path):
+        """Type-check a supplied value without consulting a population."""
         if self.primitive is not None:
             return _scalar(self.primitive, value, path, supplied=True)
-        key = self.components(value, path)
+        return self.components(value, path), None
+
+    def supplied(self, value, path):
+        key, wire = self.decode(value, path)
+        if self.primitive is not None:
+            return key, wire
         if not self.status and key not in self.by_key:
             raise RulesError(path, "unresolved external key")
         return key, self.by_key.get(key)
@@ -108,7 +114,7 @@ class Domain:
             raise RulesError("result", "unresolved external identity")
         return self.by_id[identity_key(value)]
 
-    def resolve(self, population, budget):
+    def resolve(self, population, budget, *, nested_key=None):
         if not self.parts or self.status:
             return
         if not set(population.covers).issuperset(name for name, _ in self.parts):
@@ -123,7 +129,10 @@ class Domain:
                 if _opaque(local) or _opaque(row[role]):
                     self.status = "unavailable"
                     return
-                token, value = _scalar(kind, row[role], "identity", supplied=False)
+                if kind is None and nested_key is not None:
+                    token, value = nested_key(name, role, row[role]), None
+                else:
+                    token, value = _scalar(kind, row[role], "identity", supplied=False)
                 _, cells = held.setdefault(identity_key(local), (local, {}))
                 previous = cells.setdefault((name, role), (token, value))
                 if previous[0] != token:
@@ -141,12 +150,33 @@ class Domain:
             self.by_key[key] = local
 
 
-def domain_for(model, index: ModelIndex, players, player, protected) -> Domain:
+def _reference_owner(index, player):
+    """Follow explicit inheritance only, requiring one common identifying ancestor."""
+    pending, seen, owners = [player], set(), set()
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        declaration = index.object_type(current)
+        if declaration.get("inherits_reference") is True and not declaration.get("reference"):
+            pending.extend(declaration.get("subtype_of", ()))
+        else:
+            owners.add(current)
+    if len(owners) != 1:
+        raise RulesError("$.questions", "role has no unambiguous reference owner")
+    return owners.pop()
+
+
+def domain_for(model, index: ModelIndex, players, player, protected, *, nested=False) -> Domain:
     primitive = index.primitive(player, variant="strict")
     if primitive is not None:
         return Domain(primitive)
-    kind, refs = reference_identity(player, model)
-    if kind != "composite":
+    # Use the reference scheme's selector before its display-only restriction
+    # to direct components. Case wires still require direct components.
+    owner = _reference_owner(index, player)
+    refs = _select_role_refs(owner, model)
+    if not refs:
         raise RulesError("$.questions", "role has no resolvable identity")
     # The rendering resolver can fall back to an arbitrary anchored constraint.
     # Only an actual identifying key can establish equality for an answer.
@@ -161,9 +191,9 @@ def domain_for(model, index: ModelIndex, players, player, protected) -> Domain:
     domain = Domain(None)
     for ref in refs:
         name, role = ref["fact_type"], ref["role"]
-        anchors = [r for r, obj in players[name].items() if r != role and obj == player]
-        component = index.primitive(ref["object_type"], variant="strict")
-        if len(anchors) != 1 or component is None or index.fact_type(name).get("derivation_rule"):
+        anchors = [r for r, obj in players[name].items() if r != role and obj == owner]
+        component = index.primitive(players[name][role], variant="strict")
+        if len(anchors) != 1 or (component is None and not nested) or index.fact_type(name).get("derivation_rule"):
             raise RulesError("$.questions", "external key requires an unambiguous asserted component")
         if name in protected:
             domain.status = "protected"

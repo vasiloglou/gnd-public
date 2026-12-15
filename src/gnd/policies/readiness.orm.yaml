@@ -1,0 +1,45 @@
+# A run with no obligations cannot establish readiness.
+version: 4
+model_id: urn:gnd:readiness:1
+source: {kind: text-conversation, mode: one-shot}
+object_types:
+  - {id: run, name: Run, kind: value, primitive: Integer}
+  - {id: need, name: Need, kind: value, primitive: Integer}
+fact_types:
+  - id: required
+    reading: "{Run} requires {Need}"
+    roles: [{object_type: run, role_name: run}, {object_type: need, role_name: need}]
+  - id: passing
+    reading: "{Run} passes {Need}"
+    roles: [{object_type: run, role_name: run}, {object_type: need, role_name: need}]
+  - id: held
+    reading: "{Run} has an outstanding checkpoint"
+    roles: [{object_type: run, role_name: run}]
+  - id: unmet
+    reading: "{Run} has not established {Need}"
+    roles: [{object_type: run, role_name: run}, {object_type: need, role_name: need}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: required, bind: {run: "$r", need: "$n"}}]
+      negate: [{fact_type: passing, bind: {run: "$r", need: "$n"}}]
+      head: {run: "$r", need: "$n"}
+  - id: blocked
+    reading: "{Run} has an unmet need"
+    roles: [{object_type: run, role_name: run}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: unmet, bind: {run: "$r", need: "$n"}}]
+      head: {run: "$r"}
+  - id: ready
+    reading: "{Run} is ready"
+    roles: [{object_type: run, role_name: run}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: required, bind: {run: "$r", need: "$n"}}]
+      negate:
+        - {fact_type: blocked, bind: {run: "$r"}}
+        - {fact_type: held, bind: {run: "$r"}}
+      head: {run: "$r"}

@@ -329,6 +329,11 @@
     },
     {
       "source": "gnd.commands.checking",
+      "target": "gnd.scoring",
+      "reason": "The score command delegates both raw extraction and accepted question measurements to the scoring service."
+    },
+    {
+      "source": "gnd.commands.checking",
       "target": "gnd.acceptance",
       "reason": "The checking command delegates acceptance and validated population publication to one service."
     },

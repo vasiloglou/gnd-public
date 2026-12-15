@@ -514,7 +514,7 @@ The disclosure mode: whether GND emits population values.
 | `forward(environ) -> dict[str, str]` | function | 57 | What a spawner adds to a child's environment: only ``customer`` is passed on. |
 | `invocation(mode) -> Iterator[None]` | function | 63 | Set the mode for one in-process CLI invocation; the token is reset on exit. |
 | `Surface` | class | 75 | (no docstring) |
-| `bearing(leaf) -> bool` | function | 189 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
+| `bearing(leaf) -> bool` | function | 191 | Whether a CLI leaf resolves the mode: a site, or one that starts children. |
 
 ## gnd.documents — `src/gnd/documents.py`
 Components: model.document
@@ -1077,13 +1077,14 @@ Typed comparison and population-local resolution of external question keys.
 | --- | --- | --- | --- |
 | `Domain` | class | 45 | One declared player, with external key lookups scoped to one population. |
 | `Domain.components(self, value, path)` | method | 55 | (no docstring) |
-| `Domain.supplied(self, value, path)` | method | 63 | (no docstring) |
-| `Domain.index_members(self, player, model, population)` | method | 71 | Match equivalent case spellings to the identities used by ordinary joins. |
-| `Domain.member(self, value, path)` | method | 81 | (no docstring) |
-| `Domain.members(self, values, path)` | method | 89 | Deduplicate by typed value, batch by the identity and spelling actually injected. |
-| `Domain.produced(self, value)` | method | 104 | (no docstring) |
-| `Domain.resolve(self, population, budget)` | method | 111 | (no docstring) |
-| `domain_for(model, index, players, player, protected) -> Domain` | function | 144 | (no docstring) |
+| `Domain.decode(self, value, path)` | method | 63 | Type-check a supplied value without consulting a population. |
+| `Domain.supplied(self, value, path)` | method | 69 | (no docstring) |
+| `Domain.index_members(self, player, model, population)` | method | 77 | Match equivalent case spellings to the identities used by ordinary joins. |
+| `Domain.member(self, value, path)` | method | 87 | (no docstring) |
+| `Domain.members(self, values, path)` | method | 95 | Deduplicate by typed value, batch by the identity and spelling actually injected. |
+| `Domain.produced(self, value)` | method | 110 | (no docstring) |
+| `Domain.resolve(self, population, budget, *, nested_key)` | method | 117 | (no docstring) |
+| `domain_for(model, index, players, player, protected, *, nested) -> Domain` | function | 171 | (no docstring) |
 
 ## gnd.questionrules — `src/gnd/questionrules.py`
 Components: check.question_rules
@@ -1091,10 +1092,14 @@ Check question cases on an isolated model extension using the ordinary checker.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Bound` | class | 146 | Bind once. Population-specific identities and set evaluations belong to one answer call. |
-| `Bound.answer(self, population, cases) -> list[dict]` | method | 230 | Evaluate already parsed cases, preserving their order and the caller’s population. |
-| `check(model, rules, population, cases) -> tuple[dict, int]` | function | 349 | Read four files and return the complete bounded report with its coverage exit code. |
-| `run(model, rules, population, cases)` | function | 366 | Translate input errors without printing an answer or quoting population values. |
+| `EvaluationLimit` | class(RulesError) | 39 | Valid case declarations whose evaluation exceeds a work or output ceiling. |
+| `Bound` | class | 154 | Bind once. Population-specific identities and set evaluations belong to one answer call. |
+| `Bound.validate(self, cases)` | method | 247 | Validate all typed inputs and count the minimum distinct set selections. |
+| `Bound.reserve(self, population, cases, count, budget, *, encoded)` | method | 256 | Charge all supplied rows and repeated inputs after validating the last case. |
+| `Bound.prepare(self, population, cases, budget)` | method | 268 | Resolve all case inputs and reserve the batches before any evaluation. |
+| `Bound.answer(self, population, cases, *, budget, typed) -> list[dict]` | method | 316 | Evaluate in input order. Scoring consumes the typed sets before comparison. |
+| `check(model, rules, population, cases) -> tuple[dict, int]` | function | 393 | Read four files and return the complete bounded report with its coverage exit code. |
+| `run(model, rules, population, cases)` | function | 410 | Translate input errors without printing an answer or quoting population values. |
 
 ## gnd.rai_import — `src/gnd/rai_import.py`
 Components: model.rai_import
@@ -1204,8 +1209,8 @@ The record of an ontology run: its documents, its rounds and its checkpoints.
 | `add_round(run_path, *, reply, round_id, proposal, round_file, rerun_of, amended_document, amends) -…` | function | 458 | Record one round of the run from its REPLY; returns the round as recorded. |
 | `status(run_path) -> dict[str, Any]` | function | 581 | What the run at RUN_PATH has done and what it owes next (``gnd-run-status-v1``). |
 | `checkpoint(run_path, *, resolutions, population, keeps, nominations, documents, record_review) -> t…` | function | 640 | The checkpoint packet of the run, whether the checkpoint is held, and the step that records the review. |
-| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports) -> tup…` | function | 739 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
-| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 796 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
+| `readiness(run_path, *, resolutions, population, keeps, nominations, documents, kind_reports, scores…` | function | 739 | The readiness report of the run (``gnd-readiness-v1``), and whether the run is ready. |
+| `run_command(action, **arguments) -> tuple[int, dict[str, Any] \| None, str]` | function | 826 | One ``gnd ontology run`` action for a command: (exit code, report or None, message). |
 
 ## gnd.safefs — `src/gnd/safefs.py`
 Components: infra.safe_filesystem
@@ -1223,6 +1228,39 @@ Public filesystem seams; variants retain predecessor behavior.
 | `read_bytes_bounded(path, *, max_bytes) -> bytes` | function | 623 | Read at most max_bytes + 1 physical bytes, following regular-file links. |
 | `read_utf8_bounded(path, *, max_bytes, preserve_newlines) -> str` | function | 639 | Decode a bounded regular file, retaining the caller's newline convention. |
 | `file_sha256(path) -> str` | function | 645 | Stream a stable regular leaf; never block waiting for a FIFO writer. |
+
+## gnd.score_facts — `src/gnd/score_facts.py`
+Components: check.scoring
+Project raw asserted populations to complete typed descriptions and source cells.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Observations` | class | 20 | (no docstring) |
+| `Projection` | class | 33 | Bind selectors to a single subject position. Never join alternative values. |
+| `Projection.subjects(self, population, protected, *, expected)` | method | 108 | Establish known memberships and reject provably empty denominators. |
+| `Projection.describe(self, side)` | method | 158 | A local ID groups facts within a side. Only typed neighbor keys cross sides. |
+
+## gnd.score_policy — `src/gnd/score_policy.py`
+Components: check.scoring
+Run the packaged measurement and readiness policies on opaque integer relations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `decide(policy, facts, outputs, budget)` | function | 13 | Only a complete selection over validated facts can supply a decision. |
+| `readiness(outcomes, held)` | function | 47 | (no docstring) |
+| `links(questions, needs)` | function | 54 | Validate every explicit link, including questions that have no cases. |
+| `credits(gold, found, questions, answers, units, linked, budget)` | function | 66 | Enumerate each side independently. Identical descriptions share an ID and |
+
+## gnd.scoring — `src/gnd/scoring.py`
+Components: check.scoring
+Measure raw extraction and accepted answers. See scoring-format.md for both wire formats.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `context_digest(model)` | function | 138 | Bind the ordered include and reference snapshots as well as the authored root. |
+| `attachment(path, model_digest, context, needs_digest, count)` | function | 147 | Authenticate the identities available to readiness. Other inputs remain historical. |
+| `score(model, *, rules, cases, expected, extracted, scoring, needs, parse_needs)` | function | 179 | Read each sidecar once. Grade only complete evidence from one set of inputs. |
+| `run(model, **files)` | function | 258 | Map refusal classes without quoting inputs, identifiers or partial scores. |
 
 ## gnd.semantic_adapter — `src/gnd/semantic_adapter.py`
 Components: semantics.snapshot_adapter

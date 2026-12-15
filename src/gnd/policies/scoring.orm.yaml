@@ -1,0 +1,134 @@
+# All identifiers are local to one comparison. Ordinals start anew per description and side.
+version: 4
+model_id: urn:gnd:scoring:1
+source: {kind: text-conversation, mode: one-shot}
+object_types:
+  - {id: description, name: Description, kind: value, primitive: Integer}
+  - {id: ordinal, name: Ordinal, kind: value, primitive: Integer}
+  - {id: source, name: Source, kind: value, primitive: Integer}
+  - {id: measure, name: Measure, kind: value, primitive: Integer}
+  - {id: amount, name: Amount, kind: value, primitive: Integer}
+  - {id: question, name: Question, kind: value, primitive: Integer}
+  - {id: trial, name: Trial, kind: value, primitive: Integer}
+  - {id: answer, name: Answer, kind: value, primitive: Integer}
+  - {id: unit, name: Unit, kind: value, primitive: Integer}
+fact_types:
+  - id: expected
+    reading: "{Description} has expected occurrence {Ordinal}"
+    roles: [{object_type: description, role_name: description}, {object_type: ordinal, role_name: ordinal}]
+  - id: extracted
+    reading: "{Description} has extracted occurrence {Ordinal}"
+    roles: [{object_type: description, role_name: description}, {object_type: ordinal, role_name: ordinal}]
+  - id: matched
+    reading: "{Description} agrees at occurrence {Ordinal}"
+    roles: [{object_type: description, role_name: description}, {object_type: ordinal, role_name: ordinal}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: expected, bind: {description: "$d", ordinal: "$i"}}
+        - {fact_type: extracted, bind: {description: "$d", ordinal: "$i"}}
+      head: {description: "$d", ordinal: "$i"}
+  - id: caption
+    reading: "{Source} occurs in the expected population"
+    roles: [{object_type: source, role_name: source}]
+  - id: observed
+    reading: "{Source} bears {Measure}"
+    roles: [{object_type: source, role_name: source}, {object_type: measure, role_name: measure}]
+  - id: cardinality
+    reading: "{Source} has distinct measure count {Amount}"
+    roles: [{object_type: source, role_name: source}, {object_type: amount, role_name: total}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: observed, bind: {source: "$s", measure: "$m"}}]
+      aggregate: {fn: count, of: "$m", over: ["$m"], as: "$n"}
+      head: {source: "$s", total: "$n"}
+  - id: single
+    reading: "{Source} earns credit for a single measure"
+    roles: [{object_type: source, role_name: source}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body:
+        - {fact_type: caption, bind: {source: "$s"}}
+        - {fact_type: cardinality, bind: {source: "$s", total: 1}}
+      head: {source: "$s"}
+  - id: exercises
+    reading: "{Trial} exercises {Question}"
+    roles: [{object_type: trial, role_name: trial}, {object_type: question, role_name: question}]
+  - id: wanted
+    reading: "{Trial} expects row {Answer}"
+    roles: [{object_type: trial, role_name: trial}, {object_type: answer, role_name: answer}]
+  - id: returned
+    reading: "{Trial} returns row {Answer}"
+    roles: [{object_type: trial, role_name: trial}, {object_type: answer, role_name: answer}]
+  - id: nonempty
+    reading: "{Trial} produced rows"
+    roles: [{object_type: trial, role_name: trial}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: returned, bind: {trial: "$t", answer: "$a"}}]
+      head: {trial: "$t"}
+  - id: wrong
+    reading: "{Trial} has a missing or surplus row"
+    roles: [{object_type: trial, role_name: trial}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      clauses:
+        - body: [{fact_type: wanted, bind: {trial: "$t", answer: "$a"}}]
+          negate: [{fact_type: returned, bind: {trial: "$t", answer: "$a"}}]
+          head: {trial: "$t"}
+        - body: [{fact_type: returned, bind: {trial: "$t", answer: "$a"}}]
+          negate: [{fact_type: wanted, bind: {trial: "$t", answer: "$a"}}]
+          head: {trial: "$t"}
+  - id: correct
+    reading: "{Trial} matches its expected answer"
+    roles: [{object_type: trial, role_name: trial}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: exercises, bind: {trial: "$t", question: "$q"}}]
+      negate: [{fact_type: wrong, bind: {trial: "$t"}}]
+      head: {trial: "$t"}
+  - id: failed
+    reading: "{Question} has a failed trial"
+    roles: [{object_type: question, role_name: question}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: exercises, bind: {trial: "$t", question: "$q"}}]
+      negate: [{fact_type: correct, bind: {trial: "$t"}}]
+      head: {question: "$q"}
+  - id: verified
+    reading: "{Question} has trials and passes them all"
+    roles: [{object_type: question, role_name: question}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: exercises, bind: {trial: "$t", question: "$q"}}]
+      negate: [{fact_type: failed, bind: {question: "$q"}}]
+      head: {question: "$q"}
+  - id: linked
+    reading: "{Unit} requires {Question}"
+    roles: [{object_type: unit, role_name: unit}, {object_type: question, role_name: question}]
+  - id: gap
+    reading: "{Unit} has an unverified question"
+    roles: [{object_type: unit, role_name: unit}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: linked, bind: {unit: "$u", question: "$q"}}]
+      negate: [{fact_type: verified, bind: {question: "$q"}}]
+      head: {unit: "$u"}
+  - id: rejoined
+    reading: "{Unit} links to questions that all pass"
+    roles: [{object_type: unit, role_name: unit}]
+    derivation: derived
+    storage: computed
+    derivation_rule:
+      body: [{fact_type: linked, bind: {unit: "$u", question: "$q"}}]
+      negate: [{fact_type: gap, bind: {unit: "$u"}}]
+      head: {unit: "$u"}

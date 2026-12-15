@@ -661,6 +661,7 @@ def main(argv: list[str] | None = None) -> int:
     _group_checking.add_parsers(subparsers, command='needs')
     _group_checking.add_parsers(subparsers, command='rules')
     _group_checking.add_parsers(subparsers, command='accept')
+    _group_checking.add_parsers(subparsers, command='score')
     _group_checking.add_parsers(subparsers, command='catalogue')
     _group_verify.add_parsers(subparsers, command='verify')
     _group_synth.add_parsers(subparsers, command='synth')

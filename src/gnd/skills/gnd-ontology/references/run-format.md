@@ -140,7 +140,7 @@ a later round leaves the counts level, a new imbalance is due again.
 ## The readiness report
 
 `gnd ontology run readiness RUN [--resolutions FILE] [--population FILE] [--keeps FILE]
-[--nominations FILE --document FILE ...] [--kind-report FILE ...]` prints `gnd-readiness-v1`. It builds the checkpoint packet, without
+[--nominations FILE --document FILE ...] [--kind-report FILE ...] [--scores FILE]` prints `gnd-readiness-v1`. It builds the checkpoint packet, without
 writing it, and runs the round-trip check of the [needs format](../../gnd-orm-core/references/needs-format.md)
 over the run's needs file.
 
@@ -154,6 +154,10 @@ over the run's needs file.
 | `needs` | each need with its `outcome` |
 | `diagnostics.document_support` | `fact_types`, and how many are `cited_by_two_documents` and `cited_by_no_document` of the run |
 | `diagnostics.kind_grades` | for each `--kind-report` file, the entity types it grades: `report`, `id`, `evidence_grade` |
+
+With `--scores`, the optional `scores` field holds a checked historical
+[score report](../../gnd-question-rules/references/scoring-format.md).
+The packaged readiness policy receives only need outcomes and the checkpoint hold.
 
 The headline reports storage readiness. `failed` equals `total` minus
 `passed`. Its `unchecked` subset counts needs whose own outcome is

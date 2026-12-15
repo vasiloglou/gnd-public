@@ -1206,6 +1206,17 @@ def add_parsers(subparsers, *, command: str | None = None):
         selected = _register_verbalize(subparsers)
         parsers.update(selected)
         selected['verbalize_parser'].set_defaults(handler=lambda args, selected=selected: handle(args, selected))
+    if command is None or command == 'score':
+        parser = subparsers.add_parser("score", help="measure raw extraction and accepted question answers")
+        parser.add_argument("model", help="model file")
+        parser.add_argument("--rules", required=True, help="question rules file")
+        parser.add_argument("--cases", required=True, help="cases with expected answers")
+        parser.add_argument("--expected", required=True, help="expected population")
+        parser.add_argument("--extracted", required=True, help="raw extraction")
+        parser.add_argument("--scoring", required=True, help="gnd-scoring-v1 selectors")
+        parser.add_argument("--needs", help="gnd-needs-v1 file for explicit links")
+        parsers["score_parser"] = parser
+        parser.set_defaults(handler=lambda args, selected=parsers: handle(args, selected))
     if command is None or command == 'accept':
         parser = subparsers.add_parser("accept", help="report mandatory exclusions and create an accepted population")
         parser.add_argument("model", help="model file")
@@ -1411,6 +1422,17 @@ def handle(args, parsers) -> int:
             **({"require_documents": True} if args.require_documents else {}),
         )
 
+    if args.command == "score":
+        from gnd import needs, scoring
+
+        code, report, message = scoring.run(args.model, rules=args.rules, cases=args.cases, expected=args.expected,
+                                            extracted=args.extracted, scoring=args.scoring, needs=args.needs,
+                                            parse_needs=needs.parse_needs)
+        if report is None:
+            print(f"ERROR: {message}", file=sys.stderr)
+        else:
+            print(json.dumps(report, sort_keys=True, ensure_ascii=False, allow_nan=False))
+        return code
     if args.command == "accept":
         from gnd import acceptance
 

@@ -1447,6 +1447,499 @@
         }
       }
     },
+    "transition_verdict": {
+      "type": "object",
+      "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
+      "required": [
+        "family",
+        "locator",
+        "kind",
+        "modality",
+        "verdict",
+        "message"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "pre_snapshot",
+            "step",
+            "frame",
+            "post_snapshot"
+          ]
+        },
+        "locator": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "precondition",
+            "create-freshness",
+            "retract-target",
+            "assert-redundant",
+            "dynamic-rule",
+            "compiled-subset",
+            "frame-delta",
+            "intermediate-unloadable"
+          ]
+        },
+        "modality": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offending_facts": {
+          "type": "array"
+        },
+        "direction": {
+          "enum": [
+            "undeclared-assert",
+            "undeclared-retract",
+            null
+          ]
+        },
+        "fact_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "obligation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "unchecked"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "else": {
+            "properties": {
+              "reason_code": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "const": "frame"
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "direction"
+            ]
+          },
+          "else": {
+            "properties": {
+              "direction": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "transition": {
+      "description": "The walk, when one was run. THREE-VALUED BY DESIGN, and the distinction is why this key is always present: `null` means this invocation was not a transition run at all; an object with `evaluated: false` means a walk was REFUSED before evaluation began, with the rejection itself travelling in `issues` under a transition:* rule id; `evaluated: true` means a walk was evaluated and the report members are populated. A consumer therefore never has to read `exit_code` to tell 'not a walk' from 'a walk we would not run'.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluated",
+            "model_digest",
+            "operations_digest",
+            "pre_digest",
+            "pre_snapshot",
+            "pre_snapshot_verdicts",
+            "steps",
+            "frame_grading",
+            "frame_verdicts",
+            "post_snapshot"
+          ],
+          "properties": {
+            "evaluated": {
+              "type": "boolean",
+              "description": "Whether the walk was evaluated. False means gnd.transition refused it -- exit 3, before any state was computed."
+            },
+            "model_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "As SUPPLIED by the steps document, not as computed here: when a run is refused for a digest mismatch, the caller needs to see what they sent. Null when the document could not be parsed far enough to carry one."
+            },
+            "operations_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pre_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pre_snapshot": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "pre_snapshot_verdicts": {
+              "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/transition_verdict"
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "index",
+                      "operation",
+                      "bindings",
+                      "verdicts",
+                      "intermediate"
+                    ],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "operation": {
+                        "type": "string"
+                      },
+                      "bindings": {
+                        "type": "object"
+                      },
+                      "verdicts": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/transition_verdict"
+                        }
+                      },
+                      "derived_changes": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "fact_type",
+                            "added",
+                            "removed"
+                          ],
+                          "properties": {
+                            "fact_type": {
+                              "type": "string"
+                            },
+                            "added": {
+                              "type": "array",
+                              "items": {
+                                "type": "object"
+                              }
+                            },
+                            "removed": {
+                              "type": "array",
+                              "items": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          "anyOf": [
+                            {
+                              "properties": {
+                                "added": {
+                                  "minItems": 1
+                                }
+                              }
+                            },
+                            {
+                              "properties": {
+                                "removed": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "intermediate": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "frame_grading": {
+              "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "fact_type",
+                      "modality",
+                      "reason",
+                      "operations"
+                    ],
+                    "properties": {
+                      "fact_type": {
+                        "type": "string"
+                      },
+                      "modality": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "enum": [
+                          "all-alethic",
+                          "deontic-toucher"
+                        ]
+                      },
+                      "operations": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "frame_status": {
+              "enum": [
+                "not-applicable",
+                "not-evaluated",
+                null
+              ]
+            },
+            "frame_verdicts": {
+              "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/transition_verdict"
+                  }
+                }
+              ]
+            },
+            "post_snapshot": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "computed_post": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "population",
+                    "facts"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "population": {
+                      "type": "object",
+                      "required": [
+                        "model",
+                        "model_id",
+                        "source",
+                        "covers"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "model_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "const": "synthetic"
+                        },
+                        "covers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "facts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "$ref": "#/$defs/scalar"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "format_version",
+                    "population",
+                    "facts"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "format_version": {
+                      "const": 2
+                    },
+                    "population": {
+                      "type": "object",
+                      "required": [
+                        "model",
+                        "model_id",
+                        "source",
+                        "covers"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "model_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "const": "synthetic"
+                        },
+                        "covers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "facts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "oneOf": [
+                              {
+                                "$ref": "#/$defs/scalar"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "$opaque"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "$opaque": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "legacy_reference_report": {
       "type": "object",
       "required": [
@@ -1501,758 +1994,7 @@
           "const": "gnd"
         },
         "transition": {
-          "description": "The walk, when one was run. THREE-VALUED BY DESIGN, and the distinction is why this key is always present: `null` means this invocation was not a transition run at all; an object with `evaluated: false` means a walk was REFUSED before evaluation began, with the rejection itself travelling in `issues` under a transition:* rule id; `evaluated: true` means a walk was evaluated and the report members are populated. A consumer therefore never has to read `exit_code` to tell 'not a walk' from 'a walk we would not run'.",
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "evaluated",
-                "model_digest",
-                "operations_digest",
-                "pre_digest",
-                "pre_snapshot",
-                "pre_snapshot_verdicts",
-                "steps",
-                "frame_grading",
-                "frame_verdicts",
-                "post_snapshot"
-              ],
-              "properties": {
-                "evaluated": {
-                  "type": "boolean",
-                  "description": "Whether the walk was evaluated. False means gnd.transition refused it -- exit 3, before any state was computed."
-                },
-                "model_digest": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "description": "As SUPPLIED by the steps document, not as computed here: when a run is refused for a digest mismatch, the caller needs to see what they sent. Null when the document could not be parsed far enough to carry one."
-                },
-                "operations_digest": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "pre_digest": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "pre_snapshot": {
-                  "type": [
-                    "object",
-                    "null"
-                  ]
-                },
-                "pre_snapshot_verdicts": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
-                        "required": [
-                          "family",
-                          "locator",
-                          "kind",
-                          "modality",
-                          "verdict",
-                          "message"
-                        ],
-                        "properties": {
-                          "family": {
-                            "enum": [
-                              "pre_snapshot",
-                              "step",
-                              "frame",
-                              "post_snapshot"
-                            ]
-                          },
-                          "locator": {
-                            "type": "string"
-                          },
-                          "kind": {
-                            "enum": [
-                              "precondition",
-                              "create-freshness",
-                              "retract-target",
-                              "assert-redundant",
-                              "dynamic-rule",
-                              "compiled-subset",
-                              "frame-delta",
-                              "intermediate-unloadable"
-                            ]
-                          },
-                          "modality": {
-                            "type": "string"
-                          },
-                          "verdict": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          },
-                          "reason_code": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "offending_facts": {
-                            "type": "array"
-                          },
-                          "direction": {
-                            "enum": [
-                              "undeclared-assert",
-                              "undeclared-retract",
-                              null
-                            ]
-                          },
-                          "fact_type": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "obligation": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "value": {}
-                        },
-                        "allOf": [
-                          {
-                            "if": {
-                              "properties": {
-                                "verdict": {
-                                  "const": "unchecked"
-                                }
-                              },
-                              "required": [
-                                "verdict"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "reason_code"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "if": {
-                              "properties": {
-                                "family": {
-                                  "const": "frame"
-                                }
-                              },
-                              "required": [
-                                "family"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "direction": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "direction"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "direction": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                "steps": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "index",
-                          "operation",
-                          "bindings",
-                          "verdicts",
-                          "intermediate"
-                        ],
-                        "properties": {
-                          "index": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "operation": {
-                            "type": "string"
-                          },
-                          "bindings": {
-                            "type": "object"
-                          },
-                          "verdicts": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
-                              "required": [
-                                "family",
-                                "locator",
-                                "kind",
-                                "modality",
-                                "verdict",
-                                "message"
-                              ],
-                              "properties": {
-                                "family": {
-                                  "enum": [
-                                    "pre_snapshot",
-                                    "step",
-                                    "frame",
-                                    "post_snapshot"
-                                  ]
-                                },
-                                "locator": {
-                                  "type": "string"
-                                },
-                                "kind": {
-                                  "enum": [
-                                    "precondition",
-                                    "create-freshness",
-                                    "retract-target",
-                                    "assert-redundant",
-                                    "dynamic-rule",
-                                    "compiled-subset",
-                                    "frame-delta",
-                                    "intermediate-unloadable"
-                                  ]
-                                },
-                                "modality": {
-                                  "type": "string"
-                                },
-                                "verdict": {
-                                  "type": "string"
-                                },
-                                "message": {
-                                  "type": "string"
-                                },
-                                "reason_code": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "offending_facts": {
-                                  "type": "array"
-                                },
-                                "direction": {
-                                  "enum": [
-                                    "undeclared-assert",
-                                    "undeclared-retract",
-                                    null
-                                  ]
-                                },
-                                "fact_type": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "obligation": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "value": {}
-                              },
-                              "allOf": [
-                                {
-                                  "if": {
-                                    "properties": {
-                                      "verdict": {
-                                        "const": "unchecked"
-                                      }
-                                    },
-                                    "required": [
-                                      "verdict"
-                                    ]
-                                  },
-                                  "then": {
-                                    "properties": {
-                                      "reason_code": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "reason_code"
-                                    ]
-                                  },
-                                  "else": {
-                                    "properties": {
-                                      "reason_code": {
-                                        "type": "null"
-                                      }
-                                    }
-                                  }
-                                },
-                                {
-                                  "if": {
-                                    "properties": {
-                                      "family": {
-                                        "const": "frame"
-                                      }
-                                    },
-                                    "required": [
-                                      "family"
-                                    ]
-                                  },
-                                  "then": {
-                                    "properties": {
-                                      "direction": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "direction"
-                                    ]
-                                  },
-                                  "else": {
-                                    "properties": {
-                                      "direction": {
-                                        "type": "null"
-                                      }
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "derived_changes": {
-                            "type": "array",
-                            "minItems": 1,
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "required": [
-                                "fact_type",
-                                "added",
-                                "removed"
-                              ],
-                              "properties": {
-                                "fact_type": {
-                                  "type": "string"
-                                },
-                                "added": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object"
-                                  }
-                                },
-                                "removed": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object"
-                                  }
-                                }
-                              },
-                              "anyOf": [
-                                {
-                                  "properties": {
-                                    "added": {
-                                      "minItems": 1
-                                    }
-                                  }
-                                },
-                                {
-                                  "properties": {
-                                    "removed": {
-                                      "minItems": 1
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "intermediate": {
-                            "type": "object"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                },
-                "frame_grading": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "fact_type",
-                          "modality",
-                          "reason",
-                          "operations"
-                        ],
-                        "properties": {
-                          "fact_type": {
-                            "type": "string"
-                          },
-                          "modality": {
-                            "type": "string"
-                          },
-                          "reason": {
-                            "enum": [
-                              "all-alethic",
-                              "deontic-toucher"
-                            ]
-                          },
-                          "operations": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ]
-                },
-                "frame_status": {
-                  "enum": [
-                    "not-applicable",
-                    "not-evaluated",
-                    null
-                  ]
-                },
-                "frame_verdicts": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
-                        "required": [
-                          "family",
-                          "locator",
-                          "kind",
-                          "modality",
-                          "verdict",
-                          "message"
-                        ],
-                        "properties": {
-                          "family": {
-                            "enum": [
-                              "pre_snapshot",
-                              "step",
-                              "frame",
-                              "post_snapshot"
-                            ]
-                          },
-                          "locator": {
-                            "type": "string"
-                          },
-                          "kind": {
-                            "enum": [
-                              "precondition",
-                              "create-freshness",
-                              "retract-target",
-                              "assert-redundant",
-                              "dynamic-rule",
-                              "compiled-subset",
-                              "frame-delta",
-                              "intermediate-unloadable"
-                            ]
-                          },
-                          "modality": {
-                            "type": "string"
-                          },
-                          "verdict": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          },
-                          "reason_code": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "offending_facts": {
-                            "type": "array"
-                          },
-                          "direction": {
-                            "enum": [
-                              "undeclared-assert",
-                              "undeclared-retract",
-                              null
-                            ]
-                          },
-                          "fact_type": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "obligation": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "value": {}
-                        },
-                        "allOf": [
-                          {
-                            "if": {
-                              "properties": {
-                                "verdict": {
-                                  "const": "unchecked"
-                                }
-                              },
-                              "required": [
-                                "verdict"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "reason_code"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "if": {
-                              "properties": {
-                                "family": {
-                                  "const": "frame"
-                                }
-                              },
-                              "required": [
-                                "family"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "direction": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "direction"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "direction": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                "post_snapshot": {
-                  "type": [
-                    "object",
-                    "null"
-                  ]
-                },
-                "computed_post": {
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "population",
-                        "facts"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "population": {
-                          "type": "object",
-                          "required": [
-                            "model",
-                            "model_id",
-                            "source",
-                            "covers"
-                          ],
-                          "additionalProperties": false,
-                          "properties": {
-                            "model": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "model_id": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "source": {
-                              "const": "synthetic"
-                            },
-                            "covers": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            }
-                          }
-                        },
-                        "facts": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "$ref": "#/$defs/scalar"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "format_version",
-                        "population",
-                        "facts"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "format_version": {
-                          "const": 2
-                        },
-                        "population": {
-                          "type": "object",
-                          "required": [
-                            "model",
-                            "model_id",
-                            "source",
-                            "covers"
-                          ],
-                          "additionalProperties": false,
-                          "properties": {
-                            "model": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "model_id": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "source": {
-                              "const": "synthetic"
-                            },
-                            "covers": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            }
-                          }
-                        },
-                        "facts": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "oneOf": [
-                                  {
-                                    "$ref": "#/$defs/scalar"
-                                  },
-                                  {
-                                    "type": "object",
-                                    "required": [
-                                      "$opaque"
-                                    ],
-                                    "additionalProperties": false,
-                                    "properties": {
-                                      "$opaque": {
-                                        "type": "string",
-                                        "minLength": 1
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          ]
+          "$ref": "#/$defs/transition"
         },
         "command": {
           "enum": [
@@ -3746,758 +3488,7 @@
           "const": "gnd"
         },
         "transition": {
-          "description": "The walk, when one was run. THREE-VALUED BY DESIGN, and the distinction is why this key is always present: `null` means this invocation was not a transition run at all; an object with `evaluated: false` means a walk was REFUSED before evaluation began, with the rejection itself travelling in `issues` under a transition:* rule id; `evaluated: true` means a walk was evaluated and the report members are populated. A consumer therefore never has to read `exit_code` to tell 'not a walk' from 'a walk we would not run'.",
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "evaluated",
-                "model_digest",
-                "operations_digest",
-                "pre_digest",
-                "pre_snapshot",
-                "pre_snapshot_verdicts",
-                "steps",
-                "frame_grading",
-                "frame_verdicts",
-                "post_snapshot"
-              ],
-              "properties": {
-                "evaluated": {
-                  "type": "boolean",
-                  "description": "Whether the walk was evaluated. False means gnd.transition refused it -- exit 3, before any state was computed."
-                },
-                "model_digest": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "description": "As SUPPLIED by the steps document, not as computed here: when a run is refused for a digest mismatch, the caller needs to see what they sent. Null when the document could not be parsed far enough to carry one."
-                },
-                "operations_digest": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "pre_digest": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "pre_snapshot": {
-                  "type": [
-                    "object",
-                    "null"
-                  ]
-                },
-                "pre_snapshot_verdicts": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
-                        "required": [
-                          "family",
-                          "locator",
-                          "kind",
-                          "modality",
-                          "verdict",
-                          "message"
-                        ],
-                        "properties": {
-                          "family": {
-                            "enum": [
-                              "pre_snapshot",
-                              "step",
-                              "frame",
-                              "post_snapshot"
-                            ]
-                          },
-                          "locator": {
-                            "type": "string"
-                          },
-                          "kind": {
-                            "enum": [
-                              "precondition",
-                              "create-freshness",
-                              "retract-target",
-                              "assert-redundant",
-                              "dynamic-rule",
-                              "compiled-subset",
-                              "frame-delta",
-                              "intermediate-unloadable"
-                            ]
-                          },
-                          "modality": {
-                            "type": "string"
-                          },
-                          "verdict": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          },
-                          "reason_code": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "offending_facts": {
-                            "type": "array"
-                          },
-                          "direction": {
-                            "enum": [
-                              "undeclared-assert",
-                              "undeclared-retract",
-                              null
-                            ]
-                          },
-                          "fact_type": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "obligation": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "value": {}
-                        },
-                        "allOf": [
-                          {
-                            "if": {
-                              "properties": {
-                                "verdict": {
-                                  "const": "unchecked"
-                                }
-                              },
-                              "required": [
-                                "verdict"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "reason_code"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "if": {
-                              "properties": {
-                                "family": {
-                                  "const": "frame"
-                                }
-                              },
-                              "required": [
-                                "family"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "direction": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "direction"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "direction": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                "steps": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "index",
-                          "operation",
-                          "bindings",
-                          "verdicts",
-                          "intermediate"
-                        ],
-                        "properties": {
-                          "index": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "operation": {
-                            "type": "string"
-                          },
-                          "bindings": {
-                            "type": "object"
-                          },
-                          "verdicts": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
-                              "required": [
-                                "family",
-                                "locator",
-                                "kind",
-                                "modality",
-                                "verdict",
-                                "message"
-                              ],
-                              "properties": {
-                                "family": {
-                                  "enum": [
-                                    "pre_snapshot",
-                                    "step",
-                                    "frame",
-                                    "post_snapshot"
-                                  ]
-                                },
-                                "locator": {
-                                  "type": "string"
-                                },
-                                "kind": {
-                                  "enum": [
-                                    "precondition",
-                                    "create-freshness",
-                                    "retract-target",
-                                    "assert-redundant",
-                                    "dynamic-rule",
-                                    "compiled-subset",
-                                    "frame-delta",
-                                    "intermediate-unloadable"
-                                  ]
-                                },
-                                "modality": {
-                                  "type": "string"
-                                },
-                                "verdict": {
-                                  "type": "string"
-                                },
-                                "message": {
-                                  "type": "string"
-                                },
-                                "reason_code": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "offending_facts": {
-                                  "type": "array"
-                                },
-                                "direction": {
-                                  "enum": [
-                                    "undeclared-assert",
-                                    "undeclared-retract",
-                                    null
-                                  ]
-                                },
-                                "fact_type": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "obligation": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "value": {}
-                              },
-                              "allOf": [
-                                {
-                                  "if": {
-                                    "properties": {
-                                      "verdict": {
-                                        "const": "unchecked"
-                                      }
-                                    },
-                                    "required": [
-                                      "verdict"
-                                    ]
-                                  },
-                                  "then": {
-                                    "properties": {
-                                      "reason_code": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "reason_code"
-                                    ]
-                                  },
-                                  "else": {
-                                    "properties": {
-                                      "reason_code": {
-                                        "type": "null"
-                                      }
-                                    }
-                                  }
-                                },
-                                {
-                                  "if": {
-                                    "properties": {
-                                      "family": {
-                                        "const": "frame"
-                                      }
-                                    },
-                                    "required": [
-                                      "family"
-                                    ]
-                                  },
-                                  "then": {
-                                    "properties": {
-                                      "direction": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "direction"
-                                    ]
-                                  },
-                                  "else": {
-                                    "properties": {
-                                      "direction": {
-                                        "type": "null"
-                                      }
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "derived_changes": {
-                            "type": "array",
-                            "minItems": 1,
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "required": [
-                                "fact_type",
-                                "added",
-                                "removed"
-                              ],
-                              "properties": {
-                                "fact_type": {
-                                  "type": "string"
-                                },
-                                "added": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object"
-                                  }
-                                },
-                                "removed": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object"
-                                  }
-                                }
-                              },
-                              "anyOf": [
-                                {
-                                  "properties": {
-                                    "added": {
-                                      "minItems": 1
-                                    }
-                                  }
-                                },
-                                {
-                                  "properties": {
-                                    "removed": {
-                                      "minItems": 1
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "intermediate": {
-                            "type": "object"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                },
-                "frame_grading": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "fact_type",
-                          "modality",
-                          "reason",
-                          "operations"
-                        ],
-                        "properties": {
-                          "fact_type": {
-                            "type": "string"
-                          },
-                          "modality": {
-                            "type": "string"
-                          },
-                          "reason": {
-                            "enum": [
-                              "all-alethic",
-                              "deontic-toucher"
-                            ]
-                          },
-                          "operations": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ]
-                },
-                "frame_status": {
-                  "enum": [
-                    "not-applicable",
-                    "not-evaluated",
-                    null
-                  ]
-                },
-                "frame_verdicts": {
-                  "description": "Null when the walk was refused before evaluation -- 'we did not look', which an empty array would misreport as 'we looked and found none'.",
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "description": "One finding about the walk. Two invariants the model enforces are restated here so a consumer reading only the schema learns them: `reason_code` is non-null if and only if `verdict` is 'unchecked', and `direction` is non-null if and only if `family` is 'frame'.",
-                        "required": [
-                          "family",
-                          "locator",
-                          "kind",
-                          "modality",
-                          "verdict",
-                          "message"
-                        ],
-                        "properties": {
-                          "family": {
-                            "enum": [
-                              "pre_snapshot",
-                              "step",
-                              "frame",
-                              "post_snapshot"
-                            ]
-                          },
-                          "locator": {
-                            "type": "string"
-                          },
-                          "kind": {
-                            "enum": [
-                              "precondition",
-                              "create-freshness",
-                              "retract-target",
-                              "assert-redundant",
-                              "dynamic-rule",
-                              "compiled-subset",
-                              "frame-delta",
-                              "intermediate-unloadable"
-                            ]
-                          },
-                          "modality": {
-                            "type": "string"
-                          },
-                          "verdict": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          },
-                          "reason_code": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "offending_facts": {
-                            "type": "array"
-                          },
-                          "direction": {
-                            "enum": [
-                              "undeclared-assert",
-                              "undeclared-retract",
-                              null
-                            ]
-                          },
-                          "fact_type": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "obligation": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "value": {}
-                        },
-                        "allOf": [
-                          {
-                            "if": {
-                              "properties": {
-                                "verdict": {
-                                  "const": "unchecked"
-                                }
-                              },
-                              "required": [
-                                "verdict"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "reason_code"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "reason_code": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "if": {
-                              "properties": {
-                                "family": {
-                                  "const": "frame"
-                                }
-                              },
-                              "required": [
-                                "family"
-                              ]
-                            },
-                            "then": {
-                              "properties": {
-                                "direction": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "direction"
-                              ]
-                            },
-                            "else": {
-                              "properties": {
-                                "direction": {
-                                  "type": "null"
-                                }
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                "post_snapshot": {
-                  "type": [
-                    "object",
-                    "null"
-                  ]
-                },
-                "computed_post": {
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "population",
-                        "facts"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "population": {
-                          "type": "object",
-                          "required": [
-                            "model",
-                            "model_id",
-                            "source",
-                            "covers"
-                          ],
-                          "additionalProperties": false,
-                          "properties": {
-                            "model": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "model_id": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "source": {
-                              "const": "synthetic"
-                            },
-                            "covers": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            }
-                          }
-                        },
-                        "facts": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "$ref": "#/$defs/scalar"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "format_version",
-                        "population",
-                        "facts"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "format_version": {
-                          "const": 2
-                        },
-                        "population": {
-                          "type": "object",
-                          "required": [
-                            "model",
-                            "model_id",
-                            "source",
-                            "covers"
-                          ],
-                          "additionalProperties": false,
-                          "properties": {
-                            "model": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "model_id": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "source": {
-                              "const": "synthetic"
-                            },
-                            "covers": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            }
-                          }
-                        },
-                        "facts": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "oneOf": [
-                                  {
-                                    "$ref": "#/$defs/scalar"
-                                  },
-                                  {
-                                    "type": "object",
-                                    "required": [
-                                      "$opaque"
-                                    ],
-                                    "additionalProperties": false,
-                                    "properties": {
-                                      "$opaque": {
-                                        "type": "string",
-                                        "minLength": 1
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          ]
+          "$ref": "#/$defs/transition"
         },
         "command": {
           "enum": [

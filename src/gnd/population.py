@@ -405,7 +405,28 @@ def _reject_json_constant(name: str) -> Any:
     )
 
 
-def _parse_document_bytes(data: bytes, *, suffix: str, source: str) -> Any:
+def _population_byte_limit(max_input_bytes: int | None) -> int:
+    return (
+        MAX_POPULATION_BYTES
+        if max_input_bytes is None
+        else _rf7_input.require_byte_bound("max_input_bytes", max_input_bytes)
+    )
+
+
+def _reject_oversize(size: int, source: str | Path, limit: int) -> None:
+    if size > limit:
+        raise PopulationLoadError(
+            f"population file '{source}' is {size} bytes, exceeding the "
+            f"{limit}-byte cap for untrusted population input"
+        )
+
+
+def _parse_document_bytes(
+    data: bytes, *, suffix: str, source: str, max_input_bytes: int | None = None
+) -> Any:
+    if suffix == ".json":
+        decoder_limit = _rf7_input.MAX_BYTES if max_input_bytes is None else max_input_bytes
+        _reject_oversize(len(data), source, decoder_limit)
     text = data.decode("utf-8")
     if suffix == ".json":
         with io.StringIO(text) as handle:
@@ -426,6 +447,7 @@ def _parse_document_bytes(data: bytes, *, suffix: str, source: str) -> Any:
             try:
                 return _rf7_input.load(
                     handle,
+                    max_bytes=decoder_limit,
                     object_pairs_hook=_reject_duplicate_json_keys,
                     parse_constant=_reject_json_constant,
                 )
@@ -563,25 +585,43 @@ def _combine_validated_populations(
     return result
 
 
+def _load_population_bytes_bounded(
+    data: bytes,
+    *,
+    source: str | Path,
+    model: Model | None,
+    limit: int,
+    decoder_limit: int | None,
+) -> Population:
+    _reject_oversize(len(data), source, limit)
+    doc = _parse_document_bytes(
+        data, suffix=Path(source).suffix, source=str(source), max_input_bytes=decoder_limit
+    )
+    return _build_population(doc, model=model)
+
+
 @_index_scoped
 def load_population_bytes(
     data: bytes,
     *,
     source: str | Path,
     model: Model | None = None,
+    max_input_bytes: int | None = None,
 ) -> Population:
-    """Load already-opened population bytes through the normal validation path."""
-    if len(data) > MAX_POPULATION_BYTES:
-        raise PopulationLoadError(
-            f"population file '{source}' is {len(data)} bytes, exceeding the "
-            f"{MAX_POPULATION_BYTES}-byte cap for untrusted population input"
-        )
-    source_path = Path(source)
-    doc = _parse_document_bytes(data, suffix=source_path.suffix, source=str(source))
-    return _build_population(doc, model=model)
+    """Load bytes with the path loader's bound and validation.
+
+    See docs/reference/python-api.md for the population byte bound contract.
+    """
+    limit = _population_byte_limit(max_input_bytes)
+    return _load_population_bytes_bounded(
+        data, source=source, model=model, limit=limit, decoder_limit=max_input_bytes
+    )
 
 
-def load_population(path: str | Path, *, model: Model | None = None) -> Population:
+@_index_scoped
+def load_population(
+    path: str | Path, *, model: Model | None = None, max_input_bytes: int | None = None
+) -> Population:
     """Load a population file (YAML or JSON) through the single shared code path.
 
     Raises :class:`PopulationValidationError` (a :class:`PopulationLoadError`)
@@ -601,21 +641,37 @@ def load_population(path: str | Path, *, model: Model | None = None) -> Populati
     the very model it is being checked with. There is deliberately no bypass
     (D-18).
 
-    Layer ordering is load-bearing (T-01.1-05): the 10 MB size cap and the YAML
+    ``max_input_bytes`` accepts 1 through 256 MiB; ``None`` keeps the default.
+    See docs/reference/python-api.md for the population byte bound contract.
+
+    Layer ordering is load-bearing (T-01.1-05): the size cap and the YAML
     alias pre-scan run FIRST, layer 1 next, layer 2 last. Layer 2 must never be
     the reason a billion-laughs document gets parsed. The ``population.model``
     header remains declarative metadata that this loader never opens (T-01-05);
     layer 2 reads it as opaque data and the model object comes from the caller.
     """
+    limit = _population_byte_limit(max_input_bytes)
     path = Path(path)
-    return load_population_bytes(read_population_bytes(path), source=path, model=model)
+    data = _read_population_bytes_bounded(path, limit)
+    return _load_population_bytes_bounded(
+        data, source=path, model=model, limit=limit, decoder_limit=max_input_bytes
+    )
 
 
-def read_population_bytes(path: str | Path) -> bytes:
-    """The bytes of one regular population file, refused past the size cap."""
+def read_population_bytes(
+    path: str | Path, *, max_input_bytes: int | None = None
+) -> bytes:
+    """Read one regular file with a bounded read and an actual-length check.
+
+    See docs/reference/python-api.md for the population byte bound contract.
+    """
+    limit = _population_byte_limit(max_input_bytes)
+    return _read_population_bytes_bounded(Path(path), limit)
+
+
+def _read_population_bytes_bounded(path: Path, limit: int) -> bytes:
     from gnd.safefs import NotRegularFileError, open_regular
 
-    path = Path(path)
     # Non-blocking, so a FIFO is refused by name instead of hanging in open().
     try:
         descriptor = open_regular(path)
@@ -623,9 +679,7 @@ def read_population_bytes(path: str | Path) -> bytes:
         raise PopulationLoadError(f"population file '{path}' is not a regular file") from None
     with os.fdopen(descriptor, "rb") as stream:
         size = os.fstat(stream.fileno()).st_size
-        if size > MAX_POPULATION_BYTES:
-            raise PopulationLoadError(
-                f"population file '{path}' is {size} bytes, exceeding the "
-                f"{MAX_POPULATION_BYTES}-byte cap for untrusted population input"
-            )
-        return stream.read(MAX_POPULATION_BYTES + 1)
+        _reject_oversize(size, path, limit)
+        data = stream.read(limit + 1)
+        _reject_oversize(len(data), path, limit)
+        return data

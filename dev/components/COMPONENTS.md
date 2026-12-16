@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-13, beside the diff of its members since a820acbd. Report-only checks consult evidence before minting. CLI and receipt consumers retain fresh producer binding.
+- reread: 2026-12-15, population loading accepts per-call size limits. CLI defaults, validation stamps and receipt binding remain unchanged.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +96 more (graph.md)
@@ -2667,17 +2667,17 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### model.population_loading
 - does: Load YAML or JSON populations through shape and optional model validation [load_population].
-- verbs: load population, parse populations, JSON input, YAML input, load_population_bytes, validation marker, content digest, validated model, population warnings, regular file, size cap, YAML depth cap, nesting depth limit, duplicate keys, read_population_bytes, read population file once, tool-output source, producer, population source enum, producer invariant on model_copy
+- verbs: load population, parse populations, JSON input, YAML input, load_population_bytes, validation marker, content digest, validated model, population warnings, regular file, size cap, max_input_bytes, per-call byte limit, YAML depth cap, nesting depth limit, duplicate keys, read_population_bytes, read population file once, tool-output source, producer, population source enum, producer invariant on model_copy
 - status: canonical
 - modules: src/gnd/population.py
 - uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
 - used_by: check.acceptance, check.admission, check.batch, check.evaluation_feedback, check.needs_round_trip, check.question_rules, check.scoring, check.service, check.snapshot_decision, checker.evaluate, cli.api, cli.dispatch, … +42 more (graph.md)
 - part_of: subsystem.check
-- tests: tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
-- in: Population path or bytes; optional loaded Model.
+- tests: tests/test_prepared_derivations.py, tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
+- in: Population path or bytes; optional loaded Model and byte limit.
 - out: Population with warnings and a model validation marker when a model was supplied.
 - checked: partial
-- reread: 2026-11-26, beside the diff of its modules since f9792da (code at a223ac7); still accurate.
+- reread: 2026-12-15, checked path, bytes and regular-file read bounds against the phase 1 diff.
 
 
 ### model.query_index

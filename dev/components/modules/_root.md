@@ -976,9 +976,9 @@ Population loading — the ONE shared code path (D-11).
 | `Population.model_copy(self, *, update, deep) -> Population` | method | 170 | Copy, keeping the producer invariant that ``update`` would otherwise skip (issue 115). |
 | `Population.validated_against(self) -> Model \| None` | method | 183 | The :class:`~gnd.model.Model` OBJECT this population passed layer-2 |
 | `Population.matches_validation_marker(self, model) -> bool` | method | 198 | Whether THIS content passed layer 2 against THIS model object (D-02). |
-| `load_population_bytes(data, *, source, model) -> Population` | function | 567 | Load already-opened population bytes through the normal validation path. |
-| `load_population(path, *, model) -> Population` | function | 584 | Load a population file (YAML or JSON) through the single shared code path. |
-| `read_population_bytes(path) -> bytes` | function | 614 | The bytes of one regular population file, refused past the size cap. |
+| `load_population_bytes(data, *, source, model, max_input_bytes) -> Population` | function | 604 | Load bytes with the path loader's bound and validation. |
+| `load_population(path, *, model, max_input_bytes) -> Population` | function | 622 | Load a population file (YAML or JSON) through the single shared code path. |
+| `read_population_bytes(path, *, max_input_bytes) -> bytes` | function | 661 | Read one regular file with a bounded read and an actual-length check. |
 
 ## gnd.population_shape — `src/gnd/population_shape.py`
 Components: model.population_shape

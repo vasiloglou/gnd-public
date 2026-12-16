@@ -107,6 +107,29 @@ and check a composed population against each source; they are refused with
 already manage fixed-reference binding. Path-based examples resolve declared
 references beside the model automatically.
 
+## Load a population with a byte bound
+
+`gnd.population.load_population(path, *, model=None, max_input_bytes=None)` loads
+JSON or YAML from a regular file. `load_population_bytes(data, *, source,
+model=None, max_input_bytes=None)` applies the same bound to supplied bytes;
+`source` supplies the suffix used to choose JSON or YAML. For a file's raw
+bytes, use `read_population_bytes(path, *, max_input_bytes=None)`.
+
+The default population bound is 10 MiB. Set `max_input_bytes` to an integer
+from 1 through 268435456 (256 MiB), inclusive. The bound counts UTF-8 encoded
+bytes, and a document of exactly that size is accepted. An invalid bound raises
+`ValueError` before file access. Oversized input raises `PopulationLoadError`
+with the effective byte cap. Omission also respects a separately lowered JSON
+decoder default. The CLI keeps its own default and accepts no loader override.
+
+```python
+from gnd.model import load_model
+from gnd.population import load_population
+
+model = load_model("model.orm.yaml")
+population = load_population("large.pop.json", model=model, max_input_bytes=64 * 1024 * 1024)
+```
+
 ## Check a stream of populations
 
 Load the model once and validate each candidate against it. This example

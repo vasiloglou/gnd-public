@@ -45,3 +45,7 @@ The owner replied “approve” to the explicit request for the four phase-speci
 ## December 15, 2026 · independent reviewer amendment
 
 The owner selected “Use Kimi k3.1-pro for each phase” after Claude reported a usage limit. Replace the four Claude diff reviews with one Kimi k3.1-pro review per phase through the installed helper. Keep the same 600-second ceiling and no retries. Use relevant repository files and the actual diff. The plan and close selections are unchanged. This supersedes the reviewer named at phase 1 intake and in its ruling. No phase review has run yet.
+
+## December 15, 2026 · identical Ruff baseline
+
+The owner answered “Allow only the identical Ruff baseline for this milestone” to the question about recording the same 116 findings for phases 1–4 and close. Preserve the nonzero exit. Check each phase base and candidate against the reference output SHA-256 a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f. This decision covers no new findings and changes no lint rules.

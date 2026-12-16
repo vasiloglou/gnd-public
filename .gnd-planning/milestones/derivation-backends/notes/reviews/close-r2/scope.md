@@ -1,0 +1,1 @@
+The owner approved one additional full close panel for #27 after round one. Same six seats and provider access as intake, 600 seconds per seat and 900 overall. Four complete reviews required in this round. No further retry. Results combine the original report with the supplement reproduced byte for byte at dad36d74. Plan and delta are unchanged.

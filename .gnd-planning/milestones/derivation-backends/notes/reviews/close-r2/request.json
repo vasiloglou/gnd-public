@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/derivation-backends/notes/derivation-backends-plan.md",
+    "sha256": "5bde412938a1ea07d19abbc6ab457585dfbe49315983cf551982e50a15354d98",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/derivation-backends/evidence/close/results-r2.md",
+    "sha256": "1867ebdc0ec74092d7bb7f89b8d0e0640382eef0b002098fa3d0a1db02e349b2",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/derivation-backends/notes/close-delta.md",
+    "sha256": "3cda952a1885e5d10bee68bc5d02a6d16f3dc16a261fc151f7e4a7847502e2ef",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Derivation backend close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Evaluate C1 and C2 against the recorded evidence, scope limitations and case/version qualification. Identify any unsupported claims or missing mandatory observations. Cite the artifact and section. Include the supplemental observations at the end of the results in your assessment.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

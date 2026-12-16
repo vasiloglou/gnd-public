@@ -131,23 +131,24 @@ Stable in-process access to GND validation and checking reports.
 | `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 770 | Count bounded directed paths in explicitly covered asserted graph relations. |
 | `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 778 | Check supported constraints against an existing read-only local DuckDB snapshot. |
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 786 | Check a snapshot and select bounded derived rows from that execution. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 808 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 863 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1055 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1083 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1144 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1166 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1209 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1238 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1355 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1379 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1394 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1402 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1412 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1421 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1433 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1436 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1439 | (no docstring) |
+| `prepare_derivations(model, population, *, max_input_bytes)` | function | 808 | Open one private model/population pair for repeated structured queries. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 815 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 870 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1062 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1090 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1151 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1173 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1216 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1245 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1362 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1386 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1401 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1409 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1419 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1428 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1440 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1443 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1446 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -625,18 +626,18 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DerivationFinding` | class(BaseModel) | 98 | One missing or offending row in a structured derivation claim. |
-| `DerivationVerdict` | class(BaseModel) | 106 | One alethic comparison obligation for one derived fact type. |
-| `JoinDisconnectedError` | class(Exception) | 162 | The referenced fact types cannot be chained through shared anchor object |
-| `RelationUnavailable` | class | 279 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2192 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2228 | (no docstring) |
-| `StructuredExtensionView` | class | 2258 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2316 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2574 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2745 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2772 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3172 | Validated effective facts for applicability, using the checker policies. |
+| `DerivationFinding` | class(BaseModel) | 99 | One missing or offending row in a structured derivation claim. |
+| `DerivationVerdict` | class(BaseModel) | 107 | One alethic comparison obligation for one derived fact type. |
+| `JoinDisconnectedError` | class(Exception) | 163 | The referenced fact types cannot be chained through shared anchor object |
+| `RelationUnavailable` | class | 280 | (no docstring) |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2193 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2229 | (no docstring) |
+| `StructuredExtensionView` | class | 2259 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2317 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2575 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2746 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2773 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3226 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -997,6 +998,17 @@ Layer-2 population validation: model-relative structural conformance (CORE-04).
 | `accepts_population_scalar(primitive, value) -> bool` | function | 224 | Test a value against a declared scalar population wire type. |
 | `population_validate(doc, model) -> list[ValidationIssue]` | function | 630 | Run every layer-2 rule over a parsed population document, given a model. |
 | `composite_population_shape(doc, model)` | function | 638 | Check every bound record, then expose its slot to the ordinary scalar-shape gate. |
+
+## gnd.prepared_derivations — `src/gnd/prepared_derivations.py`
+Components: check.prepared_derivations
+One privately owned model and population evaluation snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `PreparedDerivations` | class | 20 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 46 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 63 | Return bounded inferred rows in request order, without claim verdicts. |
+| `prepare_derivations(model, population, *, max_input_bytes)` | function | 116 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

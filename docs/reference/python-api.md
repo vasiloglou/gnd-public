@@ -656,6 +656,36 @@ A complete relation includes `rows`, which may be empty. Unknown, non-derived, i
 
 For a semiderived head, complete describes the inferred extension alone. Caller-asserted rows remain in the input snapshot.
 
+### Reusing one validated pair for derivations
+
+`api.prepare_derivations(model, population, *, max_input_bytes=None)` accepts two
+text paths to a standalone model and population. It loads and validates each
+once and owns a private snapshot; the optional byte bound applies to the
+population only (default 10 MiB, maximum 256 MiB). The model keeps its own
+10 MiB cap. Live Model or Population objects, includes and reference
+populations are unsupported. Both paths are checked for symlink loops before
+either file is loaded; the loaders receive the caller's paths so their suffix
+and relative-path semantics are preserved.
+
+`snapshot.evaluate(*, fact_types, max_rows=1000, unredacted=False)` returns a
+list in request order, with `fact_type` and `status`. It accepts 1–64 distinct
+names and a shared 0–10,000 row budget. It computes all structured heads on
+every call, without checking claimed rows or constraints. Complete results
+have fresh `rows` (possibly empty). `protected` and `output-limit` omit
+rows and reasons. Only `unavailable` has a `reason`: `unsupported-head`,
+`incomplete-coverage`, a calculator's exact reason, `opaque-value`, or
+`missing-relation`. Protection takes precedence over coverage and limits.
+The ordinary disclosure mode is resolved on every call; `unredacted=True`
+is refused in customer mode. Opaque asserted rows make dependent heads
+unavailable with `opaque-value`, even when calculation over the remaining
+safe rows fails. Failures in unrelated heads retain their exact reasons.
+
+Use `with api.prepare_derivations(model, population) as snapshot:` to close
+on exit, or call `close()` explicitly. Closing twice is safe. A closed or
+concurrently used snapshot raises `RuntimeError`; a failed request leaves it
+open. Reopen from paths to see changed files. Results never expose the
+snapshot's internal relations.
+
 ### Proofs using grounded absence
 
 A finite witness can use negative premises over covered asserted inputs. Each negative role is grounded by a positive premise or an admitted literal. The proof records the rule, clause, positive premises and exact bindings. Replay reconstructs the entire correlated negative tuple against the bound snapshot. Uncovered and opaque inputs cannot establish absence. An edit invalidates the snapshot binding. Use `why_not` with ordered targets to inspect related blocked tuples against the same loaded inputs.

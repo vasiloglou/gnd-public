@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "reason": "Prepared calculations add relation type annotations, dependency lookup and bounded projection over typed results. No direct model query exemption.",
+ "predecessor": ".gnd-planning/maintenance/2026-12-15-integrated-ci/dynamic-query-successor.json",
+ "predecessor_sha256": "2f36dd2e8d4e3cb59da7d1998e49dd4f1fc40c6a149c86470e3eda39dbed10dc",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/extensions.py",
+   "_calculate_prepared_relations",
+   "Mapping[str, _TypedRelation]",
+   2
+  ],
+  [
+   "src/gnd/extensions.py",
+   "_opaque_affected",
+   "set[str]",
+   2
+  ],
+  [
+   "src/gnd/extensions.py",
+   "_prepare_opaque_base",
+   "Mapping[str, _TypedRelation]",
+   2
+  ],
+  [
+   "src/gnd/extensions.py",
+   "_prepare_opaque_base",
+   "frozenset[str]",
+   1
+  ],
+  [
+   "src/gnd/extensions.py",
+   "_prepare_opaque_base",
+   "tuple[Mapping[str, _TypedRelation], frozenset[str]]",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "possible.get(key)",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "relations.get(key)",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "self._closures.get(key, ((), False, None))",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "unavailable[key]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9955,
+ "result_occurrences": 12329
+}

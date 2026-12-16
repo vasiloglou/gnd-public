@@ -5,18 +5,20 @@ import json
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from io import StringIO
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Event, Thread
 from types import SimpleNamespace
 
 import pytest
 from ruamel.yaml import YAML
 
-from gnd import input_policy
+from gnd import api, disclosure, extensions, input_policy
 from gnd import population as population_module
 from gnd.model import load_model
 from gnd.population import (
+    Population,
     PopulationLoadError,
     PopulationValidationError,
     load_population,
@@ -37,6 +39,388 @@ EXPECTED = json.loads(
         encoding="utf-8"
     )
 )
+
+
+
+# C2 controls use real files, loaded objects, and the actual lookup owners.
+def _prepared_pair(folder, *, rows=("a", "b"), covered=True, protected=False,
+                   opaque=False, claim=None, model_id="prepared-items", small=False):
+    model = folder / "prepared.orm.json"
+    population = folder / "prepared.pop.json"
+    role = {"role_name": "id", "object_type": "item"}
+    source = {"id": "enabled", "reading": "{Item} is enabled", "roles": [role]}
+    heads = [
+        {"id": name, "reading": "{Item} is active", "roles": [deepcopy(role)],
+         "derivation": "derived",
+         "derivation_rule": {"body": [{"fact_type": "enabled", "bind": {"id": "$x"}}],
+                             "head": {"id": "$x"}}}
+        for name in ("active", "eligible")
+    ]
+    extra_sources = []
+    if small:
+        extra_sources.append({
+            "id": "enabled_single", "reading": "{Item} is singly enabled",
+            "roles": [deepcopy(role)],
+        })
+        heads.append({
+            "id": "single", "reading": "{Item} is single", "roles": [deepcopy(role)],
+            "derivation": "derived",
+            "derivation_rule": {
+                "body": [{"fact_type": "enabled_single", "bind": {"id": "$x"}}],
+                "head": {"id": "$x"},
+            },
+        })
+    if protected:
+        source["roles"][0]["redact"] = True
+    model.write_text(json.dumps({
+        "version": 1, "model_id": model_id,
+        "object_types": [{"id": "item", "name": "Item", "kind": "value",
+                          "primitive": "String"}],
+        "fact_types": [*heads, source, *extra_sources],
+    }))
+    facts = {"enabled": [{"id": {"$opaque": "String"} if opaque else value} for value in rows]}
+    if small:
+        facts["enabled_single"] = [{"id": "a"}]
+    if not covered:
+        facts = {}
+    if claim is not None:
+        facts["active"] = [{"id": value} for value in claim]
+    population.write_text(json.dumps({
+        "format_version": 2,
+        "population": {"model": model.name, "model_id": model_id,
+                       "source": "fixture", "covers": list(facts)},
+        "facts": facts,
+    }))
+    return model, population
+
+
+def test_prepared_reuses_real_loads_marker_and_base_across_100_calls(tmp_path, monkeypatch):
+    model, population = _prepared_pair(tmp_path, claim=("wrong",))
+    counts = {"model": 0, "population": 0, "validation": 0, "marker": 0,
+              "base": 0, "model_read": 0, "population_read": 0,
+              "calculator": 0}
+    from gnd import model as model_module
+    from gnd import population as population_module
+    from gnd import prepared_derivations as service
+    for owner, name, key in (
+        (service, "load_model", "model"),
+        (service, "load_population", "population"),
+        (population_module, "population_validate", "validation"),
+        (service, "_base_relations", "base"),
+        (Population, "matches_validation_marker", "marker"),
+        (model_module, "_load_model_no_follow", "model_read"),
+        (population_module, "_read_population_bytes_bounded", "population_read"),
+        (extensions, "_python_extension_calculator", "calculator"),
+    ):
+        original = getattr(owner, name)
+        def counted(*args, _original=original, _key=key, **kwargs):
+            counts[_key] += 1
+            return _original(*args, **kwargs)
+        monkeypatch.setattr(owner, name, counted)
+    with api.prepare_derivations(model, population) as snapshot:
+        for _ in range(100):
+            result = snapshot.evaluate(fact_types=["eligible", "active"])
+            assert [item["status"] for item in result] == ["complete", "complete"]
+            assert {row["id"] for row in result[0]["rows"]} == {"a", "b"}
+            assert {row["id"] for row in result[1]["rows"]} == {"a", "b"}
+            result[0]["rows"][0]["id"] = "mutated"
+        assert counts == {"model": 1, "population": 1, "validation": 1,
+                          "marker": 1, "base": 1, "model_read": 1,
+                          "population_read": 1, "calculator": 100}
+        _prepared_pair(tmp_path, rows=("c",), model_id="prepared-items-v2")
+        assert {row["id"] for row in snapshot.evaluate(fact_types=["active"])[0]["rows"]} == {"a", "b"}
+    with api.prepare_derivations(model, population) as later:
+        assert later._model.model_id == "prepared-items-v2"
+        assert later.evaluate(fact_types=["active"])[0]["rows"] == [{"id": "c"}]
+    assert counts == {"model": 2, "population": 2, "validation": 2,
+                      "marker": 2, "base": 2, "model_read": 2,
+                      "population_read": 2, "calculator": 102}
+
+
+def test_prepared_budget_coverage_and_unsupported(tmp_path):
+    model, population = _prepared_pair(tmp_path)
+    with api.prepare_derivations(model, population) as snapshot:
+        result = snapshot.evaluate(
+            fact_types=["eligible", "active", "unknown", "enabled"], max_rows=2
+        )
+        assert result[0]["status"] == "complete"
+        assert result[1] == {"fact_type": "active", "status": "output-limit"}
+        assert result[2] == {"fact_type": "unknown", "status": "unavailable",
+                             "reason": "unsupported-head"}
+        assert result[3] == {"fact_type": "enabled", "status": "unavailable",
+                             "reason": "unsupported-head"}
+        assert snapshot.evaluate(fact_types=["active"], max_rows=1) == [
+            {"fact_type": "active", "status": "output-limit"}
+        ]
+    _prepared_pair(tmp_path, small=True)
+    with api.prepare_derivations(model, population) as budget:
+        assert budget.evaluate(fact_types=["eligible", "single"], max_rows=1) == [
+            {"fact_type": "eligible", "status": "output-limit"},
+            {"fact_type": "single", "status": "complete", "rows": [{"id": "a"}]},
+        ]
+    _prepared_pair(tmp_path, rows=())
+    with api.prepare_derivations(model, population) as empty:
+        assert empty.evaluate(fact_types=["active"], max_rows=0) == [
+            {"fact_type": "active", "status": "complete", "rows": []}
+        ]
+    _prepared_pair(tmp_path, covered=False)
+    with api.prepare_derivations(model, population) as uncovered:
+        assert uncovered.evaluate(fact_types=["active"]) == [
+            {"fact_type": "active", "status": "unavailable",
+             "reason": "incomplete-coverage"}
+        ]
+
+
+def test_prepared_disclosure_is_per_call_and_precedes_budget(tmp_path, monkeypatch):
+    model, population = _prepared_pair(tmp_path, protected=True)
+    declarations = {fact["id"]: fact for fact in json.loads(model.read_text())["fact_types"]}
+    assert declarations["enabled"]["roles"][0]["redact"] is True
+    assert "redact" not in declarations["active"]["roles"][0]
+    with api.prepare_derivations(model, population) as snapshot:
+        monkeypatch.setenv("GND_DISCLOSURE", "customer")
+        assert snapshot.evaluate(fact_types=["active"], max_rows=0) == [
+            {"fact_type": "active", "status": "protected"}
+        ]
+        with pytest.raises(api.DisclosureRefused, match="unredacted=True"):
+            snapshot.evaluate(fact_types=["active"], unredacted=True)
+        monkeypatch.setenv("GND_DISCLOSURE", "internal")
+        assert {row["id"] for row in snapshot.evaluate(fact_types=["active"])[0]["rows"]} == {"a", "b"}
+        monkeypatch.delenv("GND_DISCLOSURE")
+        assert snapshot.evaluate(fact_types=["active"], unredacted=True)[0]["status"] == "complete"
+        monkeypatch.setenv("GND_DISCLOSURE", "invalid")
+        with pytest.raises(api.DisclosureRefused):
+            snapshot.evaluate(fact_types=["active"])
+        monkeypatch.delenv("GND_DISCLOSURE")
+        assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "protected"
+        monkeypatch.setenv("GND_DISCLOSURE", "internal")
+        with disclosure.invocation("customer"):
+            assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "protected"
+            with pytest.raises(api.DisclosureRefused):
+                snapshot.evaluate(fact_types=["active"], unredacted=True)
+    _prepared_pair(tmp_path, rows=(), covered=False, protected=True)
+    with api.prepare_derivations(model, population) as empty_protected:
+        monkeypatch.delenv("GND_DISCLOSURE")
+        assert empty_protected.evaluate(fact_types=["active"], max_rows=0) == [
+            {"fact_type": "active", "status": "protected"}
+        ]
+
+
+def test_prepared_opaque_and_real_recursive_dispatch(tmp_path, monkeypatch):
+    model, population = _prepared_pair(tmp_path, opaque=True)
+    with api.prepare_derivations(model, population) as snapshot, monkeypatch.context() as patch:
+        patch.setattr(
+            extensions, "_opaque_cell",
+            lambda value: pytest.fail("opaque base rebuilt during evaluation"),
+        )
+        token = extensions._PARTIAL_OPAQUE.set(True)
+        try:
+            for _ in range(2):
+                assert snapshot.evaluate(fact_types=["active"]) == [
+                    {"fact_type": "active", "status": "unavailable", "reason": "opaque-value"}
+                ]
+                assert extensions._PARTIAL_OPAQUE.get() is True
+        finally:
+            extensions._PARTIAL_OPAQUE.reset(token)
+    recursive = Path(__file__).parent / "fixtures/v70-phase4"
+    with api.prepare_derivations(recursive / "recursive.orm.yaml",
+                                 recursive / "recursive.pop.json") as snapshot:
+        assert snapshot.evaluate(fact_types=["reaches"]) == [{
+            "fact_type": "reaches", "status": "complete",
+            "rows": [
+                {"source": "A", "target": "B"},
+                {"source": "A", "target": "C"},
+                {"source": "B", "target": "C"},
+            ],
+        }]
+
+
+def test_prepared_refuses_reference_model(tmp_path):
+    reference = Path(__file__).parent / "fixtures/mc1-includes/project.orm.yaml"
+    with pytest.raises(ValueError, match="standalone model"):
+        api.prepare_derivations(reference, tmp_path / "missing.population.json")
+
+
+def test_prepared_path_and_bound_precede_file_io(tmp_path):
+    missing = tmp_path / "missing"
+    for model, population in ((object(), missing), (missing, object()),
+                              (b"model", missing), (missing, b"population")):
+        with pytest.raises(TypeError, match="text path"):
+            api.prepare_derivations(model, population)
+    for bad in (0, -1, True, 256 * 1024 * 1024 + 1, 1.0):
+        with pytest.raises(ValueError, match="max_input_bytes"):
+            api.prepare_derivations(missing, missing, max_input_bytes=bad)
+    model, population = _prepared_pair(tmp_path)
+    raw = population.read_bytes()
+    assert api.prepare_derivations(model, population, max_input_bytes=len(raw)).close() is None
+    with pytest.raises(PopulationLoadError, match="byte cap"):
+        api.prepare_derivations(model, population, max_input_bytes=len(raw) - 1)
+    padded = raw + b" " * (DEFAULT + 1 - len(raw))
+    population.write_bytes(padded)
+    with pytest.raises(PopulationLoadError, match="10485760-byte cap"):
+        api.prepare_derivations(model, population)
+    with api.prepare_derivations(model, population, max_input_bytes=len(padded)) as snapshot:
+        assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "complete"
+
+
+def test_prepared_busy_close_failure_and_invalid_requests(tmp_path, monkeypatch):
+    model, population = _prepared_pair(tmp_path)
+    snapshot = api.prepare_derivations(model, population)
+    for names, cap in (([], 1), (["active", "active"], 1),
+                       (["active"], True), (["active"], 10001)):
+        with pytest.raises(ValueError):
+            snapshot.evaluate(fact_types=names, max_rows=cap)
+    from gnd import prepared_derivations as service
+    original = service._calculate_prepared_relations
+    def reentrant(*args):
+        with pytest.raises(RuntimeError, match="busy"):
+            snapshot.evaluate(fact_types=["active"])
+        with pytest.raises(RuntimeError, match="busy"):
+            snapshot.close()
+        raise ArithmeticError("request failure")
+    monkeypatch.setattr(service, "_calculate_prepared_relations", reentrant)
+    with pytest.raises(ArithmeticError, match="request failure"):
+        snapshot.evaluate(fact_types=["active"])
+    monkeypatch.setattr(service, "_calculate_prepared_relations", original)
+    assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "complete"
+    snapshot.close()
+    snapshot.close()
+    with pytest.raises(RuntimeError, match="closed"):
+        snapshot.evaluate(fact_types=["active"])
+    with pytest.raises(RuntimeError, match="closed"), snapshot:
+        pass
+
+
+
+def test_prepared_ignores_borrowed_calculation_context(tmp_path, monkeypatch):
+    model, population = _prepared_pair(tmp_path)
+    from gnd import extension_preparation, incremental_state
+    snapshot = api.prepare_derivations(model, population)
+    original = extensions._python_extension_calculator
+    def checked(*args):
+        assert extension_preparation.current_scope() is None
+        assert incremental_state._ACTIVE.get() is None
+        return original(*args)
+    monkeypatch.setattr(extensions, "_python_extension_calculator", checked)
+    with extension_preparation.calculation_scope(object(), object()) as borrowed:
+        token = incremental_state._ACTIVE.set(object())
+        try:
+            assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "complete"
+            assert extension_preparation.current_scope() is borrowed
+            assert incremental_state._ACTIVE.get() is not None
+        finally:
+            incremental_state._ACTIVE.reset(token)
+    snapshot.close()
+
+
+def test_prepared_refuses_other_thread_without_waiting(tmp_path, monkeypatch):
+    model, population = _prepared_pair(tmp_path)
+    snapshot = api.prepare_derivations(model, population)
+    from gnd import prepared_derivations as service
+    original = service._calculate_prepared_relations
+    entered, release = Event(), Event()
+    result = []
+    def blocked(*args):
+        entered.set()
+        assert release.wait(timeout=5)
+        return original(*args)
+    monkeypatch.setattr(service, "_calculate_prepared_relations", blocked)
+    thread = Thread(target=lambda: result.extend(snapshot.evaluate(fact_types=["active"])))
+    thread.start()
+    assert entered.wait(timeout=5)
+    try:
+        with pytest.raises(RuntimeError, match="busy"):
+            snapshot.evaluate(fact_types=["active"])
+        with pytest.raises(RuntimeError, match="busy"):
+            snapshot.close()
+    finally:
+        release.set()
+        thread.join(timeout=5)
+    assert not thread.is_alive()
+    assert result[0]["status"] == "complete"
+    snapshot.close()
+
+def test_prepared_exact_failure_reason_is_relation_reason():
+    root = Path(__file__).parent / "fixtures/fu1-term-reasons"
+    model = root / "models/terms.orm.yaml"
+    with api.prepare_derivations(
+        model, root / "populations/mod-zero.pop.yaml"
+    ) as snapshot:
+        assert snapshot.evaluate(fact_types=["out_mod"]) == [{
+            "fact_type": "out_mod", "status": "unavailable", "reason": "term:mod-zero"
+        }]
+        assert snapshot.evaluate(fact_types=["out_div"]) == [{
+            "fact_type": "out_div", "status": "complete", "rows": []
+        }]
+    with api.prepare_derivations(
+        model, root / "populations/div-zero.pop.yaml"
+    ) as snapshot:
+        assert snapshot.evaluate(fact_types=["out_div"]) == [{
+            "fact_type": "out_div", "status": "unavailable", "reason": "term:div-zero"
+        }]
+
+def test_prepared_opaque_exact_failure_does_not_hide_unrelated_failure(tmp_path):
+    root = Path(__file__).parent / "fixtures/fu1-term-reasons"
+    model = root / "models/terms.orm.yaml"
+    yaml = YAML(typ="safe")
+    document = yaml.load((root / "populations/mod-zero.pop.yaml").read_text(encoding="utf-8"))
+    document["format_version"] = 2
+    document["facts"]["in_mod"].append({
+        "ticket": {"$opaque": "ticket-2"}, "a": 3, "b": 1,
+    })
+    document["facts"]["in_div"].append({"ticket": "d1", "a": 1, "b": 0})
+    population = tmp_path / "mixed.pop.json"
+    population.write_text(json.dumps(document), encoding="utf-8")
+    with api.prepare_derivations(model, population) as snapshot:
+        assert snapshot.evaluate(fact_types=["out_mod", "out_div"]) == [
+            {"fact_type": "out_mod", "status": "unavailable", "reason": "opaque-value"},
+            {"fact_type": "out_div", "status": "unavailable", "reason": "term:div-zero"},
+        ]
+
+
+def test_prepared_preserves_lexical_paths_and_preflights_loops(tmp_path, monkeypatch):
+    from gnd import prepared_derivations as service
+
+    model, population = _prepared_pair(tmp_path)
+    real_yaml = tmp_path / "real.yaml"
+    yaml = YAML(typ="safe")
+    stream = StringIO()
+    yaml.dump(json.loads(population.read_text(encoding="utf-8")), stream)
+    real_yaml.write_text(stream.getvalue(), encoding="utf-8")
+    alias_json = tmp_path / "alias.json"
+    alias_json.symlink_to(real_yaml.name)
+    with pytest.raises(PopulationLoadError):
+        load_population(alias_json, model=load_model(model))
+    with pytest.raises(PopulationLoadError):
+        api.prepare_derivations(model, alias_json)
+
+    alias_yaml = tmp_path / "alias.yaml"
+    alias_yaml.symlink_to(real_yaml.name)
+    model_alias = tmp_path / "model-alias.orm.json"
+    model_alias.symlink_to(model.name)
+    observed = []
+    original_model = service.load_model
+    original_population = service.load_population
+    def observed_model(path):
+        observed.append(("model", path))
+        return original_model(path)
+    def observed_population(path, **kwargs):
+        observed.append(("population", path))
+        return original_population(path, **kwargs)
+    monkeypatch.setattr(service, "load_model", observed_model)
+    monkeypatch.setattr(service, "load_population", observed_population)
+    with api.prepare_derivations(model_alias, alias_yaml) as snapshot:
+        assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "complete"
+    assert observed == [("model", model_alias), ("population", alias_yaml)]
+
+    observed.clear()
+    loop = tmp_path / "loop.json"
+    loop.symlink_to(loop.name)
+    with pytest.raises(OSError):
+        api.prepare_derivations(model, loop)
+    assert observed == []
+    with pytest.raises(ValueError, match="max_input_bytes"):
+        api.prepare_derivations(model, loop, max_input_bytes=0)
+    assert observed == []
 
 
 def _document(path: Path) -> bytes:

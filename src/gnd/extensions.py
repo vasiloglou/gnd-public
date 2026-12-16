@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from gnd import atoms, exact_numbers, model_queries, terms, universe, values, verbalize
 from gnd import extension_preparation as _extension_preparation
+from gnd import incremental_state as _incremental_state
 from gnd.address import derivation_address
 from gnd.atoms import atom_bind
 from gnd.branches import UnregisteredBranchError, branch, record_branch
@@ -2850,6 +2851,71 @@ def _exact_derivation_obligation(
     )
 
 
+def _opaque_cell(value: Scalar) -> bool:
+    return isinstance(value, dict) and set(value) == {"$opaque"}
+
+
+def _opaque_affected(model: Model, sources: set[str]) -> set[str]:
+    """Heads reachable from opaque asserted sources, including recursive heads."""
+    dependencies = derivation_dependencies(model.model_dump())
+    affected = set(sources)
+    while True:
+        new = {
+            head for head, children in dependencies.items()
+            if children & affected
+        } - affected
+        if not new:
+            return affected
+        affected.update(new)
+
+
+def _prepare_opaque_base(
+    model: Model, base: Mapping[str, _TypedRelation]
+) -> tuple[Mapping[str, _TypedRelation], frozenset[str]]:
+    """Filter opaque asserted rows once and record their dependent heads."""
+    sources = {
+        name for name, relation in base.items()
+        if any(_opaque_cell(value) for row in relation.rows for value in row)
+    }
+    if not sources:
+        return base, frozenset()
+    affected = _opaque_affected(model, sources)
+    safe = {}
+    for name, relation in base.items():
+        kept = [
+            (row, lineage)
+            for row, lineage in zip(relation.rows, relation.row_lineage, strict=True)
+            if not any(_opaque_cell(value) for value in row)
+        ]
+        safe[name] = replace(
+            relation,
+            rows=tuple(row for row, _lineage in kept),
+            row_lineage=tuple(lineage for _row, lineage in kept),
+        )
+    return MappingProxyType(safe), frozenset(affected)
+
+
+def _calculate_prepared_relations(
+    model: Model, base: Mapping[str, _TypedRelation]
+) -> Mapping[str, _TypedRelation]:
+    """Calculate every structured head from a prepared safe base without claims."""
+    calculator = (
+        _exact_extension_calculator if _model_uses_exact_derivations(model)
+        else _python_extension_calculator
+    )
+    # An enclosing check or partial-opaque invocation must not lend state or
+    # change the default full-dispatch policy of this independent snapshot.
+    scope_token = _extension_preparation._SCOPE.set(None)
+    state_token = _incremental_state._ACTIVE.set(None)
+    opaque_token = _PARTIAL_OPAQUE.set(False)
+    try:
+        return calculator(model, base).extensions
+    finally:
+        _PARTIAL_OPAQUE.reset(opaque_token)
+        _incremental_state._ACTIVE.reset(state_token)
+        _extension_preparation._SCOPE.reset(scope_token)
+
+
 def _evaluate_derivations_dispatch(
     model: Model,
     population: Population,
@@ -2860,7 +2926,7 @@ def _evaluate_derivations_dispatch(
         fact_type_id
         for fact_type_id, rows in population.facts.items()
         if any(
-            isinstance(value, dict) and set(value) == {"$opaque"}
+            _opaque_cell(value)
             for row in rows for value in row.values()
         )
     }
@@ -2887,23 +2953,11 @@ def _evaluate_derivations_dispatch(
                 ))
         return calculated.extensions, obligations
     if opaque_sources:
-        dependencies = derivation_dependencies(model.model_dump())
-        affected = set(opaque_sources)
-        while True:
-            new = {
-                head for head, sources in dependencies.items()
-                if sources & affected
-            } - affected
-            if not new:
-                break
-            affected.update(new)
+        affected = _opaque_affected(model, opaque_sources)
         safe_facts = {
             fact_type_id: [
                 row for row in rows
-                if not any(
-                    isinstance(value, dict) and set(value) == {"$opaque"}
-                    for value in row.values()
-                )
+                if not any(_opaque_cell(value) for value in row.values())
             ]
             for fact_type_id, rows in population.facts.items()
         }

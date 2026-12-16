@@ -89,9 +89,9 @@ gnd: error: --disclosure may be given at most once
 exit 64
 ```
 
-The Python API has no per-call keyword. It reads the environment, and, when it
-runs inside a `gnd` command, that command's mode. `customer` from either
-wins.
+The Python API reads the environment and, inside a `gnd` command, that
+command's mode. `customer` from either wins. The prepared derivations
+snapshot resolves this mode on each `evaluate` call.
 
 ## What customer mode refuses
 
@@ -217,7 +217,7 @@ exactly one row. A test keeps this table equal to the code.
 |---|---|
 | `gnd.api`: `graph_paths`, `check_duckdb` | omits counts and examples under `customer` or when any model role is restricted |
 | Command: `gnd check`, `gnd validate`, `gnd diff`, `gnd verbalize population`, `gnd measure`, `gnd verify`, `gnd judgments check` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |
-| `gnd.api`: `validate`, `check`, `check_with_extensions`, `diff`, `verbalize`, `transition`, `check_with_receipt`, `judgments`, `EvaluationSession.check`, `EvaluationSession.check_with_receipt`, `EvaluationSession.transition` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |
+| `gnd.api`: `validate`, `check`, `check_with_extensions`, `prepare_derivations`, `diff`, `verbalize`, `transition`, `check_with_receipt`, `judgments`, `EvaluationSession.check`, `EvaluationSession.check_with_receipt`, `EvaluationSession.transition` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |
 | Output kind: `validate`, `check`, `admission`, `verify`, `transition`, `plan`, `batch`, `measure`, `population-verbalization`, `diff` | declared roles: shown under `internal`, redacted under `customer`; `--unredacted` or `unredacted=True`, where taken, refused under `customer` |
 | Command: `gnd witness`, `gnd witness-view`, `gnd replay`, `gnd why-not`, `gnd witness-count`, `gnd replay-count`, `gnd export lean`, `gnd export souffle`, `gnd export souffle-run`, `gnd export souffle-witness` | every value: raw under `internal`, value-free under `customer`; `--raw` or `raw=True`, where taken, refused under `customer` |
 | `gnd.api`: `witness`, `replay`, `why_not`, `snapshot_verdict`, `export_lean`, `export_souffle`, `run_souffle`, `souffle_witness` | every value: raw under `internal`, value-free under `customer`; `--raw` or `raw=True`, where taken, refused under `customer` |

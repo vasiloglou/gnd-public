@@ -124,7 +124,7 @@ from gnd.witness.service import (
     witness_inputs as _witness_inputs,  # noqa: F401 -- compatibility surface
 )
 
-__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths")  # noqa: RUF022 - approved stable order
+__all__ = ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose", "verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths", "prepare_derivations")  # noqa: RUF022 - approved stable order
 
 
 
@@ -803,6 +803,13 @@ def check_with_extensions(
     if result.exit_code in (3, 70):
         selected = {key: {"fact_type": key, "status": "unavailable"} for key in requested}
     return {"report": result.payload, "extensions": list(selected.values())}
+
+
+def prepare_derivations(model, population, *, max_input_bytes=None):
+    """Open one private model/population pair for repeated structured queries."""
+    from gnd.prepared_derivations import prepare_derivations as prepare
+
+    return prepare(model, population, max_input_bytes=max_input_bytes)
 
 
 def snapshot_verdict(report: dict[str, Any]) -> dict[str, Any]:

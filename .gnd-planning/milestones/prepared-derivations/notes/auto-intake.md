@@ -41,3 +41,7 @@ Phase entry requires a passing installation recheck or an explicit owner excepti
 ## December 15, 2026 · hook exceptions
 
 The owner replied “approve” to the explicit request for the four phase-specific exceptions with manual staged checks. This applies separately to phase-1, phase-2, phase-3 and phase-4 of prepared-derivations. Run the installed commit-checks check.py --staged before every subsequent commit. Retain each inspection result. Keep shared Git settings unchanged. All earlier review and measurement limits stand.
+
+## December 15, 2026 · independent reviewer amendment
+
+The owner selected “Use Kimi k3.1-pro for each phase” after Claude reported a usage limit. Replace the four Claude diff reviews with one Kimi k3.1-pro review per phase through the installed helper. Keep the same 600-second ceiling and no retries. Use relevant repository files and the actual diff. The plan and close selections are unchanged. This supersedes the reviewer named at phase 1 intake and in its ruling. No phase review has run yet.

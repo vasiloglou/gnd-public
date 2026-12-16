@@ -105,8 +105,12 @@ test paths or node IDs. The default pytest lane exclusions apply.
 
 Pull requests run the selector on Linux and macOS. Each push to main runs the
 full default suite once on Linux, with the platform-sensitive subset on macOS.
-Candidate installation checks run on both platforms. Use the focused command
-between edits and let the integrated workflow collect the full-suite result.
+Candidate installation checks run on both platforms. On pull requests and
+main, each wheel job uses two pytest workers from the locked `acceptance`
+group. Each worker verifies the retained candidate and has its own checkout,
+home and virtual environments. An installed test family stays in one process.
+Use the focused command between edits and let the integrated workflow collect
+the full-suite result.
 
 Historical broad,
 provider/native and certification lanes require separate selection. Never source

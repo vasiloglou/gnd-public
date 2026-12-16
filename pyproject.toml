@@ -142,6 +142,7 @@ extend-exclude = [
 "src/gnd/examples/expense/project/cli/expense_cli.py" = ["I001"]
 
 [dependency-groups]
+acceptance = ["pytest-xdist==3.8.0"]
 dev = [
     # A fresh detached checkout measured the default suite failing at
     # test_measure_offline's synth-fixture setup. Keeping Faker in dev as well

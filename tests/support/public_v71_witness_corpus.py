@@ -314,6 +314,27 @@ def cli(*args: str) -> subprocess.CompletedProcess:
     )
 
 
+def fixture_snapshot(document, yaml_snapshot):
+    """Check writes to JSON trees without round-tripping them through YAML."""
+    seen = set()
+
+    def plain(value):
+        if type(value) in (str, int, bool, type(None)):
+            return True
+        if type(value) not in (dict, list) or id(value) in seen:
+            # YAML scalars, comments, anchors and aliases need the original writer.
+            return False
+        seen.add(id(value))
+        if type(value) is list:
+            return all(plain(item) for item in value)
+        return all(type(key) is str and plain(item) for key, item in value.items())
+
+    if plain(document):
+        # Distinguish a switch of representation even if both writers emit the same text.
+        return ("json", json.dumps(document, ensure_ascii=False))
+    return yaml_snapshot(document)
+
+
 def execute(row: dict, tmp_path: Path, monkeypatch, *, measurement: dict | None = None) -> dict:
     require_lane()
     b = bundle(row["domain"], tmp_path / "case")
@@ -354,11 +375,15 @@ def execute(row: dict, tmp_path: Path, monkeypatch, *, measurement: dict | None 
         # snapshot taken inside a timed intake is already counted there.
         from gnd.model import _parsing
 
-        snapshot = _parsing._snapshot
-        fixture_snapshot = timed(snapshot, "fixture")
+        yaml_snapshot = _parsing._snapshot
+
+        def snapshot(document):
+            return fixture_snapshot(document, yaml_snapshot)
+
+        timed_snapshot = timed(snapshot, "fixture")
 
         def harness_snapshot(document):
-            return snapshot(document) if depths["intake"] else fixture_snapshot(document)
+            return snapshot(document) if depths["intake"] else timed_snapshot(document)
 
         monkeypatch.setattr(_parsing, "_snapshot", harness_snapshot)
         for module, name in (

@@ -459,7 +459,7 @@ def test_shard_workflow_preserves_acceptance_and_capture_identity():
     assert any(step.get('run') == 'test "$(cat candidate/SOURCE_COMMIT)" = "$(git rev-parse HEAD)"'
                for step in installed)
     assert installed[-1]['run'] == (
-        'GND_CANDIDATE_DIR="$PWD/candidate" uv run pytest -q -o addopts=\'\' '
+        'GND_CANDIDATE_DIR="$PWD/candidate" uv run --locked --group acceptance pytest -n 2 --dist=load --maxschedchunk=1 -q -o addopts=\'\' '
         '-m "$WHEEL_TESTS" tests/test_release_acceptance.py -s --tb=short --durations=20')
 
 

@@ -145,7 +145,7 @@ jobs:
       - name: Validate retained artifacts without rebuilding
         env:
           WHEEL_TESTS: ${{ matrix.markers }}
-        run: GND_CANDIDATE_DIR="$PWD/candidate" uv run pytest -q -o addopts='' -m "$WHEEL_TESTS" tests/test_release_acceptance.py -s --tb=short --durations=20
+        run: GND_CANDIDATE_DIR="$PWD/candidate" uv run --locked --group acceptance pytest -n 2 --dist=load --maxschedchunk=1 -q -o addopts='' -m "$WHEEL_TESTS" tests/test_release_acceptance.py -s --tb=short --durations=20
   phase2:
     name: phase2
     needs: [candidate, regression, installed]

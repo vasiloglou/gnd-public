@@ -1,6 +1,6 @@
 # Derivations in local PyRel
 
-Draft r1 · December 15, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Review has not run because no panel was selected for this planning request. Owner rulings pending. `auto=false`.
+Review draft r2 · December 16, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
 
 Return computed relations from actual PyRel execution on a local DuckDB runtime. Qualify the common core and a recursive example in isolation with a measured cost per batch.
 
@@ -17,6 +17,14 @@ Apply the six [project rules](../../../../.claude/skills/process-phase/reference
 Compile validated structured heads using the existing PyRel definition builders. Select computed relations explicitly in declared role order. Do not parse a human violation report, a claimed relation or a post-state file as inferred rows. Use local PyRel APIs and a bounded private worker protocol. Check package identities in the actual isolated interpreter. Prohibit hosted access, arbitrary caller programs and ambient credentials. Count program creation, data staging and engine initialization separately from parent validation. Avoid repeating population validation per requested head.
 
 Require joins, union, negation, Integer filters, grouped count and positive recursion. Attempt sum and extrema on proven exact types. Exercise the translation for repeated proof paths and distinct over keys. Guard every arithmetic input, intermediate and output against narrowing, including dataframe conversion. Refuse unproved Decimal or Rational, binary coercions, domain counts, computed aggregate operands, rounding and unsupported recursive combinations. Every refused case remains visible in the matrix. No assumption that an existing exporter refusal can be dropped safely.
+
+### Integration after #27
+
+Use the typed Plan, ordered components, full source clauses, selected base relations and current private capability checks from [the common contract](../../derivation-backends/004-milestone-close.md). Keep the adapter in src/gnd/derivation_backend_pyrel.py beside the existing registry module. Reuse shared selection, disclosure and refusal precedence. Preserve exact name and type identity and refuse unsupported combinations without Python fallback. Keep Ossie as interchange. Its current formula subset cannot express the required grouped count and negation.
+
+Pin PyRel 1.30.1 with DuckDB 1.5.5. Use one isolated process per batch and an explicit interpreter verified in that process. Count transfer and startup inside the shared five-second deadline. Prove that changing a supplied claim does not change a computed result. Fail closed before any narrowing.
+
+Freeze version, source digests, supported case IDs and refusal reasons before execution. Compare private typed rows and public outcomes to the independent hand answers and Python. Demonstrate the two-sample count despite three proof paths, one shared value and a count-two filter. Require zero unexpected skips, missing cases or discrepancies. Report unsupported features separately. Retain the reserved public name until qualification. Serialize shared edits and rerun affected checks on the integrated bytes.
 
 ## 3. Dependencies and artifact homes
 
@@ -68,3 +76,7 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":["Which local runtime pair
 
 1. Approve local PyRel on the pinned DuckDB pair as the PyRel target? LQP compilation cannot answer the query.
 2. Accept a worker per batch initially, with process reuse deferred until measurements justify it?
+
+dvt-plan-review {"driver":"codex"}
+
+dvt-mvp {"version": 1, "core": ["phase-1"], "outcome": "One isolated multi-head batch returns computed rows despite a divergent claim.", "requirement": "C1", "command": "uv run pytest -q tests/test_pyrel_derivations.py::test_first_query --tb=short", "expected": "1 passed", "checkpoint": "One isolated multi-head batch returns computed rows despite a divergent claim."}

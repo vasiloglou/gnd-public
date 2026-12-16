@@ -2488,7 +2488,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### semantics.extensions
 - does: Compute structured derived relations and effective constraint facts, with selective refresh and derivation-claim verdicts.
-- verbs: compute derivation, derived relations, structured extension, effective facts, selective refresh, refresh heads, dependency strata, recursive derivation, exact arithmetic, aggregate derivation, opaque values, unavailable relation, possible rows, derivation claims, work counters, structured_extension_view, effective_view, derivation_claims_against, exact_extension_envelope, membership where comparison, in and not in derivation filter, prepared where comparisons, compute prepared relations, opaque dependencies
+- verbs: compute derivation, derived relations, structured extension, effective facts, selective refresh, refresh heads, dependency strata, recursive derivation, exact arithmetic, aggregate derivation, opaque values, unavailable relation, possible rows, derivation claims, work counters, structured_extension_view, effective_view, derivation_claims_against, exact_extension_envelope, membership where comparison, in and not in derivation filter, prepared where comparisons, compute prepared relations, opaque dependencies, selected rule bodies, prepared calculation, opaque claim propagation
 - in: Loaded model and currently validated population; optional prior extension envelopes and refresh heads
 - out: Computed relation views, unavailability and possible-row envelopes, derivation verdicts and calculation work records
 - status: canonical
@@ -2498,7 +2498,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_incremental_extensions.py, tests/test_incremental_extensions_review.py, tests/test_m3_extension_preparation.py, tests/test_rf3_core.py, tests/test_public_adapter_derivation.py, tests/test_public_derivation_evaluation_complete.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: This is the defining calculation home below checker; historical checker names remain explicit aliases, and applicability consumes effective_view.
-- reread: 2026-12-15, checked the prepared query boundary and existing callers in phase 2.
+- reread: 2026-12-15, phase 3 selection keeps model-wide dispatch and evaluates only reachable bodies.
 
 
 ### check.calculation_scope
@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 ### check.prepared_derivations
 - does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure and explicit close.
-- verbs: prepare_derivations, prepare once, evaluate derivations, snapshot queries, derived rows, relation coverage, output limit, close snapshot
+- verbs: prepare_derivations, prepare once, evaluate derivations, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
 - in: Model and population paths, optional byte allowance, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results
 - status: canonical
@@ -2773,7 +2773,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: cli.api
 - tests: tests/test_prepared_derivations.py
 - checked: partial
-- reread: 2026-12-15, phase 2 snapshot lifetime and result projection.
+- reread: 2026-12-15, phase 3 selection keeps model-wide dispatch and evaluates only reachable bodies.
 
 ### check.extension_selection
 - does: Validate a joint extension request and capture complete derived rows under the caller's coverage, disclosure and row limits.
@@ -4098,6 +4098,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - prediction mismatch: synth.boundary, synth.mutations
 - preferred genre: examples.book_recommendations, examples.book_rules
 - prepare_derivations: check.prepared_derivations, cli.api
+- prepared calculation: check.calculation_scope, semantics.extensions
 - primitive resolution: extract.vocabulary, synth.comparison
 - print issues: infra.output, infra.text_output
 - process group: agent.architecture_smoke, export.souffle_runtime, infra.bounded_process

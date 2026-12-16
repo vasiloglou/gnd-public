@@ -669,8 +669,10 @@ and relative-path semantics are preserved.
 
 `snapshot.evaluate(*, fact_types, max_rows=1000, unredacted=False)` returns a
 list in request order, with `fact_type` and `status`. It accepts 1–64 distinct
-names and a shared 0–10,000 row budget. It computes all structured heads on
-every call, without checking claimed rows or constraints. Complete results
+names and a shared 0–10,000 row budget. Each call evaluates the union of
+requested structured heads and their rule dependencies, including recursive
+components. It does not check claimed rows or constraints. A per-call graph walk selects relevant typed inputs. Model-wide exact and
+fixpoint dispatch and domain coverage preflight still run before rule bodies. Complete results
 have fresh `rows` (possibly empty). `protected` and `output-limit` omit
 rows and reasons. Only `unavailable` has a `reason`: `unsupported-head`,
 `incomplete-coverage`, a calculator's exact reason, `opaque-value`, or

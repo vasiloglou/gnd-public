@@ -1210,13 +1210,15 @@ def _incremental_components(model, relations, calculate, *, exact, fixpoint):
 def _python_extension_calculator(
     model: Model,
     relations: Mapping[str, _TypedRelation],
+    *,
+    heads: Collection[str] | None = None,
 ) -> _ExtensionResult:
     """Evaluate the structured rule language defined in representation-format.md."""
     if _requires_fixpoint(model) or any(
         isinstance(value, dict) and set(value) == {"$opaque"}
         for relation in relations.values() for row in relation.rows for value in row
     ):
-        return _evaluate_stratified_extensions(model, relations, exact=False)
+        return _evaluate_stratified_extensions(model, relations, heads=heads, exact=False)
     # Materialize the asserted view once. Each completed stratum then contributes
     # only its own relation. Rebuilding every prior relation for every stratum is
     # quadratic in the number of structured fact types before a single join is
@@ -1230,8 +1232,11 @@ def _python_extension_calculator(
     fact_types = ModelIndex.fact_map(model, require_id=False)
     incremental = _incremental_context(model, relations)
     current_relations = dict(relations)
+    selected = None if heads is None else set(heads)
     for component in derivation_strata(model.model_dump()):
         fact_type_id = component[0]
+        if selected is not None and fact_type_id not in selected:
+            continue
         fact_type = fact_types[fact_type_id]
         rule = fact_type["derivation_rule"]
 
@@ -2855,6 +2860,14 @@ def _opaque_cell(value: Scalar) -> bool:
     return isinstance(value, dict) and set(value) == {"$opaque"}
 
 
+def _opaque_sources(population: Population) -> set[str]:
+    """Read opaque source names from the original facts, including claims."""
+    return {
+        name for name, rows in population.facts.items()
+        if any(_opaque_cell(value) for row in rows for value in row.values())
+    }
+
+
 def _opaque_affected(model: Model, sources: set[str]) -> set[str]:
     """Heads reachable from opaque asserted sources, including recursive heads."""
     dependencies = derivation_dependencies(model.model_dump())
@@ -2870,13 +2883,15 @@ def _opaque_affected(model: Model, sources: set[str]) -> set[str]:
 
 
 def _prepare_opaque_base(
-    model: Model, base: Mapping[str, _TypedRelation]
+    model: Model, base: Mapping[str, _TypedRelation], *, population: Population | None = None
 ) -> tuple[Mapping[str, _TypedRelation], frozenset[str]]:
     """Filter opaque asserted rows once and record their dependent heads."""
     sources = {
         name for name, relation in base.items()
         if any(_opaque_cell(value) for row in relation.rows for value in row)
     }
+    if population is not None:
+        sources.update(_opaque_sources(population))
     if not sources:
         return base, frozenset()
     affected = _opaque_affected(model, sources)
@@ -2896,9 +2911,9 @@ def _prepare_opaque_base(
 
 
 def _calculate_prepared_relations(
-    model: Model, base: Mapping[str, _TypedRelation]
+    model: Model, base: Mapping[str, _TypedRelation], *, heads: Collection[str] | None = None
 ) -> Mapping[str, _TypedRelation]:
-    """Calculate every structured head from a prepared safe base without claims."""
+    """Calculate selected structured heads, or all when no selection is given."""
     calculator = (
         _exact_extension_calculator if _model_uses_exact_derivations(model)
         else _python_extension_calculator
@@ -2909,7 +2924,7 @@ def _calculate_prepared_relations(
     state_token = _incremental_state._ACTIVE.set(None)
     opaque_token = _PARTIAL_OPAQUE.set(False)
     try:
-        return calculator(model, base).extensions
+        return calculator(model, base, heads=heads).extensions
     finally:
         _PARTIAL_OPAQUE.reset(opaque_token)
         _incremental_state._ACTIVE.reset(state_token)
@@ -2922,14 +2937,7 @@ def _evaluate_derivations_dispatch(
     *,
     calculator: ExtensionCalculator = _python_extension_calculator,
 ) -> tuple[Mapping[str, _TypedRelation], list[DerivationVerdict]]:
-    opaque_sources = {
-        fact_type_id
-        for fact_type_id, rows in population.facts.items()
-        if any(
-            _opaque_cell(value)
-            for row in rows for value in row.values()
-        )
-    }
+    opaque_sources = _opaque_sources(population)
     if opaque_sources and _PARTIAL_OPAQUE.get():
         calculated = (
             _exact_extension_calculator(model, _base_relations(model, population))

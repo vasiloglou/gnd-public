@@ -11,7 +11,7 @@ from gnd.disclosure import values_allowed
 from gnd.extension_selection import extension_request
 from gnd.extensions import _base_relations, _calculate_prepared_relations, _prepare_opaque_base
 from gnd.input_policy import require_byte_bound
-from gnd.model import _derivation_dependency_closures, load_model
+from gnd.model import _derivation_dependency_closures, derivation_dependencies, load_model
 from gnd.model_index import ModelIndex
 from gnd.population import load_population
 from gnd.redaction import RedactionPolicy
@@ -22,7 +22,8 @@ class PreparedDerivations:
 
     def __init__(self, model, population, base):
         self._model = model
-        self._base, self._affected = _prepare_opaque_base(model, base)
+        self._base, self._affected = _prepare_opaque_base(model, base, population=population)
+        self._dependencies = derivation_dependencies(model.model_dump())
         self._covered = frozenset(population.covers)
         self._index = ModelIndex.for_model(model)
         self._closures = _derivation_dependency_closures(model.model_dump())
@@ -53,12 +54,29 @@ class PreparedDerivations:
                 self._model = None
                 self._base = None
                 self._affected = frozenset()
+                self._dependencies = None
                 self._index = None
                 self._closures = None
                 self._policy = None
                 self._covered = frozenset()
         finally:
             self._lock.release()
+
+    def _selection(self, requested):
+        """Close all structured dependencies once for the whole request."""
+        reachable = set()
+        pending = [head for head in requested if head in self._dependencies]
+        while pending:
+            head = pending.pop()
+            if head in reachable:
+                continue
+            reachable.add(head)
+            pending.extend(dependency for dependency in self._dependencies.get(head, ())
+                           if dependency not in reachable)
+        heads = reachable.intersection(self._dependencies)
+        base = {name: relation for name, relation in self._base.items()
+                if name in reachable}
+        return heads, base
 
     def evaluate(self, *, fact_types, max_rows=1000, unredacted=False):
         """Return bounded inferred rows in request order, without claim verdicts."""
@@ -69,7 +87,8 @@ class PreparedDerivations:
                 raise RuntimeError("prepared derivations are closed")
             requested = extension_request(fact_types, max_rows)
             raw = values_allowed(unredacted, "unredacted=True")
-            relations = _calculate_prepared_relations(self._model, self._base)
+            heads, base = self._selection(requested)
+            relations = _calculate_prepared_relations(self._model, base, heads=heads)
             unavailable = {
                 head: failure
                 for head, failure in getattr(relations, "unavailable", {}).items()

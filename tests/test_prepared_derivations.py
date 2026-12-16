@@ -234,6 +234,286 @@ def test_prepared_opaque_and_real_recursive_dispatch(tmp_path, monkeypatch):
         }]
 
 
+def test_selective_diamond_multiclause_and_full_control(tmp_path, monkeypatch):
+    model_path, population_path = _prepared_pair(tmp_path)
+    document = json.loads(model_path.read_text())
+    population = json.loads(population_path.read_text())
+    role = {"role_name": "id", "object_type": "item"}
+
+    def source(name):
+        return {"id": name, "reading": "{Item} is " + name,
+                "roles": [deepcopy(role)]}
+
+    def head(name, dependency):
+        return {"id": name, "reading": "{Item} is " + name,
+                "roles": [deepcopy(role)], "derivation": "derived",
+                "derivation_rule": {
+                    "body": [{"fact_type": dependency, "bind": {"id": "$x"}}],
+                    "head": {"id": "$x"},
+                }}
+
+    by_id = {fact["id"]: fact for fact in document["fact_types"]}
+    by_id["active"]["derivation_rule"] = {
+        "clauses": [
+            head("unused", "shared")["derivation_rule"],
+            head("unused", "extra")["derivation_rule"],
+        ]
+    }
+    by_id["eligible"]["derivation_rule"] = head("unused", "shared")["derivation_rule"]
+    document["fact_types"].extend([
+        source("extra"), source("noise"), source("empty_source"),
+        head("shared", "enabled"), head("downstream", "active"),
+        head("unused", "noise"), head("empty_head", "empty_source"),
+    ])
+    population["facts"]["enabled"].append({"id": "a"})
+    population["facts"].update({
+        "extra": [{"id": "c"}],
+        "noise": [{"id": str(i)} for i in range(200)],
+        "empty_source": [],
+    })
+    population["population"]["covers"] = list(population["facts"])
+    model_path.write_text(json.dumps(document))
+    population_path.write_text(json.dumps(population))
+    loaded_model = load_model(model_path)
+    loaded_population = load_population(population_path, model=loaded_model)
+    base = extensions._base_relations(loaded_model, loaded_population)
+    assert base["enabled"].rows == (("a",), ("b",), ("a",))
+    full = extensions._calculate_prepared_relations(loaded_model, base)
+    expected = [
+        {"fact_type": "active", "status": "complete",
+         "rows": [{"id": "a"}, {"id": "b"}, {"id": "c"}]},
+        {"fact_type": "eligible", "status": "complete",
+         "rows": [{"id": "a"}, {"id": "b"}]},
+    ]
+    for result in expected:
+        relation = full[result["fact_type"]]
+        assert [dict(zip(("id",), row, strict=True)) for row in relation.rows] == result["rows"]
+    assert full["empty_head"].rows == ()
+    assert full["downstream"].rows
+
+    calls = []
+    original = extensions._clause_bindings
+
+    def counted(rule, *args, **kwargs):
+        calls.append(tuple(atom["fact_type"] for atom in rule.get("body", ())))
+        return original(rule, *args, **kwargs)
+
+    monkeypatch.setattr(extensions, "_clause_bindings", counted)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["active", "eligible"]) == expected
+        assert calls.count(("enabled",)) == 1
+        assert ("noise",) not in calls
+        assert ("active",) not in calls
+        calls.clear()
+        assert snapshot.evaluate(fact_types=["eligible", "active"]) == expected[::-1]
+        assert calls.count(("enabled",)) == 1
+        calls.clear()
+        assert snapshot.evaluate(fact_types=["empty_head"]) == [
+            {"fact_type": "empty_head", "status": "complete", "rows": []}
+        ]
+        assert ("noise",) not in calls
+        calls.clear()
+        snapshot._dependencies["active"].remove("extra")
+        assert snapshot.evaluate(fact_types=["active"]) == [
+            {"fact_type": "active", "status": "complete",
+             "rows": [{"id": "a"}, {"id": "b"}]},
+        ]
+        snapshot._dependencies["active"].add("extra")
+        calls.clear()
+        assert snapshot.evaluate(fact_types=["active"]) == expected[:1]
+        assert ("noise",) not in calls
+
+
+def test_selective_ordinary_and_exact_rule_visits(tmp_path, monkeypatch):
+    model_path, population_path = _prepared_pair(tmp_path)
+    calls = []
+    original = extensions._clause_bindings
+
+    def counted(rule, *args, **kwargs):
+        calls.append(tuple(atom["fact_type"] for atom in rule.get("body", ())))
+        return original(rule, *args, **kwargs)
+
+    monkeypatch.setattr(extensions, "_clause_bindings", counted)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["active"])[0]["rows"] == [
+            {"id": "a"}, {"id": "b"}
+        ]
+    assert calls == [("enabled",)]
+    calls.clear()
+
+    root = Path(__file__).parent / "fixtures/fu1-term-reasons"
+    model_path = root / "models/terms.orm.yaml"
+    population_path = root / "populations/mod-zero.pop.yaml"
+    loaded_model = load_model(model_path)
+    loaded_population = load_population(population_path, model=loaded_model)
+    full = extensions._calculate_prepared_relations(
+        loaded_model, extensions._base_relations(loaded_model, loaded_population)
+    )
+    assert full.unavailable["out_mod"].reason == "term:mod-zero"
+    assert {("in_div",), ("in_hav",), ("in_mod",), ("in_sqrt",),
+            ("in_wide",)} <= set(calls)
+    calls.clear()
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["out_mod"]) == [
+            {"fact_type": "out_mod", "status": "unavailable", "reason": "term:mod-zero"}
+        ]
+    assert calls == [("in_mod",)]
+
+
+def test_selective_negated_derived_and_recursive_visits(tmp_path, monkeypatch):
+    model_path, population_path = _prepared_pair(tmp_path)
+    document = json.loads(model_path.read_text())
+    population = json.loads(population_path.read_text())
+    active = next(fact for fact in document["fact_types"] if fact["id"] == "active")
+    blocker = deepcopy(active)
+    blocker["id"] = "blocker"
+    blocker["derivation_rule"]["body"][0]["fact_type"] = "blocked_input"
+    document["fact_types"].append(blocker)
+    blocked_input = deepcopy(next(fact for fact in document["fact_types"]
+                                  if fact["id"] == "enabled"))
+    blocked_input["id"] = "blocked_input"
+    document["fact_types"].append(blocked_input)
+    active["derivation_rule"]["negate"] = [
+        {"fact_type": "blocker", "bind": {"id": "$x"}}
+    ]
+    population["facts"]["blocked_input"] = [{"id": "b"}]
+    population["population"]["covers"].append("blocked_input")
+    model_path.write_text(json.dumps(document))
+    population_path.write_text(json.dumps(population))
+    loaded_model = load_model(model_path)
+    loaded_population = load_population(population_path, model=loaded_model)
+    full = extensions._calculate_prepared_relations(
+        loaded_model, extensions._base_relations(loaded_model, loaded_population)
+    )
+    assert full["active"].rows == (("a",),)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["active"]) == [
+            {"fact_type": "active", "status": "complete", "rows": [{"id": "a"}]}
+        ]
+
+    recursive = Path(__file__).parent / "fixtures/v70-phase4"
+    document = YAML(typ="safe").load((recursive / "recursive.orm.yaml").read_text())
+    population = json.loads((recursive / "recursive.pop.json").read_text())
+    other = deepcopy(next(fact for fact in document["fact_types"]
+                          if fact["id"] == "reaches"))
+    other["id"] = "other"
+    other["derivation_rule"] = {
+        "body": [{"fact_type": "edge",
+                  "bind": {"source": "$x", "target": "$y"}}],
+        "head": {"source": "$x", "target": "$y"},
+    }
+    document["fact_types"].append(other)
+    model_path = tmp_path / "recursive.orm.json"
+    population_path = tmp_path / "recursive.pop.json"
+    model_path.write_text(json.dumps(document))
+    population["population"]["model"] = model_path.name
+    population_path.write_text(json.dumps(population))
+    loaded_model = load_model(model_path)
+    loaded_population = load_population(population_path, model=loaded_model)
+    full = extensions._calculate_prepared_relations(
+        loaded_model, extensions._base_relations(loaded_model, loaded_population)
+    )
+    assert full["other"].rows
+    calls = []
+    original = extensions._clause_bindings
+
+    def counted(rule, *args, **kwargs):
+        calls.append(tuple(atom["fact_type"] for atom in rule.get("body", ())))
+        return original(rule, *args, **kwargs)
+
+    monkeypatch.setattr(extensions, "_clause_bindings", counted)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        result = snapshot.evaluate(fact_types=["reaches"])
+    assert result[0]["rows"] == [
+        dict(zip(("source", "target"), row, strict=True))
+        for row in full["reaches"].rows
+    ]
+    assert set(calls) == {("edge",), ("edge", "reaches")}
+    assert calls.count(("edge",)) == 1
+
+
+def test_selective_domain_zero_and_model_wide_exact(tmp_path, monkeypatch):
+    numeric = Path(__file__).parent / "fixtures/exact-numeric/count.orm.yaml"
+    document = YAML(typ="safe").load(numeric.read_text())
+    rule = document["fact_types"][-1]["derivation_rule"]
+    rule["aggregate"]["domain"] = rule["body"].pop(0)
+    model_path = tmp_path / "count.orm.json"
+    population_path = tmp_path / "count.pop.json"
+    model_path.write_text(json.dumps(document))
+    population_path.write_text(json.dumps({
+        "population": {"model": model_path.name, "source": "fixture",
+                       "covers": ["catalogue", "reading"]},
+        "facts": {
+            "catalogue": [{"id": "a"}, {"id": "b"}, {"id": "b"}],
+            "reading": [{"id": "b", "amount": 1},
+                        {"id": "b", "amount": 2},
+                        {"id": "b", "amount": 2}],
+        },
+    }))
+    loaded_model = load_model(model_path)
+    loaded_population = load_population(population_path, model=loaded_model)
+    full = extensions._calculate_prepared_relations(
+        loaded_model, extensions._base_relations(loaded_model, loaded_population)
+    )
+    assert full["reading_count"].rows == (("a", 0), ("b", 2))
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["reading_count"]) == [{
+            "fact_type": "reading_count", "status": "complete",
+            "rows": [{"id": "a", "n": 0}, {"id": "b", "n": 2}],
+        }]
+
+    root = Path(__file__).parent / "fixtures/fu1-term-reasons"
+    document = YAML(typ="safe").load((root / "models/terms.orm.yaml").read_text())
+    ordinary = deepcopy(next(fact for fact in document["fact_types"]
+                             if fact["id"] == "out_mod"))
+    ordinary["id"] = "ordinary"
+    ordinary["roles"] = [deepcopy(ordinary["roles"][0])]
+    ordinary["reading"] = "{Ticket} is ordinary"
+    ordinary["derivation_rule"]["head"] = {"ticket": "$ticket"}
+    document["fact_types"].append(ordinary)
+    population = YAML(typ="safe").load(
+        (root / "populations/mod-zero.pop.yaml").read_text()
+    )
+    model_path = tmp_path / "terms.orm.json"
+    population_path = tmp_path / "terms.pop.json"
+    model_path.write_text(json.dumps(document))
+    population["population"]["model"] = model_path.name
+    population_path.write_text(json.dumps(population))
+    calls = []
+    original = extensions._exact_extension_calculator
+
+    def counted(*args, **kwargs):
+        calls.append(kwargs.get("heads"))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(extensions, "_exact_extension_calculator", counted)
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["ordinary"])[0]["status"] == "complete"
+    assert len(calls) == 1
+    assert calls[0] == {"ordinary"}
+
+
+def test_opaque_claim_source_matches_full_dispatch(tmp_path):
+    model_path, population_path = _prepared_pair(
+        tmp_path, claim=({"$opaque": "private"},)
+    )
+    loaded_model = load_model(model_path)
+    loaded_population = load_population(population_path, model=loaded_model)
+    full, verdicts = extensions._evaluate_derivations_dispatch(
+        loaded_model, loaded_population
+    )
+    assert "active" not in full
+    assert full["eligible"].rows == (("a",), ("b",))
+    assert next(verdict for verdict in verdicts
+                if verdict.fact_type == "active").reason_code == "opaque-value"
+    with api.prepare_derivations(model_path, population_path) as snapshot:
+        assert snapshot.evaluate(fact_types=["active", "eligible"]) == [
+            {"fact_type": "active", "status": "unavailable", "reason": "opaque-value"},
+            {"fact_type": "eligible", "status": "complete",
+             "rows": [{"id": "a"}, {"id": "b"}]},
+        ]
+
+
 def test_prepared_refuses_reference_model(tmp_path):
     reference = Path(__file__).parent / "fixtures/mc1-includes/project.orm.yaml"
     with pytest.raises(ValueError, match="standalone model"):
@@ -271,7 +551,7 @@ def test_prepared_busy_close_failure_and_invalid_requests(tmp_path, monkeypatch)
             snapshot.evaluate(fact_types=names, max_rows=cap)
     from gnd import prepared_derivations as service
     original = service._calculate_prepared_relations
-    def reentrant(*args):
+    def reentrant(*args, **kwargs):
         with pytest.raises(RuntimeError, match="busy"):
             snapshot.evaluate(fact_types=["active"])
         with pytest.raises(RuntimeError, match="busy"):
@@ -296,10 +576,10 @@ def test_prepared_ignores_borrowed_calculation_context(tmp_path, monkeypatch):
     from gnd import extension_preparation, incremental_state
     snapshot = api.prepare_derivations(model, population)
     original = extensions._python_extension_calculator
-    def checked(*args):
+    def checked(*args, **kwargs):
         assert extension_preparation.current_scope() is None
         assert incremental_state._ACTIVE.get() is None
-        return original(*args)
+        return original(*args, **kwargs)
     monkeypatch.setattr(extensions, "_python_extension_calculator", checked)
     with extension_preparation.calculation_scope(object(), object()) as borrowed:
         token = incremental_state._ACTIVE.set(object())
@@ -319,10 +599,10 @@ def test_prepared_refuses_other_thread_without_waiting(tmp_path, monkeypatch):
     original = service._calculate_prepared_relations
     entered, release = Event(), Event()
     result = []
-    def blocked(*args):
+    def blocked(*args, **kwargs):
         entered.set()
         assert release.wait(timeout=5)
-        return original(*args)
+        return original(*args, **kwargs)
     monkeypatch.setattr(service, "_calculate_prepared_relations", blocked)
     thread = Thread(target=lambda: result.extend(snapshot.evaluate(fact_types=["active"])))
     thread.start()

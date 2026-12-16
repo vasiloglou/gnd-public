@@ -630,14 +630,14 @@ RF3 shared dependency home; algorithms retain predecessor semantics.
 | `DerivationVerdict` | class(BaseModel) | 107 | One alethic comparison obligation for one derived fact type. |
 | `JoinDisconnectedError` | class(Exception) | 163 | The referenced fact types cannot be chained through shared anchor object |
 | `RelationUnavailable` | class | 280 | (no docstring) |
-| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2193 | Canonical parity envelope for exact relations and unavailability. |
-| `DynamicRefreshWork` | class | 2229 | (no docstring) |
-| `StructuredExtensionView` | class | 2259 | (no docstring) |
-| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2317 | Compute all structured rows or selectively refresh named strata. |
-| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2575 | Compare one population's claims with another population's extension. |
-| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2746 | (no docstring) |
-| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2773 | (no docstring) |
-| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3226 | Validated effective facts for applicability, using the checker policies. |
+| `exact_extension_envelope(model, population) -> dict[str, Any]` | function | 2198 | Canonical parity envelope for exact relations and unavailability. |
+| `DynamicRefreshWork` | class | 2234 | (no docstring) |
+| `StructuredExtensionView` | class | 2264 | (no docstring) |
+| `structured_extension_view(model, population, *, previous, previous_unavailable, previous_possible, …` | function | 2322 | Compute all structured rows or selectively refresh named strata. |
+| `derivation_claims_against(model, claimed, computed_from) -> list[DerivationVerdict]` | function | 2580 | Compare one population's claims with another population's extension. |
+| `evaluate_derivations_legacy(model, population, *, calculator) -> tuple[Mapping[str, _TypedRelation]…` | function | 2751 | (no docstring) |
+| `constraint_view_legacy(model, population, extensions) -> _RuledFactView` | function | 2778 | (no docstring) |
+| `effective_view(model, population) -> Population \| _RuledFactView` | function | 3234 | Validated effective facts for applicability, using the checker policies. |
 
 ## gnd.extraction_scope — `src/gnd/extraction_scope.py`
 Components: model.extraction_scope
@@ -1006,9 +1006,9 @@ One privately owned model and population evaluation snapshot.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `PreparedDerivations` | class | 20 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 46 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 63 | Return bounded inferred rows in request order, without claim verdicts. |
-| `prepare_derivations(model, population, *, max_input_bytes)` | function | 116 | Open two paths once. The population bound never raises the model cap. |
+| `PreparedDerivations.close(self)` | method | 47 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 81 | Return bounded inferred rows in request order, without claim verdicts. |
+| `prepare_derivations(model, population, *, max_input_bytes)` | function | 135 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

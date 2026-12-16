@@ -1,0 +1,63 @@
+{
+  "base": "8f6f7c1ea250f46bc977627f63a80c0e1e39afdd",
+  "candidate": "f62b2fe2309e22773d215f75893c5e17216ca1bc",
+  "original_sha256": "c3dadaeb607bda0c9fb548d454cb629c9c541fb03ee5ce561c859a29f3789349",
+  "estimate_sha256": "c3dadaeb607bda0c9fb548d454cb629c9c541fb03ee5ce561c859a29f3789349",
+  "approval": "083f07037c7684d5a8fdd52f6f0f05926b41044575b5cd355132918512711d29",
+  "paths": [
+    {
+      "path": "dev/components/modules/tools.md",
+      "category": "generated",
+      "added": 37,
+      "removed": 0
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "category": "source",
+      "added": 32,
+      "removed": 0
+    },
+    {
+      "path": "docs/release-notes.md",
+      "category": "source",
+      "added": 10,
+      "removed": 0
+    },
+    {
+      "path": "examples/prepared_derivations.py",
+      "category": "source",
+      "added": 32,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_prepared_derivations.py",
+      "category": "tests",
+      "added": 197,
+      "removed": 0
+    },
+    {
+      "path": "tools/measure_prepared_derivations.py",
+      "category": "source",
+      "added": 728,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      400,
+      900
+    ],
+    "tests": [
+      75,
+      240
+    ],
+    "fixtures": [
+      0,
+      20
+    ],
+    "generated": [
+      0,
+      100
+    ]
+  }
+}

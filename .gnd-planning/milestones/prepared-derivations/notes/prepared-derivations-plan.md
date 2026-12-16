@@ -1,6 +1,6 @@
 # Prepared Python derivations
 
-Draft r1 · December 15, 2026 · 4 phases · [Series](../README.md) · [First spec](phase-1-spec.md). Review has not run because no panel was selected for this planning request. Owner rulings pending. `auto=false`.
+Revision 2 · December 15, 2026 · 4 phases · [Series](../README.md) · [First spec](phase-1-spec.md). [Plan review](reviews/plan-r1/FINDINGS.md) covers r1 with the driver declaration at a93ba742. The following repairs have no later review. See [delegation](auto-intake.md).
 
 Validate one population once and answer many questions with the reference evaluator. Completion requires a bounded loader, an isolated snapshot, observable pruning of unrelated work and an end-to-end comparison against the current single-question workflow.
 
@@ -19,6 +19,12 @@ Propose a context-managed `api.prepare_derivations(model, population, *, max_inp
 Keep private immutable data or equivalent exclusive ownership. Build the typed base once, retain physical multiplicity and coverage, never expose a mutable cache. Discard request-local intermediates on failure. Avoid repeated full population hashing by construction, never by weakening a public marker check. The first iteration needs no derived-result cache across calls. Preserve the broader dispatch semantics and measure setup costs separately. Take result limits and disclosure behavior from the [existing selection tests](../../../../tests/test_checked_extensions.py).
 
 Compute the transitive union of dependencies from every clause, including negated and aggregate-domain atoms. Include whole strongly connected components (SCCs) in dependency order. Asserted leaves alone cannot identify the intermediate heads to run. Reuse the existing legacy, exact and fixpoint logic, including global dispatch selection. Compare against fresh full dispatch on the identical model. Treat inaccessible or ambiguous inputs conservatively. Preserve reasons without returning bindings. Document any wider validation performed before pruning.
+
+### Decisions after plan review (r1)
+
+Accept only str or text PathLike paths. Reject live objects before opening either file. Only population reads use max_input_bytes (None selects C1 defaults). Keep the model cap. At open verify matches_validation_marker once and retain privately owned base relations. Add a relation-level calculation function in extensions.py using the model-wide choice of ordinary, exact or stratified calculator. Follow default full dispatch for opaque inputs, including filtering dependent heads. Count reads while replacing both files after opening. Test default, oversize and raised limits through prepare_derivations too.
+
+Return a list of dicts with fact_type and status. Apply disclosure per request. In order, unknown or nonstructured heads are unavailable (reason unsupported-head), protected heads are protected, incomplete closure or uncovered leaves are unavailable (incomplete-coverage), then honor relation unavailability (copy its reason only), opaque or possible data (opaque-value) and missing relations (missing-relation). Above the remaining budget return output-limit without spending it. Only complete results include rows, possibly empty. Only unavailable results include reason. Derive expected reasons independently from full relations, affected opaque heads and coverage. Test an unclaimed computed head, uncovered leaf and exact term failure. Claim verdicts cannot supply availability.
 
 ## 3. Dependencies and artifact homes
 
@@ -42,6 +48,10 @@ Phases are sequential within this plan. Each row owns its named criterion and th
 Use a deterministic mix of 200 heads over the shared base. Propose 60 joins and projections, 40 anti-joins, 40 ordered filters, 30 aggregates, 20 exact arithmetic cases and 10 recursive queries. Count each question in one primary group. Include overlap, selective and nonselective joins, skew, empty answers and shared lower strata. Keep a common-core cohort for all engines, with independent expected answers and no case selection based on timings. Limit public answers to fit the same per-batch budget. Test overflow separately.
 
 On a fixed host, including beast-3 for heavy work, preselect a stratified 20-question timing subset in the same proportions. Run 5 alternating paired repetitions at small scale and 3 on the large population. Compare repeated loading per question, full combined evaluation, prepared singletons and prepared batches on the same 20. Separately execute all 200 on the prepared and combined paths, and compare every result with its individually compiled reference at least once. The result of a 20-question comparison must never be labelled a measured 200-question baseline. At the reported 25 seconds per question, one cold reference sweep and 60 timed cold calls would take about 108 minutes on one worker. Propose a four-hour total limit for the large run. Stop and report missing evidence if exhausted. Freeze the seed, scale, hardware, concurrency, repetitions and resource budget before the first run. No tuning on the final comparison set.
+
+### Comparison protocol (r1)
+
+Time the fixed 20 first. Use one single-question model per cold call and a combined model with exactly the same questions and prerequisites for each other arm. Cold and full combined use load_model, load_population, typed base construction, full relation calculation and bounded projection per model. Prepared arms open prepare_derivations once per repetition and call evaluate individually or in batches. Include setup, projection and teardown. Exclude constraints and claim comparisons throughout. Use full dispatch separately for parity. Pass 64 MiB explicitly for large populations in all arms and the runnable example. Freeze maximum join fanout and recursion depth. Budget 260 cold calls and all combined and prepared calls under one four-hour deadline. Exhaustion leaves C4 pending even if timings succeed.
 
 ## 5. Documentation and compatibility
 
@@ -76,8 +86,12 @@ Close requires C1–C4, the evidence and separate ruling in §8, and a recorded 
 
 dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4"],"questions":["Which workloads fit one validated model and what speed did they achieve?"],"requirements":{"exit":"uv run pytest -q tests/test_prepared_derivations.py tests/test_population_load.py tests/test_rf7_input_policy.py tests/test_rf7_consumers.py tests/test_checked_extensions.py tests/test_incremental_extensions.py --tb=short","lint":"uv run ruff check"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
 
-## 10. Open owner decisions
+## 10. Decisions for the plan gate
 
 1. Accept one model with many questions first, or require independently compiled models on the first release? The latter needs a separate validation-equivalence design.
 2. Accept the proposed row limits and strict coverage, or design a bounded streaming API now?
 3. Approve the scale budget at C4 and the relative timing criterion, or set a stronger target before measurement?
+
+dvt-plan-review {"driver":"codex"}
+
+dvt-mvp {"version":1,"core":["phase-1"],"outcome":"Load 10485761 bytes of valid population JSON with an explicit bound and retain default refusal.","requirement":"C1","command":"uv run pytest -q tests/test_prepared_derivations.py::test_raised_json_limit --tb=short","expected":"1 passed","checkpoint":"Show default refusal, exact-bound success and default refusal again before C2."}

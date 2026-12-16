@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "reason": "Selective traversal over dependency metadata and relevant typed inputs. Keep exact counts without new model allowances.",
+ "predecessor": "tests/fixtures/prepared_derivations/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "66ca2bed7810cf7f736e8e4240cdfe7b96b5ea36ebc7197d92b81aa49e186692",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/extensions.py",
+   "_calculate_prepared_relations",
+   "Collection[str]",
+   1
+  ],
+  [
+   "src/gnd/extensions.py",
+   "_opaque_sources",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/extensions.py",
+   "_python_extension_calculator",
+   "Collection[str]",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "_selection",
+   "self._dependencies.get(head, ())",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9959,
+ "result_occurrences": 12333
+}

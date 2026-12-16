@@ -1,0 +1,36 @@
+{
+  "artifact_reads": [
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md"
+    },
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md"
+    },
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/close-delta.md"
+    }
+  ],
+  "concerns": [
+    {
+      "concern_id": "PD-CLOSE-01",
+      "evidence": [
+        {
+          "artifact_path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md",
+          "location": "Latency and memory, lines 31-42",
+          "observation": "The section states verbatim: \"RSS is the cumulative high-water mark of the timing process at sampling, in MiB. It includes earlier arms and excludes the later reference workers.\" Yet the per-arm table reports \"Peak RSS observed, MiB\" as 86.6 on all four small rows and 1926.8 on all four large rows (lines 35-42). In the cited raw evidence (large.json samples[0..3]), repetition 0 runs cold first, and cold alone had already reached 2020442112 bytes (1926.8 MiB) before combined or either prepared arm ran; because ru_maxrss is monotonic, the later three rows inherit cold's watermark rather than observing their own peak. In small.json the watermark rises from 89030656 (cold) to 90669056 (combined) to 90750976 (prepared_singles) and then stays flat. close-delta.md line 40 explicitly asks reviewers to check \"the meaning of the memory measurements\". Discriminating legal input: run the same frozen 620,000-row 20-question workload with arm order rotated so prepared_batch runs first in repetition 0 (or sample each arm in a fresh single process). prepared_batch loads one 31.7 MB population and only reachable base relations, so its own process peak is far below 1926.8 MiB, yet the current cumulative per-arm column still prints 1926.8 MiB whenever cold ran earlier."
+        }
+      ],
+      "recommendation": "Either measure peak RSS for each arm in its own fresh process, or report the single cumulative process high-water mark once per corpus outside the per-arm table (with a note that cold dominated it), so the C4 memory evidence does not attribute repeated-loading memory to prepared arms.",
+      "relevance": "hardening",
+      "severity": "low",
+      "title": "Per-arm Peak RSS column repeats cold's cumulative process watermark"
+    }
+  ],
+  "disposition": "revise",
+  "reviewer_id": "kimi",
+  "schema_version": 2,
+  "summary": "All three artifact digests matched. C1 through C4 are demonstrated within the stated boundaries: C1 covers path/bytes/regular-file reads at N-1/N/N+1 for JSON and YAML, >10 MiB refusal/acceptance/restored refusal, invalid bounds before I/O, and unchanged CLI/Ossie defaults; C2 proves one load, validation, marker check and typed base across 100 calls, output deep-copy isolation and file replacement; C3 proves diamond/shared-prerequisite reuse, edge-mutation failure, exact/fixpoint/model-wide-exact dispatch, domain counts, per-call disclosure/protection ordering, budget non-spending and opaque-claim parity; C4 meets the pre-registered timing criterion on the fixed 20 (0.0570s vs 0.5922s small, 3.1160s vs 51.7966s large) with all 200 answers matching across all five 200-head paths at both scales (identical digest 06c7edd0... verified in small.json and large.json, tool/lock/raw-sample/Ruff-baseline hashes verified). No blocking defect found; two non-blocking evidence-reporting concerns remain around per-arm RSS attribution and what work the timed 20-head batch actually prunes."
+}

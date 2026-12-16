@@ -1,0 +1,63 @@
+{
+  "base": "fd1d6a3fb92f9d26878524710409713cd9989b84",
+  "candidate": "96dcd22a6e2718fe201b9628e1464f53bb2d7d54",
+  "original_sha256": "c74b42d6d9626eb519e182fb2ca08d832145ba61512d84ff0245006e98101e8f",
+  "estimate_sha256": "c74b42d6d9626eb519e182fb2ca08d832145ba61512d84ff0245006e98101e8f",
+  "approval": "17796b7dd2e32d27d553c552cd15cf48944f2725261a3a7778fd8d2b7e417b48",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 5,
+      "removed": 5
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 3,
+      "removed": 3
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "category": "source",
+      "added": 23,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/population.py",
+      "category": "source",
+      "added": 76,
+      "removed": 22
+    },
+    {
+      "path": "tests/fixtures/population_bounds/README.md",
+      "category": "fixtures",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "tests/test_prepared_derivations.py",
+      "category": "tests",
+      "added": 371,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      45,
+      75
+    ],
+    "tests": [
+      150,
+      220
+    ],
+    "fixtures": [
+      10,
+      25
+    ],
+    "generated": [
+      0,
+      100
+    ]
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "run_sha256": "e2f991232b6fae4b0365a02ef59468e62d3c3419de758894b3d4ed69ca43a161",
+  "summary": "Four complete opinions. Codex approved. Qwen, Kimi and GLM requested revisions. The timing comparison and the source of per-head reasons need concrete tests. Claude and Gemini exited nonzero.",
+  "agreed_concerns": [
+    {
+      "title": "Define extension status and reason precedence",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "unavailable-reason-oracle"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-no-truncation-contradicts-borrowed-limit-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ],
+      "group_id": "G1",
+      "severity": "high",
+      "summary": "Specify projection from relations, coverage, disclosure and budget. Compare against full calculation on the same model and test a derived head without a claim."
+    },
+    {
+      "title": "Bound the population on every path",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "prepared-api-bound-default"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "snapshot-object-input-isolation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-default-bound-rejects-flagship-population"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-max-input-bytes-scope-across-both-inputs"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "group_id": "G2",
+      "severity": "high",
+      "summary": "Accept only paths. Use the population default for None and pass an explicit raised population limit for large runs. Retain model limits and reject live objects before opening either path."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "c2-post-open-mutation-observation"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "c4-control-work-equivalence"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "prepared-base-dispatch-seam"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "c4-large-run-budget-margin"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Compare the same questions and operations",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c4-control-work-equivalence"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F1",
+      "rank": 1,
+      "action": "Pin one model per question for the cold control and a combined model for the same cohort in the other three arms. Exclude checker and claim work from every timing.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c4-control-work-equivalence",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Define extension status and reason precedence",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "unavailable-reason-oracle"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-no-truncation-contradicts-borrowed-limit-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ],
+      "fix_id": "F2",
+      "rank": 2,
+      "action": "Specify projection from relations, coverage, disclosure and budget. Compare against full calculation on the same model and test a derived head without a claim.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "unavailable-reason-oracle",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-no-truncation-contradicts-borrowed-limit-semantics",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bound the population on every path",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "prepared-api-bound-default"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "snapshot-object-input-isolation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-default-bound-rejects-flagship-population"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-max-input-bytes-scope-across-both-inputs"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi",
+        "glm"
+      ],
+      "fix_id": "F3",
+      "rank": 3,
+      "action": "Accept only paths. Use the population default for None and pass an explicit raised population limit for large runs. Retain model limits and reject live objects before opening either path.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "prepared-api-bound-default",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "snapshot-object-input-isolation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-default-bound-rejects-flagship-population",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pd-plan-max-input-bytes-scope-across-both-inputs",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Observe source replacement",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c2-post-open-mutation-observation"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F4",
+      "rank": 4,
+      "action": "Overwrite or remove both source files and count reads across subsequent requests.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c2-post-open-mutation-observation",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Reuse the typed base below dispatch",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "prepared-base-dispatch-seam"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F5",
+      "rank": 5,
+      "action": "Prepare private relations once and keep model-wide routing while evaluating the requested components.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "prepared-base-dispatch-seam",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Account for all benchmark arms",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c4-large-run-budget-margin"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F6",
+      "rank": 6,
+      "action": "Freeze fanout and run the timed cohort before the remaining parity sweep under one deadline. Report missing evidence if the deadline expires.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c4-large-run-budget-margin",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

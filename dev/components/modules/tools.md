@@ -350,6 +350,43 @@ IE0: full-evaluation differential baseline; no runtime optimization.
 | `validate_evidence(document)` | function | 530 | (no docstring) |
 | `main(argv) -> int` | function | 579 | (no docstring) |
 
+## tools.measure_prepared_derivations — `tools/measure_prepared_derivations.py`
+Components: unassigned
+Reproducible synthetic comparison for prepared derivations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `encoded(value)` | function | 45 | (no docstring) |
+| `digest(value)` | function | 49 | (no docstring) |
+| `role(object_type, name)` | function | 53 | (no docstring) |
+| `fact(name, reading, roles, rule)` | function | 57 | (no docstring) |
+| `atom(name, **bindings)` | function | 64 | (no docstring) |
+| `head_name(family, index)` | function | 68 | (no docstring) |
+| `question(family, index)` | function | 72 | (no docstring) |
+| `base_facts()` | function | 148 | (no docstring) |
+| `prerequisites()` | function | 165 | (no docstring) |
+| `heads()` | function | 183 | (no docstring) |
+| `timed_heads()` | function | 187 | (no docstring) |
+| `model_document(selected)` | function | 191 | (no docstring) |
+| `population_document(total)` | function | 223 | (no docstring) |
+| `expected_answers(population)` | function | 264 | (no docstring) |
+| `typed_key(value)` | function | 322 | (no docstring) |
+| `answer_digest(items)` | function | 330 | (no docstring) |
+| `ComparisonError` | class(AssertionError) | 336 | (no docstring) |
+| `compare(actual, selected, expected)` | function | 342 | (no docstring) |
+| `project_relations(relations, selected, max_rows)` | function | 360 | Apply one ordered row budget to complete synthetic relations. |
+| `full_answers(model_path, population_path, selected)` | function | 395 | (no docstring) |
+| `dispatch_answers(model_path, population_path, selected)` | function | 403 | (no docstring) |
+| `timed_full(model_path, population_path, selected)` | function | 422 | (no docstring) |
+| `timed_prepared(model_path, population_path, selected, batch)` | function | 438 | (no docstring) |
+| `arm_run(arm, paths, population_path, selected, expected)` | function | 464 | (no docstring) |
+| `reference_job(arguments)` | function | 497 | (no docstring) |
+| `nearest_p95(samples)` | function | 502 | (no docstring) |
+| `summarize(samples, repetitions)` | function | 507 | (no docstring) |
+| `os_cpu_count()` | function | 552 | (no docstring) |
+| `run(scale, output)` | function | 557 | (no docstring) |
+| `main(argv)` | function | 705 | (no docstring) |
+
 ## tools.measure_pyrel_applications — `tools/measure_pyrel_applications.py`
 Components: unassigned
 Execute the frozen application corpus through public standalone PyRel exports.

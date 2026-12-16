@@ -1,0 +1,67 @@
+{
+  "base": "b40431aa",
+  "base_commit": "b40431aa20778abf21faf29636b545ec71ef21cd",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T03:32:25.877094+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/reviews/phase-4-r2/diff.patch",
+      "sha256": "7b1bfee8a7e8a75038339a741e8e2a0281d2acb6396d17cf1abbb7b9dd305341"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/baseline.txt",
+      "sha256": "7fc755fadc1b31a6696b8ed57c69d2bfc37f5457735c8fcfae31fcbd7bba97d5"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-4-gate.md",
+      "sha256": "083f07037c7684d5a8fdd52f6f0f05926b41044575b5cd355132918512711d29"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-4-spec.md",
+      "sha256": "c3dadaeb607bda0c9fb548d454cb629c9c541fb03ee5ce561c859a29f3789349"
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "sha256": "f5001808841d3e0291505a795ab61a56d601d69952fbbb8556a4eb3e1ab18c4e"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "2006f90692926307ea01af6392c7e0ade7ee82c611f6bfa60ba3468cd116c965"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "sha256": "e4bbabdfb54434390f161f46260ac2c6d82df2e2389c86d75fdd27a104eb98b2"
+    },
+    {
+      "path": "tests/test_prepared_derivations.py",
+      "sha256": "cc7973908f03cab35521732ae40003b0582e2f79ec56f690c39129b619fdf328"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-4-progress.md",
+      "sha256": "9995d86c88ecb18a6b65842670625342acb9a6059a37bf43d41c11cf5234af28"
+    },
+    {
+      "path": "examples/prepared_derivations.py",
+      "sha256": "509f2db3fa42787f4b23afa5cbcbd5ca76ae005f7a084cb026d834b7b1f13519"
+    },
+    {
+      "path": "tools/measure_prepared_derivations.py",
+      "sha256": "5be6b2a9d88595fd2be4faac9d169024cb89a20e35fcb681b2e634b932ba439e"
+    }
+  ],
+  "head": "8f6f7c1ea250f46bc977627f63a80c0e1e39afdd",
+  "left_out": [],
+  "notes": [
+    "new: .gnd-planning/milestones/prepared-derivations/notes/phase-4-progress.md (not tracked yet, so not in the diff: read it whole)",
+    "new: examples/prepared_derivations.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tools/measure_prepared_derivations.py (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the frozen phase 4 comparison code and examples for semantic and timing parity, workload correctness, fairness of single and combined models, reporting and oracle coverage. The results table is generated only after review. Prioritize actionable fixes. Concise findings with stable IDs.",
+  "subject": "phase",
+  "version": 1
+}

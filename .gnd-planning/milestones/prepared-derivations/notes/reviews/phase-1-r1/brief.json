@@ -1,0 +1,63 @@
+{
+  "base": "0aa86b90",
+  "base_commit": "0aa86b9040e7e06c228ab30d27c66efd5aa68515",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T01:16:17.929281+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "dfca10a0e5c8e8d1da3568e2d906041aa171deb607a083401614b92d9c342f04"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-1/baseline.txt",
+      "sha256": "391b4968c644cb65e38478574b756f62fd26db405a000399105cce72841e2ba8"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-1/range.txt",
+      "sha256": "bca3e1a919a43cea11937e16b6d0e47b3097548fd2ff08e8e0d1b3540292c859"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/auto-intake.md",
+      "sha256": "a4ae956faf6c6db67ac254c398984f8d1ae9a8a2b9e8f8ef41da56cfcd26b180"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-1-gate.md",
+      "sha256": "17796b7dd2e32d27d553c552cd15cf48944f2725261a3a7778fd8d2b7e417b48"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-1-spec.md",
+      "sha256": "c74b42d6d9626eb519e182fb2ca08d832145ba61512d84ff0245006e98101e8f"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "e11b053faec610eba39e9ae2a81ee1c0db2f549f31f71979294f700e99846e30"
+    },
+    {
+      "path": "src/gnd/population.py",
+      "sha256": "d38f16fc7299985a7d56a1a2de2adedcbfdd50f2df84957be01539d1dbd154d8"
+    },
+    {
+      "path": "tests/fixtures/population_bounds/README.md",
+      "sha256": "002233fc1289b5d629a257226b23998324e7524264c224d6dca5a8fc9316493c"
+    },
+    {
+      "path": "tests/fixtures/population_bounds/expected.json",
+      "sha256": "230111c130628d1408f4bd3fcc8d4d1e5a84e95e85774c3d4003d5ec1ed5a3ce"
+    },
+    {
+      "path": "tests/test_prepared_derivations.py",
+      "sha256": "101b568dd52ef061fd332d5cdf2dd8c016789b6cd606579b004ac2f160e67e9d"
+    }
+  ],
+  "head": "de6b63b68854008f5e032293f769db0c15e06226",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the population byte limit preserve default behavior, guards and failure ordering across all routes? The decoder-default regression currently sets the internal cap below schema size and requires correction. Check all other behavior independently.",
+  "subject": "phase",
+  "version": 1
+}

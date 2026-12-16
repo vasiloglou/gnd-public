@@ -1,0 +1,2 @@
+capability: src/gnd/prepared_derivations.py:PreparedDerivations.evaluate matches infra.verdict_prose / src/gnd/verbalize.py:no_joined_rows_message (evaluate, row, verdict). Record reuse/adapt/reject.
+changed against 44ff7197 (44ff719): 20 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

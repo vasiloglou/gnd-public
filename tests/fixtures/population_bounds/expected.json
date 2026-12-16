@@ -1,0 +1,7 @@
+{
+  "encoded": {"N-1": "PopulationLoadError", "N": "accept", "N+1": "accept"},
+  "large": {"default": "PopulationLoadError", "10485761": "accept", "268435456": "accept", "cli_exit": 3},
+  "invalid_options": [0, -1, true, false, 1.5, "100", 268435457],
+  "invalid_option_error": "ValueError",
+  "growth": {"read_at_most": "limit+1", "result": "PopulationLoadError"}
+}

@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T00:40:04.594830+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md",
+      "sha256": "ffe0afcb6e0bfd9f83d979c2777abcb462c553152339ab7bc7bc583612325891"
+    }
+  ],
+  "head": "b6e27ecb196ba81c736c9bd147e566d544991f79",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase meet its stated result, preserve reference semantics and prove the timing comparison on equivalent inputs?",
+  "subject": "plan",
+  "version": 1
+}

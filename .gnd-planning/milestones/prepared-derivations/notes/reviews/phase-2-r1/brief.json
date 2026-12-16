@@ -1,0 +1,77 @@
+{
+  "base": "d868fa94",
+  "base_commit": "d868fa94c24b7df379762b8395aad5c6e014619f",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T01:49:14.932496+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "21f9dbf2c7f8a5686396c0febf8614cc393543f713fb4d69900321150c4323ce"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-2/baseline.txt",
+      "sha256": "7fc755fadc1b31a6696b8ed57c69d2bfc37f5457735c8fcfae31fcbd7bba97d5"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-2-gate.md",
+      "sha256": "ced0266b269ed27021f74fd0b2d20a209bf661ae4747898640c8b07e2d95dc5f"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-2-spec.md",
+      "sha256": "36bd1fe3515240225cee58c25a1f0e59c40f954b33d701b4cf33f85ce13c728b"
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "sha256": "d4abf33537df01d8301a55fcfd8f952ccadf64d71492aa8e71b8f596bcf48b85"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "6ef35900ef81f79ec707b0ed7a73436050779c1a07f9553a3ab1eaf8fea64c2e"
+    },
+    {
+      "path": "src/gnd/api.py",
+      "sha256": "cbb7a22853f0882cd2190d3af4418d3d62a4a46aa249bf84bfe2fe3a26fa6b84"
+    },
+    {
+      "path": "src/gnd/disclosure.py",
+      "sha256": "48a26e0f53a488245ccbd1ed0e0212d51c011b501b69541d6cd099922125873a"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "ec9ce269291434211fc9c57a9a479e8a902fe02a1725f8c9c3ee1dfdacc569a6"
+    },
+    {
+      "path": "tests/test_prepared_derivations.py",
+      "sha256": "a8cbddf771d1c8e58c85b09a5b084dbd1864b652b21e250d605f30ad4e70a5b5"
+    },
+    {
+      "path": "tests/test_public_api.py",
+      "sha256": "849ae232a94480bd9bd103562baa98bf6d83417414ba42c584a4ed1b925ed6ea"
+    },
+    {
+      "path": "tests/test_v61_phase2_api.py",
+      "sha256": "5e2002d1b69c61431bf388f6efc6d46e2b3163db6de1e548baf4f36f05b0a890"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "a306f2afea84b15132f5050fee913174dcb52f406eccaf6d92eb49131ed07ece"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "efeb89c2a0c727b3b0d267c2d243a4022119b853c33b7ce705e6f8025b506317"
+    }
+  ],
+  "head": "70b4cb1ed3c8843c990e01a241a121a96cea8ad9",
+  "left_out": [],
+  "notes": [
+    "new: src/gnd/prepared_derivations.py (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Does this API preserve result and disclosure policy and avoid repeated validation, hashing, and base construction? Check lifetime, references, exact and opaque outcomes, with novel discriminating inputs. The current opaque fixture fails schema validation. Look for any independent failures.",
+  "subject": "phase",
+  "version": 1
+}

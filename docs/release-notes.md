@@ -8,6 +8,16 @@ tag only and is not published on the package index. Releases follow the [release
 procedure](releasing.md). Changes on `main` after a release are listed in an
 `Unreleased:` section until the next one.
 
+## Unreleased
+
+A [batch example](../examples/prepared_derivations.py) shows how to query up to
+64 derived heads per call from one prepared model and population. The
+[Python API reference](reference/python-api.md#reusing-one-validated-pair-for-derivations)
+links the reproducible synthetic comparison at 6,200 and 620,000 asserted
+rows. Its timing and correctness evidence applies to that workload only.
+The reference labels whole-pipeline and evaluate-call p95 values separately.
+A separate fixture checks arithmetic overflow refusal.
+
 ## 0.7.4 (tagged 2026-12-15, not published on PyPI)
 
 Start with the questions a model must answer. The catalogue and needs

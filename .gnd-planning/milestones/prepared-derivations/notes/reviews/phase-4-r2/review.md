@@ -1,0 +1,47 @@
+# Phase 4 frozen comparison — review
+
+Static review only; nothing in this packet was executed (no checkout, no `gnd` import, no runs of the tiny tests or the small/large measurements). Line numbers for `tools/measure_prepared_derivations.py` are pinned by the regenerated inventory (`dev/components/modules/tools.md:353-387`); interior lines are counted from the supplied file text.
+
+## What I verified by reading
+
+- **Workload arithmetic.** MIX sums to 200 and TIMED to 20 in the 6/4/4/3/2/1 split (tools:29-30, spec §6). `population_document` yields 73 asserted types and exact row counts: small residual 6080 → slots 0–34 get 94, 35–64 get 93; large residual 619,880 → 9537/9536 (tools:202-240). Estimated large JSON ≈ 40 MB < 64 MiB, and the tool raises if the encoded population exceeds `MAX_BYTES` (tools:551-552).
+- **Oracle independence and coverage.** `expected_answers` (tools:242-299) is computed from the raw population dict, not the engine. I hand-derived each family on the frozen corpus: `q_join_00` = 4 rows, `q_join_01` = 12; anti ≤ 9; filters `q_filter_35..39` (threshold 18) are **empty** — the "empty answers" requirement is met; aggregate counts use distinct values (13 for `n00`, 1 elsewhere); exact = `v+index+1`; `reach` closure of the 5-edge chain = 15 pairs, depth 5 ≤ 6. All outputs are far under the 10,000-row cap.
+- **Comparator.** Head order enforced via `zip(..., strict=True)` (tools:314-327); rows compared order-insensitively with type-tagged keys (`typed_key`, tools:300-307) — `1` vs `"1"` and `1` vs `1.0` cannot collide; answer shape checked by key-set equality; status must equal the oracle's.
+- **Timing hygiene.** All timers `time.monotonic`; answer comparison excluded from measured intervals (tools:448-449); arms alternate forward/reverse and `summarize` rejects incomplete, unbalanced, misordered, non-finite samples (tools:470-489); digests frozen via `save()` before the first arm (tools:561-568); deadline starts at `run()` entry and is checked before/after timing and inside the reference loop; pool workers spawn only after all timing; combined/prepared correctness is serial; the evidence file contains no paths; process-high-water RSS is labeled as process-wide with the Darwin/Linux unit fix (tools:355-358).
+- **Docs/example parity.** `examples/prepared_derivations.py` matches the documented contract: batches of ≤64, `max_rows=10000` per call, explicit 64 MiB allowance, JSON in input order (examples:19-26; python-api.md:691-703). Release-note row counts match `SCALES`; the API-reference anchor cited in the release notes exists.
+- **Diff regressions.** No production code changes; test additions are additive; the inventory block is generated output consistent with the module's symbols.
+
+## Findings
+
+**P4-1 — Medium (blocking before measurement). Unused derived prerequisites inflate every cold single model.**
+`model_document` unconditionally emits `base_facts() + prerequisites()` (tools/measure_prepared_derivations.py:184-199, fact_types at ~195), and `run` builds all 200 singles through it (tools:556-560). On the frozen timed set, 19/20 singles compute an unused recursive `reach` fixpoint and 14/20 an unused `eligible` (only anti/join-odd use `eligible`; only `recursive_0` uses `reach`). This violates spec §6 "construct the exact same base and **necessary rules** in each timed arm" and biases the threshold in favor of `prepared_batch`; `notes/phase-4-progress.md:9` already records the pending fix ("Single models included unused prerequisites. Use only the dependencies of each question before final measurement") but the frozen code does not implement it. Discriminating input: the frozen small corpus itself — predicted `calculate` stage for e.g. `q_filter_00`'s single model includes `reach`+`eligible` work a pruned model would not have. Fix: include a prerequisite in a single model only when it is in that question's dependency closure (keep all 73 asserted types — required for population validation), then refreeze digests.
+
+**P4-2 — Medium. "Query p95" mixes three incompatible definitions.**
+Cold latencies are whole per-question pipelines including loads (tools:436-438); `combined` records one latency equal to the entire arm (tools:442-443); prepared arms record `evaluate()` only, excluding setup (tools:411-423). `summarize` pools them under one `p95_query_seconds` per arm (tools:499-501) and python-api.md:712-713 promises "query p95" in the table. Discriminating input: `small.json` — predicted `combined.p95_query_seconds` ≈ its full-run seconds while `prepared_singles.p95_query_seconds` is milliseconds; the columns are not comparable. Fix: report per-call evaluate latency for prepared arms and per-question end-to-end for cold under distinct labels (drop or rename `combined`'s single sample).
+
+**P4-3 — Low. `teardown` means different things per arm.**
+Full arms set `teardown` to an unattributed residual (`monotonic - start - sum(stages)`, tools:397) with no deterministic deallocation; prepared arms time `snapshot.close()` (tools:425). Stage medians compared across arms mix residual overhead with real close cost; also `seconds` (tools:398) is taken after the residual write, so it marginally exceeds the stage sum. Fix: rename to `unattributed` or measure symmetric teardown, and state the convention in comparison.md.
+
+**P4-4 — Low. No overflow demonstration; the oracle cannot express one.**
+Spec §6 ends "Demonstrate overflow separately"; nothing in the tool or new tests does, and `expected_answers` emits `status: "complete"` for every head (tools:~296), so `compare` (tools:314-318) would reject an overflow head's `unavailable` + `term:*` answer by construction. Discriminating input: add an exact head with `add` args `["$v", 2**63]` — predicted engine result `unavailable` with a term reason; current oracle/compare raise "head/status mismatch". Fix: add a separate tiny overflow demonstration (extending the oracle with expected unavailable+reason) or explicitly cite the existing `fu1-term-reasons` coverage in comparison.md.
+
+**P4-5 — Low. Reporter/oracle negative coverage is thin.**
+Only the empty-sample branch of `summarize` is tested (tests/test_prepared_derivations.py:~1078-1081); the unbalanced-arm, non-finite and mispaired-order branches (tools:474-489) are unexercised. The mutation test mutates only row 0 of head 0 (tests:~1071-1075) and would `IndexError` on a corpus whose first head is empty. No tiny test covers `full_answers`' unavailable branch or `dispatch_answers`. Discriminating input: `summarize` fed 5 cold + 4 combined samples — predicted `ValueError("unbalanced timing arms")`, currently untested. Fix: parametrize invalid sample sets; mutate a mid-list head; add a dispatch comparison to the tiny test.
+
+**P4-6 — Low. Dangling evidence link until the table exists.**
+python-api.md:~708 links `evidence/phase-4/comparison.md`, which is generated only after this review; progress notes already record "one missing report link" in the guards. Fix: land the generated comparison.md in the same change that merges the doc link, and rerun `tools/check_docs.py`/the ledger.
+
+**P4-7 — Low. Error evidence loses the message.**
+`report["error"] = type(error).__name__` (tools:~629) discards e.g. which head failed `compare`, hampering diagnosis of retained partial evidence. Fix: include a path-sanitized `str(error)`.
+
+**P4-8 — Info.** `SEED = 443` (tools:27) is recorded but never used — the generator is fully deterministic with no RNG; harmless, but comparison.md should say reproducibility does not depend on the seed. Likewise per-sample `rss_high_water_bytes` (tools:~451) is process-cumulative; the summary key is correctly labeled `rss_process_high_water_bytes` — consider renaming the sample key too. Metadata `max_join_fanout: 4` / `max_recursive_depth: 5` (tools:532) are asserted, not computed; both match my hand-derivation.
+
+## Standing check: code fitted to examples
+
+No regular expressions, string splits, or index-over-structured-text parsing exist anywhere in the diff. JSON is produced and consumed only through `json.dumps`/`loads`; the only string formatting is data *generation* (`head_name`, `record-…` ids, tools:61-62, 232-236), not parsing of rendered output; the example's output is printed, never pattern-matched. Matchers tried: none applicable — I looked for candidates at `answer_digest`/`compare` (operate on parsed data), the argparse surface, and the test's JSON round-trip (a proper parser). No finding.
+
+## Limits of this check
+
+Not executable here, so unverified: (1) GND's acceptance of the generated rule grammar — string-equality `where` on `$t` (tools:77-78), post-aggregate `where` on `$n` (tools:88-90), `negate` over asserted input, `clauses`-form recursion — all exercised by `test_measurement_corpus_and_oracle_tiny` at runtime; (2) `structured_extension_view` row shape assumed by `dispatch_answers`; (3) actual stage costs, the ~40 MB large-population estimate, and the four-hour ceiling's sufficiency; (4) the wheel/example run on the C2 fixture (claimed in progress notes, not reproducible from the packet); (5) inventory interior line numbers beyond the def anchors; (6) the Ruff-baseline and `components_index` claims. Predicted outcomes for the discriminating inputs above are derived from the code as written, not observed.
+
+VERDICT: CHANGES_REQUESTED

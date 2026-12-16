@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md",
+    "sha256": "1a7cf4722bd82469faed6ad213c7d7d4133b9a61c661fa03f3f3a3ba179d468e",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md",
+    "sha256": "684cccd3ee110ba27f4724c1fc9d3e578ad18b8a1c8c1558c89a5cf81647ad9e",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/prepared-derivations/notes/close-delta.md",
+    "sha256": "693dab66383ec3a8b25a04f1552846fc7175a3777962de2ac40943569429de66",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Prepared Python derivations close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Decide whether C1 through C4 are demonstrated by these measurements and their cited phase records. Verify comparable work, answer counts, opaque and disclosure boundaries, and retained exclusions. Cite an artifact location and a discriminating legal input for every issue. Do not assume historical or downstream equivalence.",
+      "Return only the single review response JSON object in your final message. Put explanations inside its fields. No introductory text, code fences or trailing notes."
+    ]
+  }
+}

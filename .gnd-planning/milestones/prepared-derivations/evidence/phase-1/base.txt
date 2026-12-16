@@ -1,0 +1,4 @@
+capability: src/gnd/population.py:load_population_bytes matches model.loading / src/gnd/model/__init__.py:load_model_bytes_composed (byte, load, population, reference, validation). Record reuse/adapt/reject.
+capability: src/gnd/population.py:load_population matches model.validation / src/gnd/model/_parsing.py:yaml_stream_guard_error (01, 02, alia, any, billion, bound, byte, cap, d, data, document, event, gnd, guard, input, json, laugh, load, loader, max, model, none, population, pre, size, t, yaml). Record reuse/adapt/reject.
+capability: src/gnd/population.py:read_population_bytes matches infra.artifacts / src/gnd/artifacts.py:read_regular_file_bytes (api, bounded, byte, file, read, regular). Record reuse/adapt/reject.
+changed against 0aa86b90 (0aa86b9): 19 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

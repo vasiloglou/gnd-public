@@ -107,6 +107,29 @@ and check a composed population against each source; they are refused with
 already manage fixed-reference binding. Path-based examples resolve declared
 references beside the model automatically.
 
+## Load a population with a byte bound
+
+`gnd.population.load_population(path, *, model=None, max_input_bytes=None)` loads
+JSON or YAML from a regular file. `load_population_bytes(data, *, source,
+model=None, max_input_bytes=None)` applies the same bound to supplied bytes;
+`source` supplies the suffix used to choose JSON or YAML. For a file's raw
+bytes, use `read_population_bytes(path, *, max_input_bytes=None)`.
+
+The default population bound is 10 MiB. Set `max_input_bytes` to an integer
+from 1 through 268435456 (256 MiB), inclusive. The bound counts UTF-8 encoded
+bytes, and a document of exactly that size is accepted. An invalid bound raises
+`ValueError` before file access. Oversized input raises `PopulationLoadError`
+with the effective byte cap. Omission also respects a separately lowered JSON
+decoder default. The CLI keeps its own default and accepts no loader override.
+
+```python
+from gnd.model import load_model
+from gnd.population import load_population
+
+model = load_model("model.orm.yaml")
+population = load_population("large.pop.json", model=model, max_input_bytes=64 * 1024 * 1024)
+```
+
 ## Check a stream of populations
 
 Load the model once and validate each candidate against it. This example
@@ -632,6 +655,70 @@ Use `api.check_with_extensions(model, population, fact_types=["active"], max_row
 A complete relation includes `rows`, which may be empty. Unknown, non-derived, incompletely covered and uncomputable relations return `unavailable`. Declared protected roles or inputs return `protected` under the ordinary applied disclosure policy. This decision precedes the row cap. Each request accepts 1–64 distinct identifiers and a total output budget of 0–10,000 rows. A complete relation that would overflow the remaining budget returns `output-limit` and consumes zero rows. Source and rule evaluation use the checker's ordinary work limits.
 
 For a semiderived head, complete describes the inferred extension alone. Caller-asserted rows remain in the input snapshot.
+
+### Reusing one validated pair for derivations
+
+`api.prepare_derivations(model, population, *, max_input_bytes=None)` accepts two
+text paths to a standalone model and population. It loads and validates each
+once and owns a private snapshot; the optional byte bound applies to the
+population only (default 10 MiB, maximum 256 MiB). The model keeps its own
+10 MiB cap. Live Model or Population objects, includes and reference
+populations are unsupported. Both paths are checked for symlink loops before
+either file is loaded; the loaders receive the caller's paths so their suffix
+and relative-path semantics are preserved.
+
+`snapshot.evaluate(*, fact_types, max_rows=1000, unredacted=False)` returns a
+list in request order, with `fact_type` and `status`. It accepts 1–64 distinct
+names and a shared 0–10,000 row budget. Each call evaluates the union of
+requested structured heads and their rule dependencies, including recursive
+components. It does not check claimed rows or constraints. A per-call graph walk selects relevant typed inputs. Model-wide exact and
+fixpoint dispatch and domain coverage preflight still run before rule bodies. Complete results
+have fresh `rows` (possibly empty). `protected` and `output-limit` omit
+rows and reasons. Only `unavailable` has a `reason`: `unsupported-head`,
+`incomplete-coverage`, a calculator's exact reason, `opaque-value`, or
+`missing-relation`. Protection takes precedence over coverage and limits.
+The ordinary disclosure mode is resolved on every call; `unredacted=True`
+is refused in customer mode. Opaque asserted rows make dependent heads
+unavailable with `opaque-value`, even when calculation over the remaining
+safe rows fails. Failures in unrelated heads retain their exact reasons.
+
+Use `with api.prepare_derivations(model, population) as snapshot:` to close
+on exit, or call `close()` explicitly. Closing twice is safe. A closed or
+concurrently used snapshot raises `RuntimeError`; a failed request leaves it
+open. Reopen from paths to see changed files. Results never expose the
+snapshot's internal relations.
+
+For a terminal example that accepts a model, a population and one or more
+head names, run `python examples/prepared_derivations.py MODEL POPULATION HEAD
+[HEAD ...]`. It prints JSON in input order, splits requests into batches of at
+most 64, and explicitly allows up to 64 MiB of population input. A minimal
+Python call is:
+
+```python
+from gnd import api
+
+with api.prepare_derivations("model.orm.yaml", "facts.json",
+                             max_input_bytes=64 * 1024 * 1024) as snapshot:
+    answers = snapshot.evaluate(fact_types=["eligible", "reachable"],
+                                max_rows=10000)
+print(answers)
+```
+
+The [prepared derivations comparison](../../.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
+reports the fixed synthetic workload and paired timing arms. Each repetition
+compares 20 individually loaded single-head models, one full combined model,
+one prepared snapshot queried one head at a time, and one prepared snapshot
+queried as a batch. The table records the two scale medians and stage costs.
+Each nearest-rank p95 has an explicit unit of work. Cold p95 covers one whole
+question including loads and projection. Combined p95 covers the full 20-head
+pipeline. Prepared singles p95 covers one evaluate call, and prepared batch p95
+covers one batch evaluate call. The full pipeline's unattributed stage is a
+timing residual, while prepared teardown times an explicit close. RSS is the
+process's cumulative high water, not memory attributed to one arm. A separate
+200-head correctness sweep
+compares fresh individual models, the combined model and prepared singles and
+batches against independent expected rows. These figures describe that corpus
+and host; they do not measure other applications.
 
 ### Proofs using grounded absence
 

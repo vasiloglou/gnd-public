@@ -1,0 +1,21 @@
+{
+  "artifact_reads": [
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md"
+    },
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md"
+    },
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/close-delta.md"
+    }
+  ],
+  "concerns": [],
+  "disposition": "approve",
+  "reviewer_id": "qwen",
+  "schema_version": 2,
+  "summary": "Checked C1-C4 against the plan criteria using the comparison table and the embedded phase records. C1: default refusal, exact-bound acceptance at 10485761 bytes and default refusal again, with path/bytes/regular-file coverage per 002. C2: one model read, population read, structural validation, marker check and typed base across 100 requests plus an independent replacement snapshot per 003 and the focused controls. C3: shared diamond prerequisite once per batch, zero unrelated-branch visits, one-input exact visit versus five, covered empty group, and opaque rows withholding only affected heads per 004. C4: medians cross-checked arithmetically (stage medians reconcile with the reported totals, e.g. large repeated loading stages sum to 51.7962 vs 51.7966; prepared setup is included in prepared totals), batch is below repeated loading at both scales (10.40x small, 16.62x large), sample counts match 20 questions over 5/3 alternating repetitions, all 200 references compare via batches of 64/64/64/8 with five agreeing digests, and zero timed refusals with overflow and zero-budget controls separate. Retained exclusions are stated: synthetic workload, no production dataset, no eight-process run, no downstream claim, and the red Ruff output is covered by a recorded owner-approved byte-identical baseline. No blocking, hardening or completeness concerns found in the reviewed bytes."
+}

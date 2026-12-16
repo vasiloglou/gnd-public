@@ -1,10 +1,10 @@
 # Phase 1 · One population byte bound from read to decoder
 
-Awaiting owner review · r1 · First plan gate and the decisions below are pending. No implementation authorized.
+Revision 2 · December 15, 2026 · After 001-plan-gate.md. The separate phase ruling binds these bytes.
 
 ## 2. Provenance
 
-[Plan r1](prepared-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. No earlier phase, review opinion or decision in this milestone. The [EP2 intake inventory](../../input-and-evidence-portability/notes/EP2-reader-inventory.md) requires bounded acquisition and existing parser protections. The [Ossie import option](../../../../src/gnd/commands/checking.py) supplies precedent for the range. It is scoped to that command.
+[Plan r2](prepared-derivations-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. Plan review and changes are in record 001. No spec review was selected. The [EP2 intake inventory](../../input-and-evidence-portability/notes/EP2-reader-inventory.md) requires bounded acquisition and existing parser protections. The [Ossie import option](../../../../src/gnd/commands/checking.py) supplies precedent for the range. It is scoped to that command.
 
 ## 3. Obligations
 
@@ -56,7 +56,7 @@ _parse_document_bytes(data: bytes, *, suffix: str, source: str,
 
 ## 7. Decisions
 
-All rows are open. The first reading is proposed.
+Delegated decision on December 15, 2026 under auto=true. Adopt the first reading of D1–D3. The invalid option precedes both I/O and malformed data.
 
 | ID | Proposed ruling | Alternative and cost |
 |---|---|---|
@@ -94,8 +94,14 @@ Model file limits, changing population schema, session or reference loading poli
 
 ## 10. Size
 
+dvt-estimate {"source":[45,75],"tests":[150,220],"fixtures":[10,25],"generated":[0,100]}
+
 Estimate 45–75 source lines, 150–220 test lines and 15 documentation lines. Record actual source and test deltas separately.
 
 ## 11. Approval instrument
 
-Propose corpus-first for the option and validation boundary. At phase intake prepare a test fixture README and generation recipes under `tests/fixtures/population_bounds/`, keep the expected exception and band table separate, and demonstrate the red cases before changing runtime code. The corpus is pending. Resolve every open row and any requested spec review at the separate gate after plan review and approval. Confirm driver, commands and slow selection then. Require private capture with live and completed checks, independent diff and refactoring reviews and a numbered phase record under the [series gates](../README.md#gates-for-every-phase).
+Use the committed population_bounds corpus and test_raised_json_limit as the first public example under 001. Retain the failing baseline. The driver is Codex with the measured controller. The phase-1 hook exception applies after readiness exit 1. Require manual staged checks, independent Claude diff review, refactoring review and the numbered record. Preserve each gate in §8 including the known lint baseline.
+
+dvt-obligation {"id":"C1","producer":"phase-1","consumer":"phase-1"}
+dvt-premises {"claims": {"bounds": {"statement": "The shared option validator accepts both endpoints.", "input": {"revision": "0aa86b9040e7e06c228ab30d27c66efd5aa68515"}, "command": "uv run python -c 'from gnd.input_policy import require_byte_bound as bound; print(bound(\"max_input_bytes\", 1), bound(\"max_input_bytes\", 268435456))'", "kind": "measured", "expected": "1 268435456\n", "observation": "endpoints"}}, "depends": ["bounds"]}
+dvt-observations {"endpoints": {"statement": "The shared option validator accepts both endpoints.", "input": {"revision": "0aa86b9040e7e06c228ab30d27c66efd5aa68515"}, "command": "uv run python -c 'from gnd.input_policy import require_byte_bound as bound; print(bound(\"max_input_bytes\", 1), bound(\"max_input_bytes\", 268435456))'", "claim": "bounds", "actual": "1 268435456\n", "authorized": true, "artifact": {"path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-1/range.txt", "sha256": "bca3e1a919a43cea11937e16b6d0e47b3097548fd2ff08e8e0d1b3540292c859"}}}

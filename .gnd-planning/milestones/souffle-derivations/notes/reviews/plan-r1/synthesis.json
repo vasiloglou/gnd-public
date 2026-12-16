@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "run_sha256": "56f5d1b8f7bf0b2287f1668f4b5118458b1be2de0996eae1b6fd5091454ca073",
+  "summary": "Three complete reviews. Claude, Gemini and GLM exited nonzero. The project threshold is four. Resolve the listed concerns before admission.",
+  "agreed_concerns": [
+    {
+      "title": "The close ledger does not require evidence of native execution",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-execution-gate"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-close-gate-missing-native-lane"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ],
+      "group_id": "G1",
+      "severity": "high",
+      "summary": "Require a verified native run with no required skips."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "projection-limit-order"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "workload-denominator"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "sd-plan-ossie-expression-gap"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "sd-plan-time-budget-mismatch"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "sd-plan-mvp-gate-coverage"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-worker-refusal-collapse"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-deadline-process-cleanup"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-intermediate-rows-unmeasured"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-whole-model-vs-head-selection"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-duplicate-row-normalization"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-fit-ledger-output-caps"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "souffle-module-path-inconsistency"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "The close ledger does not require evidence of native execution",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-execution-gate"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-close-gate-missing-native-lane"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ],
+      "fix_id": "F1",
+      "rank": 1,
+      "action": "Require a verified native run with no required skips.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "native-execution-gate",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-close-gate-missing-native-lane",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Admission order can defeat selective projection",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "projection-limit-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "fix_id": "F2",
+      "rank": 2,
+      "action": "Validate the original inputs before applying native limits to the projection.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "projection-limit-order",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The workload fit claim has no defined denominator",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "workload-denominator"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "fix_id": "F3",
+      "rank": 3,
+      "action": "Freeze a workload manifest and count refused closures.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "workload-denominator",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Required grouped count and negation have no expression path through the mandated Ossie interchange",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sd-plan-ossie-expression-gap"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F4",
+      "rank": 4,
+      "action": "Identify the typed source clauses for count and negation.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sd-plan-ossie-expression-gap",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "C2's 2999/3000 ms boundary matches no stated limit",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sd-plan-time-budget-mismatch"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F5",
+      "rank": 5,
+      "action": "Use the actual shared request deadline for boundary tests.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sd-plan-time-budget-mismatch",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "MVP gate runs one test for a two-behaviour checkpoint",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sd-plan-mvp-gate-coverage"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F6",
+      "rank": 6,
+      "action": "Require both outcomes in the named smoke test.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "sd-plan-mvp-gate-coverage",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Worker boundary collapses Souffle unsupported/resource refusals into execution-failure and supports() lacks type context",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-worker-refusal-collapse"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F7",
+      "rank": 7,
+      "action": "Preserve capability and resource refusal reasons across the worker boundary.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-worker-refusal-collapse",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Five-second request deadline conflicts with 30s native runner and leaks detached Souffle process and temp directory",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-deadline-process-cleanup"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F8",
+      "rank": 8,
+      "action": "Propagate a single deadline and reap the native process before removing artifacts.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-deadline-process-cleanup",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Adapter payload must report intermediate_rows (cap 100,000) but run_souffle cannot observe count helpers or recursion intermediates",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-intermediate-rows-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F9",
+      "rank": 9,
+      "action": "Bound helper and recursive work before invoking Souffl\u00e9.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-intermediate-rows-unmeasured",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Whole-model C1 admission conflicts with per-head eligibility filtering and mixed complete/incomplete requests",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-whole-model-vs-head-selection"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F10",
+      "rank": 10,
+      "action": "Define whole-model admission using eligible dependency closures.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-whole-model-vs-head-selection",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "run_souffle silently deduplicates native rows before validate_output can refuse malformed-result",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-duplicate-row-normalization"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F11",
+      "rank": 11,
+      "action": "Check duplicate rows before set normalization.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-duplicate-row-normalization",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "C2 fit analysis omits tighter common-contract output caps (100k cells, 8 MiB IPC, default max_rows=1000)",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-fit-ledger-output-caps"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F12",
+      "rank": 12,
+      "action": "Include caller rows, cells and wire bytes in the fit ledger.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-fit-ledger-output-caps",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Plan cites nonexistent export.souffle_lowering/export.souffle_bundle modules and spec adapter path conflicts with registry module",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-module-path-inconsistency"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F13",
+      "rank": 13,
+      "action": "Align the adapter and export module names with source.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "souffle-module-path-inconsistency",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

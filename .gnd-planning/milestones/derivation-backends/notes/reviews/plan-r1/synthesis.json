@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "run_sha256": "81a0a159fe3efe33421207529b46808f94185cb56bd613eb6168083061f0f30d",
+  "summary": "Four complete reviews. Qwen blocked and Codex, Kimi and GLM requested revisions. Claude and Gemini exited nonzero. Clarify admission order, execution limits and the private comparison before implementing.",
+  "agreed_concerns": [
+    {
+      "title": "Bound optional execution",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "bounded-adapter-deadline"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "bounded-execution-python-reference-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ],
+      "group_id": "G1",
+      "severity": "high",
+      "summary": "Keep existing Python limits. Require a supervised deadline and cleanup for a hung optional compiler."
+    },
+    {
+      "title": "Exercise an installed reserved library",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unqualified-refusal-installed-library-gap"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-reserved-name-installed-control"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "group_id": "G2",
+      "severity": "high",
+      "summary": "Check that discoverable DuckDB is refused without import."
+    },
+    {
+      "title": "Order registry failures",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unknown-name-refusal-precedes-disclosure-io"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "name-refusal-precedence-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "group_id": "G3",
+      "severity": "medium",
+      "summary": "Resolve unknown and reserved names before opening paths. Check missing runtime separately."
+    },
+    {
+      "title": "Define mixed results",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "structured-result-omits-rows-and-per-head-outcomes"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "evaluate-result-envelope-status-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "group_id": "G4",
+      "severity": "low",
+      "summary": "Specify success with per-head outcomes and refusal with no extensions."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "no-bypass-proof-omits-exact-opaque-routes"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "refusal-order-whole-request-vs-per-head"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "layer-direction-adapter-resolution"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "c1-prepared-primitive-metadata-blind-spot"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "c1-unstratifiable-input-intake-vs-runtime"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "verification-selection-omits-default-parity-corpus"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "admission-negative-control-reason"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Bound optional execution",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "bounded-adapter-deadline"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "bounded-execution-python-reference-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ],
+      "fix_id": "F1",
+      "rank": 1,
+      "action": "Keep existing Python limits. Require a supervised deadline and cleanup for a hung optional compiler.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "bounded-adapter-deadline",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "bounded-execution-python-reference-scope",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Exercise an installed reserved library",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unqualified-refusal-installed-library-gap"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-reserved-name-installed-control"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "fix_id": "F2",
+      "rank": 2,
+      "action": "Check that discoverable DuckDB is refused without import.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unqualified-refusal-installed-library-gap",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-reserved-name-installed-control",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Order registry failures",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unknown-name-refusal-precedes-disclosure-io"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "name-refusal-precedence-order"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "fix_id": "F3",
+      "rank": 3,
+      "action": "Resolve unknown and reserved names before opening paths. Check missing runtime separately.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "unknown-name-refusal-precedes-disclosure-io",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "name-refusal-precedence-order",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Define mixed results",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "structured-result-omits-rows-and-per-head-outcomes"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "evaluate-result-envelope-status-semantics"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "kimi"
+      ],
+      "fix_id": "F4",
+      "rank": 4,
+      "action": "Specify success with per-head outcomes and refusal with no extensions.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "structured-result-omits-rows-and-per-head-outcomes",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "evaluate-result-envelope-status-semantics",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Limit support checks to eligible heads",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "refusal-order-whole-request-vs-per-head"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F5",
+      "rank": 5,
+      "action": "Apply disclosure and coverage before testing capabilities.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "refusal-order-whole-request-vs-per-head",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Respect checking imports",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "layer-direction-adapter-resolution"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F6",
+      "rank": 6,
+      "action": "Keep the contract in checking and inject future adapters from entry.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "layer-direction-adapter-resolution",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Check selective primitive tags",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c1-prepared-primitive-metadata-blind-spot"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F7",
+      "rank": 7,
+      "action": "Capture typed relations before public projection.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c1-prepared-primitive-metadata-blind-spot",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Observe every dispatch route",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-bypass-proof-omits-exact-opaque-routes"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F8",
+      "rank": 8,
+      "action": "Exercise exact and opaque combinations through the spy.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "no-bypass-proof-omits-exact-opaque-routes",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Count invalid intake",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c1-unstratifiable-input-intake-vs-runtime"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F9",
+      "rank": 9,
+      "action": "Assert model validation refusal before dispatch.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c1-unstratifiable-input-intake-vs-runtime",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Match refusal reasons",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "admission-negative-control-reason"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "fix_id": "F10",
+      "rank": 10,
+      "action": "Reject a refusal for the wrong reason.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "admission-negative-control-reason",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Protect oracle isolation",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "verification-selection-omits-default-parity-corpus"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F11",
+      "rank": 11,
+      "action": "Include PyRel isolation in focused checks and keep live external execution separate.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "verification-selection-omits-default-parity-corpus",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

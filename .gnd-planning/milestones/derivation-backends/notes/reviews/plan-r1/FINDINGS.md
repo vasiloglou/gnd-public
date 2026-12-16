@@ -1,21 +1,21 @@
-# Findings ledger: plan-r1
+# Plan round 1
 
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
-
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
-
-If the review returned no findings, replace the table with the line: No findings.
-
-Keep every Seat and Id. Classify before repair. Use add, simplify, cut, defer or reject.
-For add cite an Obligation. Name the Target for defer. Explain Why now for immediate completeness.
-Prior repair is none or the previous fixed row, e.g. plan-r1/claude/F1.
+Four complete responses on 4c6ebb41. Reviewers requested changes. No opinion on later amendments. See [panel report](PANEL-REVIEW.md).
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action | Obligation | Target | Why now | Prior repair |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bounded-adapter-deadline | A hung compile can defeat the execution bound | yes | blocking | open | — | §6 lacks interruption. Hang compile and assert supervised cleanup. | codex | add | C2 | — | — | none |
+| unqualified-refusal-installed-library-gap | Unqualified-name refusal with installed libraries is claimed but never observed | yes | blocking | open | — | §9 only mentions absent runtime. Trap import of discoverable DuckDB. | qwen | add | C2 | — | — | none |
+| unknown-name-refusal-precedes-disclosure-io | Unknown-name refusal order versus disclosure file I/O is not pinned | yes | hardening | open | — | §2 names I/O but omits disclosure order. Use absent paths and invalid name. | qwen | add | C2 | — | — | none |
+| no-bypass-proof-omits-exact-opaque-routes | No-dispatch-bypass proof lacks observations on the exact and opaque routes | yes | hardening | open | — | §4 notes bypass. Spy on exact and mixed opaque dispatch. | qwen | add | C2 | — | — | none |
+| structured-result-omits-rows-and-per-head-outcomes | Structured result shape gives no home for typed rows or per-head outcomes | yes | hardening | open | — | §2 lacks item schema. Test complete plus limited. | qwen | add | C2 | — | — | none |
+| refusal-order-whole-request-vs-per-head | Whole-request capability refusal conflicts with per-head protected, unsupported-head and coverage precedence | yes | blocking | open | — | §2 mixes scopes. Test protected plus eligible under zero budget. | kimi | add | C2 | — | — | none |
+| layer-direction-adapter-resolution | Preparation in checking cannot import adapters placed in a layer above the calculator | yes | blocking | open | — | Layer map puts prepared_derivations in checking. Verify no upward import. | kimi | add | C2 | — | — | none |
+| c1-prepared-primitive-metadata-blind-spot | C1 cannot detect primitive-metadata mutations on the prepared path from public evaluate output | yes | blocking | open | — | prepared_derivations.evaluate drops primitive tags. Mutate one private tag. | kimi | add | C1 | — | — | none |
+| bounded-execution-python-reference-scope | Internal execution bounds are not reconciled with unchanged default Python behavior | yes | hardening | open | — | §6 leaves Python bounds ambiguous. Check unchanged Python behavior. | kimi | add | C2 | — | — | none |
+| evaluate-result-envelope-status-semantics | snapshot.evaluate_result top-level status and reason are undefined for mixed per-head outcomes | yes | hardening | open | — | §2 lacks mixed status. Assert ok and null reason. | kimi | add | C2 | — | — | none |
+| c1-unstratifiable-input-intake-vs-runtime | Unstratifiable C1 inputs fail at model load and risk silent skips in the differential corpus | yes | hardening | open | — | model._validation rejects negative cycles. Count this before execution. | kimi | add | C1 | — | — | none |
+| verification-selection-omits-default-parity-corpus | Focused verification omits the cited default-lane DuckDB parity corpus and PyRel isolation guard | yes | hardening | open | — | §9 omits isolation. Include PyRel guard. The corpus calls duckdb.connect so retain separate live selection. | kimi | add | C1 | — | — | none |
+| c2-reserved-name-installed-control | C2 verification never exercises a reserved name whose optional library is installed | yes | blocking | open | — | §9 lacks installed control. Trap DuckDB import. | glm | add | C2 | — | — | none |
+| admission-negative-control-reason | Negative-control correctness does not explicitly require matching the frozen refusal reason | yes | hardening | open | — | §2 does not define wrong-category scoring. Swap refusal reasons. | glm | add | C1 | — | — | none |
+| name-refusal-precedence-order | Name-level refusals are not explicitly placed in the deterministic refusal order | yes | hardening | open | — | §2 lacks reserved precedence. Combine missing binding and reserved name. | glm | add | C2 | — | — | none |

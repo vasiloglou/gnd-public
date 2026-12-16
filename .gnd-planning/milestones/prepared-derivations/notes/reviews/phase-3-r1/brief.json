@@ -1,0 +1,61 @@
+{
+  "base": "44ff7197",
+  "base_commit": "44ff71973c12e1e7d3c0c1c8e855cf64a1e9f77d",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T02:23:45.694090+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "db3fdcc16a68f17b9e96bb463632136b6fdc6d5c464228a2868083e91b203bcf"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-3/baseline.txt",
+      "sha256": "7fc755fadc1b31a6696b8ed57c69d2bfc37f5457735c8fcfae31fcbd7bba97d5"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-3-gate.md",
+      "sha256": "8d910de1dd39dd84584b7760bc7ed22db4dba9a7a9c1db520b887fa5ae627600"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/phase-3-spec.md",
+      "sha256": "e08eba5b028e2cf572aed408761769499b8bbe31205b916c188e611a6f95c32d"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "35f8d70656f6a70536b011e7d01815c4a6c0e821e0a52c4c61dc06011925b5a5"
+    },
+    {
+      "path": "src/gnd/extensions.py",
+      "sha256": "3f855d3031989797e91484240da0b73d3f6dd9771caaf644f60b051f5a46ada7"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "df68662e32006d8931891dff1c010a3bfd81fecee04c8550180bcd9a90ac7b23"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "121f60dc19dc559317711fa23841b3bd5bf894537baf25b053223b4599d69beb"
+    },
+    {
+      "path": "tests/test_prepared_derivations.py",
+      "sha256": "25cd2c2a0c900ed81b59c66c10cc66d1d79af04dba3a092fd046688721860113"
+    },
+    {
+      "path": "tests/fixtures/prepared_derivations/phase-3/dynamic-query-successor.json",
+      "sha256": "66483a3340544c2e88598e3fbef54118ad9246a053e7af591fc6bb90daf8ca37"
+    }
+  ],
+  "head": "94c19632aa01729979fe111a124964f869e40a08",
+  "left_out": [],
+  "notes": [
+    "new: tests/fixtures/prepared_derivations/phase-3/dynamic-query-successor.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Does this implementation preserve full evaluation, including exact, opaque, negative, domain and recursive cases, while executing only requested rule bodies? Check visited-body counters and edge-deletion control. One test appears to include visits by its reference run.",
+  "subject": "phase",
+  "version": 1
+}

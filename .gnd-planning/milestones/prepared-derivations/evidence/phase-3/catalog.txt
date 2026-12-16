@@ -1,0 +1,8 @@
+note: main (c8223fc) is 139 commit(s) behind origin/main (b6e27ec): comparing with origin/main
+capability: src/gnd/api.py:prepare_derivations matches model.document / src/gnd/documents.py:structured_derivation_ids (derivation, private, structured). Record reuse/adapt/reject.
+capability: src/gnd/population.py:load_population_bytes matches model.loading / src/gnd/model/__init__.py:load_model_bytes_composed (byte, load, population, reference, validation). Record reuse/adapt/reject.
+capability: src/gnd/population.py:load_population matches model.validation / src/gnd/model/_parsing.py:yaml_stream_guard_error (01, 02, alia, any, billion, bound, byte, cap, d, data, document, event, gnd, guard, input, json, laugh, load, loader, max, model, none, population, pre, size, t, yaml). Record reuse/adapt/reject.
+capability: src/gnd/population.py:read_population_bytes matches infra.artifacts / src/gnd/artifacts.py:read_regular_file_bytes (api, bounded, byte, file, read, regular). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:PreparedDerivations.evaluate matches infra.verdict_prose / src/gnd/verbalize.py:no_joined_rows_message (evaluate, row, verdict). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:prepare_derivations matches check.population_structure / src/gnd/popvalidate.py:composite_population_shape (bound, derivation, model, population). Record reuse/adapt/reject.
+changed against origin/main (b6e27ec): 89 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

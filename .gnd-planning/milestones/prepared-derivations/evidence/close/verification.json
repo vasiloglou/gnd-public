@@ -1,0 +1,146 @@
+{
+  "plan_sha256": "1a7cf4722bd82469faed6ad213c7d7d4133b9a61c661fa03f3f3a3ba179d468e",
+  "tested_commit": "0c7e9c03b23ae2bd9b6978d23b4a9dcd42034469",
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/prepared-derivations/001-plan-gate.md",
+      "commit": "748d8ad1bc248daea6fa24cc86d572d2274baba0",
+      "sha256": "bce5adbd3fab057ee2d10260bb414c30ca6047e9852708ecf0d81155fcf2e02c",
+      "bound": 8,
+      "later_changed": [
+        ".gnd-planning/milestones/prepared-derivations/notes/auto-intake.md"
+      ],
+      "questions": [
+        "Which workloads fit one validated model and what speed did they achieve? C4 and the close sweep own this question."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/prepared-derivations/002-phase-1.md",
+      "commit": "d868fa94c24b7df379762b8395aad5c6e014619f",
+      "sha256": "9db52fa7b146c583db66d65c55ce2ccd23b6f8bb595c1e0b710669c9ace40d7d",
+      "bound": 30,
+      "later_changed": [
+        "dev/components/COMPONENTS.md",
+        "dev/components/modules/_root.md",
+        "docs/reference/python-api.md",
+        "tests/test_prepared_derivations.py"
+      ],
+      "questions": [
+        "- C2 must confirm the per-call bound and model-specific stamp through preparation."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/prepared-derivations/003-phase-2.md",
+      "commit": "44ff71973c12e1e7d3c0c1c8e855cf64a1e9f77d",
+      "sha256": "ef7c5713ea8e9ed61a04a8bed75f683f7248cf552ac50057eadec710d51d8470",
+      "bound": 37,
+      "later_changed": [
+        "dev/components/COMPONENTS.md",
+        "dev/components/modules/_root.md",
+        "docs/reference/python-api.md",
+        "src/gnd/extensions.py",
+        "src/gnd/prepared_derivations.py",
+        "tests/support/pyrel_application_successors.py",
+        "tests/test_prepared_derivations.py"
+      ],
+      "questions": [
+        "- C3-opaque · The version 2 active claim with an opaque id returned a complete relation while full dispatch withheld it. The phase 3 driver owns capture of original opaque sources and the full parity control.",
+        "- cost-fixtures · phase-2 added 65 lines against 20. At close, identify what could be reused to reduce the next change. Owner is the milestone maintainer."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/prepared-derivations/004-phase-3.md",
+      "commit": "b40431aa20778abf21faf29636b545ec71ef21cd",
+      "sha256": "c4d28a3827a1fbafec65b42ee52d14ff540b1bff231dcac546ee407ae56f0133",
+      "bound": 32,
+      "later_changed": [
+        "docs/reference/python-api.md",
+        "tests/test_prepared_derivations.py"
+      ],
+      "questions": [
+        "- C4 must compare all answers at both fixed scales and report the separate 20-question timing."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/prepared-derivations/005-phase-4.md",
+      "commit": "0c7e9c03b23ae2bd9b6978d23b4a9dcd42034469",
+      "sha256": "b2245ceb477cff3610620637c47af281d69ff0a8ac31fd64248894d530c4803c",
+      "bound": 37,
+      "later_changed": [],
+      "questions": [
+        "- Close must reconcile the workload and speed question with the actual comparison and its scope."
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_population_load.py tests/test_rf7_input_policy.py tests/test_rf7_consumers.py tests/test_checked_extensions.py tests/test_incremental_extensions.py --tb=short",
+      "exit": 0,
+      "output": "186 passed in 40.89s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_public_api.py tests/test_ossie_relational.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "184 passed in 74.07s (0:01:14)"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "866 passed in 161.68s (0:02:41)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "937 passed, 2 deselected in 248.42s (0:04:08)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against origin/main (b6e27ec): 134 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base b6e27ecb --strict",
+      "exit": 0,
+      "output": "changed against b6e27ecb (b6e27ec): 134 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_derivation_covers.py tests/test_derivation_rule.py tests/test_exact_numeric_aggregates_phase1.py tests/test_incremental_extensions_review.py tests/test_incremental_session_measurement.py tests/test_m3_extension_preparation.py tests/test_package_description.py tests/test_v61_phase2_api.py tests/test_v70_phase3_opaque.py tests/test_v70_phase3_redaction.py tests/test_v70_phase4_fixpoint.py tests/test_v70_phase4_runtime.py tests/test_prepared_derivations.py::test_raised_json_limit --tb=short",
+      "exit": 0,
+      "output": "279 passed in 10.17s"
+    }
+  ],
+  "sweep": {
+    "Which workloads fit one validated model and what speed did they achieve? C4 and the close sweep own this question.": {
+      "answer": "C4 demonstrates compatible subjects, keys and coverage over one common asserted schema. See the results and scope in evidence/phase-4/comparison.md."
+    },
+    "- C2 must confirm the per-call bound and model-specific stamp through preparation.": {
+      "answer": "Record 003 demonstrates the per-call allowance, original model binding, validation count and file replacement."
+    },
+    "- C3-opaque · The version 2 active claim with an opaque id returned a complete relation while full dispatch withheld it. The phase 3 driver owns capture of original opaque sources and the full parity control.": {
+      "answer": "Record 004 resolves C3-opaque by tracking opaque sources before claimed rows are dropped. The active claim is withheld while the eligible sibling remains complete."
+    },
+    "- cost-fixtures · phase-2 added 65 lines against 20. At close, identify what could be reused to reduce the next change. Owner is the milestone maintainer.": {
+      "answer": "The exact counted AST inventory required 65 fixture lines against a forecast of 20. Reuse the same delta computation and schema for the next inventory rather than copying the baseline. No new query exemption."
+    },
+    "- C4 must compare all answers at both fixed scales and report the separate 20-question timing.": {
+      "answer": "Record 005 compares all 200 answers and times only the fixed 20, with 5 small and 3 large repetitions."
+    },
+    "- Close must reconcile the workload and speed question with the actual comparison and its scope.": {
+      "answer": "The 20-question comparison and its interpretation are documented in evidence/phase-4/comparison.md. The report separates cumulative RSS, end-to-end and evaluate-only measurements."
+    },
+    "Which workloads fit one validated model and what speed did they achieve?": {
+      "answer": "C4 demonstrates compatible subjects, keys and coverage over one common asserted schema. See the results and scope in evidence/phase-4/comparison.md. Median seconds for repeated loading versus prepared batches were 0.5922 versus 0.0570 and 51.7966 versus 3.1160. Prepared singles were fastest at large scale."
+    }
+  },
+  "lint_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f"
+}

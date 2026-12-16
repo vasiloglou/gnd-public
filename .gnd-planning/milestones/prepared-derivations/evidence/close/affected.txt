@@ -1,0 +1,35 @@
+tests/test_assurance_check_measurement.py
+tests/test_checker_families.py
+tests/test_composition.py
+tests/test_disclosure_docs.py
+tests/test_disclosure_mode.py
+tests/test_fu2_population_header.py
+tests/test_incremental_extensions.py
+tests/test_incremental_extensions_review.py
+tests/test_incremental_sessions.py
+tests/test_m3_extension_preparation.py
+tests/test_population_load.py
+tests/test_prepared_derivations.py
+tests/test_public_adapter_derivation.py
+tests/test_public_api.py
+tests/test_public_derivation_evaluation_complete.py
+tests/test_pull_request_policy.py
+tests/test_rf3_core.py
+tests/test_rf7_consumers.py
+tests/test_tp3_check_receipts.py
+tests/test_v61_phase2_api.py
+tests/test_why_not_near_misses_public.py
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+866 passed in 161.68s (0:02:41)

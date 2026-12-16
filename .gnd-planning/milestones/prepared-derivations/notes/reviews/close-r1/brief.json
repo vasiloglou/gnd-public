@@ -1,0 +1,55 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "All 200 answers agree at both scales. The median end-to-end time of a prepared batch is lower than repeated loading on the fixed 20 at both scales."
+  ],
+  "created": "2026-12-16T04:06:42.545391+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md",
+      "sha256": "1a7cf4722bd82469faed6ad213c7d7d4133b9a61c661fa03f3f3a3ba179d468e"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/001-plan-gate.md",
+      "sha256": "bce5adbd3fab057ee2d10260bb414c30ca6047e9852708ecf0d81155fcf2e02c"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/002-phase-1.md",
+      "sha256": "9db52fa7b146c583db66d65c55ce2ccd23b6f8bb595c1e0b710669c9ace40d7d"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/003-phase-2.md",
+      "sha256": "ef7c5713ea8e9ed61a04a8bed75f683f7248cf552ac50057eadec710d51d8470"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/004-phase-3.md",
+      "sha256": "c4d28a3827a1fbafec65b42ee52d14ff540b1bff231dcac546ee407ae56f0133"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/005-phase-4.md",
+      "sha256": "b2245ceb477cff3610620637c47af281d69ff0a8ac31fd64248894d530c4803c"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md",
+      "sha256": "684cccd3ee110ba27f4724c1fc9d3e578ad18b8a1c8c1558c89a5cf81647ad9e"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/close/verification.json",
+      "sha256": "2ada79de0bb41b4834db34c14f0c145a03edafb68d49d70ff5544a2e932faa93"
+    },
+    {
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/close-delta.md",
+      "sha256": "693dab66383ec3a8b25a04f1552846fc7175a3777962de2ac40943569429de66"
+    }
+  ],
+  "head": "0c7e9c03b23ae2bd9b6978d23b4a9dcd42034469",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the integrated checks and measurements establish C1 through C4 on comparable inputs within the approved limits?",
+  "subject": "close",
+  "version": 1
+}

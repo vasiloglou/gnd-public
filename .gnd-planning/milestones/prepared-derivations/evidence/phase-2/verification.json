@@ -1,0 +1,47 @@
+[
+  {
+    "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_population_load.py tests/test_rf7_input_policy.py tests/test_rf7_consumers.py tests/test_checked_extensions.py tests/test_incremental_extensions.py --tb=short",
+    "exit": 0,
+    "output": "173 passed in 6.57s"
+  },
+  {
+    "command": "uv run pytest -q tests/test_public_api.py tests/test_ossie_relational.py tests/test_rf7_review_regressions.py --tb=short",
+    "exit": 0,
+    "output": "184 passed in 87.46s (0:01:27)"
+  },
+  {
+    "command": "uv run python scripts/test_affected.py",
+    "exit": 0,
+    "output": "853 passed in 169.82s (0:02:49)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+    "exit": 0,
+    "output": "937 passed, 2 deselected in 236.20s (0:03:56)"
+  },
+  {
+    "command": "uv run ruff check",
+    "exit": 1,
+    "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base main --strict",
+    "exit": 0,
+    "output": "changed against origin/main (b6e27ec): 64 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base d868fa94 --strict",
+    "exit": 0,
+    "output": "changed against d868fa94 (d868fa9): 24 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py --check --strict",
+    "exit": 0,
+    "output": "(no output)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_v61_phase2_api.py tests/test_exact_numeric_aggregates_phase1.py tests/test_incremental_extensions_review.py tests/test_derivation_covers.py --tb=short",
+    "exit": 0,
+    "output": "57 passed in 13.78s"
+  }
+]

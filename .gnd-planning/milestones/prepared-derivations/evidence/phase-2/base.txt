@@ -1,0 +1,4 @@
+capability: src/gnd/api.py:prepare_derivations matches model.document / src/gnd/documents.py:structured_derivation_ids (derivation, private, structured). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:PreparedDerivations.evaluate matches infra.verdict_prose / src/gnd/verbalize.py:no_joined_rows_message (evaluate, row, verdict). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:prepare_derivations matches check.population_structure / src/gnd/popvalidate.py:composite_population_shape (bound, derivation, model, population). Record reuse/adapt/reject.
+changed against d868fa94 (d868fa9): 24 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

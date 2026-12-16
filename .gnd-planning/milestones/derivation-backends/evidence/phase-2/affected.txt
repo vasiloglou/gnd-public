@@ -1,0 +1,19 @@
+tests/test_assurance_check_measurement.py
+tests/test_checker_families.py
+tests/test_composition.py
+tests/test_derivation_backend.py
+tests/test_derivation_backend_api.py
+tests/test_incremental_sessions.py
+tests/test_prepared_derivations.py
+tests/test_public_api.py
+tests/test_pull_request_policy.py
+tests/test_tp3_check_receipts.py
+tests/test_v61_phase2_api.py
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+........................................................................ [ 89%]
+.....................................................                    [100%]
+485 passed in 112.18s (0:01:52)

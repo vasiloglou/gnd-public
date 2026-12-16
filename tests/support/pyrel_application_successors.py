@@ -240,6 +240,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / '.gnd-planning/maintenance/2026-12-15-integrated-ci/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/prepared_derivations/phase-2/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/prepared_derivations/phase-3/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/phase-2/dynamic-query-successor.json',
 ]
 
 

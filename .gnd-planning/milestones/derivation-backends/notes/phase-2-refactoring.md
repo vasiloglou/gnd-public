@@ -1,0 +1,5 @@
+# Phase 2 refactoring review
+
+The snapshot owns validation, locking, disclosure, ordering and projection. A Python adapter calls the established calculator through the service lookup so the ordinary and explicit selections retain identical behavior. The closed registry knows names and capabilities. The optional process module owns interruption and bounded results. Moving dispatch into the snapshot service removed the runtime cycle introduced when the registry imported the worker that consumed its result validators. Verify with the dirty-direction control and full structural selection.
+
+The C1 private relation probe still uses the existing snapshot selection method. Default and explicit adapter tests also observe the real dispatch and the calculation hook. Keep independent comparison code outside production. The two preparation functions are a public wrapper and its implementation. Component similarities do not justify another selection path. The additional RF6 syntax candidates are annotations, relation, role, dependency, registry and status lookups. No new model exemption or layer allowance.

@@ -1,0 +1,3 @@
+# C1 private comparison supplement
+
+Delegated repair decision under C1 before repair. Preserve all original inputs. Pin private.json at c760a410e0b45332e1a2e2363411d314741fb165316e17e986b766db353bfab1. A null relation has no roles. For any present relation check the declared ordered roles even when empty. The uncovered negative cannot be used as a public answer. Its raw calculation against an absent exclusion produces a. With opaque values the full dispatch omits the head and selective dispatch supplies an empty relation. Only the private representation differs. Check exact public reasons and forbid public rows. No qualification of other engines. F8 concerns patch packaging. The complete new files were read in this round and phase 2 will stage them first.

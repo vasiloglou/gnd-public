@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-16, checked the population byte limit fix. Model and population reads use the default JSON policy unless the caller sets a population limit. Validation and verdicts are unchanged.
+- reread: 2026-12-16, checked phase 2 backend selection and snapshot integration. The check subsystem keeps validation and verdicts separate from optional derivation execution; population byte limits still use the caller's allowance.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +97 more (graph.md)
@@ -2109,7 +2109,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/artifacts.py
 - uses: (none)
-- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +92 more (graph.md)
+- used_by: agent.declared_adapter, assurance.evidence, assurance.identity, assurance.policy, check.acceptance, check.admission, check.baseline, check.batch, check.decisions, check.duckdb, check.element_coverage, check.evaluation_feedback, … +93 more (graph.md)
 - tests: tests/test_artifacts.py
 - checked: partial
 - notes: Canonical serialization and filesystem publication share this module. Single-leaf atomic publication accepts a file mode for private artifacts. Tree hashing and tracked roster snapshots are also exposed.
@@ -2289,7 +2289,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - tests: tests/test_v61_phase2_api.py, tests/test_tp3_check_receipts.py, tests/test_incremental_sessions.py, tests/test_composition.py, tests/test_assurance_check_measurement.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: Direct and session checks request report-only results through _check_unresolved. Receipts, extensions and transitions retain execution binding. api.py also orchestrates validation and delegates lane exports.
-- reread: 2026-12-15, checked the prepared query boundary and existing callers in phase 2.
+- reread: 2026-12-16, checked the phase 2 API signature and delegation. The API forwards the backend name to preparation; snapshot evaluate and evaluate_result share the selected adapter.
 
 
 ### api.graph_paths
@@ -2764,17 +2764,17 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure and explicit close.
-- verbs: prepare_derivations, prepare once, evaluate derivations, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
-- in: Model and population paths, optional byte allowance, then requested heads, row budget and disclosure option
-- out: Ordered complete rows, protected, unavailable or output-limit results
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close.
+- verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
+- in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
+- out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
-- modules: src/gnd/prepared_derivations.py
-- uses: check.extension_selection, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, semantics.extensions
+- modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
+- uses: check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
 - used_by: cli.api
-- tests: tests/test_prepared_derivations.py
+- tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial
-- reread: 2026-12-15, checked the Python 3.11 path fix. Both paths are checked for symlink loops before loading. The loaders still receive the original paths, and selection keeps model-wide dispatch.
+- reread: 2026-12-16, checked phase 2 selection, typed plans and supervised optional execution. Python uses the reference calculator through its adapter with original path loading; optional adapters capture bounded source bytes and validate output before projection.
 
 ### check.extension_selection
 - does: Validate a joint extension request and capture complete derived rows under the caller's coverage, disclosure and row limits.
@@ -3177,7 +3177,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/values.py
 - uses: infra.artifacts, infra.errors, infra.exact_numbers, infra.input_policy, model.document, semantics.snapshot_ir
-- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, evolve.consolidation, … +18 more (graph.md)
+- used_by: check.acceptance, check.admission, check.compiled_obligations, check.element_coverage, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.universe, checker.evaluate, cli.api, evolve.candidates, … +19 more (graph.md)
 - tests: tests/test_population_load.py, tests/test_checker_families.py, tests/test_transition_report.py, tests/test_rf3_moves.py, tests/test_rof3_model_identity.py
 - notes: Shared defining home for helpers exposed under historical checker, transition, population and references names; these aliases are not duplicate implementations. Population/model validation digests use repr (legacy); the canonical model identity (version 2 for plain models, version 1 for reference-bearing ones, defined in the gnd-orm-core representation format) uses canonical JSON and refuses an unrepresentable model with ModelIdentityError.
 

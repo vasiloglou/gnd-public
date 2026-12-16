@@ -1,0 +1,85 @@
+{
+  "two-sample": [
+    [
+      "a",
+      2
+    ]
+  ],
+  "domain-zero": [
+    [
+      "a",
+      2
+    ],
+    [
+      "b",
+      0
+    ]
+  ],
+  "missing": "incomplete-coverage",
+  "join-negative": [
+    [
+      "a",
+      2
+    ]
+  ],
+  "uncovered-negative": "incomplete-coverage",
+  "empty": [],
+  "union-repeat": [
+    [
+      "a"
+    ]
+  ],
+  "recursive": [
+    [
+      "a",
+      "b"
+    ],
+    [
+      "a",
+      "c"
+    ],
+    [
+      "b",
+      "c"
+    ]
+  ],
+  "semi": [
+    [
+      "a"
+    ]
+  ],
+  "opaque": "opaque-value",
+  "unstratified": "semantic:derivation-unstratified",
+  "div-zero": "term:div-zero",
+  "wide": "term:exact-value-too-wide",
+  "count": [
+    [
+      "a",
+      2
+    ]
+  ],
+  "sum": [
+    [
+      "a",
+      6
+    ]
+  ],
+  "min": [
+    [
+      "a",
+      2
+    ]
+  ],
+  "max": [
+    [
+      "a",
+      4
+    ]
+  ],
+  "avg": [
+    [
+      "a",
+      "3/1"
+    ]
+  ]
+}

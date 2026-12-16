@@ -1,0 +1,8 @@
+# Close question sweep
+
+- 001 and 003 ask which fragments and versions qualify. Only the two Python routes on CPython 3.14.7, adapter revision python-v1, have evidence for the 18 cases in the frozen manifest. Each route has 12 complete matches, five semantic negative controls and one shared intake refusal. No other version or native adapter qualifies. Milestones 28–31 own separate engine admission and real resource measurements. Keep #443 open.
+- 002 F8 is resolved. The second phase review patch included all new modules. The first reviewer read complete new files separately. Both review ledgers retain their original limitations.
+- Preserve OQ-V52-CLOSE-CANONJSON-1 for the canonical JSON maintainer. No published receipt, digest or reference byte was rewritten. The historical lanes were outside this selection.
+- The optional worker validates reported intermediate counts before publication. Native implementers must demonstrate internal limits and cleanup during real computation. No claim of general engine containment follows from a spy.
+- The initial fixture estimate proved too low. The [delegated decision](../evidence/close/round-two-checks.md) accepts the counted RF6 successor under C2. Retain the original estimate for future planning. No new model lookup exception or change to plan criteria.
+- Round one evidence gaps were closed in [the supplement](../evidence/close/supplement.md). Round two observations and timing checks are in [the follow-up](../evidence/close/round-two-checks.md). No mandatory criterion remains open. The 116 lint findings remain with repository maintenance under the approved exact baseline.

@@ -1,0 +1,6 @@
+Resolved 37 packages in 3ms
+duckdb BackendRefused derivation backend duckdb: unqualified-backend
+pyrel BackendRefused derivation backend pyrel: unqualified-backend
+souffle BackendRefused derivation backend souffle: unqualified-backend
+get_nick_done-0.7.4-py3-none-any.whl 7e2b032d8c0d48ae09b10ed463b261e66d5018456935023f52163d4d872db0b6
+Default and explicit Python, three recursive rows, same structured and list results. No optional imports.

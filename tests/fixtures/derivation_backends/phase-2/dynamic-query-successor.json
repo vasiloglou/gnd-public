@@ -1,0 +1,180 @@
+{
+ "schema_version": 1,
+ "reason": "Record typed plan annotations, private backend selection, per-head maps and moved prepared lookups. No new direct model reads.",
+ "predecessor": "tests/fixtures/prepared_derivations/phase-3/dynamic-query-successor.json",
+ "predecessor_sha256": "66483a3340544c2e88598e3fbef54118ad9246a053e7af591fc6bb90daf8ca37",
+ "removed": [
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "possible.get(key)",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "relations.get(key)",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "self._closures.get(key, ((), False, None))",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "evaluate",
+   "unavailable[key]",
+   1
+  ]
+ ],
+ "added": [
+  [
+   "src/gnd/derivation_backends.py",
+   "<module>",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Clause",
+   "dict[str, Any]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Clause",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Component",
+   "tuple[Clause, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Component",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "dict[str, _TypedRelation]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "dict[str, tuple[tuple[str, str | None], ...]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "tuple[Component, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "tuple[str, str | None]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "Plan",
+   "tuple[tuple[str, str | None], ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "_kinds",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "_kinds",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "build_plan",
+   "base[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "build_plan",
+   "dependencies.get(head, ())",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "resolve",
+   "_REGISTERED.get(backend)",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "validate_output",
+   "dict[str, _TypedRelation]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "validate_output",
+   "plan.roles[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backends.py",
+   "validate_output",
+   "supplied[head]",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "_evaluate_locked",
+   "classified[key]",
+   2
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "_evaluate_locked",
+   "possible.get(key)",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "_evaluate_locked",
+   "relations.get(key)",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "_evaluate_locked",
+   "unavailable[key]",
+   1
+  ],
+  [
+   "src/gnd/prepared_derivations.py",
+   "_head_status",
+   "self._closures.get(key, ((), False, None))",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9979,
+ "result_occurrences": 12355
+}

@@ -805,11 +805,11 @@ def check_with_extensions(
     return {"report": result.payload, "extensions": list(selected.values())}
 
 
-def prepare_derivations(model, population, *, max_input_bytes=None):
+def prepare_derivations(model, population, *, max_input_bytes=None, backend="python"):
     """Open one private model/population pair for repeated structured queries."""
     from gnd.prepared_derivations import prepare_derivations as prepare
 
-    return prepare(model, population, max_input_bytes=max_input_bytes)
+    return prepare(model, population, max_input_bytes=max_input_bytes, backend=backend)
 
 
 def snapshot_verdict(report: dict[str, Any]) -> dict[str, Any]:

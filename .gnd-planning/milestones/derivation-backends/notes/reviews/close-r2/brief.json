@@ -1,0 +1,47 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Both Python routes agree on the frozen cases. No external engine is admitted."
+  ],
+  "created": "2026-12-16T19:22:25.573992+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/notes/derivation-backends-plan.md",
+      "sha256": "5bde412938a1ea07d19abbc6ab457585dfbe49315983cf551982e50a15354d98"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/001-plan-gate.md",
+      "sha256": "2838a12c85c50e35554f89f9b129ea9f4e610b41767559fa833a5d6d25716ae8"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/002-phase-1.md",
+      "sha256": "befb8d46af90b8ef8659f9d32b7977e56682c7512d014c69cdeba64e7ed36468"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/003-phase-2.md",
+      "sha256": "57f3e72dda48f844f26a55111cc7eebaa3ae80d81b0a4b5630ce120e1ed9512c"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/evidence/close/results-r2.md",
+      "sha256": "1867ebdc0ec74092d7bb7f89b8d0e0640382eef0b002098fa3d0a1db02e349b2"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/evidence/close/verification.json",
+      "sha256": "5f4215e717333103eca94564e272235ebf5cb15e4c7740966d69fb33db02f3a5"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/notes/close-delta.md",
+      "sha256": "3cda952a1885e5d10bee68bc5d02a6d16f3dc16a261fc151f7e4a7847502e2ef"
+    }
+  ],
+  "head": "dad36d749811590b42bf7bea11ceb26c63590b2b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do C1 and C2 meet the plan, including the supplemental permutation, identity and dispatch observations?",
+  "subject": "close",
+  "version": 1
+}

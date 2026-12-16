@@ -658,11 +658,15 @@ For a semiderived head, complete describes the inferred extension alone. Caller-
 
 ### Reusing one validated pair for derivations
 
-`api.prepare_derivations(model, population, *, max_input_bytes=None)` accepts two
+`api.prepare_derivations(model, population, *, max_input_bytes=None, backend="python")` accepts two
 text paths to a standalone model and population. It loads and validates each
 once and owns a private snapshot; the optional byte bound applies to the
 population only (default 10 MiB, maximum 256 MiB). The model keeps its own
-10 MiB cap. Live Model or Population objects, includes and reference
+10 MiB cap. The default and explicit `backend="python"` selections use the
+same Python calculation and limits. The names `duckdb`, `pyrel` and
+`souffle` are reserved but unqualified; installing a library alone cannot
+enable them. Unknown names and reserved names refuse before path I/O.
+Live Model or Population objects, includes and reference
 populations are unsupported. Both paths are checked for symlink loops before
 either file is loaded; the loaders receive the caller's paths so their suffix
 and relative-path semantics are preserved.
@@ -681,6 +685,25 @@ The ordinary disclosure mode is resolved on every call; `unredacted=True`
 is refused in customer mode. Opaque asserted rows make dependent heads
 unavailable with `opaque-value`, even when calculation over the remaining
 safe rows fails. Failures in unrelated heads retain their exact reasons.
+
+`snapshot.evaluate_result` accepts the same keyword options and returns
+`{"backend": "python", "status": "ok", "reason": null, "extensions": [...]}`
+on success. Its extensions have exactly the ordered `evaluate` item shapes.
+A whole-request backend refusal instead has `status: "refused"`, a stable
+safe reason and an empty extensions list. `evaluate` raises
+`gnd.derivation_backends.BackendRefused` on that refusal; the exception
+contains only the backend and reason. Invalid requests, disclosure refusals,
+closed snapshots and concurrent use retain their existing exceptions.
+The private optional adapter boundary checks complete dependency components,
+clause capabilities, including base and derived role primitives, and typed output
+before publishing any rows. Optional adapters currently admit Boolean, Integer,
+Float, Number, String, Binary, Date and DateTime roles; exact and composite
+scalar domains receive `unsupported-feature` before execution. Optional work
+is limited to 256 heads, 1024 clauses, 100,000 intermediate rows, 100,000
+returned cells and 8 MiB of output. Compile, execution, validation and close
+share a five-second deadline, followed by at most one second of worker cleanup.
+No native adapter is admitted by this release, and there is no optional install
+path that qualifies a reserved name.
 
 Use `with api.prepare_derivations(model, population) as snapshot:` to close
 on exit, or call `close()` explicitly. Closing twice is safe. A closed or

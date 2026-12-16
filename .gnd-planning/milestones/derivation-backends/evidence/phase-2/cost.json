@@ -1,0 +1,117 @@
+{
+  "base": "16091d76edb9dd699bb7a8cb998edfcfbe00abaf",
+  "candidate": "385d77ac87d3827aa32c6b7357b7c4bd73d736b6",
+  "original_sha256": "c82d8c2045861c353d5b7aea38c0aed64f060c4e4079cb95bee42655a195993f",
+  "estimate_sha256": "c82d8c2045861c353d5b7aea38c0aed64f060c4e4079cb95bee42655a195993f",
+  "approval": "49c8661baf401b563e74c83d8dc794a6ee602270fc8e687a25d4d7cd06a248ba",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 12,
+      "removed": 12
+    },
+    {
+      "path": "dev/components/graph.md",
+      "category": "generated",
+      "added": 12,
+      "removed": 3
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 33,
+      "removed": 5
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "category": "source",
+      "added": 8,
+      "removed": 1
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "category": "source",
+      "added": 25,
+      "removed": 2
+    },
+    {
+      "path": "src/gnd/api.py",
+      "category": "source",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "category": "source",
+      "added": 105,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "category": "source",
+      "added": 204,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "category": "source",
+      "added": 127,
+      "removed": 48
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/phase-2/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 180,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/derivation_backend_spy.py",
+      "category": "tests",
+      "added": 61,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_derivation_backend_api.py",
+      "category": "tests",
+      "added": 319,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_public_api.py",
+      "category": "tests",
+      "added": 3,
+      "removed": 1
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "category": "source",
+      "added": 6,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      300,
+      850
+    ],
+    "tests": [
+      250,
+      850
+    ],
+    "fixtures": [
+      0,
+      0
+    ],
+    "generated": [
+      0,
+      150
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "plan_sha256": "5bde412938a1ea07d19abbc6ab457585dfbe49315983cf551982e50a15354d98",
+  "revision": "b1e177fd79a691ad5d4d15f9977de5a0d8e79f99",
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/derivation-backends/001-plan-gate.md",
+      "commit": "f50e2591c46e2d66b47d1f68262ad1040e5e507f",
+      "sha256": "2838a12c85c50e35554f89f9b129ea9f4e610b41767559fa833a5d6d25716ae8",
+      "bound": 8,
+      "later_changed": [],
+      "questions": [
+        "Which cases and versions qualify an engine for each supported fragment? C1 freezes cases, C2 establishes the Python path and close records the limits. Preserve OQ-V52-CLOSE-CANONJSON-1."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/derivation-backends/002-phase-1.md",
+      "commit": "725519cf69656eda520252c74ad6d0aebfdbb497",
+      "sha256": "befb8d46af90b8ef8659f9d32b7977e56682c7512d014c69cdeba64e7ed36468",
+      "bound": 29,
+      "later_changed": [],
+      "questions": [
+        "F8 packaging belongs to phase 2. The milestone maintainer retains the canonical JSON question and the case/version decision for close."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/derivation-backends/003-phase-2.md",
+      "commit": "b1e177fd79a691ad5d4d15f9977de5a0d8e79f99",
+      "sha256": "57f3e72dda48f844f26a55111cc7eebaa3ae80d81b0a4b5630ce120e1ed9512c",
+      "bound": 37,
+      "later_changed": [],
+      "questions": [
+        "The close sweep owns version and case qualification. Keep #443 and the canonical JSON question open."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "uv run pytest -q tests/test_derivation_backend.py tests/test_public_derivation_parity_local.py tests/test_public_v62_aggregate_local.py tests/test_exact_numeric_aggregates_phase1.py tests/test_checked_extensions.py tests/test_public_pyrel_derivation_isolation.py --tb=short",
+      "exit": 0,
+      "output": "74 passed in 33.94s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 33.94s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "485 passed in 112.59s (0:01:52)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "937 passed, 2 deselected in 170.88s (0:02:50)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against origin/main (a7d148c): 82 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base a7d148c4 --strict",
+      "exit": 0,
+      "output": "changed against a7d148c4 (a7d148c): 82 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_derivation_backend_api.py tests/test_v61_phase2_api.py tests/test_disclosure_docs.py tests/test_disclosure_mode.py tests/test_package_description.py --tb=short",
+      "exit": 0,
+      "output": "127 passed in 30.06s"
+    }
+  ]
+}

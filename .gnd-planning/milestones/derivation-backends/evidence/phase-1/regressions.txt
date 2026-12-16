@@ -1,0 +1,6 @@
+ERROR accepted stale population digest
+two-sample ERROR accepted malformed public item
+missing ERROR accepted malformed public item
+Rejected stale population digest ComparisonError
+two-sample rejected ComparisonError
+missing rejected ComparisonError

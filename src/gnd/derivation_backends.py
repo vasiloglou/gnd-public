@@ -1,0 +1,204 @@
+"""Closed derivation backend selection, typed plans and result validation.
+
+Optional implementations are injected privately for tests. Reserved names alone never
+load a library or authorize execution.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from gnd.extensions import _identity_token, _TypedRelation
+from gnd.model import derivation_strata, iter_derivation_clauses
+from gnd.values import canonical_scalar
+
+RESERVED = frozenset({"duckdb", "pyrel", "souffle"})
+NAMES = frozenset({"python", *RESERVED})
+# A test may replace one reserved slot with an injected, picklable adapter.
+_REGISTERED: dict[str, Any] = {}
+DEADLINE_SECONDS = 5.0
+CLEANUP_SECONDS = 1.0
+MAX_HEADS = 256
+MAX_CLAUSES = 1024
+MAX_INTERMEDIATE_ROWS = 100_000
+MAX_RETURNED_CELLS = 100_000
+MAX_OUTPUT_BYTES = 8 * 1024 * 1024
+
+
+class BackendRefused(RuntimeError):
+    """Safe selection or execution refusal; carries no input or engine text."""
+
+    def __init__(self, backend: str, reason: str):
+        self.backend = backend
+        self.reason = reason
+        super().__init__(f"derivation backend {backend}: {reason}")
+
+
+@dataclass(frozen=True)
+class Clause:
+    head: str
+    index: int
+    kinds: tuple[str, ...]
+    rule: dict[str, Any]
+    source_rule: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Component:
+    heads: tuple[str, ...]
+    clauses: tuple[Clause, ...]
+
+
+@dataclass(frozen=True)
+class Plan:
+    heads: tuple[str, ...]
+    components: tuple[Component, ...]
+    roles: dict[str, tuple[tuple[str, str | None], ...]]
+    base: dict[str, _TypedRelation]
+
+
+class PythonAdapter:
+    """Dispatch the existing reference calculator without optional process limits."""
+
+    def execute(self, model, base, heads, calculator):
+        return calculator(model, base, heads=heads)
+
+
+_PYTHON = PythonAdapter()
+
+
+def resolve(backend: str) -> Any:
+    if not isinstance(backend, str) or backend not in NAMES:
+        raise BackendRefused("unknown", "unknown-backend")
+    if backend == "python":
+        return _PYTHON
+    adapter = _REGISTERED.get(backend)
+    if adapter is None:
+        raise BackendRefused(backend, "unqualified-backend")
+    try:
+        available = adapter.runtime_available()
+    except Exception:  # noqa: BLE001 -- do not expose private runtime diagnostics
+        raise BackendRefused(backend, "missing-runtime") from None
+    if not available:
+        raise BackendRefused(backend, "missing-runtime")
+    return adapter
+
+
+def _kinds(rule: dict[str, Any], *, recursive: bool) -> tuple[str, ...]:
+    kinds = ["positive"]
+    if rule.get("negate"):
+        kinds.append("negation")
+    if "aggregate" in rule:
+        kinds.append("aggregate")
+    if rule.get("where"):
+        kinds.append("filter")
+    if recursive:
+        kinds.append("recursive")
+    return tuple(kinds)
+
+
+def build_plan(model, index, dependencies, heads, base, backend: str) -> Plan:
+    """Select complete SCCs in dependency order and retain every original clause."""
+    selected = set(heads)
+    components = []
+    roles = {}
+    for members in derivation_strata(model.model_dump()):
+        if not selected.intersection(members):
+            continue
+        if not selected.issuperset(members):
+            raise BackendRefused(backend, "unsupported-closure")
+        recursive = len(members) > 1 or any(head in dependencies.get(head, ()) for head in members)
+        clauses = []
+        for head in members:
+            fact = index.fact_type(head)
+            rule = fact["derivation_rule"]
+            for number, clause in enumerate(iter_derivation_clauses(rule)):
+                clauses.append(Clause(
+                    head, number, _kinds(clause, recursive=recursive), clause, rule
+                ))
+            roles[head] = base[head].roles
+        components.append(Component(tuple(members), tuple(clauses)))
+    ordered = tuple(head for component in components for head in component.heads)
+    return Plan(ordered, tuple(components), roles, dict(base))
+
+
+def check_support(adapter, plan: Plan, backend: str) -> None:
+    supported_primitives = {
+        "Boolean", "Integer", "Float", "Number", "String", "Binary", "Date", "DateTime"
+    }
+    if any(primitive not in supported_primitives
+           for roles in (*plan.roles.values(), *(relation.roles for relation in plan.base.values()))
+           for _name, primitive in roles):
+        raise BackendRefused(backend, "unsupported-feature")
+    for component in plan.components:
+        for clause in component.clauses:
+            for kind in clause.kinds:
+                try:
+                    supported = adapter.supports(kind, clause)
+                except Exception:  # noqa: BLE001 -- keep capability failures value-free
+                    raise BackendRefused(backend, "unsupported-feature") from None
+                if not supported:
+                    raise BackendRefused(backend, "unsupported-feature")
+
+
+def check_compile_budget(plan: Plan, backend: str) -> None:
+    if len(plan.heads) > MAX_HEADS or sum(len(c.clauses) for c in plan.components) > MAX_CLAUSES:
+        raise BackendRefused(backend, "resource-limit")
+
+
+def _valid_cell(value: Any, primitive: str | None) -> bool:
+    if primitive == "Boolean":
+        return type(value) is bool
+    if primitive == "Integer":
+        return type(value) is int
+    if primitive in {"Float", "Number"}:
+        return type(value) in {int, float} and canonical_scalar(value, primitive) is not None
+    if primitive in {"String", "Binary", "Date", "DateTime"}:
+        return type(value) is str and canonical_scalar(value, primitive) is not None
+    # Optional adapters have no admission for exact or composite scalar domains yet.
+    return False
+
+
+def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedRelation]:
+    """Validate the entire private output before any public projection."""
+    def malformed():
+        raise BackendRefused(backend, "malformed-result")
+
+    if not isinstance(payload, dict) or set(payload) != {"relations", "intermediate_rows"}:
+        malformed()
+    work = payload["intermediate_rows"]
+    if type(work) is not int or work < 0:
+        malformed()
+    if work > MAX_INTERMEDIATE_ROWS:
+        raise BackendRefused(backend, "resource-limit")
+    supplied = payload["relations"]
+    if not isinstance(supplied, dict) or set(supplied) != set(plan.heads):
+        malformed()
+    result = {}
+    cells = 0
+    for head in plan.heads:
+        rows = supplied[head]
+        if not isinstance(rows, list):
+            malformed()
+        expected = plan.roles[head]
+        seen = set()
+        accepted = []
+        for row in rows:
+            if not isinstance(row, list) or len(row) != len(expected):
+                malformed()
+            cells += len(row)
+            if cells > MAX_RETURNED_CELLS:
+                raise BackendRefused(backend, "resource-limit")
+            if any(not _valid_cell(value, primitive)
+                   for value, (_name, primitive) in zip(row, expected, strict=True)):
+                malformed()
+            try:
+                token = tuple(_identity_token(value) for value in row)
+            except (TypeError, ValueError):
+                malformed()
+            if token in seen:
+                malformed()
+            seen.add(token)
+            accepted.append(tuple(row))
+        result[head] = _TypedRelation(head, expected, tuple(accepted))
+    return result

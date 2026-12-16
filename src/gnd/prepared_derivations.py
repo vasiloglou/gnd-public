@@ -7,6 +7,14 @@ import os
 from pathlib import Path
 from threading import Lock
 
+from gnd.derivation_backends import (
+    BackendRefused,
+    PythonAdapter,
+    build_plan,
+    check_compile_budget,
+    check_support,
+    resolve,
+)
 from gnd.disclosure import values_allowed
 from gnd.extension_selection import extension_request
 from gnd.extensions import _base_relations, _calculate_prepared_relations, _prepare_opaque_base
@@ -17,10 +25,27 @@ from gnd.population import load_population
 from gnd.redaction import RedactionPolicy
 
 
+def run_backend(adapter, model, index, dependencies, heads, base, documents,
+                backend: str, calculator):
+    """Execute the selected adapter after its applicable preflight checks."""
+    if isinstance(adapter, PythonAdapter):
+        return adapter.execute(model, base, heads, calculator)
+    plan = build_plan(model, index, dependencies, heads, base, backend)
+    check_support(adapter, plan, backend)
+    check_compile_budget(plan, backend)
+    from gnd.derivation_backend_process import execute
+
+    return execute(adapter, plan, documents, backend)
+
+
 class PreparedDerivations:
     """Evaluate structured heads against one validated, exclusively owned snapshot."""
 
-    def __init__(self, model, population, base):
+    def __init__(self, model, population, base, *, backend="python", adapter=None,
+                 documents=None):
+        self._backend = backend
+        self._adapter = adapter
+        self._documents = documents
         self._model = model
         self._base, self._affected = _prepare_opaque_base(model, base, population=population)
         self._dependencies = derivation_dependencies(model.model_dump())
@@ -59,6 +84,8 @@ class PreparedDerivations:
                 self._closures = None
                 self._policy = None
                 self._covered = frozenset()
+                self._documents = None
+                self._adapter = None
         finally:
             self._lock.release()
 
@@ -79,7 +106,15 @@ class PreparedDerivations:
         return heads, base
 
     def evaluate(self, *, fact_types, max_rows=1000, unredacted=False):
-        """Return bounded inferred rows in request order, without claim verdicts."""
+        """Return legacy ordered items, raising a safe exception on refusal."""
+        result = self.evaluate_result(fact_types=fact_types, max_rows=max_rows,
+                                      unredacted=unredacted)
+        if result["status"] == "refused":
+            raise BackendRefused(result["backend"], result["reason"])
+        return result["extensions"]
+
+    def evaluate_result(self, *, fact_types, max_rows=1000, unredacted=False):
+        """Return an envelope with ordered items or an empty, safe refusal."""
         if not self._lock.acquire(blocking=False):
             raise RuntimeError("prepared derivations are busy")
         try:
@@ -87,53 +122,73 @@ class PreparedDerivations:
                 raise RuntimeError("prepared derivations are closed")
             requested = extension_request(fact_types, max_rows)
             raw = values_allowed(unredacted, "unredacted=True")
-            heads, base = self._selection(requested)
-            relations = _calculate_prepared_relations(self._model, base, heads=heads)
-            unavailable = {
-                head: failure
-                for head, failure in getattr(relations, "unavailable", {}).items()
-                if head not in self._affected
-            }
-            possible = getattr(relations, "possible", {})
-            remaining = max_rows
-            results = []
-            for key in requested:
-                item = {"fact_type": key, "status": "unavailable"}
-                fact = self._index.fact_type(key)
-                if fact is None or not isinstance(fact.get("derivation_rule"), dict):
-                    item["reason"] = "unsupported-head"
-                elif not raw and (
-                    self._policy.fact_roles(key) or self._policy.derivation_roles(key)
-                ):
-                    item["status"] = "protected"
-                else:
-                    leaves, complete, _reason = self._closures.get(key, ((), False, None))
-                    if not complete or not self._covered.issuperset(leaves):
-                        item["reason"] = "incomplete-coverage"
-                    elif key in unavailable:
-                        item["reason"] = unavailable[key].reason
-                    elif key in self._affected or possible.get(key):
-                        item["reason"] = "opaque-value"
-                    elif (relation := relations.get(key)) is None:
-                        item["reason"] = "missing-relation"
-                    elif len(relation.rows) > remaining:
-                        item["status"] = "output-limit"
-                    else:
-                        roles = tuple(role for role, _primitive in relation.roles)
-                        item["status"] = "complete"
-                        item["rows"] = [
-                            {role: copy.deepcopy(value) for role, value in zip(roles, row, strict=True)}
-                            for row in relation.rows
-                        ]
-                        remaining -= len(relation.rows)
-                results.append(item)
-            return results
+            try:
+                results = self._evaluate_locked(requested, max_rows, raw)
+            except BackendRefused as error:
+                return {"backend": self._backend, "status": "refused",
+                        "reason": error.reason, "extensions": []}
+            return {"backend": self._backend, "status": "ok", "reason": None,
+                    "extensions": results}
         finally:
             self._lock.release()
 
+    def _head_status(self, key, raw):
+        fact = self._index.fact_type(key)
+        if fact is None or not isinstance(fact.get("derivation_rule"), dict):
+            return {"fact_type": key, "status": "unavailable", "reason": "unsupported-head"}
+        if not raw and (self._policy.fact_roles(key) or self._policy.derivation_roles(key)):
+            return {"fact_type": key, "status": "protected"}
+        leaves, complete, _reason = self._closures.get(key, ((), False, None))
+        if not complete or not self._covered.issuperset(leaves):
+            return {"fact_type": key, "status": "unavailable", "reason": "incomplete-coverage"}
+        return None
 
-def prepare_derivations(model, population, *, max_input_bytes=None):
+    def _evaluate_locked(self, requested, max_rows, raw):
+        classified = {key: self._head_status(key, raw) for key in requested}
+        eligible = [key for key in requested if classified[key] is None
+                    and key not in self._affected]
+        selection = requested if isinstance(self._adapter, PythonAdapter) else eligible
+        relations, unavailable, possible = {}, {}, {}
+        if selection:
+            heads, base = self._selection(selection)
+            relations = run_backend(
+                self._adapter, self._model, self._index, self._dependencies,
+                heads, base, self._documents, self._backend,
+                _calculate_prepared_relations,
+            )
+            unavailable = {head: failure
+                           for head, failure in getattr(relations, "unavailable", {}).items()
+                           if head not in self._affected}
+            possible = getattr(relations, "possible", {})
+        remaining = max_rows
+        results = []
+        for key in requested:
+            item = classified[key]
+            if item is None:
+                item = {"fact_type": key, "status": "unavailable"}
+                if key in unavailable:
+                    item["reason"] = unavailable[key].reason
+                elif key in self._affected or possible.get(key):
+                    item["reason"] = "opaque-value"
+                elif (relation := relations.get(key)) is None:
+                    item["reason"] = "missing-relation"
+                elif len(relation.rows) > remaining:
+                    item["status"] = "output-limit"
+                else:
+                    roles = tuple(role for role, _primitive in relation.roles)
+                    item["status"] = "complete"
+                    item["rows"] = [
+                        {role: copy.deepcopy(value) for role, value in zip(roles, row, strict=True)}
+                        for row in relation.rows
+                    ]
+                    remaining -= len(relation.rows)
+            results.append(item)
+        return results
+
+
+def prepare_derivations(model, population, *, max_input_bytes=None, backend="python"):
     """Open two paths once. The population bound never raises the model cap."""
+    adapter = resolve(backend)
     if not isinstance(model, (str, os.PathLike)) or isinstance(model, bytes):
         raise TypeError("model must be a text path")
     if not isinstance(population, (str, os.PathLike)) or isinstance(population, bytes):
@@ -153,16 +208,40 @@ def prepare_derivations(model, population, *, max_input_bytes=None):
             os.path.realpath(path, strict=True)
         except FileNotFoundError:
             pass
-    loaded_model = load_model(model_file)
+    documents = None
+    if isinstance(adapter, PythonAdapter):
+        loaded_model = load_model(model_file)
+    else:
+        from gnd.artifacts import read_regular_bounded
+        from gnd.model import MAX_MODEL_BYTES, load_model_bytes
+        from gnd.population import load_population_bytes, read_population_bytes
+
+        model_bytes, _snapshot = read_regular_bounded(
+            model_file.parent, model_file.name, max_bytes=MAX_MODEL_BYTES
+        )
+        population_bytes = read_population_bytes(
+            population_file, max_input_bytes=max_input_bytes
+        )
+        loaded_model = load_model_bytes(model_bytes, source=model_file)
+        documents = {"model": model_bytes, "population": population_bytes,
+                     "model_format": model_file.suffix,
+                     "population_format": population_file.suffix}
     if loaded_model.includes or loaded_model.reference_populations or loaded_model._references is not None:
         raise ValueError("prepared derivations require a standalone model")
-    loaded_population = load_population(
-        population_file, model=loaded_model, max_input_bytes=max_input_bytes
-    )
+    if isinstance(adapter, PythonAdapter):
+        loaded_population = load_population(
+            population_file, model=loaded_model, max_input_bytes=max_input_bytes
+        )
+    else:
+        loaded_population = load_population_bytes(
+            population_bytes, source=population_file, model=loaded_model,
+            max_input_bytes=max_input_bytes,
+        )
     if loaded_population._reference_combined or loaded_population._reference_context is not None:
         raise ValueError("prepared derivations require a standalone population")
     if not loaded_population.matches_validation_marker(loaded_model):
         raise ValueError("population validation marker does not match model")
     return PreparedDerivations(
-        loaded_model, loaded_population, _base_relations(loaded_model, loaded_population)
+        loaded_model, loaded_population, _base_relations(loaded_model, loaded_population),
+        backend=backend, adapter=adapter, documents=documents,
     )

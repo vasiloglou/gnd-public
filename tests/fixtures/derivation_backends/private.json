@@ -1,0 +1,42 @@
+{
+  "missing": {
+    "source": null,
+    "reason": "term:dependency-unavailable",
+    "full": null,
+    "selective": null
+  },
+  "uncovered-negative": {
+    "source": null,
+    "reason": null,
+    "full": [
+      [
+        "a",
+        2
+      ]
+    ],
+    "selective": [
+      [
+        "a",
+        2
+      ]
+    ]
+  },
+  "opaque": {
+    "source": null,
+    "reason": null,
+    "full": null,
+    "selective": []
+  },
+  "div-zero": {
+    "source": null,
+    "reason": "term:div-zero",
+    "full": null,
+    "selective": null
+  },
+  "wide": {
+    "source": null,
+    "reason": "term:exact-value-too-wide",
+    "full": null,
+    "selective": null
+  }
+}

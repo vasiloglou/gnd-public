@@ -1,0 +1,7 @@
+capability: src/gnd/api.py:prepare_derivations matches check.prepared_derivations / src/gnd/prepared_derivations.py:prepare_derivations (derivation, model, open, population, prepare). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backends.py:build_plan matches semantics.extensions / src/gnd/extensions.py:structured_extension_view (complete, dependency, order). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:run_backend matches examples.plan_apps / src/gnd/examples/plan_apps/core.py:pyrel_rules (backend, check, run). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:PreparedDerivations.evaluate matches model.json_document / src/gnd/model/_documents.py:json_document (ordered, refusal, safe). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:PreparedDerivations.evaluate_result matches codegen.identifiers / src/gnd/codegen/identifiers.py:python_symbol (empty, result, safe). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:prepare_derivations matches cli.api / src/gnd/api.py:prepare_derivations (derivation, model, open, population, prepare). Record reuse/adapt/reject.
+changed against 725519cf (725519c): 24 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

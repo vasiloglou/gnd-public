@@ -1,0 +1,64 @@
+{
+  "base": "f50e2591",
+  "base_commit": "f50e2591c46e2d66b47d1f68262ad1040e5e507f",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T16:44:05.410707+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "bafb7d641588546431e78d698b6c67ffb1a98b15c6df46a828110d03acc8a4bd"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/notes/phase-1-gate.md",
+      "sha256": "fb48b083c16fadbfa4f50b9352d7963982f3bcf39bcf09d69f4308dc9f6dd214"
+    },
+    {
+      "path": ".gnd-planning/milestones/derivation-backends/notes/phase-1-spec.md",
+      "sha256": "c5062b99a01271df7730268ca492178abc6863c031d28b7bbd8ec58316b4381d"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/README.md",
+      "sha256": "15efac5b61978dd11e000ed60954a3789e2301c4abdc04d81ea59453d23b2c4d"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/expected.json",
+      "sha256": "52980a7e97f9b1960e21a519f0c0ec283af2ef9ead93ba3c86adb84bce48b1f4"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/manifest.json",
+      "sha256": "a570f9a4bc4ca985c4976554cd5836261953142d9ea6cd69f1f2e966ebde4761"
+    },
+    {
+      "path": "tests/support/derivation_backend_cases.py",
+      "sha256": "c46309427d8bd1125e4146cd645034530def6791245ba1f25fa49ad7c308c540"
+    },
+    {
+      "path": "tests/support/derivation_backend_comparison.py",
+      "sha256": "69e9f47916b8984820b0ad3de1a6a23926b64e4014c0eb6cd87a95b4a9cfa6a5"
+    },
+    {
+      "path": "tests/support/derivation_backend_models.py",
+      "sha256": "675b0542c63dc9a62757602c8026ae802e320aa7045613e1f5d2b33734d6027c"
+    },
+    {
+      "path": "tests/test_derivation_backend.py",
+      "sha256": "e3af4c1ffee14a293502d92e4ed9d66b587985d7ad1737f4745b0eb8ce33cbf9"
+    }
+  ],
+  "head": "e558c43e5ef5e9408b8a0a960897981b44a3474e",
+  "left_out": [],
+  "notes": [
+    "new: tests/support/derivation_backend_cases.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/support/derivation_backend_comparison.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/support/derivation_backend_models.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/test_derivation_backend.py (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Check C1 independent evidence, typed identities, exposure of private results, refusal reasons, coverage and actual dispatch. For each regex, split, slice or special case construct a fresh legal input and execute when allowed. Identify reproducible failures and unchecked claims with stable IDs.",
+  "subject": "phase",
+  "version": 1
+}

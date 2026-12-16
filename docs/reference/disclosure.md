@@ -144,7 +144,14 @@ reviewers of `gnd review panel`. Under `internal` or unset it passes
 nothing, so a child never gets more disclosure than it would have on its own.
 
 Passing the mode on sets a default for the child, not a lock: an agent controls
-its own environment.
+its own environment. Privately injected optional derivation adapters run in a
+supervised child process; the prepared snapshot applies disclosure before that
+process starts. The child receives only the selected validated inputs.
+
+The Python API snapshot's `evaluate` and `evaluate_result` use the same
+value policy as `prepare_derivations`: protected heads have no rows, and
+`unredacted=True` is refused in customer mode. A backend refusal exposes
+only its selected name and a safe reason code.
 
 ## Who customer mode protects
 

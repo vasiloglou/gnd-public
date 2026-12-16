@@ -131,7 +131,7 @@ Stable in-process access to GND validation and checking reports.
 | `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 770 | Count bounded directed paths in explicitly covered asserted graph relations. |
 | `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 778 | Check supported constraints against an existing read-only local DuckDB snapshot. |
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 786 | Check a snapshot and select bounded derived rows from that execution. |
-| `prepare_derivations(model, population, *, max_input_bytes)` | function | 808 | Open one private model/population pair for repeated structured queries. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 808 | Open one private model/population pair for repeated structured queries. |
 | `snapshot_verdict(report) -> dict[str, Any]` | function | 815 | Interpret an existing versioned check report without evaluating a population. |
 | `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 870 | Read two models and optionally one directory of population documents. |
 | `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1062 | Public population sentence view; applied redaction is the default. |
@@ -490,6 +490,32 @@ Caller-selected command and one-turn OpenAI-compatible adapters.
 | `OpenAIResponseError` | class(ValueError) | 61 | The one-turn HTTP response is not an admissible candidate response. |
 | `apply_candidate_bundle(content, *, candidate_root) -> None` | function | 155 | Validate a complete semantic bundle, then atomically replace each leaf. |
 | `invoke_declared_adapter(policy, *, prompt, cwd, timeout_seconds, feedback_bytes, feedback_sha256) -…` | async function | 640 | Invoke exactly one locally declared adapter under one attempt deadline. |
+
+## gnd.derivation_backend_process — `src/gnd/derivation_backend_process.py`
+Components: check.prepared_derivations
+Interruptible process boundary for privately registered derivation adapters.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 51 | Run compile, execute and close within one deadline; always reap the worker. |
+
+## gnd.derivation_backends — `src/gnd/derivation_backends.py`
+Components: check.prepared_derivations
+Closed derivation backend selection, typed plans and result validation.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `BackendRefused` | class(RuntimeError) | 28 | Safe selection or execution refusal; carries no input or engine text. |
+| `Clause` | class | 38 | (no docstring) |
+| `Component` | class | 47 | (no docstring) |
+| `Plan` | class | 53 | (no docstring) |
+| `PythonAdapter` | class | 60 | Dispatch the existing reference calculator without optional process limits. |
+| `PythonAdapter.execute(self, model, base, heads, calculator)` | method | 63 | (no docstring) |
+| `resolve(backend) -> Any` | function | 70 | (no docstring) |
+| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 100 | Select complete SCCs in dependency order and retain every original clause. |
+| `check_support(adapter, plan, backend) -> None` | function | 125 | (no docstring) |
+| `check_compile_budget(plan, backend) -> None` | function | 144 | (no docstring) |
+| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 162 | Validate the entire private output before any public projection. |
 
 ## gnd.diff — `src/gnd/diff.py`
 Components: model.diff
@@ -1005,10 +1031,12 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `PreparedDerivations` | class | 20 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 47 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 81 | Return bounded inferred rows in request order, without claim verdicts. |
-| `prepare_derivations(model, population, *, max_input_bytes)` | function | 135 | Open two paths once. The population bound never raises the model cap. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator)` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 41 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 72 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 108 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 116 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 189 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

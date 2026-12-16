@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-15, the prepared query API returns requested rows independently of verdicts. Existing CLI and session checks still validate against the current model.
+- reread: 2026-12-16, checked the population byte limit fix. Model and population reads use the default JSON policy unless the caller sets a population limit. Validation and verdicts are unchanged.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +97 more (graph.md)
@@ -2678,7 +2678,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - in: Population path or bytes; optional loaded Model and byte limit.
 - out: Population with warnings and a model validation marker when a model was supplied.
 - checked: partial
-- reread: 2026-12-15, checked path, bytes and regular-file read bounds against the phase 1 diff.
+- reread: 2026-12-16, checked the shared JSON decoder against the consolidation transport limit. Default reads retain the decoder's own limit and only explicit overrides use the override ceiling.
 
 
 ### model.query_index

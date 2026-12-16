@@ -121,8 +121,12 @@ def command(
     return child.returncode, stdout.read_bytes(), stderr.read_bytes()
 
 
-def prepare(bundle, executable, limits):
+def prepare(bundle, executable, limits, *, deadline=None):
+    if deadline is not None and time.monotonic() >= deadline:
+        raise NativeFailure("tool-timeout")
     verified = verify_souffle_bundle(bundle, limits=limits)
+    if deadline is not None and time.monotonic() >= deadline:
+        raise NativeFailure("tool-timeout")
     if verified.exit_code:
         return verified, None
     if os.name != "posix":
@@ -133,9 +137,9 @@ def prepare(bundle, executable, limits):
     return verified, Path(tool).resolve()
 
 
-def invoke(verified, executable, limits, *, commands=None):
+def invoke(verified, executable, limits, *, commands=None, deadline=None):
     start = time.monotonic()
-    deadline = start + limits.native_seconds
+    deadline = min(deadline, start + limits.native_seconds) if deadline is not None else start + limits.native_seconds
     with tempfile.TemporaryDirectory(prefix="gnd-souffle-") as directory:
         root = Path(directory)
         bundle = root / "bundle"
@@ -268,7 +272,7 @@ def context(verified):
     return manifest, refs, model, candidate, pops, rows, origins, roles
 
 
-def extensions(verified, outputs, limits):
+def extensions(verified, outputs, limits, *, strict_rows=False, deadline=None):
     _manifest, _refs, model, _candidate, _pops, rows, _origins, roles = context(verified)
     symbols = souffle.parse(verified.files["symbols.json"], "json")["relations"]
     registry = {
@@ -316,9 +320,13 @@ def extensions(verified, outputs, limits):
     for relation in symbols:
         if not relation["derived"]:
             continue
+        if deadline is not None and time.monotonic() >= deadline:
+            raise NativeFailure("tool-timeout")
         values = []
         seen = set()
         for line in outputs[relation["symbol"] + ".csv"].decode("utf-8").splitlines():
+            if deadline is not None and time.monotonic() >= deadline:
+                raise NativeFailure("tool-timeout")
             n += 1
             if n > limits.native_rows:
                 raise NativeFailure("output-limit")
@@ -336,6 +344,8 @@ def extensions(verified, outputs, limits):
                     raise NativeFailure("output-invalid")
                 typed.append(cell)
             key = json.dumps(typed, sort_keys=True)
+            if key in seen and strict_rows:
+                raise NativeFailure("output-invalid")
             if key not in seen:
                 seen.add(key)
                 values.append(typed)
@@ -343,7 +353,7 @@ def extensions(verified, outputs, limits):
     return result
 
 
-def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS):
+def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS, deadline=None, strict_rows=False):
     result = {
         "version": 1,
         "kind": "souffle-run-result",
@@ -360,14 +370,16 @@ def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS):
     }
     try:
         checked_limits(limits)
-        verified, tool = prepare(bundle_path, executable, limits)
+        verified, tool = prepare(bundle_path, executable, limits, deadline=deadline)
         result["counts"] = verified.counts
         if verified.exit_code:
             result.update(exit_code=verified.exit_code, reason=verified.reason)
             return result
-        outputs, _, identity, elapsed = invoke(verified, tool, limits)
+        outputs, _, identity, elapsed = invoke(verified, tool, limits, deadline=deadline)
         try:
-            values = extensions(verified, outputs, limits)
+            values = extensions(verified, outputs, limits, strict_rows=strict_rows, deadline=deadline)
+            if deadline is not None and time.monotonic() >= deadline:
+                raise NativeFailure("tool-timeout")
         except UnicodeError:
             raise NativeFailure("output-invalid") from None
         result.update(

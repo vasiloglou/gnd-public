@@ -1,0 +1,773 @@
+"""C1 controls for the private verified Soufflé derivation bridge."""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import time
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+
+import pytest
+
+from gnd import api, derivation_backends
+from gnd.derivation_backend_souffle import (
+    SouffleAdapter,
+    execute_bundle,
+    prepare_bundle,
+)
+from gnd.export.souffle import render_souffle
+from gnd.export.souffle_io import verify_souffle_bundle
+from gnd.export.souffle_types import DEFAULT_LIMITS
+
+FIXTURE = Path(__file__).parent / "fixtures" / "souffle_integer"
+
+
+def _inputs(tmp_path, *, spans=None, threshold=None):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    model = tmp_path / "model.orm.yaml"
+    population = tmp_path / "base.pop.json"
+    raw_model = (FIXTURE / model.name).read_bytes()
+    raw_population = (FIXTURE / population.name).read_bytes()
+    if threshold is not None:
+        raw_model = raw_model.replace(b"right: 3000", f"right: {threshold}".encode())
+    if spans is not None:
+        document = json.loads(raw_population)
+        document["facts"]["item_spans"] = spans
+        raw_population = json.dumps(document).encode()
+    model.write_bytes(raw_model)
+    population.write_bytes(raw_population)
+    return model, population
+
+
+def _stub(tmp_path, *, csv="s:61\n", version="Version: 2.5\nWord size: 64 bits\n",
+          delay=0, extra=False):
+    script = tmp_path / ("souffle-stub-" + sha256(repr((csv, version, delay, extra)).encode()).hexdigest()[:12])
+    script.write_text(
+        "#!" + sys.executable + "\n"
+        "import pathlib,sys,time\n"
+        f"VERSION={version!r}\nCSV={csv!r}\nDELAY={delay!r}\nEXTRA={extra!r}\n"
+        "if '--version' in sys.argv:\n print(VERSION,end='');sys.exit(0)\n"
+        "time.sleep(DELAY)\n"
+        "out=pathlib.Path(sys.argv[sys.argv.index('-D')+1])\n"
+        "(out/'r1.csv').write_text(CSV)\n"
+        "if EXTRA: (out/'r2.csv').write_text(CSV)\n"
+    )
+    script.chmod(0o700)
+    return str(script)
+
+
+def _plan(model, population, monkeypatch, executable):
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=executable)
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("item_is_long",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        documents = dict(snapshot._documents)
+    return plan, documents
+
+
+def _rows(payload):
+    return sorted(tuple(row) for row in payload["relations"]["item_is_long"])
+
+
+def test_first_query(tmp_path, monkeypatch):
+    """Default smoke: native when pinned on PATH, fixed protocol tool otherwise."""
+    tool = shutil.which("souffle") or _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    try:
+        payload = execute_bundle(bundle, executable=tool)
+        assert _rows(payload) == [("a",)]
+        assert payload["intermediate_rows"] >= 2
+        assert verify_souffle_bundle(bundle.path).exit_code == 0
+        assert bundle.files["inputs/model.json"] == model.read_bytes()
+        assert bundle.files["inputs/candidate.json"] == population.read_bytes()
+        original = render_souffle(
+            documents["model"], documents["population"],
+            model_format="yaml", candidate_format="json",
+        )
+        assert bundle.files == original.files
+        assert bundle.files["program.dl"].endswith(b"\n")
+        assert bundle.files["manifest.json"].endswith(b"\n")
+        from support.cli_runner import run_main
+
+        from gnd.export import service as export_service
+
+        cli = run_main(["export", "souffle", str(model), str(population), "--json"])
+        expected_cli = json.dumps(
+            export_service.export_souffle(model, population),
+            ensure_ascii=False, allow_nan=False,
+        ) + "\n"
+        assert (cli.returncode, cli.stdout) == (0, expected_cli.encode("utf-8"))
+
+        # A different valid program is substituted and its manifest hash repaired.
+        alternate = render_souffle(
+            documents["model"].replace(b"right: 3000", b"right: 1000"),
+            documents["population"], model_format="yaml", candidate_format="json",
+        )
+        assert alternate.exit_code == 0
+        altered_program = alternate.files["program.dl"]
+        assert altered_program != bundle.files["program.dl"]
+        (bundle.path / "program.dl").write_bytes(altered_program)
+        manifest_path = bundle.path / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        record = next(item for item in manifest["files"] if item["path"] == "program.dl")
+        record.update(bytes=len(altered_program), sha256=sha256(altered_program).hexdigest())
+        manifest_path.write_text(json.dumps(manifest))
+        assert verify_souffle_bundle(bundle.path).exit_code == 3
+        with pytest.raises(derivation_backends.BackendRefused, match="malformed-result"):
+            execute_bundle(bundle, executable=tool)
+    finally:
+        root = bundle.path.parent
+        bundle.close()
+        assert not root.exists()
+
+
+def test_prepared_public_rows_and_disclosure(tmp_path, monkeypatch):
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        assert snapshot.evaluate_result(fact_types=["item_is_long"]) == {
+            "backend": "souffle", "status": "ok", "reason": None,
+            "extensions": [{
+                "fact_type": "item_is_long", "status": "complete",
+                "rows": [{"item": "a"}],
+            }],
+        }
+        assert snapshot.evaluate_result(fact_types=["item_is_long"], max_rows=0)[
+            "extensions"
+        ] == [{"fact_type": "item_is_long", "status": "output-limit"}]
+    monkeypatch.setenv("GND_DISCLOSURE", "customer")
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        assert snapshot.evaluate_result(fact_types=["item_is_long"]) == {
+            "backend": "souffle", "status": "ok", "reason": None,
+            "extensions": [{
+                "fact_type": "item_is_long", "status": "complete",
+                "rows": [{"item": "a"}],
+            }],
+        }
+    with (
+        api.prepare_derivations(model, population, backend="souffle") as snapshot,
+        pytest.raises((ValueError, PermissionError)),
+    ):
+        snapshot.evaluate_result(fact_types=["item_is_long"], unredacted=True)
+
+
+@pytest.mark.parametrize(("csv", "reason"), [
+    ("evil\n", "malformed-result"),
+    ("s:63\n", "malformed-result"),
+    ("n:0:1\n", "malformed-result"),
+    ("s:61\ns:61\n", "malformed-result"),
+    ("s:61\ts:62\n", "malformed-result"),
+])
+def test_invalid_native_rows_refuse_without_partial_result(tmp_path, monkeypatch, csv, reason):
+    tool = _stub(tmp_path, csv=csv)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    try:
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(bundle, executable=tool)
+        assert caught.value.reason == reason
+    finally:
+        bundle.close()
+
+
+def test_bridge_result_bounds_and_serialization(tmp_path, monkeypatch):
+    from gnd import derivation_backend_souffle as bridge
+
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    result = {
+        "exit_code": 0, "tool": {"version": "2.5", "word_size": 64},
+        "extensions": {"item_is_long": [[{"primitive": "String", "value": "a"}]]},
+    }
+    monkeypatch.setattr(bridge, "run_souffle", lambda *_a, **_k: result)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(bridge, "MAX_RETURNED_CELLS", 0)
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                execute_bundle(bundle)
+            assert caught.value.reason == "resource-limit"
+        with monkeypatch.context() as patch:
+            patch.setattr(bridge, "MAX_OUTPUT_BYTES", 1)
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                execute_bundle(bundle)
+            assert caught.value.reason == "resource-limit"
+        result["extensions"]["item_is_long"][0][0]["value"] = object()
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(bundle)
+        assert caught.value.reason == "malformed-result"
+    finally:
+        bundle.close()
+
+
+def test_missing_tool_width_timeout_and_output_limit(tmp_path, monkeypatch):
+    model, population = _inputs(tmp_path)
+    tool = _stub(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    try:
+        for executable, limits, expected in (
+            (str(tmp_path / "absent"), DEFAULT_LIMITS, "missing-runtime"),
+            (_stub(tmp_path, version="Version: 2.5\nWord size: 32 bits\n"),
+             DEFAULT_LIMITS, "missing-runtime"),
+            (_stub(tmp_path, csv="s:61\n" * 100),
+             replace(DEFAULT_LIMITS, native_output_bytes=100), "resource-limit"),
+        ):
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                execute_bundle(bundle, executable=executable, limits=limits)
+            assert caught.value.reason == expected
+    finally:
+        bundle.close()
+
+
+def test_complete_roster_and_unsupported_filter(tmp_path, monkeypatch):
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    from dataclasses import replace as update
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(documents, update(plan, heads=()))
+    assert caught.value.reason == "unsupported-closure"
+    changed = dict(documents)
+    changed["model"] = (documents["model"]
+                        .replace(b'operator: ">="', b"operator: in")
+                        .replace(b"right: 3000", b"right: [2999, 3000]"))
+    # The direct exporter owns the unsupported, invalid and work refusal codes.
+    unsupported = render_souffle(
+        changed["model"], changed["population"],
+        model_format="yaml", candidate_format="json",
+    )
+    assert unsupported.exit_code == 2
+
+
+
+def test_wrong_declared_role_refuses_before_publication(tmp_path, monkeypatch):
+    from gnd import derivation_backend_souffle as bridge
+
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    original = bridge.render_souffle
+    def wrong_roles(*args, **kwargs):
+        rendered = original(*args, **kwargs)
+        assert rendered.exit_code == 0
+        symbols = json.loads(rendered.files["symbols.json"])
+        relation = next(item for item in symbols["relations"] if item["derived"])
+        relation["roles"][0]["name"] = "wrong"
+        replacement = json.dumps(symbols).encode()
+        rendered.files["symbols.json"] = replacement
+        manifest = json.loads(rendered.files["manifest.json"])
+        record = next(item for item in manifest["files"] if item["path"] == "symbols.json")
+        record.update(bytes=len(replacement), sha256=sha256(replacement).hexdigest())
+        rendered.files["manifest.json"] = json.dumps(manifest).encode()
+        return rendered
+    monkeypatch.setattr(bridge, "render_souffle", wrong_roles)
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(documents, plan)
+    assert caught.value.reason == "malformed-result"
+
+
+def test_wrong_returned_primitive_refuses(tmp_path, monkeypatch):
+    from gnd import derivation_backend_souffle as bridge
+
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    monkeypatch.setattr(bridge, "run_souffle", lambda *_a, **_k: {
+        "exit_code": 0, "tool": {"version": "2.5", "word_size": 64},
+        "extensions": {"item_is_long": [[{"primitive": "Integer", "value": "a"}]]},
+    })
+    try:
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(bundle)
+        assert caught.value.reason == "malformed-result"
+    finally:
+        bundle.close()
+
+
+def test_substituted_valid_bundle_and_unknown_relation(tmp_path, monkeypatch):
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    first = prepare_bundle(documents, plan)
+    second_model, second_population = _inputs(tmp_path / "second", threshold=1000)
+    second_plan, second_documents = _plan(
+        second_model, second_population, monkeypatch, tool
+    )
+    second = prepare_bundle(second_documents, second_plan)
+    try:
+        for name, data in second.files.items():
+            target = first.path / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        assert verify_souffle_bundle(first.path).exit_code == 0
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(first, executable=tool)
+        assert caught.value.reason == "malformed-result"
+    finally:
+        first.close()
+        second.close()
+
+    fresh = prepare_bundle(documents, plan)
+    try:
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(fresh, executable=_stub(tmp_path, extra=True))
+        assert caught.value.reason == "malformed-result"
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(
+                fresh, executable=_stub(tmp_path, delay=2),
+                deadline=time.monotonic() + 0.1,
+            )
+        assert caught.value.reason == "timeout"
+    finally:
+        root = fresh.path.parent
+        fresh.close()
+        assert not root.exists()
+
+
+def test_render_budget_and_unsupported_precedence(tmp_path):
+    model, population = _inputs(tmp_path)
+    source = model.read_bytes()
+    facts = population.read_bytes()
+    valid = render_souffle(source, facts, model_format="yaml", candidate_format="json")
+    assert valid.exit_code == 0
+    cap = valid.counts["emission_visits"]
+    assert cap > 1
+    at = render_souffle(
+        source, facts, model_format="yaml", candidate_format="json",
+        limits=replace(DEFAULT_LIMITS, emission_visits=cap),
+    )
+    past = render_souffle(
+        source, facts, model_format="yaml", candidate_format="json",
+        limits=replace(DEFAULT_LIMITS, emission_visits=cap - 1),
+    )
+    assert at.exit_code == 0
+    assert (past.exit_code, past.reason) == (4, "work-limit")
+    unsupported = source.replace(b"fn: sub", b"fn: mul")
+    refused = render_souffle(
+        unsupported, facts, model_format="yaml", candidate_format="json",
+    )
+    assert refused.exit_code == 2
+    exhausted = render_souffle(
+        unsupported, facts, model_format="yaml", candidate_format="json",
+        limits=replace(DEFAULT_LIMITS, emission_visits=1),
+    )
+    assert (exhausted.exit_code, exhausted.reason) == (4, "work-limit")
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize(("end", "expected"), [(2999, []), (3000, [("edge",)])])
+def test_native_integer_edge_and_empty_head(tmp_path, monkeypatch, end, expected):
+    tool = shutil.which("souffle")
+    assert tool, "the selected native lane requires Soufflé 2.5 on PATH"
+    model, population = _inputs(
+        tmp_path, spans=[{"item": "edge", "start": 0, "end": end}],
+    )
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    try:
+        assert _rows(execute_bundle(bundle, executable=tool)) == expected
+    finally:
+        bundle.close()
+
+
+@pytest.mark.derivation_oracle
+def test_native_complete_join_cycle_count_and_negation(tmp_path, monkeypatch):
+    tool = shutil.which("souffle")
+    assert tool, "the selected native lane requires Soufflé 2.5 on PATH"
+    role = lambda name, kind: {"role_name": name, "object_type": kind}
+    atom = lambda name, **bind: {"fact_type": name, "bind": bind}
+    pair = [role("source", "node"), role("target", "node")]
+    model_document = {
+        "version": 1, "model_id": "souffle-complete",
+        "object_types": [
+            {"id": "node", "name": "Node", "kind": "value", "primitive": "String"},
+            {"id": "count", "name": "Count", "kind": "value", "primitive": "Integer"},
+        ],
+        "fact_types": [
+            {"id": "edge", "reading": "{Node} links to {Node}", "roles": pair},
+            {"id": "blocked", "reading": "{Node} is blocked",
+             "roles": [role("target", "node")]},
+            {"id": "reach", "reading": "{Node} reaches {Node}", "roles": pair,
+             "derivation": "derived", "derivation_rule": {"clauses": [
+                 {"body": [atom("edge", source="$x", target="$y")],
+                  "head": {"source": "$x", "target": "$y"}},
+                 {"body": [atom("edge", source="$x", target="$z"),
+                           atom("reach", source="$z", target="$y")],
+                  "head": {"source": "$x", "target": "$y"}},
+             ]}},
+            {"id": "clear", "reading": "{Node} can reach {Node}", "roles": pair,
+             "derivation": "derived", "derivation_rule": {
+                 "body": [atom("reach", source="$x", target="$y")],
+                 "negate": [atom("blocked", target="$y")],
+                 "head": {"source": "$x", "target": "$y"},
+             }},
+            {"id": "degree", "reading": "{Node} has {Count} outgoing",
+             "roles": [role("source", "node"), role("count", "count")],
+             "derivation": "derived", "derivation_rule": {
+                 "body": [atom("edge", source="$x", target="$y")],
+                 "aggregate": {"fn": "count", "of": "$y", "over": ["$y"],
+                               "as": "$n"},
+                 "head": {"source": "$x", "count": "$n"},
+             }},
+            {"id": "degree_copy", "reading": "{Node} has copied {Count}",
+             "roles": [role("source", "node"), role("count", "count")],
+             "derivation": "derived", "derivation_rule": {
+                 "body": [atom("degree", source="$x", count="$n")],
+                 "head": {"source": "$x", "count": "$n"},
+             }},
+            {"id": "branch", "reading": "{Node} branches",
+             "roles": [role("source", "node")],
+             "derivation": "derived", "derivation_rule": {
+                 "body": [atom("degree", source="$x", count="$n")],
+                 "where": [{"left": "$n", "operator": ">=", "right": 2}],
+                 "head": {"source": "$x"},
+             }},
+        ],
+    }
+    population_document = {
+        "format_version": 2,
+        "population": {"model": "model.orm.json", "model_id": "souffle-complete",
+                       "source": "synthetic", "covers": ["edge", "blocked"]},
+        "facts": {
+            "edge": [{"source": a, "target": b} for a, b in
+                     [("A", "B"), ("A", "C"), ("B", "C"), ("C", "D")]],
+            "blocked": [{"target": "C"}],
+        },
+    }
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "base.pop.json"
+    model.write_text(json.dumps(model_document))
+    population.write_text(json.dumps(population_document))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    heads = ("reach", "clear", "degree", "degree_copy", "branch")
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        selected, base = snapshot._selection(heads)
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            selected, base, "souffle",
+        )
+        documents = dict(snapshot._documents)
+        native = snapshot.evaluate_result(fact_types=list(heads))
+    assert native["status"] == "ok", native["reason"]
+    expected = {
+        "reach": {("A", "B"), ("A", "C"), ("A", "D"),
+                  ("B", "C"), ("B", "D"), ("C", "D")},
+        "clear": {("A", "B"), ("A", "D"), ("B", "D"), ("C", "D")},
+        "degree": {("A", 2), ("B", 1), ("C", 1)},
+        "degree_copy": {("A", 2), ("B", 1), ("C", 1)},
+        "branch": {("A",)},
+    }
+    assert set(plan.heads) == set(expected)
+    for item in native["extensions"]:
+        names = [name for name, _primitive in plan.roles[item["fact_type"]]]
+        assert item["status"] == "complete"
+        assert {tuple(row[name] for name in names) for row in item["rows"]} == expected[
+            item["fact_type"]
+        ]
+    bundle = prepare_bundle(documents, plan)
+    try:
+        payload = execute_bundle(bundle, executable=tool)
+        for head, rows in expected.items():
+            assert set(map(tuple, payload["relations"][head])) == rows
+    finally:
+        bundle.close()
+
+
+def test_empty_head_and_incomplete_coverage_are_distinct(tmp_path, monkeypatch):
+    tool = _stub(tmp_path, csv="")
+    model, population = _inputs(tmp_path, spans=[])
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        assert snapshot.evaluate_result(fact_types=["item_is_long"])["extensions"] == [
+            {"fact_type": "item_is_long", "status": "complete", "rows": []}
+        ]
+    document = json.loads(population.read_bytes())
+    document["population"]["covers"] = []
+    document["facts"] = {}
+    population.write_text(json.dumps(document))
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        assert snapshot.evaluate_result(fact_types=["item_is_long"])["extensions"] == [
+            {"fact_type": "item_is_long", "status": "unavailable",
+             "reason": "incomplete-coverage"}
+        ]
+
+
+def test_preflight_refusals_never_invoke_tool(tmp_path, monkeypatch):
+    from gnd import derivation_backend_souffle as bridge
+
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    calls = []
+    monkeypatch.setattr(bridge, "run_souffle", lambda *a, **k: calls.append((a, k)))
+    changed = dict(documents)
+    changed["model"] = (documents["model"]
+                        .replace(b'operator: ">="', b"operator: in")
+                        .replace(b"right: 3000", b"right: [2999, 3000]"))
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(changed, plan)
+    assert caught.value.reason == "unsupported-feature"
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(
+            documents, plan, limits=replace(DEFAULT_LIMITS, emission_visits=1)
+        )
+    assert caught.value.reason == "resource-limit"
+    assert calls == []
+
+
+def test_unlisted_export_code_is_value_free():
+    from gnd.derivation_backend_souffle import _refusal
+
+    assert _refusal(1).reason == "malformed-result"
+    assert [_refusal(code).reason for code in (2, 3, 4)] == [
+        "unsupported-feature", "malformed-result", "resource-limit"
+    ]
+
+
+def test_count_copy_uses_supplying_relation_bound():
+    from gnd.derivation_backend_souffle import _work_bound
+    from gnd.derivation_backends import Clause, Component, Plan
+    from gnd.extensions import _TypedRelation
+
+    edge = _TypedRelation(
+        "edge", (("source", "String"), ("target", "String")),
+        (("A", "B"), ("B", "C")),
+    )
+    degree = {
+        "body": [{"fact_type": "edge",
+                  "bind": {"source": "$x", "target": "$y"}}],
+        "aggregate": {"fn": "count", "of": "$y", "over": ["$y"], "as": "$n"},
+        "head": {"source": "$x", "count": "$n"},
+    }
+    copied = {
+        "body": [{"fact_type": "degree",
+                  "bind": {"source": "$x", "count": "$n"}}],
+        "head": {"source": "$x", "count": "$n"},
+    }
+    plan = Plan(
+        ("degree", "degree_copy"),
+        (Component(("degree",), (Clause("degree", 0, ("aggregate",),
+                                        degree, degree),)),
+         Component(("degree_copy",), (Clause("degree_copy", 0, ("positive",),
+                                             copied, copied),))),
+        {"degree": (("source", "String"), ("count", "Integer")),
+         "degree_copy": (("source", "String"), ("count", "Integer"))},
+        {"edge": edge},
+    )
+    assert _work_bound(plan) == 6
+    bad_copy = dict(copied, body=[
+        {"fact_type": "unknown", "bind": {"source": "$x", "count": "$n"}}
+    ])
+    bad_clause = replace(plan.components[1].clauses[0], rule=bad_copy)
+    bad_component = replace(plan.components[1], clauses=(bad_clause,))
+    bad_plan = replace(plan, components=(plan.components[0], bad_component))
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        _work_bound(bad_plan)
+    assert caught.value.reason == "unsupported-feature"
+
+
+def test_export_refusal_codes_remain_distinct():
+    from ruamel.yaml import YAML
+
+    model = YAML(typ="safe").load((FIXTURE / "model.orm.yaml").read_bytes())
+    population = (FIXTURE / "base.pop.json").read_bytes()
+    rule = model["fact_types"][1]["derivation_rule"]
+    model["constraints"] = [{
+        "id": "interval", "type": "guarded", "modality": "alethic",
+        "source": "explicit", "status": "confirmed", "antecedent": rule["body"],
+        "consequent": {"any_of": [
+            {"comparison": {"left": "$a", "operator": ">=", "right": 1}},
+            {"comparison": {"left": "$b", "operator": "=", "right": 0}},
+        ]},
+        "provenance": {"user_quote": "Start after zero or end at zero."},
+    }]
+    raw = json.dumps(model).encode()
+    result = render_souffle(raw, population, model_format="json", candidate_format="json")
+    assert (result.exit_code, result.reason, result.files) == (
+        2, "guarded-disjunction-unsupported", {}
+    )
+    invalid = raw.replace(b'"args": ["$b", "$a"]', b'"args": []')
+    assert invalid != raw
+    result = render_souffle(
+        invalid, population, model_format="json", candidate_format="json"
+    )
+    assert (result.exit_code, result.reason, result.files) == (
+        3, "input-invalid", {}
+    )
+
+
+def test_exact_emission_visit_boundary():
+    role = {"role_name": "x", "object_type": "x"}
+    facts = [{"id": "base", "reading": "{X} is base", "roles": [role]}]
+    for number in range(2):
+        prior = "base" if number == 0 else "h0"
+        facts.append({
+            "id": f"h{number}", "reading": "{X} is head",
+            "roles": [role], "derivation": "derived",
+            "derivation_rule": {
+                "body": [{"fact_type": prior, "bind": {"x": "$x"}}],
+                "head": {"x": "$x"},
+            },
+        })
+    model = {
+        "version": 1, "model_id": "visit-boundary",
+        "object_types": [
+            {"id": "x", "name": "X", "kind": "value", "primitive": "String"}
+        ],
+        "fact_types": facts,
+    }
+    population = {
+        "format_version": 2,
+        "population": {
+            "model": "model.orm.json", "model_id": "visit-boundary",
+            "source": "synthetic", "covers": ["base"],
+        },
+        "facts": {"base": [{"x": str(value)} for value in range(12)]},
+    }
+    raw_model, raw_population = json.dumps(model).encode(), json.dumps(population).encode()
+    enough = render_souffle(
+        raw_model, raw_population, model_format="json", candidate_format="json",
+        limits=replace(DEFAULT_LIMITS, emission_visits=36),
+    )
+    short = render_souffle(
+        raw_model, raw_population, model_format="json", candidate_format="json",
+        limits=replace(DEFAULT_LIMITS, emission_visits=35),
+    )
+    assert enough.exit_code == 0
+    assert enough.counts["emission_visits"] == 36
+    assert (short.exit_code, short.reason, short.files) == (4, "work-limit", {})
+
+
+def test_deadline_at_4999_and_5000_milliseconds(monkeypatch):
+    from types import SimpleNamespace
+
+    from gnd import derivation_backend_souffle as bridge
+
+    clock = [4.999]
+    calls = []
+    bundle = SimpleNamespace(
+        path=Path("unused"), files={}, heads=("head",),
+        roles={"head": (("item", "String"),)}, intermediate_rows=0,
+    )
+    monkeypatch.setattr(bridge, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(
+        bridge, "verify_souffle_bundle",
+        lambda _path, limits: SimpleNamespace(exit_code=0, files={}),
+    )
+    def run(*_args, **_kwargs):
+        calls.append(1)
+        return {
+            "exit_code": 0, "tool": {"version": "2.5", "word_size": 64},
+            "extensions": {"head": [[{"primitive": "String", "value": "a"}]]},
+        }
+    monkeypatch.setattr(bridge, "run_souffle", run)
+    assert execute_bundle(bundle, deadline=5.0)["relations"] == {"head": [["a"]]}
+    clock[0] = 5.0
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        execute_bundle(bundle, deadline=5.0)
+    assert caught.value.reason == "timeout"
+    assert calls == [1]
+
+
+def test_sigterm_unwinds_worker_bundle(tmp_path):
+    import subprocess
+
+    marker = tmp_path / "bundle-path"
+    code = """
+import pathlib, signal, sys, tempfile
+from types import SimpleNamespace
+from gnd import derivation_backend_souffle as bridge
+
+directory = tempfile.TemporaryDirectory(dir=sys.argv[2])
+bridge.prepare_bundle = lambda *_a, **_k: SimpleNamespace(close=directory.cleanup)
+adapter = bridge.SouffleAdapter()
+adapter.compile(None, {})
+pathlib.Path(sys.argv[1]).write_text(directory.name)
+try:
+    signal.pause()
+finally:
+    adapter.close()
+"""
+    child = subprocess.Popen(
+        [sys.executable, "-B", "-c", code, str(marker), str(tmp_path)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+    try:
+        limit = time.monotonic() + 5
+        while not marker.exists() and child.poll() is None and time.monotonic() < limit:
+            time.sleep(0.01)
+        assert marker.exists(), child.stderr.read().decode() if child.poll() is not None else ""
+        bundle_path = Path(marker.read_text())
+        assert bundle_path.exists()
+        child.terminate()
+        assert child.wait(timeout=5) == 1
+        assert not bundle_path.exists()
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=5)
+        child.stderr.close()
+
+
+def test_deadline_after_verification(monkeypatch):
+    from types import SimpleNamespace
+
+    from gnd import derivation_backend_souffle as bridge
+
+    clock = [4.9]
+    bundle = SimpleNamespace(path=Path("unused"), files={}, heads=(), roles={},
+                             intermediate_rows=0)
+    monkeypatch.setattr(bridge, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    def verify(_path, *, limits):
+        clock[0] = 5.0
+        return SimpleNamespace(exit_code=0, files={})
+    monkeypatch.setattr(bridge, "verify_souffle_bundle", verify)
+    monkeypatch.setattr(bridge, "run_souffle",
+                        lambda *_a, **_k: pytest.fail("ran after deadline"))
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        execute_bundle(bundle, deadline=5.0)
+    assert caught.value.reason == "timeout"
+
+
+def test_public_membership_refuses_before_worker(tmp_path, monkeypatch):
+    from gnd import derivation_backend_process as process
+
+    tool = _stub(tmp_path)
+    model, population = _inputs(tmp_path)
+    source = model.read_bytes()
+    model.write_bytes(
+        source.replace(b'operator: ">="', b"operator: in")
+              .replace(b"right: 3000", b"right: [2999, 3000]")
+    )
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    monkeypatch.setattr(
+        process, "execute",
+        lambda *_args, **_kwargs: pytest.fail("worker invoked after refusal"),
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        assert snapshot.evaluate_result(fact_types=["item_is_long"]) == {
+            "backend": "souffle", "status": "refused",
+            "reason": "unsupported-feature", "extensions": [],
+        }

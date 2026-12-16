@@ -499,6 +499,23 @@ Interruptible process boundary for privately registered derivation adapters.
 | --- | --- | --- | --- |
 | `execute(adapter, plan, documents, backend, *, deadline)` | function | 51 | Run compile, execute and close within one deadline; always reap the worker. |
 
+## gnd.derivation_backend_souffle — `src/gnd/derivation_backend_souffle.py`
+Components: check.derivation_souffle
+Private verified Soufflé bridge for complete prepared derivation plans.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `PreparedBundle` | class | 41 | An exclusively owned, verified bundle bound to original snapshot bytes. |
+| `PreparedBundle.close(self) -> None` | method | 51 | (no docstring) |
+| `prepare_bundle(snapshot, plan, *, limits) -> PreparedBundle` | function | 163 | Render and verify only the complete selected model from retained bytes. |
+| `execute_bundle(bundle, *, executable, limits, deadline) -> dict` | function | 234 | Execute only verified bytes and return complete raw rows for validation. |
+| `SouffleAdapter` | class | 303 | Picklable private adapter; the caller owns registration and qualification. |
+| `SouffleAdapter.runtime_available(self) -> bool` | method | 311 | (no docstring) |
+| `SouffleAdapter.supports(self, kind, clause) -> bool` | method | 314 | (no docstring) |
+| `SouffleAdapter.compile(self, plan, documents) -> PreparedBundle` | method | 320 | (no docstring) |
+| `SouffleAdapter.execute(self, compiled, _base) -> dict` | method | 326 | (no docstring) |
+| `SouffleAdapter.close(self) -> None` | method | 332 | (no docstring) |
+
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations
 Closed derivation backend selection, typed plans and result validation.

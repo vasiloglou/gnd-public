@@ -1,0 +1,137 @@
+{
+ "schema_version": 1,
+ "reason": "Phase one souffle-derivations adapter typed clause and result lookups",
+ "predecessor": "tests/fixtures/derivation_backends/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "abb9460644384a31716f5f507391980be77966d2d917cb889bdd4bd4a04d0b19",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "PreparedBundle",
+   "dict[str, bytes]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "PreparedBundle",
+   "dict[str, tuple[tuple[str, str | None], ...]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "PreparedBundle",
+   "tuple[str, ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "PreparedBundle",
+   "tuple[str, str | None]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "PreparedBundle",
+   "tuple[tuple[str, str | None], ...]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_refusal",
+   "{2: 'unsupported-feature', 3: 'malformed-result', 4: 'resource-limit'}.get(code, 'malformed-result')",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "counts[head]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "counts[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "dict[str, set[str]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "head_clauses[clause.head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "head_clauses[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "relation_roles[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "role_bounds[head]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "sizes[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "terms[role]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "widths.get(str(primitive), 0)",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "execute_bundle",
+   "bundle.roles[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "execute_bundle",
+   "values[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[head]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "plan.roles[head]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10000,
+ "result_occurrences": 12378
+}

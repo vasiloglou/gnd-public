@@ -425,16 +425,16 @@ Explicit bounded foreign execution and independent positive-proof replay.
 | --- | --- | --- | --- |
 | `NativeFailure` | class(ValueError) | 29 | (no docstring) |
 | `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline)` | function | 34 | (no docstring) |
-| `prepare(bundle, executable, limits)` | function | 124 | (no docstring) |
-| `invoke(verified, executable, limits, *, commands)` | function | 136 | (no docstring) |
-| `decode(text, primitive)` | function | 232 | (no docstring) |
-| `context(verified)` | function | 253 | (no docstring) |
-| `extensions(verified, outputs, limits)` | function | 271 | (no docstring) |
-| `run_souffle(bundle_path, *, executable, limits)` | function | 346 | (no docstring) |
-| `FalseProof` | class(ValueError) | 387 | (no docstring) |
-| `UnknownProof` | class(ValueError) | 391 | (no docstring) |
-| `map_proof(document, target, verified)` | function | 395 | (no docstring) |
-| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 537 | (no docstring) |
+| `prepare(bundle, executable, limits, *, deadline)` | function | 124 | (no docstring) |
+| `invoke(verified, executable, limits, *, commands, deadline)` | function | 140 | (no docstring) |
+| `decode(text, primitive)` | function | 236 | (no docstring) |
+| `context(verified)` | function | 257 | (no docstring) |
+| `extensions(verified, outputs, limits, *, strict_rows, deadline)` | function | 275 | (no docstring) |
+| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows)` | function | 356 | (no docstring) |
+| `FalseProof` | class(ValueError) | 399 | (no docstring) |
+| `UnknownProof` | class(ValueError) | 403 | (no docstring) |
+| `map_proof(document, target, verified)` | function | 407 | (no docstring) |
+| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 549 | (no docstring) |
 
 ## gnd.export.souffle_types — `src/gnd/export/souffle_types.py`
 Components: export.souffle_lowering

@@ -95,6 +95,9 @@ AC_PLAN = AC_HOME / 'notes/authored-model-consolidation-plan.md'
 GR_HOME = Path('.gnd-planning/milestones/goal-based-skills')
 NJ_HOME = Path('.gnd-planning/milestones/numeric-join-discovery')
 RETAINED_DOCUMENT_ORIGINS = {
+    Path('.gnd-planning/milestones/derivation-backends/notes/close-delta.md'): (
+        Path('.gnd-planning/milestones/derivation-backends/002-phase-1.md'),
+        '3cda952a1885e5d10bee68bc5d02a6d16f3dc16a261fc151f7e4a7847502e2ef'),
     NJ_HOME / 'evidence/benchmark-review-r1-inputs/numeric-join-discovery-plan.md': (
         NJ_HOME / 'notes/numeric-join-discovery-plan.md',
         '9d6858f71a969d5976c3699488307d5259be5ddf3333183cdec4e667b3d3afeb'),

@@ -1288,6 +1288,10 @@
     },
     "gnd.model.flattening": {
       "layer": "model"
+    },
+    "gnd.derivation_backend_souffle": {
+      "lane": "export",
+      "layer": "lanes"
     }
   },
   "schema_version": 1

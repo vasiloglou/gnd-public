@@ -543,3 +543,22 @@ The owner accepted the delivered repairs with 96 of 96 measured candidates in ag
 | [#25](https://github.com/vasiloglou/gnd-public/milestone/25) | [Composite workflows and bounded verification](milestones/bounded-workflow-verification/notes/bounded-workflow-verification-plan.md) | [Compare expanded and summarized walks](milestones/bounded-workflow-verification/notes/phase-1-spec.md) | 3 | Research only after 22 demonstrates a need |
 
 The core sequence ends at the monitor. Integration defines the compatibility contract early. Offline audit verifies the readers, and the monitor verifies the complete workflow. The three later proposals can stop independently. None supplies a prerequisite for the core.
+
+## Derivation backends
+
+[Issue #443](https://github.com/vasiloglou/gnd-public/issues/443) · [Series guide](milestones/prepared-derivations/README.md) · December 15, 2026
+
+The first goal is to answer many questions after validating a population once. Python supplies the reference answers. The three external engines must reproduce them for each supported rule and explain any refusal. The final milestone extends that comparison to constraints and operations.
+
+| GitHub | Plan | First phase draft | Phases | Dependencies |
+|---|---|---|---:|---|
+| [#26](https://github.com/vasiloglou/gnd-public/milestone/26) | [Prepared Python derivations](milestones/prepared-derivations/notes/prepared-derivations-plan.md) | [Population byte limits](milestones/prepared-derivations/notes/phase-1-spec.md) | 4 | Start here. Confirm how the questions share one validated model. |
+| [#27](https://github.com/vasiloglou/gnd-public/milestone/27) | [Backend contract and differential tests](milestones/derivation-backends/notes/derivation-backends-plan.md) | [Compare typed relations](milestones/derivation-backends/notes/phase-1-spec.md) | 2 | Use the prepared Python query and reference cases from 26. |
+| [#28](https://github.com/vasiloglou/gnd-public/milestone/28) | [DuckDB SQL](milestones/duckdb-derivations/notes/duckdb-derivations-plan.md) | [Query a prepared database](milestones/duckdb-derivations/notes/phase-1-spec.md) | 3 | After 27. Can run alongside 29 and 30. |
+| [#29](https://github.com/vasiloglou/gnd-public/milestone/29) | [Local PyRel](milestones/pyrel-derivations/notes/pyrel-derivations-plan.md) | [Read computed relations](milestones/pyrel-derivations/notes/phase-1-spec.md) | 2 | After 27. Can run alongside 28 and 30. |
+| [#30](https://github.com/vasiloglou/gnd-public/milestone/30) | [Soufflé Datalog](milestones/souffle-derivations/notes/souffle-derivations-plan.md) | [Run a verified bundle](milestones/souffle-derivations/notes/phase-1-spec.md) | 2 | After 27. Can run alongside 28 and 29. |
+| [#31](https://github.com/vasiloglou/gnd-public/milestone/31) | [Constraints and other rule kinds](milestones/rule-backends/notes/rule-backends-plan.md) | [Compare constraint outcomes](milestones/rule-backends/notes/phase-1-spec.md) | 3 | Start after 27 and 28. Phase 3 also needs the support decisions from 29 and 30. |
+
+**Start with milestone 26.** In a checkout containing these drafts, use `/dvtm:process-milestone prepared-derivations` to begin at plan review. Each of the six plans awaits review and an owner ruling. Each of the 16 phases has its own approval gate. The [first spec](milestones/prepared-derivations/notes/phase-1-spec.md) covers the Python population byte limit.
+
+**Parallel execution.** Once 27 establishes the interface and comparison cases, branch 28, 29 and 30 from that same revision. Use a separate worktree and pull request for each engine. Integrate edits to the shared registry, dependency metadata, layer map, disclosure rules and documentation one at a time. Rerun the affected comparisons after integration. Phases 1 and 2 of 31 can overlap the remaining PyRel and Soufflé work once DuckDB qualifies. Keep phases within each milestone in order.

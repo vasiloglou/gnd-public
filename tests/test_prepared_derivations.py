@@ -1,6 +1,7 @@
 """C1 population byte bounds and inherited parser refusals."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -1033,3 +1034,199 @@ def test_fresh_process_bounded_read_and_decode(tmp_path, size):
         check=True,
         timeout=30,
     )
+
+
+def _measurement_tool():
+    path = Path(__file__).parents[1] / "tools" / "measure_prepared_derivations.py"
+    spec = importlib.util.spec_from_file_location("measure_prepared_derivations", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_measurement_corpus_and_oracle_tiny():
+    from gnd.model import load_model_bytes
+
+    tool = _measurement_tool()
+    assert len(tool.heads()) == 200
+    assert len(tool.timed_heads()) == 20
+    population_doc = tool.population_document(6200)
+    assert len(population_doc["facts"]) == 73
+    assert sum(map(len, population_doc["facts"].values())) == 6200
+    model_doc = tool.model_document(tool.heads())
+    model = load_model_bytes(tool.encoded(model_doc), source="combined.orm.json")
+    population = load_population_bytes(
+        tool.encoded(population_doc), source="population.json", model=model,
+        max_input_bytes=tool.MAX_BYTES,
+    )
+    relations = extensions._calculate_prepared_relations(
+        model, extensions._base_relations(model, population)
+    )
+    actual = []
+    for name in tool.heads():
+        relation = relations[name]
+        roles = [role for role, _primitive in relation.roles]
+        actual.append({
+            "fact_type": name, "status": "complete",
+            "rows": [dict(zip(roles, row, strict=True)) for row in relation.rows],
+        })
+    expected = tool.expected_answers(population_doc)
+    tool.compare(actual, tool.heads(), expected)
+    changed = json.loads(json.dumps(actual))
+    changed[47]["rows"][0][next(iter(changed[47]["rows"][0]))] = "mutation"
+    with pytest.raises(AssertionError, match="row mismatch"):
+        tool.compare(changed, tool.heads(), expected)
+    selected = tool.heads()
+    dispatched, _verdicts = extensions._evaluate_derivations_dispatch(model, population)
+    tool.compare(tool.project_relations(dispatched, selected), selected, expected)
+
+
+def test_measurement_dependencies_and_seed():
+    tool = _measurement_tool()
+    def derived(selected):
+        document = tool.model_document(selected)
+        names = {item["id"] for item in document["fact_types"]
+                 if item.get("derivation") == "derived"}
+        assert len(document["fact_types"]) == 73 + len(names)
+        return names
+
+    assert derived(["q_filter_00"]) == {"q_filter_00"}
+    assert derived(["q_anti_00"]) == {"q_anti_00", "eligible"}
+    assert derived(["q_recursive_00"]) == {"q_recursive_00", "reach"}
+    assert derived(["q_join_03"]) == {"q_join_03", "eligible"}
+    original = tool.population_document(6200)
+    tool.SEED = 442
+    try:
+        changed = tool.population_document(6200)
+    finally:
+        tool.SEED = 443
+    assert any(original["facts"][name] != changed["facts"][name] for name in tool.AUX)
+    assert {name: sorted(map(tool.encoded, rows)) for name, rows in original["facts"].items()} == {
+        name: sorted(map(tool.encoded, rows)) for name, rows in changed["facts"].items()
+    }
+
+
+def test_measurement_individual_dispatch_tiny():
+    from gnd.model import load_model_bytes
+
+    tool = _measurement_tool()
+    population_doc = tool.population_document(6200)
+    expected = tool.expected_answers(population_doc)
+    for name in (
+        "q_join_03", "q_anti_00", "q_filter_00",
+        "q_aggregate_00", "q_exact_00", "q_recursive_00",
+    ):
+        model = load_model_bytes(
+            tool.encoded(tool.model_document([name])), source="combined.orm.json"
+        )
+        population = load_population_bytes(
+            tool.encoded(population_doc), source="population.json",
+            model=model, max_input_bytes=tool.MAX_BYTES,
+        )
+        calculated = extensions._calculate_prepared_relations(
+            model, extensions._base_relations(model, population)
+        )
+        dispatched, _verdicts = extensions._evaluate_derivations_dispatch(model, population)
+        tool.compare(tool.project_relations(calculated, [name]), [name], expected)
+        tool.compare(tool.project_relations(dispatched, [name]), [name], expected)
+
+
+def test_measurement_rejects_incomplete_timing():
+    tool = _measurement_tool()
+    with pytest.raises(ValueError, match="incomplete timing"):
+        tool.summarize([], 5)
+
+
+def test_measurement_rejects_bad_timing_samples():
+    tool = _measurement_tool()
+    samples = [{
+        "arm": arm, "repetition": 0, "seconds": 1.0,
+        "stages_seconds": {"setup": 0.2},
+        "query_latencies_seconds": [0.5],
+        "latency_kind": tool.LATENCY_KINDS[arm],
+        "rss_process_high_water_bytes": 100,
+    } for arm in tool.ARM_NAMES]
+    summary = tool.summarize(samples, 1)
+    for arm in tool.ARM_NAMES:
+        assert summary[arm]["p95_latency_kind"] == tool.LATENCY_KINDS[arm]
+    for changed, match in (
+        (samples[:-1], "incomplete timing"),
+        ([dict(item, arm="cold") if item["arm"] == "combined" else item
+          for item in samples], "unbalanced timing arms"),
+        (list(reversed(samples)), "unpaired timing repetition"),
+        ([dict(item, seconds=float("nan")) if item["arm"] == "cold" else item
+          for item in samples], "invalid timing sample"),
+        ([dict(item, query_latencies_seconds=[float("inf")])
+          if item["arm"] == "combined" else item for item in samples],
+         "invalid timing sample"),
+    ):
+        with pytest.raises(ValueError, match=match):
+            tool.summarize(changed, 1)
+
+
+def test_measurement_cli_fails_on_threshold(tmp_path, monkeypatch):
+    tool = _measurement_tool()
+    monkeypatch.setattr(
+        tool, "run",
+        lambda _scale, _output: {"complete": True, "summary": {"threshold_met": False}},
+    )
+    assert tool.main(["--scale", "small", "--out", str(tmp_path / "result.json")]) == 1
+
+
+def test_measurement_output_limit_is_distinct(tmp_path):
+    tool = _measurement_tool()
+    model_path = tmp_path / "combined.orm.json"
+    population_path = tmp_path / "population.json"
+    names = tool.heads()
+    model_path.write_bytes(tool.encoded(tool.model_document(names)))
+    population_doc = tool.population_document(6200)
+    population_path.write_bytes(tool.encoded(population_doc))
+    with api.prepare_derivations(
+        model_path, population_path, max_input_bytes=tool.MAX_BYTES
+    ) as snapshot:
+        result = snapshot.evaluate(fact_types=["q_join_00"], max_rows=0)
+        batches = [item for start in range(0, len(names), 64)
+                   for item in snapshot.evaluate(
+                       fact_types=names[start:start + 64], max_rows=10000
+                   )]
+        again = snapshot.evaluate(fact_types=tool.timed_heads(), max_rows=10000)
+    assert result == [{"fact_type": "q_join_00", "status": "output-limit"}]
+    model = load_model(model_path)
+    population = load_population(population_path, model=model, max_input_bytes=tool.MAX_BYTES)
+    relations = extensions._calculate_prepared_relations(
+        model, extensions._base_relations(model, population)
+    )
+    assert tool.project_relations(relations, ["q_join_00"], max_rows=0) == result
+    assert tool.project_relations(
+        relations, ["q_filter_00", "q_join_00"], max_rows=12
+    )[1] == {"fact_type": "q_join_00", "status": "output-limit"}
+    expected = tool.expected_answers(population_doc)
+    tool.compare(batches, names, expected)
+    tool.compare(again, tool.timed_heads(), expected)
+    tool.compare(tool.full_answers(model_path, population_path, names), names, expected)
+    tool.compare(tool.dispatch_answers(model_path, population_path, names), names, expected)
+
+
+def test_measurement_arithmetic_overflow_is_separate():
+    tool = _measurement_tool()
+    root = Path(__file__).parent / "fixtures" / "fu1-term-reasons"
+    with api.prepare_derivations(
+        root / "models" / "terms.orm.yaml",
+        root / "populations" / "float-overflow.pop.yaml",
+    ) as snapshot:
+        actual = snapshot.evaluate(fact_types=["out_sqrt"], max_rows=10000)
+    expected = {
+        "out_sqrt": {
+            "fact_type": "out_sqrt", "status": "unavailable",
+            "reason": "term:float-overflow",
+        }
+    }
+    tool.compare(actual, ["out_sqrt"], expected)
+    model = load_model(root / "models" / "terms.orm.yaml")
+    population = load_population(
+        root / "populations" / "float-overflow.pop.yaml", model=model
+    )
+    relations = extensions._calculate_prepared_relations(
+        model, extensions._base_relations(model, population)
+    )
+    tool.compare(tool.project_relations(relations, ["out_sqrt"]), ["out_sqrt"], expected)

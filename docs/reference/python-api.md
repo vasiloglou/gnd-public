@@ -688,6 +688,38 @@ concurrently used snapshot raises `RuntimeError`; a failed request leaves it
 open. Reopen from paths to see changed files. Results never expose the
 snapshot's internal relations.
 
+For a terminal example that accepts a model, a population and one or more
+head names, run `python examples/prepared_derivations.py MODEL POPULATION HEAD
+[HEAD ...]`. It prints JSON in input order, splits requests into batches of at
+most 64, and explicitly allows up to 64 MiB of population input. A minimal
+Python call is:
+
+```python
+from gnd import api
+
+with api.prepare_derivations("model.orm.yaml", "facts.json",
+                             max_input_bytes=64 * 1024 * 1024) as snapshot:
+    answers = snapshot.evaluate(fact_types=["eligible", "reachable"],
+                                max_rows=10000)
+print(answers)
+```
+
+The [prepared derivations comparison](../../.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
+reports the fixed synthetic workload and paired timing arms. Each repetition
+compares 20 individually loaded single-head models, one full combined model,
+one prepared snapshot queried one head at a time, and one prepared snapshot
+queried as a batch. The table records the two scale medians and stage costs.
+Each nearest-rank p95 has an explicit unit of work. Cold p95 covers one whole
+question including loads and projection. Combined p95 covers the full 20-head
+pipeline. Prepared singles p95 covers one evaluate call, and prepared batch p95
+covers one batch evaluate call. The full pipeline's unattributed stage is a
+timing residual, while prepared teardown times an explicit close. RSS is the
+process's cumulative high water, not memory attributed to one arm. A separate
+200-head correctness sweep
+compares fresh individual models, the combined model and prepared singles and
+batches against independent expected rows. These figures describe that corpus
+and host; they do not measure other applications.
+
 ### Proofs using grounded absence
 
 A finite witness can use negative premises over covered asserted inputs. Each negative role is grounded by a positive premise or an admitted literal. The proof records the rule, clause, positive premises and exact bindings. Replay reconstructs the entire correlated negative tuple against the bound snapshot. Uncovered and opaque inputs cannot establish absence. An edit invalidates the snapshot binding. Use `why_not` with ordered targets to inspect related blocked tuples against the same loaded inputs.

@@ -699,6 +699,13 @@ def test_prepared_preserves_lexical_paths_and_preflights_loops(tmp_path, monkeyp
     with pytest.raises(OSError):
         api.prepare_derivations(model, loop)
     assert observed == []
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.symlink_to(second.name, target_is_directory=True)
+    second.symlink_to(first.name, target_is_directory=True)
+    with pytest.raises(OSError):
+        api.prepare_derivations(first / model.name, population)
+    assert observed == []
     with pytest.raises(ValueError, match="max_input_bytes"):
         api.prepare_derivations(model, loop, max_input_bytes=0)
     assert observed == []

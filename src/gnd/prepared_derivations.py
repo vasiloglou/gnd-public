@@ -148,7 +148,9 @@ def prepare_derivations(model, population, *, max_input_bytes=None):
     population_file = Path(population_path)
     for path in (model_file, population_file):
         try:
-            path.resolve(strict=True)
+            # Path.resolve translates ELOOP to RuntimeError before Python 3.13.
+            # Check both paths but keep their original names for format selection.
+            os.path.realpath(path, strict=True)
         except FileNotFoundError:
             pass
     loaded_model = load_model(model_file)

@@ -2773,7 +2773,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: cli.api
 - tests: tests/test_prepared_derivations.py
 - checked: partial
-- reread: 2026-12-15, phase 3 selection keeps model-wide dispatch and evaluates only reachable bodies.
+- reread: 2026-12-15, checked the Python 3.11 path fix. Both paths are checked for symlink loops before loading. The loaders still receive the original paths, and selection keeps model-wide dispatch.
 
 ### check.extension_selection
 - does: Validate a joint extension request and capture complete derived rows under the caller's coverage, disclosure and row limits.

@@ -19,3 +19,21 @@ The owner invoked `/dvtm:process-milestone prepared-derivations auto=true` and s
 | 4 | C3 | No record. Freeze workload and host before comparing equivalent answers and elapsed times. |
 
 The project inventory lacks source scope and exclusions. Admission is advisory. Verify all component assignments against source.
+
+## December 15, 2026 · phase 1 entry pending
+
+[001](../001-plan-gate.md) records the delegated plan decision. The controller qualification observed one usage event and completed with entry and stop. All eight work turns remain unused. The plan review allowance is spent. The four phase reviews and close allowance are untouched.
+
+The installed dvtm 0.2.45 commit-checks inspector ran `install.py --phase-readiness --root . --target origin/main` at 748d8ad1 and exited 1. The private JSON has SHA-256 `f17344fe8d7ec612c8c7dc931b9087b9125cc8823cdbc4864a1a3cae13a0aff7`. Omitting machine paths, it reports
+
+```json
+{"hook":{"state":"missing","detail":"not installed in this clone"},"checks":{"index":{"configured":true,"installed":true},"project_rules":{"configured":false,"installed":true}},"reachability":{"state":"not_enabled","source":null}}
+```
+
+Phase entry requires a passing installation recheck or an explicit owner exception for the phase. The installer writes repository files and changes the clone's shared Git hooks path. Manual staged checks work but do not grant an exception. Keep implementation pending. On resumption verify the current owner selection, rerun readiness, retain each phase's original result and record any exception at its spec gate. Preserve the plan review and private qualification. The phase 1 corpus, spec approval and implementation remain pending.
+
+### Baseline for the first phase
+
+- `uv run python scripts/test_affected.py` exited 0 with `153 passed in 1.79s`. The strict component check against origin/main exited 0 with no fixes or warnings.
+- The focused existing loader, RF7, extension and API consumers ran in a locked development environment on beast-3 against b6e27ecb source. `uv run pytest -q tests/test_population_load.py tests/test_rf7_input_policy.py tests/test_rf7_consumers.py tests/test_checked_extensions.py tests/test_incremental_extensions.py tests/test_public_api.py tests/test_ossie_relational.py tests/test_rf7_review_regressions.py --tb=short` exited 0 with `312 passed in 48.11s`. These tests predate C1.
+- `uv run ruff check` exited 1 with `Found 116 errors.` on the execution checkout and an independent clean detached worktree at 748d8ad1bc248daea6fa24cc86d572d2274baba0. Output matched byte for byte, SHA-256 `a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f`. The same output appeared on beast-3. The errors occur in the shipped workflow copies, scripts/python_reach.py and tools/check_skill_upgrade.py. Recheck at the actual phase base and candidate. No lint waiver applies.

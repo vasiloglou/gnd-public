@@ -326,11 +326,22 @@ def execute(row: dict, tmp_path: Path, monkeypatch, *, measurement: dict | None 
     require_lane()
     b = bundle(row["domain"], tmp_path / "case")
     b["domain"] = row["domain"]
+    if measurement is not None:
+        from gnd.model import _parsing
+
+        yaml_snapshot = _parsing._snapshot
+
+        def snapshot(document):
+            return fixture_snapshot(document, yaml_snapshot)
+
+        # The baseline has its own clock. Check writes here too, without
+        # counting its snapshots a second time as fixture work.
+        monkeypatch.setattr(_parsing, "_snapshot", snapshot)
+
     baseline_started = time.monotonic()
     baseline(b)
     if measurement is not None:
         measurement["baseline_seconds"] = time.monotonic() - baseline_started
-    if measurement is not None:
         from gnd import model as model_intake
         from gnd import population as pop_intake
         from gnd import references as ref_intake
@@ -360,13 +371,6 @@ def execute(row: dict, tmp_path: Path, monkeypatch, *, measurement: dict | None 
         # snapshots each remembered model document; that is the test harness's
         # work, not the witness layer's, so it is timed as fixture work. A
         # snapshot taken inside a timed intake is already counted there.
-        from gnd.model import _parsing
-
-        yaml_snapshot = _parsing._snapshot
-
-        def snapshot(document):
-            return fixture_snapshot(document, yaml_snapshot)
-
         timed_snapshot = timed(snapshot, "fixture")
 
         def harness_snapshot(document):

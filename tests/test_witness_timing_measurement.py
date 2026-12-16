@@ -60,3 +60,21 @@ def test_witness_harness_detects_a_write_after_validation(tmp_path, monkeypatch)
     with pytest.raises(AssertionError, match="written to"), _parsing.parse_scope():
         document = _parsing.parse_model_document(b'{"values":[1]}', source="model.orm.json")
         document["values"][0] = True
+
+
+def test_baseline_checks_plain_writes_without_yaml(tmp_path, monkeypatch):
+    from gnd.model import _parsing
+
+    def unexpected_yaml(document):
+        pytest.fail("plain baseline document went through the YAML writer")
+
+    def write_during_baseline(bundle):
+        with _parsing.parse_scope():
+            doc = _parsing.parse_model_document(b'{"items":[1]}', source="model.orm.json")
+            doc["items"][0] = True
+
+    monkeypatch.setattr(_parsing, "_snapshot", unexpected_yaml)
+    monkeypatch.setattr(corpus, "baseline", write_during_baseline)
+    row = next(row for row in corpus.INPUTS["cases"] if row["lane"] == "default")
+    with pytest.raises(AssertionError, match="written to"):
+        corpus.execute(row, tmp_path, monkeypatch, measurement={})

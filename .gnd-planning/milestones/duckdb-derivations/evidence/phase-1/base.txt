@@ -1,0 +1,2 @@
+capability: src/gnd/prepared_derivations.py:run_backend matches examples.plan_apps / src/gnd/examples/plan_apps/core.py:pyrel_rules (backend, check, run). Record reuse/adapt/reject.
+changed against 0867e9398c7e61f27ac4b5b7bc283cc48ae799a1 (0867e93): 20 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

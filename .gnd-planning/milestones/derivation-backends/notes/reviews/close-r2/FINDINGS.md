@@ -1,17 +1,13 @@
-# Findings ledger: close-r2
+# Second close round
 
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
+Four valid responses in one run on 8f63a5ae. All five concerns were anchored and all artifact digests matched. Qwen approved. Codex, Kimi and GLM requested revisions. Claude and Gemini exited nonzero. Kimi had two preamble lines. Both declared concerns were retained with no drops. Its opinion is incomplete.
 
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
+Correction to [scope](scope.md). The driver mistakenly wrote “four complete” in the local note. [Intake](../../auto-intake.md) specifies four valid reviews. The project requires four reviewers. The maintained [contract](../../../../../src/gnd/skills/gnd-review-panel/references/review-contract.md) counts every schema-valid success and reports completeness separately. The second round meets the four-review requirement on its own. No waiver or pooling across attempts.
 
-If the review returned no findings, replace the table with the line: No findings.
-
-| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
-|---|---|---|---|---|---|---|
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat |
+|---|---|---|---|---|---|---|---|
+| c2-mixed-limit-observation | Missing simultaneous results | yes | blocking | open | pending | Verify default and explicit Python in both orders with a two-row shared budget. | codex |
+| lint-gate-exit-1-baseline-asserted | Ruff approval digest absent in report | yes | hardening | open | pending | Pin the baseline and approval in the close record. | kimi |
+| identical-duration-two-suites | Possible timing transcription | no | hardening | rejected | — | Each archived log matched its original via cmp. Both pytest summaries independently report 33.94s. | kimi |
+| close-ruff-baseline-uncited | Inline Ruff citation | yes | hardening | open | pending | Same as Kimi. Cite the intake and baseline. | glm |
+| phase2-fixture-overrun-unruled | Unexpected fixture growth | yes | completeness | open | pending | Rule explicitly on the mandatory counted inventory under C2. | glm |

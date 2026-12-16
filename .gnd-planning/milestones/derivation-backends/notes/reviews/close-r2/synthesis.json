@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "run_sha256": "f8432499273dcb560107e02b6a07ec821567efb3ecb0d204e60105399344e3fb",
+  "summary": "Four schema-valid successes. Qwen approved. Codex, GLM and Kimi requested evidence clarifications. Kimi was incomplete due to two preamble lines with both concerns retained. Claude and Gemini exited nonzero.",
+  "agreed_concerns": [
+    {
+      "title": "Bind the Ruff exception",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "lint-gate-exit-1-baseline-asserted"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-ruff-baseline-uncited"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ],
+      "group_id": "G1",
+      "summary": "Cite intake and the exact SHA-256 in the close evidence.",
+      "severity": "medium"
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "c2-mixed-limit-observation"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "identical-duration-two-suites"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "phase2-fixture-overrun-unruled"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Show mixed budget behavior",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c2-mixed-limit-observation"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Exercise complete and output-limit in one request through both methods.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c2-mixed-limit-observation",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Bind the Ruff exception",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "lint-gate-exit-1-baseline-asserted"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-ruff-baseline-uncited"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Cite intake and the exact SHA-256 in the close evidence.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "lint-gate-exit-1-baseline-asserted",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "close-ruff-baseline-uncited",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Reconcile the inventory fixture",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "phase2-fixture-overrun-unruled"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Explain the 180 added lines under the mandatory RF6 check.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "phase2-fixture-overrun-unruled",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Check concurrent timings",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "identical-duration-two-suites"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Compare the retained log bytes with both original outputs.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "identical-duration-two-suites",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

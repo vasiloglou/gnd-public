@@ -1,0 +1,23 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Check admission criteria, implementation dependencies, budgets and distinguishing cases."
+  ],
+  "created": "2026-12-16T21:57:30.942126+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/duckdb-derivations-plan.md",
+      "sha256": "c7805ef39cf96eeaca73b55aa0de7404710dbd9d44f01bb464cfd4046a593c03"
+    }
+  ],
+  "head": "b6a9f8817d73c5357795917ce5cc964c14c7130a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the duckdb-derivations plan demonstrate faithful execution, explicit refusals and bounded work against the merged typed contract?",
+  "subject": "plan",
+  "version": 1
+}

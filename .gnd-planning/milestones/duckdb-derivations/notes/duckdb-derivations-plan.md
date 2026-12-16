@@ -1,6 +1,6 @@
 # Derivations in DuckDB SQL
 
-Draft r1 · December 15, 2026 · 3 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Review has not run because no panel was selected for this planning request. Owner rulings pending. `auto=false`.
+Review draft r2 · December 16, 2026 · 3 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
 
 Execute a selected closure as local SQL and measure both its startup cost and its steady-state throughput. Require real DuckDB results for the common core, a bounded exact numeric fragment and positive recursion.
 
@@ -19,6 +19,14 @@ Load typed columns into a private in-memory database once per prepared snapshot.
 For groups, deduplicate the ordered over tuple **and** evaluated value within each key. Apply the aggregate before its post-filter and project once. A domain count includes zeros. Check actual candidate/intermediate work under the reference limits before discarding duplicates. A large source with one surviving binding must remain eligible. Require bounded Integer count/sum/min/max, fixed-scale Decimal sum and a bounded exact Rational computation, including a non-terminating mean such as 1/3. Represent a rational as a signed numerator and positive denominator with exact normalization. Use scaled integers or DECIMAL/HUGEINT only within demonstrated precision and intermediate ranges. Require integer-only arithmetic for ratios. Prove each cast, product, sum, comparison and division including cancellation, zero and sign. Reject unproved overflow or rounding. If the reference would report unavailability in an admitted case, reproduce it. No floating division or silent decimal narrowing.
 
 Require one recursive transitive closure. Use recursive SQL with duplicate elimination when proved equivalent or iterate SQL deltas over the whole component with a finite stop and a work budget. Finish lower strata before negation. Reject unsupported mutual recursion explicitly if equivalence cannot be established. An exhausted loop never publishes its prefix.
+
+### Integration after #27
+
+Use the typed Plan, ordered components, full source clauses, selected base relations and current private capability checks from [the common contract](../../derivation-backends/004-milestone-close.md). Keep the adapter in src/gnd/derivation_backend_duckdb.py beside the existing registry module. Reuse shared selection, disclosure and refusal precedence. Preserve exact name and type identity and refuse unsupported combinations without Python fallback. Keep Ossie as interchange. Its current formula subset cannot express the required grouped count and negation.
+
+DuckDB 1.5.5. Maintain a bounded snapshot-owned worker with private in-memory tables. Terminate and invalidate it on interruption. Exercise a second query without reloading and a second snapshot with different rows. Extend the exact result validator only for verified typed encodings. Keep the shared five-second deadline for public requests, with lower limits for fault tests. Speed is required for an acceleration claim only.
+
+Freeze version, source digests, supported case IDs and refusal reasons before execution. Compare private typed rows and public outcomes to the independent hand answers and Python. Demonstrate the two-sample count despite three proof paths, one shared value and a count-two filter. Require zero unexpected skips, missing cases or discrepancies. Report unsupported features separately. Retain the reserved public name until qualification. Serialize shared edits and rerun affected checks on the integrated bytes.
 
 ## 3. Dependencies and artifact homes
 
@@ -73,3 +81,7 @@ dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which SQL nume
 1. Approve the in-memory snapshot first, with read-only physical database binding for derivations deferred?
 2. Require the proposed exact Rational subset and single-component recursion before public admission, or release a narrower labelled engine earlier?
 3. Should warm speedup be a release gate as well as a condition for a performance claim?
+
+dvt-plan-review {"driver":"codex"}
+
+dvt-mvp {"version": 1, "core": ["phase-1"], "outcome": "Two private queries reuse one ingest and a covered anti-join suppresses a matching row.", "requirement": "C1", "command": "uv run pytest -q tests/test_duckdb_derivations.py::test_first_query --tb=short", "expected": "1 passed", "checkpoint": "Two private queries reuse one ingest and a covered anti-join suppresses a matching row."}

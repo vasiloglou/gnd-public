@@ -1,6 +1,6 @@
 # Derivations through verified Soufflé programs
 
-Draft r1 · December 15, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Review has not run because no panel was selected for this planning request. Owner rulings pending. `auto=false`.
+Review draft r2 · December 16, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
 
 Expose verified Soufflé compilation and execution through the same query contract. Retain the existing proof and bundle boundaries and quantify which real input sizes fit.
 
@@ -19,6 +19,14 @@ Compile the selected components to `program.dl` and typed `.facts` files. Map ge
 Require covered set joins, stratified negation, positive recursive closure, grouped count and bounded Integer comparisons. Reuse the Integer filter range proof for add, sub, neg and abs at every intermediate, including the signed minimum. No sorting numeric tokens lexically. Refuse general Decimal and Rational arithmetic, unsupported aggregate combinations and membership unless a later proof is admitted. Keep base assertions and computed heads separate. Validate every returned relation, role, token, row and output bound. Use a private directory and the existing explicit verification and executable checks. Remove artifacts on failure and success.
 
 The current [limits](../../../../src/gnd/export/souffle_types.py) include 10 MiB per document, 100,000 input rows, 400,000 cells and 30 native seconds. The reported population exceeds two limits before any execution. Increasing the Python loader limit cannot change them. Measure selected closures and serialization overhead. Keep an over-limit closure refused. Record the need for a separately budgeted large-input profile if projection is insufficient.
+
+### Integration after #27
+
+Use the typed Plan, ordered components, full source clauses, selected base relations and current private capability checks from [the common contract](../../derivation-backends/004-milestone-close.md). Keep the adapter in src/gnd/derivation_backend_souffle.py beside the existing registry module. Reuse shared selection, disclosure and refusal precedence. Preserve exact name and type identity and refuse unsupported combinations without Python fallback. Keep Ossie as interchange. Its current formula subset cannot express the required grouped count and negation.
+
+Preserve the existing signed profile and input ceilings. Keep the shared five-second request deadline inside the thirty-second native ceiling. Test the entire bundle first. In C2 separately bind a dependency-closed projection to the source and reject dropping a guarded constraint. No change to historical bundle digests.
+
+Freeze version, source digests, supported case IDs and refusal reasons before execution. Compare private typed rows and public outcomes to the independent hand answers and Python. Demonstrate the two-sample count despite three proof paths, one shared value and a count-two filter. Require zero unexpected skips, missing cases or discrepancies. Report unsupported features separately. Retain the reserved public name until qualification. Serialize shared edits and rerun affected checks on the integrated bytes.
 
 ## 3. Dependencies and artifact homes
 
@@ -70,3 +78,7 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":["How much of the workload
 
 1. Authorize design of an explicit query-only projection while keeping the exporter's guarded constraint refusals? Without it, selective use remains restricted.
 2. Keep the current resource ceiling until the measured closure sizes are available, or require a new verified large-input profile for this milestone?
+
+dvt-plan-review {"driver":"codex"}
+
+dvt-mvp {"version": 1, "core": ["phase-1"], "outcome": "Execute a full verified bundle and reject a substituted program even after rehashing.", "requirement": "C1", "command": "uv run pytest -q tests/test_souffle_derivations.py::test_first_query --tb=short", "expected": "1 passed", "checkpoint": "Execute a full verified bundle and reject a substituted program even after rehashing."}

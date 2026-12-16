@@ -1,6 +1,6 @@
 # Derivations in DuckDB SQL
 
-Review draft r2 · December 16, 2026 · 3 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
+Review draft r3 · December 16, 2026 · 3 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
 
 Execute a selected closure as local SQL and measure both its startup cost and its steady-state throughput. Require real DuckDB results for the common core, a bounded exact numeric fragment and positive recursion.
 
@@ -28,11 +28,23 @@ DuckDB 1.5.5. Maintain a bounded snapshot-owned worker with private in-memory ta
 
 Freeze version, source digests, supported case IDs and refusal reasons before execution. Compare private typed rows and public outcomes to the independent hand answers and Python. Demonstrate the two-sample count despite three proof paths, one shared value and a count-two filter. Require zero unexpected skips, missing cases or discrepancies. Report unsupported features separately. Retain the reserved public name until qualification. Serialize shared edits and rerun affected checks on the integrated bytes.
 
+### Execution and verification decisions
+
+C1 owns the optional snapshot session in prepared_derivations and derivation_backend_process. Keep the existing one-shot path for other adapters. Lazily spawn one supervised worker per snapshot. Load the validated snapshot once, keep selected relations separate, and close and reap on shutdown, startup failure, timeout or protocol error. Invalidate a failed session. Verify one ingest over two different requests, disjoint rows in a second snapshot with identical names, explicit close, repeated close and hung compilation under a reduced deadline. Exercise the existing prepared and backend consumers. Carry caller max_rows into execution. Read at most one extra row per head to identify overflow and discard that head's prefix.
+
+C2 owns capability checks against Plan roles and a typed wire codec for exact primitives. Restrict admission to proved domains and validate canonical results in the parent. Distinguish precision refusal from runtime failure. Check one unavailable aggregate, its dependent and an independent success against Python in the same batch. Use exact numerator and denominator for avg. For a required rounded projection use the reference float conversion and ties-to-even only in the final declared Float operation with proved finite inputs and bounded precision. Preserve the exact intermediate. Implement Integer mod with floor quotient and divisor sign. Exercise negative operands and zero. Refuse general Float div and unproved casts.
+
+Bound raw candidate stages before DISTINCT and grouping with a limit-plus-one probe over qualifying bindings. Include duplicate proofs. Count recursive deltas and enforce iteration limits in C3. Reduce the budget to one step short of closure and require resource refusal with no prefix. Require the public derivation parity corpus and an independent native benchmark in C3. The benchmark test records the paired timings and crossover from §9.
+
+Read each Plan.components entry in order. Translate Clause.source_rule using its original role bindings, including the negated atom and the group key, over tuple and count operand. Test both constructs through the private typed request and the qualified public prepared API. Preserve existing unsupported formula refusals on standalone Ossie export. No execution depends on an Ossie round trip.
+
+Apply the common 100,000 intermediate row, 100,000 returned cell and 8 MiB encoded output limits. Compare caller max_rows (default 1,000 per head) separately. Exercise equality and overflow. Keep the five-second request budget and one-second cleanup allowance separate.
+
 ## 3. Dependencies and artifact homes
 
 Requires the [shared contract](../../derivation-backends/notes/derivation-backends-plan.md). Target the repository's DuckDB 1.5.5 development pin for the first qualification. Use a private adapter in `src/gnd/`. Reuse `check.duckdb` settings and role policy where compatible. Its read-only connection cannot create the new tables. Avoid importing `tests/` SQL helpers. Use `infra.bounded_process` for isolated execution where required.
 
-Component IDs below or in §4 are search leads checked against source. The project has a live `dev/components/` index despite the older skip instruction. Its review flagged 95 descriptions older than their code. Ontology admission is advisory with source scope and exclusions missing. No ownership transfer is implied.
+The project has a live `dev/components/` index despite the older skip instruction. Its review flagged 95 descriptions older than their code. Ontology admission is advisory with source scope and exclusions missing. No ownership transfer is implied.
 
 ## 4. Obligations and phase ownership
 
@@ -70,11 +82,13 @@ Use the [series protocol](../../prepared-derivations/README.md#gates-for-every-p
 
 Use the following focused selection from phase 1 onward, extending the proposed first module with the subsequent phase controls. Add the affected and guard checks in the series protocol. Expect exit 0 and retain counts. The command alone cannot prove performance or native execution.
 
-`uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py --tb=short`
+`uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short`
 
-Close requires C1–C3, the evidence and separate ruling in §8, and a recorded answer to **Which SQL numeric bounds, recursion forms and performance claims survived differential testing?** The following selection is for installed native progression if adopted.
+Close requires C1–C3, the evidence and separate ruling in §8, and a recorded answer to **Which SQL numeric bounds, recursion forms and performance claims survived differential testing?** Run every listed requirement at close. Use the pinned runtime identified above. Record actual identity, nonzero selected and executed counts, case IDs, zero required skips and zero mismatches. Fail on missing runtime or substitute execution. Keep the default selection runnable by extending the same first test module each phase. Mark the native tests with derivation_oracle and run the measurement separately to retain its output.
 
-dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which SQL numeric bounds, recursion forms and performance claims survived differential testing?"],"requirements":{"exit":"uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py --tb=short","lint":"uv run ruff check"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
+Freeze the [C4 comparison](../../prepared-derivations/evidence/phase-4/comparison.md) inputs using tools/measure_prepared_derivations.py before sampling. Record generator revision, hashes, ordered IDs, closures and the original stratified timing subset of 20. Keep all 200 heads at each scale (6,200 and 620,000 rows over 73 types) in the denominator, including unsupported and refused cases. Partition fit by reason and time only predeclared supported requests. Use five paired samples at small scale and three at large scale. Label process count and cumulative peak memory. Preserve raw samples. No speed claim for omitted cases.
+
+dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which SQL numeric bounds, recursion forms and performance claims survived differential testing?"],"requirements":{"exit":"uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short","lint":"uv run ruff check","native":"uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short","measurement":"uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short","corpus":"uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
 
 ## 10. Open owner decisions
 

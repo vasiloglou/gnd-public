@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "reference": "CPython 3.14.7",
+  "revision": "python-v1",
+  "expected_sha256": "52980a7e97f9b1960e21a519f0c0ec283af2ef9ead93ba3c86adb84bce48b1f4",
+  "cases": {
+    "two-sample": "complete",
+    "domain-zero": "complete",
+    "missing": "unavailable",
+    "join-negative": "complete",
+    "uncovered-negative": "unavailable",
+    "empty": "complete",
+    "union-repeat": "complete",
+    "recursive": "complete",
+    "semi": "complete",
+    "opaque": "unavailable",
+    "unstratified": "intake-refusal",
+    "div-zero": "unavailable",
+    "wide": "unavailable",
+    "count": "complete",
+    "sum": "complete",
+    "min": "complete",
+    "max": "complete",
+    "avg": "complete"
+  },
+  "reserved": [
+    "duckdb",
+    "pyrel",
+    "souffle"
+  ]
+}

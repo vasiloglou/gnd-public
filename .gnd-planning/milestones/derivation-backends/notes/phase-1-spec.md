@@ -1,10 +1,10 @@
 # Phase 1 · An independent relation comparison
 
-Blocked draft · r1 · Requires the approved query boundary and reference fixture from prepared-derivations. No implementation authorized.
+Revision 2 under 001. See the separate phase decision.
 
 ## 2. Provenance
 
-[Plan r1](derivation-backends-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. No earlier phase, review opinion or decision in this milestone. Use the [existing parity corpus](../../../../tests/test_public_derivation_parity_corpus.py), typed constants and [numeric close](../../exact-numeric-aggregates/007-milestone-close.md) as sources for cases. Historical assertions retain their own byte identity.
+[Plan r3](derivation-backends-plan.md) §§0–10 · December 15, 2026 · [#443](https://github.com/vasiloglou/gnd-public/issues/443) · source `a0c606c2`. No earlier phase, review opinion or decision in this milestone. Use the [existing parity corpus](../../../../tests/test_public_derivation_parity_corpus.py), typed constants and [numeric close](../../exact-numeric-aggregates/007-milestone-close.md) as sources for cases. Historical assertions retain their own byte identity.
 
 ## 3. Obligations
 
@@ -45,7 +45,7 @@ Use at least one positive and one distinguishing counterexample per feature in p
 
 ## 7. Decisions
 
-All rows are open. The first reading is proposed.
+D1 and D2 are submitted together.
 
 | ID | Proposed ruling | Alternative and cost |
 |---|---|---|
@@ -65,7 +65,7 @@ Add `tests/test_derivation_backend.py`. Each C1 case below must pass under pytes
 
 | Obligation and disposition | Command and expected exit | Inputs, reason and invalidation |
 |---|---|---|
-| C1 and existing consumers · run | `uv run pytest -q tests/test_derivation_backend.py tests/test_public_derivation_parity_local.py tests/test_public_v62_aggregate_local.py tests/test_exact_numeric_aggregates_phase1.py tests/test_checked_extensions.py --tb=short` → 0 | New cases plus direct regressions. Rerun for changed source, fixtures, filters, dependencies or tools. |
+| C1 and existing consumers · run | `uv run pytest -q tests/test_derivation_backend.py tests/test_public_derivation_parity_local.py tests/test_public_v62_aggregate_local.py tests/test_exact_numeric_aggregates_phase1.py tests/test_checked_extensions.py tests/test_public_pyrel_derivation_isolation.py --tb=short` → 0 | New cases plus direct regressions. Rerun for changed source, fixtures, filters, dependencies or tools. |
 | Impact · run | `uv run python scripts/test_affected.py` → 0 | Smoke and component tests. Recompute for a changed base, catalog or diff. |
 | Structure · run | Issue 171 command in [project rules](../../../../.claude/skills/process-phase/references/project.md#test-and-gate-commands-process-phase-step-3-verification-selectionmd) → 0 | Use the complete published guard block for changes outside planning. Rerun on any implementation or inventory change. |
 | Index and lint · run | `python3 scripts/components_index.py changed --base main --strict` and `uv run ruff check` → 0 | Refresh for base, source or configuration changes. Compare to untouched base if red. |
@@ -85,4 +85,4 @@ Estimate zero runtime lines, 180–260 helper lines, 150–240 tests plus the se
 
 ## 11. Approval instrument
 
-Propose corpus-first. Pin the fixture README, manifest and separate expected answers before writing the comparator. Require an intentionally wrong observation to be caught. Upstream result schema and fixture bytes are pending. Resolve every open row and any requested spec review at the separate gate after plan review and approval. Confirm driver, commands and slow selection then. Require private capture with live and completed checks, independent diff and refactoring reviews and a numbered phase record under the [series gates](../../prepared-derivations/README.md#gates-for-every-phase).
+Use the 18 cases and literal schemas in tests/fixtures/derivation_backends. The decision pins manifest, instructions and answers. Capture the actual selective relations before projection and compare against fresh dispatch and hand controls. Check source identities against independently recorded digests. Count invalid intake separately. Bound generated cases at 64, with at most 64 fact types and 10,000 rows per ordinary relation. Use a 30 s comparison budget per size including the wide control. Allow 120 seconds for the small corpus. No native execution. Run the plan MVP first. Estimate up to 1,200 lines of helpers and tests together to cover the independent materializer, mutations and summaries. Preserve the earlier estimate for comparison.

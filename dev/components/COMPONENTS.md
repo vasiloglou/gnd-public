@@ -2674,7 +2674,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - uses: check.population_structure, infra.errors, infra.exact_numbers, infra.input_policy, infra.safe_filesystem, infra.yaml_comments, model.document, model.population_shape, model.query_index, model.scalar_identity
 - used_by: check.acceptance, check.admission, check.batch, check.evaluation_feedback, check.needs_round_trip, check.prepared_derivations, check.question_rules, check.scoring, check.service, check.snapshot_decision, checker.evaluate, cli.api, … +43 more (graph.md)
 - part_of: subsystem.check
-- tests: tests/test_prepared_derivations.py, tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py
+- tests: tests/test_prepared_derivations.py, tests/test_population_load.py, tests/test_rf7_consumers.py, tests/test_fu2_population_header.py, tests/test_m3_generated_json.py, tests/test_transition_report.py
 - in: Population path or bytes; optional loaded Model and byte limit.
 - out: Population with warnings and a model validation marker when a model was supplied.
 - checked: partial

@@ -112,14 +112,19 @@ def test_the_transition_reason_codes_live_in_transition_py() -> None:
     for code in ('transition:dynamic-subject-not-functional', 'transition:intermediate-state-unloadable'):
         assert code in source
 
-def test_the_public_population_loader_signature_is_unchanged() -> None:
+def test_population_byte_loader_keeps_the_limit_optional_and_keyword_only() -> None:
     import inspect
 
     from gnd.population import load_population_bytes
-    signature = inspect.signature(load_population_bytes)
-    assert list(signature.parameters) == ['data', 'source', 'model']
-    assert signature.parameters['source'].kind is inspect.Parameter.KEYWORD_ONLY
-    assert signature.parameters['model'].kind is inspect.Parameter.KEYWORD_ONLY
+    params = inspect.signature(load_population_bytes).parameters
+    assert list(params) == ['data', 'source', 'model', 'max_input_bytes']
+    assert params['data'].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
+    assert params['data'].default is inspect.Parameter.empty
+    assert params['source'].kind is inspect.Parameter.KEYWORD_ONLY
+    assert params['source'].default is inspect.Parameter.empty
+    for name in ('model', 'max_input_bytes'):
+        assert params[name].kind is inspect.Parameter.KEYWORD_ONLY
+        assert params[name].default is None
 
 @pytest.mark.parametrize('value', [1, 1.0, True, False, '1', None, 0, 0.0, '', [1, 2], {'a': 1}])
 def test_patterns_compares_values_exactly_as_the_checker_does(value: Any) -> None:

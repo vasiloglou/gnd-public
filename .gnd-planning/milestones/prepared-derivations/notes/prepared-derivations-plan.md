@@ -81,3 +81,5 @@ dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4"],"questions":["Whic
 1. Accept one model with many questions first, or require independently compiled models on the first release? The latter needs a separate validation-equivalence design.
 2. Accept the proposed row limits and strict coverage, or design a bounded streaming API now?
 3. Approve the scale budget at C4 and the relative timing criterion, or set a stronger target before measurement?
+
+dvt-plan-review {"driver":"codex"}

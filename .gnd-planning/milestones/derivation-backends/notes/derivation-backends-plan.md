@@ -1,6 +1,6 @@
 # A common derivation backend and differential corpus
 
-Draft r1 · December 15, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Review has not run because no panel was selected for this planning request. Owner rulings pending. `auto=false`.
+Review draft r2 · December 16, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). [Scope and review budget](auto-intake.md). The owner delegated local decisions with auto=true. The plan decision remains pending.
 
 Make correctness a condition for adding an execution engine. Finish with a real Python adapter, an independently checked corpus and a public selection path that refuses an unqualified engine.
 
@@ -25,6 +25,14 @@ Propose a result with backend identity, status, safe reason and extensions. Whol
 Freeze the case list and expected fragment per engine **before** running it. Every engine must compute at least the shared core of covered String and bounded Integer joins, repeated variables, union and projection deduplication, closed-world negation, an Integer comparison and grouped count. Include empty and non-empty results. Require both atomic and composed cases, including the two-sample count from the series guide. Freeze a common set of individually demonstrated operations and legal compositions, keeping expanded numeric and recursive cases as separate features. Every syntax, type, limit and composition outside a proved envelope gets a specific refusal. No vacuous admission by refusing everything.
 
 Compare requested head IDs, ordered roles and primitive metadata, complete typed row sets and semantic failure reasons. Ignore only row order within each relation. Compare unavailable reason and source relation privately, subject to the same disclosure policy. An unavailable Python result cannot be credited as a successful external computation. Preserve the reference's identity rules, including Boolean versus numeric, exact ratios and canonical Decimal and Rational. Compare results before and after public projection. Use hand-calculated examples to detect common errors. Require 100% exact matches among declared supported pairs, 100% correct negative controls, zero unexpected skips, errors or mismatches. Report planned, executed, matched, refused, missing, errored and mismatched counts by backend, version and feature, with explicit denominators. Keep resource tests separate. A failure blocks the affected feature until repaired and rerun. Reclassifying a case needs a scope ruling.
+
+### Compatibility and evidence after milestone 26
+
+[The Python close](../../prepared-derivations/006-milestone-close.md) and follow-up #450 establish the input boundary. Retain the source paths and population-only byte allowance. Default and explicit Python callers keep the ordered list from snapshot.evaluate. Add snapshot.evaluate_result with the same request options for a structured response containing backend, status, reason and extensions. Both methods use one execution path. A whole-request refusal yields no extensions, and the list method raises a documented exception carrying only the safe backend and reason. Unknown names fail before file I/O. The three unqualified names cannot execute even if their libraries are installed. Distinguish an unqualified adapter from a qualified adapter with no local runtime. Do not load an engine to test a reserved name.
+
+Start with no external implementation and no claim for any external version. Retain original bytes only for an admitted backend that requires them. Do not reopen paths to obtain them. Exercise that intake with a test adapter. Keep the verified bundle format and actual execution in milestone 30. Validate private typed results before exposing any rows. Preserve the disclosure policy, including protected results under zero row budget, and the existing per-head output-limit behavior. Whole-request resource refusal covers internal execution bounds. Freeze scope, numeric budgets and deterministic exception precedence before C2 implementation. Check that a failed request cannot poison the next one or bypass close.
+
+For C1 build a model with two sample IDs carrying the same value and three proofs, two reaching the same sample. Group on the subject and count distinct sample/value pairs. A filter for count two must keep the subject. Both a proof count of three and a distinct-value count of one must be detected. Compare the full reference and the prepared path to hand-labelled facts separately. Include a covered empty group and a missing-coverage control. Keep metadata for unavailable causes private. Freeze per-version case decisions before execution. A reserved engine has no admitted positives and cannot pass by returning refusals. Future milestones own live evidence for their versions.
 
 ## 3. Dependencies and artifact homes
 
@@ -76,3 +84,8 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":["Which cases and versions
 
 1. Adopt whole-request refusal for unsupported closures, with semantic outcomes per head, or permit mixed execution? Mixed execution needs explicit provenance and a second parity design.
 2. Approve the shared minimum and proof per combination, including rejection of older mismatched receipts as admission evidence?
+
+
+dvt-plan-review {"driver":"codex"}
+
+dvt-mvp {"version":1,"core":["phase-1"],"outcome":"Distinguish two distinct sample pairs from three proofs and one value.","requirement":"C1","command":"uv run pytest -q tests/test_derivation_backend.py::test_two_sample_count --tb=short","expected":"1 passed","checkpoint":"Show one surviving group with count two, reject one and three and prove fresh full and prepared agreement before C2."}

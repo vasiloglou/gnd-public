@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/derivation-backends/notes/derivation-backends-plan.md",
+    "sha256": "11d3819a4e0ed71148e355b3403d8e55a145cf3eba01f83119592cdaa6d724fa",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Derivation backend contract and differential tests",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Assess C1 and C2 for implementability, independent comparisons, API compatibility, bounded execution, refusal order and discrimination against incorrect implementations. Cite the plan section and one distinguishing input per concern. Treat native engines as future milestones.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

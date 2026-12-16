@@ -491,13 +491,27 @@ Caller-selected command and one-turn OpenAI-compatible adapters.
 | `apply_candidate_bundle(content, *, candidate_root) -> None` | function | 155 | Validate a complete semantic bundle, then atomically replace each leaf. |
 | `invoke_declared_adapter(policy, *, prompt, cwd, timeout_seconds, feedback_bytes, feedback_sha256) -…` | async function | 640 | Invoke exactly one locally declared adapter under one attempt deadline. |
 
+## gnd.derivation_backend_duckdb — `src/gnd/derivation_backend_duckdb.py`
+Components: check.derivation_duckdb
+Private DuckDB SQL implementation for the bounded nonrecursive derivation fragment.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `DuckDBAdapter` | class | 44 | Explicitly injected adapter. Importing this module never opens DuckDB. |
+| `DuckDBAdapter.runtime_available(self)` | method | 49 | (no docstring) |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 56 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 72 | (no docstring) |
+
 ## gnd.derivation_backend_process — `src/gnd/derivation_backend_process.py`
 Components: check.prepared_derivations
 Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 51 | Run compile, execute and close within one deadline; always reap the worker. |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 58 | Run compile, execute and close within one deadline; always reap the worker. |
+| `SnapshotSession` | class | 182 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 212 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 252 | (no docstring) |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations
@@ -1031,12 +1045,12 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator)` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 41 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 72 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 108 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 116 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 189 | Open two paths once. The population bound never raises the model cap. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 46 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 82 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 121 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 129 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 203 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

@@ -1288,6 +1288,9 @@
     },
     "gnd.model.flattening": {
       "layer": "model"
+    },
+    "gnd.derivation_backend_duckdb": {
+      "layer": "checking"
     }
   },
   "schema_version": 1

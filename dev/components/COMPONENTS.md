@@ -2763,15 +2763,27 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: references.py re-exports gnd.model intake and gnd.values.reference_model_digest; merge this module into the implementation owner’s reference-binding entry.
 
 
+### check.derivation_duckdb
+- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins.
+- verbs: duckdb derivations, private adapter, typed projection, bounded execution
+- in: Selected typed plan, validated source relations and execution limits
+- out: Complete typed relations or a value-free refusal
+- status: canonical
+- modules: src/gnd/derivation_backend_duckdb.py
+- uses: check.prepared_derivations
+- used_by: (none)
+- tests: tests/test_duckdb_derivations.py
+- checked: partial
+
 ### check.prepared_derivations
 - does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close.
-- verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
+- verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
 - modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
 - uses: check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
-- used_by: cli.api
+- used_by: check.derivation_duckdb, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial
 - reread: 2026-12-16, checked phase 2 selection, typed plans and supervised optional execution. Python uses the reference calculator through its adapter with original path loading; optional adapters capture bounded source bytes and validate output before projection.

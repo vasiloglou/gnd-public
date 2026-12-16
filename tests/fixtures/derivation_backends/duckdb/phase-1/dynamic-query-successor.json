@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "reason": "Phase one duckdb-derivations adapter typed clause and result lookups",
+ "predecessor": "tests/fixtures/derivation_backends/phase-2/dynamic-query-successor.json",
+ "predecessor_sha256": "abb9460644384a31716f5f507391980be77966d2d917cb889bdd4bd4a04d0b19",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "__init__",
+   "_TYPES[primitive]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "head[role]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "parameters[-projection_count:]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "parameters[:-projection_count]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "variable_types[variable]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_compile_clause",
+   "variables[variable]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_relation",
+   "self.roles[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "_variable",
+   "term[1:]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "bind",
+   "mapping[role]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "bind",
+   "roles[index]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "bind",
+   "variable_types[variable]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "bind",
+   "variables[variable]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "run",
+   "_TYPES[primitive]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_duckdb.py",
+   "run",
+   "plan.roles[head]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 9993,
+ "result_occurrences": 12372
+}

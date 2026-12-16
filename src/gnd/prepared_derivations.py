@@ -26,13 +26,18 @@ from gnd.redaction import RedactionPolicy
 
 
 def run_backend(adapter, model, index, dependencies, heads, base, documents,
-                backend: str, calculator):
+                backend: str, calculator, *, session=None, snapshot_base=None,
+                max_rows=1000):
     """Execute the selected adapter after its applicable preflight checks."""
     if isinstance(adapter, PythonAdapter):
         return adapter.execute(model, base, heads, calculator)
     plan = build_plan(model, index, dependencies, heads, base, backend)
     check_support(adapter, plan, backend)
     check_compile_budget(plan, backend)
+    if session is not None:
+        return session.execute(
+            adapter, plan, snapshot_base, dependencies, backend, max_rows
+        )
     from gnd.derivation_backend_process import execute
 
     return execute(adapter, plan, documents, backend)
@@ -55,6 +60,11 @@ class PreparedDerivations:
         self._policy = RedactionPolicy.from_model(model)
         self._lock = Lock()
         self._closed = False
+        self._session = None
+        if getattr(adapter, "snapshot_session", False):
+            from gnd.derivation_backend_process import SnapshotSession
+
+            self._session = SnapshotSession()
 
     def __enter__(self):
         if not self._lock.acquire(blocking=False):
@@ -76,6 +86,9 @@ class PreparedDerivations:
         try:
             if not self._closed:
                 self._closed = True
+                if self._session is not None:
+                    self._session.close()
+                    self._session = None
                 self._model = None
                 self._base = None
                 self._affected = frozenset()
@@ -154,7 +167,8 @@ class PreparedDerivations:
             relations = run_backend(
                 self._adapter, self._model, self._index, self._dependencies,
                 heads, base, self._documents, self._backend,
-                _calculate_prepared_relations,
+                _calculate_prepared_relations, session=self._session,
+                snapshot_base=self._base, max_rows=max_rows,
             )
             unavailable = {head: failure
                            for head, failure in getattr(relations, "unavailable", {}).items()

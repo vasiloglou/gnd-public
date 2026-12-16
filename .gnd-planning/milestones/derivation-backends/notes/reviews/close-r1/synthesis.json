@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "run_sha256": "544e8fc389baaca1bf3dc1f49bb91b44d4759dd19e56f6c1bed4cf57566b7186",
+  "summary": "Codex and Qwen requested dispatch and declaration evidence. Kimi returned one retained timing concern with a preamble. Claude, Gemini and GLM exited nonzero. The GND runtime minimum was reached. This round falls below the project requirement of four complete reviews.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "codex",
+      "concern_id": "c2-spy-dispatch-coverage"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "c1-missing-mandatory-observations-shuffle-manifest"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "close-evidence-duplicated-duration"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "C2 does not demonstrate dispatch behavior for two required routes",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c2-spy-dispatch-coverage"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "fix_id": "F1",
+      "rank": 1,
+      "action": "Exercise an exact aggregate and a mixed opaque and semiderived request through the injected spy; assert selected-backend execution or safe refusal, with no Python fallback, and record the outcomes.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c2-spy-dispatch-coverage",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Two mandatory C1 observations from plan section 9 (shuffled declarations; manifest case-ID verification) have no recorded evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c1-missing-mandatory-observations-shuffle-manifest"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "fix_id": "F2",
+      "rank": 2,
+      "action": "Record a shuffled-declaration rerun of the frozen C1 corpus (same cases with declaration order permuted, same expected statuses) and an explicit check that materialized case IDs match the corpus manifest, or obtain a scope ruling that narrows plan section 9 and state the limitation in close-delta.md.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "c1-missing-mandatory-observations-shuffle-manifest",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Close evidence records two different pytest commands with identical durations",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "close-evidence-duplicated-duration"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "fix_id": "F3",
+      "rank": 3,
+      "action": "Re-run the second command (or consult its captured log) and record its actual duration in results.md and verification.json, so each close check's recorded output is the genuine output of that command.",
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "close-evidence-duplicated-duration",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

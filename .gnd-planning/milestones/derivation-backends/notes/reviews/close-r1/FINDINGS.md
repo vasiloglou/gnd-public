@@ -1,17 +1,9 @@
-# Findings ledger: close-r1
+# Close review 1
 
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
+GND finalized three responses. Codex and Qwen were complete. Kimi had five preamble lines, one retained concern and none dropped. Its response is flagged incomplete. Claude, Gemini and GLM exited nonzero. The four-review project requirement remains unmet in this round. The [report](PANEL-REVIEW.md) is advisory.
 
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
-
-If the review returned no findings, replace the table with the line: No findings.
-
-| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
-|---|---|---|---|---|---|---|
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat |
+|---|---|---|---|---|---|---|---|
+| c2-spy-dispatch-coverage | Missing exact aggregate and mixed-head spy evidence | yes | blocking | open | pending | Observe the injected spy with the reference calculator forbidden. | codex |
+| c1-missing-mandatory-observations-shuffle-manifest | Missing explicit roster and permutation output | yes | hardening | open | pending | Recheck all 18 against the manifest with reversed declarations. The prior test reversed two-sample only. | qwen |
+| close-evidence-duplicated-duration | Suspected copied durations | no | hardening | rejected | — | Distinct logs in evidence/close/direct.txt and consumers.txt show 74 and 78 passes respectively. Both report 33.94 seconds under concurrent execution. | kimi |

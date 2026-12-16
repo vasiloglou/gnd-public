@@ -778,3 +778,34 @@ def test_r10_an_empty_fact_list_is_not_support(tmp_path):
     with pytest.raises(reading.ExampleError, match="invalid saved producer response"):
         reading.run(out, fixture=CALLER, producer=Producer(answers))
     assert not out.exists()
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_read_only_routes_overlap_and_join_before_return(tmp_path, monkeypatch, fail):
+    from threading import Barrier
+    from types import SimpleNamespace
+
+    ready = Barrier(2)
+    finished = set()
+    work = reading._Work(tmp_path, {"header_template": {"model": "example.json"},
+                                   "model": {"sha256": "sample"},
+                                   "artifacts": {"example.projection.schema.json": {"sha256": "sample"}}},
+                         "example", reading.PROCESS_LIMITS,
+                         SimpleNamespace(caller=True, producer_label="sample"))
+
+    def command(folder, name, model, population, *args, limits):
+        assert folder == tmp_path and (folder / population).is_file()
+        assert (folder / "broad.population.extraction.json").is_file()
+        assert limits is work.route
+        ready.wait(timeout=3)
+        finished.add(name)
+        return SimpleNamespace(return_code=5 if fail else 0)
+
+    monkeypatch.setattr(reading, "_command", command)
+    if fail:
+        with pytest.raises(reading.ExampleError, match="verify exited 5"):
+            reading._checked(work, "broad", b"text", {})
+    else:
+        _, result = reading._checked(work, "broad", b"text", {})
+        assert result == {"verify": 0, "check": 0}
+    assert finished == {"verify", "check"}

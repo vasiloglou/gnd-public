@@ -39,10 +39,11 @@ class _Scope:
     open (``contextvars.copy_context``, ``asyncio.to_thread``) cannot reuse it
     afterwards: it sees no scope and opens its own."""
 
-    __slots__ = ("documents", "open")
+    __slots__ = ("documents", "open", "validated")
 
     def __init__(self) -> None:
         self.documents: dict[tuple[str, bool], list[Any]] = {}
+        self.validated: set[tuple[bytes, bytes]] = set()
         self.open = True
 
 
@@ -67,6 +68,39 @@ def set_parse_scope_verify(enabled: bool) -> bool:
     global _VERIFY
     previous, _VERIFY = _VERIFY, bool(enabled)
     return previous
+
+
+def plain_json_text(document: Any) -> str | None:
+    """Preserve order and exact scalar types. Decline aliases and YAML extensions."""
+    seen = set()
+
+    def plain(value):
+        if type(value) in (str, int, bool, type(None)):
+            return True
+        if type(value) not in (dict, list) or id(value) in seen:
+            # YAML scalars, comments, anchors and aliases need the original writer.
+            return False
+        seen.add(id(value))
+        if type(value) is list:
+            return all(plain(item) for item in value)
+        return all(type(key) is str and plain(item) for key, item in value.items())
+
+    try:
+        return json.dumps(document, ensure_ascii=False) if plain(document) else None
+    except (RecursionError, ValueError):
+        return None
+
+
+def structural_key(document: Any, schema: Any) -> tuple[bytes, bytes] | None:
+    """Recompute from content on every check, including after in-place edits."""
+    data = plain_json_text(document)
+    if data is None or len(data) > MAX_MODEL_BYTES:
+        return None
+    rules = plain_json_text(schema)
+    if rules is None:
+        return None
+    return (hashlib.sha256(data.encode("utf-8", "surrogatepass")).digest(),
+            hashlib.sha256(rules.encode("utf-8", "surrogatepass")).digest())
 
 
 def _snapshot(document: Any) -> str:
@@ -105,6 +139,7 @@ def parse_scope() -> Iterator[None]:
     finally:
         _PARSE_SCOPE.reset(token)
         scope.open = False
+        scope.validated.clear()
         remembered, scope.documents = scope.documents, {}
         changed = [key for key, (document, snapshot) in remembered.items()
                    if snapshot is not None and _snapshot(document) != snapshot]

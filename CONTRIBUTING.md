@@ -112,6 +112,14 @@ home and virtual environments. An installed test family stays in one process.
 Use the focused command between edits and let the integrated workflow collect
 the full-suite result.
 
+For a focused development run of all saved judgments, distribute independent
+cases across two workers. Each case keeps its own temporary directory. The
+installed-wheel jobs already distribute whole families across workers.
+
+```sh
+uv run --locked --group acceptance pytest -n 2 --dist=load --maxschedchunk=1 -q tests/test_public_v71_full_judgments.py
+```
+
 Historical broad,
 provider/native and certification lanes require separate selection. Never source
 repository .env files; optional live review needs trusted credentials and explicit

@@ -316,23 +316,10 @@ def cli(*args: str) -> subprocess.CompletedProcess:
 
 def fixture_snapshot(document, yaml_snapshot):
     """Check writes to JSON trees without round-tripping them through YAML."""
-    seen = set()
+    from gnd.model._parsing import plain_json_text
 
-    def plain(value):
-        if type(value) in (str, int, bool, type(None)):
-            return True
-        if type(value) not in (dict, list) or id(value) in seen:
-            # YAML scalars, comments, anchors and aliases need the original writer.
-            return False
-        seen.add(id(value))
-        if type(value) is list:
-            return all(plain(item) for item in value)
-        return all(type(key) is str and plain(item) for key, item in value.items())
-
-    if plain(document):
-        # Distinguish a switch of representation even if both writers emit the same text.
-        return ("json", json.dumps(document, ensure_ascii=False))
-    return yaml_snapshot(document)
+    text = plain_json_text(document)
+    return ("json", text) if text is not None else yaml_snapshot(document)
 
 
 def execute(row: dict, tmp_path: Path, monkeypatch, *, measurement: dict | None = None) -> dict:

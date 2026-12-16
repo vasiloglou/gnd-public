@@ -65,6 +65,7 @@ from gnd.errors import (
     issues_from_validation_error,  # historical compatibility export
 )
 from gnd.graphs import strongly_connected_components
+from gnd.model import _parsing
 from gnd.model._authoring import load_meta_schema as _load_meta_schema
 from gnd.model._authoring import reading_placeholder_error, reading_spellings
 from gnd.model._guarded import (
@@ -227,9 +228,7 @@ _description_value_without_json_form = _value_without_json_form
 
 
 def _layer1_structural(doc: Any) -> list[ValidationIssue]:
-    # jsonschema formats invalid instances in errors. CPython refuses to
-    # stringify an integer of more than 4300 decimal digits, so screen hostile
-    # in-process JSON before asking it to render a diagnostic.
+    # Screen large integers before jsonschema formats them in diagnostics.
     pending: list[tuple[str, Any, int | None]] = [("$", doc, None)]
     induced = _induced_constraint_paths(doc)
     while pending:
@@ -269,7 +268,12 @@ def _layer1_structural(doc: Any) -> list[ValidationIssue]:
             reason := _value_without_json_form(value)
         ):
             return [ValidationIssue(path=path, message=reason, rule_id="jsonschema:type")]
-    validator = Draft202012Validator(_load_meta_schema())
+    schema = _load_meta_schema()
+    scope = _parsing._active()
+    key = _parsing.structural_key(doc, schema) if scope else None
+    if scope is not None and key in scope.validated:
+        return []
+    validator = Draft202012Validator(schema)
     issues = []
     for error in sorted(validator.iter_errors(doc), key=lambda e: e.json_path):
         message = error.message
@@ -283,6 +287,8 @@ def _layer1_structural(doc: Any) -> list[ValidationIssue]:
                 rule_id=f"jsonschema:{error.validator}",
             )
         )
+    if scope is not None and key is not None and not issues:
+        scope.validated.add(key)
     return issues
 
 

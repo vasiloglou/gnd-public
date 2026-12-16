@@ -285,27 +285,27 @@ Replay a bounded literature reading run with typed coverage and fidelity.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `ReadingLimits` | class | 83 | The caps of a caller run; each default is today's constant or effective bound. |
-| `ProducerCall` | class | 115 | One section offered to a producer, with its bytes and the open questions on it. |
-| `Producer` | class(Protocol) | 130 | (no docstring) |
-| `Producer.produce(self, call) -> dict` | method | 131 | (no docstring) |
-| `ReviewCall` | class | 135 | One accepted response offered to a reviewer. |
-| `Reviewer` | class(Protocol) | 145 | (no docstring) |
-| `Reviewer.review(self, call) -> dict` | method | 146 | (no docstring) |
-| `Profile` | class | 150 | What a root binds the loop to: the packaged constants, or a caller's profile.json. |
-| `Profile.steps(self) -> dict` | method | 164 | (no docstring) |
-| `ReadingInputs` | class | 280 | Read and validate the declared source, section and question inventories. |
-| `ReadingInputs.selection(self, kind) -> list[str]` | method | 466 | (no docstring) |
-| `ReadingInputs.source_range(self, section) -> bytes` | method | 469 | (no docstring) |
-| `ReadingInputs.pins(self) -> dict` | method | 473 | (no docstring) |
-| `SavedProducer` | class | 478 | Local saved-response adapter with observed invocation counts. |
-| `SavedProducer.produce(self, call) -> dict` | method | 485 | (no docstring) |
-| `affected_sections(sections, changed_keys) -> list[str]` | function | 490 | Return available earlier section IDs sharing a changed dependency key. |
-| `read_coverage_rows(folder, expected_sha256) -> list[dict]` | function | 762 | Read a run's optional coverage artifact using its external digest. |
-| `absence_status(artifacts, pins, *, facts, predicate, floor)` | function | 775 | Qualify the declared absence claim from four independently bound inputs. |
-| `run(out, *, budget, scenario, fixture, producer, reviewer, document_budget, unavailable, limits) ->…` | function | 1155 | Run the reading workflow over the packaged fixture or a caller's root, and retain its evidence. |
-| `replay(folder, *, fixture, vocabulary_fixture, expected_evidence_sha256) -> dict` | function | 1186 | Re-derive a reading result from retained evidence without invoking producers or reviewers. |
-| `main(argv) -> int` | function | 1226 | (no docstring) |
+| `ReadingLimits` | class | 84 | The caps of a caller run; each default is today's constant or effective bound. |
+| `ProducerCall` | class | 116 | One section offered to a producer, with its bytes and the open questions on it. |
+| `Producer` | class(Protocol) | 131 | (no docstring) |
+| `Producer.produce(self, call) -> dict` | method | 132 | (no docstring) |
+| `ReviewCall` | class | 136 | One accepted response offered to a reviewer. |
+| `Reviewer` | class(Protocol) | 146 | (no docstring) |
+| `Reviewer.review(self, call) -> dict` | method | 147 | (no docstring) |
+| `Profile` | class | 151 | What a root binds the loop to: the packaged constants, or a caller's profile.json. |
+| `Profile.steps(self) -> dict` | method | 165 | (no docstring) |
+| `ReadingInputs` | class | 281 | Read and validate the declared source, section and question inventories. |
+| `ReadingInputs.selection(self, kind) -> list[str]` | method | 467 | (no docstring) |
+| `ReadingInputs.source_range(self, section) -> bytes` | method | 470 | (no docstring) |
+| `ReadingInputs.pins(self) -> dict` | method | 474 | (no docstring) |
+| `SavedProducer` | class | 479 | Local saved-response adapter with observed invocation counts. |
+| `SavedProducer.produce(self, call) -> dict` | method | 486 | (no docstring) |
+| `affected_sections(sections, changed_keys) -> list[str]` | function | 491 | Return available earlier section IDs sharing a changed dependency key. |
+| `read_coverage_rows(folder, expected_sha256) -> list[dict]` | function | 768 | Read a run's optional coverage artifact using its external digest. |
+| `absence_status(artifacts, pins, *, facts, predicate, floor)` | function | 781 | Qualify the declared absence claim from four independently bound inputs. |
+| `run(out, *, budget, scenario, fixture, producer, reviewer, document_budget, unavailable, limits) ->…` | function | 1161 | Run the reading workflow over the packaged fixture or a caller's root, and retain its evidence. |
+| `replay(folder, *, fixture, vocabulary_fixture, expected_evidence_sha256) -> dict` | function | 1192 | Re-derive a reading result from retained evidence without invoking producers or reviewers. |
+| `main(argv) -> int` | function | 1232 | (no docstring) |
 
 ## gnd.examples.literature.reference_set — `src/gnd/examples/literature/reference_set.py`
 Components: examples.literature_reference_set

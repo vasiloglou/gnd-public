@@ -1,0 +1,111 @@
+{
+  "base": "c8693500f3229b6fbd9551e77a55203c15d5841f",
+  "candidate": "46d37e4e156af27cad2e4f6a97394bcb49f6eec7",
+  "original_sha256": "0377bec2c24bf34b2e3c6b87373cdc8bda038ff7b50e0f433295ac063713e3d4",
+  "estimate_sha256": "0377bec2c24bf34b2e3c6b87373cdc8bda038ff7b50e0f433295ac063713e3d4",
+  "approval": "003f094ff8e74666261504a8b8d4d77362eca49d5a109cb2bcdb22dfc694f033",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 18,
+      "removed": 6
+    },
+    {
+      "path": "dev/components/graph.md",
+      "category": "generated",
+      "added": 28,
+      "removed": 6
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 28,
+      "removed": 0
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "category": "source",
+      "added": 39,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel.py",
+      "category": "source",
+      "added": 381,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel_worker.py",
+      "category": "source",
+      "added": 144,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-1/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 155,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-1/query-successor.json",
+      "category": "fixtures",
+      "added": 30,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_development_scaffold.py",
+      "category": "tests",
+      "added": 3,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_disclosure_mode.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_pyrel_derivations.py",
+      "category": "tests",
+      "added": 609,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_rf7_structure.py",
+      "category": "tests",
+      "added": 18,
+      "removed": 2
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "category": "source",
+      "added": 8,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      0,
+      1800
+    ],
+    "tests": [
+      0,
+      1800
+    ],
+    "fixtures": [
+      0,
+      0
+    ],
+    "generated": [
+      0,
+      0
+    ]
+  }
+}

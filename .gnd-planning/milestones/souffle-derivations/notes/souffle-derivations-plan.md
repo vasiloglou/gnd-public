@@ -1,6 +1,6 @@
 # Derivations through verified Soufflé programs
 
-Review draft r2 · December 16, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
+Review draft r3 · December 16, 2026 · 2 phases · [Series](../../prepared-derivations/README.md) · [First spec](phase-1-spec.md). Plan and spec rulings pending under auto=true. See [intake](auto-intake.md).
 
 Expose verified Soufflé compilation and execution through the same query contract. Retain the existing proof and bundle boundaries and quantify which real input sizes fit.
 
@@ -28,11 +28,23 @@ Preserve the existing signed profile and input ceilings. Keep the shared five-se
 
 Freeze version, source digests, supported case IDs and refusal reasons before execution. Compare private typed rows and public outcomes to the independent hand answers and Python. Demonstrate the two-sample count despite three proof paths, one shared value and a count-two filter. Require zero unexpected skips, missing cases or discrepancies. Report unsupported features separately. Retain the reserved public name until qualification. Serialize shared edits and rerun affected checks on the integrated bytes.
 
+### Execution and verification decisions
+
+C1 validates original structure, population and disclosure before admission. Take the union of dependencies of eligible heads after per-head coverage filtering. Require the whole structured roster for whole-model execution. Refuse a strict subset in C1. In C2 bind the selected closure to the full validated source identity and apply native ceilings to serialized projected input. Compare two requests differing only in whether an oversized relation is relevant. Preserve per-head coverage outcomes. Refuse any projection without proof that applicable constraints and dependencies survive.
+
+Check typed role and primitive support on the complete Plan. Preserve allowlisted unsupported and resource reasons in the worker protocol and sanitize unexpected errors. Conservatively bound raw join, count helper and recursive work from input cardinalities and finite domains before launch. Report the proved upper bound as intermediate_rows and refuse unproved bounds. Validate duplicate rows before normalization in the private decoder. Keep the existing public runner compatible.
+
+Use one monotonic deadline across verification, execution and decoding. Bound the native timeout by remaining time. Supervise the process group from outside the worker, reap descendants and remove the parent-owned private directory even on a hung child. Test expiry with a controlled clock. The smoke test test_first_query asserts both verified execution and rejection of the rehashed substitution. Include native limits, caller rows, returned cells and actual encoded bytes in every C2 fit decision.
+
+Read each Plan.components entry in order. Translate Clause.source_rule using its original role bindings, including the negated atom and the group key, over tuple and count operand. Test both constructs through the private typed request and the qualified public prepared API. Preserve existing unsupported formula refusals on standalone Ossie export. No execution depends on an Ossie round trip.
+
+Apply the common 100,000 intermediate row, 100,000 returned cell and 8 MiB encoded output limits. Compare caller max_rows (default 1,000 per head) separately. Exercise equality and overflow. Keep the five-second request budget and one-second cleanup allowance separate.
+
 ## 3. Dependencies and artifact homes
 
-Requires the [backend contract](../../derivation-backends/notes/derivation-backends-plan.md). Reuse `export.souffle_lowering`, `export.souffle_bundle` and `export.souffle_runtime` under `src/gnd/export/`. First candidate is the previously exercised 64-bit Soufflé 2.5. Keep [the digest compatibility trigger](../../../open-questions.md#oq-v72-p1-artifact-copies) before named caller changes.
+Requires the [backend contract](../../derivation-backends/notes/derivation-backends-plan.md). Reuse `export.souffle`, `export.souffle_io`, `export.souffle_integer`, `export.souffle_types` and `export.souffle_runtime` under `src/gnd/export/`. First candidate is the previously exercised 64-bit Soufflé 2.5. Keep [the digest compatibility trigger](../../../open-questions.md#oq-v72-p1-artifact-copies) before named caller changes.
 
-Component IDs below or in §4 are search leads checked against source. The project has a live `dev/components/` index despite the older skip instruction. Its review flagged 95 descriptions older than their code. Ontology admission is advisory with source scope and exclusions missing. No ownership transfer is implied.
+The project has a live `dev/components/` index despite the older skip instruction. Its review flagged 95 descriptions older than their code. Ontology admission is advisory with source scope and exclusions missing. No ownership transfer is implied.
 
 ## 4. Obligations and phase ownership
 
@@ -64,15 +76,17 @@ Use the [series protocol](../../prepared-derivations/README.md#gates-for-every-p
 | Criterion | Required observation and affected consumers |
 |---|---|
 | C1 | Test a verified export and a rehashed altered program, unknown symbol, wrong token type, missing executable, timeout, output overflow, default disclosure and raw denial. Compare unchanged legacy bytes and preserve 2/3/4 unsupported, invalid and resource distinctions at the export boundary. |
-| C2 | Use an irrelevant oversized relation and a required oversized relation, negated and domain edges, complete and incomplete coverage, recursion, 2999/3000 ms, numeric 2 versus 10, both signed endpoints and one-over. Record bytes, rows, cells, emission visits, startup, verification, execution and decode times. Report fitting and refused counts across the whole benchmark. |
+| C2 | Use an irrelevant oversized relation and a required oversized relation, negated and domain edges, complete and incomplete coverage, recursion, 4999 ms within budget and 5000 ms expired, numeric 2 versus 10, both signed endpoints and one-over. Record bytes, rows, cells, emission visits, startup, verification, execution and decode times. Report fitting and refused counts across the whole benchmark. |
 
 Use the following focused selection from phase 1 onward, extending the proposed first module with the subsequent phase controls. Add the affected and guard checks in the series protocol. Expect exit 0 and retain counts. The command alone cannot prove performance or native execution.
 
 `uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short`
 
-Close requires C1–C2, the evidence and separate ruling in §8, and a recorded answer to **How much of the workload fits the verified limits and what happens beyond them?** The following selection is for installed native progression if adopted.
+Close requires C1–C2, the evidence and separate ruling in §8, and a recorded answer to **How much of the workload fits the verified limits and what happens beyond them?** Run every listed requirement at close. Use the pinned runtime identified above. Record actual identity, nonzero selected and executed counts, case IDs, zero required skips and zero mismatches. Fail on missing runtime or substitute execution. Keep the default selection runnable by extending the same first test module each phase. Mark the native tests with derivation_oracle and run the measurement separately to retain its output.
 
-dvt-close {"phases":["phase-1","phase-2"],"questions":["How much of the workload fits the verified limits and what happens beyond them?"],"requirements":{"exit":"uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short","lint":"uv run ruff check"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
+Freeze the [C4 comparison](../../prepared-derivations/evidence/phase-4/comparison.md) inputs using tools/measure_prepared_derivations.py before sampling. Record generator revision, hashes, ordered IDs, closures and the original stratified timing subset of 20. Keep all 200 heads at each scale (6,200 and 620,000 rows over 73 types) in the denominator, including unsupported and refused cases. Partition fit by reason and time only predeclared supported requests. Use five paired samples at small scale and three at large scale. Label process count and cumulative peak memory. Preserve raw samples. No speed claim for omitted cases.
+
+dvt-close {"phases":["phase-1","phase-2"],"questions":["How much of the workload fits the verified limits and what happens beyond them?"],"requirements":{"exit":"uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short","lint":"uv run ruff check","native":"uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short","measurement":"uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short"},"slow":{"command":"uv run pytest -q -m \"evidence or census\"","trigger":"Separate owner selection for historical or census claims","reason":"Focused checks cover the changed runtime and consumers"}}
 
 ## 10. Open owner decisions
 

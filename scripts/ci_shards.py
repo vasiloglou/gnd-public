@@ -17,7 +17,8 @@ TYPICAL_SECONDS = 0.2
 TIMINGS = Path(__file__).with_name("ci_module_seconds.json")
 # Full unsharded captures repeat long node IDs in collection, selection and three phases.
 MAX_BYTES = 128 * 1024 * 1024
-DEFAULT_COLLECTION_ARGS = ("-p", "scripts.ci_shards", "--collect-only", "-q")
+# Print module counts only. Parametrized node IDs can span megabytes in CI logs.
+DEFAULT_COLLECTION_ARGS = ("-p", "scripts.ci_shards", "--collect-only", "-qq")
 
 
 def _require(condition, message):

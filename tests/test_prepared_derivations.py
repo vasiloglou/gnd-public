@@ -826,6 +826,17 @@ def test_independent_decoder_default_and_explicit_bound(tmp_path, monkeypatch):
         load_population(path)
 
 
+def test_default_json_limit_is_independent_of_override_ceiling(monkeypatch):
+    raw = _padded_json(32768)
+    monkeypatch.setattr(input_policy, "MAX_BYTES_CEILING", len(raw))
+    assert load_population_bytes(raw, source="data.json").source == "fixture"
+    assert load_population_bytes(
+        raw, source="data.json", max_input_bytes=len(raw)
+    ).source == "fixture"
+    with pytest.raises(ValueError, match="max_input_bytes"):
+        load_population_bytes(raw, source="data.json", max_input_bytes=len(raw) + 1)
+
+
 def test_concurrent_distinct_limits(tmp_path):
     raw = _document(SOURCES[0])
     path = tmp_path / "population.json"

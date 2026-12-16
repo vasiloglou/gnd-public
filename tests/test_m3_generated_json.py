@@ -37,9 +37,9 @@ def test_generated_transition_states_use_json(case, tmp_path, monkeypatch):
     observed = []
     original = population._parse_document_bytes
 
-    def capture(data, *, suffix, source):
+    def capture(data, *, suffix, source, **options):
         observed.append((source, suffix))
-        return original(data, suffix=suffix, source=source)
+        return original(data, suffix=suffix, source=source, **options)
 
     monkeypatch.setattr(population, "_parse_document_bytes", capture)
     payload = api.transition(model, pre, steps)

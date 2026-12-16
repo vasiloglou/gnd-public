@@ -447,7 +447,8 @@ def _parse_document_bytes(
             try:
                 return _rf7_input.load(
                     handle,
-                    max_bytes=decoder_limit,
+                    # Only caller-supplied limits are subject to the override ceiling.
+                    max_bytes=max_input_bytes,
                     object_pairs_hook=_reject_duplicate_json_keys,
                     parse_constant=_reject_json_constant,
                 )

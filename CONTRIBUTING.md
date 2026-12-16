@@ -34,13 +34,15 @@ additive. Refreshed module totals replace estimates only for matching node
 multisets. New or changed selections use 0.2 seconds per item.
 
 Refresh requires a reference captured at the repository root with the exact command
-`uv run python -m pytest -p scripts.ci_shards --collect-only -q` and no
+`uv run python -m pytest -p scripts.ci_shards --collect-only -qq` and no
 `PYTEST_ADDOPTS`. The plugin marks this invocation as the default collection.
+The second `q` keeps large parameter values out of the job log. The JSON
+capture still records every selected test's full node ID.
 References collected with extra paths or filter overrides remain diagnostic data
 for replay and compare. They cannot authorize a default refresh.
 For manual capture, scope `GND_CI_CAPTURE`, `GND_CI_REVISION` and a unique
 `GND_CI_RUN` to that command. Run a complete unsharded execution the same way,
-omitting `--collect-only`, to obtain phase data.
+using `-q` in place of `--collect-only -qq`, to obtain phase data.
 
 Pin the baseline weights before training. Set TRAIN_SHA, TRAIN_RUN, TRAIN_ATTEMPT
 and their EVAL equivalents to exact retained revisions, run IDs and attempts.

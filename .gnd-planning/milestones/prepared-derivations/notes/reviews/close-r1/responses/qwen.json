@@ -1,0 +1,60 @@
+{
+  "artifact_reads": [
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md"
+    },
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md"
+    },
+    {
+      "digest_matched": true,
+      "path": ".gnd-planning/milestones/prepared-derivations/notes/close-delta.md"
+    }
+  ],
+  "concerns": [
+    {
+      "concern_id": "pd4-small-corpus-factor-mismatch",
+      "evidence": [
+        {
+          "artifact_path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md",
+          "location": "opening paragraph and 'Median elapsed seconds for the same 20 questions' table, 6,200-row line",
+          "observation": "The summary states \"batching reduced median elapsed time by a factor of 10.40 on the small corpus and 16.62 on the large corpus\", while the table row reads \"| 6,200 | 5 | 0.5922 | 0.0982 | 0.0645 | 0.0570 |\"; the displayed medians give 0.5922 / 0.0570 = 10.39, not 10.40, whereas the large-corpus ratio 51.7966 / 3.1160 = 16.62 does match the stated factor."
+        }
+      ],
+      "recommendation": "Recompute the small-corpus factor from the retained raw samples in small.json and either correct 10.40 to 10.39 or state that factors are computed from unrounded medians.",
+      "relevance": "completeness",
+      "severity": "low",
+      "title": "Small-corpus speedup factor inconsistent with the displayed medians"
+    },
+    {
+      "concern_id": "pd4-workload-family-labels",
+      "evidence": [
+        {
+          "artifact_path": ".gnd-planning/milestones/prepared-derivations/notes/prepared-derivations-plan.md",
+          "location": "section 4, 'C4 workload and measurement budget'",
+          "observation": "The plan fixes the mix as \"60 joins and projections, 40 anti-joins, 40 ordered filters, 30 aggregates, 20 exact arithmetic cases and 10 recursive queries\"."
+        },
+        {
+          "artifact_path": ".gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md",
+          "location": "'Input and correctness checks' section",
+          "observation": "The measured mix is described as \"60 joins and projections, 40 anti-joins, 40 ordered filters, 30 grouped counts, 20 arithmetic heads and 10 recursive questions\", with no note tying \"grouped counts\" to the planned \"aggregates\" or \"arithmetic heads\" to the planned \"exact arithmetic cases\"."
+        },
+        {
+          "artifact_path": ".gnd-planning/milestones/prepared-derivations/notes/close-delta.md",
+          "location": "'What changed during execution'",
+          "observation": "\"GND admits only asserted catalogues for aggregate domains.\""
+        }
+      ],
+      "recommendation": "State in comparison.md that the 30 aggregate cases were instantiated as grouped counts because aggregate domains admit only asserted catalogues, and that the arithmetic heads cover the planned exact-arithmetic cases, or correct the family counts if they actually differ.",
+      "relevance": "completeness",
+      "severity": "low",
+      "title": "Workload family labels differ from the frozen plan without an explicit tie"
+    }
+  ],
+  "disposition": "revise",
+  "reviewer_id": "qwen",
+  "schema_version": 2,
+  "summary": "Checked C1-C4 against the phase-4 measurements and the cited phase records. C1 is supported by the 10485761-byte default-refusal/exact-limit/default-refusal sequence; C2 by one model read, one population read, one validation, one marker check and one typed base across 100 requests plus independent replacement opens; C3 by single shared-prerequisite execution, no unrelated-branch visits, and per-head opaque withholding with independent siblings intact; C4 by lower prepared-batch medians than repeated loading at both scales (0.0570 vs 0.5922 s; 3.1160 vs 51.7966 s) with all 200 references matching and batches of 64, 64, 64 and 8. Repetition counts (5 small, 3 large), sample counts (100/60), timing-cohort vs 200-reference distinction, single-process timing, seed and hash retention, and retained exclusions are consistent with the plan. Two low-severity reporting-consistency issues remain in comparison.md."
+}

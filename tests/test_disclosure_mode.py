@@ -508,6 +508,7 @@ SPAWN_SITES = {
     ("gnd/exp/tests_runner.py", "run_tests_mode"), ("gnd/review/adapters.py", "run_reviewer_adapter"),
     ("gnd/export/applications.py", "_child"), ("gnd/export/souffle_runtime.py", "command"),
     ("gnd/export/lean_runtime.py", "run"), ("gnd/solve.py", "_run_child"), ("gnd/archsmoke.py", "run_row"),
+    ("gnd/derivation_backend_pyrel.py", "_run_worker"),
 }
 SPAWN_CALLS = {"create_subprocess_exec", "create_subprocess_shell", "Popen", "run", "check_output",
                "check_call", "call", "system", "popen", "execv", "execve", "execvp", "spawnv"}

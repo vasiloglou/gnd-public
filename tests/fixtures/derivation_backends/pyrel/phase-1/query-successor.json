@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "reason": "The projection protocol compares ordered wire role metadata against expected columns and decodes worker rows. These are private message fields. Model queries remain with ModelIndex.",
+ "predecessor": "tests/fixtures/questions-feedback/phase-4/query-successor.json",
+ "predecessor_sha256": "1d8f1b66c066acd8b7135da0059d4199fc7f2d5f7fa4e0db23f5efb15aba0f85",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "execute_projection",
+   "actual['roles']",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "execute_projection",
+   "expected['roles']",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel_worker.py",
+   "run",
+   "head['roles']",
+   1
+  ]
+ ],
+ "result_distinct_rows": 245,
+ "result_occurrences": 304,
+ "original_metric_current": 235
+}

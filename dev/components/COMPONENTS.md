@@ -1772,7 +1772,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/pyrel_runtime.py
 - uses: (none)
-- used_by: cli.export_command, export.applications, export.include_roots, export.pyrel_emit, export.pyrel_rules
+- used_by: check.derivation_pyrel, cli.export_command, export.applications, export.include_roots, export.pyrel_emit, export.pyrel_rules
 - tests: tests/test_pyrel_constraint_oracle.py, tests/test_pyrel_export.py, tests/test_pyrel_application_acceptance.py, tests/test_pyrel_native_seam.py, tests/test_public_pyrel_oracle_isolation.py, tests/test_pyrel_application_derivations.py
 - checked: partial
 - notes: Copied standalone code intentionally has no GND imports and maintains its own raw-document ModelIndex. Ordinary report completion is separate from the opt-in applications-v1 acceptance profile, which requires supported complete verdicts and matching derived claims.
@@ -1786,7 +1786,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/export/pyrel_rules.py
 - uses: check.snapshot_decision, export.include_roots, export.pyrel_runtime, infra.artifacts, infra.errors, infra.graphs, infra.safe_filesystem, model.loading, model.query_index, model.scalar_terms, semantics.transitions
-- used_by: examples.plan_apps, export.ossie, export.pyrel_emit
+- used_by: check.derivation_pyrel, examples.plan_apps, export.ossie, export.pyrel_emit
 - tests: tests/test_pyrel_rules.py, tests/test_pyrel_rules_calendar.py, tests/test_pyrel_rules_derivations.py, tests/test_pyrel_rules_families.py, tests/test_pyrel_rules_plans.py, tests/test_plan_apps.py
 - checked: partial
 - notes: This is a separate renderer from the applications checker; DuckDB evaluates denial queries because it does not enforce require. Generated LQP programs are labelled engine-unverified; unsupported semantics are refused during lowering, except rules GND itself leaves unchecked (textual, anchored, disconnected joins), which are listed as not checked.
@@ -2429,7 +2429,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, cli.arguments, … +68 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_pyrel, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, … +69 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -2763,6 +2763,18 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - notes: references.py re-exports gnd.model intake and gnd.values.reference_model_digest; merge this module into the implementation owner’s reference-binding entry.
 
 
+### check.derivation_pyrel
+- does: Compile local PyRel definitions and collect typed computed relations from an isolated interpreter with a pinned DuckDB runtime.
+- verbs: pyrel derivations, private adapter, typed projection, bounded execution
+- in: Selected typed plan, validated source relations and execution limits
+- out: Complete typed relations or a value-free refusal
+- status: canonical
+- modules: src/gnd/derivation_backend_pyrel.py, src/gnd/derivation_backend_pyrel_worker.py
+- uses: check.prepared_derivations, export.pyrel_rules, export.pyrel_runtime, infra.bounded_process, infra.input_policy, model.scalar_terms
+- used_by: (none)
+- tests: tests/test_pyrel_derivations.py
+- checked: partial
+
 ### check.prepared_derivations
 - does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
@@ -2771,7 +2783,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
 - uses: check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
-- used_by: cli.api
+- used_by: check.derivation_pyrel, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial
 - reread: 2026-12-16, checked phase 2 selection, typed plans and supervised optional execution. Python uses the reference calculator through its adapter with original path loading; optional adapters capture bounded source bytes and validate output before projection.
@@ -2969,7 +2981,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/process.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.invocation, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_reading, exp.declared_invocation, exp.service, exp.tests_runner, export.applications, review.adapters, review.service, … +1 more (graph.md)
+- used_by: agent.declared_adapter, agent.invocation, check.derivation_pyrel, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_reading, exp.declared_invocation, exp.service, exp.tests_runner, export.applications, review.adapters, … +2 more (graph.md)
 - tests: tests/test_agent_cli.py, tests/test_rf4_peripheral.py
 - in: Trusted argv, real cwd, explicit environment, ProcessLimits and optional stdin bytes.
 - out: BoundedProcessResult with closed metadata and out-of-band byte streams.
@@ -3149,7 +3161,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/terms.py
 - uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
-- used_by: check.applicability, check.baseline, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, discover.numeric_join, … +25 more (graph.md)
+- used_by: check.applicability, check.baseline, check.derivation_pyrel, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, … +26 more (graph.md)
 - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
 - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
 - reread: 2026-11-26, beside the diff of src/gnd/terms.py since a8059ad (description and sample_population are no longer walked as syntax; role-keyed bind and head maps still are); still accurate.

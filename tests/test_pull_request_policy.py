@@ -400,6 +400,26 @@ def test_shard_capture_is_opt_in_and_reads_weights_once(monkeypatch, tmp_path):
     reader.assert_called_once_with(ci.TIMINGS)
 
 
+def test_default_collection_keeps_large_node_ids_out_of_the_log(tmp_path):
+    from scripts import ci_shards as ci
+
+    (tmp_path / 'test_large.py').write_text(
+        'import pytest\n'
+        '@pytest.mark.parametrize("payload", ["x" * 131072])\n'
+        'def test_payload(payload):\n    pass\n')
+    capture = tmp_path / 'reference.json'
+    env = {**os.environ, 'PYTHONPATH': str(ROOT), 'PYTEST_DISABLE_PLUGIN_AUTOLOAD': '1',
+           'GND_CI_CAPTURE': str(capture), 'GND_CI_REVISION': 'tiny', 'GND_CI_RUN': 'tiny-run'}
+    env.pop('PYTEST_ADDOPTS', None)
+    result = subprocess.run(
+        [sys.executable, '-m', 'pytest', *ci.DEFAULT_COLLECTION_ARGS],
+        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30, check=True)
+    reference = ci.read_json(capture)
+    node = 'test_large.py::test_payload[' + 'x' * 131072 + ']'
+    assert reference['collection'] == reference['selected'] == [[node, 'test_large.py']]
+    assert len(result.stdout) < 1024
+
+
 def test_shard_workflow_preserves_acceptance_and_capture_identity():
     jobs = YAML(typ='safe').load((ROOT / '.github/workflows/development.yml').read_text())['jobs']
     steps = {step.get('name'): step for step in jobs['regression']['steps']}
@@ -418,7 +438,7 @@ def test_shard_workflow_preserves_acceptance_and_capture_identity():
                  " && matrix.shard == 1")
     assert collection['if'] == condition
     assert collection['run'] == (
-        'uv run python -m pytest -p scripts.ci_shards --collect-only -q')
+        'uv run python -m pytest -p scripts.ci_shards --collect-only -qq')
     assert collection['env'] == {
         'GND_CI_CAPTURE': '${{ runner.temp }}/ci-default.json',
         'GND_CI_REVISION': '${{ github.sha }}',
@@ -520,7 +540,7 @@ def test_shard_default_reference_and_missing_identity(monkeypatch, change):
     from scripts import ci_shards as ci
 
     config = Mock(rootpath=ROOT)
-    args = ['-p', 'scripts.ci_shards', '--collect-only', '-q']
+    args = ['-p', 'scripts.ci_shards', '--collect-only', '-qq']
     args += {'keyword': ['-k', 'case'], 'paths': ['tests/test_pull_request_policy.py'],
              'override': ['-o', 'addopts=']}.get(change, [])
     config.invocation_params = SimpleNamespace(args=tuple(args), dir=ROOT)

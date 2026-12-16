@@ -92,7 +92,7 @@ jobs:
           GND_CI_CAPTURE: ${{ runner.temp }}/ci-default.json
           GND_CI_REVISION: ${{ github.sha }}
           GND_CI_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
-        run: uv run python -m pytest -p scripts.ci_shards --collect-only -q
+        run: uv run python -m pytest -p scripts.ci_shards --collect-only -qq
       - name: Retain default regression reference
         if: always() && github.event_name == 'push' && runner.os == 'Linux' && matrix.shard == 1
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

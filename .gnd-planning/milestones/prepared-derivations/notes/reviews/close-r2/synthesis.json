@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "run_sha256": "7d64aeb4b0ac75fb610a302ac4efdb8a2be066347435cdc56d5d15923e256302",
+  "summary": "Codex and Qwen approved. Kimi found C1 through C4 supported and requested clearer presentation of cumulative process memory. Three valid responses meet the runtime threshold. The project normally requires four. Claude and GLM failed during startup and Gemini exited nonzero.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "PD-CLOSE-01"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Separate cumulative memory from per-arm latency",
+      "action": "Show the process high-water mark once per corpus and identify the first observation of the maximum. Leave per-arm memory unclaimed.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "PD-CLOSE-01"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "PD-CLOSE-01",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

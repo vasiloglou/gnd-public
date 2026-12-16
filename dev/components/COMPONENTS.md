@@ -1959,9 +1959,10 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - modules: src/gnd/model/_validation.py, src/gnd/model/_induction.py, src/gnd/model/_unattended.py, src/gnd/model/_guarded.py, src/gnd/model/_parsing.py
 - uses: check.universe, infra.errors, infra.exact_numbers, infra.graphs, infra.input_policy, infra.safe_filesystem, infra.verdict_prose, infra.yaml_comments, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.snapshot_ir, semantics.snapshot_spec
 - used_by: check.decisions, check.needs_round_trip, check.question_rules, evolve.candidates, evolve.command, evolve.consolidation, evolve.schema, evolve.service, examples.literature_assertion_admission, export.pyrel_emit, extract.service, infra.data_file, … +4 more (graph.md)
-- tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py
+- tests: tests/test_model_validation.py, tests/test_model_v2.py, tests/test_induced_provenance.py, tests/test_derivation_rule.py, tests/test_go1_evolve_parse_once.py, tests/test_validation_hints.py, tests/test_structural_scope.py
 - checked: partial
 - notes: The parsing module's parse scope (GO1, #228) keys a parsed document by the sha256 of its bytes and the strict-JSON reader bit and shares it, uncopied, for one `gnd evolve` command; tests switch on its write check (`set_parse_scope_verify`) through an autouse fixture. The unattended module holds the MG5 rule family and the `--document` span walk, which also counts the spans it re-hashed (UG3). The induction module supplies registered provenance rules, sharing a provenance walker injected by validation to avoid a reverse import. The validation module also owns derivation graph and aggregate analyses exposed through gnd.model; these are potential separate homes, not separately assignable modules today.
+- reread: 2026-12-15. Successful structural checks for unchanged ordered plain JSON and schema content last one parse scope. Input and semantic checks still run. Aliases, YAML metadata and failures never qualify.
 
 
 ### model.json_document
@@ -4245,7 +4246,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - used_by: examples.literature_assurance, examples.literature_revision
 - tests: tests/test_ld3_reading_workflow.py, tests/test_lh1_reading_host.py, tests/test_lh2_reading_replay.py
 - notes: Release replay can provide its retained reading fixture and rooted vocabulary together. The protocol's one home is src/gnd/examples/literature/reading_fixture/README.md, "Drive it from your host".
-- reread: 2026-11-26, beside the diff of its modules since 0b330eb (code at a223ac7); still accurate.
+- reread: 2026-12-15. Verification and checking independently read the completed population and sidecar. Each keeps its process limits. The caller joins both before cleanup and reports verification errors first.
 
 ### examples.literature_reference_set
 - does: Build the literature reading reference set over the regression corpus's development documents without changing them, and score a reading run's produced facts against its labels at section grain.

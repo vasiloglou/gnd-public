@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "reason": "Reuse successful structural validation only within the current parse scope.",
+  "predecessor": ".gnd-planning/milestones/compiled-snapshot-obligations/evidence/CI/source-successors.json",
+  "predecessor_sha256": "bc74b5b0b46fcef779c3d7e8b6247013801174f0478db4667f1a8b549411a7fa",
+  "successors": [
+    {
+      "kind": "RF6b",
+      "module": "gnd.model",
+      "name": "_layer1_structural",
+      "home": "gnd.model._validation",
+      "before": "6019f7c80dd2f18ccf70ca76b8e28cf454b9938a52b2d5a5efd1c30d869a846f",
+      "after": "a6a9508df75d6519890907d3b59728bdfe7b9011aeae7c63fc33d03961c5c455",
+      "reason": "After the existing input checks, match both the ordered plain JSON document and schema. Revalidate edits, failures and every new scope."
+    }
+  ]
+}

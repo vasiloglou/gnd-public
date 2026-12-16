@@ -8,6 +8,7 @@ import re
 import sys
 import tempfile
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Protocol
@@ -696,9 +697,14 @@ def _checked(work, stem, document, facts):
     (folder / (stem + ".population.extraction.json")).write_bytes(canonical_json_bytes(
         _extraction_sidecar(work, document, raw, document_name, name)
     ))
-    verify = _route(folder, "verify", header["model"], name, "--artifacts", "bundle",
-                    "--format", "json", exits=exits, limits=work.route)
-    check = _route(folder, "check", header["model"], name, "--format", "json", exits=exits, limits=work.route)
+    # Both commands read the completed inputs. Keep independent process limits,
+    # join both before cleanup and report verification errors first.
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        pending = worker.submit(_route, folder, "check", header["model"], name,
+                                "--format", "json", exits=exits, limits=work.route)
+        verify = _route(folder, "verify", header["model"], name, "--artifacts", "bundle",
+                        "--format", "json", exits=exits, limits=work.route)
+        check = pending.result()
     return raw, {"verify": verify.return_code, "check": check.return_code}
 
 

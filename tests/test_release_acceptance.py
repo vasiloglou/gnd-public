@@ -23,6 +23,9 @@ pytestmark = pytest.mark.distribution
 ROOT = Path(__file__).resolve().parents[1]
 WHEEL_BUDGET = int((ROOT / "tools/wheel_budget_mib.txt").read_bytes()) * 1024 * 1024
 FAMILIES = [
+    # Queue the longest independent corpus early so the other worker can
+    # finish smaller families while it runs. Each family still runs in full.
+    'test_public_v71_witness_corpus.py',
     'test_checker_families.py', 'test_population_load.py', 'test_public_api.py',
     'test_derivation_rule.py', 'test_transition_mapping_totality.py',
     'test_synth_conforming.py', 'test_extract_cli.py', 'test_doccheck.py',
@@ -32,7 +35,7 @@ FAMILIES = [
     'test_reference_population_corpus.py', 'test_v70_phase3_successors.py',
     'test_v71_phase4_successors.py', 'test_public_v71_full_judgments.py',
     'test_public_generated_examples.py', 'test_solve_successors.py',
-    'test_public_v71_witness_corpus.py', 'test_public_lean_export_successors.py',
+    'test_public_lean_export_successors.py',
     'test_review_request.py', 'test_release_examples.py',
     # release-0.5.0 RW2: growth from a reviewed vocabulary and the literature examples from a host.
     'test_vg3_unattended_includes.py', 'test_go2_operation_outcomes.py', 'test_lh1_reading_host.py',

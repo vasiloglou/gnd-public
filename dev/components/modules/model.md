@@ -102,11 +102,13 @@ Bounded model-document parsing, shared by model loading and include resolution.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `set_parse_scope_verify(enabled) -> bool` | function | 60 | Switch the parse scope's write check on or off; return the old setting. |
-| `parse_scope() -> Iterator[None]` | function | 89 | Remember each document ``parse_model_document`` builds, for one public call. |
-| `parse_scoped(function) -> _F` | function | 115 | Run ``function`` inside a parse scope: the decorator ``gnd evolve`` uses. |
-| `parse_model_document(data, *, source) -> Any` | function | 124 | Parse one bounded model buffer exactly as ``load_model_bytes`` does: strict |
-| `yaml_stream_guard_error(path) -> str \| None` | function | 184 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
+| `set_parse_scope_verify(enabled) -> bool` | function | 61 | Switch the parse scope's write check on or off; return the old setting. |
+| `plain_json_text(document) -> str \| None` | function | 73 | Preserve order and exact scalar types. Decline aliases and YAML extensions. |
+| `structural_key(document, schema) -> tuple[bytes, bytes] \| None` | function | 94 | Recompute from content on every check, including after in-place edits. |
+| `parse_scope() -> Iterator[None]` | function | 123 | Remember each document ``parse_model_document`` builds, for one public call. |
+| `parse_scoped(function) -> _F` | function | 150 | Run ``function`` inside a parse scope: the decorator ``gnd evolve`` uses. |
+| `parse_model_document(data, *, source) -> Any` | function | 159 | Parse one bounded model buffer exactly as ``load_model_bytes`` does: strict |
+| `yaml_stream_guard_error(path) -> str \| None` | function | 219 | Pre-load guard for untrusted YAML input (T-01-02), or None when safe. |
 
 ## gnd.model._paths — `src/gnd/model/_paths.py`
 Components: model.loading
@@ -136,20 +138,20 @@ Model loading with two-layer validation.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2095 | Do the roles the SUBJECT BINDS determine at most one value? |
-| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2812 | Present legacy sugar and every explicit clause without changing model bytes. |
-| `AggregateAnalysis` | class | 2984 | The one shared, total interpretation of a structured aggregate. |
-| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3002 | Analyze an aggregate without assuming schema-valid input. |
-| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3279 | Use the one aggregate policy walk with declared body-role primitives. |
-| `body_components(rule) -> list[frozenset[str]]` | function | 3300 | The connected components of a rule body's join graph, canonically ordered. |
-| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3360 | Fact type -> the fact types its rule reads. |
-| `DerivationEdge` | class | 3379 | (no docstring) |
-| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3387 | Keep every labelled atom edge, including duplicate and mixed edges. |
-| `DerivationClassification` | class | 3411 | One structured fact type's stability under the declared operations. |
-| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3424 | Return asserted leaves beneath one structured head, failing closed. |
-| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3515 | Classify every structured fact type against every operation touch. |
-| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3642 | SCC-condensed, dependency-first deterministic structured strata. |
-| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4788 | Run every layer-2 semantic rule over a parsed model document. |
+| `dynamic_subject_is_functional(subject, fact_types) -> bool \| None` | function | 2101 | Do the roles the SUBJECT BINDS determine at most one value? |
+| `iter_derivation_clauses(rule) -> tuple[dict[str, Any], ...]` | function | 2818 | Present legacy sugar and every explicit clause without changing model bytes. |
+| `AggregateAnalysis` | class | 2990 | The one shared, total interpretation of a structured aggregate. |
+| `analyze_aggregate(rule, variable_primitives, *, limits) -> AggregateAnalysis \| None` | function | 3008 | Analyze an aggregate without assuming schema-valid input. |
+| `analyze_declared_aggregate(model, rule) -> AggregateAnalysis \| None` | function | 3285 | Use the one aggregate policy walk with declared body-role primitives. |
+| `body_components(rule) -> list[frozenset[str]]` | function | 3306 | The connected components of a rule body's join graph, canonically ordered. |
+| `derivation_dependencies(doc) -> dict[str, set[str]]` | function | 3366 | Fact type -> the fact types its rule reads. |
+| `DerivationEdge` | class | 3385 | (no docstring) |
+| `derivation_dependency_edges(doc) -> tuple[DerivationEdge, ...]` | function | 3393 | Keep every labelled atom edge, including duplicate and mixed edges. |
+| `DerivationClassification` | class | 3417 | One structured fact type's stability under the declared operations. |
+| `derivation_dependency_closure(doc, fact_type_id) -> tuple[frozenset[str], bool, str \| None]` | function | 3430 | Return asserted leaves beneath one structured head, failing closed. |
+| `derivation_classifications(doc) -> tuple[DerivationClassification, ...]` | function | 3521 | Classify every structured fact type against every operation touch. |
+| `derivation_strata(doc) -> list[tuple[str, ...]]` | function | 3648 | SCC-condensed, dependency-first deterministic structured strata. |
+| `semantic_validate(doc) -> list[ValidationIssue]` | function | 4794 | Run every layer-2 semantic rule over a parsed model document. |
 
 ## gnd.model.flattening — `src/gnd/model/flattening.py`
 Components: model.loading

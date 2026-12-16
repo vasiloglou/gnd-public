@@ -1,0 +1,80 @@
+# Review brief: a phase's diff
+
+You are an independent reviewer, working in a different tool from the one that produced
+this work. Nothing here asks you to agree with it. Answer from the files themselves, not
+from any summary of them, including this brief's.
+
+## The question
+
+Independently try to refute the phase diff against r2 and the spec. Concentrate on concrete wrong answers, missing coverage or safety, suggest only lean general fixes. Check new string splits, regexes, slices and special cases using a legal uncovered input. Distinguish testable implementation issues from hosted verification still pending. No test changes that reduce coverage. Check incomplete timing refresh, cost fallback, real pytest and workflow wiring, artifact identity and outcome comparison across revisions where only scheduling changed.
+
+## Claims to test
+
+The author claims what follows. For each, try to show where it is false: a claim is
+met only if you looked for the case that breaks it and did not find one.
+
+- C1. G1-G3. Legacy assignments preserved on the same selection. Opt-in reports, validated refresh, exact coverage and measured replay. No hosted speed claim.
+
+## The change under review
+
+The work from `HEAD` to the working tree at `db9fcac9cb05` with uncommitted changes. Its diff is `.gnd-planning/milestones/ci-performance/notes/reviews/phase-1-r1/diff.patch`.
+
+## What to read
+
+Paths are relative to the repository root, the directory you start in. Before you rely
+on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
+your answer: you are not reading the bytes this brief names.
+
+| File | SHA-256 |
+|---|---|
+| `.gnd-planning/milestones/ci-performance/notes/reviews/phase-1-r1/diff.patch` | `03bf488b18b3c186c5b2171abc43c2681992c07a35915ccf2769bf90bc5115d1` |
+| `.github/workflows/development.yml` | `532493d9c24b308a9428a40548215052ffd64064948988e46523bd6a5ecbffab` |
+| `.gnd-planning/milestones/ci-performance/notes/lint-ruling.md` | `26e2a35f7bd71363dfd772cabe7a9bdd677e06c3a72c069220487c59b6b0ac6a` |
+| `.gnd-planning/milestones/ci-performance/notes/phase-1-gate.md` | `adca09bc87981923eb4df3fe68e9a70b724a9c3b3f1a06b1a8313575dbe9571c` |
+| `.gnd-planning/milestones/ci-performance/notes/phase-1-spec.md` | `ec021587306869fdda8ea5dd1ac336da90c26ba8d20073629973e4e430de89ee` |
+| `CONTRIBUTING.md` | `ba3f596028105204ac74c89293803795add39ab130b6de8833ef48c5e91c2733` |
+| `scripts/ci_shards.py` | `4de540947b89bc50715a36af90076c0e63a16a3b5ae6f43fda071dbe47989162` |
+| `tests/test_pull_request_policy.py` | `f19ed2b6dca6d72168a636ef205c165cb550e88922f7931ec4b8e44d965c82a8` |
+| `.gnd-planning/milestones/ci-performance/notes/ci-performance-plan.md` | `668f6b034d815841bffda507192cb623c32184614af1772371d54df1274819b6` |
+
+You may read anything else in the repository that helps you answer.
+
+## A standing check: code fitted to its examples
+
+Whatever the question above, also look in the code this change adds or changes for a
+solution that handles the examples in its tests and fixtures, and not the whole class of
+input it is given:
+
+- a regular expression, string split, slice or index over structured text (JSON, YAML,
+  TOML, source code, paths, command lines) that a parser or an existing reader in this
+  repository already reads;
+- a pattern over output this project renders itself (a report, a table, a log line), where
+  the code could have been handed the data instead;
+- a pattern fitted to the fixtures: it matches every committed example and fails on a
+  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
+- a branch on one literal name, file or message, added to make one case pass;
+- a second matcher for something an existing helper already does.
+
+A regular expression is not a finding in itself: one that states the whole grammar of a
+flat token (an identifier, a version number, a hex digest) is the right tool. For each
+suspect, build a legal input that the tests and fixtures lack and run the code on it.
+Report a finding only with that input: what the code returned and what it should have
+returned. A suspicion with no breaking input is style: label it so. In your list of what
+you checked, name each matcher you tried and the input you tried it with.
+
+## Rules
+
+- Read only. Do not edit, create, stage, commit, push or post anything.
+- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
+  not print environment variables. If you need one, name it and go on without it.
+- A finding names its file and line and the consequence someone would observe. Run what
+  you can to show it; where you only read, say so.
+
+## What to return
+
+1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
+   consequence, and how to reproduce it. A finding with no observable consequence is
+   style: label it so.
+2. What you checked and found true.
+3. What you could not check, and why.
+4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.

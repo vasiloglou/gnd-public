@@ -1,0 +1,62 @@
+{
+  "baseline_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "decision_sha256": "6f9392cf61f66ea1476c501657d800909f67a0fc835c8d341679b93d579c62ff",
+  "host": "beast-3",
+  "runs": {
+    "peak-large": {
+      "complete": 200,
+      "driver_wait4_maxrss_bytes": 2727772160,
+      "elapsed_ns": 122314791000,
+      "exit": 0,
+      "matches_prior_answer_digests": 200,
+      "normalized_sha256": "d7ed9e770a4eef82c6714e065f750c1946737670521607ea81db636a0e569279",
+      "omitted": 0,
+      "raw_sha256": "0f117381e54bb510e5c7d04eeb5ae7fd37fa3e4c7a3f3a0ecfb41db7c84cbde6",
+      "refused": 0,
+      "stats_sha256": "3d55d21d131741f7351a51008a116278a3a18fee121f7d0bceaa51e6d4af537d",
+      "timed": 20,
+      "trace_raw_sha256": "fda461f8dc8b185839ada42bbdb429991b10bebcff850e78ca5c759aee766b96",
+      "trace_sha256": "41f2230cd8d19de190ac96c22ca0a829c67db02e7fdf148a2248285ddf22295e",
+      "unsupported": 0
+    },
+    "peak-small": {
+      "complete": 200,
+      "driver_wait4_maxrss_bytes": 127746048,
+      "elapsed_ns": 10871765000,
+      "exit": 0,
+      "matches_prior_answer_digests": 200,
+      "normalized_sha256": "9eaab03b5149e95b3eb0625edcb6ef02eb7f57848e7ac88dc3735824ce4b9507",
+      "omitted": 0,
+      "raw_sha256": "29c5cfc6e3644b763cf0a82bfd44b8c2b2226d2a6a603af504f7a93c7180eb4b",
+      "refused": 0,
+      "stats_sha256": "0dcb4f69e0f7e4099542c3dd741eeb1932c45cf50aabcf4ca21d2286dc6db5ea",
+      "timed": 20,
+      "trace_raw_sha256": "92118bf95503302b270e7c0015a7ba73f8fa321360ccdaa6348f89c1ef7c3ef7",
+      "trace_sha256": "20b80d5e76be3729f5c02b036ba473e12dfa4138de3b07519f2ca4f0623b635e",
+      "unsupported": 0
+    },
+    "quiet-large": {
+      "complete": 200,
+      "exit": 0,
+      "matches_prior_answer_digests": 200,
+      "normalized_sha256": "28e76b2859fcc844bd1ff88e5b4c495290ada5c904f055d96543dc2524c5590a",
+      "omitted": 0,
+      "raw_sha256": "14cfdab687df90b1c78327b88eaec10300cfc32a7a8c1e08be5175446a7c161e",
+      "refused": 0,
+      "timed": 20,
+      "unsupported": 0
+    },
+    "quiet-small": {
+      "complete": 200,
+      "exit": 0,
+      "matches_prior_answer_digests": 200,
+      "normalized_sha256": "d1d2d48918cba58935648cd9735911aa262842d95abdf3f0b995c943f8eb1d0d",
+      "omitted": 0,
+      "raw_sha256": "95577d4027ef87a518e089879da7f1801e777313ed7d8d91b8e4f8a5cd081542",
+      "refused": 0,
+      "timed": 20,
+      "unsupported": 0
+    }
+  },
+  "source_sha256": "3aaebec65fe0471e9b85e2655528b541fd53333fc902bd2a93c6565152196360"
+}

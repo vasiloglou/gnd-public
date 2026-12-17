@@ -12,8 +12,10 @@ from gnd.derivation_backend_duckdb_numeric import (
     allowed_projection,
     cell_reason,
     decode,
+    filter_binding,
     native_fold,
     project,
+    project_head,
 )
 from gnd.derivation_backends import MAX_INTERMEDIATE_ROWS, MAX_RETURNED_CELLS, BackendRefused
 from gnd.extensions import DOMAIN_ROW_LIMIT
@@ -385,6 +387,25 @@ class _Session:
                         or comparison["operator"] not in {"=", "!="}
                     )):
                 _refuse("unsupported-feature")
+        # A canonical exact value has one spelling. With at most 18 ASCII
+        # characters per operand, each numerator and denominator has at most
+        # 18 digits, so both comparison cross products have at most 36 digits.
+        # Only prune a false first filter in that proved domain. Long values
+        # stay in the stream so project() can detect comparison overflow.
+        first = next(iter(rule.get("where", ())), None)
+        if first is not None and first["operator"] in {"=", "!="}:
+            left = _variable(first["left"])
+            right = _variable(first["right"])
+            if (left in variables and right in variables
+                    and variable_types[left] == variable_types[right]
+                    and variable_types[left] in {"Decimal", "Rational"}):
+                lhs, rhs = variables[left], variables[right]
+                comparison = "=" if first["operator"] == "=" else "<>"
+                predicates.append(
+                    f'(LENGTH({lhs}) > 18 OR LENGTH({rhs}) > 18 OR '
+                    f'{lhs} COLLATE "binary" {comparison} '
+                    f'{rhs} COLLATE "binary")'
+                )
         names = tuple(variables)
         select = ", ".join(f"{variables[name]} AS {_column(index)}"
                            for index, name in enumerate(names))
@@ -397,25 +418,39 @@ class _Session:
             names, tuple(variable_types[name] for name in names),
         )
 
-    def _term_rows(self, query, rule, roles):
+    def _term_rows(self, query, rule, roles, remaining):
+        """Stream raw rows, counting qualifying bindings before DISTINCT."""
+        bindings = []
+        candidates = 0
+        cursor = self.connection.execute(query.sql, list(query.parameters))
+        while batch := cursor.fetchmany(1024):
+            for source_row in batch:
+                binding = {
+                    name: decode(value, primitive)
+                    for name, value, primitive in zip(
+                        query.names, source_row, query.primitives, strict=True
+                    )
+                }
+                selected, failure = filter_binding(rule, binding)
+                if failure in {"unsupported-precision", "unsupported-feature"}:
+                    _refuse(failure)
+                if failure is not None:
+                    return [], candidates, failure
+                if not selected:
+                    continue
+                candidates += 1
+                if candidates > remaining:
+                    _refuse("resource-limit")
+                bindings.append(binding)
         rows = []
-        for source_row in self.connection.execute(
-            query.sql, list(query.parameters)
-        ).fetchall():
-            binding = {
-                name: decode(value, primitive)
-                for name, value, primitive in zip(
-                    query.names, source_row, query.primitives, strict=True
-                )
-            }
-            projected, failure = project(rule, roles, binding)
+        for binding in bindings:
+            projected, failure = project_head(rule, roles, binding)
             if failure in {"unsupported-precision", "unsupported-feature"}:
                 _refuse(failure)
             if failure is not None:
-                return [], failure
-            if projected is not None:
-                rows.append(projected)
-        return rows, None
+                return [], candidates, failure
+            rows.append(projected)
+        return rows, candidates, None
 
     def _compile_aggregate(self, rule, head_roles, variables, variable_types,
                            predicates, parameters, sources):
@@ -611,6 +646,9 @@ class _Session:
                 _refuse("unsupported-feature")
             counts = []
             for query in queries:
+                if isinstance(query, _TermQuery):
+                    counts.append(None)
+                    continue
                 count = self.connection.execute(
                     query.count_sql, list(query.count_parameters)
                 ).fetchone()[0]
@@ -629,9 +667,11 @@ class _Session:
                         queries[0], component.clauses[0].rule, roles, counts[0]
                     )
                 else:
-                    rows, failure = self._term_rows(
-                        queries[0], component.clauses[0].rule, roles
+                    rows, count, failure = self._term_rows(
+                        queries[0], component.clauses[0].rule, roles,
+                        MAX_INTERMEDIATE_ROWS - work,
                     )
+                    work += count
                 if failure is not None:
                     unavailable[head] = failure
                     produced[head] = []

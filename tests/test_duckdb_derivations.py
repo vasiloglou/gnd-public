@@ -109,6 +109,328 @@ def test_large_selective_base_is_loaded_without_spending_query_work():
 
 
 @pytest.mark.derivation_oracle
+@pytest.mark.parametrize("primitive", ["Integer", "Decimal", "Rational"])
+def test_exact_equality_selects_one_of_100001_bindings(primitive):
+    from decimal import Decimal
+    from fractions import Fraction
+
+    roles = (("source_value", primitive), ("target_value", primitive))
+    if primitive == "Integer":
+        values = tuple(range(100_001))
+        numeric = int
+    elif primitive == "Decimal":
+        values = tuple(str(index) for index in range(100_001))
+        numeric = Decimal
+    else:
+        values = tuple(f"{index}/1" for index in range(100_001))
+        numeric = Fraction
+    target = values[-1]
+    rows = tuple((value, target) for value in values)
+    python = [list(row) for row in rows if numeric(row[0]) == numeric(row[1])]
+    assert python == [[target, target]]
+    base = {"pair": _TypedRelation("pair", roles, rows)}
+    rule = {
+        "body": [_atom("pair", source_value="$candidate",
+                       target_value="$target")],
+        "where": [{"left": "$candidate", "operator": "=", "right": "$target"}],
+        "head": {"source_value": "$candidate", "target_value": "$target"},
+    }
+    plan = _numeric_case(base, "selected", roles, rule, kind=("positive", "filter"))
+    check_support(DuckDBAdapter(), plan, "duckdb")
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        assert session.loaded_rows == 100_001
+        first = session.run(plan, 1000)
+        assert first["intermediate_rows"] == 1
+        assert first["relations"]["selected"] == python
+        assert validate_output(first, plan, "duckdb")["selected"].rows == (
+            (target, target),
+        )
+        session.reset()
+        assert session.run(plan, 1000)["relations"]["selected"] == python
+        assert session.load_batches == 1
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_exact_filter_counts_survivors_before_distinct_and_reuses_session():
+    roles = (("left_number", "Decimal"), ("right_number", "Decimal"))
+    source_roles = (*roles, ("proof", "Integer"))
+    rows = tuple(("1", "1", proof) for proof in range(100_001))
+    base = {"pair": _TypedRelation("pair", source_roles, rows)}
+
+    def plan_for(operator):
+        rule = {
+            "body": [_atom("pair", left_number="$left", right_number="$right",
+                           proof="$proof")],
+            "where": [{"left": "$left", "operator": operator, "right": "$right"}],
+            "head": {"left_number": "$left", "right_number": "$right"},
+        }
+        return _numeric_case(
+            base, "selected", roles, rule, kind=("positive", "filter")
+        )
+
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan_for("="), 1000)
+        assert error.value.reason == "resource-limit"
+        assert session._derived_tables == []
+        empty = session.run(plan_for("!="), 1000)
+        assert empty["intermediate_rows"] == 0
+        assert empty["relations"]["selected"] == []
+        session.reset()
+        assert session.run(plan_for("!="), 1000)["relations"]["selected"] == []
+        assert session.load_batches == 1
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize(
+    ("primitive", "rows", "expected"),
+    [
+        ("Decimal", (("2", "10"), ("10", "2")), [["2", "10"]]),
+        ("Rational", (("2/1", "10/1"), ("10/1", "2/1")),
+         [["2/1", "10/1"]]),
+    ],
+)
+def test_exact_ordering_uses_numeric_comparison(primitive, rows, expected):
+    roles = (("source_value", primitive), ("target_value", primitive))
+    base = {"pair": _TypedRelation("pair", roles, rows)}
+    rule = {
+        "body": [_atom("pair", source_value="$source", target_value="$target")],
+        "where": [{"left": "$source", "operator": "<", "right": "$target"}],
+        "head": {"source_value": "$source", "target_value": "$target"},
+    }
+    plan = _numeric_case(base, "selected", roles, rule, kind=("positive", "filter"))
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        actual = session.run(plan, 1000)
+        assert actual["intermediate_rows"] == 1
+        assert actual["relations"]["selected"] == expected
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("operator", ["=", "!="])
+def test_decimal_comparison_18_19_character_boundary(operator):
+    from decimal import Decimal
+
+    roles = (("source_value", "Decimal"), ("target_value", "Decimal"))
+    rows = (
+        ("999999999999999999", "999999999999999999"),
+        ("999999999999999998", "999999999999999999"),
+        ("1000000000000000000", "1000000000000000000"),
+        ("1000000000000000000", "1000000000000000001"),
+        ("1000000000000000000", "999999999999999999"),
+    )
+    python = [
+        list(row) for row in rows
+        if (Decimal(row[0]) == Decimal(row[1])) == (operator == "=")
+    ]
+    assert python == [
+        list(rows[index]) for index in ((0, 2) if operator == "=" else (1, 3, 4))
+    ]
+    base = {"pair": _TypedRelation("pair", roles, rows)}
+    rule = {
+        "body": [_atom("pair", source_value="$source", target_value="$target")],
+        "where": [{"left": "$source", "operator": operator, "right": "$target"}],
+        "head": {"source_value": "$source", "target_value": "$target"},
+    }
+    plan = _numeric_case(base, "selected", roles, rule, kind=("positive", "filter"))
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        actual = session.run(plan, 1000)
+        assert actual["intermediate_rows"] == len(python)
+        assert len(actual["relations"]["selected"]) == len(python)
+        assert {tuple(row) for row in actual["relations"]["selected"]} == {
+            tuple(row) for row in python
+        }
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("operator", ["=", "!="])
+def test_decimal_comparison_overflow_survives_sql_pruning(operator):
+    wide = "1000000000000000000.000000000000000001"
+    other = "1000000000000000000.000000000000000002"
+    right = other if operator == "=" else wide
+    roles = (("source_value", "Decimal"), ("target_value", "Decimal"))
+    base = {"pair": _TypedRelation("pair", roles, ((wide, right),))}
+    rule = {
+        "body": [_atom("pair", source_value="$source", target_value="$target")],
+        "where": [{"left": "$source", "operator": operator, "right": "$target"}],
+        "head": {"source_value": "$source", "target_value": "$target"},
+    }
+    plan = _numeric_case(base, "selected", roles, rule, kind=("positive", "filter"))
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "unsupported-precision"
+        assert session._derived_tables == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("reverse", [False, True])
+def test_exact_filter_order_preserves_overflow_and_boolean_short_circuit(reverse):
+    roles = (("enabled", "Boolean"), ("left_number", "Rational"),
+             ("right_number", "Rational"))
+    rows = ((False, "10000000000000000000/10000000000000000001",
+             "9999999999999999999/10000000000000000000"),)
+    base = {"pair": _TypedRelation("pair", roles, rows)}
+    boolean = {"left": "$enabled", "operator": "=", "right": True}
+    exact = {"left": "$left", "operator": "=", "right": "$right"}
+    rule = {
+        "body": [_atom("pair", enabled="$enabled", left_number="$left",
+                       right_number="$right")],
+        "where": [exact, boolean] if reverse else [boolean, exact],
+        "head": {"enabled": "$enabled", "left_number": "$left",
+                 "right_number": "$right"},
+    }
+    plan = _numeric_case(base, "selected", roles, rule, kind=("positive", "filter"))
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        if reverse:
+            with pytest.raises(BackendRefused) as error:
+                session.run(plan, 1000)
+            assert error.value.reason == "unsupported-precision"
+            assert session._derived_tables == []
+        else:
+            result = session.run(plan, 1000)
+            assert result["intermediate_rows"] == 0
+            assert result["relations"]["selected"] == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_large_exact_filter_with_boolean_predicate_in_both_orders():
+    roles = (("enabled", "Boolean"), ("source_value", "Decimal"),
+             ("target_value", "Decimal"))
+    rows = tuple(
+        (index == 100_000, str(index), "100000")
+        for index in range(100_001)
+    )
+    python = [list(row) for row in rows if row[0] and int(row[1]) == int(row[2])]
+    assert python == [[True, "100000", "100000"]]
+    base = {"pair": _TypedRelation("pair", roles, rows)}
+    boolean = {"left": "$enabled", "operator": "=", "right": True}
+    exact = {"left": "$source", "operator": "=", "right": "$target"}
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        for filters in ([boolean, exact], [exact, boolean]):
+            rule = {
+                "body": [_atom("pair", enabled="$enabled",
+                               source_value="$source", target_value="$target")],
+                "where": filters,
+                "head": {"enabled": "$enabled", "source_value": "$source",
+                         "target_value": "$target"},
+            }
+            plan = _numeric_case(
+                base, "selected", roles, rule, kind=("positive", "filter")
+            )
+            result = session.run(plan, 1000)
+            assert result["intermediate_rows"] == 1
+            assert result["relations"]["selected"] == python
+            session.reset()
+        assert session.load_batches == 1
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("offset", [0, 10 ** 18])
+def test_python_reference_selects_one_of_100001_decimal_pairs(
+    tmp_path, monkeypatch, offset
+):
+    from pathlib import Path
+
+    from ruamel.yaml import YAML
+
+    document = YAML(typ="safe").load(
+        (Path(__file__).parent / "fixtures/v62-phase4/models/aggregates.orm.yaml").read_text()
+    )
+    document["object_types"] = [
+        {"id": "decimal", "name": "Decimal", "kind": "value", "primitive": "Decimal"}
+    ]
+    roles = [
+        {"object_type": "decimal", "role_name": "source_value"},
+        {"object_type": "decimal", "role_name": "target_value"},
+    ]
+    rule = {
+        "body": [_atom("pair", source_value="$source", target_value="$target")],
+        "where": [{"left": "$source", "operator": "=", "right": "$target"}],
+        "head": {"source_value": "$source", "target_value": "$target"},
+    }
+    document["fact_types"] = [
+        {"id": "pair", "reading": "{Decimal} is paired with {Decimal}",
+         "roles": roles},
+        {"id": "selected", "reading": "{Decimal} is selected with {Decimal}",
+         "roles": roles, "derivation": "derived", "derivation_rule": rule},
+    ]
+    document["operations"] = []
+    document["constraints"] = []
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "population.json"
+    selected = str(offset + 100_000)
+    model.write_text(json.dumps(document))
+    population.write_text(json.dumps({
+        "population": {"model": model.name, "source": "fixture", "covers": ["pair"]},
+        "facts": {"pair": [
+            {"source_value": str(offset + index), "target_value": selected}
+            for index in range(100_001)
+        ]},
+    }))
+    expected = [{
+        "fact_type": "selected", "status": "complete",
+        "rows": [{"source_value": selected, "target_value": selected}],
+    }]
+    with api.prepare_derivations(model, population) as reference:
+        python = reference.evaluate(fact_types=["selected"])
+        monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+        with api.prepare_derivations(model, population, backend="duckdb") as native:
+            actual = native.evaluate(fact_types=["selected"])
+    assert actual == python == expected
+
+
+@pytest.mark.derivation_oracle
+def test_exact_candidate_cap_precedes_unavailable_head(monkeypatch):
+    import gnd.derivation_backend_duckdb as engine
+
+    source_roles = (("left_number", "Decimal"), ("right_number", "Decimal"),
+                    ("zero", "Integer"))
+    head_roles = (("answer", "Integer"),)
+    base = {"pair": _TypedRelation(
+        "pair", source_roles, (("1", "1", 0),) * 3
+    )}
+    rule = {
+        "body": [_atom("pair", left_number="$left", right_number="$right",
+                       zero="$zero")],
+        "where": [{"left": "$left", "operator": "=", "right": "$right"}],
+        "head": {"answer": {"fn": "mod", "args": [1, "$zero"]}},
+    }
+    plan = _numeric_case(
+        base, "selected", head_roles, rule, kind=("positive", "filter")
+    )
+    monkeypatch.setattr(engine, "MAX_INTERMEDIATE_ROWS", 2)
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "resource-limit"
+        assert session._derived_tables == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
 @pytest.mark.parametrize("reverse", [False, True])
 def test_mixed_static_refusal_precedes_candidate_work(reverse):
     import duckdb

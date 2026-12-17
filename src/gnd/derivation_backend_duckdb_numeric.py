@@ -209,28 +209,33 @@ def _bounded_term(term, binding):
     return None
 
 
-def project(rule, roles, binding):
-    """Apply post-aggregate filters, then materialize the declared head."""
+def filter_binding(rule, binding):
+    """Evaluate ordered typed filters, including every required width check."""
     for comparison in rule.get("where", ()):
         for side in ("left", "right"):
             failure = _bounded_term(comparison[side], binding)
             if failure is not None:
-                return None, failure
+                return False, failure
         left = _ratio(terms.evaluate_term(comparison["left"], binding).value)
         right = _ratio(terms.evaluate_term(comparison["right"], binding).value)
         if left is not None and right is not None:
             limit = 10 ** MAX_DECIMAL_DIGITS
             if (abs(left.numerator * right.denominator) >= limit
                     or abs(right.numerator * left.denominator) >= limit):
-                return None, "unsupported-precision"
+                return False, "unsupported-precision"
         decision = terms.compare_terms(
             comparison["operator"], comparison["left"], comparison["right"],
             binding, bound_cross_product=True,
         )
         if not decision.available:
-            return None, decision.reason
+            return False, decision.reason
         if decision.value is not True:
-            return None, None
+            return False, None
+    return True, None
+
+
+def project_head(rule, roles, binding):
+    """Materialize a head after its ordered filters have passed."""
     row = []
     for name, primitive in roles:
         failure = _bounded_term(rule["head"][name], binding)
@@ -248,6 +253,14 @@ def project(rule, roles, binding):
             return None, reason
         row.append(str(value) if primitive in exact_numbers.KINDS else value)
     return tuple(row), None
+
+
+def project(rule, roles, binding):
+    """Apply post-aggregate filters, then materialize the declared head."""
+    selected, failure = filter_binding(rule, binding)
+    if failure is not None or not selected:
+        return None, failure
+    return project_head(rule, roles, binding)
 
 
 def native_fold(connection, function, primitive, values):

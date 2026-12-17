@@ -19,7 +19,14 @@ produce typed unavailable results. Both limits count joined bindings before
 deduplication, including distinct proof paths. The aggregate runs before its
 where filter. A post-aggregate filter may use only group and result variables.
 Candidate joins are counted before SQL DISTINCT, so repeated proofs consume
-work even when they collapse.
+work even when they collapse. For nonaggregate typed terms, ordered filters run
+before the candidate count. The worker reads candidates in bounded batches and
+stops after 100,000 surviving bindings, including duplicates. A first Decimal
+or Rational equality or inequality between variables can prune canonical text
+in SQL only when both operands are at most 18 characters: in that domain each
+comparison cross product fits the 38-digit guard. Longer operands stay in the
+stream for exact evaluation and possible precision refusal. Numeric ordering
+always uses exact term evaluation.
 
 Stored columns support String, Boolean, signed 64-bit Integer, canonical Decimal
 and canonical Rational. Exact numeric columns use canonical text in SQL; no

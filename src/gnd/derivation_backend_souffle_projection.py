@@ -13,6 +13,7 @@ from gnd.derivation_backends import BackendRefused, Plan
 from gnd.export.souffle import INPUT_ERRORS, wire
 from gnd.export.souffle_types import SouffleLimits
 from gnd.extensions import _rows_from_facts
+from gnd.model import derivation_strata, iter_derivation_clauses
 from gnd.model._authoring import load_meta_schema
 from gnd.model_queries import named_elements
 
@@ -27,6 +28,30 @@ class Projection:
     selected: bool
     input_rows: int
     encoded_cells: int
+
+
+def _semantic_type(value):
+    """Treat YAML scalar subclasses as their Python value type."""
+    for kind in (dict, list, bool, int, float, str):
+        if isinstance(value, kind):
+            return kind
+    return type(value)
+
+
+def _same_payload(left, right) -> bool:
+    """Compare normalized clauses, retaining Boolean, Integer and Float identity."""
+    kind = _semantic_type(left)
+    if kind is not _semantic_type(right):
+        return False
+    if kind is dict:
+        return left.keys() == right.keys() and all(
+            _same_payload(left[key], right[key]) for key in left
+        )
+    if kind is list:
+        return len(left) == len(right) and all(
+            _same_payload(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return left == right
 
 
 def _references(value):
@@ -104,16 +129,42 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
         # cannot supply the external bytes needed to prove reference ownership.
         if model.get("reference_populations"):
             raise BackendRefused("souffle", "unsupported-closure")
+        # The renderer visits every source clause. Bind the plan used for work
+        # accounting to the same normalized clauses before computing that bound.
+        groups = tuple(
+            tuple(members) for members in derivation_strata(model)
+            if set(members) & set(plan.heads)
+        )
+        if (plan.heads != tuple(head for group in groups for head in group)
+                or tuple(component.heads for component in plan.components) != groups):
+            raise ValueError("changed source components")
         for component in plan.components:
+            expected = {
+                (head, index): normalized
+                for head in component.heads
+                for index, normalized in enumerate(iter_derivation_clauses(
+                    by_id[head].get("derivation_rule")
+                ))
+            }
+            seen = set()
             for clause in component.clauses:
-                if clause.source_rule != by_id[clause.head].get("derivation_rule"):
+                key = (clause.head, clause.index)
+                if (clause.head not in component.heads or type(clause.index) is not int
+                        or key not in expected or key in seen
+                        or not _same_payload(
+                            clause.source_rule, by_id[clause.head].get("derivation_rule")
+                        )
+                        or not _same_payload(clause.rule, expected[key])):
                     raise ValueError("changed source clause")
+                seen.add(key)
                 for atom in (*clause.rule.get("body", ()), *clause.rule.get("negate", ())):
                     if atom["fact_type"] not in selected:
                         raise ValueError("missing dependency")
                 aggregate = clause.rule.get("aggregate")
                 if aggregate and aggregate.get("domain") and aggregate["domain"]["fact_type"] not in selected:
                     raise ValueError("missing aggregate domain")
+            if seen != expected.keys():
+                raise ValueError("missing source clause")
         for head in plan.heads:
             if head not in by_id or not by_id[head].get("derivation"):
                 raise ValueError("head mismatch")

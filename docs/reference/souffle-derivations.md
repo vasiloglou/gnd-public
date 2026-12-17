@@ -15,7 +15,11 @@ and identifying value types, and prunes unrelated instances. A retained object
 whose objectifying fact is excluded, or any reference-bearing source,
 is refused as an unsupported closure. The prepared API admits standalone models
 only, so a reference-bearing model cannot supply a legal bridge snapshot. Source
-bytes must match the retained plan. It writes
+bytes must match the retained plan. Before work is bounded for either a whole
+or projected bundle, the private bridge checks every selected head against the
+source's normalized clauses, including component ownership, original indices,
+complete coverage and typed literal values. A partial or changed private plan
+is refused before rendering or native execution. It writes
 the standard program and facts to a private exclusive bundle and verifies the
 full bundle before execution. Execution verifies the bundle again,
 checks the Soufflé 2.5, 64 bit tool identity, and decodes every selected relation
@@ -35,8 +39,11 @@ Aggregate results can enter a positive recursive component; the bound accounts
 for the count values that can circulate there. It checks 100,000 returned cells and 8 MiB encoded output before returning
 a private payload; the shared result boundary checks them again. The prepared API defaults to 1,000 returned rows per request. Native
 execution uses one five second monotonic request deadline, followed by a
-separate one second cleanup allowance. The parent terminates the Soufflé worker group, reaps its worker,
-and removes its private directory on success, refusal and timeout.
+separate one second cleanup allowance. The parent terminates the Soufflé worker
+group, reaps its worker, and waits for group disappearance within the remaining
+cleanup allowance before removing its private directory. A surviving group or
+failed cleanup makes an otherwise successful request fail; an earlier refusal
+retains its original reason. This applies to the supervised Soufflé path.
 
 The default smoke test uses an installed `souffle` on `PATH` when available and
 otherwise uses a fixed protocol tool, so default CI has no native dependency.

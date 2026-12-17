@@ -74,6 +74,53 @@ class _ExitBeforeFrameWorker:
         os._exit(7)
 
 
+class _ResistantExitWorker:
+    """Leave a ready SIGTERM-resistant descendant when its leader exits 7."""
+
+    supervise_group = True
+
+    def __init__(self, marker):
+        self.marker = marker
+
+    def configure_worker(self, root, deadline):
+        ready = Path(self.marker).with_suffix(".ready")
+        child = subprocess.Popen(
+            [sys.executable, "-B", "-c",
+             ("import pathlib,signal,sys,time; "
+              "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+              "pathlib.Path(sys.argv[1]).write_text('ready'); time.sleep(60)"),
+             str(ready)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        limit = time.monotonic() + 2
+        while not ready.exists():
+            if child.poll() is not None or time.monotonic() >= limit:
+                os._exit(8)
+            time.sleep(0.01)
+        Path(self.marker).write_text(json.dumps({
+            "root": root, "pid": child.pid, "group": os.getpgrp(),
+        }))
+        os._exit(7)
+
+
+class _CompletedGroupWorker:
+    """Return a valid empty payload to exercise parent cleanup on success."""
+
+    supervise_group = True
+
+    def configure_worker(self, root, deadline):
+        self.root = root
+
+    def compile(self, _plan, _documents):
+        return None
+
+    def execute(self, _compiled, _base):
+        return {"relations": {}, "intermediate_rows": 0}
+
+    def close(self):
+        pass
+
+
 def _inputs(tmp_path, *, spans=None, threshold=None):
     tmp_path.mkdir(parents=True, exist_ok=True)
     model = tmp_path / "model.orm.yaml"
@@ -124,6 +171,185 @@ def _plan(model, population, monkeypatch, executable):
 
 def _rows(payload):
     return sorted(tuple(row) for row in payload["relations"]["item_is_long"])
+
+
+def test_yaml_zero_clause_matches_validated_plan(tmp_path, monkeypatch):
+    from ruamel.yaml.scalarint import ScalarInt
+
+    from gnd.derivation_backend_souffle_projection import _same_payload
+
+    model, population = _inputs(tmp_path, threshold=0)
+    plan, documents = _plan(model, population, monkeypatch, _stub(tmp_path))
+    bundle = prepare_bundle(documents, plan)
+    try:
+        assert bundle.intermediate_rows >= 0
+    finally:
+        bundle.close()
+
+    literal = {"where": [{"right": ScalarInt(0)}]}
+    assert _same_payload(literal, {"where": [{"right": 0}]})
+    assert not _same_payload(literal, {"where": [{"right": False}]})
+    assert not _same_payload(literal, {"where": [{"right": 0.0}]})
+
+
+@pytest.mark.parametrize("projected", [False, True])
+def test_source_clauses_bound_private_work(projected, tmp_path, monkeypatch):
+    from gnd.derivation_backend_souffle import _work_bound
+
+    role = lambda name, kind: {"role_name": name, "object_type": kind}
+    atom = lambda name, **bind: {"fact_type": name, "bind": bind}
+    pair = [role("source", "node"), role("target", "node")]
+    forward = {
+        "body": [atom("edge", source="$x", target="$y")],
+        "head": {"source": "$x", "target": "$y", "enabled": True},
+    }
+    reverse = {
+        "body": [atom("edge", source="$x", target="$y")],
+        "head": {"source": "$y", "target": "$x", "enabled": True},
+    }
+    facts = [
+        {"id": "edge", "reading": "{Node} links to {Node}", "roles": pair},
+        {"id": "both", "reading": "{Node} links to {Node} with {Flag}",
+         "roles": [*pair, role("enabled", "flag")], "derivation": "derived",
+         "derivation_rule": {"clauses": [forward, reverse]}},
+    ]
+    if projected:
+        facts.append({"id": "spare", "reading": "{Node} is spare",
+                      "roles": [role("source", "node")]})
+    model = {
+        "version": 1, "model_id": "clause-coverage",
+        "object_types": [
+            {"id": "node", "name": "Node", "kind": "value", "primitive": "String"},
+            {"id": "flag", "name": "Flag", "kind": "value", "primitive": "Boolean"},
+        ],
+        "fact_types": facts,
+    }
+    population = {
+        "format_version": 2,
+        "population": {"model": "model.orm.json", "model_id": "clause-coverage",
+                       "source": "synthetic", "covers": ["edge"]},
+        "facts": {"edge": [
+            {"source": "aa", "target": "bb"},
+            {"source": "xx", "target": "yy"},
+        ]},
+    }
+    model_path = tmp_path / "model.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_text(json.dumps(model))
+    population_path.write_text(json.dumps(population))
+    csv = "".join(
+        f"s:{a.encode().hex()}\ts:{b.encode().hex()}\tb:1\n"
+        for a, b in (("aa", "bb"), ("bb", "aa"), ("xx", "yy"), ("yy", "xx"))
+    )
+    tool = _stub(tmp_path, csv=csv)
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        public = snapshot.evaluate_result(fact_types=["both"])
+        assert public["status"] == "ok", public
+        assert public["extensions"] == [{
+            "fact_type": "both", "status": "complete",
+            "rows": [{"source": a, "target": b, "enabled": True}
+                     for a, b in (("aa", "bb"), ("bb", "aa"),
+                                  ("xx", "yy"), ("yy", "xx"))],
+        }]
+        heads, base = snapshot._selection(("both",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        documents = dict(snapshot._documents)
+    bundle = prepare_bundle(documents, plan)
+    try:
+        assert bundle.projection.selected is projected
+        assert bundle.intermediate_rows == bundle.fit["intermediate_rows"] == 4
+        assert len(bundle.plan.components[0].clauses) == 2
+    finally:
+        bundle.close()
+
+    component = plan.components[0]
+    first, second = component.clauses
+    def with_clauses(*clauses):
+        return replace(plan, components=(replace(component, clauses=clauses),))
+
+    omitted = with_clauses(first)
+    assert _work_bound(omitted) == 2
+    changed_rule = json.loads(json.dumps(second.rule))
+    changed_rule["head"]["target"] = "$y"
+    typed_rule = json.loads(json.dumps(first.rule))
+    typed_rule["head"]["enabled"] = 1
+    typed_source = json.loads(json.dumps(first.source_rule))
+    typed_source["clauses"][0]["head"]["enabled"] = 1
+    mutations = (
+        omitted,
+        with_clauses(first, first, second),
+        with_clauses(first, replace(second, index=0)),
+        with_clauses(first, replace(second, index=True)),
+        with_clauses(first, replace(second, head="edge")),
+        with_clauses(first, replace(second, rule=first.rule)),
+        with_clauses(first, replace(second, rule=changed_rule)),
+        with_clauses(replace(first, rule=typed_rule), second),
+        with_clauses(replace(first, source_rule=typed_source), second),
+        replace(plan, components=(replace(component, heads=("edge",)),)),
+    )
+    for altered in mutations:
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            prepare_bundle(documents, altered)
+        assert caught.value.reason == "malformed-result"
+
+
+def test_source_clause_check_accepts_multi_head_recursion(tmp_path, monkeypatch):
+    role = {"role_name": "item", "object_type": "node"}
+    def rule(source):
+        return {
+            "body": [{"fact_type": source, "bind": {"item": "$x"}}],
+            "head": {"item": "$x"},
+        }
+
+    model = {
+        "version": 1, "model_id": "two-head-cycle",
+        "object_types": [
+            {"id": "node", "name": "Node", "kind": "value", "primitive": "String"},
+        ],
+        "fact_types": [
+            {"id": "seed", "reading": "{Node} is a seed", "roles": [role]},
+            {"id": "left", "reading": "{Node} is left", "roles": [role],
+             "derivation": "derived",
+             "derivation_rule": {"clauses": [rule("seed"), rule("right")]}},
+            {"id": "right", "reading": "{Node} is right", "roles": [role],
+             "derivation": "derived", "derivation_rule": rule("left")},
+        ],
+    }
+    population = {
+        "format_version": 2,
+        "population": {"model": "model.orm.json", "model_id": "two-head-cycle",
+                       "source": "synthetic", "covers": ["seed"]},
+        "facts": {"seed": [{"item": "a"}]},
+    }
+    model_path = tmp_path / "model.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_text(json.dumps(model))
+    population_path.write_text(json.dumps(population))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle",
+        SouffleAdapter(executable=_stub(tmp_path)),
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("left",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        documents = dict(snapshot._documents)
+    assert len(plan.components) == 1
+    assert set(plan.components[0].heads) == {"left", "right"}
+    bundle = prepare_bundle(documents, plan)
+    try:
+        assert len(bundle.plan.components[0].clauses) == 3
+        assert bundle.intermediate_rows > 0
+    finally:
+        bundle.close()
 
 
 def test_first_query(tmp_path, monkeypatch):
@@ -959,6 +1185,179 @@ def test_worker_exit_before_frame_reaps_group_without_masking_failure(tmp_path, 
         if unrelated.poll() is None:
             unrelated.kill()
         unrelated.wait()
+
+
+def test_ready_resistant_descendant_is_gone_before_root_cleanup(tmp_path):
+    from gnd import derivation_backend_process as process
+
+    marker = tmp_path / "resistant-worker.json"
+    unrelated = subprocess.Popen(
+        [sys.executable, "-B", "-c", "import time; time.sleep(5)"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            process.execute(
+                _ResistantExitWorker(marker), None, {}, "souffle", deadline=1.5,
+            )
+        assert caught.value.reason == "execution-failure"
+        record = json.loads(marker.read_text())
+        assert not Path(record["root"]).exists()
+        assert unrelated.poll() is None
+        limit = time.monotonic() + 2
+        while time.monotonic() < limit:
+            try:
+                os.killpg(record["group"], 0)
+            except ProcessLookupError:
+                break
+            except PermissionError:
+                pass  # Darwin may briefly report EPERM for a reaped group.
+            time.sleep(0.01)
+        else:
+            pytest.fail("worker group survived cleanup")
+    finally:
+        if unrelated.poll() is None:
+            unrelated.kill()
+        unrelated.wait()
+
+
+@pytest.mark.parametrize("survives", [False, True])
+def test_group_cleanup_waits_within_one_allowance(monkeypatch, survives):
+    from types import SimpleNamespace
+
+    from gnd import derivation_backend_process as process
+
+    clock = [0.0]
+    events = []
+    probes = [0]
+
+    class ReapedLeader:
+        pid = 12345
+
+        def join(self, timeout):
+            events.append(("join", timeout))
+
+        def is_alive(self):
+            return False
+
+    class Private:
+        def cleanup(self):
+            events.append(("remove", clock[0]))
+
+    def killpg(group, sig):
+        assert group == 12345
+        events.append(("signal", sig))
+        if sig == 0:
+            probes[0] += 1
+            if probes[0] == 1:
+                raise PermissionError
+            if not survives and clock[0] >= 0.04:
+                raise ProcessLookupError
+
+    def sleep(seconds):
+        assert 0 < seconds <= 0.01
+        clock[0] += seconds
+
+    monkeypatch.setattr(process, "os", SimpleNamespace(killpg=killpg))
+    monkeypatch.setattr(
+        process, "time",
+        SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep),
+    )
+    failed = process._cleanup_worker(
+        ReapedLeader(), SimpleNamespace(is_set=lambda: True), Private(),
+    )
+    assert failed is survives
+    removed = [value for kind, value in events if kind == "remove"]
+    assert len(removed) == 1
+    if survives:
+        assert removed[0] == process.CLEANUP_SECONDS
+    else:
+        assert 0.04 <= removed[0] < process.CLEANUP_SECONDS
+    assert [value for kind, value in events if kind == "signal" and value != 0] == [
+        signal.SIGTERM, signal.SIGKILL,
+    ]
+
+
+def test_private_cleanup_error_is_reported(monkeypatch):
+    from types import SimpleNamespace
+
+    from gnd import derivation_backend_process as process
+
+    class ReapedLeader:
+        pid = 12345
+
+        def join(self, _timeout):
+            pass
+
+        def is_alive(self):
+            return False
+
+    class Private:
+        def cleanup(self):
+            raise OSError("controlled removal failure")
+
+    def no_group(_group, _sig):
+        raise ProcessLookupError
+
+    monkeypatch.setattr(process, "os", SimpleNamespace(killpg=no_group))
+    assert process._cleanup_worker(
+        ReapedLeader(), SimpleNamespace(is_set=lambda: True), Private(),
+    )
+
+
+def test_disappeared_group_receives_no_second_signal(monkeypatch):
+    from types import SimpleNamespace
+
+    from gnd import derivation_backend_process as process
+
+    signals = []
+    present = [True]
+
+    def killpg(_group, sig):
+        if sig == 0 and not present[0]:
+            raise ProcessLookupError
+        if sig != 0:
+            signals.append(sig)
+            present[0] = False
+
+    class ReapedLeader:
+        pid = 12345
+
+        def join(self, _timeout):
+            pass
+
+        def is_alive(self):
+            return False
+
+    monkeypatch.setattr(process, "os", SimpleNamespace(killpg=killpg))
+    assert not process._cleanup_worker(
+        ReapedLeader(), SimpleNamespace(is_set=lambda: True), None,
+    )
+    assert signals == [signal.SIGTERM]
+
+
+@pytest.mark.parametrize("original_failure", [False, True])
+def test_cleanup_failure_preserves_refusal_precedence(tmp_path, monkeypatch, original_failure):
+    from gnd import derivation_backend_process as process
+
+    cleanup = process._cleanup_worker
+
+    def failing_cleanup(*args):
+        cleanup(*args)
+        return True
+
+    monkeypatch.setattr(process, "_cleanup_worker", failing_cleanup)
+    if original_failure:
+        adapter = _ExitBeforeFrameWorker(tmp_path / "failed-worker.json", False)
+        plan = None
+    else:
+        adapter = _CompletedGroupWorker()
+        plan = derivation_backends.Plan((), (), {}, {})
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        process.execute(adapter, plan, {}, "souffle", deadline=1.5)
+    assert caught.value.reason == (
+        "execution-failure" if original_failure else "close-failure"
+    )
 
 
 def test_partial_worker_frame_obeys_deadline():

@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_souffle
-- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents. Bound each aggregate clause separately and keep independent recursive domains separate from generated counts. Keep required object references and subtypes during projection. Check input limits, unsupported syntax, count helpers and recursive dependencies before execution.
+- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents. Bound each aggregate clause separately and keep independent recursive domains separate from generated counts. Keep required object references and subtypes during projection. Check input limits, unsupported syntax, count helpers and recursive dependencies before execution. Check exact source clause coverage before bounding work.
 - verbs: souffle derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
@@ -2776,7 +2776,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals. Supervise the Soufflé process group and own its request directory through worker cleanup. Reap exited worker leaders while preserving a supervised failure when the pipe closes early.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals. Supervise the Soufflé process group and own its request directory through worker cleanup. Reap exited worker leaders while preserving a supervised failure when the pipe closes early. Wait for group disappearance within the cleanup allowance before deleting the request directory. Preserve prior refusals when cleanup fails.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal

@@ -497,7 +497,7 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 87 | Run compile, execute and close within one deadline; always reap the worker. |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 160 | Run compile, execute and close within one deadline; always reap the worker. |
 
 ## gnd.derivation_backend_souffle — `src/gnd/derivation_backend_souffle.py`
 Components: check.derivation_souffle
@@ -523,9 +523,9 @@ Source-bound, dependency-closed inputs for the private Soufflé bridge.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Projection` | class | 21 | (no docstring) |
-| `projection_identity(snapshot, selected) -> str` | function | 64 | (no docstring) |
-| `project(snapshot, plan, limits) -> Projection` | function | 86 | Project only validated source facts and clauses; retain original identity. |
+| `Projection` | class | 22 | (no docstring) |
+| `projection_identity(snapshot, selected) -> str` | function | 89 | (no docstring) |
+| `project(snapshot, plan, limits) -> Projection` | function | 111 | Project only validated source facts and clauses; retain original identity. |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations

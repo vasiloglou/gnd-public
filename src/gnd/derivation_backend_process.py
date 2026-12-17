@@ -84,6 +84,79 @@ def _receive(reader, end: float, backend: str) -> bytes:
     return exact(length)
 
 
+def _group_exists(group: int) -> bool:
+    """A transient Darwin EPERM does not prove group disappearance."""
+    try:
+        os.killpg(group, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _cleanup_worker(process, group_ready, private) -> bool:
+    """Reap the leader and wait for the supervised group before deleting its root."""
+    cleanup_end = time.monotonic() + CLEANUP_SECONDS
+    failed = False
+    group = (
+        process.pid if group_ready is not None and group_ready.is_set()
+        else None
+    )
+    try:
+        if process.pid is not None:
+            # Darwin may report EPERM while the leader is still a zombie.
+            process.join(0)
+        if group is not None and _group_exists(group):
+            try:
+                os.killpg(group, signal.SIGTERM)
+            except ProcessLookupError:
+                group = None
+            except PermissionError:
+                pass
+        else:
+            group = None
+        if process.is_alive():
+            process.terminate()
+            process.join(max(0.0, min(CLEANUP_SECONDS / 2, cleanup_end - time.monotonic())))
+        # The reaped leader does not prove its descendants have exited.
+        if group is not None:
+            if _group_exists(group):
+                try:
+                    os.killpg(group, signal.SIGKILL)
+                except ProcessLookupError:
+                    group = None
+                except PermissionError:
+                    pass
+            else:
+                group = None
+        if process.is_alive():
+            process.kill()
+        if process.pid is not None:
+            process.join(max(0.0, cleanup_end - time.monotonic()))
+        if process.is_alive():
+            failed = True
+    except Exception:  # noqa: BLE001 -- cleanup must preserve an earlier refusal
+        failed = True
+    finally:
+        if group is not None:
+            try:
+                while _group_exists(group):
+                    remaining = cleanup_end - time.monotonic()
+                    if remaining <= 0:
+                        failed = True
+                        break
+                    time.sleep(min(0.01, remaining))
+            except Exception:  # noqa: BLE001 -- unknown group state is cleanup failure
+                failed = True
+        if private is not None:
+            try:
+                private.cleanup()
+            except Exception:  # noqa: BLE001 -- report private cleanup failure
+                failed = True
+    return failed
+
+
 def execute(adapter, plan, documents, backend: str, *, deadline: float | None = None):
     """Run compile, execute and close within one deadline; always reap the worker."""
     if deadline is None:
@@ -101,6 +174,7 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
     process = context.Process(
         target=_worker, args=(writer, adapter, plan, documents, root, end, group_ready)
     )
+    completed = False
     try:
         try:
             process.start()
@@ -127,37 +201,14 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
         result = validate_output(payload["result"], plan, backend)
         if time.monotonic() >= end:
             raise BackendRefused(backend, "timeout")
+        completed = True
         return result
     finally:
-        reader.close()
-        cleanup_end = time.monotonic() + CLEANUP_SECONDS
         try:
-            if process.pid is not None:
-                # Reap a worker that exited before its first response. Darwin
-                # can report EPERM for killpg while that leader is a zombie.
-                process.join(0)
-            group = (
-                process.pid if group_ready is not None and group_ready.is_set()
-                else None
-            )
-            if group is not None:
-                try:
-                    os.killpg(group, signal.SIGTERM)
-                except (ProcessLookupError, PermissionError):
-                    pass
-            if process.is_alive():
-                process.terminate()
-                process.join(max(0.0, min(CLEANUP_SECONDS / 2, cleanup_end - time.monotonic())))
-            # The leader may already be reaped while descendants remain in its group.
-            if group is not None:
-                try:
-                    os.killpg(group, signal.SIGKILL)
-                except (ProcessLookupError, PermissionError):
-                    pass
-            if process.is_alive():
-                process.kill()
-            if process.pid is not None:
-                process.join(max(0.0, cleanup_end - time.monotonic()))
-        finally:
-            if private is not None:
-                private.cleanup()
+            reader.close()
+            close_failed = False
+        except Exception:  # noqa: BLE001 -- close failure stays value-free
+            close_failed = True
+        cleanup_failed = _cleanup_worker(process, group_ready, private)
+        if (close_failed or cleanup_failed) and completed:
+            raise BackendRefused(backend, "close-failure")

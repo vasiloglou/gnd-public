@@ -1,0 +1,188 @@
+{
+  "all_src_and_tools_manifest_sha256": "8176e2c716c9ee62b21ac1d09dca6e44ade724af0be2b3f0c3d4be47140e497c",
+  "candidate": "7b0461342e5984b152b14d6094529822bfe81cf7",
+  "completed_checks": [
+    {
+      "exit": 0,
+      "observations": 26,
+      "trace_issues": 0,
+      "work_turn": 1
+    },
+    {
+      "exit": 0,
+      "observations": 22,
+      "trace_issues": 0,
+      "work_turn": 2
+    }
+  ],
+  "component_check_exit": 0,
+  "final_verification_host": "beast-3",
+  "focused_changed_sha256": {
+    "dev/components/COMPONENTS.md": "29b5ef42a470d5ab240d0a30c3dabc9cfe4e83248d321cd41f2e9c82b916f670",
+    "dev/components/graph.md": "1d0297e14052d6962f3fa4a363f8cf33ebfb74422ac94338e5f137c3ba0df4c1",
+    "dev/components/modules/_root.md": "d87e87f1db57463fd1d4b4b8deefef7386013e5186ee9cbd70b4bd8027e56160",
+    "docs/reference/souffle-derivations.md": "5d6f58aed0f3d18ddcc3121f2a5da5d4a1b80a0ce4c7f426998b12640fdfdb29",
+    "src/gnd/derivation_backend_process.py": "2eee339375eb3c0f0b45a27ade1837a35488d7a043e095a9d00aeb46dd4a6f52",
+    "src/gnd/derivation_backend_souffle_projection.py": "8c12362843f14019aab471bf5bac56af1acfebdedfbbd968341d22e390a45243",
+    "tests/fixtures/derivation_backends/souffle/phase-5/dynamic-query-successor.json": "20c9fd4515ddbf319390d62e3c53340ad2b9056a475c96383f816bf5a0ce89b7",
+    "tests/support/pyrel_application_successors.py": "c646010a5ec9a53d38e28c3639967caefc2fb13a892daa89ae6b37acd4ca8502",
+    "tests/test_souffle_derivations.py": "bb06b8d8697c4023960cf4a3c99c7f9f0368ab873149bd3e12934a2ca1d149c0"
+  },
+  "independent_review": "Pending on this candidate",
+  "measurement": {
+    "large": {
+      "command": "python -m tools.measure_souffle_derivations --scale large --out large.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "fit": 129,
+        "resource-limit": 2,
+        "unsupported-feature": 69
+      },
+      "path_normalized_sha256": "dc3947e3c7a5e900c18362f867cb66036698d9ec0068c63a9a2289d771ac9451",
+      "raw_sha256": "a491548536a521dc102f33d3b0414bb4bc6c386584d24196a1e0d368ec2e5e80"
+    },
+    "small": {
+      "command": "python -m tools.measure_souffle_derivations --scale small --out small.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "fit": 129,
+        "resource-limit": 2,
+        "unsupported-feature": 69
+      },
+      "path_normalized_sha256": "61e8cdc456b4742eca670909d74d456601f340292521eeb11f4922f3f86acdaf",
+      "raw_sha256": "2d7451649d4c5f8f588712b2f81c9aef614221e0b6024a4cee3ce8c000bd4789"
+    }
+  },
+  "milestone_close": "Pending further authorization for a full close panel with four valid reviews",
+  "phase_base": "fc6f1e40f710cca6c31d4d66a368cd478eced2ba",
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "rules_check_exit": 2,
+  "source_sha256": {
+    "src/gnd/derivation_backend_process.py": "2eee339375eb3c0f0b45a27ade1837a35488d7a043e095a9d00aeb46dd4a6f52",
+    "src/gnd/derivation_backend_souffle.py": "1b80f47a45fa9f9b94570341be62dca3dd4a94a3aef34c05259145da685952e2",
+    "src/gnd/derivation_backend_souffle_projection.py": "8c12362843f14019aab471bf5bac56af1acfebdedfbbd968341d22e390a45243",
+    "src/gnd/export/souffle_runtime.py": "a78d93e01c111030c5073664079837384a5d5e63565ca83aa15a6cf56364ed8f",
+    "tools/gnd_layers.json": "c68db2a69969b41f90d81f5234271defb4fbaeeeecba5f2a8ec8a762ccd62656",
+    "tools/measure_souffle_derivations.py": "295819d9fcd86f2bedeeaaef4cdf662662e60b38bb15d1cac577fb12c3bf7fab"
+  },
+  "staged_check": "Manual staged check passed before candidate commit",
+  "supervisor_probe": [
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "public {'backend': 'souffle', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'both', 'status': 'complete', 'rows': [{'source': 'aa', 'target': 'bb'}, {'source': 'bb', 'target': 'aa'}, {'source': 'xx', 'target': 'yy'}, {'source': 'yy', 'target': 'xx'}]}]}",
+    "clauses 2 bound 4 rows {'both': [['aa', 'bb'], ['bb', 'aa'], ['xx', 'yy'], ['yy', 'xx']]}",
+    "clauses 1 refused malformed-result",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False",
+    "visible at cleanup False execution-failure visible after allowance False"
+  ],
+  "tests_during_repair": {
+    "green1-default": {
+      "command": "uv run pytest -q -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "46 passed, 15 deselected in 9.17s",
+      "sha256": "012b394ceae07e67ba830e0af7708b94c476b9cf4dab1bf9f86deea6e293c271"
+    },
+    "green1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "4 failed, 11 passed, 46 deselected in 10.84s",
+      "sha256": "8b4efbc536456f5db33133192353be28933298c7827345c2927c0475779db91d"
+    },
+    "green2-default": {
+      "command": "uv run pytest -q -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "54 passed, 15 deselected in 10.82s",
+      "sha256": "938aa6ffb574ff6c78375d005f58737ef282a2170947de2b2252693b63f9d00b"
+    },
+    "green2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "15 passed, 54 deselected in 12.30s",
+      "sha256": "99d78ea2568bc127dc1de9591bb0119e0ff3187634b6573aeca4c87702c86467"
+    },
+    "red1-default": {
+      "command": "uv run pytest -q -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "2 failed, 44 passed, 15 deselected in 9.66s",
+      "sha256": "f4f9695d15db0e2fa5720c62688292041928e4eaab729d5e55dc1c170de6d1dd"
+    },
+    "red1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "15 passed, 46 deselected in 11.84s",
+      "sha256": "be583105a00bbae8ed10b6b407a9891e225f55800da456c018e411bc2e3e9a28"
+    },
+    "red2-default": {
+      "command": "uv run pytest -q -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "7 failed, 47 passed, 15 deselected in 9.91s",
+      "sha256": "b9d61bb05e27064ca0eaf4abb3df274654847934789a72815897d239ce855cc8"
+    },
+    "red2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "result": "4 failed, 11 passed, 54 deselected in 11.64s",
+      "sha256": "4c095be9ddc7ab239d655aba0f71be636626f1d3a111fa8e3ee54e80bcb66e5c"
+    }
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "exit": 0,
+      "output": "15 passed, 54 deselected in 14.01s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 3.48s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+      "exit": 0,
+      "output": "115 passed, 74 deselected in 45.41s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 8.16s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "603 passed, 75 deselected in 115.32s (0:01:55)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 203.45s (0:03:23)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 196 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base fc6f1e40f710cca6c31d4d66a368cd478eced2ba --strict",
+      "exit": 0,
+      "output": "changed against fc6f1e40f710cca6c31d4d66a368cd478eced2ba (fc6f1e4): 11 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_souffle_integer_filters.py --tb=short",
+      "exit": 0,
+      "output": "238 passed, 60 deselected in 75.40s (0:01:15)"
+    }
+  ]
+}

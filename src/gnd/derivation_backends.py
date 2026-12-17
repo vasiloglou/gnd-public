@@ -141,6 +141,13 @@ def check_support(adapter, plan: Plan, backend: str) -> None:
                     raise BackendRefused(backend, "unsupported-feature") from None
                 if not supported:
                     raise BackendRefused(backend, "unsupported-feature")
+    if backend == "duckdb" and hasattr(adapter, "supports_plan"):
+        try:
+            supported = adapter.supports_plan(plan)
+        except Exception:  # noqa: BLE001 -- keep capability failures value-free
+            raise BackendRefused(backend, "unsupported-feature") from None
+        if not supported:
+            raise BackendRefused(backend, "unsupported-feature")
 
 
 def check_compile_budget(plan: Plan, backend: str) -> None:

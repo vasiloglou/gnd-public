@@ -2764,19 +2764,19 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_duckdb
-- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads.
+- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution.
 - verbs: duckdb derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
 - status: canonical
-- modules: src/gnd/derivation_backend_duckdb.py, src/gnd/derivation_backend_duckdb_numeric.py
+- modules: src/gnd/derivation_backend_duckdb.py, src/gnd/derivation_backend_duckdb_numeric.py, src/gnd/derivation_backend_duckdb_recursive.py
 - uses: check.prepared_derivations, infra.exact_numbers, model.scalar_terms, semantics.extensions
 - used_by: check.prepared_derivations
 - tests: tests/test_duckdb_derivations.py
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal

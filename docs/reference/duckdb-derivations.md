@@ -1,4 +1,4 @@
-# Private DuckDB derivation session (phases 1–2)
+# Private DuckDB derivation session (phases 1–3)
 
 The DuckDB derivation adapter is available only by explicit private registration.
 The public duckdb backend name remains reserved and unqualified. Importing the
@@ -10,7 +10,7 @@ tables; derived tables are cleared after each request. Closing the snapshot clos
 and reaps the worker. A timeout, malformed result or protocol failure invalidates
 the session. The existing one-shot worker remains the path for other adapters.
 
-C1 admits nonrecursive joins, Integer comparisons, clause union, ordered projection
+C1 admits nonrecursive joins, Integer comparisons, String equality and inequality, clause union, ordered projection
 and covered anti-joins. C2 also admits nonrecursive groups with count, sum, min,
 max and avg over distinct ordered over bindings and evaluated values. A
 declared count domain includes covered members with no contributions as zero.
@@ -47,7 +47,58 @@ caller’s row limit reaches the worker, which reads one extra row per head to
 detect overflow. The private session never binds or writes a caller database.
 The separate read-only check.duckdb constraint path is unchanged.
 
+C3 admits one binary linear transitive closure over a covered, asserted
+String pair relation. The seed projects each edge. The recursive clause may
+place the edge atom before or after the self atom, with one shared middle
+variable. SQL deltas and set difference remove repeated proofs, including
+diamond paths and cycles. Each candidate stage counts toward the 100,000-row
+work limit. A limit reached before a fixpoint refuses the entire request;
+no partial closure is returned. A later stratum may read the completed
+closure, including through a covered anti-join. Mutual recursion, arithmetic
+recursion, and other recursive shapes refuse as unsupported-feature.
+
+Install the optional pinned runtime with `uv sync --group dev`. The adapter
+requires DuckDB 1.5.5; a missing or different version refuses as
+missing-runtime after explicit private registration. Without registration,
+`backend="duckdb"` refuses as unqualified-backend even when DuckDB is installed.
+No default backend or checker path selects this adapter. The worker loads
+only base relations referenced by the model, from the validated private
+snapshot. It never reads caller SQL or a caller database.
+
+The public prepared API can be exercised in a controlled application or test
+by explicitly registering `DuckDBAdapter()` in the private `_REGISTERED`
+registry for the lifetime of one scope, then calling
+`api.prepare_derivations(model, population, backend="duckdb")` and
+`snapshot.evaluate_result(fact_types=["reach"], max_rows=1000)`.
+Restore the previous registry entry when the scope ends. Public calls accept
+at most 64 requested heads. A protected head returns `protected` unless the
+call explicitly requests unredacted access under the disclosure policy.
+An incomplete coverage or unsupported head remains unavailable. A qualified
+request never silently falls back to Python.
+
+| Capability | DuckDB 1.5.5 private adapter |
+|---|---|
+| Join, union, Integer filter, String equality and inequality, covered negation | Qualified C1 shapes |
+| Distinct group count, sum, min, max, avg | Bounded C2 exact subset |
+| Decimal and Rational | Canonical exact text and proved 38-digit bounds |
+| Binary linear transitive closure | One String pair head over an asserted edge |
+| Mutual or nonlinear recursion, general Float division | Refused |
+| Worker and output | Five-second request, 256 MB engine memory, 100,000 work rows and cells, 8 MiB wire |
+| No optional runtime or unqualified name | Deterministic safe refusal |
+
 The native controls in tests/test_duckdb_derivations.py use the
-derivation_oracle marker and require DuckDB 1.5.5. The default lane also
-runs test_first_query when DuckDB is installed. Public enablement,
-recursion and acceleration measurements remain phase 3 work.
+`derivation_oracle` marker and require DuckDB 1.5.5. The independent benchmark
+is `python -m tools.measure_duckdb_derivations --scale small --out report.json`
+or `--scale large`. It keeps the original 200 question generator and the
+fixed 20 question timing subset at 6,200 and 620,000 rows, records refusals
+per question, and compares completed typed answers with independent answers.
+The report contains paired raw samples, physical ingest and compile times,
+core execution time, collection and cell decode time, parent validation time,
+per-group setup samples, and sampled cumulative process memory. Collection
+includes the final SELECT and fetch; the core execution timer excludes it and
+compilation. Parent validation is timed separately. All 200 question outcomes
+must complete before the report can claim acceleration, and the claim also
+requires a lower median warm DuckDB batch time than prepared Python on the
+same fixed 20 questions. Refusals and omissions remain in the full denominator
+and make the run incomplete. A missing crossover remains visible in the
+report. These measurements do not activate the default backend.

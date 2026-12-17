@@ -73,13 +73,22 @@ class DuckDBAdapter:
 
     def runtime_available(self):
         try:
-            import duckdb  # noqa: F401 -- optional runtime probe
+            import duckdb
         except ImportError:
             return False
-        return True
+        return duckdb.__version__ == "1.5.5"
+
+    def supports_plan(self, plan):
+        from gnd.derivation_backend_duckdb_recursive import qualified_shape
+
+        return all(
+            qualified_shape(component, plan.roles[component.heads[0]], plan.base)
+            for component in plan.components
+            if any("recursive" in clause.kinds for clause in component.clauses)
+        )
 
     def supports(self, kind, clause):
-        if kind not in {"positive", "negation", "filter", "aggregate"}:
+        if kind not in {"positive", "negation", "filter", "aggregate", "recursive"}:
             return False
         rule = clause.rule
         if not isinstance(rule, dict) or not isinstance(rule.get("body"), list) or not rule["body"]:
@@ -110,6 +119,7 @@ class _Session:
     def __init__(self, base, derived):
         import duckdb
 
+        self.base = base
         self.connection = duckdb.connect(":memory:", config={
             "enable_external_access": "false",
             "autoload_known_extensions": "false",
@@ -252,17 +262,29 @@ class _Session:
             if operator not in {"=", "!=", "<", "<=", ">", ">="}:
                 _refuse("unsupported-feature")
             expressions = []
+            primitives = []
             for term in (left, right):
                 variable = _variable(term)
                 if variable is not None:
-                    if variable not in variables or variable_types[variable] != "Integer":
+                    if variable not in variables:
                         _refuse("unsupported-feature")
+                    primitive = variable_types[variable]
                     expressions.append(variables[variable])
                 elif type(term) is int and _MIN_INT <= term <= _MAX_INT:
+                    primitive = "Integer"
                     expressions.append("?")
+                    parameters.append(term)
+                elif type(term) is str and _cell(term, "String"):
+                    primitive = "String"
+                    expressions.append('? COLLATE "binary"')
                     parameters.append(term)
                 else:
                     _refuse("unsupported-feature")
+                primitives.append(primitive)
+            if (primitives[0] != primitives[1]
+                    or primitives[0] not in {"Integer", "String"}
+                    or (primitives[0] == "String" and operator not in {"=", "!="})):
+                _refuse("unsupported-feature")
             predicates.append(f"{expressions[0]} {operator} {expressions[1]}")
 
         projection = []
@@ -454,6 +476,23 @@ class _Session:
                 rows.append(projected)
         return rows, None
 
+    def _collect_head(self, table, roles, max_rows, produced):
+        cursor = self.connection.execute(
+            f"SELECT DISTINCT * FROM {table} LIMIT {max_rows + 1}"
+        )
+        used_cells = sum(len(row) for group in produced.values() for row in group)
+        cell_rows = (MAX_RETURNED_CELLS - used_cells) // len(roles)
+        rows = cursor.fetchmany(min(max_rows, cell_rows) + 1)
+        if len(rows) > cell_rows:
+            _refuse("resource-limit")
+        for row in rows:
+            if len(row) != len(roles) or any(
+                not _cell(value, primitive)
+                for value, (_role, primitive) in zip(row, roles, strict=True)
+            ):
+                _refuse("malformed-result")
+        return [list(row) for row in rows]
+
     def run(self, plan, max_rows):
         if type(max_rows) is not int or max_rows < 0 or max_rows > 10_000:
             _refuse("resource-limit")
@@ -498,6 +537,15 @@ class _Session:
             if failed_dependency is not None:
                 unavailable[head] = unavailable[failed_dependency]
                 produced[head] = []
+                continue
+            if any("recursive" in clause.kinds for clause in component.clauses):
+                from gnd.derivation_backend_duckdb_recursive import execute_recursive
+
+                table, work = execute_recursive(
+                    self, component, roles, work, _TYPES, _column
+                )
+                self._derived_tables.append((head, table))
+                produced[head] = self._collect_head(table, roles, max_rows, produced)
                 continue
             queries = [self._compile_clause(clause, roles) for clause in component.clauses]
             if any(isinstance(query, (_AggregateQuery, _TermQuery)) for query in queries) and (
@@ -550,20 +598,6 @@ class _Session:
                 )
             self.roles[head] = (table, roles)
             self._derived_tables.append((head, table))
-            cursor = self.connection.execute(
-                f"SELECT DISTINCT * FROM {table} LIMIT {max_rows + 1}"
-            )
-            used_cells = sum(len(row) for group in produced.values() for row in group)
-            cell_rows = (MAX_RETURNED_CELLS - used_cells) // len(roles)
-            rows = cursor.fetchmany(min(max_rows, cell_rows) + 1)
-            if len(rows) > cell_rows:
-                _refuse("resource-limit")
-            for row in rows:
-                if len(row) != len(roles) or any(
-                    not _cell(value, primitive)
-                    for value, (_role, primitive) in zip(row, roles, strict=True)
-                ):
-                    _refuse("malformed-result")
-            produced[head] = [list(row) for row in rows]
+            produced[head] = self._collect_head(table, roles, max_rows, produced)
         return {"relations": produced, "intermediate_rows": work,
                 "unavailable": unavailable}

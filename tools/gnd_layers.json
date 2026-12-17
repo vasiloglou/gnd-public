@@ -1294,6 +1294,9 @@
     },
     "gnd.derivation_backend_duckdb_numeric": {
       "layer": "checking"
+    },
+    "gnd.derivation_backend_duckdb_recursive": {
+      "layer": "checking"
     }
   },
   "schema_version": 1

@@ -1302,3 +1302,381 @@ def test_c2_private_prepared_matches_independent_answers(tmp_path, monkeypatch):
         native_rows = {tuple(row[role] for role in roles) for row in actual["rows"]}
         python_rows = {tuple(row[role] for role in roles) for row in expected["rows"]}
         assert native_rows == python_rows == hand[head]
+
+
+def _closure_plan(base, *, reverse=False, higher=False):
+    seed = {"body": [_atom("edge", left="$a", right="$b")],
+            "head": {"left": "$a", "right": "$b"}}
+    atoms = [_atom("reach", left="$a", right="$m"),
+             _atom("edge", left="$m", right="$b")]
+    step = {"body": atoms[::-1] if reverse else atoms,
+            "head": {"left": "$a", "right": "$b"}}
+    component = Component(("reach",), (
+        Clause("reach", 0, ("positive", "recursive"), seed, seed),
+        Clause("reach", 1, ("positive", "recursive"), step, step),
+    ))
+    if not higher:
+        return _plan(component, base=base)
+    visible = _component("visible", _clause(
+        "visible", 0, (_atom("reach", left="$x", right="$y"),),
+        negative=(_atom("blocked", left="$x", right="$y"),),
+    ))
+    return _plan(component, visible, base=base)
+
+
+@pytest.mark.derivation_oracle
+def test_c3_native_diamond_cycle_empty_and_negative_stratum():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    cases = (
+        ((("a", "b"), ("a", "c"), ("b", "d"), ("c", "d")),
+         {("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"), ("a", "d")}),
+        ((("a", "b"), ("b", "a")),
+         {("a", "b"), ("b", "a"), ("a", "a"), ("b", "b")}),
+        ((), set()),
+    )
+    for edges, hand in cases:
+        base = {"edge": _relation("edge", edges + edges),
+                "isolated": _TypedRelation("isolated", (("node", "String"),), (("z",),)),
+                "blocked": _relation("blocked", (("a", "d"),))}
+        for reverse in (False, True):
+            plan = _closure_plan(base, reverse=reverse, higher=True)
+            check_support(DuckDBAdapter(), plan, "duckdb")
+            session = DuckDBAdapter().prepare(base, {"reach", "visible"})
+            try:
+                payload = session.run(plan, 1000)
+                decoded = validate_output(payload, plan, "duckdb")
+                assert set(decoded["reach"].rows) == hand
+                assert len(decoded["reach"].rows) == len(hand)
+                assert set(decoded["visible"].rows) == hand - {("a", "d")}
+                assert all("z" not in row for row in decoded["reach"].rows)
+            finally:
+                session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_c3_recursive_budget_rejects_prefix_and_unsupported_shape(monkeypatch):
+    import gnd.derivation_backend_duckdb_recursive as recursion
+
+    base = {"edge": _relation("edge", (
+        ("a", "b"), ("b", "c"), ("c", "d"),
+    ))}
+    plan = _closure_plan(base)
+    monkeypatch.setattr(recursion, "MAX_RECURSIVE_ITERATIONS", 1)
+    session = DuckDBAdapter().prepare(base, {"reach"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "resource-limit"
+        assert "reach" not in session.roles
+    finally:
+        session.close()
+    monkeypatch.setattr(recursion, "MAX_INTERMEDIATE_ROWS", 4)
+    session = DuckDBAdapter().prepare(base, {"reach"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "resource-limit"
+        assert "reach" not in session.roles
+    finally:
+        session.close()
+    bad_rule = {"body": [_atom("reach", left="$a", right="$b")],
+                "head": {"left": "$a", "right": "$b"}}
+    bad = _plan(Component(("reach",), (
+        Clause("reach", 0, ("positive", "recursive"), bad_rule, bad_rule),
+    )), base=base)
+    with pytest.raises(BackendRefused) as error:
+        check_support(DuckDBAdapter(), bad, "duckdb")
+    assert error.value.reason == "unsupported-feature"
+
+
+@pytest.mark.derivation_oracle
+def test_c3_public_recursive_matches_hand_and_python(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    population_doc = corpus.population_document(6200)
+    model = tmp_path / "combined.orm.json"
+    population = tmp_path / "population.json"
+    model.write_bytes(corpus.encoded(corpus.model_document(["q_recursive_00"])))
+    population.write_bytes(corpus.encoded(population_doc))
+    expected = corpus.expected_answers(population_doc)
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population) as reference:
+        python = reference.evaluate(fact_types=["q_recursive_00"])
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        actual = native.evaluate(fact_types=["q_recursive_00"])
+    corpus.compare(actual, ["q_recursive_00"], expected)
+    assert {tuple(row.values()) for row in actual[0]["rows"]} == {
+        (f"n{start:02d}", f"n{end:02d}")
+        for start in range(5) for end in range(start + 1, 6)
+    }
+    assert {tuple(row.items()) for row in actual[0]["rows"]} == {
+        tuple(row.items()) for row in python[0]["rows"]
+    }
+
+
+def test_c3_optional_runtime_and_public_head_limit(monkeypatch, tmp_path):
+    import sys
+
+    from gnd.derivation_backends import resolve
+
+    monkeypatch.setitem(sys.modules, "duckdb", None)
+    assert not DuckDBAdapter().runtime_available()
+    monkeypatch.delitem(sys.modules, "duckdb")
+    class WrongVersion:
+        __version__ = "1.5.4"
+
+    monkeypatch.setitem(sys.modules, "duckdb", WrongVersion())
+    assert not DuckDBAdapter().runtime_available()
+    monkeypatch.delitem(sys.modules, "duckdb")
+    with pytest.raises(BackendRefused) as error:
+        resolve("duckdb")
+    assert error.value.reason == "unqualified-backend"
+    model, population = _pair(tmp_path)
+    with api.prepare_derivations(model, population) as snapshot, pytest.raises(
+        ValueError, match="64"
+    ):
+        snapshot.evaluate(fact_types=["active"] * 65)
+
+
+
+@pytest.mark.derivation_oracle
+def test_c3_typed_string_filters_and_integer_control():
+    base = {
+        "pair": _relation("pair", (("A", "a"), ("a", "a"), ("é\n", "quote'\n"))),
+        "number": _TypedRelation("number", (("value", "Integer"),), ((2,),)),
+    }
+    cases = (
+        ("=", "$x", "é\n", {("é\n", "quote'\n")}),
+        ("=", "é\n", "$x", {("é\n", "quote'\n")}),
+        ("!=", "$x", "$y", {("A", "a"), ("é\n", "quote'\n")}),
+        ("=", "$x", "$y", {("a", "a")}),
+        ("=", "$y", "quote'\n", {("é\n", "quote'\n")}),
+    )
+    for operator, left, right, hand in cases:
+        clause = _clause("answer", 0, (_atom("pair", left="$x", right="$y"),),
+                         where=({"left": left, "operator": operator, "right": right},))
+        session = DuckDBAdapter().prepare(base, {"answer"})
+        try:
+            rows = session.run(_plan(_component("answer", clause), base=base), 1000)[
+                "relations"
+            ]["answer"]
+            assert {tuple(row) for row in rows} == hand
+        finally:
+            session.close()
+    integer = _clause(
+        "answer", 0, (_atom("pair", left="$x", right="$y"),
+                      _atom("number", value="$n")),
+        where=({"left": "$n", "operator": ">", "right": 1},),
+    )
+    session = DuckDBAdapter().prepare(base, {"answer"})
+    try:
+        rows = session.run(_plan(_component("answer", integer), base=base), 1000)[
+            "relations"
+        ]["answer"]
+        assert {tuple(row) for row in rows} == set(base["pair"].rows)
+    finally:
+        session.close()
+    for comparison in (
+        {"left": "$x", "operator": "=", "right": 2},
+        {"left": "$x", "operator": "=", "right": "$n"},
+        {"left": "$x", "operator": "<", "right": "$y"},
+    ):
+        clause = _clause(
+            "answer", 0, (_atom("pair", left="$x", right="$y"),
+                          _atom("number", value="$n")),
+            where=(comparison,),
+        )
+        session = DuckDBAdapter().prepare(base, {"answer"})
+        try:
+            with pytest.raises(BackendRefused) as error:
+                session.run(_plan(_component("answer", clause), base=base), 1000)
+            assert error.value.reason == "unsupported-feature"
+        finally:
+            session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_c3_recursive_cleanup_reuse_empty_predicates_and_seed_budget(monkeypatch):
+    import gnd.derivation_backend_duckdb_recursive as recursion
+
+    base = {"edge": _relation("edge", (("a", "b"), ("b", "c"), ("c", "d")))}
+    original = recursion.MAX_INTERMEDIATE_ROWS
+    plan = _closure_plan(base)
+    session = DuckDBAdapter().prepare(base, {"reach"})
+    try:
+        monkeypatch.setattr(recursion, "MAX_INTERMEDIATE_ROWS", 4)
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "resource-limit"
+        assert "reach" not in session.roles
+        monkeypatch.setattr(recursion, "MAX_INTERMEDIATE_ROWS", original)
+        assert {tuple(row) for row in session.run(plan, 1000)["relations"]["reach"]} == {
+            ("a", "b"), ("b", "c"), ("c", "d"),
+            ("a", "c"), ("b", "d"), ("a", "d"),
+        }
+        session.reset()
+        clauses = tuple(replace(clause, rule={
+            **clause.rule, "where": [], "negate": [],
+        }) for clause in plan.components[0].clauses)
+        empty_plan = replace(plan, components=(replace(plan.components[0],
+                                                       clauses=clauses),))
+        check_support(DuckDBAdapter(), empty_plan, "duckdb")
+        assert len(session.run(empty_plan, 1000)["relations"]["reach"]) == 6
+        session.reset()
+        monkeypatch.setattr(recursion, "MAX_INTERMEDIATE_ROWS", 2)
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "resource-limit"
+        assert "reach" not in session.roles
+    finally:
+        session.close()
+    nonempty = replace(clauses[1], rule={
+        **clauses[1].rule,
+        "where": [{"left": "$a", "operator": "=", "right": "a"}],
+    })
+    bad = replace(empty_plan, components=(replace(empty_plan.components[0],
+                                                  clauses=(clauses[0], nonempty)),))
+    with pytest.raises(BackendRefused) as error:
+        check_support(DuckDBAdapter(), bad, "duckdb")
+    assert error.value.reason == "unsupported-feature"
+
+
+@pytest.mark.derivation_oracle
+def test_c3_recursive_edge_admission_reverse_clauses_and_two_heads():
+    base = {"edge": _relation("edge", (("a", "b"), ("b", "c")))}
+    first = _closure_plan(base).components[0]
+    reversed_first = replace(first, clauses=first.clauses[::-1])
+    second_rules = []
+    for clause in first.clauses:
+        rule = json.loads(json.dumps(clause.rule))
+        for atom in rule["body"]:
+            if atom["fact_type"] == "reach":
+                atom["fact_type"] = "reach2"
+        second_rules.append(Clause("reach2", clause.index, clause.kinds, rule, rule))
+    second = Component(("reach2",), tuple(second_rules))
+    plan = Plan(("reach", "reach2"), (reversed_first, second),
+                {"reach": ROLES, "reach2": ROLES}, base)
+    check_support(DuckDBAdapter(), plan, "duckdb")
+    session = DuckDBAdapter().prepare(base, {"reach", "reach2"})
+    try:
+        result = session.run(plan, 1000)
+        for head in plan.heads:
+            assert {tuple(row) for row in result["relations"][head]} == {
+                ("a", "b"), ("b", "c"), ("a", "c"),
+            }
+    finally:
+        session.close()
+    for edge in (
+        _relation("edge", (("a", "b"),), covered=False),
+        _TypedRelation("edge", (("left", "Integer"), ("right", "Integer")),
+                       ((1, 2),)),
+    ):
+        with pytest.raises(BackendRefused) as error:
+            check_support(DuckDBAdapter(), _closure_plan({"edge": edge}), "duckdb")
+        assert error.value.reason == "unsupported-feature"
+
+
+@pytest.mark.derivation_oracle
+def test_c3_public_recursive_protection_precedes_output_limit(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    model_doc = corpus.model_document(["q_recursive_00"])
+    edge = next(item for item in model_doc["fact_types"] if item["id"] == "edge")
+    edge["roles"][0]["redact"] = True
+    model = tmp_path / "protected.orm.json"
+    population = tmp_path / "population.json"
+    model.write_bytes(corpus.encoded(model_doc))
+    population.write_bytes(corpus.encoded(corpus.population_document(6200)))
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as snapshot:
+        assert snapshot.evaluate(fact_types=["q_recursive_00"], max_rows=0) == [
+            {"fact_type": "q_recursive_00", "status": "protected"}
+        ]
+
+
+@pytest.mark.derivation_oracle
+def test_c3_public_typed_string_filters_match_hand_and_python(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    names = ["q_join_03", "q_join_06", "q_join_09", "q_filter_00"]
+    population_doc = corpus.population_document(6200)
+    model = tmp_path / "typed.orm.json"
+    population = tmp_path / "population.json"
+    model.write_bytes(corpus.encoded(corpus.model_document(names)))
+    population.write_bytes(corpus.encoded(population_doc))
+    expected = corpus.expected_answers(population_doc)
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population) as reference:
+        python = reference.evaluate(fact_types=names)
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        actual = native.evaluate(fact_types=names)
+    assert all(item["status"] == "complete" for item in actual)
+    corpus.compare(actual, names, expected)
+    assert corpus.answer_digest(actual) == corpus.answer_digest(python)
+
+
+@pytest.mark.derivation_oracle
+def test_c3_measurement_helpers_preserve_all_outcomes(monkeypatch):
+    from tools import measure_duckdb_derivations as measure
+
+    class Snapshot:
+        def __init__(self):
+            self.names = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_arguments):
+            return None
+
+        def evaluate_result(self, *, fact_types, max_rows):
+            assert max_rows == 10000
+            self.names = fact_types
+            if len(fact_types) > 1:
+                return {"status": "refused", "reason": "resource-limit"}
+            return {"status": "ok", "extensions": [
+                {"fact_type": fact_types[0], "status": "complete", "rows": []}
+            ]}
+
+    monkeypatch.setattr(measure.api, "prepare_derivations",
+                        lambda *_args, **_kwargs: Snapshot())
+    outcomes = measure._evaluate("model", "population", ["one", "two", "three"])
+    assert [item["fact_type"] for item in outcomes] == ["one", "two", "three"]
+    assert all(item["status"] == "complete" for item in outcomes)
+    assert measure._evaluate("model", "population", []) == []
+    monkeypatch.setattr(measure, "_timed",
+                        lambda _snapshot, names, **_kwargs: ([
+                            {"fact_type": name, "status": "complete", "rows": []}
+                            for name in names
+                        ], float(len(names))))
+    monkeypatch.setattr(measure, "_cumulative_rss", lambda _snapshot: (1234, 2))
+    monkeypatch.setattr(measure, "_rss", lambda: 5678)
+    monkeypatch.setattr(measure.corpus, "compare", lambda *_args: None)
+    sample = measure._arm(
+        "duckdb_warm_batch", "model", "population", ["one"], {}, Snapshot()
+    )
+    assert sample["stages_seconds"]["evaluate"] == 1.0
+    assert sample["process_count"] == 2
+    assert sample["cumulative_rss_sample_bytes"] == 1234
+    _, crossover = measure._crossover("model", "population", ["one"], Snapshot())
+    assert crossover == "none measured"
+
+
+@pytest.mark.derivation_oracle
+def test_benchmark():
+    """Bounded benchmark smoke; full small and large runs use the separate CLI."""
+    import hashlib
+    from pathlib import Path
+
+    from tools import measure_prepared_derivations as corpus
+    from tools.measure_duckdb_derivations import GENERATOR_SHA256, _group_setup_probe
+
+    assert hashlib.sha256(Path(corpus.__file__).read_bytes()).hexdigest() == GENERATOR_SHA256
+    assert len(corpus.heads()) == 200
+    assert len(corpus.timed_heads()) == 20
+    assert len(corpus.population_document(6200)["facts"]) == 73
+    samples = _group_setup_probe()
+    assert [row["groups"] for row in samples] == [1, 10, 100]
+    assert all(row["seconds"] >= 0 for row in samples)

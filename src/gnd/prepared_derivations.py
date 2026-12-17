@@ -61,9 +61,14 @@ class PreparedDerivations:
         self._lock = Lock()
         self._closed = False
         self._session = None
+        self._snapshot_base = self._base
         if getattr(adapter, "snapshot_session", False):
             from gnd.derivation_backend_process import SnapshotSession
 
+            needed = set().union(*self._dependencies.values()) if self._dependencies else set()
+            self._snapshot_base = {
+                name: relation for name, relation in self._base.items() if name in needed
+            }
             self._session = SnapshotSession()
 
     def __enter__(self):
@@ -91,6 +96,7 @@ class PreparedDerivations:
                     self._session = None
                 self._model = None
                 self._base = None
+                self._snapshot_base = None
                 self._affected = frozenset()
                 self._dependencies = None
                 self._index = None
@@ -168,7 +174,7 @@ class PreparedDerivations:
                 self._adapter, self._model, self._index, self._dependencies,
                 heads, base, self._documents, self._backend,
                 _calculate_prepared_relations, session=self._session,
-                snapshot_base=self._base, max_rows=max_rows,
+                snapshot_base=self._snapshot_base, max_rows=max_rows,
             )
             unavailable = {head: failure
                            for head, failure in getattr(relations, "unavailable", {}).items()

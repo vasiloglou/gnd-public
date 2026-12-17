@@ -499,8 +499,9 @@ Private DuckDB SQL implementation for the bounded nonrecursive derivation fragme
 | --- | --- | --- | --- |
 | `DuckDBAdapter` | class | 68 | Explicitly injected adapter. Importing this module never opens DuckDB. |
 | `DuckDBAdapter.runtime_available(self)` | method | 74 | (no docstring) |
-| `DuckDBAdapter.supports(self, kind, clause)` | method | 81 | (no docstring) |
-| `DuckDBAdapter.prepare(self, base, derived)` | method | 105 | (no docstring) |
+| `DuckDBAdapter.supports_plan(self, plan)` | method | 81 | (no docstring) |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 90 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 114 | (no docstring) |
 
 ## gnd.derivation_backend_duckdb_numeric — `src/gnd/derivation_backend_duckdb_numeric.py`
 Components: check.derivation_duckdb
@@ -515,6 +516,15 @@ Exact numeric policy for the private DuckDB derivation worker.
 | `fold(function, primitive, values)` | function | 125 | Fold canonical SQL DISTINCT contributions in the reference token order. |
 | `project(rule, roles, binding)` | function | 167 | Apply post-aggregate filters, then materialize the declared head. |
 | `native_fold(connection, function, primitive, values)` | function | 194 | Prove a scaled HUGEINT aggregation, then obtain its value from DuckDB. |
+
+## gnd.derivation_backend_duckdb_recursive — `src/gnd/derivation_backend_duckdb_recursive.py`
+Components: check.derivation_duckdb
+Bounded SQL fixpoint for one binary linear transitive closure.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `qualified_shape(component, roles, base)` | function | 26 | Accept only one binary linear closure over one binary asserted edge. |
+| `execute_recursive(session, component, roles, work, sql_types, column)` | function | 98 | Grow deltas in SQL and publish only after a complete fixpoint. |
 
 ## gnd.derivation_backend_process — `src/gnd/derivation_backend_process.py`
 Components: check.prepared_derivations
@@ -542,8 +552,8 @@ Closed derivation backend selection, typed plans and result validation.
 | `resolve(backend) -> Any` | function | 70 | (no docstring) |
 | `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 100 | Select complete SCCs in dependency order and retain every original clause. |
 | `check_support(adapter, plan, backend) -> None` | function | 125 | (no docstring) |
-| `check_compile_budget(plan, backend) -> None` | function | 146 | (no docstring) |
-| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 164 | Validate the entire private output before any public projection. |
+| `check_compile_budget(plan, backend) -> None` | function | 153 | (no docstring) |
+| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 171 | Validate the entire private output before any public projection. |
 
 ## gnd.diff — `src/gnd/diff.py`
 Components: model.diff
@@ -1061,10 +1071,10 @@ One privately owned model and population evaluation snapshot.
 | --- | --- | --- | --- |
 | `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
 | `PreparedDerivations` | class | 46 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 82 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 121 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 129 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 203 | Open two paths once. The population bound never raises the model cap. |
+| `PreparedDerivations.close(self)` | method | 87 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 127 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 135 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 209 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

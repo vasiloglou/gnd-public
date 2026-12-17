@@ -1,0 +1,55 @@
+F..FFF....F                                                              [100%]
+=================================== FAILURES ===================================
+___________________ test_native_two_batches_claims_and_empty ___________________
+tests/test_pyrel_derivations.py:102: in test_native_two_batches_claims_and_empty
+    assert first == _expected(("a", "b"))
+E   AssertionError: assert {'backend': '...tensions': []} == {'backend': '...'id': 'b'}]}]}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'reason': 'timeout'} != {'reason': None}
+E     {'status': 'refused'} != {'status': 'ok'}
+E     {'extensions': []} != {'extensions': [{'fact_type': 'active', 'status': 'complete', 'rows': [{'id': 'a'}, {'id': 'b'}]}, {'fact_type': 'upstream', 'status': 'complete', 'rows': [{'id': 'a'}, {'id': 'b'}]}]}
+E     Use -v to get more diff
+____________ test_native_mandatory_nonrecursive_fragment[populated] ____________
+tests/test_pyrel_derivations.py:753: in test_native_mandatory_nonrecursive_fragment
+    for item in _native_and_python(model, population, heads, monkeypatch)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_pyrel_derivations.py:738: in _native_and_python
+    assert native["status"] == "ok", native
+E   AssertionError: {'backend': 'pyrel', 'status': 'refused', 'reason': 'timeout', 'extensions': []}
+E   assert 'refused' == 'ok'
+E
+E     - ok
+E     + refused
+___________ test_native_mandatory_nonrecursive_fragment[empty-typed] ___________
+tests/test_pyrel_derivations.py:753: in test_native_mandatory_nonrecursive_fragment
+    for item in _native_and_python(model, population, heads, monkeypatch)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_pyrel_derivations.py:738: in _native_and_python
+    assert native["status"] == "ok", native
+E   AssertionError: {'backend': 'pyrel', 'status': 'refused', 'reason': 'timeout', 'extensions': []}
+E   assert 'refused' == 'ok'
+E
+E     - ok
+E     + refused
+__________ test_native_linear_transitive_closure[four-edge-four-hop] ___________
+tests/test_pyrel_derivations.py:782: in test_native_linear_transitive_closure
+    actual = _native_and_python(model, population, ["reach"], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_pyrel_derivations.py:738: in _native_and_python
+    assert native["status"] == "ok", native
+E   AssertionError: {'backend': 'pyrel', 'status': 'refused', 'reason': 'timeout', 'extensions': []}
+E   assert 'refused' == 'ok'
+E
+E     - ok
+E     + refused
+________________________________ test_benchmark ________________________________
+tests/test_pyrel_derivations.py:900: in test_benchmark
+    assert result["status"] == "ok", result
+E   AssertionError: {'backend': 'pyrel', 'status': 'refused', 'reason': 'timeout', 'extensions': []}
+E   assert 'refused' == 'ok'
+E
+E     - ok
+E     + refused
+5 failed, 6 passed, 57 deselected in 63.95s (0:01:03)

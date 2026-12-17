@@ -1,0 +1,115 @@
+{
+  "plan_sha256": "7267d70f6edcfeaea4423874c90ec89edb61bfe5f85d2136dd92ff17f51d8a91",
+  "revision": "d975034a5ea277739f0f83665e10a65d58a6eded",
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/001-plan-gate.md",
+      "commit": "314f949759e7e71d048242f5a4a84c7356b8769f",
+      "sha256": "8aa53d1076fd004dd94c6cf94a3839f46742da8f0503ba20827e52841b6c8b0f",
+      "bound": 8,
+      "later_changed": [],
+      "questions": [
+        "Record measured capabilities and omissions at close. Preserve the series open questions and the shared writer constraint."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/002-phase-1.md",
+      "commit": "4298fe42a75c4098d680fccf07dced2671665224",
+      "sha256": "9f759a35ac1124e29ba267fb5de4f3cbf61da2db296e4ae2648c75ed65c17fdb",
+      "bound": 37,
+      "later_changed": [
+        "dev/components/COMPONENTS.md",
+        "dev/components/modules/_root.md",
+        "docs/reference/pyrel-derivations.md",
+        "src/gnd/derivation_backend_pyrel.py",
+        "src/gnd/derivation_backend_pyrel_worker.py",
+        "tests/support/pyrel_application_successors.py",
+        "tests/test_pyrel_derivations.py"
+      ],
+      "questions": [
+        "C2 owns the full capability matrix and benchmark. Four valid reviews remain mandatory at close."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/pyrel-derivations/003-phase-2.md",
+      "commit": "d975034a5ea277739f0f83665e10a65d58a6eded",
+      "sha256": "e80c13b7845cdef9a6d50395f0fe55a74e560de72dd18722bd6db5531e32d54b",
+      "bound": 40,
+      "later_changed": [],
+      "questions": [
+        "Cold-start sensitivity remains a deployment limitation. Keep one isolated worker per batch and require four valid reviewers for closure."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "exit": 0,
+      "output": "11 passed, 57 deselected in 38.71s",
+      "host": "beast-3"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_pyrel_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 5.16s",
+      "host": "beast-3"
+    },
+    {
+      "command": "uv run pytest -q tests/test_pyrel_derivations.py tests/test_pyrel_rules_derivations.py tests/test_pyrel_derivation_contract.py tests/test_public_pyrel_derivation_isolation.py tests/test_pyrel_export_boundaries.py --tb=short",
+      "exit": 0,
+      "output": "156 passed, 65 deselected in 15.11s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 32.51s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "575 passed, 12 deselected in 402.78s (0:06:42)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 838.76s (0:13:58)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against origin/main (b6a9f88): 83 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base b6a9f881 --strict",
+      "exit": 0,
+      "output": "changed against b6a9f881 (b6a9f88): 83 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 254.17s (0:04:14)"
+    }
+  ],
+  "local_failures": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "exit": 1,
+      "output": "5 failed, 6 passed, 57 deselected in 63.95s (0:01:03)"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_pyrel_derivations.py::test_benchmark --tb=short",
+      "exit": 1,
+      "output": "1 failed in 5.85s"
+    }
+  ]
+}

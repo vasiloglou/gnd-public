@@ -1,0 +1,13 @@
+F
+=================================== FAILURES ===================================
+________________________________ test_benchmark ________________________________
+tests/test_pyrel_derivations.py:900: in test_benchmark
+    assert result["status"] == "ok", result
+E   AssertionError: {'backend': 'pyrel', 'status': 'refused', 'reason': 'timeout', 'extensions': []}
+E   assert 'refused' == 'ok'
+E
+E     - ok
+E     + refused
+=========================== short test summary info ============================
+FAILED tests/test_pyrel_derivations.py::test_benchmark - AssertionError: {'ba...
+1 failed in 5.85s

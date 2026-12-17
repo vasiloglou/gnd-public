@@ -1,0 +1,4 @@
+note: main (c8223fc) is 201 commit(s) behind origin/main (b6a9f88): comparing with origin/main
+capability: src/gnd/derivation_backend_pyrel.py:compile_projection matches conformance.report / src/gnd/conformance/report.py:build_conformance_payload (builder, closed, rule). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_pyrel.py:execute_projection matches assurance.inheritance / src/gnd/assurance/inheritance.py:validate_result (result, run, validate). Record reuse/adapt/reject.
+changed against origin/main (b6a9f88): 83 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

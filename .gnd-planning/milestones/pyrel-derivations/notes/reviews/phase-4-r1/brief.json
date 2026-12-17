@@ -1,0 +1,105 @@
+{
+  "base": "f59634ca237da46306cc9759f716f8a2a2360000",
+  "base_commit": "f59634ca237da46306cc9759f716f8a2a2360000",
+  "claims": [
+    "Try to refute the repair. For each added branch, regex, split or slice consider a legal missing input. Return concise numbered findings with severity, path and line, input, expected and actual or predicted result. Mark evidence limits. Stay under 550 words and finish with exactly one required VERDICT line."
+  ],
+  "created": "2026-12-17T14:06:43.487563+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "638b5b7c8ffd996302d8fd3961debc176b9aa86d2fbfb5dd22f82ad5279ad4b2"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/evidence/phase-4/repair/results.md",
+      "sha256": "f7680990494e2775c8129cea5c1d76ffdfb16d50be740032913ace53d89efe46"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/evidence/phase-5/repair/results.md",
+      "sha256": "4826d75ca9f8aca9a116de8c8b78d41229fe5d8fa1887483f358cd32be098c7d"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-4-gate.md",
+      "sha256": "d93ff759470fac0ceaa1adb504a354d5482f432cfeb5dcc269cdf58e3e206fbc"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-4-spec.md",
+      "sha256": "82db046546f3513c25fa5f5977f8837b788e21e432334b95a0110df8d4b38007"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-5-gate.md",
+      "sha256": "99e686ce66ac72005ec1741c9e4d942521f4a32b7e4ed7c46f79a2b7abcd73fa"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-5-spec.md",
+      "sha256": "44f7ae423a6fee099368a2adb5fece259560c0ae665f86e2c2adf6a15be30bca"
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "sha256": "0c60b45cdb647610945cbeebd397af7f0a00736c0d39e63a4e54b84b317f02a7"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "d31e17c5d7e42d20478a4fd3de485184e3592cd26f1d35c723066c6f33f6eec7"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel.py",
+      "sha256": "8c2314539ff0c9aaaac57bfb99f525f6c88c94dd1170590923e8ef65a6c70a95"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel_worker.py",
+      "sha256": "0f53736ada28674ada57351350e4a696569e24f1addf96acf9fd211f26043df1"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-4/dynamic-query-successor.json",
+      "sha256": "a86c3adce2a5fabb2c1292c5bd9b41ea12b342da0275fd90b104f99c73718085"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-5/dynamic-query-successor.json",
+      "sha256": "49bdf86ec7fe6f50464bd0b55cbf689a2a94f2a6518ac4c4d5e98e9c0c08b2f4"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "07c3d961e013f45c4a473857ee6857145b634973ef051d67bae707947bf79c7c"
+    },
+    {
+      "path": "tests/test_pyrel_derivations.py",
+      "sha256": "8add58b8a20db0a7f4174864583a1d30d226faebe8891f7d0c2fb7c8893ba325"
+    },
+    {
+      "path": "tools/measure_pyrel_derivations.py",
+      "sha256": "27991141254e0fa67800a7e7752a72ad3d9418f6d812d755b49a13341813b347"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md",
+      "sha256": "7267d70f6edcfeaea4423874c90ec89edb61bfe5f85d2136dd92ff17f51d8a91"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "f1df2112d105a268156e8d891a19e5200f5675356bc4be40b9538ae70fa96ce2"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "8488ac4f85c502c4efdb336b2550116e997ad2644d83e9ec163e133b8baa95de"
+    }
+  ],
+  "head": "99cc06a52b036135aefd1a0144b96adb84858bc6",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-4/repair/large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-4/repair/small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-4/repair/verification.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-5/repair/large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-5/repair/small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/pyrel-derivations/evidence/phase-5/repair/verification.json is a measurement or verification ledger. See the committed results summary.",
+    "dev/components/COMPONENTS.md is provided as the generated inventory diff.",
+    "dev/components/graph.md is provided as the generated inventory diff.",
+    "dev/components/modules/_root.md is provided as the generated inventory diff."
+  ],
+  "pr": null,
+  "question": "Does the cumulative PyRel diff from the phase 4 base through the final phase 5 candidate meet the phase 4 obligations? Distinguish earlier failed attempts from unresolved defects on the final revision. Focus on phase 4 grouped selection identity, process supervision, deadline, output and cleanup on the final version. Review code and tests statically. Do not execute commands. Performance measurements are historical observations. The close panel is separate.",
+  "subject": "phase",
+  "version": 1
+}

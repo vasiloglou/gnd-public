@@ -403,6 +403,15 @@ Execute the frozen application corpus through public standalone PyRel exports.
 | `measure(mode, python, stage) -> dict` | function | 173 | (no docstring) |
 | `main() -> int` | function | 266 | (no docstring) |
 
+## tools.measure_souffle_derivations — `tools/measure_souffle_derivations.py`
+Components: unassigned
+Measure the private verified Soufflé bridge on the frozen prepared corpus.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `run(scale, output, *, smoke) -> dict` | function | 41 | (no docstring) |
+| `main(argv)` | function | 230 | (no docstring) |
+
 ## tools.measure_transition_cost — `tools/measure_transition_cost.py`
 Components: unassigned
 Measure GND's counted work, report parity and wall time on the issue #24 workload.

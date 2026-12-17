@@ -430,11 +430,11 @@ Explicit bounded foreign execution and independent positive-proof replay.
 | `decode(text, primitive)` | function | 236 | (no docstring) |
 | `context(verified)` | function | 257 | (no docstring) |
 | `extensions(verified, outputs, limits, *, strict_rows, deadline)` | function | 275 | (no docstring) |
-| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows)` | function | 356 | (no docstring) |
-| `FalseProof` | class(ValueError) | 399 | (no docstring) |
-| `UnknownProof` | class(ValueError) | 403 | (no docstring) |
-| `map_proof(document, target, verified)` | function | 407 | (no docstring) |
-| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 549 | (no docstring) |
+| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows, timings)` | function | 356 | (no docstring) |
+| `FalseProof` | class(ValueError) | 408 | (no docstring) |
+| `UnknownProof` | class(ValueError) | 412 | (no docstring) |
+| `map_proof(document, target, verified)` | function | 416 | (no docstring) |
+| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 558 | (no docstring) |
 
 ## gnd.export.souffle_types — `src/gnd/export/souffle_types.py`
 Components: export.souffle_lowering

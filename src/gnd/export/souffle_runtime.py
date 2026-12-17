@@ -353,7 +353,7 @@ def extensions(verified, outputs, limits, *, strict_rows=False, deadline=None):
     return result
 
 
-def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS, deadline=None, strict_rows=False):
+def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS, deadline=None, strict_rows=False, timings=None):
     result = {
         "version": 1,
         "kind": "souffle-run-result",
@@ -370,14 +370,23 @@ def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS, dea
     }
     try:
         checked_limits(limits)
+        stage_start = time.monotonic()
         verified, tool = prepare(bundle_path, executable, limits, deadline=deadline)
+        if timings is not None:
+            timings["verification"] = time.monotonic() - stage_start
         result["counts"] = verified.counts
         if verified.exit_code:
             result.update(exit_code=verified.exit_code, reason=verified.reason)
             return result
+        stage_start = time.monotonic()
         outputs, _, identity, elapsed = invoke(verified, tool, limits, deadline=deadline)
+        if timings is not None:
+            timings["execution"] = time.monotonic() - stage_start
         try:
+            stage_start = time.monotonic()
             values = extensions(verified, outputs, limits, strict_rows=strict_rows, deadline=deadline)
+            if timings is not None:
+                timings["decoding"] = time.monotonic() - stage_start
             if deadline is not None and time.monotonic() >= deadline:
                 raise NativeFailure("tool-timeout")
         except UnicodeError:

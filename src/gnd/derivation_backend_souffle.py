@@ -1,4 +1,4 @@
-"""Private verified Soufflé bridge for complete prepared derivation plans.
+"""Private verified Soufflé bridge for prepared dependency closures.
 
 Registration is deliberately external: the public reserved name stays unavailable
 until a caller explicitly injects this adapter.
@@ -13,6 +13,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from gnd.derivation_backend_souffle_projection import Projection, project, projection_identity
 from gnd.derivation_backends import (
     DEADLINE_SECONDS,
     MAX_INTERMEDIATE_ROWS,
@@ -47,6 +48,10 @@ class PreparedBundle:
     heads: tuple[str, ...]
     roles: dict[str, tuple[tuple[str, str | None], ...]]
     intermediate_rows: int
+    projection: Projection | None = None
+    source: dict | None = None
+    plan: Plan | None = None
+    fit: dict | None = None
 
     def close(self) -> None:
         self.directory.cleanup()
@@ -161,47 +166,35 @@ def _work_bound(plan: Plan) -> int:
     return total
 
 def prepare_bundle(snapshot: dict, plan: Plan, *, limits: SouffleLimits = DEFAULT_LIMITS) -> PreparedBundle:
-    """Render and verify only the complete selected model from retained bytes."""
+    """Render and verify a source-bound selected closure from retained bytes."""
     checked_limits(limits)
     check_compile_budget(plan, _BACKEND)
     if not isinstance(snapshot, dict) or set(snapshot) != {
         "model", "population", "model_format", "population_format"
     }:
         raise BackendRefused(_BACKEND, "malformed-result")
-    model_format = _format(snapshot["model_format"])
-    population_format = _format(snapshot["population_format"])
-    try:
-        model = parse(snapshot["model"], model_format, limits)
-        parsed_population = parse(snapshot["population"], population_format, limits)
-    except Exception as error:
-        raise BackendRefused(_BACKEND, "malformed-result") from error
-    if not isinstance(model, dict):
-        raise BackendRefused(_BACKEND, "malformed-result")
-    fact_types = model.get("fact_types")
-    if not isinstance(fact_types, list):
-        raise BackendRefused(_BACKEND, "malformed-result")
-    derived = {
-        fact["id"] for fact in fact_types
-        if isinstance(fact, dict) and isinstance(fact.get("derivation_rule"), dict)
-    }
-    if (not derived or len(plan.heads) != len(derived)
-            or set(plan.heads) != derived or set(plan.roles) != derived):
+    _format(snapshot["model_format"])
+    _format(snapshot["population_format"])
+    if not plan.heads:
         raise BackendRefused(_BACKEND, "unsupported-closure")
-    if not isinstance(parsed_population, dict):
-        raise BackendRefused(_BACKEND, "malformed-result")
+    projection = project(snapshot, plan, limits)
+    derived = set(plan.heads)
+    if not derived or set(plan.roles) != derived:
+        raise BackendRefused(_BACKEND, "unsupported-closure")
     for roles in (*plan.roles.values(), *(relation.roles for relation in plan.base.values())):
         if any(primitive not in _SUPPORTED for _role, primitive in roles):
             raise BackendRefused(_BACKEND, "unsupported-feature")
     work = _work_bound(plan)
     rendered = render_souffle(
-        snapshot["model"], snapshot["population"],
-        model_format=model_format, candidate_format=population_format, limits=limits,
+        projection.model, projection.population,
+        model_format=projection.model_format,
+        candidate_format=projection.population_format, limits=limits,
     )
     if rendered.exit_code:
         raise _refusal(rendered.exit_code)
     files = rendered.files
-    if (files.get("inputs/model.json") != snapshot["model"]
-            or files.get("inputs/candidate.json") != snapshot["population"]):
+    if (files.get("inputs/model.json") != projection.model
+            or files.get("inputs/candidate.json") != projection.population):
         raise BackendRefused(_BACKEND, "malformed-result")
     symbols = parse(files["symbols.json"], "json", limits)
     relations = symbols.get("relations", ())
@@ -225,7 +218,18 @@ def prepare_bundle(snapshot: dict, plan: Plan, *, limits: SouffleLimits = DEFAUL
         verified = verify_souffle_bundle(path, limits=limits)
         if verified.exit_code or verified.files != files:
             raise BackendRefused(_BACKEND, "malformed-result")
-        return PreparedBundle(private, path, files, plan.heads, plan.roles, work)
+        fit = {
+            "projection_identity": projection.identity,
+            "projected": projection.selected,
+            "input_bytes": len(projection.population),
+            "input_rows": rendered.counts["input_rows"],
+            "encoded_cells": rendered.counts["encoded_cells"],
+            "emission_visits": rendered.counts["emission_visits"],
+            "intermediate_rows": work,
+            "bundle_bytes": sum(map(len, files.values())),
+        }
+        return PreparedBundle(private, path, files, plan.heads, plan.roles, work,
+                              projection, dict(snapshot), plan, fit)
     except BaseException:
         private.cleanup()
         raise
@@ -241,15 +245,24 @@ def execute_bundle(
         deadline = time.monotonic() + min(DEADLINE_SECONDS, limits.native_seconds)
     if time.monotonic() >= deadline:
         raise BackendRefused(_BACKEND, "timeout")
+    if getattr(bundle, "projection", None) is not None:
+        selected = set(bundle.plan.heads) | set(bundle.plan.base)
+        if (projection_identity(bundle.source, selected) != bundle.projection.identity
+                or bundle.files.get("inputs/model.json") != bundle.projection.model
+                or bundle.files.get("inputs/candidate.json") != bundle.projection.population):
+            raise BackendRefused(_BACKEND, "malformed-result")
     verified = verify_souffle_bundle(bundle.path, limits=limits)
     if verified.exit_code or verified.files != bundle.files:
         raise BackendRefused(_BACKEND, "malformed-result")
     if time.monotonic() >= deadline:
         raise BackendRefused(_BACKEND, "timeout")
+    timings = {}
     result = run_souffle(
         bundle.path, executable=executable, limits=limits,
-        deadline=deadline, strict_rows=True,
+        deadline=deadline, strict_rows=True, timings=timings,
     )
+    if getattr(bundle, "fit", None) is not None:
+        bundle.fit["runtime_seconds"] = timings
     if result["exit_code"]:
         reason = result["reason"]
         if reason in {"tool-timeout"}:

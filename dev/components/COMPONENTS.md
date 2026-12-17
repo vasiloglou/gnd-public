@@ -1834,7 +1834,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.souffle_runtime
-- does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness]. Preserve raw row multiplicity for the private derivation bridge and enforce the request deadline.
+- does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness]. Preserve raw row multiplicity for the private derivation bridge and enforce the request deadline. Record verification, execution and decoding durations on request.
 - verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, filtered dependency refusal, command, timeout, output validation
 - in: Verified/reconstructible bundle, selected executable, bounded limits and optional typed witness targets.
 - out: Native run report with validated extensions or independently replayed witness certificate/refusal.
@@ -2429,7 +2429,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/input_policy.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, cli.arguments, … +68 more (graph.md)
+- used_by: agent.declared_adapter, agent.solve, assurance.identity, check.derivation_souffle, check.duckdb, check.element_coverage, check.evaluation_feedback, check.population_structure, check.prepared_derivations, check.question_rules, checker.evaluate, cli.api, … +69 more (graph.md)
 - tests: tests/test_rf7_input_policy.py, tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py, tests/test_rf7_structure.py
 - notes: This is the shared syntax policy; infra.bounded_json adds proposal-oriented scalar and numeric ceilings with Decimal decoding.
 
@@ -2764,19 +2764,19 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_souffle
-- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits.
+- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents.
 - verbs: souffle derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
 - status: canonical
-- modules: src/gnd/derivation_backend_souffle.py
-- uses: check.prepared_derivations, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, model.scalar_terms
+- modules: src/gnd/derivation_backend_souffle.py, src/gnd/derivation_backend_souffle_projection.py
+- uses: check.prepared_derivations, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, infra.input_policy, model.scalar_terms
 - used_by: (none)
 - tests: tests/test_souffle_derivations.py
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal

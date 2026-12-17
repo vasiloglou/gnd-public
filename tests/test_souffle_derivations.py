@@ -438,6 +438,12 @@ def test_native_complete_join_cycle_count_and_negation(tmp_path, monkeypatch):
                  "where": [{"left": "$n", "operator": ">=", "right": 2}],
                  "head": {"source": "$x"},
              }},
+            {"id": "spare", "reading": "{Node} has a spare edge",
+             "roles": [role("source", "node")],
+             "derivation": "derived", "derivation_rule": {
+                 "body": [atom("edge", source="$x", target="$y")],
+                 "head": {"source": "$x"},
+             }},
         ],
     }
     population_document = {
@@ -771,3 +777,327 @@ def test_public_membership_refuses_before_worker(tmp_path, monkeypatch):
             "backend": "souffle", "status": "refused",
             "reason": "unsupported-feature", "extensions": [],
         }
+
+
+@pytest.mark.derivation_oracle
+def test_native_projected_generator_matrix(tmp_path, monkeypatch):
+    """A public selection must execute real projected clauses and typed rows."""
+    from tools import measure_prepared_derivations as corpus
+
+    tool = shutil.which("souffle")
+    assert tool, "Soufflé 2.5 64-bit is required"
+    names = ["q_join_02", "q_anti_00", "q_filter_00", "q_recursive_00"]
+    model = tmp_path / "all.orm.json"
+    population = tmp_path / "base.pop.json"
+    document = corpus.population_document(6200)
+    expected = corpus.expected_answers(document)
+    model.write_bytes(corpus.encoded(corpus.model_document(corpus.heads())))
+    population.write_bytes(corpus.encoded(document))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(
+        model, population, backend="souffle", max_input_bytes=corpus.MAX_BYTES
+    ) as snapshot:
+        heads, base = snapshot._selection((names[0],))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        bundle = prepare_bundle(dict(snapshot._documents), plan)
+        try:
+            assert bundle.projection.selected
+            assert bundle.fit["input_rows"] < 6200
+            assert "q_anti_00" not in bundle.files["inputs/model.json"].decode()
+            assert verify_souffle_bundle(bundle.path).exit_code == 0
+            original = bundle.projection
+            bundle.projection = replace(original, identity="0" * 64)
+            with pytest.raises(derivation_backends.BackendRefused, match="malformed-result"):
+                execute_bundle(bundle, executable=tool)
+            bundle.projection = original
+            assert set(map(tuple, execute_bundle(bundle, executable=tool)["relations"][names[0]])) == {
+                tuple(row[key] for key in ("id", "target")) for row in expected[names[0]]["rows"]
+            }
+        finally:
+            bundle.close()
+        for name in names:
+            result = snapshot.evaluate_result(fact_types=[name], max_rows=10000)
+            assert result["status"] == "ok", result
+            corpus.compare(result["extensions"], [name], expected)
+        # Domain count and expression arithmetic remain explicit unsupported cases.
+        for name in ("q_aggregate_00", "q_exact_00"):
+            result = snapshot.evaluate_result(fact_types=[name])
+            assert result["status"] == "refused"
+            assert result["reason"] == "unsupported-feature"
+
+
+@pytest.mark.derivation_oracle
+def test_projected_irrelevant_and_required_oversize(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    tool = shutil.which("souffle")
+    assert tool, "Soufflé 2.5 64-bit is required"
+    model = tmp_path / "all.orm.json"
+    population = tmp_path / "base.pop.json"
+    document = corpus.population_document(6200)
+    document["facts"]["archive_00"] = [
+        {"id": f"overflow-{index:06d}", "target": f"n{index % 12:02d}"}
+        for index in range(260001)
+    ]
+    expected = corpus.expected_answers(document)
+    model.write_bytes(corpus.encoded(corpus.model_document(corpus.heads())))
+    population.write_bytes(corpus.encoded(document))
+    assert population.stat().st_size > 10 * 1024 * 1024
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(
+        model, population, backend="souffle", max_input_bytes=corpus.MAX_BYTES
+    ) as snapshot:
+        irrelevant = snapshot.evaluate_result(fact_types=["q_join_02"], max_rows=10000)
+        assert irrelevant["status"] == "ok", irrelevant
+        corpus.compare(irrelevant["extensions"], ["q_join_02"], expected)
+        required = snapshot.evaluate_result(fact_types=["q_join_00"])
+        assert required == {
+            "backend": "souffle", "status": "refused",
+            "reason": "resource-limit", "extensions": [],
+        }
+
+
+def test_projection_guarded_constraint_scope(tmp_path, monkeypatch):
+    from gnd.derivation_backend_souffle_projection import project
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(corpus.heads())
+    model["constraints"].append({
+        "id": "link_category_guard", "type": "guarded",
+        "modality": "alethic", "source": "explicit", "status": "confirmed",
+        "antecedent": [corpus.atom("link", id="$i", target="$t")],
+        "consequent": {"atom": corpus.atom("category", id="$t")},
+        "provenance": {"user_quote": "Links imply categories."},
+    })
+    model_path = tmp_path / "all.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(corpus.population_document(6200)))
+    tool = _stub(tmp_path)
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("q_join_02",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        with pytest.raises(derivation_backends.BackendRefused, match="unsupported-closure"):
+            project(dict(snapshot._documents), plan, DEFAULT_LIMITS)
+        assert snapshot.evaluate_result(fact_types=["q_join_02"]) == {
+            "backend": "souffle", "status": "refused",
+            "reason": "unsupported-closure", "extensions": [],
+        }
+        heads, base = snapshot._selection(("q_filter_00",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        projected = project(dict(snapshot._documents), plan, DEFAULT_LIMITS)
+        assert projected.selected
+        assert b"link_category_guard" not in projected.model
+
+
+
+def test_projection_direct_boundary_and_branch_controls(tmp_path, monkeypatch):
+    from io import StringIO
+
+    from ruamel.yaml import YAML
+
+    from gnd.derivation_backend_souffle_projection import project
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(corpus.heads())
+    population = corpus.population_document(6200)
+    model_path = tmp_path / "all.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(population))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle",
+        SouffleAdapter(executable=_stub(tmp_path)),
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("q_join_02",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        documents = dict(snapshot._documents)
+
+    def refused(source, reason):
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            project(source, plan, DEFAULT_LIMITS)
+        assert caught.value.reason == reason
+
+    refused({**documents, "model": b"a: [unclosed",
+             "model_format": ".yaml"}, "malformed-result")
+    refused({**documents, "population": corpus.encoded({**population, "facts": []})},
+            "malformed-result")
+
+    asserted = json.loads(documents["population"])
+    asserted["facts"]["q_anti_00"] = [{"id": "n00"}]
+    refused({**documents, "population": corpus.encoded(asserted)},
+            "unsupported-closure")
+    asserted["facts"]["q_anti_00"] = []
+    assert project({**documents, "population": corpus.encoded(asserted)},
+                   plan, DEFAULT_LIMITS).selected
+
+    guarded = json.loads(documents["model"])
+    link = next(fact for fact in guarded["fact_types"] if fact["id"] == "link")
+    link["constraints"] = [{"type": "guarded"}]
+    refused({**documents, "model": corpus.encoded(guarded)}, "unsupported-closure")
+
+    changed = json.loads(documents["model"])
+    question = next(fact for fact in changed["fact_types"] if fact["id"] == "q_join_02")
+    question["derivation_rule"]["body"][0]["bind"]["id"] = "$changed"
+    refused({**documents, "model": corpus.encoded(changed)}, "malformed-result")
+
+    yaml = YAML(typ="safe")
+    model_stream = StringIO()
+    population_stream = StringIO()
+    # Decode independent JSON rows so shared generator objects cannot emit YAML aliases.
+    yaml.dump(json.loads(documents["model"]), model_stream)
+    yaml.dump(json.loads(documents["population"]), population_stream)
+    projected = project({
+        "model": model_stream.getvalue().encode(),
+        "population": population_stream.getvalue().encode(),
+        "model_format": ".yaml", "population_format": ".yaml",
+    }, plan, DEFAULT_LIMITS)
+    assert projected.selected
+    assert projected.model_format == projected.population_format == "json"
+    assert b"q_anti_00" not in projected.model
+
+
+@pytest.mark.derivation_oracle
+def test_benchmark(tmp_path):
+    """Bounded native smoke; the separate CLI performs both full scales."""
+    from tools.measure_souffle_derivations import run
+
+    report = run("small", tmp_path / "souffle-small-smoke.json", smoke=True)
+    assert len(report["all_heads"]) == 200
+    assert len(report["timed_heads"]) == 20
+    assert len(report["cases"]) == 200
+    assert report["fit_count"] >= 3
+    assert report["omitted_count"] == 194
+    assert report["samples"]
+    assert all(sample["status"] in {"ok", "refused"} for sample in report["samples"])
+    assert all(
+        "setup_seconds" in case and "fit" in case and "stage" in case
+        for case in report["cases"].values() if case["status"] != "omitted-smoke"
+    )
+    assert report["mismatch_count"] == report["timed_refusal_count"] == 0
+    assert not report["complete"]
+
+
+@pytest.mark.derivation_oracle
+def test_benchmark_records_public_and_timed_deadlines(tmp_path, monkeypatch):
+    from gnd.prepared_derivations import PreparedDerivations
+    from tools.measure_souffle_derivations import run
+
+    original = PreparedDerivations.evaluate_result
+    calls = {}
+
+    def timed(self, *, fact_types, max_rows=1000, unredacted=False):
+        name = fact_types[0]
+        if self._backend == "souffle":
+            calls[name] = calls.get(name, 0) + 1
+            if name == "q_join_02" and calls[name] == 1:
+                return {"backend": "souffle", "status": "refused",
+                        "reason": "timeout", "extensions": []}
+            if name == "q_anti_00" and calls[name] == 2:
+                return {"backend": "souffle", "status": "refused",
+                        "reason": "timeout", "extensions": []}
+        return original(
+            self, fact_types=fact_types, max_rows=max_rows, unredacted=unredacted
+        )
+
+    monkeypatch.setattr(PreparedDerivations, "evaluate_result", timed)
+    report = run("small", tmp_path / "deadline-smoke.json", smoke=True)
+    case = report["cases"]["q_join_02"]
+    assert case["status"] == "refused"
+    assert case["reason"] == "timeout"
+    assert case["private_status"] == "fit" and case["public_status"] == "refused"
+    assert case["fit"]["input_rows"] > 0 and case["stage"] == "public"
+    assert any(
+        sample["head"] == "q_anti_00" and sample["arm"] == "souffle"
+        and sample["status"] == "refused" and sample["reason"] == "timeout"
+        for sample in report["samples"]
+    )
+    assert report["timed_refusal_count"] >= 1
+    assert not report["complete"]
+
+
+@pytest.mark.derivation_oracle
+def test_native_projection_renamed_symbol_and_role_order(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    tool = shutil.which("souffle")
+    assert tool, "Soufflé 2.5 64-bit is required"
+    name = "q_join_02"
+    model_document = corpus.model_document([name])
+    population_document = corpus.population_document(6200)
+    connection = next(fact for fact in model_document["fact_types"] if fact["id"] == "link")
+    connection["id"] = "connection"
+    connection["roles"] = list(reversed(connection["roles"]))
+    connection["reading"] = "{Node:target} is linked from {Node:id}"
+    question = next(fact for fact in model_document["fact_types"] if fact["id"] == name)
+    question["roles"] = list(reversed(question["roles"]))
+    question["reading"] = "{Node:target} has renamed join from {Node:id}"
+    question["derivation_rule"]["body"][0]["fact_type"] = "connection"
+    population_document["facts"]["connection"] = population_document["facts"].pop("link")
+    population_document["population"]["covers"] = [
+        "connection" if fact == "link" else fact
+        for fact in population_document["population"]["covers"]
+    ]
+    expected = corpus.expected_answers(corpus.population_document(6200))
+    model = tmp_path / "renamed.orm.json"
+    population = tmp_path / "renamed.pop.json"
+    model.write_bytes(corpus.encoded(model_document))
+    population.write_bytes(corpus.encoded(population_document))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        heads, base = snapshot._selection((name,))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        bundle = prepare_bundle(dict(snapshot._documents), plan)
+        try:
+            assert bundle.projection.selected
+        finally:
+            bundle.close()
+        result = snapshot.evaluate_result(fact_types=[name], max_rows=10000)
+    assert result["status"] == "ok", result
+    corpus.compare(result["extensions"], [name], expected)
+
+
+@pytest.mark.derivation_oracle
+def test_native_numeric_order_in_whole_model_filter(tmp_path, monkeypatch):
+    tool = shutil.which("souffle")
+    assert tool, "Soufflé 2.5 64-bit is required"
+    model, population = _inputs(
+        tmp_path, threshold=10,
+        spans=[{"item": "two", "start": 0, "end": 2},
+               {"item": "ten", "start": 0, "end": 10}],
+    )
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        result = snapshot.evaluate_result(fact_types=["item_is_long"])
+    assert result["status"] == "ok", result
+    assert result["extensions"] == [{
+        "fact_type": "item_is_long", "status": "complete",
+        "rows": [{"item": "ten"}],
+    }]

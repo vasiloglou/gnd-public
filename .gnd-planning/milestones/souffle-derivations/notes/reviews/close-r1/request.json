@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+    "sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/souffle-derivations/evidence/close/results.md",
+    "sha256": "5e75b8c70c1e61eaece0528475f00d91e1546a186bceae78dca1ac722f7f4e50",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/close-delta.md",
+    "sha256": "d739752410fd7e02e06a4606b133c4df4080d4ecd19b41fa2cc0b9f1a5779417",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "souffle-derivations close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Assess the required cases, versions, benchmark denominators, omissions, scope and residual risks against the evidence. Cite missing acceptance evidence or unsupported claims. Check any new special branch against another legal input.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

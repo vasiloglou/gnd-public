@@ -1,0 +1,104 @@
+{
+  "plan_sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33",
+  "revision": "d4e0225de16630fcc25098349477650d508db121",
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/001-plan-gate.md",
+      "commit": "c8e0650d9ed4fb6c69d663594d62b9ecaec0ac7a",
+      "sha256": "c43724e04dabe9d7fb23ee50e28612a052113dfcf13121dea64e2e12aacd2382",
+      "bound": 8,
+      "later_changed": [],
+      "questions": [
+        "Record measured capabilities and omissions at close. Preserve the series open questions and the shared writer constraint."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/002-phase-1.md",
+      "commit": "7ea059b44240dca5058fb4bd860b8c50e9ed6bf9",
+      "sha256": "0f79302c12aff8b75debfece84dbeb488d69e4f84bad2bbd26647fb69baf86ce",
+      "bound": 36,
+      "later_changed": [
+        "dev/components/COMPONENTS.md",
+        "dev/components/graph.md",
+        "dev/components/modules/_root.md",
+        "dev/components/modules/export.md",
+        "docs/reference/souffle-derivations.md",
+        "src/gnd/derivation_backend_souffle.py",
+        "src/gnd/export/souffle_runtime.py",
+        "tests/support/pyrel_application_successors.py",
+        "tests/test_souffle_derivations.py",
+        "tools/gnd_layers.json"
+      ],
+      "questions": [
+        "C2 owns the full capability matrix and benchmark. Four valid reviews remain mandatory at close."
+      ]
+    },
+    {
+      "record": ".gnd-planning/milestones/souffle-derivations/003-phase-2.md",
+      "commit": "d4e0225de16630fcc25098349477650d508db121",
+      "sha256": "f8f5a95a6f6ffc47f81c032976a2aa3bd030db8bf8c28a3a85411c7c180bff1c",
+      "bound": 44,
+      "later_changed": [],
+      "questions": [
+        "Retain the existing resource limits and guarded-constraint refusals. No acceleration claim. Four valid close reviews remain mandatory."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "exit": 0,
+      "output": "9 passed, 26 deselected in 57.15s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 16.56s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+      "exit": 0,
+      "output": "87 passed, 68 deselected in 170.16s (0:02:50)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 34.84s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "575 passed, 69 deselected in 415.18s (0:06:55)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 819.22s (0:13:39)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against origin/main (b6a9f88): 83 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base b6a9f881 --strict",
+      "exit": 0,
+      "output": "changed against b6a9f881 (b6a9f88): 83 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 279.89s (0:04:39)"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ Require joins, union, negation, Integer filters, grouped count and positive recu
 
 Use the typed Plan, ordered components, full source clauses, selected base relations and current private capability checks from [the common contract](../../derivation-backends/004-milestone-close.md). Keep the adapter in src/gnd/derivation_backend_pyrel.py beside the existing registry module. Reuse shared selection, disclosure and refusal precedence. Preserve exact name and type identity and refuse unsupported combinations without Python fallback. Keep Ossie as interchange. Its current formula subset cannot express the required grouped count and negation.
 
-Pin PyRel 1.30.1 with DuckDB 1.5.5. Use one isolated process per batch and an explicit interpreter verified in that process. Count transfer and startup inside the shared five-second deadline. Prove that changing a supplied claim does not change a computed result. Fail closed before any narrowing.
+Pin relationalai 2.5.0 with DuckDB 1.5.6 for the private PyRel derivation adapter. Use one isolated process per batch and an explicit interpreter verified in that process. Count transfer and startup inside the shared five-second deadline. Prove that changing a supplied claim does not change a computed result. Fail closed before any narrowing.
 
 Freeze version, source digests, supported case IDs and refusal reasons before execution. Compare private typed rows and public outcomes to the independent hand answers and Python. Demonstrate the two-sample count despite three proof paths, one shared value and a count-two filter. Require zero unexpected skips, missing cases or discrepancies. Report unsupported features separately. Retain the reserved public name until qualification. Serialize shared edits and rerun affected checks on the integrated bytes.
 
@@ -38,7 +38,7 @@ Apply the common 100,000 intermediate row, 100,000 returned cell and 8 MiB encod
 
 ## 3. Dependencies and artifact homes
 
-Depends on [backend contract](../../derivation-backends/notes/derivation-backends-plan.md), independently of direct SQL. Start with the project's isolated PyRel 1.30.1 and DuckDB 1.5.5 pair from the [earlier comparison](../../duckdb-rule-checking/007-milestone-close.md). Reuse `export.pyrel_rules` and `export.pyrel_runtime` in `src/gnd/export/`, `infra.bounded_process` in `process.py`, and the common service. No PyRel imports in core or test-oracle imports in production.
+Depends on [backend contract](../../derivation-backends/notes/derivation-backends-plan.md), independently of direct SQL. Keep a dedicated interpreter for the adapter. Preserve the separate PyRel 1.30.1 and DuckDB 1.5.5 tutorial pair from the [earlier comparison](../../duckdb-rule-checking/007-milestone-close.md). Reuse `export.pyrel_rules` and `export.pyrel_runtime` in `src/gnd/export/`, `infra.bounded_process` in `process.py`, and the common service. No PyRel imports in core or test-oracle imports in production.
 
 The project has a live `dev/components/` index despite the older skip instruction. Its review flagged 95 descriptions older than their code. Ontology admission is advisory with source scope and exclusions missing. No ownership transfer is implied.
 
@@ -92,3 +92,9 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":["Which local runtime pair
 dvt-plan-review {"driver":"codex"}
 
 dvt-mvp {"version": 1, "core": ["phase-1"], "outcome": "One isolated multi-head batch returns computed rows despite a divergent claim.", "requirement": "C1", "command": "uv run pytest -q tests/test_pyrel_derivations.py::test_first_query --tb=short", "expected": "1 passed", "checkpoint": "One isolated multi-head batch returns computed rows despite a divergent claim."}
+
+## 11. Owner-approved runtime amendment · December 17, 2026
+
+[Round six F2](reviews/close-r6/FINDINGS.md) identified a discrepancy between the tested pair and the historical qualification target. The owner approved the private adapter pin change in the request authorizing the next #29 repair. This supersedes “Pin PyRel 1.30.1 with DuckDB 1.5.5.” and the direction to start with that pair in section 3. The [original gate](../001-plan-gate.md) covers plan SHA-256 7267d70f6edcfeaea4423874c90ec89edb61bfe5f85d2136dd92ff17f51d8a91. Prior evidence and missed deadlines stay attached to their actual versions. The original panel did not review the amendment.
+
+The [phase 6 gate](phase-6-gate.md) records the revised digest. Recheck both installed distributions and historical-pair refusal. Rerun the native matrix, resource bounds, focused checks and two-scale measurements on the candidate. Require an independent phase review and a new four-review close decision before qualification. The tutorial pair, release status and private registration policy are unchanged.

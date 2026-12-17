@@ -247,6 +247,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-3/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-4/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-5/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/pyrel/phase-6/dynamic-query-successor.json',
 ]
 
 

@@ -130,7 +130,10 @@ def _admitted_timed(snapshot, timed):
             )
             check_support(snapshot._adapter, plan, "pyrel")
             check_compile_budget(plan, "pyrel")
-            _, sizes = _work_bound(plan)
+            facts = {
+                name: snapshot._index.fact_type(name) for name in plan.base
+            }
+            _, sizes = _work_bound(plan, facts)
             if sum(sizes[name] * len(plan.roles[name]) for name in plan.heads) > MAX_RETURNED_CELLS:
                 raise BackendRefused("pyrel", "resource-limit")
         except BackendRefused as error:

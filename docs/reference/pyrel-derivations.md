@@ -27,10 +27,18 @@ a complete answer is exposed.
 | Decimal, Rational, Float, Number, Binary and computed aggregate operands | Refused by the private projection |
 | Domain counts, rounding and unproved arithmetic | Refused |
 
+When several body atoms bind one Integer variable, their intervals must
+intersect before arithmetic or aggregate proof. A disjoint intersection is
+conservatively refused as `unsupported-feature`, even if the join would be
+empty. Touching intervals remain eligible.
+
 The recursion clause must preserve the endpoint types and use the two declared
 role orders. Its variable names can differ from role names. A cycle terminates
-under relation set semantics. The work bound charges a finite-domain closure
-before launching an engine. Intermediate rows and returned cells each have a
+under relation set semantics. The edge must have an asserted model declaration,
+no derivation rule, and no computed head in the plan. A derived or semiderived
+copy is refused before native execution even when its base entry is empty or
+contains claimed rows. The work bound charges a finite-domain closure over the
+asserted edge before launching an engine. Intermediate rows and returned cells each have a
 100,000 limit. Encoded messages have an 8 MiB limit. Generated code has a
 separate 1 MiB limit. The total request deadline is five seconds, including
 compilation, transfer, startup, decoding and validation. Cleanup has a separate

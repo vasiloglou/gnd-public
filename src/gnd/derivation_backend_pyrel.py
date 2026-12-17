@@ -132,8 +132,10 @@ def _recursive_shape(source_rule, head, *, head_roles=None, edge_roles=None) -> 
     return edge
 
 
-def _recursive_edge(component, plan: Plan) -> str:
-    """Admit a single binary transitive closure over one asserted edge."""
+def _recursive_edge(
+    component, plan: Plan, facts: dict[str, dict[str, Any]],
+) -> str:
+    """Admit a single binary transitive closure over a proven asserted edge."""
     if len(component.heads) != 1 or len(component.clauses) != 2:
         _refuse("unsupported-feature")
     head = component.heads[0]
@@ -149,7 +151,11 @@ def _recursive_edge(component, plan: Plan) -> str:
     if direct is None:
         _refuse("unsupported-feature")
     edge = direct["body"][0]["fact_type"]
-    if edge not in plan.base:
+    if (edge not in plan.base or edge in plan.roles
+            or any(edge in selected.heads for selected in plan.components)
+            or edge not in facts
+            or facts[edge].get("derivation") not in (None, "asserted")
+            or "derivation_rule" in facts[edge]):
         _refuse("unsupported-feature")
     edge_roles = plan.base[edge].roles
     if (len(edge_roles) != 2
@@ -163,7 +169,9 @@ def _recursive_edge(component, plan: Plan) -> str:
     )
 
 
-def _work_bound(plan: Plan) -> tuple[int, dict[str, int]]:
+def _work_bound(
+    plan: Plan, facts: dict[str, dict[str, Any]],
+) -> tuple[int, dict[str, int]]:
     """Charge raw acyclic bindings and a finite-domain recursive closure."""
     sizes = {name: len(relation.rows) for name, relation in plan.base.items()}
     total = 0
@@ -171,7 +179,7 @@ def _work_bound(plan: Plan) -> tuple[int, dict[str, int]]:
         if len(component.heads) != 1:
             _refuse("unsupported-feature")
         if any("recursive" in clause.kinds for clause in component.clauses):
-            edge = _recursive_edge(component, plan)
+            edge = _recursive_edge(component, plan, facts)
             domain = {value for row in plan.base[edge].rows for value in row}
             head_bound = len(domain) ** 2
             charge = head_bound * max(1, len(plan.base[edge].rows))
@@ -244,6 +252,8 @@ def _prove_clause(clause, rule, plan, ranges, sizes):
                 variables[value] = (
                     max(previous[0], interval[0]), min(previous[1], interval[1])
                 ) if previous else interval
+                if variables[value][0] > variables[value][1]:
+                    _refuse("unsupported-feature")
     aggregate = rule.get("aggregate")
     if aggregate:
         if aggregate.get("domain") or not isinstance(aggregate.get("of"), str):
@@ -328,7 +338,7 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
         )
         model = pyrel_rules._Model(document)
         names = pyrel_rules._Names(model)
-        bound, size_bounds = _work_bound(plan)
+        bound, size_bounds = _work_bound(plan, model.facts)
         if sum(size_bounds[head] * len(plan.roles[head]) for head in plan.heads) > MAX_RETURNED_CELLS:
             _refuse("resource-limit")
         required = set(plan.base) | set(plan.heads)
@@ -434,7 +444,7 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
         lines.append("    __gnd_trace('base_staged')")
         for component in plan.components:
             recursive = any("recursive" in clause.kinds for clause in component.clauses)
-            edge = _recursive_edge(component, plan) if recursive else None
+            edge = _recursive_edge(component, plan, model.facts) if recursive else None
             head_ranges = {}
             for clause in component.clauses:
                 normalized = pyrel_rules.normalize_derivation_clauses(clause.source_rule)

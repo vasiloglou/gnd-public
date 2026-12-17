@@ -1147,6 +1147,79 @@ def _fragment_pair(tmp_path, *, empty=False, edges=None):
     return model, population
 
 
+def _copied_edge_pair(tmp_path, *, derivation, edges, alternate=False):
+    model, population = _fragment_pair(tmp_path, edges=edges)
+    document = json.loads(model.read_text())
+    edge = next(fact for fact in document["fact_types"] if fact["id"] == "edge")
+    arc = {**edge, "id": "arc", "reading": edge["reading"].replace("edge", "arc")}
+    edge["derivation"] = derivation
+    edge["derivation_rule"] = {
+        "body": [{"fact_type": "arc", "bind": {"start": "$a", "end": "$z"}}],
+        "head": {"start": "$a", "end": "$z"},
+    }
+    document["fact_types"].append(arc)
+    if alternate:
+        reach = next(fact for fact in document["fact_types"] if fact["id"] == "reach")
+        reach["derivation_rule"]["clauses"] = [
+            {
+                "body": [{"fact_type": "edge", "bind": {"start": "$x", "end": "$z"}}],
+                "head": {"origin": "$x", "destination": "$z"},
+            },
+            {
+                "body": [
+                    {"fact_type": "reach",
+                     "bind": {"origin": "$x", "destination": "$m"}},
+                    {"fact_type": "edge",
+                     "bind": {"start": "$m", "end": "$z"}},
+                ],
+                "head": {"origin": "$x", "destination": "$z"},
+            },
+        ]
+    model.write_text(json.dumps(document))
+
+    data = json.loads(population.read_text())
+    data["facts"]["arc"] = data["facts"]["edge"]
+    data["population"]["covers"].append("arc")
+    if derivation == "derived":
+        del data["facts"]["edge"]
+        data["population"]["covers"].remove("edge")
+    elif edges:
+        # The claim overlaps the copy, but does not prove its asserted origin.
+        data["facts"]["edge"] = [data["facts"]["arc"][0]]
+    population.write_text(json.dumps(data))
+    return model, population
+
+
+def _recursive_plan(model, population, *, include_copy=False):
+    document = json.loads(model.read_text())
+    source = next(fact["derivation_rule"] for fact in document["fact_types"]
+                  if fact["id"] == "reach")
+    clauses = tuple(
+        Clause("reach", index, ("positive", "recursive"), part, source)
+        for index, part in enumerate(source["clauses"])
+    )
+    edge_roles = (("start", "String"), ("end", "String"))
+    reach_roles = (("origin", "String"), ("destination", "String"))
+    data = json.loads(population.read_text())["facts"]
+    base = {
+        "edge": _TypedRelation(
+            "edge", edge_roles,
+            tuple((row["start"], row["end"]) for row in data.get("edge", ())),
+        ),
+    }
+    if "arc" in data:
+        base["arc"] = _TypedRelation(
+            "arc", edge_roles,
+            tuple((row["start"], row["end"]) for row in data["arc"]),
+        )
+    roles = {"reach": reach_roles}
+    if include_copy:
+        roles["edge"] = edge_roles
+    return Plan(
+        ("reach",), (Component(("reach",), clauses),), roles, base,
+    )
+
+
 def _native_and_python(model, population, heads, monkeypatch):
     assert NATIVE.is_file(), "pinned PyRel interpreter is required in native lane"
     monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
@@ -1339,6 +1412,87 @@ def test_native_empty_recursive_relation(tmp_path, monkeypatch):
     ]
 
 
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("edges,expected", [
+    ([("a", "b")], {("a", "b")}),
+    ([("a", "b"), ("a", "c"), ("b", "d"), ("c", "d")],
+     {("a", "b"), ("a", "c"), ("a", "d"), ("b", "d"), ("c", "d")}),
+], ids=["singleton", "overlapping-paths"])
+def test_native_asserted_edge_closure(tmp_path, monkeypatch, edges, expected):
+    model, population = _fragment_pair(tmp_path, edges=edges)
+    actual = _native_and_python(model, population, ["reach"], monkeypatch)
+    assert actual[0]["status"] == "complete"
+    rows = actual[0]["rows"]
+    assert len(rows) == len(expected)
+    assert {(row["origin"], row["destination"]) for row in rows} == expected
+
+
+@pytest.mark.parametrize("derivation", ["derived", "semiderived"])
+@pytest.mark.parametrize("edges,alternate", [
+    ([], False),
+    ([("a", "b")], False),
+    ([("a", "b"), ("b", "a")], False),
+    ([("a", "b"), ("b", "c")], True),
+    ([(str(index), str(index + 1)) for index in range(50)], False),
+], ids=["empty", "singleton", "cycle", "renamed-alternate-order", "over-limit-chain"])
+def test_recursive_copy_refused_before_native(
+    tmp_path, monkeypatch, derivation, edges, alternate,
+):
+    model, population = _copied_edge_pair(
+        tmp_path, derivation=derivation, edges=edges, alternate=alternate,
+    )
+    if len(edges) == 50:
+        assert 51**2 * 50 > 100_000
+    plan = _recursive_plan(model, population)
+    with pytest.raises(BackendRefused) as caught:
+        compile_projection(plan, {"model": model.read_bytes()})
+    assert caught.value.reason == "unsupported-feature"
+
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
+
+    def unexpected_native(_adapter, _fields, _plan, **_kwargs):
+        pytest.fail("native worker launch reached")
+
+    monkeypatch.setattr(PyRelAdapter, "execute_compiled_projection", unexpected_native)
+    with api.prepare_derivations(model, population, backend="pyrel") as snapshot:
+        assert snapshot.evaluate_result(fact_types=["reach"]) == {
+            "backend": "pyrel", "status": "refused",
+            "reason": "unsupported-feature", "extensions": [],
+        }
+
+
+@pytest.mark.parametrize("derivation", ["derived", "semiderived"])
+def test_recursive_edge_model_proof_survives_inconsistent_plan(
+    tmp_path, derivation,
+):
+    model, population = _copied_edge_pair(
+        tmp_path, derivation=derivation, edges=[("a", "b")],
+    )
+    plan = _recursive_plan(model, population)
+    assert "edge" not in plan.roles
+    assert "edge" in plan.base
+    with pytest.raises(BackendRefused) as caught:
+        compile_projection(plan, {"model": model.read_bytes()})
+    assert caught.value.reason == "unsupported-feature"
+
+
+def test_recursive_plan_head_cannot_masquerade_as_asserted_edge(tmp_path):
+    model, population = _fragment_pair(tmp_path, edges=[("a", "b")])
+    plan = _recursive_plan(model, population, include_copy=True)
+    with pytest.raises(BackendRefused) as caught:
+        compile_projection(plan, {"model": model.read_bytes()})
+    assert caught.value.reason == "unsupported-feature"
+
+
+def test_asserted_recursive_work_bound_refuses_long_chain(tmp_path):
+    edges = [(str(index), str(index + 1)) for index in range(50)]
+    model, population = _fragment_pair(tmp_path, edges=edges)
+    plan = _recursive_plan(model, population)
+    with pytest.raises(BackendRefused) as caught:
+        compile_projection(plan, {"model": model.read_bytes()})
+    assert caught.value.reason == "resource-limit"
+
+
 def test_recursive_admission_refuses_nonlinear_and_negative():
     plan, documents = _manual_plan()
     direct = {"body": [{"fact_type": "enabled", "bind": {"id": "$x"}}],
@@ -1515,6 +1669,122 @@ def test_sum_overflow_refuses_before_launch():
         compile_projection(sum_plan, {"model": json.dumps(document).encode()})
 
 
+def _integer_join_plan(
+    left, right, *, term="$n", where=None, aggregate=None, repeated=False,
+):
+    roles = (("group", "String"), ("n", "Integer"))
+    names = ("left", "right", "left") if repeated else ("left", "right")
+    rule = {
+        "body": [
+            {"fact_type": name, "bind": {"group": "$g", "n": "$n"}}
+            for name in names
+        ],
+        "head": {"group": "$g", "n": term},
+    }
+    if where is not None:
+        rule["where"] = [where]
+    if aggregate is not None:
+        rule["aggregate"] = aggregate
+    kinds = ("positive", "aggregate") if aggregate is not None else ("positive",)
+    left_rows = tuple(("g", value) for value in left)
+    right_rows = tuple(("g", value) for value in right)
+    plan = Plan(
+        ("joined",),
+        (Component(("joined",), (Clause("joined", 0, kinds, rule, rule),)),),
+        {"joined": roles},
+        {
+            "left": _TypedRelation("left", roles, left_rows),
+            "right": _TypedRelation("right", roles, right_rows),
+        },
+    )
+    document = {
+        "version": 1, "model_id": "pyrel-integer-join",
+        "object_types": [
+            {"id": "group", "name": "Group", "kind": "value",
+             "primitive": "String"},
+            {"id": "integer", "name": "Integer", "kind": "value",
+             "primitive": "Integer"},
+        ],
+        "fact_types": [
+            {
+                "id": name, "reading": name,
+                "roles": [
+                    {"role_name": "group", "object_type": "group"},
+                    {"role_name": "n", "object_type": "integer"},
+                ],
+                **({"derivation": "derived", "derivation_rule": rule}
+                   if name == "joined" else {}),
+            }
+            for name in ("left", "right", "joined")
+        ],
+    }
+    return plan, {"model": json.dumps(document).encode()}
+
+
+@pytest.mark.parametrize(
+    "left,right,term,where,aggregate,repeated",
+    [
+        (
+            (2**63 - 1,), (1,), {"fn": "add", "args": ["$n", 1]},
+            None, None, False,
+        ),
+        (
+            (1,), (-(2**63),), {"fn": "sub", "args": ["$n", 1]},
+            None, None, False,
+        ),
+        (
+            (2**63 - 1,), (1,), "$n",
+            {"left": {"fn": "add", "args": ["$n", 1]},
+             "operator": ">", "right": 0},
+            None, True,
+        ),
+        (
+            (2**63 - 1,), (1,), "$total", None,
+            {"fn": "sum", "of": "$n", "over": [], "as": "$total"}, False,
+        ),
+        (
+            (2**63 - 1,), (2**63 - 1,), {"fn": "add", "args": ["$n", 1]},
+            None, None, False,
+        ),
+    ],
+    ids=[
+        "disjoint-add-high", "disjoint-sub-low", "repeated-filter",
+        "disjoint-grouped-sum", "real-overflow",
+    ],
+)
+def test_integer_join_refuses_unproved_arithmetic(
+    left, right, term, where, aggregate, repeated,
+):
+    plan, documents = _integer_join_plan(
+        left, right, term=term, where=where, aggregate=aggregate,
+        repeated=repeated,
+    )
+    with pytest.raises(BackendRefused) as caught:
+        compile_projection(plan, documents)
+    assert caught.value.reason == "unsupported-feature"
+
+
+def test_integer_join_touching_intervals_compile():
+    plan, documents = _integer_join_plan(
+        (0, 1), (1, 2), term={"fn": "add", "args": ["$n", 1]},
+    )
+    projection = compile_projection(plan, documents)
+    assert projection.base["left"] == [["g", 0], ["g", 1]]
+    assert projection.base["right"] == [["g", 1], ["g", 2]]
+
+
+@pytest.mark.derivation_oracle
+def test_native_integer_join_touching_intervals():
+    assert NATIVE.is_file(), "pinned PyRel interpreter is required in native lane"
+    plan, documents = _integer_join_plan(
+        (0, 1), (1, 2), term={"fn": "add", "args": ["$n", 1]},
+    )
+    projection = compile_projection(plan, documents)
+    assert execute_projection(projection, plan, interpreter=NATIVE)["relations"] == {
+        "joined": [["g", 2]],
+    }
+
+
 def test_integer_interval_operations_and_overflow():
     from gnd.derivation_backend_pyrel import SIGNED_MIN, _term_interval
 
@@ -1585,14 +1855,18 @@ def test_recursive_atom_order_and_preflight():
                                part, source) for index, part in enumerate(source["clauses"]))
         plan = Plan(("reach",), (Component(("reach",), clauses),), roles, base)
         assert PyRelAdapter(sys.executable).supports("recursive", clauses[1])
-        assert backend._recursive_edge(plan.components[0], plan) == "edge"
+        assert backend._recursive_edge(
+            plan.components[0], plan, {"edge": {"derivation": "asserted"}},
+        ) == "edge"
     nonlinear = {"clauses": [direct, {"body": [reach, reach], "head": direct["head"]}]}
     clause = Clause("reach", 1, ("positive", "recursive"), nonlinear["clauses"][1], nonlinear)
     assert not PyRelAdapter(sys.executable).supports("recursive", clause)
     reversed_roles = {"reach": tuple(reversed(roles["reach"]))}
     plan = Plan(("reach",), (Component(("reach",), clauses),), reversed_roles, base)
     with pytest.raises(BackendRefused, match="unsupported-feature"):
-        backend._recursive_edge(plan.components[0], plan)
+        backend._recursive_edge(
+            plan.components[0], plan, {"edge": {"derivation": "asserted"}},
+        )
 
 
 def test_worker_resource_refusal_transport(tmp_path, monkeypatch):

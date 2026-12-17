@@ -409,8 +409,8 @@ Explicit PyRel derivation measurement on the frozen prepared corpus.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run(scale, output)` | function | 166 | (no docstring) |
-| `main(argv)` | function | 428 | (no docstring) |
+| `run(scale, output)` | function | 169 | (no docstring) |
+| `main(argv)` | function | 431 | (no docstring) |
 
 ## tools.measure_transition_cost — `tools/measure_transition_cost.py`
 Components: unassigned

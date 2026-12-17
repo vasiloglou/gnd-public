@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "reason": "Check asserted edge provenance and signed interval intersections in the private PyRel adapter.",
+ "predecessor": "tests/fixtures/derivation_backends/pyrel/phase-5/dynamic-query-successor.json",
+ "predecessor_sha256": "49bdf86ec7fe6f50464bd0b55cbf689a2a94f2a6518ac4c4d5e98e9c0c08b2f4",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_prove_clause",
+   "variables[value]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_recursive_edge",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_recursive_edge",
+   "dict[str, dict[str, Any]]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_recursive_edge",
+   "facts[edge]",
+   2
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_work_bound",
+   "dict[str, Any]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_pyrel.py",
+   "_work_bound",
+   "dict[str, dict[str, Any]]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10040,
+ "result_occurrences": 12433
+}

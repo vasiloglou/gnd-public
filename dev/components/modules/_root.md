@@ -497,11 +497,11 @@ Private DuckDB SQL implementation for the bounded nonrecursive derivation fragme
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DuckDBAdapter` | class | 68 | Explicitly injected adapter. Importing this module never opens DuckDB. |
-| `DuckDBAdapter.runtime_available(self)` | method | 74 | (no docstring) |
-| `DuckDBAdapter.supports_plan(self, plan)` | method | 81 | (no docstring) |
-| `DuckDBAdapter.supports(self, kind, clause)` | method | 90 | (no docstring) |
-| `DuckDBAdapter.prepare(self, base, derived)` | method | 114 | (no docstring) |
+| `DuckDBAdapter` | class | 69 | Explicitly injected adapter. Importing this module never opens DuckDB. |
+| `DuckDBAdapter.runtime_available(self)` | method | 75 | (no docstring) |
+| `DuckDBAdapter.supports_plan(self, plan)` | method | 82 | Validate every selected clause before any candidate SQL executes. |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 119 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 143 | (no docstring) |
 
 ## gnd.derivation_backend_duckdb_numeric — `src/gnd/derivation_backend_duckdb_numeric.py`
 Components: check.derivation_duckdb
@@ -514,8 +514,8 @@ Exact numeric policy for the private DuckDB derivation worker.
 | `allowed_term(term, *, final)` | function | 65 | Total bounded admission for the scalar syntax used by this adapter. |
 | `allowed_projection(rule, roles)` | function | 103 | (no docstring) |
 | `fold(function, primitive, values)` | function | 125 | Fold canonical SQL DISTINCT contributions in the reference token order. |
-| `project(rule, roles, binding)` | function | 167 | Apply post-aggregate filters, then materialize the declared head. |
-| `native_fold(connection, function, primitive, values)` | function | 194 | Prove a scaled HUGEINT aggregation, then obtain its value from DuckDB. |
+| `project(rule, roles, binding)` | function | 212 | Apply post-aggregate filters, then materialize the declared head. |
+| `native_fold(connection, function, primitive, values)` | function | 253 | Prove a scaled HUGEINT aggregation, then obtain its value from DuckDB. |
 
 ## gnd.derivation_backend_duckdb_recursive — `src/gnd/derivation_backend_duckdb_recursive.py`
 Components: check.derivation_duckdb
@@ -533,9 +533,9 @@ Interruptible process boundary for privately registered derivation adapters.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `execute(adapter, plan, documents, backend, *, deadline)` | function | 73 | Run compile, execute and close within one deadline; always reap the worker. |
-| `SnapshotSession` | class | 195 | One worker per snapshot, started only for the first eligible request. |
-| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 225 | (no docstring) |
-| `SnapshotSession.close(self)` | method | 265 | (no docstring) |
+| `SnapshotSession` | class | 209 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 237 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 290 | (no docstring) |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations

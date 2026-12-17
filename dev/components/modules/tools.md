@@ -311,8 +311,9 @@ Native DuckDB comparison against the frozen prepared-derivations corpus.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `registered()` | function | 28 | (no docstring) |
-| `run(scale, output)` | function | 256 | (no docstring) |
-| `main(argv)` | function | 406 | (no docstring) |
+| `driver_invocation(scale, output)` | function | 258 | Record the exact full-run command and destination for its ledger. |
+| `run(scale, output)` | function | 266 | (no docstring) |
+| `main(argv)` | function | 429 | (no docstring) |
 
 ## tools.measure_evaluation_sessions — `tools/measure_evaluation_sessions.py`
 Components: unassigned

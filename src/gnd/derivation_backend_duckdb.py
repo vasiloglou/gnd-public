@@ -1,6 +1,7 @@
 """Private DuckDB SQL implementation for the bounded nonrecursive derivation fragment."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 from gnd.derivation_backend_duckdb_numeric import (
@@ -16,7 +17,7 @@ from gnd.derivation_backend_duckdb_numeric import (
 )
 from gnd.derivation_backends import MAX_INTERMEDIATE_ROWS, MAX_RETURNED_CELLS, BackendRefused
 from gnd.extensions import DOMAIN_ROW_LIMIT
-from gnd.terms import term_variables
+from gnd.terms import analyze_term, term_variables
 
 BACKEND = "duckdb"
 _TYPES = HEAD_TYPES
@@ -79,13 +80,41 @@ class DuckDBAdapter:
         return duckdb.__version__ == "1.5.5"
 
     def supports_plan(self, plan):
+        """Validate every selected clause before any candidate SQL executes."""
         from gnd.derivation_backend_duckdb_recursive import qualified_shape
 
-        return all(
-            qualified_shape(component, plan.roles[component.heads[0]], plan.base)
-            for component in plan.components
-            if any("recursive" in clause.kinds for clause in component.clauses)
-        )
+        candidate = object.__new__(_Session)
+        candidate.roles = {
+            name: (f"b{index}", relation.roles)
+            for index, (name, relation) in enumerate(plan.base.items())
+            if name not in plan.heads and relation.covered
+            and isinstance(relation.roles, tuple) and relation.roles
+            and all(primitive in STORED_TYPES for _, primitive in relation.roles)
+        }
+        try:
+            for component in plan.components:
+                if len(component.heads) != 1 or not component.clauses:
+                    return False
+                head = component.heads[0]
+                roles = plan.roles[head]
+                if not roles or any(primitive not in _TYPES for _, primitive in roles):
+                    return False
+                if any(not self.supports(kind, clause)
+                       for clause in component.clauses for kind in clause.kinds):
+                    return False
+                if any("recursive" in clause.kinds for clause in component.clauses):
+                    if not qualified_shape(component, roles, plan.base):
+                        return False
+                else:
+                    queries = [candidate._compile_clause(clause, roles)
+                               for clause in component.clauses]
+                    if any(isinstance(query, (_AggregateQuery, _TermQuery))
+                           for query in queries) and len(queries) != 1:
+                        return False
+                candidate.roles[head] = (f"p{len(candidate.roles)}", roles)
+        except (BackendRefused, KeyError, TypeError, ValueError):
+            return False
+        return True
 
     def supports(self, kind, clause):
         if kind not in {"positive", "negation", "filter", "aggregate", "recursive"}:
@@ -157,18 +186,28 @@ class _Session:
                         if reason is not None:
                             _refuse(reason)
                     rows.append(row)
-                    if self.loaded_rows + len(rows) > MAX_INTERMEDIATE_ROWS:
-                        _refuse("resource-limit")
+                    if len(rows) == 10000:
+                        self._insert_chunk(table, roles, rows)
+                        rows.clear()
                 if rows:
-                    placeholders = ", ".join("?" for _ in roles)
-                    self.connection.executemany(
-                        f"INSERT INTO {table} VALUES ({placeholders})", rows
-                    )
-                    self.loaded_rows += len(rows)
+                    self._insert_chunk(table, roles, rows)
+                if relation.rows:
                     self.load_batches += 1
         except BaseException:
             self.close()
             raise
+
+    def _insert_chunk(self, table, roles, rows):
+        payload = json.dumps(rows, separators=(",", ":"))
+        columns = ", ".join(
+            f"CAST(json_extract_string(value, '$[{index}]') AS {_TYPES[primitive]})"
+            for index, (_role, primitive) in enumerate(roles)
+        )
+        self.connection.execute(
+            f"INSERT INTO {table} SELECT {columns} FROM json_each(?)",
+            [payload],
+        )
+        self.loaded_rows += len(rows)
 
     def close(self):
         connection = self.connection
@@ -248,6 +287,9 @@ class _Session:
             )
         if (any(isinstance(term, dict) for term in rule.get("head", {}).values())
                 or any(isinstance(item.get(side), dict)
+                       or type(item.get(side)) is bool
+                       or variable_types.get(_variable(item.get(side)))
+                       in {"Boolean", "Decimal", "Rational"}
                        for item in rule.get("where", ())
                        for side in ("left", "right"))):
             return self._compile_terms(
@@ -330,6 +372,19 @@ class _Session:
         )
         if not used <= set(variables):
             _refuse("unsupported-feature")
+        for comparison in rule.get("where", ()):
+            primitives = []
+            for side in ("left", "right"):
+                analysis = analyze_term(comparison[side], variable_types)
+                if analysis.issue is not None or analysis.primitive is None:
+                    _refuse("unsupported-feature")
+                primitives.append(analysis.primitive)
+            if ("Boolean" in primitives and primitives != ["Boolean", "Boolean"]
+                    or "String" in primitives and (
+                        primitives != ["String", "String"]
+                        or comparison["operator"] not in {"=", "!="}
+                    )):
+                _refuse("unsupported-feature")
         names = tuple(variables)
         select = ", ".join(f"{variables[name]} AS {_column(index)}"
                            for index, name in enumerate(names))
@@ -496,6 +551,8 @@ class _Session:
     def run(self, plan, max_rows):
         if type(max_rows) is not int or max_rows < 0 or max_rows > 10_000:
             _refuse("resource-limit")
+        if not DuckDBAdapter().supports_plan(plan):
+            _refuse("unsupported-feature")
         produced = {}
         unavailable = {}
         work = 0
@@ -580,6 +637,8 @@ class _Session:
                     produced[head] = []
                     continue
                 self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
+                self.roles[head] = (table, roles)
+                self._derived_tables.append((head, table))
                 if rows:
                     placeholders = ", ".join("?" for _ in roles)
                     self.connection.executemany(
@@ -593,11 +652,11 @@ class _Session:
                     params.extend(query.parameters)
                 union = " UNION ".join(clauses)
                 self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
+                self.roles[head] = (table, roles)
+                self._derived_tables.append((head, table))
                 self.connection.execute(
                     f"INSERT INTO {table} SELECT DISTINCT * FROM ({union})", params
                 )
-            self.roles[head] = (table, roles)
-            self._derived_tables.append((head, table))
             produced[head] = self._collect_head(table, roles, max_rows, produced)
         return {"relations": produced, "intermediate_rows": work,
                 "unavailable": unavailable}

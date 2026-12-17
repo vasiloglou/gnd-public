@@ -244,6 +244,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-1/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-2/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-3/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-4/dynamic-query-successor.json',
 ]
 
 

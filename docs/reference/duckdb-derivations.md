@@ -87,18 +87,37 @@ request never silently falls back to Python.
 | No optional runtime or unqualified name | Deterministic safe refusal |
 
 The native controls in tests/test_duckdb_derivations.py use the
-`derivation_oracle` marker and require DuckDB 1.5.5. The independent benchmark
-is `python -m tools.measure_duckdb_derivations --scale small --out report.json`
-or `--scale large`. It keeps the original 200 question generator and the
+`derivation_oracle` marker and require DuckDB 1.5.5. The independent full drivers are
+`python -m tools.measure_duckdb_derivations --scale small --out small-ledger.json`
+and
+`python -m tools.measure_duckdb_derivations --scale large --out large-ledger.json`.
+The ledger records the actual Python executable, script path and resolved output
+path in `driver_invocation`; these commands are examples until the parent runs
+them and saves the ledgers. The native `test_benchmark` is a smoke check only.
+The full driver keeps the original 200 question generator and the
 fixed 20 question timing subset at 6,200 and 620,000 rows, records refusals
 per question, and compares completed typed answers with independent answers.
 The report contains paired raw samples, physical ingest and compile times,
 core execution time, collection and cell decode time, parent validation time,
-per-group setup samples, and sampled cumulative process memory. Collection
-includes the final SELECT and fetch; the core execution timer excludes it and
+per-group setup samples, and sampled cumulative process memory. Time fields
+are seconds and memory fields are bytes. `cumulative_rss_sample_bytes` sums
+one post-evaluation RSS sample for the live driver and worker PIDs. It is not
+a worker peak; the driver-only `rss_process_high_water_bytes` is a separate
+process high-water mark. `process_count_observed_at_sample` is a live PID count,
+while `process_count_estimated_for_arm` is the expected topology, not a launch
+or peak-process census. The worker has a 256 MB DuckDB engine limit, which does
+not bound all process RSS. Collection includes the final SELECT and fetch; the
+core execution timer excludes it and
 compilation. Parent validation is timed separately. All 200 question outcomes
 must complete before the report can claim acceleration, and the claim also
 requires a lower median warm DuckDB batch time than prepared Python on the
 same fixed 20 questions. Refusals and omissions remain in the full denominator
 and make the run incomplete. A missing crossover remains visible in the
-report. These measurements do not activate the default backend.
+report. These measurements do not activate the default backend. Qualified scope is
+limited to the typed joins, filters, aggregate forms and binary linear recursion
+listed above; unsupported questions and resource refusals stay in the 200-head
+denominator. Earlier full runs each refused 19 String-comparison joins. The
+subsequent binary String comparison repair is controlled by the native
+`test_c3_typed_string_filters_and_integer_control` cases for joined variables,
+case-sensitive equality, inequality and Unicode data. Those earlier refusals
+remain historical evidence, not successful results for the current bytes.

@@ -124,7 +124,9 @@ def _arm(name, model, population, selected, expected, warm):
             "stages_seconds": stages, "answer_sha256": corpus.answer_digest(answer),
             "rss_process_high_water_bytes": _rss(),
             "cumulative_rss_sample_bytes": cumulative_rss,
-            "process_count": process_count}
+            "process_count": process_count,
+            "process_count_observed_at_sample": process_count,
+            "process_count_estimated_for_arm": 2 if name.startswith("duckdb") else 1}
 
 
 def _native_stages(model_path, population_path, names):
@@ -253,6 +255,14 @@ def _group_setup_probe():
     return samples
 
 
+def driver_invocation(scale, output):
+    """Record the exact full-run command and destination for its ledger."""
+    return [
+        sys.executable, str(Path(__file__).resolve()),
+        "--scale", scale, "--out", str(Path(output).resolve()),
+    ]
+
+
 def run(scale, output):
     if scale not in corpus.SCALES:
         raise ValueError(scale)
@@ -280,11 +290,24 @@ def run(scale, output):
         "all_heads": all_heads, "fixed_timed_heads": fixed,
         "generator_seed": corpus.SEED, "generator_model_id": corpus.MODEL_ID,
         "generator_sha256": generator_hash,
+        "driver_invocation": driver_invocation(scale, output),
         "duckdb_version": duckdb.__version__,
         "platform": {"system": platform.system(), "machine": platform.machine(),
                      "python": platform.python_version()},
         "worker": {"threads": 1, "memory_limit": "256MB",
                    "deadline_seconds": 5, "max_intermediate_rows": 100000},
+        "measurement_units": {"time": "seconds", "memory": "bytes",
+                              "process_count": "processes"},
+        "memory_observation": (
+            "cumulative_rss_sample_bytes is one post-evaluation RSS sample of "
+            "the observed live PIDs; it is not worker peak memory. "
+            "rss_process_high_water_bytes is the driver process high-water mark."
+        ),
+        "process_observation": (
+            "process_count_observed_at_sample counts live PIDs at the RSS sample; "
+            "process_count_estimated_for_arm is the expected arm topology, "
+            "not an observed launch or peak-process census."
+        ),
         "expected_sha256": corpus.digest(corpus.encoded(expected)),
         "outcomes": {}, "samples": [], "complete": False,
     }

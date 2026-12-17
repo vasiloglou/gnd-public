@@ -27,8 +27,8 @@ FINAL_FUNCTIONS = EXACT_FUNCTIONS | {"round", "to_binary64"}
 
 
 def _fits(number: Fraction) -> bool:
-    return (len(str(abs(number.numerator))) <= MAX_DECIMAL_DIGITS
-            and len(str(number.denominator)) <= MAX_DECIMAL_DIGITS)
+    limit = 10 ** MAX_DECIMAL_DIGITS
+    return abs(number.numerator) < limit and number.denominator < limit
 
 
 def cell_reason(value, primitive):
@@ -164,9 +164,65 @@ def fold(function, primitive, values):
     return result, None
 
 
+def _ratio(value):
+    if isinstance(value, exact_numbers.ExactScalar):
+        return value.ratio()
+    if isinstance(value, Fraction):
+        return value
+    if type(value) is int:
+        return Fraction(value)
+    return None
+
+
+def _bounded_term(term, binding):
+    """Check every scalar subexpression in addition to its final value."""
+    if isinstance(term, dict) and "fn" in term:
+        for argument in term["args"]:
+            failure = _bounded_term(argument, binding)
+            if failure is not None:
+                return failure
+    if isinstance(term, dict) and term.get("fn") in {"add", "sub", "mul"}:
+        operands = [
+            _ratio(terms.evaluate_term(argument, binding).value)
+            for argument in term["args"]
+        ]
+        if all(value is not None for value in operands):
+            left, right = operands
+            if term["fn"] == "mul":
+                raw = (left.numerator * right.numerator,
+                       left.denominator * right.denominator)
+            else:
+                left_cross = left.numerator * right.denominator
+                right_cross = right.numerator * left.denominator
+                raw = (left_cross, right_cross,
+                       left.denominator * right.denominator,
+                       left_cross + right_cross if term["fn"] == "add"
+                       else left_cross - right_cross)
+            if any(abs(value) >= 10 ** MAX_DECIMAL_DIGITS for value in raw):
+                return "unsupported-precision"
+    answer = terms.evaluate_term(term, binding)
+    if not answer.available:
+        return answer.reason
+    ratio = _ratio(answer.value)
+    if ratio is not None and not _fits(ratio):
+        return "unsupported-precision"
+    return None
+
+
 def project(rule, roles, binding):
     """Apply post-aggregate filters, then materialize the declared head."""
     for comparison in rule.get("where", ()):
+        for side in ("left", "right"):
+            failure = _bounded_term(comparison[side], binding)
+            if failure is not None:
+                return None, failure
+        left = _ratio(terms.evaluate_term(comparison["left"], binding).value)
+        right = _ratio(terms.evaluate_term(comparison["right"], binding).value)
+        if left is not None and right is not None:
+            limit = 10 ** MAX_DECIMAL_DIGITS
+            if (abs(left.numerator * right.denominator) >= limit
+                    or abs(right.numerator * left.denominator) >= limit):
+                return None, "unsupported-precision"
         decision = terms.compare_terms(
             comparison["operator"], comparison["left"], comparison["right"],
             binding, bound_cross_product=True,
@@ -177,6 +233,9 @@ def project(rule, roles, binding):
             return None, None
     row = []
     for name, primitive in roles:
+        failure = _bounded_term(rule["head"][name], binding)
+        if failure is not None:
+            return None, failure
         answer = terms.evaluate_term(rule["head"][name], binding)
         if not answer.available:
             return None, answer.reason

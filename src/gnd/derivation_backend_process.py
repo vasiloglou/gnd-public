@@ -174,11 +174,25 @@ def _session_worker(connection, adapter, base, derived):
                 if not isinstance(command, tuple) or len(command) != 3 or command[0] != "run":
                     raise ValueError("protocol")
                 answer = session.run(command[1], command[2])
-                session.reset()
             except BackendRefused as error:
-                _send_payload(connection, {"error": _worker_reason(error)})
+                reason = _worker_reason(error)
+                if reason in {"unsupported-feature", "unsupported-precision", "resource-limit"}:
+                    try:
+                        session.reset()
+                    except BaseException:  # noqa: BLE001 -- failed cleanup invalidates the worker
+                        _send_payload(connection, {"error": "execution-failure"})
+                        return
+                    if not _send_payload(connection, {"error": reason}):
+                        return
+                    continue
+                _send_payload(connection, {"error": reason})
                 return
             except BaseException:  # noqa: BLE001 -- private execution diagnostics
+                _send_payload(connection, {"error": "execution-failure"})
+                return
+            try:
+                session.reset()
+            except BaseException:  # noqa: BLE001 -- no result after failed cleanup
                 _send_payload(connection, {"error": "execution-failure"})
                 return
             if not _send_payload(connection, {"result": answer}):
@@ -216,8 +230,6 @@ class SnapshotSession:
             raise BackendRefused(backend, "malformed-result") from None
         if not isinstance(payload, dict):
             raise BackendRefused(backend, "malformed-result")
-        if _accepted_error(payload, backend):
-            raise BackendRefused(backend, payload["error"])
         if time.monotonic() > end:
             raise BackendRefused(backend, "timeout")
         return payload
@@ -228,6 +240,7 @@ class SnapshotSession:
         if deadline is None:
             deadline = DEADLINE_SECONDS
         end = time.monotonic() + deadline
+        reusable_refusal = False
         try:
             if self._process is None:
                 context = multiprocessing.get_context("spawn")
@@ -243,10 +256,21 @@ class SnapshotSession:
                     raise BackendRefused(backend, "execution-failure") from None
                 finally:
                     writer.close()
-                if self._receive(backend, end) != {"ready": True}:
+                ready = self._receive(backend, end)
+                if _accepted_error(ready, backend):
+                    raise BackendRefused(backend, ready["error"])
+                if ready != {"ready": True}:
                     raise BackendRefused(backend, "malformed-result")
             self._connection.send(("run", plan, max_rows))
             payload = self._receive(backend, end)
+            if _accepted_error(payload, backend):
+                reusable_refusal = (
+                    payload["error"] in {
+                        "unsupported-feature", "unsupported-precision", "resource-limit"
+                    }
+                    and self._process.is_alive()
+                )
+                raise BackendRefused(backend, payload["error"])
             if set(payload) != {"result"}:
                 raise BackendRefused(backend, "malformed-result")
             result = validate_output(payload["result"], plan, backend)
@@ -254,8 +278,9 @@ class SnapshotSession:
                 raise BackendRefused(backend, "timeout")
             return result
         except BackendRefused:
-            self._invalid = True
-            self.close()
+            if not reusable_refusal:
+                self._invalid = True
+                self.close()
             raise
         except Exception:  # noqa: BLE001 -- protocol and pickling errors stay private
             self._invalid = True

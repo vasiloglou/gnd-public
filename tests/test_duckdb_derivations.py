@@ -8,8 +8,9 @@ from dataclasses import replace
 
 import pytest
 
-from gnd import api
+from gnd import api, exact_numbers
 from gnd.derivation_backend_duckdb import DuckDBAdapter, _Session
+from gnd.derivation_backend_duckdb_numeric import project
 from gnd.derivation_backend_process import SnapshotSession, _worker
 from gnd.derivation_backends import (
     _REGISTERED,
@@ -77,6 +78,182 @@ def _swapped():
         "swapped", 0, (_atom("eligible", left="$y", right="$x"),),
         projection={"left": "$x", "right": "$y"},
     )
+
+
+@pytest.mark.derivation_oracle
+def test_large_selective_base_is_loaded_without_spending_query_work():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    roles = (("n", "Integer"),)
+    base = {"number": _TypedRelation(
+        "number", roles, tuple((n,) for n in range(100_001))
+    )}
+    rule = {
+        "body": [_atom("number", n="$n")],
+        "where": [{"left": "$n", "operator": "=", "right": 100_000}],
+        "head": {"n": "$n"},
+    }
+    plan = _numeric_case(base, "selected", roles, rule, kind=("positive", "filter"))
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        assert session.loaded_rows == 100_001
+        first = session.run(plan, 1000)
+        assert first["intermediate_rows"] == 1
+        assert first["relations"]["selected"] == [[100_000]]
+        session.reset()
+        assert session.run(plan, 1000)["relations"]["selected"] == [[100_000]]
+        assert session.load_batches == 1
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("reverse", [False, True])
+def test_mixed_static_refusal_precedes_candidate_work(reverse):
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    base = {"pair": _relation("pair", tuple(
+        (str(n), str(n)) for n in range(317)
+    ))}
+    wide = _clause(
+        "wide", 0,
+        (_atom("pair", left="$x"), _atom("pair", left="$y")),
+        projection={"left": "$x", "right": "$y"},
+    )
+    unsupported = _clause(
+        "bad", 0, (_atom("pair", left="$x", right="$y"),),
+        where=({"left": "$x", "operator": "<", "right": "$y"},),
+    )
+    components = [_component("wide", wide), _component("bad", unsupported)]
+    if reverse:
+        components.reverse()
+    plan = _plan(*components, base=base)
+    with pytest.raises(BackendRefused) as error:
+        check_support(DuckDBAdapter(), plan, "duckdb")
+    assert error.value.reason == "unsupported-feature"
+    session = DuckDBAdapter().prepare(base, {"wide", "bad"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "unsupported-feature"
+        assert session._derived_tables == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize(
+    ("primitive", "rows", "operator", "expected"),
+    [
+        ("Boolean", ((False, False), (True, False)), "=", [[False, False]]),
+        ("Decimal", (("0.1", "0.2"), ("0.2", "0.1")), "<", [["0.1", "0.2"]]),
+        ("Rational", (("1/3", "2/3"), ("2/3", "1/3")), "<",
+         [["1/3", "2/3"]]),
+        ("String", (("é", "é"), ("é", "e")), "=", [["é", "é"]]),
+    ],
+)
+def test_nonaggregate_variable_comparisons(primitive, rows, operator, expected):
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    roles = (("left", primitive), ("right", primitive))
+    base = {"pair": _TypedRelation("pair", roles, rows)}
+    rule = {
+        "body": [_atom("pair", left="$a", right="$b")],
+        "where": [{"left": "$a", "operator": operator, "right": "$b"}],
+        "head": {"left": "$a", "right": "$b"},
+    }
+    clause = Clause("selected", 0, ("positive", "filter"), rule, rule)
+    plan = Plan(("selected",), (_component("selected", clause),),
+                {"selected": roles}, base)
+    check_support(DuckDBAdapter(), plan, "duckdb")
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        assert session.run(plan, 1000)["relations"]["selected"] == expected
+    finally:
+        session.close()
+
+
+@pytest.mark.parametrize(
+    ("primitive", "wide", "safe", "expected"),
+    [
+        ("Decimal", "10000000000000000000", "9999999999999999999", "0"),
+        ("Rational", "10000000000000000000/1",
+         "9999999999999999999/1", "0/1"),
+    ],
+)
+def test_scalar_intermediate_width_survives_cancellation_and_filters(
+    primitive, wide, safe, expected
+):
+    def cancellation():
+        product = {"fn": "mul", "args": ["$x", "$x"]}
+        return {"fn": "sub", "args": [product, product]}
+
+    roles = (("answer", primitive),)
+    unsafe_binding = {"x": exact_numbers.parse(primitive, wide)}
+    safe_binding = {"x": exact_numbers.parse(primitive, safe)}
+    rule = {"head": {"answer": cancellation()}}
+    assert project(rule, roles, safe_binding) == ((expected,), None)
+    assert project(rule, roles, unsafe_binding) == (None, "unsupported-precision")
+    filtered = {
+        "where": [{"left": cancellation(), "operator": "=", "right": 0}],
+        "head": {"answer": "$x"},
+    }
+    assert project(filtered, roles, unsafe_binding) == (
+        None, "unsupported-precision"
+    )
+
+
+def test_rational_denominator_and_comparison_cross_products_are_bounded():
+    roles = (("answer", "Rational"),)
+    small = exact_numbers.parse("Rational", "1/10000000000000000000")
+    square = {"fn": "mul", "args": ["$x", "$x"]}
+    rule = {"head": {"answer": {
+        "fn": "sub", "args": [square, square],
+    }}}
+    assert project(rule, roles, {"x": small}) == (None, "unsupported-precision")
+    comparison = {
+        "where": [{"left": "$x", "operator": "<", "right": "$y"}],
+        "head": {"answer": {"rational": "0/1"}},
+    }
+    binding = {
+        "x": exact_numbers.parse(
+            "Rational", "10000000000000000000/10000000000000000001"
+        ),
+        "y": exact_numbers.parse(
+            "Rational", "9999999999999999999/10000000000000000000"
+        ),
+    }
+    assert project(comparison, roles, binding) == (None, "unsupported-precision")
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("primitive,wide", [
+    ("Decimal", "10000000000000000000"),
+    ("Rational", "10000000000000000000/1"),
+])
+def test_native_scalar_cancellation_refuses_oversized_intermediate(primitive, wide):
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    roles = (("x", primitive),)
+    base = {"value": _TypedRelation("value", roles, ((wide,),))}
+    product = {"fn": "mul", "args": ["$x", "$x"]}
+    rule = {
+        "body": [_atom("value", x="$x")],
+        "head": {"x": {"fn": "sub", "args": [product, product]}},
+    }
+    plan = _numeric_case(base, "answer", roles, rule, kind=("positive",))
+    check_support(DuckDBAdapter(), plan, "duckdb")
+    session = DuckDBAdapter().prepare(base, {"answer"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(plan, 1000)
+        assert error.value.reason == "unsupported-precision"
+    finally:
+        session.close()
 
 
 def test_one_shot_worker_preserves_safe_refusal():
@@ -230,6 +407,11 @@ def test_private_prepared_worker_isolation_and_output_limit(tmp_path, monkeypatc
         assert snapshot.evaluate(fact_types=["active"], max_rows=0) == [{
             "fact_type": "active", "status": "output-limit",
         }]
+        with api.prepare_derivations(model, population) as reference:
+            for limit in (2, 1):
+                assert snapshot.evaluate(fact_types=["active"], max_rows=limit) == (
+                    reference.evaluate(fact_types=["active"], max_rows=limit)
+                )
         second = snapshot.evaluate(fact_types=["active"])
         assert len(second) == 1
         assert second[0]["fact_type"] == "active"
@@ -292,9 +474,71 @@ class _RefusingSession(_Session):
         raise BackendRefused("duckdb", "unsupported-feature")
 
 
+class _CleanReuseSession(_Session):
+    def run(self, plan, max_rows):
+        if self._derived_tables or self.connection.execute(
+            "SELECT COUNT(*) FROM duckdb_tables() WHERE table_name LIKE 'd%'"
+        ).fetchone()[0]:
+            raise BackendRefused("duckdb", "execution-failure")
+        return super().run(plan, max_rows)
+
+
+class _CleanReuseAdapter(DuckDBAdapter):
+    def prepare(self, base, derived):
+        return _CleanReuseSession(base, derived)
+
+
 class _RefusingAdapter(DuckDBAdapter):
     def prepare(self, base, derived):
         return _RefusingSession(base, derived)
+
+
+@pytest.mark.derivation_oracle
+def test_persistent_worker_reuses_process_after_refusal_and_cleans_partial_tables():
+    roles = (("x", "Decimal"),)
+    base = {"value": _TypedRelation("value", roles, (("10000000000000000000",),))}
+    good_rule = {
+        "body": [_atom("value", x="$x")],
+        "head": {"x": "$x"},
+    }
+    product = {"fn": "mul", "args": ["$x", "$x"]}
+    bad_rule = {
+        "body": [_atom("good", x="$x")],
+        "head": {"x": {"fn": "sub", "args": [product, product]}},
+    }
+    good = Component(("good",), (
+        Clause("good", 0, ("positive",), good_rule, good_rule),
+    ))
+    bad = Component(("bad",), (
+        Clause("bad", 0, ("positive",), bad_rule, bad_rule),
+    ))
+    refused = Plan(("good", "bad"), (good, bad),
+                   {"good": roles, "bad": roles}, base)
+    accepted = Plan(("good",), (good,), {"good": roles}, base)
+    worker = SnapshotSession()
+    try:
+        with pytest.raises(BackendRefused) as error:
+            worker.execute(_CleanReuseAdapter(), refused, base,
+                           {"good", "bad"}, "duckdb", 1000)
+        assert error.value.reason == "unsupported-precision"
+        process = worker._process
+        assert process is not None and process.is_alive()
+        assert not worker._invalid
+        result = worker.execute(_CleanReuseAdapter(), accepted, base,
+                                {"good", "bad"}, "duckdb", 1000)
+        assert result["good"].rows == (("10000000000000000000",),)
+        assert worker._process is process
+        with pytest.raises(BackendRefused) as error:
+            worker.execute(_CleanReuseAdapter(), accepted, base,
+                           {"good", "bad"}, "duckdb", 10_001)
+        assert error.value.reason == "resource-limit"
+        assert worker._process is process and process.is_alive()
+        assert worker.execute(_CleanReuseAdapter(), accepted, base,
+                              {"good", "bad"}, "duckdb", 1000)["good"].rows == (
+            ("10000000000000000000",),
+        )
+    finally:
+        worker.close()
 
 
 @pytest.mark.derivation_oracle
@@ -1659,9 +1903,331 @@ def test_c3_measurement_helpers_preserve_all_outcomes(monkeypatch):
     )
     assert sample["stages_seconds"]["evaluate"] == 1.0
     assert sample["process_count"] == 2
+    assert sample["process_count_observed_at_sample"] == 2
+    assert sample["process_count_estimated_for_arm"] == 2
     assert sample["cumulative_rss_sample_bytes"] == 1234
     _, crossover = measure._crossover("model", "population", ["one"], Snapshot())
     assert crossover == "none measured"
+
+
+@pytest.mark.derivation_oracle
+def test_f4_aggregate_unavailability_dependency_and_independent_result():
+    decimal_roles = (("sample", "String"), ("value", "Decimal"))
+    integer_roles = (("value", "Integer"),)
+    base = {
+        "observation": _TypedRelation(
+            "observation", decimal_roles, (("one", "0.1"),) * 10_001
+        ),
+        "seed": _TypedRelation("seed", integer_roles, ((7,),)),
+    }
+    aggregate = {
+        "body": [_atom("observation", sample="$sample", value="$value")],
+        "aggregate": {
+            "fn": "sum", "of": "$value", "over": ["$sample"], "as": "$total",
+        },
+        "head": {"value": "$total"},
+    }
+    dependent = {
+        "body": [_atom("total", value="$value")],
+        "head": {"value": "$value"},
+    }
+    independent = {
+        "body": [_atom("seed", value="$value")],
+        "head": {"value": "$value"},
+    }
+    components = tuple(
+        Component((head,), (Clause(head, 0, kinds, rule, rule),))
+        for head, kinds, rule in (
+            ("total", ("positive", "aggregate"), aggregate),
+            ("copy", ("positive",), dependent),
+            ("good", ("positive",), independent),
+        )
+    )
+    plan = Plan(
+        ("total", "copy", "good"), components,
+        {"total": (("value", "Decimal"),),
+         "copy": (("value", "Decimal"),),
+         "good": integer_roles},
+        base,
+    )
+    check_support(DuckDBAdapter(), plan, "duckdb")
+    session = DuckDBAdapter().prepare(base, set(plan.heads))
+    try:
+        payload = session.run(plan, 1000)
+        assert payload["relations"] == {
+            "total": [], "copy": [], "good": [[7]],
+        }
+        assert payload["unavailable"] == {
+            "total": "aggregate:contribution-limit",
+            "copy": "aggregate:contribution-limit",
+        }
+        validated = validate_output(payload, plan, "duckdb")
+        assert validated.unavailable["copy"].reason == "aggregate:contribution-limit"
+        assert validated["good"].rows == ((7,),)
+        session.reset()
+        assert session.run(plan, 1000)["unavailable"] == payload["unavailable"]
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f4_public_unavailable_aggregate_matches_python_with_independent_result(
+    tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    from ruamel.yaml import YAML
+
+    document = YAML(typ="safe").load(
+        (Path(__file__).parent / "fixtures/v62-phase4/models/aggregates.orm.yaml").read_text()
+    )
+    document["object_types"].append({
+        "id": "decimal", "name": "Decimal", "kind": "value", "primitive": "Decimal",
+    })
+    document["fact_types"] = [
+        {
+            "id": "observation", "reading": "{Sample} has value {Decimal}",
+            "roles": [
+                {"object_type": "sample", "role_name": "sample"},
+                {"object_type": "decimal", "role_name": "value"},
+            ],
+        },
+        {
+            "id": "seed", "reading": "{Integer} is a seed",
+            "roles": [{"object_type": "integer", "role_name": "value"}],
+        },
+        {
+            "id": "total", "reading": "{Decimal} is a total",
+            "roles": [{"object_type": "decimal", "role_name": "value"}],
+            "derivation": "derived",
+            "derivation_rule": {
+                "body": [_atom("observation", sample="$sample", value="$value")],
+                "aggregate": {
+                    "fn": "sum", "of": "$value", "over": ["$sample"], "as": "$total",
+                },
+                "head": {"value": "$total"},
+            },
+        },
+        {
+            "id": "copy", "reading": "{Decimal} is a copied total",
+            "roles": [{"object_type": "decimal", "role_name": "value"}],
+            "derivation": "derived",
+            "derivation_rule": {
+                "body": [_atom("total", value="$value")],
+                "head": {"value": "$value"},
+            },
+        },
+        {
+            "id": "good", "reading": "{Integer} is a good seed",
+            "roles": [{"object_type": "integer", "role_name": "value"}],
+            "derivation": "derived",
+            "derivation_rule": {
+                "body": [_atom("seed", value="$value")],
+                "head": {"value": "$value"},
+            },
+        },
+    ]
+    document["operations"] = []
+    document["constraints"] = []
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "population.json"
+    model.write_text(json.dumps(document))
+    population.write_text(json.dumps({
+        "population": {
+            "model": model.name, "source": "fixture", "covers": ["observation", "seed"],
+        },
+        "facts": {
+            "observation": [
+                {"sample": f"s{index}", "value": "0.1"}
+                for index in range(10_001)
+            ],
+            "seed": [{"value": 7}],
+        },
+    }))
+    names = ["total", "copy", "good"]
+    with api.prepare_derivations(model, population) as reference:
+        python = reference.evaluate(fact_types=names)
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        actual = native.evaluate(fact_types=names)
+    assert actual == python == [
+        {"fact_type": "total", "status": "unavailable",
+         "reason": "aggregate:contribution-limit"},
+        {"fact_type": "copy", "status": "unavailable",
+         "reason": "aggregate:contribution-limit"},
+        {"fact_type": "good", "status": "complete", "rows": [{"value": 7}]},
+    ]
+
+
+@pytest.mark.derivation_oracle
+def test_f4_chunk_ingest_preserves_exact_cells_across_batches():
+    roles = (("label", "String"), ("number", "Integer"),
+             ("decimal", "Decimal"), ("rational", "Rational"))
+    rows = tuple(
+        (f"é\\n{index:05d}", (1 << 53) + 1 + index, "0.1", "1/3")
+        for index in range(10_001)
+    )
+    base = {"wide": _TypedRelation("wide", roles, rows)}
+    session = DuckDBAdapter().prepare(base, set())
+    try:
+        assert session.loaded_rows == 10_001
+        assert session.connection.execute(
+            "SELECT c0, c1, c2, c3 FROM t0 WHERE c0 IN (?, ?, ?) ORDER BY c0",
+            [rows[index][0] for index in (0, 9_999, 10_000)],
+        ).fetchall() == [rows[index] for index in (0, 9_999, 10_000)]
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f4_work_cells_caller_boundaries_and_refusal_reuse(monkeypatch):
+    import gnd.derivation_backend_duckdb as engine
+
+    roles = (("n", "Integer"),)
+    base = {"number": _TypedRelation("number", roles, ((0,), (1,), (2,)))}
+    all_rows = {"body": [_atom("number", n="$n")], "head": {"n": "$n"}}
+    selected = {
+        **all_rows,
+        "where": [{"left": "$n", "operator": "<", "right": 2}],
+    }
+    full_plan = _numeric_case(base, "answer", roles, all_rows, kind=("positive",))
+    selected_plan = _numeric_case(
+        base, "answer", roles, selected, kind=("positive", "filter")
+    )
+    session = DuckDBAdapter().prepare(base, {"answer"})
+    try:
+        original_work = engine.MAX_INTERMEDIATE_ROWS
+        monkeypatch.setattr(engine, "MAX_INTERMEDIATE_ROWS", 2)
+        with pytest.raises(BackendRefused) as error:
+            session.run(full_plan, 3)
+        assert error.value.reason == "resource-limit"
+        assert session._derived_tables == []
+        equal = session.run(selected_plan, 2)
+        assert equal["intermediate_rows"] == 2
+        assert {tuple(row) for row in equal["relations"]["answer"]} == {(0,), (1,)}
+        session.reset()
+        monkeypatch.setattr(engine, "MAX_INTERMEDIATE_ROWS", original_work)
+
+        original_cells = engine.MAX_RETURNED_CELLS
+        monkeypatch.setattr(engine, "MAX_RETURNED_CELLS", 2)
+        assert {tuple(row) for row in session.run(selected_plan, 2)["relations"]["answer"]} == {(0,), (1,)}
+        session.reset()
+        with pytest.raises(BackendRefused) as error:
+            session.run(full_plan, 3)
+        assert error.value.reason == "resource-limit"
+        assert session._derived_tables == [("answer", "d1")]
+        session.reset()
+        assert session.connection.execute(
+            "SELECT COUNT(*) FROM duckdb_tables() WHERE table_name = 'd1'"
+        ).fetchone() == (0,)
+        monkeypatch.setattr(engine, "MAX_RETURNED_CELLS", original_cells)
+
+        assert {tuple(row) for row in session.run(selected_plan, 2)["relations"]["answer"]} == {(0,), (1,)}
+        session.reset()
+        overflow = session.run(full_plan, 2)
+        assert {tuple(row) for row in overflow["relations"]["answer"]} == {(0,), (1,), (2,)}
+        session.reset()
+        assert {tuple(row) for row in session.run(full_plan, 3)["relations"]["answer"]} == {(0,), (1,), (2,)}
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f4_worker_memory_and_spill_configuration(monkeypatch):
+    import duckdb
+
+    original_connect = duckdb.connect
+    observed = []
+
+    def captured_connect(*args, **kwargs):
+        observed.append(dict(kwargs["config"]))
+        return original_connect(*args, **kwargs)
+
+    monkeypatch.setattr(duckdb, "connect", captured_connect)
+    session = DuckDBAdapter().prepare({}, set())
+    try:
+        assert observed == [{
+            "enable_external_access": "false",
+            "autoload_known_extensions": "false",
+            "autoinstall_known_extensions": "false",
+            "threads": "1",
+            "memory_limit": "256MB",
+            "max_temp_directory_size": "0B",
+        }]
+        assert session.connection.execute(
+            "SELECT current_setting('threads')"
+        ).fetchone() == (1,)
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f4_real_duckdb_memory_pressure_with_test_only_cap(monkeypatch):
+    import duckdb
+
+    original_connect = duckdb.connect
+
+    def limited_connect(*args, **kwargs):
+        config = dict(kwargs["config"])
+        assert config["memory_limit"] == "256MB"
+        config["memory_limit"] = "1MB"
+        return original_connect(*args, **{**kwargs, "config": config})
+
+    monkeypatch.setattr(duckdb, "connect", limited_connect)
+    session = DuckDBAdapter().prepare({}, set())
+    try:
+        assert session.connection.execute(
+            "SELECT current_setting('memory_limit')"
+        ).fetchone() == ("976.5 KiB",)
+        with pytest.raises(duckdb.OutOfMemoryException):
+            session.connection.execute(
+                "SELECT list(i) FROM range(1000000) AS source(i)"
+            ).fetchone()
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_f4_wire_bytes_at_equality_and_overflow(monkeypatch):
+    import gnd.derivation_backend_process as process
+
+    class Sink:
+        def __init__(self):
+            self.payload = None
+
+        def send_bytes(self, payload):
+            self.payload = payload
+
+    message = {"result": {"relations": {"answer": [["é", 9007199254740993]]}}}
+    encoded = json.dumps(
+        message, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    ).encode("utf-8")
+    sink = Sink()
+    monkeypatch.setattr(process, "MAX_OUTPUT_BYTES", len(encoded))
+    assert process._send_payload(sink, message)
+    assert sink.payload == encoded
+    monkeypatch.setattr(process, "MAX_OUTPUT_BYTES", len(encoded) - 1)
+    assert process._send_payload(sink, message)
+    assert sink.payload == b'{"error":"resource-limit"}'
+
+
+def test_f4_validator_work_and_cell_boundaries(monkeypatch):
+    import gnd.derivation_backends as backends
+
+    roles = (("n", "Integer"),)
+    plan = Plan(("answer",), (), {"answer": roles}, {})
+    monkeypatch.setattr(backends, "MAX_INTERMEDIATE_ROWS", 2)
+    monkeypatch.setattr(backends, "MAX_RETURNED_CELLS", 2)
+    equal = {"relations": {"answer": [[0], [1]]},
+             "intermediate_rows": 2, "unavailable": {}}
+    assert validate_output(equal, plan, "duckdb")["answer"].rows == ((0,), (1,))
+    for overflow in (
+        {**equal, "intermediate_rows": 3},
+        {**equal, "relations": {"answer": [[0], [1], [2]]}},
+    ):
+        with pytest.raises(BackendRefused) as error:
+            validate_output(overflow, plan, "duckdb")
+        assert error.value.reason == "resource-limit"
 
 
 @pytest.mark.derivation_oracle
@@ -1671,7 +2237,19 @@ def test_benchmark():
     from pathlib import Path
 
     from tools import measure_prepared_derivations as corpus
-    from tools.measure_duckdb_derivations import GENERATOR_SHA256, _group_setup_probe
+    from tools.measure_duckdb_derivations import (
+        GENERATOR_SHA256,
+        _group_setup_probe,
+        driver_invocation,
+    )
+
+    # Full small and large CLI ledgers remain separate from this smoke gate.
+    assert corpus.SCALES["small"][1] == 5
+    assert corpus.SCALES["large"][1] == 3
+    command = driver_invocation("small", Path("small-ledger.json"))
+    assert command[-4:] == [
+        "--scale", "small", "--out", str(Path("small-ledger.json").resolve()),
+    ]
 
     assert hashlib.sha256(Path(corpus.__file__).read_bytes()).hexdigest() == GENERATOR_SHA256
     assert len(corpus.heads()) == 200

@@ -1,16 +1,19 @@
 """C1: computed rows from the private isolated PyRel projection."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from gnd import api
+from gnd import derivation_backend_process as dispatch
 from gnd import derivation_backend_pyrel as backend
 from gnd import derivation_backend_pyrel_worker as worker
 from gnd import derivation_backends as backends
@@ -25,6 +28,12 @@ from tests.support.derivation_backend_cases import materialize
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / "tutorials/runtimes/.venv/bin/python"
+
+
+class _StallingCompiler(PyRelAdapter):
+    def compile(self, plan, documents):
+        time.sleep(2)
+        return super().compile(plan, documents)
 
 
 def _pair(tmp_path, *, rows=("a", "b"), claim="wrong", covers=("enabled", "active")):
@@ -171,6 +180,40 @@ def _manual_plan(*, base_rows=(("a",),)):
         ],
     }
     return plan, {"model": json.dumps(document).encode(), "population": b"{}"}
+
+
+def test_compiler_groups_matching_primitive_signatures_without_losing_heads():
+    plan, documents = _manual_plan()
+    model = json.loads(documents["model"])
+    renamed = {
+        "id": "renamed", "reading": "{Item} renamed",
+        "roles": [{"role_name": "other", "object_type": "item"}],
+        "derivation": "derived",
+        "derivation_rule": {
+            "body": [{"fact_type": "enabled", "bind": {"id": "$x"}}],
+            "head": {"other": "$x"},
+        },
+    }
+    model["fact_types"].append(renamed)
+    rule = renamed["derivation_rule"]
+    plan = Plan(
+        ("active", "renamed"),
+        (*plan.components, Component(
+            ("renamed",), (Clause("renamed", 0, ("positive",), rule, rule),),
+        )),
+        {**plan.roles, "renamed": (("other", "String"),)},
+        plan.base,
+    )
+    projection = compile_projection(plan, {
+        **documents, "model": json.dumps(model).encode(),
+    })
+    assert projection.source.count(".select(*__gnd_vars).to_df()") == 1
+    assert "active_derived" in projection.source
+    assert "renamed_derived" in projection.source
+    assert projection.heads == [
+        {"id": "active", "roles": [["id", "String"]]},
+        {"id": "renamed", "roles": [["other", "String"]]},
+    ]
 
 
 def test_compile_selects_computed_relation_and_bounds_fanout():
@@ -549,6 +592,194 @@ def test_stalled_worker_process_group_is_reaped(tmp_path):
     assert result.process_group_cleaned
 
 
+def test_exited_leader_eperm_probe_is_reaped(tmp_path, monkeypatch):
+    env = {
+        "PATH": backend.os.defpath, "HOME": str(tmp_path),
+        "TMPDIR": str(tmp_path), "RAI_BUILD_DIR": str(tmp_path / "build"),
+    }
+    real_killpg = backend.os.killpg
+    probes = []
+
+    def transient_eperm(pgid, signal_number):
+        if signal_number == 0 and not probes:
+            probes.append(pgid)
+            raise PermissionError(1, "leader not yet reaped")
+        return real_killpg(pgid, signal_number)
+
+    monkeypatch.setattr(backend.os, "killpg", transient_eperm)
+    result = backend._run_worker(
+        (sys.executable, "-I", "-c", "pass"), str(tmp_path), env, 1.0,
+    )
+    assert probes and result.status == "succeeded"
+    assert result.process_group_cleaned
+
+
+@pytest.mark.parametrize("stall_at_start", [True, False])
+def test_direct_parent_timeout_reaps_worker_and_next_call_is_clean(
+    tmp_path, monkeypatch, stall_at_start,
+):
+    plan, documents = _manual_plan()
+    started = tmp_path / "started"
+    late = tmp_path / "late"
+    slow = tmp_path / "slow.py"
+    slow.write_text(
+        "import os, time\n"
+        + ("time.sleep(0.8)\n" if stall_at_start else "")
+        + f"open({str(started)!r}, 'w').write(os.getcwd())\n"
+        + ("" if stall_at_start else "time.sleep(0.8)\n")
+        + f"open({str(late)!r}, 'w').write('late')\n"
+    )
+    private_dirs = []
+    real_run = backend._run_worker
+
+    def observed_run(argv, directory, env, timeout):
+        private_dirs.append(directory)
+        return real_run(argv, directory, env, timeout)
+
+    monkeypatch.setattr(backend, "_run_worker", observed_run)
+    monkeypatch.setattr(
+        dispatch, "_compile_pyrel_bounded",
+        lambda *_args: compile_projection(plan, documents),
+    )
+    monkeypatch.setattr(backend, "WORKER", slow)
+    adapter = PyRelAdapter(sys.executable)
+    before = time.monotonic()
+    with pytest.raises(BackendRefused) as caught:
+        dispatch.execute(adapter, plan, documents, "pyrel", deadline=0.3)
+    assert caught.value.reason == "timeout"
+    assert time.monotonic() - before < 1.5
+    assert private_dirs and not Path(private_dirs[0]).exists()
+    if not stall_at_start:
+        assert started.exists()
+    time.sleep(0.8)
+    assert not late.exists()
+
+    fast = tmp_path / "fast.py"
+    fast.write_text(
+        "import json, sys\n"
+        "request = json.load(open(sys.argv[1]))\n"
+        "head = request['heads'][0]\n"
+        "response = {'schema': 1, 'digest': request['digest'], "
+        "'runtime': request['runtime'], 'heads': "
+        "[{'id': head['id'], 'roles': head['roles'], 'rows': [['a']]}], "
+        "'intermediate_rows': request['work_bound']}\n"
+        "json.dump(response, open(sys.argv[2], 'w'))\n"
+    )
+    monkeypatch.setattr(backend, "WORKER", fast)
+
+    async def in_running_loop():
+        return dispatch.execute(adapter, plan, documents, "pyrel", deadline=1.0)
+
+    result = asyncio.run(in_running_loop())
+    assert set(result) == {"active"}
+    assert result["active"].roles == (("id", "String"),)
+    assert result["active"].rows == (("a",),)
+
+
+def test_deadline_boundary_includes_decode_and_validation(monkeypatch):
+    plan, documents = _manual_plan()
+    projection = compile_projection(plan, documents)
+    clock = [10.0]
+    monkeypatch.setattr(
+        backend, "time", SimpleNamespace(monotonic=lambda: clock[0]),
+    )
+
+    def fake_run(argv, _directory, _env, remaining):
+        assert remaining == 5.0
+        request = json.loads(Path(argv[-2]).read_text())
+        Path(argv[-1]).write_text(json.dumps(_response(request)))
+        clock[0] = target
+        return SimpleNamespace(status="succeeded", process_group_cleaned=True)
+
+    monkeypatch.setattr(backend, "_run_worker", fake_run)
+    for target, reason in ((15.0 - 1e-6, None), (15.0, "timeout")):
+        clock[0] = 10.0
+        if reason is None:
+            assert execute_projection(
+                projection, plan, interpreter=sys.executable,
+            )["relations"] == {"active": [["a"]]}
+        else:
+            with pytest.raises(BackendRefused) as caught:
+                execute_projection(projection, plan, interpreter=sys.executable)
+            assert caught.value.reason == reason
+
+
+def test_exited_root_cannot_orphan_group_or_stop_unrelated_process(tmp_path, monkeypatch):
+    plan, documents = _manual_plan()
+    projection = compile_projection(plan, documents)
+    late = tmp_path / "late"
+    child_code = (
+        "import time; from pathlib import Path; time.sleep(0.7); "
+        f"Path({str(late)!r}).write_text('late')"
+    )
+    script = tmp_path / "root.py"
+    script.write_text(
+        "import json, subprocess, sys\n"
+        "request = json.load(open(sys.argv[1]))\n"
+        "head = request['heads'][0]\n"
+        "response = {'schema': 1, 'digest': request['digest'], "
+        "'runtime': request['runtime'], 'heads': "
+        "[{'id': head['id'], 'roles': head['roles'], 'rows': [['a']]}], "
+        "'intermediate_rows': request['work_bound']}\n"
+        "json.dump(response, open(sys.argv[2], 'w'))\n"
+        f"subprocess.Popen([sys.executable, '-I', '-c', {child_code!r}])\n"
+    )
+    private_dirs = []
+    real_run = backend._run_worker
+
+    def observed_run(argv, directory, env, timeout):
+        private_dirs.append(directory)
+        return real_run(argv, directory, env, timeout)
+
+    monkeypatch.setattr(backend, "WORKER", script)
+    monkeypatch.setattr(backend, "_run_worker", observed_run)
+    unrelated = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import time; time.sleep(2)"],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        with pytest.raises(BackendRefused) as caught:
+            execute_projection(projection, plan, interpreter=sys.executable, deadline=time.monotonic() + 1.2)
+        assert caught.value.reason == "execution-failure"
+        assert private_dirs and not Path(private_dirs[0]).exists()
+        assert unrelated.poll() is None
+        time.sleep(0.8)
+        assert not late.exists()
+    finally:
+        unrelated.terminate()
+        unrelated.wait(timeout=2)
+
+
+def test_parent_deadline_covers_compilation_and_closes_adapter(monkeypatch):
+    plan, documents = _manual_plan()
+    adapter = PyRelAdapter(sys.executable)
+    clock = [10.0]
+    closed = []
+
+    def slow_compile(_adapter, _plan, _documents, _backend, _end):
+        clock[0] = 15.0
+        return compile_projection(plan, documents)
+
+    monkeypatch.setattr(dispatch, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(dispatch, "_compile_pyrel_bounded", slow_compile)
+    monkeypatch.setattr(adapter, "close", lambda: closed.append(True))
+    with pytest.raises(BackendRefused) as caught:
+        dispatch.execute(adapter, plan, documents, "pyrel", deadline=5.0)
+    assert caught.value.reason == "timeout"
+    assert closed == [True]
+
+
+def test_stalled_compiler_is_interrupted_before_native_launch(tmp_path):
+    plan, documents = _manual_plan()
+    adapter = _StallingCompiler(sys.executable)
+    started = time.monotonic()
+    with pytest.raises(BackendRefused) as caught:
+        dispatch.execute(adapter, plan, documents, "pyrel", deadline=0.3)
+    assert caught.value.reason == "timeout"
+    assert time.monotonic() - started < 1.5
+
+
 def test_worker_bounded_read_and_duplicate_rejection(tmp_path, monkeypatch):
     path = tmp_path / "input.json"
     path.write_bytes(b'{"base":{"source":1,"source":2}}')
@@ -796,6 +1027,35 @@ def test_native_distinct_over_count_through_both_apis(tmp_path, monkeypatch, emp
         "fact_type": "tally", "status": "complete",
         "rows": [] if empty else [{"group": "g", "n": 2}],
     }]
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("case", ["populated", "one-empty", "empty-typed"])
+def test_native_tagged_selection_keeps_renamed_joins_and_independent_empty_heads(
+    tmp_path, monkeypatch, case,
+):
+    model, population = _fragment_pair(tmp_path, empty=case == "empty-typed")
+    if case == "one-empty":
+        document = json.loads(population.read_text())
+        document["facts"]["link"] = []
+        population.write_text(json.dumps(document))
+    heads = ["selected", "either", "allowed", "large"]
+    actual = _native_and_python(model, population, heads, monkeypatch)
+    assert [item["fact_type"] for item in actual] == heads
+    expected = {
+        "selected": [{"dest": "x"}],
+        "either": [{"id": "a"}, {"id": "b"}],
+        "allowed": [{"id": "a"}],
+        "large": [{"id": "i1"}, {"id": "i2"}, {"id": "i3"}],
+    }
+    for item in actual:
+        assert item["status"] == "complete"
+        rows = expected[item["fact_type"]]
+        if case == "empty-typed" or (case == "one-empty" and item["fact_type"] == "selected"):
+            rows = []
+        assert sorted(item["rows"], key=lambda row: json.dumps(row, sort_keys=True)) == (
+            sorted(rows, key=lambda row: json.dumps(row, sort_keys=True))
+        )
 
 
 @pytest.mark.derivation_oracle
@@ -1311,25 +1571,25 @@ def test_worker_lifecycle_events_on_refusals(tmp_path, monkeypatch):
     ]
 
 
-def test_controller_start_counts_success_and_failure(tmp_path):
+def test_compiler_start_counts_success_and_failure(tmp_path):
     from tools import measure_pyrel_derivations as measurement
 
     counts = {
-        "controller_launch_attempts": 0,
-        "controller_launches": 0,
-        "controller_input_transfers": 0,
+        "compiler_launch_attempts": 0,
+        "compiler_launches": 0,
+        "compiler_input_transfers": 0,
     }
-    measurement._counted_controller_start(None, lambda _process: None, counts)
+    measurement._counted_compiler_start(None, lambda _process: None, counts)
 
     def failed(_process):
         raise OSError("spawn failed")
 
     with pytest.raises(OSError, match="spawn failed"):
-        measurement._counted_controller_start(None, failed, counts)
+        measurement._counted_compiler_start(None, failed, counts)
     assert counts == {
-        "controller_launch_attempts": 2,
-        "controller_launches": 1,
-        "controller_input_transfers": 1,
+        "compiler_launch_attempts": 2,
+        "compiler_launches": 1,
+        "compiler_input_transfers": 1,
     }
 
 

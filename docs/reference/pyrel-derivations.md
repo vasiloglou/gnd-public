@@ -8,8 +8,9 @@ test must inject `PyRelAdapter` with an absolute path to the pinned interpreter.
 Installing packages alone does not activate the backend.
 
 Public preparation performs closure, coverage, disclosure and capability checks
-before execution. One isolated PyRel interpreter is launched for each selected
-batch inside the common bounded controller. The worker uses `-I`, a private
+before execution. Bounded compilation runs in a serial project process that exits
+before the native worker starts. One isolated PyRel interpreter is launched for each selected
+batch as a direct child of the PyRel request owner. The worker uses `-I`, a private
 build directory and only fixed `PATH`, `HOME`, `TMPDIR` and
 `RAI_BUILD_DIR` values. It has no hosted connection or caller program input.
 The process group is reaped on timeout. The request digest, exact package
@@ -32,7 +33,8 @@ under relation set semantics. The work bound charges a finite-domain closure
 before launching an engine. Intermediate rows and returned cells each have a
 100,000 limit. Encoded messages have an 8 MiB limit; generated code has a
 separate 1 MiB limit. The total request deadline is five seconds, including
-transfer and startup; cleanup has a separate one-second allowance. The caller
+compilation, transfer, startup, decoding and validation; cleanup has a separate
+one-second allowance. The caller
 applies `max_rows` separately (default 1,000 per head). A refusal never falls
 back to Python.
 
@@ -67,35 +69,37 @@ It also accepts module invocation with
 `uv run python -m tools.measure_pyrel_derivations`.
 It statically classifies the 20 timed heads before any native launch. The first
 comparable 15-head batch runs before the coverage sweep; each later batch starts
-a fresh controller and worker. Every sample reports end-to-end, preparation and
+a fresh native worker. Every sample reports end-to-end, preparation and
 evaluation with cleanup time. A missed five-second total or evaluation deadline
 leaves the report incomplete; failed attempts remain in `native_attempts`.
-Snapshot preparation is outside the enforced controller timer, although its
+Snapshot preparation is outside the enforced request timer, although its
 cost is included in each reported total. A supported batch that exceeds five
 seconds end to end, including the first fresh call, fails the plan's timing
 qualification. Heavy host contention can also cause a required success to time
 out; a passing run elsewhere does not erase that failure.
 The current C4 corpus has 30 domain-count aggregate heads per scale; all are
 unsupported by this private adapter and remain in the coverage denominator.
-Two high-fanout join heads are refused by a plan-dependent resource bound after
-controller startup; their launches and handoffs remain counted.
+Two high-fanout join heads are refused by a plan-dependent resource bound during
+bounded serial compilation, before a native worker starts.
 
-`observed_counts` records successful controller starts and their spawn
-input handoffs, plus worker request writes and launch attempts from the controller,
-actual worker starts, input reads and response writes from the worker,
-and returned statuses and output reads from the controller. It includes refused attempts.
-`observed_counts.timeline` retains monotonic clock timestamps for controller
+`observed_counts` records compiler launches and their input handoffs. Worker
+request writes and launch attempts come from the request owner; actual worker
+starts, input reads and response writes come from the worker. Returned statuses
+and output reads come from the request owner. It includes refused attempts.
+`observed_counts.timeline` retains monotonic clock timestamps for request-owner
 launch and return, worker module load and main entry, input read, runtime check,
 program compile, build start, model creation, relation declaration, base staging,
 rule definition, selection start and completion, program return and response
 write. Subtract adjacent timestamps within one launch to locate cost. The
-interval from controller launch to worker module load includes process creation,
+interval from request-owner launch to worker module load includes process creation,
 Python startup and worker imports. These milestones are appended as they occur,
 so a timed-out
 worker can leave a partial trace. Timestamped tracing runs only for explicit
-measurement. `structural_estimates` gives nominal process, handoff, build,
-staging and selected-head-query counts for completed batches; it does not
-measure PyRel's internal copies or work on incomplete attempts. The event log
+measurement. `structural_estimates` gives nominal compiler and worker processes, boundary handoffs, build,
+staging and selected-head counts for completed batches; it does not
+measure PyRel's internal copies or work on incomplete attempts. Compatible heads
+with the same ordered primitive types share one tagged PyRel selection; each
+head keeps its own derived definition, roles, and independently validated rows. The event log
 cannot distinguish a worker launch from an interrupted attempt without a
 returned status. PyRel and direct DuckDB SQL share a storage engine and are
 not independent corroborating engines. Standalone Ossie export keeps its

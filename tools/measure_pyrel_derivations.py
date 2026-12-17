@@ -65,11 +65,11 @@ def _sample(model_path, population_path, selected, backend):
     }
 
 
-def _counted_controller_start(process, original_start, counts):
-    counts["controller_launch_attempts"] += 1
+def _counted_compiler_start(process, original_start, counts):
+    counts["compiler_launch_attempts"] += 1
     original_start(process)
-    counts["controller_launches"] += 1
-    counts["controller_input_transfers"] += 1
+    counts["compiler_launches"] += 1
+    counts["compiler_input_transfers"] += 1
 
 
 def _observed_events(path):
@@ -200,8 +200,8 @@ def run(scale, output):
         "deadline_misses": [], "python_reference_groups": [],
         "completed_native_batches": 0, "public_evaluation_calls": 0,
         "native_attempts": [], "observed_counts": {
-            "controller_launch_attempts": 0, "controller_launches": 0,
-            "controller_input_transfers": 0,
+            "compiler_launch_attempts": 0, "compiler_launches": 0,
+            "compiler_input_transfers": 0,
         },
     }
     output = Path(output)
@@ -213,11 +213,11 @@ def run(scale, output):
         # not internal PyRel copies or activities in incomplete attempts.
         completed = report["completed_native_batches"]
         report["structural_estimates"] = {
-            "nominal_controller_and_worker_processes": 2 * completed,
+            "nominal_compiler_and_worker_processes": 2 * completed,
             "nominal_boundary_handoffs": 2 * completed,
             "nominal_program_builds": completed,
             "nominal_data_stagings": completed,
-            "nominal_selected_head_queries": sum(
+            "nominal_selected_heads": sum(
                 len(attempt["head_ids"]) for attempt in report["native_attempts"]
                 if attempt["status"] == "ok"
             ),
@@ -249,7 +249,7 @@ def run(scale, output):
         original_start = multiprocessing.process.BaseProcess.start
 
         def counted_start(process):
-            _counted_controller_start(
+            _counted_compiler_start(
                 process, original_start, report["observed_counts"],
             )
 

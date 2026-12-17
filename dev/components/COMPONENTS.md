@@ -2764,19 +2764,19 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_pyrel
-- does: Compile local PyRel definitions and collect typed computed relations from an isolated interpreter with a pinned DuckDB runtime. Qualify grouped count and bounded recursion with measured local execution. Preflight supported operators and check equivalent linear closures in both directions before executing a local query.
+- does: Compile local PyRel definitions and collect typed computed relations from an isolated interpreter with a pinned DuckDB runtime. Qualify grouped count and bounded recursion with measured local execution. Preflight supported operators and check equivalent linear closures in both directions before executing a local query. Supervise the native interpreter from the request owner and combine compatible answer relations by ordered primitive signature.
 - verbs: pyrel derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
 - status: canonical
 - modules: src/gnd/derivation_backend_pyrel.py, src/gnd/derivation_backend_pyrel_worker.py
-- uses: check.prepared_derivations, export.pyrel_rules, export.pyrel_runtime, infra.bounded_process, infra.input_policy, model.scalar_terms
+- uses: check.prepared_derivations, export.pyrel_rules, export.pyrel_runtime, infra.input_policy, model.scalar_terms
 - used_by: (none)
 - tests: tests/test_pyrel_derivations.py
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals. Bound compilation separately and retain one deadline through private native evaluation and validation.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
@@ -2981,7 +2981,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/process.py
 - uses: (none)
-- used_by: agent.declared_adapter, agent.invocation, check.derivation_pyrel, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_reading, exp.declared_invocation, exp.service, exp.tests_runner, export.applications, review.adapters, … +2 more (graph.md)
+- used_by: agent.declared_adapter, agent.invocation, examples.literature_assertion_admission, examples.literature_depth, examples.literature_interop, examples.literature_reading, exp.declared_invocation, exp.service, exp.tests_runner, export.applications, review.adapters, review.service, … +1 more (graph.md)
 - tests: tests/test_agent_cli.py, tests/test_rf4_peripheral.py
 - in: Trusted argv, real cwd, explicit environment, ProcessLimits and optional stdin bytes.
 - out: BoundedProcessResult with closed metadata and out-of-band byte streams.

@@ -6,10 +6,11 @@ change the reserved public pyrel backend.
 from __future__ import annotations
 
 import ast
-import asyncio
 import hashlib
 import json
 import os
+import signal
+import subprocess
 import tempfile
 import time
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from gnd.derivation_backends import (
+    CLEANUP_SECONDS,
     DEADLINE_SECONDS,
     MAX_CLAUSES,
     MAX_HEADS,
@@ -30,7 +32,6 @@ from gnd.derivation_backends import (
 from gnd.export import pyrel_rules
 from gnd.export.pyrel_runtime import ExportInputError, _parse_document
 from gnd.input_policy import loads
-from gnd.process import ProcessLimits, run_bounded_process
 from gnd.terms import MEMBERSHIP_OPERATORS
 
 BACKEND = "pyrel"
@@ -335,11 +336,27 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             }
         internal = {
             "__gnd_model", "__gnd_result", "__gnd_vars", "__gnd_frame",
-            "__gnd_config", "__gnd_trace", "payload",
+            "__gnd_config", "__gnd_trace", "__gnd_row", "payload",
         }
         if internal.intersection(names.relations.values()):
             _refuse("unsupported-feature")
         names.taken.update(internal)
+        for head in plan.heads:
+            names.relation(head + "_derived")
+        by_signature: dict[tuple[str, ...], list[str]] = {}
+        for head in plan.heads:
+            signature = tuple(primitive for _, primitive in plan.roles[head])
+            by_signature.setdefault(signature, []).append(head)
+        groups = [
+            (signature, heads) for signature, heads in by_signature.items()
+            if len(heads) > 1
+        ]
+        group_names = {}
+        for index, (signature, _heads) in enumerate(groups):
+            group_id = f"__gnd_selection_{index}"
+            while group_id in names.relations:
+                group_id += "_"
+            group_names[signature] = names.relation(group_id)
         lines = [
             "def build(payload):",
             "    from relationalai.config import Config",
@@ -368,6 +385,16 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             lines.append(
                 f"    {names.relation(head + '_derived')} = m.Relationship("
                 f"fields=[{fields}], short_name={names.relation(head + '_derived')!r})"
+            )
+        for signature, _heads in groups:
+            name = group_names[signature]
+            fields = ", ".join([
+                "Field('head_id', String)",
+                *(f"Field('value_{index}', {primitive})"
+                  for index, primitive in enumerate(signature)),
+            ])
+            lines.append(
+                f"    {name} = m.Relationship(fields=[{fields}], short_name={name!r})"
             )
         lines.append("    __gnd_trace('relations_declared')")
         for name, relation in plan.base.items():
@@ -409,12 +436,28 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
                 }
             else:
                 ranges[component.heads[0]] = head_ranges
+        grouped_heads = {head for _signature, heads in groups for head in heads}
+        for signature, heads in groups:
+            name = group_names[signature]
+            for head in heads:
+                refs = ", ".join(
+                    f"{model.role_type(head, role)}.ref()" for role, _ in plan.roles[head]
+                )
+                derived = names.relation(head + "_derived")
+                lines.extend([
+                    f"    __gnd_vars = [{refs}]",
+                    (f"    m.where({derived}(*__gnd_vars)).define("
+                    f"{name}({head!r}, *__gnd_vars))"),
+                ])
         lines.extend([
             "    __gnd_trace('rules_defined')",
             "    __gnd_result = {}",
             "    __gnd_trace('selection_started')",
         ])
         for head in plan.heads:
+            if head in grouped_heads:
+                lines.append(f"    __gnd_result[{head!r}] = []")
+                continue
             refs = ", ".join(
                 f"{model.role_type(head, role)}.ref()" for role, _ in plan.roles[head]
             )
@@ -422,6 +465,17 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
                 f"    __gnd_vars = [{refs}]",
                 f"    __gnd_frame = m.where({names.relation(head + '_derived')}(*__gnd_vars)).select(*__gnd_vars).to_df()",
                 f"    __gnd_result[{head!r}] = list(__gnd_frame.itertuples(index=False, name=None))",
+            ])
+        for signature, heads in groups:
+            name = group_names[signature]
+            refs = ", ".join(["String.ref()", *(f"{primitive}.ref()" for primitive in signature)])
+            lines.extend([
+                f"    __gnd_vars = [{refs}]",
+                f"    __gnd_frame = m.where({name}(*__gnd_vars)).select(*__gnd_vars).to_df()",
+                "    for __gnd_row in __gnd_frame.itertuples(index=False, name=None):",
+                f"        if __gnd_row[0] not in {tuple(heads)!r}:",
+                "            raise ValueError('unknown result tag')",
+                "        __gnd_result[__gnd_row[0]].append(__gnd_row[1:])",
             ])
         lines.extend([
             "    __gnd_trace('selection_completed')",
@@ -465,24 +519,100 @@ def _exact_object(value: Any) -> Any:
     return value
 
 
+def _group_exists(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        # Darwin can report EPERM while an exited group leader awaits reaping.
+        # Treat an uncertain group as live so cleanup does not abandon children.
+        return True
+    return True
+
+
+def _stop_group(process: subprocess.Popen[bytes]) -> bool:
+    """Stop only the private session, within the separate cleanup allowance."""
+    end = time.monotonic() + CLEANUP_SECONDS
+    pgid = process.pid
+    process.poll()  # Reap an exited leader before probing or signalling its group.
+    if _group_exists(pgid):
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        except PermissionError:
+            return False  # Never claim cleanup when live descendants may remain.
+        grace = min(end, time.monotonic() + CLEANUP_SECONDS / 2)
+        while time.monotonic() < grace:
+            process.poll()
+            if not _group_exists(pgid):
+                break
+            time.sleep(min(0.01, max(0.0, grace - time.monotonic())))
+        process.poll()
+        if _group_exists(pgid):
+            try:
+                os.killpg(pgid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                return False
+    try:
+        process.wait(timeout=max(0.0, end - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        return False
+    return not _group_exists(pgid)
+
+
+@dataclass(frozen=True)
+class _WorkerRun:
+    status: str
+    spawned: bool
+    process_group_cleaned: bool
+
+
 def _run_worker(argv: tuple[str, ...], directory: str, env: dict[str, str], timeout: float):
-    """Run and reap the whole isolated worker process group."""
-    return asyncio.run(run_bounded_process(
-        argv, cwd=directory, env=env,
-        limits=ProcessLimits(
-            timeout_seconds=timeout, terminate_grace_seconds=1,
-            stdin_limit_bytes=0, stdout_limit_bytes=0, stderr_limit_bytes=0,
-            total_output_limit_bytes=0,
-        ),
-    ))
+    """Supervise the sole native interpreter directly from the request owner."""
+    if timeout <= 0:
+        return _WorkerRun("timed-out", False, True)
+    end = time.monotonic() + timeout
+    try:
+        process = subprocess.Popen(
+            argv, cwd=directory, env=env, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError:
+        return _WorkerRun("spawn-failed", False, True)
+    timed_out = False
+    try:
+        process.wait(timeout=max(0.0, end - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        timed_out = True
+    finally:
+        process.poll()  # Reap a completed leader before checking its session.
+        group_alive = _group_exists(process.pid)
+        if group_alive and process.returncode == 0:
+            # An EPERM probe can outlive the leader briefly on Darwin. A live
+            # descendant still keeps the second probe true and is stopped.
+            group_alive = _group_exists(process.pid)
+        cleaned = _stop_group(process) if group_alive else True
+    if not cleaned:
+        return _WorkerRun("cleanup-failed", True, False)
+    if timed_out or time.monotonic() >= end:
+        return _WorkerRun("timed-out", True, True)
+    if group_alive or process.returncode != 0:
+        return _WorkerRun("failed", True, True)
+    return _WorkerRun("succeeded", True, True)
 
 
 def execute_projection(
     program: Projection, snapshot: Plan, *, interpreter: str | os.PathLike[str],
-    limits=None, event_path: str | None = None,
+    limits=None, event_path: str | None = None, deadline: float | None = None,
 ) -> dict[str, Any]:
     """Run one isolated interpreter; validate the complete bounded wire result."""
     del limits
+    end = deadline if deadline is not None else time.monotonic() + DEADLINE_SECONDS
     path = Path(interpreter)
     if not path.is_absolute() or not path.is_file():
         _refuse("missing-runtime")
@@ -500,7 +630,8 @@ def execute_projection(
     wire = _json_bytes(request)
     if len(wire) > MAX_OUTPUT_BYTES:
         _refuse("resource-limit")
-    start = time.monotonic()
+    if time.monotonic() >= end:
+        _refuse("timeout")
     with tempfile.TemporaryDirectory(prefix="gnd-pyrel-") as directory:
         root = Path(directory)
         input_path, output_path = root / "input.json", root / "output.json"
@@ -512,7 +643,7 @@ def execute_projection(
             "TMPDIR": directory,
             "RAI_BUILD_DIR": str(root / "build"),
         }
-        remaining = DEADLINE_SECONDS - (time.monotonic() - start)
+        remaining = end - time.monotonic()
         if remaining <= 0:
             _refuse("timeout")
         worker_argv = (str(path), "-I", str(WORKER), str(input_path), str(output_path))
@@ -523,7 +654,7 @@ def execute_projection(
         run = _run_worker(worker_argv, directory, env, remaining)
         _record_timing(event_path, "controller_return")
         _record_event(event_path, "worker_returned_" + run.status)
-        if run.status == "timed-out":
+        if time.monotonic() >= end or run.status == "timed-out":
             _refuse("timeout")
         if run.status == "spawn-failed":
             _refuse("missing-runtime")
@@ -575,7 +706,7 @@ def execute_projection(
             "intermediate_rows": response["intermediate_rows"],
         }
         validate_output(result, snapshot, BACKEND)
-        if time.monotonic() - start > DEADLINE_SECONDS:
+        if time.monotonic() >= end:
             _refuse("timeout")
         return result
 
@@ -651,13 +782,32 @@ class PyRelAdapter:
         self._plan = plan
         return compile_projection(plan, documents)
 
-    def execute(self, program: Projection, base: dict[str, Any]) -> dict[str, Any]:
+    def execute_compiled_projection(
+        self, fields: Projection | dict[str, Any], plan: Plan, *, deadline: float,
+    ) -> dict[str, Any]:
+        """Restore the private compiler value and run it under the shared deadline."""
+        if isinstance(fields, Projection):
+            program = fields
+        elif isinstance(fields, dict) and set(fields) == {
+            "source", "base", "heads", "work_bound"
+        }:
+            program = Projection(**fields)
+        else:
+            _refuse("malformed-result")
+        return execute_projection(
+            program, plan, interpreter=self.interpreter,
+            event_path=self.event_path, deadline=deadline,
+        )
+
+    def execute(
+        self, program: Projection, base: dict[str, Any], *, deadline: float | None = None,
+    ) -> dict[str, Any]:
         del base
         if self._plan is None:
             _refuse("execution-failure")
         return execute_projection(
             program, self._plan, interpreter=self.interpreter,
-            event_path=self.event_path,
+            event_path=self.event_path, deadline=deadline,
         )
 
     def close(self) -> None:

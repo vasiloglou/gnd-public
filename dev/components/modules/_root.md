@@ -497,7 +497,7 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 58 | Run compile, execute and close within one deadline; always reap the worker. |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 188 | Run compile, execute and close within one deadline; always reap the worker. |
 
 ## gnd.derivation_backend_pyrel — `src/gnd/derivation_backend_pyrel.py`
 Components: check.derivation_pyrel
@@ -505,15 +505,16 @@ Private, local PyRel projection of validated derivation plans.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Projection` | class | 71 | (no docstring) |
-| `compile_projection(plan, documents, *, limits) -> Projection` | function | 294 | Lower only selected, closed heads through the established rule builders. |
-| `execute_projection(program, snapshot, *, interpreter, limits, event_path) -> dict[str, Any]` | function | 480 | Run one isolated interpreter; validate the complete bounded wire result. |
-| `PyRelAdapter` | class | 624 | Opt-in adapter for the existing private registry. |
-| `PyRelAdapter.runtime_available(self) -> bool` | method | 634 | (no docstring) |
-| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 637 | (no docstring) |
-| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 650 | (no docstring) |
-| `PyRelAdapter.execute(self, program, base) -> dict[str, Any]` | method | 654 | (no docstring) |
-| `PyRelAdapter.close(self) -> None` | method | 663 | (no docstring) |
+| `Projection` | class | 72 | (no docstring) |
+| `compile_projection(plan, documents, *, limits) -> Projection` | function | 295 | Lower only selected, closed heads through the established rule builders. |
+| `execute_projection(program, snapshot, *, interpreter, limits, event_path, deadline) -> dict[str, An…` | function | 609 | Run one isolated interpreter; validate the complete bounded wire result. |
+| `PyRelAdapter` | class | 755 | Opt-in adapter for the existing private registry. |
+| `PyRelAdapter.runtime_available(self) -> bool` | method | 765 | (no docstring) |
+| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 768 | (no docstring) |
+| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 781 | (no docstring) |
+| `PyRelAdapter.execute_compiled_projection(self, fields, plan, *, deadline) -> dict[str, Any]` | method | 785 | Restore the private compiler value and run it under the shared deadline. |
+| `PyRelAdapter.execute(self, program, base, *, deadline) -> dict[str, Any]` | method | 802 | (no docstring) |
+| `PyRelAdapter.close(self) -> None` | method | 813 | (no docstring) |
 
 ## gnd.derivation_backend_pyrel_worker — `src/gnd/derivation_backend_pyrel_worker.py`
 Components: check.derivation_pyrel

@@ -17,6 +17,7 @@ from gnd.derivation_backends import (
     Clause,
     Component,
     Plan,
+    check_support,
     validate_output,
 )
 from gnd.extensions import _TypedRelation
@@ -363,7 +364,7 @@ def test_unsupported_and_malformed_cells():
     import duckdb  # noqa: F401 -- native lane
 
     base = _base()
-    for invalid in ((None, "x"), ("only-one-column",)):
+    for invalid in ((None, "x"), ("only-one-column",), None, ("a", "b", "c")):
         broken = dict(base, pair=_relation("pair", (invalid,)))
         with pytest.raises(BackendRefused) as error:
             DuckDBAdapter().prepare(broken, {"eligible"})
@@ -381,6 +382,13 @@ def test_unsupported_and_malformed_cells():
         assert not DuckDBAdapter().supports("aggregate", unsupported)
         with pytest.raises(BackendRefused) as error:
             session.run(_plan(_component("eligible", unsupported), base=base), 1000)
+        assert error.value.reason == "unsupported-feature"
+        malformed_aggregate = replace(
+            _eligible(), kinds=("positive", "aggregate"),
+            rule={**_eligible().rule, "aggregate": "count"},
+        )
+        with pytest.raises(BackendRefused) as error:
+            session.run(_plan(_component("eligible", malformed_aggregate), base=base), 1000)
         assert error.value.reason == "unsupported-feature"
         recursive = replace(_eligible(), kinds=("positive", "recursive"))
         with pytest.raises(BackendRefused) as error:
@@ -629,3 +637,668 @@ def test_public_duckdb_refusal_and_default_reservation(tmp_path, monkeypatch):
             "backend": "duckdb", "status": "refused",
             "reason": "unsupported-feature", "extensions": [],
         }
+
+
+
+def _numeric_case(base, head, roles, rule, *, kind=("positive", "aggregate")):
+    clause = Clause(head, 0, kind, rule, rule)
+    return Plan((head,), (Component((head,), (clause,)),), {head: roles}, base)
+
+
+@pytest.mark.derivation_oracle
+def test_c2_native_distinct_aggregates_and_domain_count():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    source_roles = (("subject", "String"), ("sample", "String"), ("value", "Integer"))
+    base = {
+        "observation": _TypedRelation("observation", source_roles, (
+            ("a", "one", 7), ("a", "two", 7),
+        )),
+        "proof": _TypedRelation(
+            "proof", (("sample", "String"), ("path", "String")),
+            (("one", "p1"), ("one", "p2"), ("two", "p3")),
+        ),
+        "catalogue": _TypedRelation(
+            "catalogue", (("subject", "String"),), (("a",), ("b",))
+        ),
+    }
+    session = DuckDBAdapter().prepare(base, {"result"})
+    try:
+        for function, answer in (
+            ("count", 2), ("sum", 14), ("min", 7), ("max", 7),
+        ):
+            aggregate = {"fn": function, "of": "$v", "over": ["$sample"], "as": "$n"}
+            if function == "count":
+                aggregate["domain"] = _atom("catalogue", subject="$subject")
+            rule = {
+                "body": [
+                    _atom("observation", subject="$subject",
+                          sample="$sample", value="$v"),
+                    _atom("proof", sample="$sample", path="$proof"),
+                ],
+                "aggregate": aggregate,
+                "head": {"subject": "$subject", "n": "$n"},
+            }
+            if function == "count":
+                rule["where"] = [{"left": "$n", "operator": "<=", "right": 2}]
+            plan = _numeric_case(base, "result",
+                                 (("subject", "String"), ("n", "Integer")), rule)
+            actual = session.run(plan, 1000)
+            expected = {("a", answer)}
+            if function == "count":
+                expected.add(("b", 0))
+            assert {tuple(row) for row in actual["relations"]["result"]} == expected
+            assert actual["intermediate_rows"] == 3
+            session.reset()
+            if function == "count":
+                rule["where"][0]["right"] = 1
+                assert session.run(plan, 1000)["relations"]["result"] == [["b", 0]]
+                session.reset()
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_c2_candidate_budget_precedes_distinct():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    crowded = {
+        "sample": _TypedRelation(
+            "sample", (("sample", "String"),), (("same",),) * 318
+        ),
+        "value": _TypedRelation(
+            "value", (("value", "Integer"),), ((7,),) * 318
+        ),
+    }
+    rule = {
+        "body": [_atom("sample", sample="$p"), _atom("value", value="$v")],
+        "aggregate": {"fn": "count", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"n": "$n"},
+    }
+    session = DuckDBAdapter().prepare(crowded, {"result"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(
+                _numeric_case(crowded, "result", (("n", "Integer"),), rule), 1000
+            )
+        assert error.value.reason == "resource-limit"
+    finally:
+        session.close()
+
+    sparse_roles = (("subject", "String"), ("sample", "String"), ("value", "Integer"))
+    sparse = {"observation": _TypedRelation(
+        "observation", sparse_roles,
+        tuple(("other", str(i), 7) for i in range(999))
+        + (("chosen", "last", 7),),
+    )}
+    filtered = {
+        "body": [_atom("observation", subject="chosen", sample="$p", value="$v")],
+        "aggregate": {"fn": "count", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"n": "$n"},
+    }
+    session = DuckDBAdapter().prepare(sparse, {"result"})
+    try:
+        actual = session.run(
+            _numeric_case(sparse, "result", (("n", "Integer"),), filtered), 1000
+        )
+        assert actual["intermediate_rows"] == 1
+        assert actual["relations"]["result"] == [[1]]
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_c2_reference_aggregate_limits_are_unavailable():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    decimal_roles = (("sample", "String"), ("value", "Decimal"))
+    many = {"observation": _TypedRelation(
+        "observation", decimal_roles, (("one", "0.1"),) * 10_001
+    )}
+    rule = {
+        "body": [_atom("observation", sample="$p", value="$v")],
+        "aggregate": {"fn": "sum", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"n": "$n"},
+    }
+    plan = _numeric_case(many, "result", (("n", "Decimal"),), rule)
+    session = DuckDBAdapter().prepare(many, {"result"})
+    try:
+        payload = session.run(plan, 1000)
+        assert payload["relations"]["result"] == []
+        assert payload["unavailable"] == {"result": "aggregate:contribution-limit"}
+        assert validate_output(payload, plan, "duckdb").unavailable[
+            "result"
+        ].reason == "aggregate:contribution-limit"
+    finally:
+        session.close()
+
+    domain = {
+        "observation": _TypedRelation(
+            "observation", (("sample", "String"), ("value", "Integer")),
+            (("a", 7),),
+        ),
+        "catalogue": _TypedRelation(
+            "catalogue", (("sample", "String"),), (("a",),) * 10_001
+        ),
+    }
+    count = {
+        "body": [_atom("observation", sample="$p", value="$v")],
+        "aggregate": {"fn": "count", "of": "$v", "over": ["$p"], "as": "$n",
+                      "domain": _atom("catalogue", sample="$p")},
+        "head": {"sample": "$p", "n": "$n"},
+    }
+    plan = _numeric_case(
+        domain, "result", (("sample", "String"), ("n", "Integer")), count
+    )
+    session = DuckDBAdapter().prepare(domain, {"result"})
+    try:
+        payload = session.run(plan, 1000)
+        assert payload["relations"]["result"] == []
+        assert payload["unavailable"] == {"result": "aggregate:domain-row-limit"}
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_c2_distinct_proof_fanout_matches_reference_limits():
+    from gnd.extensions import _aggregate_bindings, _clause_bindings, _ExactJoinWork
+    from gnd.model import analyze_aggregate
+
+    paths = tuple(("one", f"path-{index}") for index in range(10_001))
+    proof = _TypedRelation("proof", (("sample", "String"), ("path", "String")), paths)
+    body = [
+        _atom("observation", sample="$p", value="$v"),
+        _atom("proof", sample="$p", path="$proof"),
+    ]
+    count_rule = {
+        "body": body,
+        "aggregate": {"fn": "count", "of": "$v", "over": ["$p"], "as": "$n",
+                      "domain": _atom("catalogue", sample="$p")},
+        "head": {"sample": "$p", "n": "$n"},
+    }
+    decimal_rule = {
+        "body": body,
+        "aggregate": {"fn": "sum", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"n": "$n"},
+    }
+    for primitive, value, rule, expected in (
+        ("Integer", 7, count_rule, "aggregate:domain-row-limit"),
+        ("Decimal", "0.1", decimal_rule, "aggregate:contribution-limit"),
+    ):
+        base = {
+            "observation": _TypedRelation(
+                "observation", (("sample", "String"), ("value", primitive)),
+                (("one", value),),
+            ),
+            "proof": proof,
+            "catalogue": _TypedRelation(
+                "catalogue", (("sample", "String"),), (("one",),)
+            ),
+        }
+        roles = (("sample", "String"), ("n", "Integer")) if primitive == "Integer" else (
+            ("n", "Decimal"),
+        )
+        plan = _numeric_case(base, "result", roles, rule)
+        session = DuckDBAdapter().prepare(base, {"result"})
+        try:
+            payload = session.run(plan, 1000)
+            assert payload["relations"]["result"] == []
+            assert payload["unavailable"] == {"result": expected}
+            if primitive == "Integer":
+                session.reset()
+                without_domain = {
+                    **rule,
+                    "aggregate": {key: item for key, item in rule["aggregate"].items()
+                                  if key != "domain"},
+                }
+                complete = session.run(
+                    _numeric_case(base, "result", roles, without_domain), 1000
+                )
+                assert complete["relations"]["result"] == [["one", 1]]
+                assert complete["unavailable"] == {}
+        finally:
+            session.close()
+        analysis = analyze_aggregate(
+            rule, {"p": "String", "v": primitive, "proof": "String"}
+        )
+        assert analysis is not None and analysis.issue is None
+        facts = {
+            "observation": [{"sample": "one", "value": value}],
+            "proof": [{"sample": sample, "path": path} for sample, path in paths],
+            "catalogue": [{"sample": "one"}],
+        }
+        bindings = _clause_bindings(rule, facts, _ExactJoinWork(), analysis)
+        assert bindings is None
+        _, unavailable = _aggregate_bindings(
+            rule, bindings, _ExactJoinWork(), analysis, facts
+        )
+        assert unavailable is not None and unavailable.reason == expected
+        if primitive == "Integer":
+            without_domain = {
+                **rule,
+                "aggregate": {key: item for key, item in rule["aggregate"].items()
+                              if key != "domain"},
+            }
+            count_bindings = _clause_bindings(
+                without_domain, facts, _ExactJoinWork(), analysis
+            )
+            assert count_bindings is not None and len(count_bindings) == 10_001
+            collapsed, failure = _aggregate_bindings(
+                without_domain, count_bindings, _ExactJoinWork(), analysis, facts
+            )
+            assert failure is None and collapsed == [{"p": "one", "n": 1}]
+
+
+@pytest.mark.derivation_oracle
+def test_c2_postfilter_scope_and_average_targets():
+    from gnd.derivation_backend_duckdb_numeric import fold, project
+    from gnd.exact_numbers import parse
+    from gnd.model import analyze_aggregate
+
+    integer = {"observation": _TypedRelation(
+        "observation", (("sample", "String"), ("value", "Integer")),
+        (("a", 0), ("b", 0), ("c", 1)),
+    )}
+    rule = {
+        "body": [_atom("observation", sample="$p", value="$v")],
+        "aggregate": {"fn": "avg", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"n": "$n"},
+    }
+    analysis = analyze_aggregate(rule, {"p": "String", "v": "Integer"})
+    assert analysis is not None
+    assert analysis.issue == "semantic:aggregate-head-needs-round"
+    plan = _numeric_case(integer, "result", (("n", "Rational"),), rule)
+    session = DuckDBAdapter().prepare(integer, {"result"})
+    try:
+        payload = session.run(plan, 1000)
+        assert payload["relations"]["result"] == []
+        assert payload["unavailable"] == {"result": "term:head-non-integral"}
+        mean, failure = fold("avg", "Integer", [0, 0, 1])
+        assert failure is None
+        assert project(rule, (("n", "Rational"),), {"n": mean})[1] == (
+            "term:head-non-integral"
+        )
+        postfilter = {
+            **rule,
+            "where": [{"left": "$p", "operator": "=", "right": "a"}],
+        }
+        with pytest.raises(BackendRefused) as error:
+            session.run(_numeric_case(
+                integer, "result", (("n", "Rational"),), postfilter
+            ), 1000)
+        assert error.value.reason == "unsupported-feature"
+    finally:
+        session.close()
+
+    decimal_analysis = analyze_aggregate(rule, {"p": "String", "v": "Decimal"})
+    assert decimal_analysis is not None and decimal_analysis.issue is None
+    assert decimal_analysis.result_primitive == "Rational"
+    decimal = parse("Decimal", "0.15")
+    assert str(decimal) == "0.15"
+    value, failure = fold("avg", "Decimal", [
+        parse("Decimal", "0.1"), parse("Decimal", "0.2")
+    ])
+    assert failure is None and str(value) == "3/20"
+    assert project(rule, (("n", "Decimal"),), {"n": value})[1] == (
+        "unsupported-feature"
+    )
+
+
+@pytest.mark.derivation_oracle
+def test_c2_native_exact_values_widths_and_cancellation():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    roles = (("subject", "String"), ("sample", "String"), ("value", "Decimal"))
+    base = {"observation": _TypedRelation("observation", roles, (
+        ("a", "one", "0.1"), ("a", "two", "0.2"),
+    ))}
+    rule = {
+        "body": [_atom("observation", subject="$s", sample="$p", value="$v")],
+        "aggregate": {"fn": "sum", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"subject": "$s", "n": "$n"},
+    }
+    plan = _numeric_case(base, "result", (("subject", "String"), ("n", "Decimal")), rule)
+    session = DuckDBAdapter().prepare(base, {"result"})
+    try:
+        payload = session.run(plan, 1000)
+        assert payload["relations"]["result"] == [["a", "0.3"]]
+        decoded = validate_output(payload, plan, "duckdb")["result"].rows
+        assert str(decoded[0][1]) == "0.3"
+        assert type(decoded[0][1]).__name__ == "DecimalScalar"
+    finally:
+        session.close()
+
+    pair_roles = (("left", "Decimal"), ("right", "Decimal"))
+    pair = {"terms": _TypedRelation("terms", pair_roles, (("0.1", "0.2"),))}
+    addition = {
+        "body": [_atom("terms", left="$a", right="$b")],
+        "head": {"total": {"fn": "add", "args": ["$a", "$b"]}},
+    }
+    session = DuckDBAdapter().prepare(pair, {"result"})
+    try:
+        assert session.run(
+            _numeric_case(pair, "result", (("total", "Decimal"),),
+                          addition, kind=("positive",)), 1000
+        )["relations"]["result"] == [["0.3"]]
+    finally:
+        session.close()
+
+    rational_roles = (("sample", "String"), ("value", "Rational"))
+    rational = {"observation": _TypedRelation("observation", rational_roles, (
+        ("one", "0/1"), ("two", "0/1"), ("three", "1/1"),
+    ))}
+    mean_rule = {
+        "body": [_atom("observation", sample="$p", value="$v")],
+        "aggregate": {"fn": "avg", "of": "$v", "over": ["$p"], "as": "$n"},
+        "head": {"n": "$n"},
+    }
+    mean = _numeric_case(rational, "result", (("n", "Rational"),), mean_rule)
+    session = DuckDBAdapter().prepare(rational, {"result"})
+    try:
+        assert session.run(mean, 1000)["relations"]["result"] == [["1/3"]]
+    finally:
+        session.close()
+
+    integer_roles = (("sample", "String"), ("value", "Integer"))
+    rule["body"] = [_atom("observation", sample="$p", value="$v")]
+    rule["head"] = {"n": "$n"}
+    for values, expected in (
+        (((1 << 53) + 1,), (1 << 53) + 1),
+        (((1 << 63) - 1,), (1 << 63) - 1),
+        ((-((1 << 63) - 1), (1 << 63) - 1), 0),
+    ):
+        source = {"observation": _TypedRelation(
+            "observation", integer_roles,
+            tuple((str(index), value) for index, value in enumerate(values))
+        )}
+        numeric = _numeric_case(source, "result", (("n", "Integer"),), rule)
+        session = DuckDBAdapter().prepare(source, {"result"})
+        try:
+            assert session.run(numeric, 1000)["relations"]["result"] == [[expected]]
+        finally:
+            session.close()
+    minimum = {"observation": _TypedRelation(
+        "observation", integer_roles, (("one", -(1 << 63)),)
+    )}
+    session = DuckDBAdapter().prepare(minimum, {"result"})
+    try:
+        assert session.run(
+            _numeric_case(minimum, "result", (("n", "Integer"),), rule), 1000
+        )["relations"]["result"] == [[-(1 << 63)]]
+    finally:
+        session.close()
+    below_minimum = {"observation": _TypedRelation(
+        "observation", integer_roles, (("one", -(1 << 63) - 1),)
+    )}
+    with pytest.raises(BackendRefused) as error:
+        DuckDBAdapter().prepare(below_minimum, {"result"})
+    assert error.value.reason == "unsupported-feature"
+    over = {"observation": _TypedRelation("observation", integer_roles, (
+        ("one", (1 << 63) - 1), ("two", 1),
+    ))}
+    session = DuckDBAdapter().prepare(over, {"result"})
+    try:
+        with pytest.raises(BackendRefused) as error:
+            session.run(_numeric_case(over, "result", (("n", "Integer"),), rule), 1000)
+        assert error.value.reason == "unsupported-precision"
+    finally:
+        session.close()
+    exact_limit = {"observation": _TypedRelation("observation", roles, (
+        ("a", "one", "9" * 38),
+    ))}
+    decimal_plan = _numeric_case(
+        exact_limit, "result", (("subject", "String"), ("n", "Decimal")),
+        {"body": [_atom("observation", subject="$s", sample="$p", value="$v")],
+         "aggregate": {"fn": "sum", "of": "$v", "over": ["$p"], "as": "$n"},
+         "head": {"subject": "$s", "n": "$n"}},
+    )
+    session = DuckDBAdapter().prepare(exact_limit, {"result"})
+    try:
+        assert session.run(decimal_plan, 1000)["relations"]["result"] == [
+            ["a", "9" * 38]
+        ]
+    finally:
+        session.close()
+    too_precise = {"observation": _TypedRelation("observation", roles, (
+        ("a", "one", "1" * 39),
+    ))}
+    with pytest.raises(BackendRefused) as error:
+        DuckDBAdapter().prepare(too_precise, {"result"})
+    assert error.value.reason == "unsupported-precision"
+    rational_limit = {"observation": _TypedRelation(
+        "observation", rational_roles, (("one", "9" * 38 + "/1"),)
+    )}
+    session = DuckDBAdapter().prepare(rational_limit, {"result"})
+    try:
+        assert session.run(
+            _numeric_case(rational_limit, "result", (("n", "Rational"),),
+                          mean_rule), 1000
+        )["relations"]["result"] == [["9" * 38 + "/1"]]
+    finally:
+        session.close()
+    over_rational = {"observation": _TypedRelation(
+        "observation", rational_roles, (("one", "1" * 39 + "/1"),)
+    )}
+    with pytest.raises(BackendRefused) as error:
+        DuckDBAdapter().prepare(over_rational, {"result"})
+    assert error.value.reason == "unsupported-precision"
+
+
+@pytest.mark.derivation_oracle
+def test_c2_native_terms_unavailability_and_wire():
+    import duckdb
+
+    assert duckdb.__version__ == "1.5.5"
+    source_roles = (("n", "Integer"),)
+    base = {"number": _TypedRelation("number", source_roles, ((-5,),))}
+    mod_rule = {
+        "body": [_atom("number", n="$n")],
+        "head": {"n": {"fn": "mod", "args": ["$n", 3]}},
+    }
+    good = _numeric_case(base, "good", source_roles, mod_rule, kind=("positive",))
+    session = DuckDBAdapter().prepare(base, {"good", "bad", "dependent"})
+    try:
+        assert session.run(good, 1000)["relations"]["good"] == [[1]]
+        session.reset()
+        mod_rule["head"]["n"]["args"][1] = -3
+        assert session.run(good, 1000)["relations"]["good"] == [[-2]]
+        session.reset()
+        mod_rule["head"]["n"]["args"][1] = 3
+        bad_rule = {
+            "body": [_atom("number", n="$n")],
+            "head": {"n": {"fn": "mod", "args": ["$n", 0]}},
+        }
+        dependent_rule = {
+            "body": [_atom("bad", n="$n")], "head": {"n": "$n"},
+        }
+        clauses = tuple(
+            Component((head,), (Clause(head, 0, kinds, rule, rule),))
+            for head, kinds, rule in (
+                ("bad", ("positive",), bad_rule),
+                ("dependent", ("positive",), dependent_rule),
+                ("good", ("positive",), mod_rule),
+            )
+        )
+        plan = Plan(("bad", "dependent", "good"), clauses,
+                    {head: source_roles for head in ("bad", "dependent", "good")}, base)
+        payload = session.run(plan, 1000)
+        assert payload["unavailable"] == {
+            "bad": "term:mod-zero", "dependent": "term:mod-zero",
+        }
+        assert payload["relations"] == {
+            "bad": [], "dependent": [], "good": [[1]],
+        }
+        decoded = validate_output(payload, plan, "duckdb")
+        assert decoded.unavailable["dependent"].reason == "term:mod-zero"
+        session.reset()
+        division = {
+            "body": [_atom("number", n="$n")],
+            "head": {"n": {"fn": "div", "args": ["$n", 2]}},
+        }
+        with pytest.raises(BackendRefused) as error:
+            session.run(_numeric_case(base, "good", source_roles, division,
+                                      kind=("positive",)), 1000)
+        assert error.value.reason == "unsupported-feature"
+    finally:
+        session.close()
+
+    mean_roles = (("sample", "String"), ("value", "Integer"))
+    for values, expected in (((0, 1), 0.0), ((1, 2), 2.0)):
+        source = {"observation": _TypedRelation(
+            "observation", mean_roles,
+            tuple((str(index), value) for index, value in enumerate(values))
+        )}
+        rule = {
+            "body": [_atom("observation", sample="$p", value="$v")],
+            "aggregate": {"fn": "avg", "of": "$v", "over": ["$p"], "as": "$mean"},
+            "head": {"rounded": {"fn": "round", "args": ["$mean", 0]}},
+        }
+        plan = _numeric_case(source, "result", (("rounded", "Float"),), rule)
+        session = DuckDBAdapter().prepare(source, {"result"})
+        try:
+            assert session.run(plan, 1000)["relations"]["result"] == [[expected]]
+        finally:
+            session.close()
+
+    exact_roles = (("value", "Decimal"),)
+    empty = Plan(("exact",), (), {"exact": exact_roles}, {})
+    for invalid in ("+0.3", "1e-1", "0.300"):
+        with pytest.raises(BackendRefused) as error:
+            validate_output({
+                "relations": {"exact": [[invalid]]},
+                "intermediate_rows": 1, "unavailable": {},
+            }, empty, "duckdb")
+        assert error.value.reason == "malformed-result"
+    rational = Plan(("exact",), (), {"exact": (("value", "Rational"),)}, {})
+    accepted = validate_output({
+        "relations": {"exact": [["1/3"]]},
+        "intermediate_rows": 1, "unavailable": {},
+    }, rational, "duckdb")
+    assert type(accepted["exact"].rows[0][0]).__name__ == "RationalScalar"
+    for invalid in ("2/0", "2/4"):
+        with pytest.raises(BackendRefused) as error:
+            validate_output({
+                "relations": {"exact": [[invalid]]},
+                "intermediate_rows": 1, "unavailable": {},
+            }, rational, "duckdb")
+        assert error.value.reason == "malformed-result"
+    from gnd.derivation_backend_process import _accepted_error, _worker_reason
+
+    for reason in ([], {}, 1):
+        with pytest.raises(BackendRefused) as error:
+            validate_output({
+                "relations": {"exact": []},
+                "intermediate_rows": 0,
+                "unavailable": {"exact": reason},
+            }, rational, "duckdb")
+        assert error.value.reason == "malformed-result"
+        assert not _accepted_error({"error": reason}, "duckdb")
+        assert _worker_reason(BackendRefused("duckdb", reason)) == "execution-failure"
+    assert _worker_reason(BackendRefused("pyrel", "unsupported-precision")) == (
+        "execution-failure"
+    )
+    assert _worker_reason(BackendRefused("duckdb", "unsupported-precision")) == (
+        "unsupported-precision"
+    )
+
+
+def test_exact_primitive_preflight_requires_adapter_opt_in():
+    from tests.support.derivation_backend_spy import SpyAdapter
+
+    for primitive in ("Decimal", "Rational"):
+        roles = (("value", primitive),)
+        plan = Plan(
+            ("exact",), (), {"exact": roles},
+            {"source": _TypedRelation("source", roles, ())},
+        )
+        check_support(DuckDBAdapter(), plan, "duckdb")
+        with pytest.raises(BackendRefused) as error:
+            check_support(SpyAdapter(), plan, "duckdb")
+        assert error.value.reason == "unsupported-feature"
+        with pytest.raises(BackendRefused) as error:
+            check_support(DuckDBAdapter(), plan, "pyrel")
+        assert error.value.reason == "unsupported-feature"
+
+    for primitive in ("Number", "Binary", "Date", "DateTime"):
+        roles = (("value", primitive),)
+        plan = Plan(("existing",), (), {"existing": roles}, {})
+        check_support(SpyAdapter(), plan, "duckdb")
+
+
+@pytest.mark.derivation_oracle
+def test_c2_private_prepared_matches_independent_answers(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from ruamel.yaml import YAML
+
+    document = YAML(typ="safe").load(
+        (Path(__file__).parent / "fixtures/v62-phase4/models/aggregates.orm.yaml").read_text()
+    )
+    document["fact_types"] = [
+        fact for fact in document["fact_types"]
+        if fact["id"] in {
+            "observation", "scenario_catalog", "scenario_count",
+            "scenario_sum", "scenario_min", "scenario_max",
+        }
+    ]
+    document["object_types"] = [
+        item for item in document["object_types"]
+        if item["primitive"] in {"String", "Integer"}
+    ]
+    document["operations"] = []
+    document["constraints"] = []
+    observation = next(
+        fact for fact in document["fact_types"] if fact["id"] == "observation"
+    )
+    value_role = next(role for role in observation["roles"] if role["role_name"] == "rb")
+    assert value_role.pop("redact") is True
+    domain = json.loads(json.dumps(next(
+        fact for fact in document["fact_types"] if fact["id"] == "scenario_count"
+    )))
+    domain["id"] = "scenario_domain_count"
+    domain["derivation_rule"]["aggregate"]["domain"] = _atom(
+        "scenario_catalog", scenario="$scenario"
+    )
+    document["fact_types"].append(domain)
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "population.json"
+    model.write_text(json.dumps(document))
+    population.write_text(json.dumps({
+        "population": {"model": model.name, "source": "fixture",
+                       "covers": ["observation", "scenario_catalog"]},
+        "facts": {
+            "observation": [
+                {"scenario": "a", "sample": "one", "rb": 7},
+                {"scenario": "a", "sample": "one", "rb": 7},
+                {"scenario": "a", "sample": "two", "rb": 7},
+            ],
+            "scenario_catalog": [{"scenario": "a"}, {"scenario": "b"}],
+        },
+    }))
+    requested = [
+        "scenario_count", "scenario_sum", "scenario_min",
+        "scenario_max", "scenario_domain_count",
+    ]
+    hand = {
+        "scenario_count": {("a", 2)},
+        "scenario_sum": {("a", 14)},
+        "scenario_min": {("a", 7)},
+        "scenario_max": {("a", 7)},
+        "scenario_domain_count": {("a", 2), ("b", 0)},
+    }
+    with api.prepare_derivations(model, population) as snapshot:
+        reference = snapshot.evaluate(fact_types=requested)
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as snapshot:
+        native = snapshot.evaluate(fact_types=requested)
+    for expected, actual in zip(reference, native, strict=True):
+        head = actual["fact_type"]
+        assert actual["status"] == expected["status"] == "complete"
+        roles = tuple(actual["rows"][0])
+        native_rows = {tuple(row[role] for role in roles) for row in actual["rows"]}
+        python_rows = {tuple(row[role] for role in roles) for row in expected["rows"]}
+        assert native_rows == python_rows == hand[head]

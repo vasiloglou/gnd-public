@@ -2495,7 +2495,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/extensions.py
 - uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.exact_numbers, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, semantics.snapshot_ir
-- used_by: check.acceptance, check.applicability, check.compiled_obligations, check.evaluation_feedback, check.prepared_derivations, check.scoring, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, semantics.transitions
+- used_by: check.acceptance, check.applicability, check.compiled_obligations, check.derivation_duckdb, check.evaluation_feedback, check.prepared_derivations, check.scoring, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, … +1 more (graph.md)
 - tests: tests/test_incremental_extensions.py, tests/test_incremental_extensions_review.py, tests/test_m3_extension_preparation.py, tests/test_rf3_core.py, tests/test_public_adapter_derivation.py, tests/test_public_derivation_evaluation_complete.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: This is the defining calculation home below checker; historical checker names remain explicit aliases, and applicability consumes effective_view.
@@ -2764,25 +2764,25 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_duckdb
-- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins.
+- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads.
 - verbs: duckdb derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
 - status: canonical
-- modules: src/gnd/derivation_backend_duckdb.py
-- uses: check.prepared_derivations
-- used_by: (none)
+- modules: src/gnd/derivation_backend_duckdb.py, src/gnd/derivation_backend_duckdb_numeric.py
+- uses: check.prepared_derivations, infra.exact_numbers, model.scalar_terms, semantics.extensions
+- used_by: check.prepared_derivations
 - tests: tests/test_duckdb_derivations.py
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
 - modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
-- uses: check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
+- uses: check.derivation_duckdb, check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
 - used_by: check.derivation_duckdb, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial
@@ -3161,7 +3161,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/terms.py
 - uses: infra.errors, infra.exact_numbers, model.reference_resolution, semantics.snapshot_ir
-- used_by: check.applicability, check.baseline, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, discover.numeric_join, … +25 more (graph.md)
+- used_by: check.applicability, check.baseline, check.derivation_duckdb, check.population_structure, check.question_rules, check.service, check.snapshot_decision, checker.evaluate, cli.api, codegen.emit, codegen.service, conformance.service, … +26 more (graph.md)
 - tests: tests/test_v62_phase3_terms.py, tests/test_v62_phase5_terms.py, tests/test_v71_phase1_dates.py, tests/test_v71_phase1_successors.py, tests/test_issue_286_role_keyed_maps.py
 - notes: Includes the guarded operand evaluator adapter and temporal syntax detection used to refuse unsupported consumers.
 - reread: 2026-11-26, beside the diff of src/gnd/terms.py since a8059ad (description and sample_population are no longer walked as syntax; role-keyed bind and head maps still are); still accurate.
@@ -3285,7 +3285,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/exact_numbers.py
 - uses: (none)
-- used_by: check.population_structure, check.question_rules, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, synth.values
+- used_by: check.derivation_duckdb, check.population_structure, check.question_rules, model.growth_row_repair, model.population_loading, model.scalar_identity, model.scalar_terms, model.validation, model.verbalization, semantics.extensions, semantics.snapshot_adapter, semantics.snapshot_spec, … +1 more (graph.md)
 - tests: tests/test_exact_numeric_aggregates_phase2.py
 
 ### infra.graphs

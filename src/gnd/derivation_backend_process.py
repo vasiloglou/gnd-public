@@ -16,8 +16,23 @@ from gnd.derivation_backends import (
 
 _WORKER_REFUSALS = frozenset({
     "unsupported-feature", "resource-limit", "malformed-result", "timeout",
-    "execution-failure", "close-failure",
+    "execution-failure", "close-failure", "unsupported-precision",
 })
+
+
+def _worker_reason(error):
+    reason = error.reason
+    if type(reason) is not str or reason not in _WORKER_REFUSALS:
+        return "execution-failure"
+    if reason == "unsupported-precision" and error.backend != "duckdb":
+        return "execution-failure"
+    return reason
+
+
+def _accepted_error(payload, backend):
+    return (isinstance(payload, dict) and set(payload) == {"error"}
+            and type(payload["error"]) is str and payload["error"] in _WORKER_REFUSALS
+            and (payload["error"] != "unsupported-precision" or backend == "duckdb"))
 
 
 def _worker(connection, adapter, plan, documents):
@@ -27,7 +42,7 @@ def _worker(connection, adapter, plan, documents):
         compiled = adapter.compile(plan, documents)
         answer = adapter.execute(compiled, plan.base)
     except BackendRefused as error:
-        failure = error.reason if error.reason in _WORKER_REFUSALS else "execution-failure"
+        failure = _worker_reason(error)
     except BaseException:  # noqa: BLE001 -- worker output is deliberately value-free
         failure = "execution-failure"
     finally:
@@ -89,7 +104,7 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
             raise BackendRefused(backend, "malformed-result") from None
         if not isinstance(payload, dict):
             raise BackendRefused(backend, "malformed-result")
-        if set(payload) == {"error"} and payload["error"] in _WORKER_REFUSALS:
+        if _accepted_error(payload, backend):
             raise BackendRefused(backend, payload["error"])
         if set(payload) != {"result"}:
             raise BackendRefused(backend, "malformed-result")
@@ -135,8 +150,7 @@ def _session_worker(connection, adapter, base, derived):
         try:
             session = adapter.prepare(base, derived)
         except BackendRefused as error:
-            reason = error.reason if error.reason in _WORKER_REFUSALS else "execution-failure"
-            _send_payload(connection, {"error": reason})
+            _send_payload(connection, {"error": _worker_reason(error)})
             return
         except BaseException:  # noqa: BLE001 -- private startup diagnostics
             _send_payload(connection, {"error": "execution-failure"})
@@ -162,8 +176,7 @@ def _session_worker(connection, adapter, base, derived):
                 answer = session.run(command[1], command[2])
                 session.reset()
             except BackendRefused as error:
-                reason = error.reason if error.reason in _WORKER_REFUSALS else "execution-failure"
-                _send_payload(connection, {"error": reason})
+                _send_payload(connection, {"error": _worker_reason(error)})
                 return
             except BaseException:  # noqa: BLE001 -- private execution diagnostics
                 _send_payload(connection, {"error": "execution-failure"})
@@ -203,7 +216,7 @@ class SnapshotSession:
             raise BackendRefused(backend, "malformed-result") from None
         if not isinstance(payload, dict):
             raise BackendRefused(backend, "malformed-result")
-        if set(payload) == {"error"} and payload["error"] in _WORKER_REFUSALS:
+        if _accepted_error(payload, backend):
             raise BackendRefused(backend, payload["error"])
         if time.monotonic() > end:
             raise BackendRefused(backend, "timeout")

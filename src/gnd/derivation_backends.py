@@ -126,6 +126,8 @@ def check_support(adapter, plan: Plan, backend: str) -> None:
     supported_primitives = {
         "Boolean", "Integer", "Float", "Number", "String", "Binary", "Date", "DateTime"
     }
+    if backend == "duckdb" and getattr(adapter, "supports_exact_primitives", False) is True:
+        supported_primitives = {"Boolean", "Integer", "Float", "String", "Decimal", "Rational"}
     if any(primitive not in supported_primitives
            for roles in (*plan.roles.values(), *(relation.roles for relation in plan.base.values()))
            for _name, primitive in roles):
@@ -164,7 +166,27 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
     def malformed():
         raise BackendRefused(backend, "malformed-result")
 
-    if not isinstance(payload, dict) or set(payload) != {"relations", "intermediate_rows"}:
+    if not isinstance(payload, dict):
+        malformed()
+    extended = backend == "duckdb" and "unavailable" in payload
+    if extended:
+        if set(payload) != {"relations", "intermediate_rows", "unavailable"}:
+            malformed()
+        unavailable = payload["unavailable"]
+        if not isinstance(unavailable, dict) or not set(unavailable) <= set(plan.heads):
+            malformed()
+        from gnd.extensions import RelationUnavailable, _ExactExtensions
+
+        valid_reasons = {
+            "term:mod-zero", "term:div-zero", "term:argument-type",
+            "term:values-not-comparable", "term:exact-value-too-wide",
+            "term:head-non-integral", "term:float-overflow",
+            "aggregate:domain-row-limit", "aggregate:contribution-limit",
+        }
+        if any(type(reason) is not str or reason not in valid_reasons
+               for reason in unavailable.values()):
+            malformed()
+    elif set(payload) != {"relations", "intermediate_rows"}:
         malformed()
     work = payload["intermediate_rows"]
     if type(work) is not int or work < 0:
@@ -189,8 +211,16 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
             cells += len(row)
             if cells > MAX_RETURNED_CELLS:
                 raise BackendRefused(backend, "resource-limit")
-            if any(not _valid_cell(value, primitive)
-                   for value, (_name, primitive) in zip(row, expected, strict=True)):
+            if backend == "duckdb":
+                from gnd.derivation_backend_duckdb_numeric import decode
+
+                try:
+                    row = [decode(value, primitive)
+                           for value, (_name, primitive) in zip(row, expected, strict=True)]
+                except ValueError:
+                    malformed()
+            elif any(not _valid_cell(value, primitive)
+                     for value, (_name, primitive) in zip(row, expected, strict=True)):
                 malformed()
             try:
                 token = tuple(_identity_token(value) for value in row)
@@ -200,5 +230,12 @@ def validate_output(payload: Any, plan: Plan, backend: str) -> dict[str, _TypedR
                 malformed()
             seen.add(token)
             accepted.append(tuple(row))
+        if extended and head in unavailable and accepted:
+            malformed()
         result[head] = _TypedRelation(head, expected, tuple(accepted))
+    if extended:
+        return _ExactExtensions(result, unavailable={
+            head: RelationUnavailable(head, reason, {})
+            for head, reason in unavailable.items()
+        })
     return result

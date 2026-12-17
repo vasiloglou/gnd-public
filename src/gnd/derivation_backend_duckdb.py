@@ -3,12 +3,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from gnd.derivation_backend_duckdb_numeric import (
+    HEAD_TYPES,
+    MAX_INT,
+    MIN_INT,
+    STORED_TYPES,
+    allowed_projection,
+    cell_reason,
+    decode,
+    native_fold,
+    project,
+)
 from gnd.derivation_backends import MAX_INTERMEDIATE_ROWS, MAX_RETURNED_CELLS, BackendRefused
+from gnd.extensions import DOMAIN_ROW_LIMIT
+from gnd.terms import term_variables
 
 BACKEND = "duckdb"
-_TYPES = {"String": "VARCHAR", "Boolean": "BOOLEAN", "Integer": "BIGINT"}
-_MIN_INT = -(1 << 63)
-_MAX_INT = (1 << 63) - 1
+_TYPES = HEAD_TYPES
+_MIN_INT = MIN_INT
+_MAX_INT = MAX_INT
 
 
 def _refuse(reason):
@@ -16,13 +29,7 @@ def _refuse(reason):
 
 
 def _cell(value, primitive):
-    if primitive == "String":
-        return type(value) is str and "\x00" not in value
-    if primitive == "Boolean":
-        return type(value) is bool
-    if primitive == "Integer":
-        return type(value) is int and _MIN_INT <= value <= _MAX_INT
-    return False
+    return cell_reason(value, primitive) is None
 
 
 def _variable(term):
@@ -41,10 +48,28 @@ class _Query:
     count_parameters: tuple
 
 
+@dataclass(frozen=True)
+class _AggregateQuery(_Query):
+    names: tuple
+    primitives: tuple
+    group: tuple
+    value: str
+    result: str
+    function: str
+    domain_sql: str | None
+
+
+@dataclass(frozen=True)
+class _TermQuery(_Query):
+    names: tuple
+    primitives: tuple
+
+
 class DuckDBAdapter:
     """Explicitly injected adapter. Importing this module never opens DuckDB."""
 
     snapshot_session = True
+    supports_exact_primitives = True
 
     def runtime_available(self):
         try:
@@ -54,13 +79,21 @@ class DuckDBAdapter:
         return True
 
     def supports(self, kind, clause):
-        if kind not in {"positive", "negation", "filter"}:
+        if kind not in {"positive", "negation", "filter", "aggregate"}:
             return False
         rule = clause.rule
         if not isinstance(rule, dict) or not isinstance(rule.get("body"), list) or not rule["body"]:
             return False
-        if "aggregate" in rule or any(key not in {"body", "negate", "where", "head"} for key in rule):
+        if any(key not in {"body", "negate", "where", "head", "aggregate"} for key in rule):
             return False
+        if "aggregate" in rule:
+            aggregate = rule["aggregate"]
+            if (not isinstance(aggregate, dict)
+                    or set(aggregate) - {"fn", "of", "over", "as", "domain"}
+                    or aggregate.get("fn") not in {"count", "sum", "min", "max", "avg"}
+                    or not isinstance(aggregate.get("over"), list)
+                    or not aggregate["over"]):
+                return False
         if not isinstance(rule.get("negate", []), list) or not isinstance(rule.get("where", []), list):
             return False
         for item in rule.get("where", ()):
@@ -95,7 +128,7 @@ class _Session:
                     continue
                 roles = relation.roles
                 if not relation.covered or not isinstance(roles, tuple) or not roles or any(
-                    primitive not in _TYPES for _role, primitive in roles
+                    primitive not in STORED_TYPES for _role, primitive in roles
                 ):
                     continue
                 table = f"t{position}"
@@ -107,11 +140,12 @@ class _Session:
                 self.connection.execute(f"CREATE TABLE {table} ({fields})")
                 rows = []
                 for row in relation.rows:
-                    if not isinstance(row, tuple) or len(row) != len(roles) or any(
-                        not _cell(value, primitive)
-                        for value, (_role, primitive) in zip(row, roles, strict=True)
-                    ):
+                    if not isinstance(row, tuple) or len(row) != len(roles):
                         _refuse("unsupported-feature")
+                    for value, (_role, primitive) in zip(row, roles, strict=True):
+                        reason = cell_reason(value, primitive)
+                        if reason is not None:
+                            _refuse(reason)
                     rows.append(row)
                     if self.loaded_rows + len(rows) > MAX_INTERMEDIATE_ROWS:
                         _refuse("resource-limit")
@@ -197,6 +231,20 @@ class _Session:
             predicate = " AND ".join(conditions) if conditions else "TRUE"
             predicates.append(f"NOT EXISTS (SELECT 1 FROM {table} AS {alias} WHERE {predicate})")
 
+        if "aggregate" in rule:
+            return self._compile_aggregate(
+                rule, head_roles, variables, variable_types, predicates,
+                parameters, sources,
+            )
+        if (any(isinstance(term, dict) for term in rule.get("head", {}).values())
+                or any(isinstance(item.get(side), dict)
+                       for item in rule.get("where", ())
+                       for side in ("left", "right"))):
+            return self._compile_terms(
+                rule, head_roles, variables, variable_types, predicates,
+                parameters, sources,
+            )
+
         for comparison in rule.get("where", ()):
             left, right, operator = (
                 comparison["left"], comparison["right"], comparison["operator"]
@@ -223,6 +271,8 @@ class _Session:
             _refuse("unsupported-feature")
         for role, primitive in head_roles:
             term = head[role]
+            if primitive == "Float":
+                _refuse("unsupported-feature")
             variable = _variable(term)
             if variable is not None:
                 if variable not in variables or variable_types[variable] != primitive:
@@ -244,11 +294,182 @@ class _Session:
         count_parameters = tuple(parameters[:-projection_count]) if projection_count else tuple(parameters)
         return _Query(raw, query_parameters, count, count_parameters)
 
+    def _compile_terms(self, rule, head_roles, variables, variable_types,
+                       predicates, parameters, sources):
+        if not allowed_projection(rule, head_roles):
+            _refuse("unsupported-feature")
+        used = {
+            name for term in rule["head"].values() for name in term_variables(term)
+        }
+        used.update(
+            name for item in rule.get("where", ())
+            for side in ("left", "right")
+            for name in term_variables(item[side])
+        )
+        if not used <= set(variables):
+            _refuse("unsupported-feature")
+        names = tuple(variables)
+        select = ", ".join(f"{variables[name]} AS {_column(index)}"
+                           for index, name in enumerate(names))
+        from_sql = " CROSS JOIN ".join(sources)
+        where_sql = " WHERE " + " AND ".join(predicates) if predicates else ""
+        return _TermQuery(
+            f"SELECT {select} FROM {from_sql}{where_sql}", tuple(parameters),
+            (f"SELECT COUNT(*) FROM (SELECT 1 FROM {from_sql}{where_sql} "
+             f"LIMIT {MAX_INTERMEDIATE_ROWS + 1})"), tuple(parameters),
+            names, tuple(variable_types[name] for name in names),
+        )
+
+    def _term_rows(self, query, rule, roles):
+        rows = []
+        for source_row in self.connection.execute(
+            query.sql, list(query.parameters)
+        ).fetchall():
+            binding = {
+                name: decode(value, primitive)
+                for name, value, primitive in zip(
+                    query.names, source_row, query.primitives, strict=True
+                )
+            }
+            projected, failure = project(rule, roles, binding)
+            if failure in {"unsupported-precision", "unsupported-feature"}:
+                _refuse(failure)
+            if failure is not None:
+                return [], failure
+            if projected is not None:
+                rows.append(projected)
+        return rows, None
+
+    def _compile_aggregate(self, rule, head_roles, variables, variable_types,
+                           predicates, parameters, sources):
+        aggregate = rule["aggregate"]
+        value = _variable(aggregate.get("of"))
+        result = _variable(aggregate.get("as"))
+        over = tuple(_variable(item) for item in aggregate["over"])
+        head = rule.get("head")
+        if (not isinstance(head, dict) or not allowed_projection(rule, head_roles)
+                or value not in variables or result is None
+                or any(name not in variables for name in over)
+                or len(set(over)) != len(over)
+                or result in variables):
+            _refuse("unsupported-feature")
+        group = tuple(sorted({
+            name for term in head.values() for name in term_variables(term)
+            if name != result
+        }))
+        if any(name not in variables for name in group):
+            _refuse("unsupported-feature")
+        projected_names = set(group) | {result}
+        if any(name not in projected_names
+               for term in head.values() for name in term_variables(term)):
+            _refuse("unsupported-feature")
+        if any(name not in projected_names
+               for comparison in rule.get("where", ())
+               for side in ("left", "right")
+               for name in term_variables(comparison[side])):
+            _refuse("unsupported-feature")
+        names = tuple(dict.fromkeys((*group, *over, value)))
+        select = ", ".join(f"{variables[name]} AS {_column(index)}"
+                           for index, name in enumerate(names))
+        from_sql = " CROSS JOIN ".join(sources)
+        where_sql = " WHERE " + " AND ".join(predicates) if predicates else ""
+        sql = f"SELECT DISTINCT {select} FROM {from_sql}{where_sql}"
+        count = (f"SELECT COUNT(*) FROM (SELECT 1 FROM {from_sql}{where_sql} "
+                 f"LIMIT {MAX_INTERMEDIATE_ROWS + 1})")
+        domain_sql = None
+        if "domain" in aggregate:
+            domain = aggregate["domain"]
+            if (aggregate["fn"] != "count" or not group or not isinstance(domain, dict)
+                    or not isinstance(domain.get("bind"), dict)
+                    or set(domain) != {"fact_type", "bind"}):
+                _refuse("unsupported-feature")
+            table, roles = self._relation(domain["fact_type"])
+            mapping = {role: index for index, (role, _primitive) in enumerate(roles)}
+            bindings = domain["bind"]
+            if (not set(bindings) <= set(mapping)
+                    or any(type(term) is not str for term in bindings.values())
+                    or set(bindings.values()) != {"$" + name for name in group}
+                    or len(bindings) != len(group)):
+                _refuse("unsupported-feature")
+            columns = []
+            for index, name in enumerate(group):
+                role = next(role for role, term in bindings.items() if term == "$" + name)
+                if roles[mapping[role]][1] != variable_types[name]:
+                    _refuse("unsupported-feature")
+                columns.append(f"{_column(mapping[role])} AS {_column(index)}")
+            domain_sql = f"SELECT DISTINCT {', '.join(columns)} FROM {table}"
+        return _AggregateQuery(
+            sql, tuple(parameters), count, tuple(parameters), names,
+            tuple(variable_types[name] for name in names), group, value,
+            result, aggregate["fn"], domain_sql,
+        )
+
+    def _aggregate_rows(self, query, rule, roles, candidate_count):
+        if query.domain_sql is not None:
+            if candidate_count > DOMAIN_ROW_LIMIT:
+                return [], "aggregate:domain-row-limit"
+            table = self._relation(rule["aggregate"]["domain"]["fact_type"])[0]
+            domain_count = self.connection.execute(
+                f"SELECT COUNT(*) FROM (SELECT 1 FROM {table} LIMIT {DOMAIN_ROW_LIMIT + 1})"
+            ).fetchone()[0]
+            if domain_count > DOMAIN_ROW_LIMIT:
+                return [], "aggregate:domain-row-limit"
+        elif (query.function != "count"
+              and query.primitives[query.names.index(query.value)] in {"Decimal", "Rational"}
+              and candidate_count > DOMAIN_ROW_LIMIT):
+            return [], "aggregate:contribution-limit"
+        grouped = {}
+        group_width = len(query.group)
+        if query.domain_sql is not None:
+            for row in self.connection.execute(query.domain_sql).fetchall():
+                grouped[tuple(row)] = []
+        for row in self.connection.execute(query.sql, list(query.parameters)).fetchall():
+            key = tuple(row[:group_width])
+            if query.domain_sql is None or key in grouped:
+                grouped.setdefault(key, []).append(row)
+        rows = []
+        for key in sorted(grouped):
+            members = grouped[key]
+            position = query.names.index(query.value)
+            decoded = [decode(row[position], query.primitives[position])
+                       for row in members]
+            value, failure = native_fold(
+                self.connection, query.function, query.primitives[position], decoded
+            )
+            if failure in {"unsupported-precision", "unsupported-feature", "malformed-result"}:
+                _refuse(failure)
+            if failure is not None:
+                return [], failure
+            binding = {
+                name: decode(raw, query.primitives[query.names.index(name)])
+                for name, raw in zip(query.group, key, strict=True)
+            }
+            binding[query.result] = value
+            projected, failure = project(rule, roles, binding)
+            if failure in {"unsupported-precision", "unsupported-feature"}:
+                _refuse(failure)
+            if failure is not None:
+                return [], failure
+            if projected is not None:
+                rows.append(projected)
+        return rows, None
+
     def run(self, plan, max_rows):
         if type(max_rows) is not int or max_rows < 0 or max_rows > 10_000:
             _refuse("resource-limit")
         produced = {}
+        unavailable = {}
         work = 0
+        for component in plan.components:
+            for clause in component.clauses:
+                if not isinstance(clause.rule, dict) or clause.head not in plan.roles:
+                    _refuse("unsupported-feature")
+                if "aggregate" in clause.rule:
+                    aggregate = clause.rule["aggregate"]
+                    if not isinstance(aggregate, dict) or _variable(aggregate.get("of")) is None:
+                        _refuse("unsupported-feature")
+                if not allowed_projection(clause.rule, plan.roles[clause.head]):
+                    _refuse("unsupported-feature")
         for component in plan.components:
             if len(component.heads) != 1:
                 _refuse("unsupported-feature")
@@ -261,33 +482,76 @@ class _Session:
                 for clause in component.clauses for kind in clause.kinds
             ):
                 _refuse("unsupported-feature")
+            dependencies = [
+                atom.get("fact_type")
+                for clause in component.clauses
+                for atom in (*clause.rule.get("body", ()), *clause.rule.get("negate", ()))
+                if isinstance(atom, dict)
+            ]
+            dependencies.extend(
+                clause.rule["aggregate"]["domain"]["fact_type"]
+                for clause in component.clauses
+                if isinstance(clause.rule.get("aggregate"), dict)
+                and isinstance(clause.rule["aggregate"].get("domain"), dict)
+            )
+            failed_dependency = next((name for name in dependencies if name in unavailable), None)
+            if failed_dependency is not None:
+                unavailable[head] = unavailable[failed_dependency]
+                produced[head] = []
+                continue
             queries = [self._compile_clause(clause, roles) for clause in component.clauses]
+            if any(isinstance(query, (_AggregateQuery, _TermQuery)) for query in queries) and (
+                len(queries) != 1 or not isinstance(queries[0], (_AggregateQuery, _TermQuery))
+            ):
+                _refuse("unsupported-feature")
+            counts = []
             for query in queries:
                 count = self.connection.execute(
                     query.count_sql, list(query.count_parameters)
                 ).fetchone()[0]
+                counts.append(count)
                 work += count
                 if work > MAX_INTERMEDIATE_ROWS:
                     _refuse("resource-limit")
-            clauses = []
-            params = []
-            for query in queries:
-                clauses.append(query.sql)
-                params.extend(query.parameters)
-            union = " UNION ".join(clauses)
+            table = f"d{len(self.roles)}"
             fields = ", ".join(
                 f"{_column(index)} {_TYPES[primitive]}"
                 for index, (_role, primitive) in enumerate(roles)
             )
-            table = f"d{len(self.roles)}"
-            self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
+            if isinstance(queries[0], (_AggregateQuery, _TermQuery)):
+                if isinstance(queries[0], _AggregateQuery):
+                    rows, failure = self._aggregate_rows(
+                        queries[0], component.clauses[0].rule, roles, counts[0]
+                    )
+                else:
+                    rows, failure = self._term_rows(
+                        queries[0], component.clauses[0].rule, roles
+                    )
+                if failure is not None:
+                    unavailable[head] = failure
+                    produced[head] = []
+                    continue
+                self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
+                if rows:
+                    placeholders = ", ".join("?" for _ in roles)
+                    self.connection.executemany(
+                        f"INSERT INTO {table} VALUES ({placeholders})", rows
+                    )
+            else:
+                clauses = []
+                params = []
+                for query in queries:
+                    clauses.append(query.sql)
+                    params.extend(query.parameters)
+                union = " UNION ".join(clauses)
+                self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
+                self.connection.execute(
+                    f"INSERT INTO {table} SELECT DISTINCT * FROM ({union})", params
+                )
             self.roles[head] = (table, roles)
             self._derived_tables.append((head, table))
-            self.connection.execute(
-                f"INSERT INTO {table} SELECT DISTINCT * FROM ({union})", params
-            )
             cursor = self.connection.execute(
-                f"SELECT * FROM {table} LIMIT {max_rows + 1}"
+                f"SELECT DISTINCT * FROM {table} LIMIT {max_rows + 1}"
             )
             used_cells = sum(len(row) for group in produced.values() for row in group)
             cell_rows = (MAX_RETURNED_CELLS - used_cells) // len(roles)
@@ -301,6 +565,5 @@ class _Session:
                 ):
                     _refuse("malformed-result")
             produced[head] = [list(row) for row in rows]
-            if sum(len(row) for rows in produced.values() for row in rows) > MAX_RETURNED_CELLS:
-                _refuse("resource-limit")
-        return {"relations": produced, "intermediate_rows": work}
+        return {"relations": produced, "intermediate_rows": work,
+                "unavailable": unavailable}

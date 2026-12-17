@@ -497,10 +497,24 @@ Private DuckDB SQL implementation for the bounded nonrecursive derivation fragme
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DuckDBAdapter` | class | 44 | Explicitly injected adapter. Importing this module never opens DuckDB. |
-| `DuckDBAdapter.runtime_available(self)` | method | 49 | (no docstring) |
-| `DuckDBAdapter.supports(self, kind, clause)` | method | 56 | (no docstring) |
-| `DuckDBAdapter.prepare(self, base, derived)` | method | 72 | (no docstring) |
+| `DuckDBAdapter` | class | 68 | Explicitly injected adapter. Importing this module never opens DuckDB. |
+| `DuckDBAdapter.runtime_available(self)` | method | 74 | (no docstring) |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 81 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 105 | (no docstring) |
+
+## gnd.derivation_backend_duckdb_numeric — `src/gnd/derivation_backend_duckdb_numeric.py`
+Components: check.derivation_duckdb
+Exact numeric policy for the private DuckDB derivation worker.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `cell_reason(value, primitive)` | function | 34 | (no docstring) |
+| `decode(value, primitive)` | function | 54 | Decode only canonical, declared exact wire values. |
+| `allowed_term(term, *, final)` | function | 65 | Total bounded admission for the scalar syntax used by this adapter. |
+| `allowed_projection(rule, roles)` | function | 103 | (no docstring) |
+| `fold(function, primitive, values)` | function | 125 | Fold canonical SQL DISTINCT contributions in the reference token order. |
+| `project(rule, roles, binding)` | function | 167 | Apply post-aggregate filters, then materialize the declared head. |
+| `native_fold(connection, function, primitive, values)` | function | 194 | Prove a scaled HUGEINT aggregation, then obtain its value from DuckDB. |
 
 ## gnd.derivation_backend_process — `src/gnd/derivation_backend_process.py`
 Components: check.prepared_derivations
@@ -508,10 +522,10 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 58 | Run compile, execute and close within one deadline; always reap the worker. |
-| `SnapshotSession` | class | 182 | One worker per snapshot, started only for the first eligible request. |
-| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 212 | (no docstring) |
-| `SnapshotSession.close(self)` | method | 252 | (no docstring) |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 73 | Run compile, execute and close within one deadline; always reap the worker. |
+| `SnapshotSession` | class | 195 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 225 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 265 | (no docstring) |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations
@@ -528,8 +542,8 @@ Closed derivation backend selection, typed plans and result validation.
 | `resolve(backend) -> Any` | function | 70 | (no docstring) |
 | `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 100 | Select complete SCCs in dependency order and retain every original clause. |
 | `check_support(adapter, plan, backend) -> None` | function | 125 | (no docstring) |
-| `check_compile_budget(plan, backend) -> None` | function | 144 | (no docstring) |
-| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 162 | Validate the entire private output before any public projection. |
+| `check_compile_budget(plan, backend) -> None` | function | 146 | (no docstring) |
+| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 164 | Validate the entire private output before any public projection. |
 
 ## gnd.diff — `src/gnd/diff.py`
 Components: model.diff

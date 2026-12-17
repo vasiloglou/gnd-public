@@ -80,6 +80,357 @@ def _swapped():
     )
 
 
+def _proof_documents(tmp_path, proofs):
+    from pathlib import Path
+
+    from ruamel.yaml import YAML
+
+    document = YAML(typ="safe").load(
+        (Path(__file__).parent / "fixtures/v62-phase4/models/aggregates.orm.yaml").read_text()
+    )
+    document["object_types"] = [
+        {"id": "decimal", "name": "Decimal", "kind": "value", "primitive": "Decimal"},
+        {"id": "integer", "name": "Integer", "kind": "value", "primitive": "Integer"},
+    ]
+
+    def decimal_roles(*names):
+        return [{"object_type": "decimal", "role_name": name} for name in names]
+
+    document["fact_types"] = [
+        {"id": "pair", "reading": "{Decimal} pairs {Decimal} via {Integer}",
+         "roles": [*decimal_roles("lhs", "rhs"),
+                   {"object_type": "integer", "role_name": "proof"}]},
+        {"id": "selected", "reading": "{Decimal} is selected with {Decimal}",
+         "roles": decimal_roles("a", "b"), "derivation": "derived",
+         "derivation_rule": {
+             "body": [_atom("pair", lhs="$a", rhs="$b", proof="$proof")],
+             "where": [{"left": "$a", "operator": "=", "right": "$b"}],
+             "head": {"a": "$a", "b": "$b"},
+         }},
+        {"id": "joined", "reading": "{Decimal} reaches {Decimal}",
+         "roles": decimal_roles("start", "finish"), "derivation": "derived",
+         "derivation_rule": {
+             "body": [_atom("selected", a="$a", b="$b"),
+                      _atom("selected", a="$b", b="$c")],
+             "head": {"start": "$a", "finish": "$c"},
+         }},
+        {"id": "total", "reading": "{Decimal} has sum {Decimal}",
+         "roles": decimal_roles("a", "value"), "derivation": "derived",
+         "derivation_rule": {
+             "body": [_atom("selected", a="$a", b="$b")],
+             "aggregate": {
+                 "fn": "sum", "of": "$b", "over": ["$b"], "as": "$sum",
+             },
+             "head": {"a": "$a", "value": "$sum"},
+         }},
+        {"id": "seed", "reading": "{Integer} is a seed",
+         "roles": [{"object_type": "integer", "role_name": "value"}]},
+        {"id": "witness", "reading": "{Integer} is witnessed",
+         "roles": [{"object_type": "integer", "role_name": "value"}],
+         "derivation": "derived",
+         "derivation_rule": {
+             "body": [_atom("seed", value="$value")],
+             "head": {"value": "$value"},
+         }},
+    ]
+    document["operations"] = []
+    document["constraints"] = []
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "population.json"
+    model.write_text(json.dumps(document))
+    population.write_text(json.dumps({
+        "population": {"model": model.name, "source": "fixture",
+                       "covers": ["pair", "seed"]},
+        "facts": {
+            "pair": [{"lhs": "1", "rhs": "1", "proof": proof}
+                     for proof in range(proofs)],
+            "seed": [{"value": 7}],
+        },
+    }))
+    return model, population
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("proofs", [315, 316, 10_001])
+def test_public_projected_relation_is_a_set_in_later_strata(
+    tmp_path, monkeypatch, proofs
+):
+    model, population = _proof_documents(tmp_path, proofs)
+    expected = {
+        "selected": [{"fact_type": "selected", "status": "complete",
+                      "rows": [{"a": "1", "b": "1"}]}],
+        "joined": [{"fact_type": "joined", "status": "complete",
+                    "rows": [{"start": "1", "finish": "1"}]}],
+        "total": [{"fact_type": "total", "status": "complete",
+                   "rows": [{"a": "1", "value": "1"}]}],
+    }
+    with api.prepare_derivations(model, population) as reference:
+        python = {name: reference.evaluate(fact_types=[name])
+                  for name in expected}
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        actual = {name: native.evaluate(fact_types=[name])
+                  for name in expected}
+    assert actual == python == expected
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("proofs", [100_000, 100_001])
+def test_public_duplicate_proof_budget_and_recoverable_reuse(
+    tmp_path, monkeypatch, proofs
+):
+    model, population = _proof_documents(tmp_path, proofs)
+    selected = [{"fact_type": "selected", "status": "complete",
+                 "rows": [{"a": "1", "b": "1"}]}]
+    witness = [{"fact_type": "witness", "status": "complete",
+                "rows": [{"value": 7}]}]
+    with api.prepare_derivations(model, population) as reference:
+        assert reference.evaluate(fact_types=["selected"]) == selected
+        assert reference.evaluate(fact_types=["witness"]) == witness
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        if proofs == 100_000:
+            assert native.evaluate(fact_types=["selected"]) == selected
+        else:
+            assert native.evaluate_result(fact_types=["selected"]) == {
+                "backend": "duckdb", "status": "refused",
+                "reason": "resource-limit", "extensions": [],
+            }
+        worker = native._session._process
+        assert worker is not None and worker.is_alive()
+        assert native.evaluate(fact_types=["witness"]) == witness
+        assert native._session._process is worker and worker.is_alive()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("reverse", [False, True])
+def test_public_mixed_predicate_selects_one_of_100001_proofs(
+    tmp_path, monkeypatch, reverse
+):
+    model, population = _proof_documents(tmp_path, 100_001)
+    document = json.loads(model.read_text())
+    selected = next(fact for fact in document["fact_types"]
+                    if fact["id"] == "selected")
+    integer = {"left": "$proof", "operator": ">=", "right": 0}
+    exact = {"left": "$a", "operator": "=", "right": "$b"}
+    selected["derivation_rule"]["where"] = (
+        [exact, integer] if reverse else [integer, exact]
+    )
+    model.write_text(json.dumps(document))
+    facts = json.loads(population.read_text())
+    for proof, pair in enumerate(facts["facts"]["pair"]):
+        pair["lhs"] = str(proof - 50_000)
+        pair["rhs"] = "-2"
+    population.write_text(json.dumps(facts))
+    expected = [{"fact_type": "selected", "status": "complete",
+                 "rows": [{"a": "-2", "b": "-2"}]}]
+    with api.prepare_derivations(model, population) as reference:
+        assert reference.evaluate(fact_types=["selected"]) == expected
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        assert native.evaluate(fact_types=["selected"]) == expected
+
+
+@pytest.mark.derivation_oracle
+def test_public_aggregate_projection_deduplicates_before_join(
+    tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    from ruamel.yaml import YAML
+
+    document = YAML(typ="safe").load(
+        (Path(__file__).parent / "fixtures/v62-phase4/models/aggregates.orm.yaml").read_text()
+    )
+    document["object_types"] = [
+        {"id": "integer", "name": "Integer", "kind": "value", "primitive": "Integer"},
+        {"id": "decimal", "name": "Decimal", "kind": "value", "primitive": "Decimal"},
+        {"id": "sample", "name": "Sample", "kind": "value", "primitive": "String"},
+    ]
+    document["fact_types"] = [
+        {"id": "observation", "reading": "{Integer} has {Sample} worth {Decimal}",
+         "roles": [
+             {"object_type": "integer", "role_name": "key"},
+             {"object_type": "sample", "role_name": "sample"},
+             {"object_type": "decimal", "role_name": "value"},
+         ]},
+        {"id": "bucket", "reading": "{Integer} has bucket sum {Decimal}",
+         "roles": [
+             {"object_type": "integer", "role_name": "parity"},
+             {"object_type": "decimal", "role_name": "total"},
+         ],
+         "derivation": "derived", "derivation_rule": {
+             "body": [_atom("observation", key="$key", sample="$sample",
+                            value="$value")],
+             "aggregate": {
+                 "fn": "sum", "of": "$value", "over": ["$sample"], "as": "$sum",
+             },
+             "head": {
+                 "parity": {"fn": "mod", "args": ["$key", 2]},
+                 "total": "$sum",
+             },
+         }},
+        {"id": "echo", "reading": "{Integer} echoes {Decimal}",
+         "roles": [
+             {"object_type": "integer", "role_name": "class"},
+             {"object_type": "decimal", "role_name": "amount"},
+         ],
+         "derivation": "derived", "derivation_rule": {
+             "body": [_atom("bucket", parity="$parity", total="$total"),
+                      _atom("bucket", parity="$parity", total="$total")],
+             "head": {"class": "$parity", "amount": "$total"},
+         }},
+    ]
+    document["operations"] = []
+    document["constraints"] = []
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "population.json"
+    model.write_text(json.dumps(document))
+    population.write_text(json.dumps({
+        "population": {"model": model.name, "source": "fixture",
+                       "covers": ["observation"]},
+        "facts": {"observation": [
+            {"key": key, "sample": f"s{key}", "value": "1"}
+            for key in range(450)
+        ]},
+    }))
+    expected_rows = [{"class": key, "amount": "1"} for key in (0, 1)]
+    with api.prepare_derivations(model, population) as reference:
+        python = reference.evaluate(fact_types=["echo"])
+    monkeypatch.setitem(_REGISTERED, "duckdb", DuckDBAdapter())
+    with api.prepare_derivations(model, population, backend="duckdb") as native:
+        actual = native.evaluate(fact_types=["echo"])
+    assert actual[0]["status"] == python[0]["status"] == "complete"
+    assert {tuple(row.items()) for row in actual[0]["rows"]} == {
+        tuple(row.items()) for row in python[0]["rows"]
+    } == {tuple(row.items()) for row in expected_rows}
+    assert len(actual[0]["rows"]) == len(python[0]["rows"]) == 2
+
+
+@pytest.mark.derivation_oracle
+def test_rounded_float_is_final_only_even_for_noncomparison_consumers():
+    base = {"observation": _TypedRelation(
+        "observation", (("sample", "String"), ("number", "Integer")),
+        (("one", 1), ("two", 2)),
+    )}
+    rounded_roles = (("sample", "String"), ("value", "Float"))
+    ids_roles = (("sample", "String"),)
+    round_rule = {
+        "body": [_atom("observation", sample="$sample", number="$number")],
+        "aggregate": {
+            "fn": "avg", "of": "$number", "over": ["$sample"], "as": "$mean",
+        },
+        "head": {
+            "sample": "all", "value": {"fn": "round", "args": ["$mean", 0]},
+        },
+    }
+    first = Component(("rounded",), (
+        Clause("rounded", 0, ("positive", "aggregate"), round_rule, round_rule),
+    ))
+    final = Plan(("rounded",), (first,), {"rounded": rounded_roles}, base)
+    adapter = DuckDBAdapter()
+    assert adapter.supports_plan(final)
+    session = adapter.prepare(base, {"rounded", "ids"})
+    try:
+        assert session.run(final, 1000)["relations"]["rounded"] == [["all", 2.0]]
+        session.reset()
+        observed = _atom("observation", sample="$id", number="$number")
+        rounded = _atom("rounded", sample="$label", value="$float")
+        consumers = {
+            "join": {
+                "body": [rounded, rounded, observed],
+                "head": {"sample": "$id"},
+            },
+            "negation": {
+                "body": [rounded, observed],
+                "negate": [rounded],
+                "head": {"sample": "$id"},
+            },
+            "aggregate": {
+                "body": [rounded, observed],
+                "aggregate": {
+                    "fn": "count", "of": "$number", "over": ["$id"],
+                    "as": "$count",
+                },
+                "head": {"sample": "$id"},
+            },
+            "domain": {
+                "body": [observed],
+                "aggregate": {
+                    "fn": "count", "of": "$number", "over": ["$id"],
+                    "as": "$count",
+                    "domain": _atom("rounded", sample="$id"),
+                },
+                "head": {"sample": "$id"},
+            },
+            "recursion": {
+                "body": [rounded, observed],
+                "head": {"sample": "$id"},
+            },
+        }
+        for name, rule in consumers.items():
+            kinds = {
+                "negation": ("positive", "negation"),
+                "aggregate": ("positive", "aggregate"),
+                "domain": ("positive", "aggregate"),
+                "recursion": ("positive", "recursive"),
+            }.get(name, ("positive",))
+            second = Component(("ids",), (
+                Clause("ids", 0, kinds, rule, rule),
+            ))
+            plan = Plan(
+                ("rounded", "ids"), (first, second),
+                {"rounded": rounded_roles, "ids": ids_roles}, base,
+            )
+            assert not adapter.supports_plan(plan), name
+            with pytest.raises(BackendRefused) as error:
+                session.run(plan, 1000)
+            assert error.value.reason == "unsupported-feature"
+            assert session._derived_tables == []
+        assert session.run(final, 1000)["relations"]["rounded"] == [["all", 2.0]]
+        session.reset()
+        float_filter = {
+            "where": [{"left": "$float", "operator": "=", "right": "$float"}],
+            "head": {"value": {"fn": "round", "args": [1, 0]}},
+        }
+        with pytest.raises(BackendRefused) as error:
+            session._compile_terms(
+                float_filter, (("value", "Float"),),
+                {"float": "a0.c0"}, {"float": "Float"}, [], [], ["t0 AS a0"],
+            )
+        assert error.value.reason == "unsupported-feature"
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_derived_batch_codec_preserves_binary_and_exact_identity():
+    roles = (("label", "String"), ("number", "Integer"),
+             ("decimal", "Decimal"), ("rational", "Rational"),
+             ("rounded", "Float"), ("enabled", "Boolean"))
+    rows = [
+        (f"é\n{index}", (1 << 53) + 1 + index, "0.1", "1/3", 0.5, True)
+        for index in range(10_001)
+    ]
+    session = DuckDBAdapter().prepare({}, set())
+    try:
+        session.connection.execute(
+            "CREATE TEMP TABLE d0 (c0 VARCHAR, c1 BIGINT, c2 VARCHAR, "
+            "c3 VARCHAR, c4 DOUBLE, c5 BOOLEAN)"
+        )
+        for start in range(0, len(rows), 10000):
+            session._insert_chunk(
+                "d0", roles, rows[start:start + 10000], count_load=False
+            )
+        assert session.connection.execute(
+            "SELECT * FROM d0 WHERE c1 IN (?, ?) ORDER BY c1",
+            [(1 << 53) + 1, (1 << 53) + 10_001],
+        ).fetchall() == [rows[0], rows[-1]]
+        assert session.loaded_rows == 0
+    finally:
+        session.close()
+
+
 @pytest.mark.derivation_oracle
 def test_large_selective_base_is_loaded_without_spending_query_work():
     import duckdb
@@ -306,6 +657,189 @@ def test_exact_filter_order_preserves_overflow_and_boolean_short_circuit(reverse
             result = session.run(plan, 1000)
             assert result["intermediate_rows"] == 0
             assert result["relations"]["selected"] == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("literal_first", [False, True])
+def test_safe_prefix_prunes_mixed_direct_comparisons(literal_first):
+    roles = (("number", "Integer"), ("enabled", "Boolean"),
+             ("label", "String"), ("amount", "Decimal"),
+             ("ratio", "Rational"))
+    base = {"source": _TypedRelation("source", roles, (
+        (1, True, "é", "1", "1/2"),
+        (2, False, "é", "1", "1/2"),
+        (3, True, "É", "1", "1/2"),
+        (4, True, "é", "2", "1/2"),
+        (5, True, "é", "1", "2/3"),
+    ))}
+    comparisons = [
+        ("$number", ">=", 1),
+        ("$enabled", "=", True),
+        ("$label", "=", "é"),
+        ("$amount", "=", {"decimal": "1"}),
+        ("$ratio", "=", {"rational": "1/2"}),
+    ]
+    filters = [
+        {"left": right if literal_first else left,
+         "operator": "<=" if literal_first and operator == ">=" else operator,
+         "right": left if literal_first else right}
+        for left, operator, right in comparisons
+    ]
+    rule = {
+        "body": [_atom("source", number="$number", enabled="$enabled",
+                       label="$label", amount="$amount", ratio="$ratio")],
+        "where": filters,
+        "head": {"answer": {"fn": "add", "args": ["$number", 1]}},
+    }
+    plan = _numeric_case(
+        base, "selected", (("answer", "Integer"),), rule,
+        kind=("positive", "filter"),
+    )
+    adapter = DuckDBAdapter()
+    assert adapter.supports_plan(plan)
+    session = adapter.prepare(base, {"selected"})
+    try:
+        query = session._compile_clause(plan.components[0].clauses[0],
+                                        plan.roles["selected"])
+        assert query.sql.count(" OR ") >= 3
+        assert 'COLLATE "binary"' in query.sql
+        assert session.run(plan, 1000)["relations"]["selected"] == [[2]]
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_sql_prefix_cost_is_bounded_and_late_filter_still_applies():
+    roles = (("amount", "Decimal"),)
+    base = {"source": _TypedRelation("source", roles, (("1",),))}
+    comparisons = [
+        {"left": "$n", "operator": "!=", "right": {"decimal": str(i + 2)}}
+        for i in range(128)
+    ]
+
+    def plan_for(filters):
+        rule = {
+            "body": [_atom("source", amount="$n")],
+            "where": filters,
+            "head": {"amount": "$n"},
+        }
+        return _numeric_case(
+            base, "selected", roles, rule, kind=("positive", "filter")
+        )
+
+    short = plan_for(comparisons[:32])
+    long = plan_for([
+        *comparisons,
+        {"left": "$n", "operator": "=", "right": {"decimal": "2"}},
+    ])
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        short_query = session._compile_clause(
+            short.components[0].clauses[0], roles
+        )
+        long_query = session._compile_clause(
+            long.components[0].clauses[0], roles
+        )
+        assert len(long_query.sql) < 4_096
+        assert len(long_query.parameters) < 100
+        assert long_query.sql == short_query.sql
+        assert long_query.parameters == short_query.parameters
+        assert long_query.count_sql == short_query.count_sql
+        assert long_query.count_parameters == short_query.count_parameters
+        assert session.run(short, 1000)["relations"]["selected"] == [["1"]]
+        session.reset()
+        assert session.run(long, 1000)["relations"]["selected"] == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("exact_first", [False, True])
+def test_long_exact_operand_blocks_later_integer_sql_pruning(exact_first):
+    wide = "1000000000000000000.000000000000000001"
+    other = "1000000000000000000.000000000000000002"
+    roles = (("number", "Integer"), ("left", "Decimal"), ("right", "Decimal"))
+    base = {"source": _TypedRelation("source", roles, ((0, wide, other),))}
+    integer = {"left": "$number", "operator": ">", "right": 0}
+    exact = {"left": "$left", "operator": "=", "right": "$right"}
+    rule = {
+        "body": [_atom("source", number="$number", left="$left",
+                       right="$right")],
+        "where": [exact, integer] if exact_first else [integer, exact],
+        "head": {"answer": {"fn": "add", "args": ["$number", 1]}},
+    }
+    plan = _numeric_case(
+        base, "selected", (("answer", "Integer"),), rule,
+        kind=("positive", "filter"),
+    )
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        if exact_first:
+            with pytest.raises(BackendRefused) as error:
+                session.run(plan, 1000)
+            assert error.value.reason == "unsupported-precision"
+        else:
+            result = session.run(plan, 1000)
+            assert result["intermediate_rows"] == 0
+            assert result["relations"]["selected"] == []
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("unavailable_first", [False, True])
+def test_non_total_filter_precedes_later_false_integer_comparison(
+    unavailable_first
+):
+    base = {"source": _TypedRelation(
+        "source", (("number", "Integer"),), ((1,),),
+    )}
+    unavailable = {
+        "left": {"fn": "mod", "args": ["$number", 0]},
+        "operator": "=", "right": 0,
+    }
+    false = {"left": "$number", "operator": "<", "right": 0}
+    rule = {
+        "body": [_atom("source", number="$number")],
+        "where": [unavailable, false] if unavailable_first else [false, unavailable],
+        "head": {"answer": {"fn": "add", "args": ["$number", 1]}},
+    }
+    plan = _numeric_case(
+        base, "selected", (("answer", "Integer"),), rule,
+        kind=("positive", "filter"),
+    )
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        result = session.run(plan, 1000)
+        assert result["relations"]["selected"] == []
+        assert result["unavailable"] == (
+            {"selected": "term:mod-zero"} if unavailable_first else {}
+        )
+    finally:
+        session.close()
+
+
+@pytest.mark.derivation_oracle
+def test_constant_only_term_projection_uses_unbound_dummy_column():
+    base = {"source": _TypedRelation(
+        "source", (("number", "Integer"),), ((1,), (1,)),
+    )}
+    rule = {
+        "body": [_atom("source", number=1)],
+        "where": [{"left": 1, "operator": "=", "right": 1}],
+        "head": {"answer": {"fn": "add", "args": [1, 1]}},
+    }
+    plan = _numeric_case(
+        base, "selected", (("answer", "Integer"),), rule,
+        kind=("positive", "filter"),
+    )
+    session = DuckDBAdapter().prepare(base, {"selected"})
+    try:
+        result = session.run(plan, 1000)
+        assert result["intermediate_rows"] == 2
+        assert result["relations"]["selected"] == [[2]]
     finally:
         session.close()
 

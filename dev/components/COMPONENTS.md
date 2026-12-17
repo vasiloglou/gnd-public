@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_duckdb
-- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution. Preflight the whole selection, load asserted rows in chunks and check scalar intermediate widths before cancellation. Stream typed predicate evaluation and charge surviving bindings before deduplication.
+- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution. Preflight the whole selection, load asserted rows in chunks and check scalar intermediate widths before cancellation. Stream typed predicate evaluation and charge surviving bindings before deduplication. Count proofs before storing unique derived tuples for downstream consumers.
 - verbs: duckdb derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal

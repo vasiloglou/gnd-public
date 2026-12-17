@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from itertools import islice
 
 from gnd.derivation_backend_duckdb_numeric import (
     HEAD_TYPES,
@@ -25,6 +26,9 @@ BACKEND = "duckdb"
 _TYPES = HEAD_TYPES
 _MIN_INT = MIN_INT
 _MAX_INT = MAX_INT
+# Each exact predicate repeats prior width guards. Bound optional SQL pruning
+# independently of where length; all filters still run in order below.
+_MAX_SQL_PRUNING_COMPARISONS = 8
 
 
 def _refuse(reason):
@@ -41,6 +45,37 @@ def _variable(term):
 
 def _column(index):
     return f"c{index}"
+
+
+def _dependencies(rule):
+    """List the relations read by a clause, including its count domain."""
+    for section in ("body", "negate"):
+        for atom in rule.get(section, ()):
+            if isinstance(atom, dict):
+                yield atom.get("fact_type")
+    aggregate = rule.get("aggregate")
+    if isinstance(aggregate, dict):
+        domain = aggregate.get("domain")
+        if isinstance(domain, dict):
+            yield domain.get("fact_type")
+
+
+def _pruning_operand(term, primitive, variables, variable_types):
+    """Return a direct typed SQL operand and its bound values, if available."""
+    variable = _variable(term)
+    if variable is not None:
+        if variable_types.get(variable) == primitive:
+            return variables[variable], ()
+        return None
+    if primitive in {"Integer", "Boolean", "String"}:
+        if not _cell(term, primitive):
+            return None
+        return ('? COLLATE "binary"' if primitive == "String" else "?"), (term,)
+    if (primitive in {"Decimal", "Rational"} and isinstance(term, dict)
+            and set(term) == {primitive.lower()}
+            and _cell(term[primitive.lower()], primitive)):
+        return "?", (term[primitive.lower()],)
+    return None
 
 
 @dataclass(frozen=True)
@@ -93,6 +128,10 @@ class DuckDBAdapter:
             and isinstance(relation.roles, tuple) and relation.roles
             and all(primitive in STORED_TYPES for _, primitive in relation.roles)
         }
+        float_heads = {
+            name for name in plan.heads
+            if any(primitive == "Float" for _role, primitive in plan.roles[name])
+        }
         try:
             for component in plan.components:
                 if len(component.heads) != 1 or not component.clauses:
@@ -103,6 +142,12 @@ class DuckDBAdapter:
                     return False
                 if any(not self.supports(kind, clause)
                        for clause in component.clauses for kind in clause.kinds):
+                    return False
+                if any(
+                    name in float_heads
+                    for clause in component.clauses
+                    for name in _dependencies(clause.rule)
+                ):
                     return False
                 if any("recursive" in clause.kinds for clause in component.clauses):
                     if not qualified_shape(component, roles, plan.base):
@@ -199,7 +244,7 @@ class _Session:
             self.close()
             raise
 
-    def _insert_chunk(self, table, roles, rows):
+    def _insert_chunk(self, table, roles, rows, *, count_load=True):
         payload = json.dumps(rows, separators=(",", ":"))
         columns = ", ".join(
             f"CAST(json_extract_string(value, '$[{index}]') AS {_TYPES[primitive]})"
@@ -209,7 +254,7 @@ class _Session:
             f"INSERT INTO {table} SELECT {columns} FROM json_each(?)",
             [payload],
         )
-        self.loaded_rows += len(rows)
+        self.loaded_rows += len(rows) if count_load else 0
 
     def close(self):
         connection = self.connection
@@ -381,34 +426,69 @@ class _Session:
                 if analysis.issue is not None or analysis.primitive is None:
                     _refuse("unsupported-feature")
                 primitives.append(analysis.primitive)
-            if ("Boolean" in primitives and primitives != ["Boolean", "Boolean"]
+            if ("Float" in primitives
+                    or "Boolean" in primitives and primitives != ["Boolean", "Boolean"]
                     or "String" in primitives and (
                         primitives != ["String", "String"]
                         or comparison["operator"] not in {"=", "!="}
                     )):
                 _refuse("unsupported-feature")
-        # A canonical exact value has one spelling. With at most 18 ASCII
-        # characters per operand, each numerator and denominator has at most
-        # 18 digits, so both comparison cross products have at most 36 digits.
-        # Only prune a false first filter in that proved domain. Long values
-        # stay in the stream so project() can detect comparison overflow.
-        first = next(iter(rule.get("where", ())), None)
-        if first is not None and first["operator"] in {"=", "!="}:
-            left = _variable(first["left"])
-            right = _variable(first["right"])
-            if (left in variables and right in variables
-                    and variable_types[left] == variable_types[right]
-                    and variable_types[left] in {"Decimal", "Rational"}):
-                lhs, rhs = variables[left], variables[right]
-                comparison = "=" if first["operator"] == "=" else "<>"
-                predicates.append(
-                    f'(LENGTH({lhs}) > 18 OR LENGTH({rhs}) > 18 OR '
-                    f'{lhs} COLLATE "binary" {comparison} '
-                    f'{rhs} COLLATE "binary")'
-                )
-        names = tuple(variables)
-        select = ", ".join(f"{variables[name]} AS {_column(index)}"
-                           for index, name in enumerate(names))
+        # Only direct, typed comparisons enter this SQL prefix. Integer,
+        # Boolean and binary String comparisons are total here. Canonical
+        # exact equality is total for short operands: each cross product has
+        # at most 36 digits. Retain long rows for ordered Python evaluation.
+        # A long earlier operand also shields every later SQL predicate, so
+        # SQL can never discard a row before its earlier failure is observed.
+        unsafe_prior = []
+        for comparison in islice(
+            rule.get("where", ()), _MAX_SQL_PRUNING_COMPARISONS
+        ):
+            analyses = [
+                analyze_term(comparison[side], variable_types)
+                for side in ("left", "right")
+            ]
+            if any(item.issue is not None for item in analyses):
+                break
+            primitive = analyses[0].primitive
+            operator = comparison["operator"]
+            if (primitive != analyses[1].primitive
+                    or primitive not in {"Integer", "Boolean", "String",
+                                         "Decimal", "Rational"}
+                    or primitive in {"Boolean", "String", "Decimal", "Rational"}
+                    and operator not in {"=", "!="}):
+                break
+            operands = [
+                _pruning_operand(comparison[side], primitive, variables, variable_types)
+                for side in ("left", "right")
+            ]
+            if any(operand is None for operand in operands):
+                break
+            (lhs, left_values), (rhs, right_values) = operands
+            alternatives = list(unsafe_prior)
+            if primitive in {"Decimal", "Rational"}:
+                guard = f"(LENGTH({lhs}) > 18 OR LENGTH({rhs}) > 18)"
+                guard_values = left_values + right_values
+                alternatives.append((guard, guard_values))
+            sql_operator = "<>" if operator == "!=" else operator
+            if primitive in {"Decimal", "Rational"}:
+                verdict = (f'{lhs} COLLATE "binary" {sql_operator} '
+                           f'{rhs} COLLATE "binary"')
+            else:
+                verdict = f"{lhs} {sql_operator} {rhs}"
+            alternatives.append((verdict, left_values + right_values))
+            predicates.append(
+                "(" + " OR ".join(sql for sql, _values in alternatives) + ")"
+            )
+            for _sql, values in alternatives:
+                parameters.extend(values)
+            if primitive in {"Decimal", "Rational"}:
+                unsafe_prior.append((guard, guard_values))
+        # Source-only proof variables have already constrained SQL joins.
+        # Fetch only variables needed by ordered filters or the head.
+        names = tuple(name for name in variables if name in used)
+        select = (", ".join(f"{variables[name]} AS {_column(index)}"
+                            for index, name in enumerate(names))
+                  if names else "1 AS c0")
         from_sql = " CROSS JOIN ".join(sources)
         where_sql = " WHERE " + " AND ".join(predicates) if predicates else ""
         return _TermQuery(
@@ -420,18 +500,37 @@ class _Session:
 
     def _term_rows(self, query, rule, roles, remaining):
         """Stream raw rows, counting qualifying bindings before DISTINCT."""
-        bindings = []
+        # The head is a pure function of these variables. Keep the first
+        # binding for each input while still filtering and charging every proof.
+        head_names = tuple(dict.fromkeys(
+            name for term in rule["head"].values() for name in term_variables(term)
+        ))
+        filter_names = tuple(dict.fromkeys(
+            name for comparison in rule.get("where", ())
+            for side in ("left", "right")
+            for name in term_variables(comparison[side])
+        ))
+        bindings = {}
         candidates = 0
+        last_filter_key = None
+        last_filter_result = None
         cursor = self.connection.execute(query.sql, list(query.parameters))
         while batch := cursor.fetchmany(1024):
             for source_row in batch:
                 binding = {
                     name: decode(value, primitive)
                     for name, value, primitive in zip(
-                        query.names, source_row, query.primitives, strict=True
+                        query.names, source_row if query.names else (),
+                        query.primitives, strict=True
                     )
                 }
-                selected, failure = filter_binding(rule, binding)
+                # Ordered filters are pure in their operand variables. Reuse
+                # only a consecutive identical decision, including failures.
+                filter_key = tuple(binding[name] for name in filter_names)
+                if filter_key != last_filter_key:
+                    last_filter_result = filter_binding(rule, binding)
+                    last_filter_key = filter_key
+                selected, failure = last_filter_result
                 if failure in {"unsupported-precision", "unsupported-feature"}:
                     _refuse(failure)
                 if failure is not None:
@@ -441,16 +540,17 @@ class _Session:
                 candidates += 1
                 if candidates > remaining:
                     _refuse("resource-limit")
-                bindings.append(binding)
+                key = tuple(binding[name] for name in head_names)
+                bindings.setdefault(key, binding)
         rows = []
-        for binding in bindings:
+        for binding in bindings.values():
             projected, failure = project_head(rule, roles, binding)
             if failure in {"unsupported-precision", "unsupported-feature"}:
                 _refuse(failure)
             if failure is not None:
                 return [], candidates, failure
             rows.append(projected)
-        return rows, candidates, None
+        return list(dict.fromkeys(rows)), candidates, None
 
     def _compile_aggregate(self, rule, head_roles, variables, variable_types,
                            predicates, parameters, sources):
@@ -564,7 +664,7 @@ class _Session:
                 return [], failure
             if projected is not None:
                 rows.append(projected)
-        return rows, None
+        return list(dict.fromkeys(rows)), None
 
     def _collect_head(self, table, roles, max_rows, produced):
         cursor = self.connection.execute(
@@ -614,17 +714,9 @@ class _Session:
             ):
                 _refuse("unsupported-feature")
             dependencies = [
-                atom.get("fact_type")
-                for clause in component.clauses
-                for atom in (*clause.rule.get("body", ()), *clause.rule.get("negate", ()))
-                if isinstance(atom, dict)
+                name for clause in component.clauses
+                for name in _dependencies(clause.rule)
             ]
-            dependencies.extend(
-                clause.rule["aggregate"]["domain"]["fact_type"]
-                for clause in component.clauses
-                if isinstance(clause.rule.get("aggregate"), dict)
-                and isinstance(clause.rule["aggregate"].get("domain"), dict)
-            )
             failed_dependency = next((name for name in dependencies if name in unavailable), None)
             if failed_dependency is not None:
                 unavailable[head] = unavailable[failed_dependency]
@@ -679,10 +771,9 @@ class _Session:
                 self.connection.execute(f"CREATE TEMP TABLE {table} ({fields})")
                 self.roles[head] = (table, roles)
                 self._derived_tables.append((head, table))
-                if rows:
-                    placeholders = ", ".join("?" for _ in roles)
-                    self.connection.executemany(
-                        f"INSERT INTO {table} VALUES ({placeholders})", rows
+                for start in range(0, len(rows), 10000):
+                    self._insert_chunk(
+                        table, roles, rows[start:start + 10000], count_load=False
                     )
             else:
                 clauses = []

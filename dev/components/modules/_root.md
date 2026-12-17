@@ -497,11 +497,11 @@ Private DuckDB SQL implementation for the bounded nonrecursive derivation fragme
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DuckDBAdapter` | class | 71 | Explicitly injected adapter. Importing this module never opens DuckDB. |
-| `DuckDBAdapter.runtime_available(self)` | method | 77 | (no docstring) |
-| `DuckDBAdapter.supports_plan(self, plan)` | method | 84 | Validate every selected clause before any candidate SQL executes. |
-| `DuckDBAdapter.supports(self, kind, clause)` | method | 121 | (no docstring) |
-| `DuckDBAdapter.prepare(self, base, derived)` | method | 145 | (no docstring) |
+| `DuckDBAdapter` | class | 106 | Explicitly injected adapter. Importing this module never opens DuckDB. |
+| `DuckDBAdapter.runtime_available(self)` | method | 112 | (no docstring) |
+| `DuckDBAdapter.supports_plan(self, plan)` | method | 119 | Validate every selected clause before any candidate SQL executes. |
+| `DuckDBAdapter.supports(self, kind, clause)` | method | 166 | (no docstring) |
+| `DuckDBAdapter.prepare(self, base, derived)` | method | 190 | (no docstring) |
 
 ## gnd.derivation_backend_duckdb_numeric — `src/gnd/derivation_backend_duckdb_numeric.py`
 Components: check.derivation_duckdb

@@ -21,12 +21,23 @@ where filter. A post-aggregate filter may use only group and result variables.
 Candidate joins are counted before SQL DISTINCT, so repeated proofs consume
 work even when they collapse. For nonaggregate typed terms, ordered filters run
 before the candidate count. The worker reads candidates in bounded batches and
-stops after 100,000 surviving bindings, including duplicates. A first Decimal
-or Rational equality or inequality between variables can prune canonical text
-in SQL only when both operands are at most 18 characters: in that domain each
-comparison cross product fits the 38-digit guard. Longer operands stay in the
-stream for exact evaluation and possible precision refusal. Numeric ordering
-always uses exact term evaluation.
+stops after 100,000 surviving bindings, including duplicates. After each
+stage charges its qualifying proofs, the worker stores distinct projected
+head tuples for later strata. This also applies to aggregate heads whose group
+results project to the same tuple. Typed JSON batches load these rows while
+preserving canonical exact text, binary strings, signed Integer cells and
+finite Float heads. Pure head projections with identical head-variable inputs
+are evaluated once after all ordered filters and proof checks. Direct typed
+Integer comparisons, Boolean equality and binary String equality may prune in
+SQL across an ordered, statically total filter prefix. Canonical Decimal and
+Rational equality or inequality may also prune for operands of at most 18
+characters, including canonical bound literals: each cross product then fits
+the 38-digit guard. A longer exact operand remains in the stream, and no
+later SQL filter removes its row before exact evaluation can report a precision
+failure. Numeric ordering outside the direct bounded Integer case uses exact
+term evaluation. These controls cover the stated comparison shapes and the
+measured two-filter 100,001-pair workload; they do not qualify arbitrary
+predicates or literal forms.
 
 Stored columns support String, Boolean, signed 64-bit Integer, canonical Decimal
 and canonical Rational. Exact numeric columns use canonical text in SQL; no
@@ -42,7 +53,10 @@ Integer averages retain the reference's Fraction result and report
 term:head-non-integral when projected directly as a nonintegral head value.
 Decimal averages produce Rational results; a direct Decimal head is refused.
 A final declared Float round projection uses the reference ties-to-even
-conversion. General Float division and unproved numeric paths are refused.
+conversion. A derived head containing Float may be returned as a final result;
+a later clause reading that head through a body atom, negation or count domain
+is refused before SQL executes. Direct Float filters are refused. General
+Float division and unproved numeric paths are refused.
 Term unavailability propagates to dependent heads while independent heads
 can complete in the same batch.
 

@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "reason": "Count recursive cardinality inputs, file identity metadata, version field boundaries and object reference and subtype dependencies in projection in the private Souffl\u00e9 bridge.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-3/dynamic-query-successor.json",
+ "predecessor_sha256": "50a77324ed14c7780b33686dfba22743e44dd8a278aa0963ad5ed37821b33ba9",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "_work_bound",
+   "counts[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "_survives",
+   "set[str]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "children.get(item['id'], ())",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "objects_by_id.get(pending.pop())",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "reference[key]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_runtime.py",
+   "executable_fingerprint",
+   "tuple[str, tuple]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_runtime.py",
+   "supports_runtime_version",
+   "line[len('Version:'):]",
+   1
+  ],
+  [
+   "src/gnd/export/souffle_runtime.py",
+   "supports_runtime_version",
+   "line[len('Word size:'):]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10012,
+ "result_occurrences": 12394
+}

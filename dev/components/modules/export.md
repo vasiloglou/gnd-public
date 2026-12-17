@@ -423,18 +423,21 @@ Explicit bounded foreign execution and independent positive-proof replay.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `NativeFailure` | class(ValueError) | 30 | (no docstring) |
-| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline, worker_group…` | function | 35 | (no docstring) |
-| `prepare(bundle, executable, limits, *, deadline)` | function | 134 | (no docstring) |
-| `invoke(verified, executable, limits, *, commands, deadline, private_root, worker_group, timings)` | function | 150 | (no docstring) |
-| `decode(text, primitive)` | function | 261 | (no docstring) |
-| `context(verified)` | function | 282 | (no docstring) |
-| `extensions(verified, outputs, limits, *, strict_rows, deadline)` | function | 300 | (no docstring) |
-| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows, timings, private_root, worke…` | function | 381 | (no docstring) |
-| `FalseProof` | class(ValueError) | 441 | (no docstring) |
-| `UnknownProof` | class(ValueError) | 445 | (no docstring) |
-| `map_proof(document, target, verified)` | function | 449 | (no docstring) |
-| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 591 | (no docstring) |
+| `NativeFailure` | class(ValueError) | 31 | (no docstring) |
+| `supports_runtime_version(output) -> bool` | function | 36 | Apply the same Soufflé version and word-size policy to both callers. |
+| `assert_executable_unchanged(executable, expected_identity) -> None` | function | 51 | (no docstring) |
+| `executable_fingerprint(executable, *, deadline) -> tuple[str, tuple]` | function | 59 | Hash an admitted regular executable and pin its filesystem identity. |
+| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline, worker_group…` | function | 81 | (no docstring) |
+| `prepare(bundle, executable, limits, *, deadline)` | function | 180 | (no docstring) |
+| `invoke(verified, executable, limits, *, commands, deadline, private_root, worker_group, timings)` | function | 196 | (no docstring) |
+| `decode(text, primitive)` | function | 281 | (no docstring) |
+| `context(verified)` | function | 302 | (no docstring) |
+| `extensions(verified, outputs, limits, *, strict_rows, deadline)` | function | 320 | (no docstring) |
+| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows, timings, private_root, worke…` | function | 401 | (no docstring) |
+| `FalseProof` | class(ValueError) | 461 | (no docstring) |
+| `UnknownProof` | class(ValueError) | 465 | (no docstring) |
+| `map_proof(document, target, verified)` | function | 469 | (no docstring) |
+| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 611 | (no docstring) |
 
 ## gnd.export.souffle_types — `src/gnd/export/souffle_types.py`
 Components: export.souffle_lowering

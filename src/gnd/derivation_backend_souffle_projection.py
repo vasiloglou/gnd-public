@@ -25,6 +25,8 @@ class Projection:
     population_format: str
     identity: str
     selected: bool
+    input_rows: int
+    encoded_cells: int
 
 
 def _references(value):
@@ -40,18 +42,23 @@ def _inline_validator() -> Draft202012Validator:
     })
 
 
-def _survives(value, selected: set[str], host: str | None = None) -> bool:
+def _survives(
+    value, selected: set[str], objects: set[str], host: str | None = None,
+) -> bool:
     refs = _references(value)
+    object_refs = set(named_elements(value, "object_types"))
     if host is not None:
         # A fact's ID proves local scope only for a declared inline constraint.
         if not _inline_validator().is_valid(value):
             raise BackendRefused("souffle", "unsupported-closure")
         refs.add(host)
-    if not refs:
+    if not refs and not object_refs:
         raise BackendRefused("souffle", "unsupported-closure")
-    if refs & selected and refs - selected:
+    inside = bool(refs & selected or object_refs & objects)
+    outside = bool(refs - selected or object_refs - objects)
+    if inside and outside or value.get("type") == "guarded" and outside:
         raise BackendRefused("souffle", "unsupported-closure")
-    return refs <= selected
+    return not outside
 
 
 def projection_identity(snapshot: dict, selected: set[str]) -> str:
@@ -93,6 +100,10 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
         selected = set(plan.heads) | set(plan.base)
         if not plan.heads or not set(plan.heads) <= original_heads or not selected <= by_id.keys():
             raise ValueError("invalid selection")
+        # Prepared derivations admits only standalone models. Direct callers
+        # cannot supply the external bytes needed to prove reference ownership.
+        if model.get("reference_populations"):
+            raise BackendRefused("souffle", "unsupported-closure")
         for component in plan.components:
             for clause in component.clauses:
                 if clause.source_rule != by_id[clause.head].get("derivation_rule"):
@@ -116,36 +127,79 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
             if rows != relation.rows:
                 raise ValueError("changed base rows")
         identity = projection_identity(snapshot, selected)
+        projected_facts = {
+            name: rows for name, rows in population.get("facts", {}).items() if name in selected
+        }
+        input_rows = sum(map(len, projected_facts.values()))
+        encoded_cells = sum(len(row) for rows in projected_facts.values() for row in rows)
         if set(plan.heads) == original_heads and selected == set(by_id):
             return Projection(snapshot["model"], snapshot["population"],
                               "yaml" if snapshot["model_format"] in {".yaml", ".yml"} else "json",
                               "yaml" if snapshot["population_format"] in {".yaml", ".yml"} else "json",
-                              identity, False)
-        retained_constraints = [
-            constraint for constraint in model.get("constraints", ())
-            if _survives(constraint, selected)
-        ]
-        for fact in facts:
-            for constraint in fact.get("constraints", ()):
-                _survives(constraint, selected, fact["id"])
-        # An objectification links its fact declaration to a role object type.
-        # Dropping the fact while retaining a role of that type changes scope.
+                              identity, False, input_rows, encoded_cells)
+        # Object references can carry a selected fact's meaning through a
+        # subtype, an identifying value type, or an objectified fact.
+        object_types = model.get("object_types", ())
+        objects_by_id = {item["id"]: item for item in object_types}
         retained_objects = {
             role["object_type"] for fact in facts if fact["id"] in selected
             for role in fact.get("roles", ())
+        } | {
+            fact["objectified_as"] for fact in facts if fact["id"] in selected
+            and fact.get("objectified_as")
         }
+        children = {}
+        for item in object_types:
+            for parent in item.get("subtype_of") or ():
+                children.setdefault(parent, set()).add(item["id"])
+        pending = list(retained_objects)
+        while pending:
+            item = objects_by_id.get(pending.pop())
+            if item is None:
+                raise BackendRefused("souffle", "unsupported-closure")
+            reference = item.get("reference") or {}
+            dependencies = set(item.get("subtype_of") or ())
+            dependencies.update(
+                reference[key] for key in ("value_type", "measure_type")
+                if key in reference
+            )
+            dependencies.update(children.get(item["id"], ()))
+            dependencies.update(named_elements(
+                item.get("derivation_rule", {}), "object_types"
+            ))
+            for name in dependencies - retained_objects:
+                retained_objects.add(name)
+                pending.append(name)
         if any(
             fact.get("objectified_as") in retained_objects
             for fact in facts if fact["id"] not in selected
+        ) or any(
+            _references(item.get("derivation_rule", {})) - selected
+            for item in object_types if item["id"] in retained_objects
         ):
+            raise BackendRefused("souffle", "unsupported-closure")
+        retained_constraints = [
+            constraint for constraint in model.get("constraints", ())
+            if _survives(constraint, selected, retained_objects)
+        ]
+        for fact in facts:
+            for constraint in fact.get("constraints", ()):
+                _survives(constraint, selected, retained_objects, fact["id"])
+        if model.get("operations"):
             raise BackendRefused("souffle", "unsupported-closure")
         projected_model = dict(model)
         projected_model["fact_types"] = [fact for fact in facts if fact["id"] in selected]
+        projected_model["object_types"] = [
+            item for item in object_types if item["id"] in retained_objects
+        ]
         projected_model["constraints"] = retained_constraints
         projected_population = dict(population)
-        projected_population["facts"] = {
-            name: rows for name, rows in population.get("facts", {}).items() if name in selected
-        }
+        projected_population["facts"] = projected_facts
+        if "instances" in projected_population:
+            projected_population["instances"] = {
+                name: rows for name, rows in population["instances"].items()
+                if name in retained_objects
+            }
         header = dict(population["population"])
         header["covers"] = [name for name in header.get("covers", ()) if name in selected]
         projected_population["population"] = header
@@ -153,7 +207,7 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
         if any(population.get("facts", {}).get(name) for name in original_heads - selected):
             raise BackendRefused("souffle", "unsupported-closure")
         return Projection(wire(projected_model), wire(projected_population),
-                          "json", "json", identity, True)
+                          "json", "json", identity, True, input_rows, encoded_cells)
     except BackendRefused:
         raise
     except (*INPUT_ERRORS, AttributeError, OverflowError) as error:

@@ -1,5 +1,6 @@
 """Explicit bounded foreign execution and independent positive-proof replay."""
 
+import hashlib
 import json
 import os
 import re
@@ -30,6 +31,51 @@ from .souffle_types import DEFAULT_LIMITS, checked_limits
 class NativeFailure(ValueError):
     def __init__(self, reason):
         self.reason = reason
+
+
+def supports_runtime_version(output: str) -> bool:
+    """Apply the same Soufflé version and word-size policy to both callers."""
+    lines = output.splitlines()
+    return (
+        any(line.startswith("Version:") and line[len("Version:"):].strip() == "2.5"
+            for line in lines)
+        and any(line.startswith("Word size:") and line[len("Word size:"):].strip() == "64 bits"
+                for line in lines)
+    )
+
+
+def _file_identity(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def assert_executable_unchanged(executable: Path, expected_identity: tuple) -> None:
+    try:
+        if _file_identity(executable.lstat()) != expected_identity:
+            raise NativeFailure("tool-error")
+    except OSError:
+        raise NativeFailure("tool-error") from None
+
+
+def executable_fingerprint(executable: Path, *, deadline: float | None = None) -> tuple[str, tuple]:
+    """Hash an admitted regular executable and pin its filesystem identity."""
+    digest = hashlib.sha256()
+    try:
+        descriptor = os.open(executable, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_mode & (stat.S_ISUID | stat.S_ISGID):
+                raise NativeFailure("tool-error")
+            expected_identity = _file_identity(info)
+            for chunk in iter(lambda: stream.read(65536), b""):
+                if deadline is not None and time.monotonic() >= deadline:
+                    raise NativeFailure("tool-timeout")
+                digest.update(chunk)
+            if _file_identity(os.fstat(stream.fileno())) != expected_identity:
+                raise NativeFailure("tool-error")
+        assert_executable_unchanged(executable, expected_identity)
+    except OSError:
+        raise NativeFailure("tool-error") from None
+    return digest.hexdigest(), expected_identity
 
 
 def command(
@@ -169,48 +215,22 @@ def invoke(
             p.write_bytes(data)
         output = root / "output"
         output.mkdir()
-        import hashlib
-
-        def identity(info):
-            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
-
-        h = hashlib.sha256()
-        descriptor = os.open(executable, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-        with os.fdopen(descriptor, "rb") as stream:
-            info = os.fstat(stream.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_mode & (stat.S_ISUID | stat.S_ISGID):
-                raise NativeFailure("tool-error")
-            expected_identity = identity(info)
-            for chunk in iter(lambda: stream.read(65536), b""):
-                if time.monotonic() >= deadline:
-                    raise NativeFailure("tool-timeout")
-                h.update(chunk)
-            if identity(os.fstat(stream.fileno())) != expected_identity:
-                raise NativeFailure("tool-error")
-
-        def same_executable():
-            if identity(executable.lstat()) != expected_identity:
-                raise NativeFailure("tool-error")
-
-        same_executable()
+        digest, expected_identity = executable_fingerprint(executable, deadline=deadline)
+        assert_executable_unchanged(executable, expected_identity)
         code, out, err = command(
             [str(executable), "--version"], root, deadline, limits.native_output_bytes,
             worker_group=worker_group, startup=startup,
         )
-        same_executable()
+        assert_executable_unchanged(executable, expected_identity)
         try:
             text = (out + err).decode("utf-8")
         except UnicodeError:
             raise NativeFailure("tool-version-unsupported") from None
-        if (
-            code
-            or not re.search(r"^Version:\s*2\.5\s*$", text, re.MULTILINE)
-            or not re.search(r"^Word size:\s*64 bits\s*$", text, re.MULTILINE)
-        ):
+        if code or not supports_runtime_version(text):
             raise NativeFailure("tool-version-unsupported")
         tool = {
             "path": str(executable),
-            "sha256": h.hexdigest(),
+            "sha256": digest,
             "version": "2.5",
             "word_size": 64,
             "native_exit": None,
@@ -240,7 +260,7 @@ def invoke(
             timings["process_launch"] = list(startup)
             timings["process_launch_total"] = sum(startup)
             timings["native_child_launches"] = len(startup)
-        same_executable()
+        assert_executable_unchanged(executable, expected_identity)
         tool["native_exit"] = code
         if code:
             raise NativeFailure("tool-error")

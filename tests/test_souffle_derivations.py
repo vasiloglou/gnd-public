@@ -53,6 +53,27 @@ class _HungSouffleWorker:
         pass
 
 
+class _ExitBeforeFrameWorker:
+    """Exit during setup, optionally leaving a child in the worker's session."""
+
+    supervise_group = True
+
+    def __init__(self, marker, descendant):
+        self.marker = marker
+        self.descendant = descendant
+
+    def configure_worker(self, root, deadline):
+        pid = None
+        if self.descendant:
+            child = subprocess.Popen(
+                [sys.executable, "-B", "-c", "import time; time.sleep(5)"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            pid = child.pid
+        Path(self.marker).write_text(json.dumps({"root": root, "pid": pid}))
+        os._exit(7)
+
+
 def _inputs(tmp_path, *, spans=None, threshold=None):
     tmp_path.mkdir(parents=True, exist_ok=True)
     model = tmp_path / "model.orm.yaml"
@@ -241,6 +262,58 @@ def test_bridge_result_bounds_and_serialization(tmp_path, monkeypatch):
         assert caught.value.reason == "malformed-result"
     finally:
         bundle.close()
+
+
+def test_driver_and_bridge_share_runtime_admission(tmp_path, monkeypatch):
+    from tools.measure_souffle_derivations import _runtime_identity
+
+    model, population = _inputs(tmp_path)
+    tool = _stub(tmp_path)
+    plan, documents = _plan(model, population, monkeypatch, tool)
+    bundle = prepare_bundle(documents, plan)
+    try:
+        for version, accepted in (
+            ("Version: 2.5 \nWord size: 64 bits\n", True),
+            ("Version: 2.6\nWord size: 64 bits\n", False),
+            ("Version: 2.5\nWord size: 32 bits\n", False),
+        ):
+            executable = _stub(tmp_path, version=version)
+            if accepted:
+                identity = _runtime_identity(Path(executable))
+                assert identity["sha256"] == sha256(Path(executable).read_bytes()).hexdigest()
+                assert _rows(execute_bundle(bundle, executable=executable)) == [("a",)]
+            else:
+                with pytest.raises(RuntimeError, match="2.5 64-bit"):
+                    _runtime_identity(Path(executable))
+                with pytest.raises(derivation_backends.BackendRefused) as caught:
+                    execute_bundle(bundle, executable=executable)
+                assert caught.value.reason == "missing-runtime"
+
+        unsafe = Path(_stub(tmp_path, version="Version: 2.5\nWord size: 64 bits\n"))
+        unsafe.chmod(0o4755)
+        with pytest.raises(RuntimeError, match="2.5 64-bit"):
+            _runtime_identity(unsafe)
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            execute_bundle(bundle, executable=str(unsafe))
+        assert caught.value.reason == "execution-failure"
+    finally:
+        bundle.close()
+
+
+def test_runtime_identity_rejects_file_drift(tmp_path, monkeypatch):
+    from tools import measure_souffle_derivations as measure
+
+    tool = Path(_stub(tmp_path))
+    original_run = measure.subprocess.run
+
+    def change_after_version(*args, **kwargs):
+        result = original_run(*args, **kwargs)
+        tool.write_bytes(tool.read_bytes() + b"# changed after version\n")
+        return result
+
+    monkeypatch.setattr(measure.subprocess, "run", change_after_version)
+    with pytest.raises(RuntimeError, match="2.5 64-bit"):
+        measure._runtime_identity(tool)
 
 
 def test_missing_tool_width_timeout_and_output_limit(tmp_path, monkeypatch):
@@ -609,7 +682,7 @@ def test_count_copy_uses_supplying_relation_bound():
          "degree_copy": (("source", "String"), ("count", "Integer"))},
         {"edge": edge},
     )
-    assert _work_bound(plan) == 6
+    assert _work_bound(plan) == 10
     bad_copy = dict(copied, body=[
         {"fact_type": "unknown", "bind": {"source": "$x", "count": "$n"}}
     ])
@@ -657,6 +730,142 @@ def test_aggregate_bound_sums_swapped_count_roles_before_join():
     )
     with pytest.raises(derivation_backends.BackendRefused) as caught:
         _work_bound(plan)
+    assert caught.value.reason == "resource-limit"
+
+
+def test_count_helper_anchor_scan_is_charged_before_native_launch():
+    from gnd.derivation_backend_souffle import _work_bound
+    from gnd.derivation_backends import Clause, Component, Plan
+    from gnd.extensions import _TypedRelation
+
+    rule = {
+        "body": [{"fact_type": "sample",
+                  "bind": {"group": "$g", "value": "$v"}}],
+        "aggregate": {"fn": "count", "of": "$v", "over": ["$v"], "as": "$n"},
+        "head": {"group": "$g", "count": "$n"},
+    }
+    roles = (("group", "String"), ("value", "String"))
+    def plan_with(size):
+        sample = _TypedRelation(
+            "sample", roles, tuple(("g", f"v{i}") for i in range(size))
+        )
+        return Plan(
+            ("counted",),
+            (Component(("counted",),
+                       (Clause("counted", 0, ("aggregate",), rule, rule),)),),
+            {"counted": (("group", "String"), ("count", "Integer"))},
+            {"sample": sample},
+        )
+
+    # The exporter emits an outer c0 anchor and an inner c0 count scan.
+    assert _work_bound(plan_with(315)) == 315 * 315 + 2 * 315
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        _work_bound(plan_with(316))
+    assert caught.value.reason == "resource-limit"
+
+
+def test_count_values_circulating_in_positive_component_are_bounded():
+    from gnd.derivation_backend_souffle import _work_bound
+    from gnd.derivation_backends import Clause, Component, Plan
+    from gnd.extensions import _TypedRelation
+    from gnd.model import _rule_derivation_unstratified
+
+    nodes = tuple(f"n{i}" for i in range(10))
+    counted_from_sample = {
+        "body": [{"fact_type": "sample",
+                  "bind": {"source": "$x", "value": "$y"}}],
+        "aggregate": {"fn": "count", "of": "$y", "over": ["$y"], "as": "$n"},
+        "head": {"source": "$x", "count": "$n"},
+    }
+    counted_from_relay = {
+        "body": [{"fact_type": "relay",
+                  "bind": {"source": "$x", "count": "$n"}}],
+        "head": {"source": "$x", "count": "$n"},
+    }
+    relay = {
+        "body": [
+            {"fact_type": "step", "bind": {"source": "$x", "target": "$z"}},
+            {"fact_type": "counted", "bind": {"source": "$z", "count": "$n"}},
+        ],
+        "head": {"source": "$x", "count": "$n"},
+    }
+    joined = {
+        "body": [
+            {"fact_type": "relay", "bind": {"source": "$x", "count": "$n"}},
+            {"fact_type": "other",
+             "bind": {name: f"$v{i}" for i, name in enumerate("abcd")}},
+        ],
+        "head": {"source": "$x"},
+    }
+    # Aggregate edges leave the SCC, while counted and relay form a positive
+    # cycle. The model's stratification rule therefore admits this shape.
+    model = {"fact_types": [
+        {"id": "sample"}, {"id": "step"}, {"id": "other"},
+        {"id": "counted", "derivation": "derived", "derivation_rule": {
+            "clauses": [counted_from_sample, counted_from_relay]}},
+        {"id": "relay", "derivation": "derived", "derivation_rule": relay},
+        {"id": "joined", "derivation": "derived", "derivation_rule": joined},
+    ]}
+    assert _rule_derivation_unstratified(model) == []
+    sample_roles = (("source", "String"), ("value", "String"))
+    step_roles = (("source", "String"), ("target", "String"))
+    other_roles = tuple((name, "String") for name in "abcd")
+    pair_roles = (("source", "String"), ("count", "Integer"))
+    sample = _TypedRelation(
+        "sample", sample_roles,
+        tuple((node, f"v{value}") for i, node in enumerate(nodes)
+              for value in range(1 + (i >= 5))),
+    )
+    step = _TypedRelation(
+        "step", step_roles,
+        tuple((node, nodes[(i + 1) % len(nodes)]) for i, node in enumerate(nodes)),
+    )
+    other = _TypedRelation(
+        "other", other_roles,
+        tuple(tuple(nodes[index // (10 ** place) % 10] for place in range(4))
+              for index in range(6000)),
+    )
+    components = (
+        Component(("counted", "relay"), (
+            Clause("counted", 0, ("aggregate", "recursive"),
+                   counted_from_sample, model["fact_types"][3]["derivation_rule"]),
+            Clause("counted", 1, ("recursive",),
+                   counted_from_relay, model["fact_types"][3]["derivation_rule"]),
+            Clause("relay", 0, ("recursive",), relay, relay),
+        )),
+        Component(("joined",), (Clause("joined", 0, ("positive",), joined, joined),)),
+    )
+    plan = Plan(
+        ("counted", "relay", "joined"), components,
+        {"counted": pair_roles, "relay": pair_roles,
+         "joined": (("source", "String"),)},
+        {"sample": sample, "step": step, "other": other},
+    )
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        _work_bound(plan)
+    assert caught.value.reason == "resource-limit"
+
+    small = replace(plan, base={
+        "sample": _TypedRelation("sample", sample_roles,
+                                 (("n0", "v0"), ("n0", "v1"))),
+        "step": _TypedRelation("step", step_roles,
+                               (("n0", "n1"), ("n1", "n0"))),
+        "other": _TypedRelation("other", other_roles,
+                                (("n0", "n0", "n0", "n0"),)),
+    })
+    assert _work_bound(small) <= derivation_backends.MAX_INTERMEDIATE_ROWS
+
+    internal = dict(counted_from_sample, body=[
+        *counted_from_sample["body"],
+        {"fact_type": "relay", "bind": {"source": "$x", "count": "$prior"}},
+    ])
+    clauses = (replace(components[0].clauses[0], rule=internal),
+               *components[0].clauses[1:])
+    unproved = replace(small, components=(
+        replace(components[0], clauses=clauses), components[1],
+    ))
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        _work_bound(unproved)
     assert caught.value.reason == "resource-limit"
 
 
@@ -711,6 +920,45 @@ def test_worker_group_and_parent_root_reaped_after_hang(tmp_path):
         time.sleep(0.01)
     else:
         pytest.fail("worker descendant survived group cleanup")
+
+
+@pytest.mark.parametrize("descendant", [False, True])
+def test_worker_exit_before_frame_reaps_group_without_masking_failure(tmp_path, descendant):
+    from gnd import derivation_backend_process as process
+
+    marker = tmp_path / "exited-worker.json"
+    unrelated = subprocess.Popen(
+        [sys.executable, "-B", "-c", "import time; time.sleep(5)"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        began = time.monotonic()
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            process.execute(
+                _ExitBeforeFrameWorker(marker, descendant), None, {}, "souffle",
+                deadline=1.5,
+            )
+        assert caught.value.reason == "execution-failure"
+        assert time.monotonic() - began < 3
+        record = json.loads(marker.read_text())
+        assert not Path(record["root"]).exists()
+        assert unrelated.poll() is None
+        if descendant:
+            limit = time.monotonic() + 2
+            while time.monotonic() < limit:
+                try:
+                    os.kill(record["pid"], 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.01)
+            else:
+                pytest.fail("worker descendant survived group cleanup")
+        else:
+            assert record["pid"] is None
+    finally:
+        if unrelated.poll() is None:
+            unrelated.kill()
+        unrelated.wait()
 
 
 def test_partial_worker_frame_obeys_deadline():
@@ -1036,6 +1284,162 @@ def test_projected_irrelevant_and_required_oversize(tmp_path, monkeypatch):
         }
 
 
+def test_projected_native_ceiling_equality_and_overflow(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    model = tmp_path / "combined.orm.json"
+    population = tmp_path / "combined.pop.json"
+    document = corpus.population_document(200)
+    # The large negative input survives projection even though positive work
+    # and returned rows stay small.
+    document["facts"]["blocked"] = [{"id": f"blocked-{i:03d}"} for i in range(1000)]
+    document["facts"]["link"] = [
+        {"id": f"link-{i:03d}", "target": f"n{i % 12:02d}"}
+        for i in range(500)
+    ]
+    model.write_bytes(corpus.encoded(corpus.model_document(
+        ["q_anti_00", "q_join_02"])))
+    population.write_bytes(corpus.encoded(document))
+    tool = _stub(tmp_path)
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        for name in ("q_anti_00", "q_join_02"):
+            heads, base = snapshot._selection((name,))
+            plan = derivation_backends.build_plan(
+                snapshot._model, snapshot._index, snapshot._dependencies,
+                heads, base, "souffle",
+            )
+            documents = dict(snapshot._documents)
+            baseline = prepare_bundle(documents, plan)
+            try:
+                assert baseline.projection.selected
+                assert baseline.fit["input_rows"] == baseline.projection.input_rows
+                assert baseline.fit["encoded_cells"] == baseline.projection.encoded_cells
+                if name == "q_anti_00":
+                    assert baseline.projection.input_rows >= 1000
+                    assert baseline.intermediate_rows < baseline.projection.input_rows
+                ceilings = {
+                    "input_rows": baseline.projection.input_rows,
+                    "encoded_cells": baseline.projection.encoded_cells,
+                }
+                projected = baseline.projection
+            finally:
+                baseline.close()
+            for field, boundary in ceilings.items():
+                at_limit = prepare_bundle(
+                    documents, plan,
+                    limits=replace(DEFAULT_LIMITS, **{field: boundary}),
+                )
+                at_limit.close()
+                with pytest.raises(derivation_backends.BackendRefused) as caught:
+                    prepare_bundle(
+                        documents, plan,
+                        limits=replace(DEFAULT_LIMITS, **{field: boundary - 1}),
+                    )
+                assert caught.value.reason == "resource-limit"
+            document_bytes = max(len(projected.model), len(projected.population))
+            at_limit = render_souffle(
+                projected.model, projected.population,
+                model_format=projected.model_format,
+                candidate_format=projected.population_format,
+                limits=replace(DEFAULT_LIMITS, document_bytes=document_bytes),
+            )
+            assert at_limit.exit_code == 0
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                prepare_bundle(
+                    documents, plan,
+                    limits=replace(DEFAULT_LIMITS, document_bytes=document_bytes - 1),
+                )
+            assert caught.value.reason == "resource-limit"
+
+
+def test_original_model_byte_overage_is_resource_limit(tmp_path, monkeypatch):
+    model, population = _inputs(tmp_path)
+    # Padding valid YAML makes the input document the largest bundle file,
+    # isolating its equality boundary from the bundle verifier's file cap.
+    model.write_bytes(model.read_bytes() + b"\n" * 12000)
+    plan, documents = _plan(model, population, monkeypatch, _stub(tmp_path))
+    boundary = len(model.read_bytes())
+    at_limit = prepare_bundle(
+        documents, plan,
+        limits=replace(DEFAULT_LIMITS, document_bytes=boundary),
+    )
+    at_limit.close()
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(
+            documents, plan,
+            limits=replace(DEFAULT_LIMITS, document_bytes=boundary - 1),
+        )
+    assert caught.value.reason == "resource-limit"
+
+
+def test_unsupported_operation_precedes_excessive_work(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(
+        ["q_join_00", "q_join_02", "q_exact_00", "q_aggregate_00"])
+    for fact in model["fact_types"]:
+        if fact["id"] in {"q_exact_00", "q_aggregate_00"}:
+            fact["derivation_rule"]["body"].append(
+                corpus.atom("archive_01", id="$i")
+            )
+    document = corpus.population_document(6200)
+    document["facts"]["archive_01"] = [
+        {"id": f"overflow-{i:05d}"} for i in range(9000)
+    ]
+    assert len(document["facts"]["term"]) * len(document["facts"]["archive_01"]) > 100000
+    assert len(document["facts"]["number"]) * len(document["facts"]["archive_01"]) > 100000
+    model_path = tmp_path / "combined.orm.json"
+    population_path = tmp_path / "combined.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(document))
+    tool = _stub(tmp_path)
+    adapter = SouffleAdapter(executable=tool)
+    monkeypatch.setitem(derivation_backends._REGISTERED, "souffle", adapter)
+    with api.prepare_derivations(
+        model_path, population_path, backend="souffle"
+    ) as snapshot:
+        documents = dict(snapshot._documents)
+        for name, reason in (
+            ("q_join_00", "resource-limit"),
+            ("q_exact_00", "unsupported-feature"),
+            ("q_aggregate_00", "unsupported-feature"),
+        ):
+            heads, base = snapshot._selection((name,))
+            plan = derivation_backends.build_plan(
+                snapshot._model, snapshot._index, snapshot._dependencies,
+                heads, base, "souffle",
+            )
+            if reason == "unsupported-feature":
+                with pytest.raises(derivation_backends.BackendRefused) as caught:
+                    derivation_backends.check_support(adapter, plan, "souffle")
+                assert caught.value.reason == reason
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                prepare_bundle(documents, plan)
+            assert caught.value.reason == reason
+            if name == "q_exact_00":
+                stale = json.loads(documents["model"])
+                head = next(
+                    fact for fact in stale["fact_types"] if fact["id"] == name
+                )
+                head["derivation_rule"]["head"]["result"]["args"][1] += 1
+                with pytest.raises(derivation_backends.BackendRefused) as caught:
+                    prepare_bundle(
+                        {**documents, "model": corpus.encoded(stale)}, plan
+                    )
+                assert caught.value.reason == "malformed-result"
+        heads, base = snapshot._selection(("q_join_02",))
+        supported = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        derivation_backends.check_support(adapter, supported, "souffle")
+        bundle = prepare_bundle(documents, supported)
+        bundle.close()
+
+
 def test_projection_guarded_constraint_scope(tmp_path, monkeypatch):
     from gnd.derivation_backend_souffle_projection import project
     from tools import measure_prepared_derivations as corpus
@@ -1069,9 +1473,9 @@ def test_projection_guarded_constraint_scope(tmp_path, monkeypatch):
             snapshot._model, snapshot._index, snapshot._dependencies,
             heads, base, "souffle",
         )
-        projected = project(dict(snapshot._documents), plan, DEFAULT_LIMITS)
-        assert projected.selected
-        assert b"link_category_guard" not in projected.model
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            project(dict(snapshot._documents), plan, DEFAULT_LIMITS)
+        assert caught.value.reason == "unsupported-closure"
 
 
 
@@ -1224,6 +1628,150 @@ def test_projection_direct_boundary_and_branch_controls(tmp_path, monkeypatch):
     assert projected.selected
     assert projected.model_format == projected.population_format == "json"
     assert b"q_anti_00" not in projected.model
+
+
+@pytest.mark.derivation_oracle
+def test_native_projection_excludes_unrelated_instances(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    tool = shutil.which("souffle")
+    assert tool, "Soufflé 2.5 64-bit is required"
+    model = corpus.model_document(["q_join_02"])
+    model["object_types"].append({
+        "id": "unrelated", "name": "Unrelated", "kind": "value",
+        "primitive": "String",
+    })
+    population = corpus.population_document(6200)
+    population["instances"]["unrelated"] = ["x" * 30000 + str(i) for i in range(400)]
+    expected = corpus.expected_answers(population)["q_join_02"]["rows"]
+    model_path = tmp_path / "all.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(population))
+    assert population_path.stat().st_size > DEFAULT_LIMITS.document_bytes
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=tool)
+    )
+    with api.prepare_derivations(
+        model_path, population_path, backend="souffle",
+        max_input_bytes=corpus.MAX_BYTES,
+    ) as snapshot:
+        heads, base = snapshot._selection(("q_join_02",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        bundle = prepare_bundle(dict(snapshot._documents), plan)
+        try:
+            projected_model = json.loads(bundle.projection.model)
+            projected_population = json.loads(bundle.projection.population)
+            assert bundle.projection.selected
+            assert "unrelated" not in {
+                item["id"] for item in projected_model["object_types"]
+            }
+            assert "unrelated" not in projected_population["instances"]
+            assert bundle.fit["input_rows"] < 6200
+            actual = execute_bundle(bundle, executable=tool)["relations"]["q_join_02"]
+            assert {tuple(row) for row in actual} == {
+                (row["id"], row["target"]) for row in expected
+            }
+        finally:
+            bundle.close()
+
+
+def test_projection_retains_inherited_object_references(tmp_path, monkeypatch):
+    from gnd.derivation_backend_souffle_projection import project
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(["q_join_02"])
+    node = next(item for item in model["object_types"] if item["id"] == "node")
+    node.pop("primitive")
+    node["kind"] = "entity"
+    node["reference"] = {"mode": "popular", "value_type": "node_key"}
+    model["object_types"].extend([
+        {"id": "node_key", "name": "NodeKey", "kind": "value", "primitive": "String"},
+        {"id": "special_node", "name": "SpecialNode", "kind": "entity",
+         "subtype_of": ["node"], "inherits_reference": True},
+        {"id": "unrelated", "name": "Unrelated", "kind": "value",
+         "primitive": "String"},
+    ])
+    link = next(fact for fact in model["fact_types"] if fact["id"] == "link")
+    link["roles"][0]["object_type"] = "special_node"
+    link["reading"] = "{SpecialNode:id} links to {Node:target}"
+    population = corpus.population_document(6200)
+    population["instances"] = {
+        "special_node": [f"n{i:02d}" for i in range(12)],
+        "unrelated": ["outside"],
+    }
+    model_path = tmp_path / "all.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(population))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle",
+        SouffleAdapter(executable=_stub(tmp_path)),
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("q_join_02",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        projected = project(dict(snapshot._documents), plan, DEFAULT_LIMITS)
+    selected_model = json.loads(projected.model)
+    selected_population = json.loads(projected.population)
+    assert {item["id"] for item in selected_model["object_types"]} == {
+        "special_node", "node", "node_key",
+    }
+    assert selected_population["instances"] == {
+        "special_node": [f"n{i:02d}" for i in range(12)],
+    }
+
+
+def test_projection_refuses_excluded_objectifier(tmp_path, monkeypatch):
+    from ruamel.yaml import YAML
+
+    from gnd.derivation_backend_souffle_projection import project
+
+    fixture = Path(__file__).parent / "fixtures/rmap/cases/17-objectification/model.yaml"
+    model = YAML(typ="safe").load(fixture.read_bytes())
+    model["fact_types"].append({
+        "id": "enrolment_report",
+        "reading": "{Enrolment} is reported",
+        "roles": [{"object_type": "enrolment", "role_name": "enrolment"}],
+        "derivation": "derived",
+        "storage": "computed",
+        "derivation_rule": {
+            "body": [{"fact_type": "enrolment_for_student",
+                      "bind": {"enrolment": "$e", "student": "$s"}}],
+            "head": {"enrolment": "$e"},
+        },
+    })
+    population = {
+        "format_version": 2,
+        "population": {"model": "all.orm.json", "source": "fixture",
+                       "covers": [fact["id"] for fact in model["fact_types"]
+                                  if not fact.get("derivation")]},
+        "instances": {},
+        "facts": {},
+    }
+    model_path = tmp_path / "all.orm.json"
+    population_path = tmp_path / "base.pop.json"
+    model_path.write_text(json.dumps(model))
+    population_path.write_text(json.dumps(population))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle",
+        SouffleAdapter(executable=_stub(tmp_path)),
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("enrolment_report",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            project(dict(snapshot._documents), plan, DEFAULT_LIMITS)
+    assert caught.value.reason == "unsupported-closure"
 
 
 @pytest.mark.derivation_oracle

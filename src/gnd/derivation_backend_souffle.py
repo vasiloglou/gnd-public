@@ -75,6 +75,28 @@ def _format(suffix: str) -> str:
     raise BackendRefused(_BACKEND, "unsupported-feature")
 
 
+def _clause_supported(kind: str, clause) -> bool:
+    """Preflight known unsupported operations before work accounting."""
+    if kind not in {"positive", "negation", "aggregate", "filter", "recursive"}:
+        return False
+    rule = clause.rule
+    aggregate = rule.get("aggregate")
+    if where_uses_membership(rule.get("where")):
+        return False
+    if aggregate and (
+        "domain" in aggregate or aggregate.get("fn") != "count" or rule.get("negate")
+    ):
+        return False
+    return not any(
+        isinstance(term, (dict, list))
+        for terms in (
+            rule["head"],
+            *(atom["bind"] for atom in (*rule.get("body", ()), *rule.get("negate", ()))),
+        )
+        for term in terms.values()
+    )
+
+
 def _work_bound(plan: Plan) -> int:
     """Prove a bound for positive joins, count helpers and recursive rounds."""
     domains: dict[str, set[str]] = {}
@@ -106,16 +128,39 @@ def _work_bound(plan: Plan) -> int:
     widths = {primitive: len(values) for primitive, values in domains.items()}
     counts = {name: len(relation.rows) for name, relation in plan.base.items()}
     count_dependent: set[str] = set()
+    count_value_width = 0
     total = 0
     for component in plan.components:
         members = set(component.heads)
-        # Count values can enter later clauses, but cannot enlarge a separate
-        # recursive component's Integer domain.
+        recursive = any(
+            atom["fact_type"] in members
+            for clause in component.clauses
+            for atom in clause.rule.get("body", ())
+        )
+        own_count_width = 0
+        for clause in component.clauses:
+            if not clause.rule.get("aggregate"):
+                continue
+            size = 1
+            for atom in clause.rule.get("body", ()):
+                name = atom["fact_type"]
+                # Validated models cannot have an aggregate edge inside its SCC.
+                if name in members:
+                    raise BackendRefused(_BACKEND, "resource-limit")
+                if name not in counts:
+                    raise BackendRefused(_BACKEND, "unsupported-feature")
+                size *= counts[name]
+                if size > MAX_INTERMEDIATE_ROWS:
+                    raise BackendRefused(_BACKEND, "resource-limit")
+            own_count_width += size
+            if own_count_width > MAX_INTERMEDIATE_ROWS:
+                raise BackendRefused(_BACKEND, "resource-limit")
+        # Count results in this SCC can circulate through its positive edges.
         dependent = any(
             atom["fact_type"] in count_dependent
             for clause in component.clauses
             for atom in clause.rule.get("body", ())
-        )
+        ) or (recursive and own_count_width > 0)
         role_bounds = {}
         for head in members:
             roles = plan.roles[head]
@@ -132,7 +177,7 @@ def _work_bound(plan: Plan) -> int:
                         continue
                     width = widths.get(str(primitive), 0)
                     if dependent and primitive in {"Integer", "Number"}:
-                        width = MAX_INTERMEDIATE_ROWS
+                        width += count_value_width + own_count_width
                     contribution = min(
                         contribution * max(1, width), MAX_INTERMEDIATE_ROWS + 1
                     )
@@ -140,11 +185,6 @@ def _work_bound(plan: Plan) -> int:
                     cardinality + contribution, MAX_INTERMEDIATE_ROWS + 1
                 )
             role_bounds[head] = max(1, cardinality)
-        recursive = any(
-            atom["fact_type"] in members
-            for clause in component.clauses
-            for atom in clause.rule.get("body", ())
-        )
         if recursive:
             for head in members:
                 counts[head] = role_bounds[head]
@@ -171,12 +211,20 @@ def _work_bound(plan: Plan) -> int:
                 counts[head] = min(role_bounds[head], sizes[head])
         rounds = 1 + sum(counts[head] for head in members) if recursive else 1
         for clause, size in clause_sizes:
-            # Count materializes both a contribution and an aggregate relation.
-            total += size * rounds * (2 if clause.rule.get("aggregate") else 1)
+            if clause.rule.get("aggregate"):
+                # The emitted aggregate anchors on each contribution row and
+                # scans the contribution relation again for the same group.
+                work = size * size + 2 * size
+            else:
+                work = size
+            total += work * rounds
             if total > MAX_INTERMEDIATE_ROWS:
                 raise BackendRefused(_BACKEND, "resource-limit")
-        if dependent or any(clause.rule.get("aggregate") for clause in component.clauses):
+        if dependent or own_count_width:
             count_dependent.update(members)
+        count_value_width = min(
+            count_value_width + own_count_width, MAX_INTERMEDIATE_ROWS + 1
+        )
     return total
 
 def prepare_bundle(
@@ -201,6 +249,19 @@ def prepare_bundle(
     for roles in (*plan.roles.values(), *(relation.roles for relation in plan.base.values())):
         if any(primitive not in _SUPPORTED for _role, primitive in roles):
             raise BackendRefused(_BACKEND, "unsupported-feature")
+    if any(
+        not _clause_supported(kind, clause)
+        for component in plan.components for clause in component.clauses
+        for kind in clause.kinds
+    ):
+        raise BackendRefused(_BACKEND, "unsupported-feature")
+    if (
+        len(projection.model) > limits.document_bytes
+        or len(projection.population) > limits.document_bytes
+        or projection.input_rows > limits.input_rows
+        or projection.encoded_cells > limits.encoded_cells
+    ):
+        raise BackendRefused(_BACKEND, "resource-limit")
     work = _work_bound(plan)
     rendered = render_souffle(
         projection.model, projection.population,
@@ -358,10 +419,7 @@ class SouffleAdapter:
         return shutil.which(self.executable) is not None
 
     def supports(self, kind, clause) -> bool:
-        return (
-            kind in {"positive", "negation", "aggregate", "filter", "recursive"}
-            and not where_uses_membership(clause.rule.get("where"))
-        )
+        return _clause_supported(kind, clause)
 
     def compile(self, plan: Plan, documents: dict) -> PreparedBundle:
         self._prior_handler = signal.getsignal(signal.SIGTERM)

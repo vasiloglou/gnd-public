@@ -19,6 +19,12 @@ from pathlib import Path
 
 from gnd import api, derivation_backends
 from gnd.derivation_backend_souffle import SouffleAdapter, execute_bundle, prepare_bundle
+from gnd.export.souffle_runtime import (
+    NativeFailure,
+    assert_executable_unchanged,
+    executable_fingerprint,
+    supports_runtime_version,
+)
 from tools import measure_prepared_derivations as corpus
 
 
@@ -32,13 +38,18 @@ def _rss(who=resource.RUSAGE_SELF):
 
 
 def _runtime_identity(tool: Path) -> dict:
-    digest = _sha(tool.read_bytes())
-    version = subprocess.run(
-        [str(tool), "--version"], capture_output=True, check=True, timeout=5
-    )
-    output = (version.stdout + version.stderr).decode("utf-8")
-    if "Version: 2.5" not in output.splitlines() or "Word size: 64 bits" not in output.splitlines():
-        raise RuntimeError("Soufflé 2.5 64-bit is required")
+    tool = tool.resolve()
+    try:
+        digest, expected_identity = executable_fingerprint(tool)
+        version = subprocess.run(
+            [str(tool), "--version"], capture_output=True, check=False, timeout=5
+        )
+        assert_executable_unchanged(tool, expected_identity)
+        output = (version.stdout + version.stderr).decode("utf-8")
+        if version.returncode or not supports_runtime_version(output):
+            raise RuntimeError("Soufflé 2.5 64-bit is required")
+    except (NativeFailure, OSError, UnicodeError, subprocess.SubprocessError):
+        raise RuntimeError("Soufflé 2.5 64-bit is required") from None
     return {"path": str(tool), "sha256": digest, "version": "2.5", "word_size": 64}
 
 

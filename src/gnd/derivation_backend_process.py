@@ -24,9 +24,10 @@ _WORKER_REFUSALS = frozenset({
 })
 
 
-def _worker(connection, adapter, plan, documents, root, deadline):
+def _worker(connection, adapter, plan, documents, root, deadline, group_ready):
     if root is not None:
         os.setsid()
+        group_ready.set()
         adapter.configure_worker(root, deadline)
     failure = None
     answer = None
@@ -96,8 +97,9 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
         if getattr(adapter, "supervise_group", False) else None
     )
     root = private.name if private is not None else None
+    group_ready = context.Event() if private is not None else None
     process = context.Process(
-        target=_worker, args=(writer, adapter, plan, documents, root, end)
+        target=_worker, args=(writer, adapter, plan, documents, root, end, group_ready)
     )
     try:
         try:
@@ -130,24 +132,32 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
         reader.close()
         cleanup_end = time.monotonic() + CLEANUP_SECONDS
         try:
-            if private is not None and process.pid is not None:
+            if process.pid is not None:
+                # Reap a worker that exited before its first response. Darwin
+                # can report EPERM for killpg while that leader is a zombie.
+                process.join(0)
+            group = (
+                process.pid if group_ready is not None and group_ready.is_set()
+                else None
+            )
+            if group is not None:
                 try:
-                    os.killpg(process.pid, signal.SIGTERM)
-                except ProcessLookupError:
+                    os.killpg(group, signal.SIGTERM)
+                except (ProcessLookupError, PermissionError):
                     pass
             if process.is_alive():
                 process.terminate()
-                process.join(max(0.0, CLEANUP_SECONDS / 2))
-            if private is not None and process.pid is not None:
+                process.join(max(0.0, min(CLEANUP_SECONDS / 2, cleanup_end - time.monotonic())))
+            # The leader may already be reaped while descendants remain in its group.
+            if group is not None:
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
+                    os.killpg(group, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
                     pass
             if process.is_alive():
                 process.kill()
-                process.join(max(0.0, cleanup_end - time.monotonic()))
             if process.pid is not None:
-                process.join(0)
+                process.join(max(0.0, cleanup_end - time.monotonic()))
         finally:
             if private is not None:
                 private.cleanup()

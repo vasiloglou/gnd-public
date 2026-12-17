@@ -1,6 +1,7 @@
 """C1: computed rows from the private isolated PyRel projection."""
 from __future__ import annotations
 
+import ast
 import asyncio
 import hashlib
 import json
@@ -27,7 +28,8 @@ from gnd.extensions import _TypedRelation
 from tests.support.derivation_backend_cases import materialize
 
 ROOT = Path(__file__).resolve().parents[1]
-NATIVE = ROOT / "tutorials/runtimes/.venv/bin/python"
+NATIVE = ROOT / "tutorials/runtimes/.venv-pyrel-250/bin/python"
+OLD_NATIVE = ROOT / "tutorials/runtimes/.venv/bin/python"
 
 
 class _StallingCompiler(PyRelAdapter):
@@ -102,6 +104,20 @@ def test_first_query():
     compiled = compile_projection(plan, documents)
     assert compiled.heads == [{"id": "active", "roles": [["id", "String"]]}]
     assert "active_derived" in compiled.source
+    config = next(
+        node for node in ast.walk(ast.parse(compiled.source))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name) and node.func.id == "Config"
+    )
+    assert {keyword.arg: ast.literal_eval(keyword.value) for keyword in config.keywords} == {
+        "connections": {"local": {"type": "duckdb", "path": ":memory:"}},
+        "default_connection": "local",
+        "deployment": {
+            "identity": {"internal_schema": "gnd_internal"},
+            "public_schema": "gnd_projection",
+            "auto_deploy": True,
+        },
+    }
 
 
 @pytest.mark.derivation_oracle
@@ -120,6 +136,59 @@ def test_native_two_batches_claims_and_empty(tmp_path, monkeypatch):
         assert actual["extensions"] == python_rows
     with pytest.raises(AssertionError):
         assert first == _expected(("wrong",))
+
+
+@pytest.mark.derivation_oracle
+def test_native_candidate_pin_is_installed():
+    assert NATIVE.is_file(), "PyRel 2.5 interpreter is required in native lane"
+    actual = subprocess.run(
+        [str(NATIVE), "-I", "-c",
+         ("import importlib.metadata as m, json; "
+          "print(json.dumps({p: m.version(p) for p in ('relationalai', 'duckdb')}))")],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    assert json.loads(actual.stdout) == {
+        "relationalai": "2.5.0", "duckdb": "1.5.6",
+    }
+
+
+@pytest.mark.derivation_oracle
+def test_native_old_tutorial_pin_refuses_without_fallback(tmp_path, monkeypatch):
+    assert OLD_NATIVE.is_file(), "historical tutorial interpreter is required in native lane"
+    actual = subprocess.run(
+        [str(OLD_NATIVE), "-I", "-c",
+         ("import importlib.metadata as m, json; "
+          "print(json.dumps({p: m.version(p) for p in ('relationalai', 'duckdb')}))")],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    assert json.loads(actual.stdout) == {
+        "relationalai": "1.30.1", "duckdb": "1.5.5",
+    }
+    plan, documents = _manual_plan()
+    projection = compile_projection(plan, documents)
+    request = {
+        "schema": 1, "runtime": worker.RUNTIME, "source": projection.source,
+        "base": projection.base, "heads": projection.heads,
+        "work_bound": projection.work_bound,
+    }
+    request["digest"] = hashlib.sha256(worker._encoded(request)).hexdigest()
+    input_path = tmp_path / "old-pair-input.json"
+    output_path = tmp_path / "old-pair-output.json"
+    input_path.write_bytes(worker._encoded(request))
+    subprocess.run(
+        [str(OLD_NATIVE), "-I", str(backend.WORKER), str(input_path), str(output_path)],
+        cwd=tmp_path, capture_output=True, check=True, timeout=5,
+    )
+    assert json.loads(output_path.read_text()) == {"error": "missing-runtime"}
+
+    model, population = _pair(tmp_path, rows=("a",), claim="wrong")
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(OLD_NATIVE))
+    with api.prepare_derivations(model, population, backend="pyrel") as snapshot:
+        answer = snapshot.evaluate_result(fact_types=["active"])
+    assert answer == {
+        "backend": "pyrel", "status": "refused",
+        "reason": "execution-failure", "extensions": [],
+    }
 
 
 @pytest.mark.derivation_oracle
@@ -182,6 +251,80 @@ def _manual_plan(*, base_rows=(("a",),)):
     return plan, {"model": json.dumps(document).encode(), "population": b"{}"}
 
 
+def test_tagged_json_compiles_without_yaml_parser(monkeypatch):
+    plan, documents = _manual_plan()
+    documents["model_format"] = ".json"
+
+    def refuse_yaml(_text):
+        raise AssertionError("tagged JSON must not reach the YAML parser")
+
+    monkeypatch.setattr(backend, "_parse_document", refuse_yaml)
+    assert compile_projection(plan, documents).base == {"enabled": [["a"]]}
+
+
+def test_yaml_and_untagged_models_still_compile():
+    from io import StringIO
+
+    from ruamel.yaml import YAML
+
+    plan, documents = _manual_plan()
+    stream = StringIO()
+    YAML().dump(json.loads(documents["model"]), stream)
+    yaml_bytes = stream.getvalue().encode()
+    assert b"object_types:" in yaml_bytes
+
+    for format_tag in (".yaml", None):
+        source = {**documents, "model": yaml_bytes}
+        if format_tag is not None:
+            source["model_format"] = format_tag
+        assert compile_projection(plan, source).base == {"enabled": [["a"]]}
+
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        compile_projection(plan, {**documents, "model": yaml_bytes, "model_format": ".json"})
+
+
+def test_tagged_json_refuses_malformed_and_nonfinite_model():
+    plan, documents = _manual_plan()
+    raw = documents["model"]
+    invalid = (
+        raw[:-1] + b', "model_id": "duplicate"}',
+        raw[:-1] + b', "unused_metadata": NaN}',
+        raw + b" trailing",
+        b"[]",
+    )
+    for candidate in invalid:
+        with pytest.raises(BackendRefused, match="unsupported-feature"):
+            compile_projection(
+                plan, {**documents, "model": candidate, "model_format": ".json"}
+            )
+
+
+def test_tagged_json_preserves_unused_metadata_limits():
+    plan, documents = _manual_plan()
+    model = json.loads(documents["model"])
+
+    model["unused_metadata"] = 1 << 4096
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        compile_projection(
+            plan, {**documents, "model": json.dumps(model).encode(), "model_format": ".json"}
+        )
+
+    nested = 0
+    for _ in range(65):
+        nested = [nested]
+    model["unused_metadata"] = nested
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        compile_projection(
+            plan, {**documents, "model": json.dumps(model).encode(), "model_format": ".json"}
+        )
+
+    model["unused_metadata"] = [0] * 1_000_000
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        compile_projection(
+            plan, {**documents, "model": json.dumps(model).encode(), "model_format": ".json"}
+        )
+
+
 def test_compiler_groups_matching_primitive_signatures_without_losing_heads():
     plan, documents = _manual_plan()
     model = json.loads(documents["model"])
@@ -232,7 +375,7 @@ def test_compile_selects_computed_relation_and_bounds_fanout():
 def _response(request, *, rows=None):
     return {
         "schema": 1, "digest": request["digest"],
-        "runtime": {"relationalai": "1.30.1", "duckdb": "1.5.5"},
+        "runtime": {"relationalai": "2.5.0", "duckdb": "1.5.6"},
         "heads": [{"id": "active", "roles": [["id", "String"]],
                    "rows": [["a"]] if rows is None else rows}],
         "intermediate_rows": 1,
@@ -248,6 +391,7 @@ def _response(request, *, rows=None):
     ("column-order", "malformed-result"),
     ("wrong-cell", "malformed-result"),
     ("wrong-version", "malformed-result"),
+    ("old-version", "malformed-result"),
     ("worker-malformed", "malformed-result"),
     ("worker-missing-runtime", "missing-runtime"),
     ("worker-resource-limit", "resource-limit"),
@@ -279,6 +423,8 @@ def test_wire_faults_refuse_without_fallback(tmp_path, monkeypatch, fault, reaso
             response["heads"][0]["rows"] = [[7]]
         elif fault == "wrong-version":
             response["runtime"]["duckdb"] = "0"
+        elif fault == "old-version":
+            response["runtime"] = {"relationalai": "1.30.1", "duckdb": "1.5.5"}
         elif fault == "cell-over":
             response["heads"][0]["rows"] = [[str(index)] for index in range(100_001)]
         if fault.startswith("worker-"):
@@ -355,6 +501,38 @@ def test_native_typed_cells_and_inert_names():
     })
     actual = execute_projection(projection, plan, interpreter=NATIVE)
     assert actual["relations"] == {"h-λ": [list(value)]}
+
+
+@pytest.mark.parametrize("installed", [
+    {"relationalai": "1.30.1", "duckdb": "1.5.5"},
+    {"relationalai": "2.5.0", "duckdb": "1.5.5"},
+    {"relationalai": "1.30.1", "duckdb": "1.5.6"},
+])
+def test_worker_rejects_version_mismatch_before_generated_code(monkeypatch, installed):
+    request = {
+        "schema": 1, "runtime": worker.RUNTIME,
+        "source": "raise AssertionError('generated code ran')\n",
+        "base": {}, "heads": [], "work_bound": 0,
+    }
+    request["digest"] = hashlib.sha256(worker._encoded(request)).hexdigest()
+    monkeypatch.setattr(worker.importlib.metadata, "version", installed.__getitem__)
+    with pytest.raises(worker.MissingRuntime):
+        worker.run(request)
+
+
+def test_worker_rejects_old_requested_pair_before_lookup(monkeypatch):
+    request = {
+        "schema": 1, "runtime": {"relationalai": "1.30.1", "duckdb": "1.5.5"},
+        "source": "raise AssertionError('generated code ran')\n",
+        "base": {}, "heads": [], "work_bound": 0,
+    }
+    request["digest"] = hashlib.sha256(worker._encoded(request)).hexdigest()
+    monkeypatch.setattr(
+        worker.importlib.metadata, "version",
+        lambda _name: pytest.fail("distribution lookup preceded request refusal"),
+    )
+    with pytest.raises(ValueError, match="runtime request"):
+        worker.run(request)
 
 
 def test_worker_version_and_import_failures_are_distinct(monkeypatch):
@@ -1480,6 +1658,10 @@ def test_measurement_driver_invocation_forms():
     from tools import measure_pyrel_derivations as measurement
 
     assert measurement.corpus is corpus
+    assert backend.RUNTIME == worker.RUNTIME == {
+        "relationalai": "2.5.0", "duckdb": "1.5.6",
+    }
+    assert measurement.INTERPRETER == NATIVE
     for invocation in (
         [str(ROOT / "tools/measure_pyrel_derivations.py")],
         ["-m", "tools.measure_pyrel_derivations"],

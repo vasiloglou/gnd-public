@@ -23,7 +23,7 @@ else:
     import measure_prepared_derivations as corpus
 
 from gnd import api, derivation_backends
-from gnd.derivation_backend_pyrel import PyRelAdapter, _work_bound
+from gnd.derivation_backend_pyrel import RUNTIME, PyRelAdapter, _work_bound
 from gnd.derivation_backends import (
     MAX_RETURNED_CELLS,
     BackendRefused,
@@ -33,7 +33,7 @@ from gnd.derivation_backends import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-INTERPRETER = ROOT / "tutorials/runtimes/.venv/bin/python"
+INTERPRETER = ROOT / "tutorials/runtimes/.venv-pyrel-250/bin/python"
 ALLOWED_REFUSALS = {"unsupported-feature", "resource-limit", "timeout"}
 REFERENCE_GROUP_SIZE = 64
 
@@ -186,7 +186,7 @@ def run(scale, output):
             for index in range(corpus.MIX["recursive"])
         },
         "versions": {
-            **versions, "relationalai": "1.30.1", "duckdb": "1.5.5",
+            **versions, **RUNTIME,
             "interpreter": str(INTERPRETER),
         },
         "limits": {

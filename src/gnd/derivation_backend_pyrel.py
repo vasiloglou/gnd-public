@@ -35,7 +35,7 @@ from gnd.input_policy import loads
 from gnd.terms import MEMBERSHIP_OPERATORS
 
 BACKEND = "pyrel"
-RUNTIME = {"relationalai": "1.30.1", "duckdb": "1.5.5"}
+RUNTIME = {"relationalai": "2.5.0", "duckdb": "1.5.6"}
 MAX_PROGRAM_BYTES = 1024 * 1024
 SIGNED_MIN = -(2**63)
 SIGNED_MAX = 2**63 - 1
@@ -292,6 +292,27 @@ def _admit_rule_values(value: Any) -> None:
             _admit_rule_values(child)
 
 
+def _parse_json_document(raw: bytes) -> dict[str, Any]:
+    """Apply strict GND JSON intake and the exporter's expanded-value limits."""
+    document = loads(raw.decode("utf-8"))
+    if not isinstance(document, dict):
+        raise ExportInputError("document must be a mapping")
+    stack = [(document, 0)]
+    visited = 0
+    while stack:
+        value, depth = stack.pop()
+        visited += 1
+        if visited > 1_000_000 or depth > 128:
+            raise ExportInputError("document nesting or expanded size exceeds limit")
+        if isinstance(value, dict):
+            stack.extend((child, depth + 1) for child in value.values())
+        elif isinstance(value, list):
+            stack.extend((child, depth + 1) for child in value)
+        elif isinstance(value, int) and value.bit_length() > 4096:
+            raise ExportInputError("integer exceeds supported size")
+    return document
+
+
 def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) -> Projection:
     """Lower only selected, closed heads through the established rule builders."""
     del limits
@@ -300,7 +321,11 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
     ) > MAX_CLAUSES:
         _refuse("resource-limit")
     try:
-        document = _parse_document(documents["model"].decode("utf-8"))
+        document = (
+            _parse_json_document(documents["model"])
+            if documents.get("model_format") == ".json"
+            else _parse_document(documents["model"].decode("utf-8"))
+        )
         model = pyrel_rules._Model(document)
         names = pyrel_rules._Names(model)
         bound, size_bounds = _work_bound(plan)
@@ -364,7 +389,8 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             "    from relationalai.semantics.std import aggregates",
             "    from relationalai.semantics.std import math as std_math",
             "    __gnd_config = Config(connections={'local': {'type': 'duckdb', 'path': ':memory:'}},",
-            "        default_connection='local', deployment={'schema': 'gnd_projection', 'auto_deploy': True})",
+            "        default_connection='local', deployment={'identity': {'internal_schema': 'gnd_internal'},",
+            "            'public_schema': 'gnd_projection', 'auto_deploy': True})",
             "    __gnd_model = Model('gnd_projection', config=__gnd_config)",
             "    m = __gnd_model",
             "    __gnd_trace('model_created')",

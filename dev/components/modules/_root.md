@@ -506,15 +506,15 @@ Private, local PyRel projection of validated derivation plans.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Projection` | class | 72 | (no docstring) |
-| `compile_projection(plan, documents, *, limits) -> Projection` | function | 295 | Lower only selected, closed heads through the established rule builders. |
-| `execute_projection(program, snapshot, *, interpreter, limits, event_path, deadline) -> dict[str, An…` | function | 609 | Run one isolated interpreter; validate the complete bounded wire result. |
-| `PyRelAdapter` | class | 755 | Opt-in adapter for the existing private registry. |
-| `PyRelAdapter.runtime_available(self) -> bool` | method | 765 | (no docstring) |
-| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 768 | (no docstring) |
-| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 781 | (no docstring) |
-| `PyRelAdapter.execute_compiled_projection(self, fields, plan, *, deadline) -> dict[str, Any]` | method | 785 | Restore the private compiler value and run it under the shared deadline. |
-| `PyRelAdapter.execute(self, program, base, *, deadline) -> dict[str, Any]` | method | 802 | (no docstring) |
-| `PyRelAdapter.close(self) -> None` | method | 813 | (no docstring) |
+| `compile_projection(plan, documents, *, limits) -> Projection` | function | 316 | Lower only selected, closed heads through the established rule builders. |
+| `execute_projection(program, snapshot, *, interpreter, limits, event_path, deadline) -> dict[str, An…` | function | 635 | Run one isolated interpreter; validate the complete bounded wire result. |
+| `PyRelAdapter` | class | 781 | Opt-in adapter for the existing private registry. |
+| `PyRelAdapter.runtime_available(self) -> bool` | method | 791 | (no docstring) |
+| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 794 | (no docstring) |
+| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 807 | (no docstring) |
+| `PyRelAdapter.execute_compiled_projection(self, fields, plan, *, deadline) -> dict[str, Any]` | method | 811 | Restore the private compiler value and run it under the shared deadline. |
+| `PyRelAdapter.execute(self, program, base, *, deadline) -> dict[str, Any]` | method | 828 | (no docstring) |
+| `PyRelAdapter.close(self) -> None` | method | 839 | (no docstring) |
 
 ## gnd.derivation_backend_pyrel_worker — `src/gnd/derivation_backend_pyrel_worker.py`
 Components: check.derivation_pyrel

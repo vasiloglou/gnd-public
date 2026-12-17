@@ -12,7 +12,7 @@ MODULE_LOADED_NS = time.monotonic_ns()
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_CELLS = 100_000
-RUNTIME = {"relationalai": "1.30.1", "duckdb": "1.5.5"}
+RUNTIME = {"relationalai": "2.5.0", "duckdb": "1.5.6"}
 
 
 class ResourceLimit(Exception):

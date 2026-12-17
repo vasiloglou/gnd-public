@@ -1,0 +1,63 @@
+{
+  "base": "4298fe42a75c4098d680fccf07dced2671665224",
+  "base_commit": "4298fe42a75c4098d680fccf07dced2671665224",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T23:58:20.945079+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "b9b25e2b812a6567d8f49faa5afb9818fd826929393ed2e1e7e513fc82f46625"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-2-gate.md",
+      "sha256": "6135a84300e7979913dd11b8c3eb9645e63be4de3465099f1b9290aedecb6081"
+    },
+    {
+      "path": ".gnd-planning/milestones/pyrel-derivations/notes/phase-2-spec.md",
+      "sha256": "5cce851d5178cc1a8d12c90857fdd094d23bf4f0c042a83e9b0b3ce2d1167273"
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "sha256": "a23c92c3afb15ef765c24e35c1f9fe0980766f504e8875bfcfadafc614cd2e6d"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel.py",
+      "sha256": "5e5e42c78d3a0b0f3de4c175ae39751443839c1ca3ad1d15532ec5d4e8ba7788"
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel_worker.py",
+      "sha256": "6b4b9e2b5b7e12403f3ceb45b4fe4f25e4e0c5728d468f24809fb47f17478548"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-2/dynamic-query-successor.json",
+      "sha256": "f1ae6887e9ff1ec62b35e53917213f6b95d07c7d32ae825bcd0e6b016238799b"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "8701a783df798741af849602a8eeafe2cbf4e149034f33cb77404e172df77781"
+    },
+    {
+      "path": "tests/test_pyrel_derivations.py",
+      "sha256": "15711f815f52b0dc1575d9206a0f5b470dd4f43872fea654cea449f0adf33a25"
+    },
+    {
+      "path": "tools/measure_pyrel_derivations.py",
+      "sha256": "2b06a12daa902e93df9dbf697d2bf12ebe5180ed6fb9447be64a4a86ee4478f8"
+    }
+  ],
+  "head": "9b22e91e4d92f79836f43e9f4d9154d4da892fda",
+  "left_out": [],
+  "notes": [
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/tools.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Does the private pyrel-derivations adapter meet all phase 2 spec cases, including resource bounds, failure cleanup, typed row identity, disclosure, isolated execution and negative controls? Check for untested cases and regressions. Check each special branch using another legal input.",
+  "subject": "phase",
+  "version": 1
+}

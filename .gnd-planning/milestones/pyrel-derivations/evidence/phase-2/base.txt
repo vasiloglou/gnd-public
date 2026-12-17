@@ -1,0 +1,2 @@
+capability: src/gnd/derivation_backend_pyrel.py:compile_projection matches conformance.report / src/gnd/conformance/report.py:build_conformance_payload (builder, closed, rule). Record reuse/adapt/reject.
+changed against 4298fe42a75c4098d680fccf07dced2671665224 (4298fe4): 19 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

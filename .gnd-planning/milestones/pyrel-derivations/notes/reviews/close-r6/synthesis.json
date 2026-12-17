@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "run_sha256": "186917559836210863f2c5443dcc05db1934773a4d79655bb1da0b9f027022d1",
+  "summary": "Four schema-valid responses. Codex approved the limited measurement claims. Qwen, Gemini and GLM requested revisions. GLM was incomplete because concern four could not be parsed. Keep closure pending for the recursive work bound and the runtime decision. Report all timing omissions and the installation boundary.",
+  "agreed_concerns": [
+    {
+      "title": "Reconcile the runtime pair with the approved plan",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-pin-supersession-unrecorded"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-record-omits-rule-matrix-answer-and-pin-reconciliation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-runtime-pin-deviation"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "group_id": "G1",
+      "summary": "Bind any owner-approved change to the pinned runtime. Preserve earlier misses and publish an explicit rule matrix with all eligibility decisions in the next review packet.",
+      "severity": "high"
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "recursive-derived-edge-bypasses-bounds"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "pyrel-close-timing-subset-omission"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "disjoint-join-inverted-integer-interval"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "pyrel-close-install-probe-outside-deadline"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "untagged-inputs-bypass-json-reader-near-deadline"
+    },
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "lint-requirement-owner-exception-evidence"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Bound recursive inputs before native execution",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "recursive-derived-edge-bypasses-bounds"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Limit transitive closure to asserted edges or prove derived sizes from prior strata. Add a derived-edge regression that cannot receive a zero recursive bound for nonempty output.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "recursive-derived-edge-bypasses-bounds",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "recursive-derived-edge-bypasses-bounds",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Reconcile the runtime pair with the approved plan",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-pin-supersession-unrecorded"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-record-omits-rule-matrix-answer-and-pin-reconciliation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-runtime-pin-deviation"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Bind any owner-approved change to the pinned runtime. Preserve earlier misses and publish an explicit rule matrix with all eligibility decisions in the next review packet.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-pin-supersession-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-pin-supersession-unrecorded",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-pin-supersession-unrecorded",
+          "evidence_index": 2
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "plan-pin-supersession-unrecorded",
+          "evidence_index": 3
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-record-omits-rule-matrix-answer-and-pin-reconciliation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-record-omits-rule-matrix-answer-and-pin-reconciliation",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-runtime-pin-deviation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-runtime-pin-deviation",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-runtime-pin-deviation",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Identify all five omissions from the timed population",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-timing-subset-omission"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Name both fanout refusals and three unsupported domain counts. State that timing covers only the remaining 15 requests.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-timing-subset-omission",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-timing-subset-omission",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Handle empty integer intersections explicitly",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "disjoint-join-inverted-integer-interval"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Prove emptiness or reject an inverted range before arithmetic. Include the signed endpoints and compare empty joins to the Python reference.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "disjoint-join-inverted-integer-interval",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "disjoint-join-inverted-integer-interval",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Separate installation from first-call timing",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-install-probe-outside-deadline"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Identify the one-time installation compatibility test and per-worker runtime version checks. Keep cold-install performance outside the measured claims unless tested.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-install-probe-outside-deadline",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "pyrel-close-install-probe-outside-deadline",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "State the JSON reader boundary",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "untagged-inputs-bypass-json-reader-near-deadline"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Limit the timing result to lowercase .json inputs and record behavior for mixed-case and untagged model buffers.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "untagged-inputs-bypass-json-reader-near-deadline",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "untagged-inputs-bypass-json-reader-near-deadline",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Bind the approved historical Ruff exception",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-requirement-owner-exception-evidence"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen"
+      ],
+      "rank": 7,
+      "fix_id": "F7",
+      "action": "Attach the owner decision and exact digest comparison to the focused verification. Reject any changed findings.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-requirement-owner-exception-evidence",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-requirement-owner-exception-evidence",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "lint-requirement-owner-exception-evidence",
+          "evidence_index": 2
+        }
+      ]
+    }
+  ]
+}

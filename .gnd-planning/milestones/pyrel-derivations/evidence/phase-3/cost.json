@@ -1,0 +1,87 @@
+{
+  "base": "abff120d50c24674b75c4f5d5eff228cfd5fcc1a",
+  "candidate": "97224f2ded2fdd8bdc3cd964d6a74719433ac8ed",
+  "original_sha256": "a23dd3a1b2b48dc635c45774e11c678b3eb756c0f78da73918849cbe43d17aae",
+  "estimate_sha256": "a23dd3a1b2b48dc635c45774e11c678b3eb756c0f78da73918849cbe43d17aae",
+  "approval": "24c9b1825ec7e873219da1314d745d0028c67805ba267e7115c315323630a1e3",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 14,
+      "removed": 14
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "category": "generated",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "category": "source",
+      "added": 49,
+      "removed": 17
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel.py",
+      "category": "source",
+      "added": 166,
+      "removed": 68
+    },
+    {
+      "path": "src/gnd/derivation_backend_pyrel_worker.py",
+      "category": "source",
+      "added": 46,
+      "removed": 11
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/pyrel/phase-3/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 36,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_pyrel_derivations.py",
+      "category": "tests",
+      "added": 317,
+      "removed": 11
+    },
+    {
+      "path": "tools/measure_pyrel_derivations.py",
+      "category": "source",
+      "added": 212,
+      "removed": 65
+    }
+  ],
+  "estimates": {
+    "source": [
+      60,
+      1000
+    ],
+    "tests": [
+      80,
+      900
+    ],
+    "fixtures": [
+      0,
+      180
+    ],
+    "generated": [
+      0,
+      180
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+capability: src/gnd/derivation_backend_souffle.py:prepare_bundle matches recovery.verify / src/gnd/recovery/verify.py:verify_recovery_bundle (bundle, byte, selected, verify). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_souffle_projection.py:project matches semantics.snapshot_spec / src/gnd/semantic_spec.py:fact_projection_rows (fact, project, source). Record reuse/adapt/reject.
+capability: src/gnd/export/souffle_runtime.py:executable_fingerprint matches infra.artifacts / src/gnd/artifacts.py:remove_regular_if_unchanged (filesystem, identity, regular). Record reuse/adapt/reject.
+changed against bc455b603db27c455375b266fbe89ee2cb15f377 (bc455b6): 15 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

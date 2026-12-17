@@ -1834,7 +1834,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.souffle_runtime
-- does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness]. Preserve raw row multiplicity for the private derivation bridge and enforce the request deadline. Record verification, execution and decoding durations on request.
+- does: Run verified Souffle programs with bounded output and independently replay mapped positive provenance [native_witness]. Preserve raw row multiplicity for the private derivation bridge and enforce the request deadline. Record verification, execution and decoding durations on request. Use the parent request directory and process group for supervised derivation runs.
 - verbs: run Souffle, native execution, tool identity, version check, process group, output limits, decode extensions, explain provenance, native_witness, map_proof, replay certificate, positive witness, filtered dependency refusal, command, timeout, output validation
 - in: Verified/reconstructible bundle, selected executable, bounded limits and optional typed witness targets.
 - out: Native run report with validated extensions or independently replayed witness certificate/refusal.
@@ -1943,7 +1943,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model/__init__.py, src/gnd/model/_includes.py, src/gnd/model/_authoring.py, src/gnd/model/_paths.py, src/gnd/model/flattening.py
 - uses: infra.artifacts, infra.errors, infra.input_policy, model.document, model.json_document, model.operation_obligations, model.population_loading, model.scalar_identity, model.validation
-- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, check.prepared_derivations, … +97 more (graph.md)
+- used_by: assurance.policy, check.acceptance, check.admission, check.applicability, check.batch, check.catalogue, check.derivation_souffle, check.duckdb, check.element_coverage, check.extension_selection, check.incremental_reuse, check.needs_round_trip, … +98 more (graph.md)
 - part_of: subsystem.check, subsystem.codegen, subsystem.conformance, subsystem.evolve, subsystem.measure, subsystem.recovery, subsystem.synth
 - tests: tests/test_model_validation.py, tests/test_evolve_loading.py, tests/test_reference_population_corpus.py, tests/test_fu2_population_header.py, tests/test_nested_model_includes.py
 - notes: Private evolution history and analysis reuse the canonical compose worker without constructing invalid Models. Captured proposal input checks authored-byte identity, and candidate loading preserves the include-free byte resolver. The initializer owns loading and binding; _includes owns v5 direct composition, bounded v6 tree resolution and shared admission guards, and _paths owns retained roots and confined paths. Public moved names remain explicit identity aliases. Reference binding validates declared hashes and ownership using retained directory descriptors; reference-free loading retains a historical symlink fallback.
@@ -2495,7 +2495,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/extensions.py
 - uses: check.branches, check.calculation_scope, check.incremental_reuse, check.universe, infra.errors, infra.exact_numbers, infra.verdict_prose, model.address, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, model.validation, semantics.snapshot_ir
-- used_by: check.acceptance, check.applicability, check.compiled_obligations, check.evaluation_feedback, check.prepared_derivations, check.scoring, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, semantics.transitions
+- used_by: check.acceptance, check.applicability, check.compiled_obligations, check.derivation_souffle, check.evaluation_feedback, check.prepared_derivations, check.scoring, check.snapshot_decision, checker.evaluate, checker.reports, examples.plan_apps, model.population_sentences, … +1 more (graph.md)
 - tests: tests/test_incremental_extensions.py, tests/test_incremental_extensions_review.py, tests/test_m3_extension_preparation.py, tests/test_rf3_core.py, tests/test_public_adapter_derivation.py, tests/test_public_derivation_evaluation_complete.py, tests/test_prepared_derivations.py
 - checked: partial
 - notes: This is the defining calculation home below checker; historical checker names remain explicit aliases, and applicability consumes effective_view.
@@ -2699,7 +2699,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/model_queries.py
 - uses: (none)
-- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, checker.evaluate, … +29 more (graph.md)
+- used_by: api.graph_paths, check.admission, check.applicability, check.branches, check.catalogue, check.decisions, check.derivation_souffle, check.needs_round_trip, check.population_structure, check.question_rules, check.run_record, check.universe, … +30 more (graph.md)
 - tests: tests/test_rf7_consumers.py, tests/test_rf7_review_regressions.py
 - notes: Both accepted variant names currently use strict inheritance semantics; callers still select their variant explicitly.
 
@@ -2764,19 +2764,19 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_souffle
-- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents.
+- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents. Bound each aggregate clause separately and keep independent recursive domains separate from generated counts.
 - verbs: souffle derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
 - status: canonical
 - modules: src/gnd/derivation_backend_souffle.py, src/gnd/derivation_backend_souffle_projection.py
-- uses: check.prepared_derivations, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, infra.input_policy, model.scalar_terms
+- uses: check.prepared_derivations, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, infra.input_policy, model.loading, model.reference_resolution, model.scalar_terms, semantics.extensions
 - used_by: (none)
 - tests: tests/test_souffle_derivations.py
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals. Supervise the Soufflé process group and own its request directory through worker cleanup.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal

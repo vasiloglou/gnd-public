@@ -11,6 +11,7 @@ import json
 import platform
 import resource
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -25,9 +26,20 @@ def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _rss():
-    amount = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+def _rss(who=resource.RUSAGE_SELF):
+    amount = resource.getrusage(who).ru_maxrss
     return amount if sys.platform == "darwin" else amount * 1024
+
+
+def _runtime_identity(tool: Path) -> dict:
+    digest = _sha(tool.read_bytes())
+    version = subprocess.run(
+        [str(tool), "--version"], capture_output=True, check=True, timeout=5
+    )
+    output = (version.stdout + version.stderr).decode("utf-8")
+    if "Version: 2.5" not in output.splitlines() or "Word size: 64 bits" not in output.splitlines():
+        raise RuntimeError("Soufflé 2.5 64-bit is required")
+    return {"path": str(tool), "sha256": digest, "version": "2.5", "word_size": 64}
 
 
 def _rows(item):
@@ -41,9 +53,11 @@ def _compare(item, name, expected):
 def run(scale: str, output: Path, *, smoke: bool = False) -> dict:
     if scale not in corpus.SCALES:
         raise ValueError(scale)
-    tool = shutil.which("souffle")
-    if tool is None:
+    found = shutil.which("souffle")
+    if found is None:
         raise RuntimeError("Soufflé 2.5 64-bit is required")
+    tool = str(Path(found).resolve())
+    before = _runtime_identity(Path(tool))
     total, repeats = corpus.SCALES[scale]
     population = corpus.population_document(total)
     expected = corpus.expected_answers(population)
@@ -56,7 +70,9 @@ def run(scale: str, output: Path, *, smoke: bool = False) -> dict:
     repeats = 1 if smoke else repeats
     report = {
         "version": 1, "scale": scale, "smoke": smoke,
-        "souffle_executable": tool, "platform": {
+        "souffle_executable": tool,
+        "runtime_identity": {"before": before, "after": None, "matches": None},
+        "platform": {
             "system": platform.system(), "machine": platform.machine(),
             "python": platform.python_version(),
         },
@@ -67,8 +83,22 @@ def run(scale: str, output: Path, *, smoke: bool = False) -> dict:
         "all_heads": all_heads, "timed_heads": timed,
         "selected_heads": selected, "repetitions": repeats,
         "limits": vars(SouffleAdapter().limits),
-        "process_count": 1, "cases": {}, "samples": [],
-        "complete": False,
+        "process_count": None,
+        "process_count_gap": (
+            "No OS process census; private calls launch version and engine children "
+            "sequentially, while public calls also spawn a worker. Engine descendants "
+            "are not counted."
+        ),
+        "memory_gap": (
+            "RSS values are cumulative high-water marks. Driver children exclude "
+            "the engine launched by a public worker; no per-case or total peak "
+            "resident set is available."
+        ),
+        "startup_gap": (
+            "Private Popen launch durations are observed. Public worker startup "
+            "and engine initialization are included in wall time but not isolated."
+        ),
+        "cases": {}, "samples": [], "complete": False,
     }
     output = Path(output)
     def save():
@@ -169,6 +199,20 @@ def run(scale: str, output: Path, *, smoke: bool = False) -> dict:
                     case["stage"] = stage
                     case["setup_seconds"] = setup_seconds
                     case["fit"] = dict(bundle.fit) if bundle is not None else None
+                    case["startup_seconds"] = (
+                        bundle.fit.get("runtime_seconds", {}).get("process_launch_total")
+                        if bundle is not None else None
+                    )
+                    case["native_child_launches"] = (
+                        bundle.fit.get("runtime_seconds", {}).get("native_child_launches")
+                        if bundle is not None else None
+                    )
+                    case["tool_identity_matches_before"] = (
+                        bundle.fit.get("tool", {}).get("sha256") == before["sha256"]
+                        if bundle is not None and bundle.fit.get("tool") else None
+                    )
+                    case["rss_driver_high_water_bytes"] = _rss()
+                    case["rss_direct_children_high_water_bytes"] = _rss(resource.RUSAGE_CHILDREN)
                     case["seconds"] = time.monotonic() - began
                     report["cases"][name] = case
                     save()
@@ -189,6 +233,11 @@ def run(scale: str, output: Path, *, smoke: bool = False) -> dict:
                                 "head": name, "repetition": repetition, "arm": arm,
                                 "seconds": time.monotonic() - began,
                                 "rss_process_high_water_bytes": _rss(),
+                                "rss_direct_children_high_water_bytes": _rss(
+                                    resource.RUSAGE_CHILDREN
+                                ),
+                                "process_count": None,
+                                "startup_seconds": None,
                                 "status": outcome["status"],
                             }
                             if outcome["status"] == "refused":
@@ -219,9 +268,17 @@ def run(scale: str, output: Path, *, smoke: bool = False) -> dict:
     report["timed_refusal_count"] = sum(
         item["status"] == "refused" for item in report["samples"]
     )
+    after = _runtime_identity(Path(tool))
+    report["runtime_identity"]["after"] = after
+    report["runtime_identity"]["matches"] = before == after
     report["complete"] = (
         not smoke and not report["omitted_count"] and report["fit_count"] > 0
         and not report["mismatch_count"] and not report["timed_refusal_count"]
+        and report["runtime_identity"]["matches"]
+        and all(
+            case["tool_identity_matches_before"]
+            for case in report["cases"].values() if case["status"] == "fit"
+        )
     )
     save()
     return report

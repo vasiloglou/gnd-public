@@ -423,18 +423,18 @@ Explicit bounded foreign execution and independent positive-proof replay.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `NativeFailure` | class(ValueError) | 29 | (no docstring) |
-| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline)` | function | 34 | (no docstring) |
-| `prepare(bundle, executable, limits, *, deadline)` | function | 124 | (no docstring) |
-| `invoke(verified, executable, limits, *, commands, deadline)` | function | 140 | (no docstring) |
-| `decode(text, primitive)` | function | 236 | (no docstring) |
-| `context(verified)` | function | 257 | (no docstring) |
-| `extensions(verified, outputs, limits, *, strict_rows, deadline)` | function | 275 | (no docstring) |
-| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows, timings)` | function | 356 | (no docstring) |
-| `FalseProof` | class(ValueError) | 408 | (no docstring) |
-| `UnknownProof` | class(ValueError) | 412 | (no docstring) |
-| `map_proof(document, target, verified)` | function | 416 | (no docstring) |
-| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 558 | (no docstring) |
+| `NativeFailure` | class(ValueError) | 30 | (no docstring) |
+| `command(argv, root, deadline, cap, *, stdin, prior, output, cwd, env, output_baseline, worker_group…` | function | 35 | (no docstring) |
+| `prepare(bundle, executable, limits, *, deadline)` | function | 134 | (no docstring) |
+| `invoke(verified, executable, limits, *, commands, deadline, private_root, worker_group, timings)` | function | 150 | (no docstring) |
+| `decode(text, primitive)` | function | 261 | (no docstring) |
+| `context(verified)` | function | 282 | (no docstring) |
+| `extensions(verified, outputs, limits, *, strict_rows, deadline)` | function | 300 | (no docstring) |
+| `run_souffle(bundle_path, *, executable, limits, deadline, strict_rows, timings, private_root, worke…` | function | 381 | (no docstring) |
+| `FalseProof` | class(ValueError) | 441 | (no docstring) |
+| `UnknownProof` | class(ValueError) | 445 | (no docstring) |
+| `map_proof(document, target, verified)` | function | 449 | (no docstring) |
+| `native_witness(bundle_path, targets_document, *, executable, limits)` | function | 591 | (no docstring) |
 
 ## gnd.export.souffle_types — `src/gnd/export/souffle_types.py`
 Components: export.souffle_lowering

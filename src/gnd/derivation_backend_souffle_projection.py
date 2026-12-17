@@ -3,14 +3,18 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from functools import lru_cache
 
+from jsonschema import Draft202012Validator
 from ruamel.yaml import YAML
 
 from gnd import input_policy
 from gnd.derivation_backends import BackendRefused, Plan
 from gnd.export.souffle import INPUT_ERRORS, wire
 from gnd.export.souffle_types import SouffleLimits
-from gnd.terms import where_uses_membership
+from gnd.extensions import _rows_from_facts
+from gnd.model._authoring import load_meta_schema
+from gnd.model_queries import named_elements
 
 
 @dataclass(frozen=True)
@@ -24,15 +28,30 @@ class Projection:
 
 
 def _references(value):
-    """Find typed fact references inside a validated constraint tree."""
-    if isinstance(value, dict):
-        if "fact_type" in value:
-            yield value["fact_type"]
-        for child in value.values():
-            yield from _references(child)
-    elif isinstance(value, list):
-        for child in value:
-            yield from _references(child)
+    """Use the model validator's declared fact-reference vocabulary."""
+    return set(named_elements(value, "fact_types"))
+
+
+@lru_cache(maxsize=1)
+def _inline_validator() -> Draft202012Validator:
+    schema = load_meta_schema()
+    return Draft202012Validator({
+        "$ref": "#/$defs/inline_constraint", "$defs": schema["$defs"],
+    })
+
+
+def _survives(value, selected: set[str], host: str | None = None) -> bool:
+    refs = _references(value)
+    if host is not None:
+        # A fact's ID proves local scope only for a declared inline constraint.
+        if not _inline_validator().is_valid(value):
+            raise BackendRefused("souffle", "unsupported-closure")
+        refs.add(host)
+    if not refs:
+        raise BackendRefused("souffle", "unsupported-closure")
+    if refs & selected and refs - selected:
+        raise BackendRefused("souffle", "unsupported-closure")
+    return refs <= selected
 
 
 def projection_identity(snapshot: dict, selected: set[str]) -> str:
@@ -77,10 +96,6 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
         for component in plan.components:
             for clause in component.clauses:
                 if clause.source_rule != by_id[clause.head].get("derivation_rule"):
-                    source_rule = by_id[clause.head].get("derivation_rule") or {}
-                    clauses = source_rule.get("clauses", [source_rule])
-                    if any(where_uses_membership(item.get("where")) for item in clauses):
-                        raise BackendRefused("souffle", "unsupported-feature")
                     raise ValueError("changed source clause")
                 for atom in (*clause.rule.get("body", ()), *clause.rule.get("negate", ())):
                     if atom["fact_type"] not in selected:
@@ -91,30 +106,42 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
         for head in plan.heads:
             if head not in by_id or not by_id[head].get("derivation"):
                 raise ValueError("head mismatch")
+        covered = set(population["population"].get("covers", ()))
+        for name, relation in plan.base.items():
+            if name in original_heads:
+                continue
+            if relation.covered != (name in covered):
+                raise ValueError("changed base coverage")
+            rows = _rows_from_facts(relation.roles, population.get("facts", {}).get(name, ()))
+            if rows != relation.rows:
+                raise ValueError("changed base rows")
         identity = projection_identity(snapshot, selected)
         if set(plan.heads) == original_heads and selected == set(by_id):
             return Projection(snapshot["model"], snapshot["population"],
                               "yaml" if snapshot["model_format"] in {".yaml", ".yml"} else "json",
                               "yaml" if snapshot["population_format"] in {".yaml", ".yml"} else "json",
                               identity, False)
-        # A guarded constraint touching a retained fact may not disappear with
-        # an excluded relation. An unidentifiable guard is treated as applicable.
-        for constraint in model.get("constraints", ()):
-            refs = set(_references(constraint))
-            if constraint.get("type") == "guarded" and (not refs or refs & selected):
-                raise BackendRefused("souffle", "unsupported-closure")
+        retained_constraints = [
+            constraint for constraint in model.get("constraints", ())
+            if _survives(constraint, selected)
+        ]
         for fact in facts:
-            if fact["id"] not in selected:
-                continue
             for constraint in fact.get("constraints", ()):
-                if constraint.get("type") == "guarded":
-                    raise BackendRefused("souffle", "unsupported-closure")
+                _survives(constraint, selected, fact["id"])
+        # An objectification links its fact declaration to a role object type.
+        # Dropping the fact while retaining a role of that type changes scope.
+        retained_objects = {
+            role["object_type"] for fact in facts if fact["id"] in selected
+            for role in fact.get("roles", ())
+        }
+        if any(
+            fact.get("objectified_as") in retained_objects
+            for fact in facts if fact["id"] not in selected
+        ):
+            raise BackendRefused("souffle", "unsupported-closure")
         projected_model = dict(model)
         projected_model["fact_types"] = [fact for fact in facts if fact["id"] in selected]
-        projected_model["constraints"] = [
-            constraint for constraint in model.get("constraints", ())
-            if set(_references(constraint)) <= selected
-        ]
+        projected_model["constraints"] = retained_constraints
         projected_population = dict(population)
         projected_population["facts"] = {
             name: rows for name, rows in population.get("facts", {}).items() if name in selected

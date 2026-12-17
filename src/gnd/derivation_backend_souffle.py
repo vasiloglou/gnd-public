@@ -42,7 +42,7 @@ def _terminate(_signum, _frame):
 class PreparedBundle:
     """An exclusively owned, verified bundle bound to original snapshot bytes."""
 
-    directory: tempfile.TemporaryDirectory
+    directory: tempfile.TemporaryDirectory | None
     path: Path
     files: dict[str, bytes]
     heads: tuple[str, ...]
@@ -54,7 +54,8 @@ class PreparedBundle:
     fit: dict | None = None
 
     def close(self) -> None:
-        self.directory.cleanup()
+        if self.directory is not None:
+            self.directory.cleanup()
 
 
 def _refusal(code: int) -> BackendRefused:
@@ -103,31 +104,42 @@ def _work_bound(plan: Plan) -> int:
                         json.dumps(value, sort_keys=True)
                     )
     widths = {primitive: len(values) for primitive, values in domains.items()}
-    if any(clause.rule.get("aggregate") for cs in head_clauses.values() for clause in cs):
-        # A count may range over a derived relation, beyond input cardinality.
-        widths["Integer"] = MAX_INTERMEDIATE_ROWS
-        widths["Number"] = MAX_INTERMEDIATE_ROWS
     counts = {name: len(relation.rows) for name, relation in plan.base.items()}
-    role_bounds = {}
-    for head, roles in plan.roles.items():
-        clauses = head_clauses[head]
-        count_roles = set()
-        if clauses and all(clause.rule.get("aggregate") for clause in clauses):
-            count_roles = {
-                role
-                for clause in clauses
-                for role, term in clause.rule["head"].items()
-                if term == clause.rule["aggregate"]["as"]
-            }
-        cardinality = max(1, len(clauses)) if count_roles else 1
-        for role, primitive in roles:
-            if role not in count_roles:
-                cardinality *= max(1, widths.get(str(primitive), 0))
-                cardinality = min(cardinality, MAX_INTERMEDIATE_ROWS + 1)
-        role_bounds[head] = cardinality
+    count_dependent: set[str] = set()
     total = 0
     for component in plan.components:
         members = set(component.heads)
+        # Count values can enter later clauses, but cannot enlarge a separate
+        # recursive component's Integer domain.
+        dependent = any(
+            atom["fact_type"] in count_dependent
+            for clause in component.clauses
+            for atom in clause.rule.get("body", ())
+        )
+        role_bounds = {}
+        for head in members:
+            roles = plan.roles[head]
+            cardinality = 0
+            for clause in head_clauses[head]:
+                aggregate = clause.rule.get("aggregate")
+                count_roles = {
+                    role for role, term in clause.rule["head"].items()
+                    if aggregate and term == aggregate["as"]
+                }
+                contribution = 1
+                for role, primitive in roles:
+                    if role in count_roles:
+                        continue
+                    width = widths.get(str(primitive), 0)
+                    if dependent and primitive in {"Integer", "Number"}:
+                        width = MAX_INTERMEDIATE_ROWS
+                    contribution = min(
+                        contribution * max(1, width), MAX_INTERMEDIATE_ROWS + 1
+                    )
+                cardinality = min(
+                    cardinality + contribution, MAX_INTERMEDIATE_ROWS + 1
+                )
+            role_bounds[head] = max(1, cardinality)
         recursive = any(
             atom["fact_type"] in members
             for clause in component.clauses
@@ -163,9 +175,14 @@ def _work_bound(plan: Plan) -> int:
             total += size * rounds * (2 if clause.rule.get("aggregate") else 1)
             if total > MAX_INTERMEDIATE_ROWS:
                 raise BackendRefused(_BACKEND, "resource-limit")
+        if dependent or any(clause.rule.get("aggregate") for clause in component.clauses):
+            count_dependent.update(members)
     return total
 
-def prepare_bundle(snapshot: dict, plan: Plan, *, limits: SouffleLimits = DEFAULT_LIMITS) -> PreparedBundle:
+def prepare_bundle(
+    snapshot: dict, plan: Plan, *, limits: SouffleLimits = DEFAULT_LIMITS,
+    private_root: Path | None = None,
+) -> PreparedBundle:
     """Render and verify a source-bound selected closure from retained bytes."""
     checked_limits(limits)
     check_compile_budget(plan, _BACKEND)
@@ -198,19 +215,22 @@ def prepare_bundle(snapshot: dict, plan: Plan, *, limits: SouffleLimits = DEFAUL
         raise BackendRefused(_BACKEND, "malformed-result")
     symbols = parse(files["symbols.json"], "json", limits)
     relations = symbols.get("relations", ())
-    mapped = {
-        relation["fact_type"]: relation for relation in relations if relation["derived"]
-    }
-    if set(mapped) != derived or len(mapped) != len(derived):
+    mapped = {relation["fact_type"]: relation for relation in relations}
+    expected_roles = {name: relation.roles for name, relation in plan.base.items()}
+    expected_roles.update(plan.roles)
+    if set(mapped) != set(expected_roles) or len(mapped) != len(expected_roles):
         raise BackendRefused(_BACKEND, "malformed-result")
-    for head in plan.heads:
+    for name, expected in expected_roles.items():
         actual_roles = tuple(
-            (role["name"], role["primitive"]) for role in mapped[head]["roles"]
+            (role["name"], role["primitive"]) for role in mapped[name]["roles"]
         )
-        if actual_roles != plan.roles[head]:
+        if actual_roles != expected or mapped[name]["derived"] != (name in derived):
             raise BackendRefused(_BACKEND, "malformed-result")
-    private = tempfile.TemporaryDirectory(prefix="gnd-derivation-souffle-")
-    path = Path(private.name) / "bundle"
+    private = (
+        tempfile.TemporaryDirectory(prefix="gnd-derivation-souffle-")
+        if private_root is None else None
+    )
+    path = (Path(private.name) if private is not None else private_root) / "bundle"
     try:
         published = write_souffle_bundle(rendered, path, raw=True)
         if published.exit_code:
@@ -231,13 +251,15 @@ def prepare_bundle(snapshot: dict, plan: Plan, *, limits: SouffleLimits = DEFAUL
         return PreparedBundle(private, path, files, plan.heads, plan.roles, work,
                               projection, dict(snapshot), plan, fit)
     except BaseException:
-        private.cleanup()
+        if private is not None:
+            private.cleanup()
         raise
 
 
 def execute_bundle(
     bundle: PreparedBundle, *, executable: str = "souffle",
     limits: SouffleLimits = DEFAULT_LIMITS, deadline: float | None = None,
+    private_root: Path | None = None, worker_group: bool = False,
 ) -> dict:
     """Execute only verified bytes and return complete raw rows for validation."""
     checked_limits(limits)
@@ -260,9 +282,11 @@ def execute_bundle(
     result = run_souffle(
         bundle.path, executable=executable, limits=limits,
         deadline=deadline, strict_rows=True, timings=timings,
+        private_root=private_root, worker_group=worker_group,
     )
     if getattr(bundle, "fit", None) is not None:
         bundle.fit["runtime_seconds"] = timings
+        bundle.fit["tool"] = result["tool"]
     if result["exit_code"]:
         reason = result["reason"]
         if reason in {"tool-timeout"}:
@@ -309,6 +333,8 @@ def execute_bundle(
         raise BackendRefused(_BACKEND, "malformed-result") from None
     if len(encoded) > MAX_OUTPUT_BYTES:
         raise BackendRefused(_BACKEND, "resource-limit")
+    if time.monotonic() >= deadline:
+        raise BackendRefused(_BACKEND, "timeout")
     return payload
 
 
@@ -320,6 +346,13 @@ class SouffleAdapter:
     limits: SouffleLimits = DEFAULT_LIMITS
     _bundle: PreparedBundle | None = None
     _prior_handler: object | None = None
+    _request_deadline: float | None = None
+    _private_root: Path | None = None
+    supervise_group: bool = True
+
+    def configure_worker(self, root: str, deadline: float) -> None:
+        self._private_root = Path(root)
+        self._request_deadline = deadline
 
     def runtime_available(self) -> bool:
         return shutil.which(self.executable) is not None
@@ -333,13 +366,24 @@ class SouffleAdapter:
     def compile(self, plan: Plan, documents: dict) -> PreparedBundle:
         self._prior_handler = signal.getsignal(signal.SIGTERM)
         signal.signal(signal.SIGTERM, _terminate)
-        self._bundle = prepare_bundle(documents, plan, limits=self.limits)
+        if self._request_deadline is not None and time.monotonic() >= self._request_deadline:
+            raise BackendRefused(_BACKEND, "timeout")
+        options = {"private_root": self._private_root} if self._private_root else {}
+        self._bundle = prepare_bundle(documents, plan, limits=self.limits, **options)
+        if self._request_deadline is not None and time.monotonic() >= self._request_deadline:
+            raise BackendRefused(_BACKEND, "timeout")
         return self._bundle
 
     def execute(self, compiled: PreparedBundle, _base: dict) -> dict:
+        if self._request_deadline is not None and time.monotonic() >= self._request_deadline:
+            raise BackendRefused(_BACKEND, "timeout")
+        options = (
+            {"private_root": self._private_root / "runtime", "worker_group": True}
+            if self._private_root else {}
+        )
         return execute_bundle(
             compiled, executable=self.executable, limits=self.limits,
-            deadline=time.monotonic() + min(4.0, self.limits.native_seconds),
+            deadline=self._request_deadline, **options,
         )
 
     def close(self) -> None:

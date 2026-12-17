@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "reason": "Check all role signatures in the emitted relation manifest and retain objectification scope from the validated source document before projecting it. Neither input is a ModelIndex.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-2/query-successor.json",
+ "predecessor_sha256": "d0efd8137cea0aba33c9d6fb9e55c1073806a7bf290fac1fc0c2ec6d4f325b54",
+ "original_metric_current": 236,
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[name]['roles']",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "fact.get('roles', ())",
+   1
+  ]
+ ],
+ "removed": [
+  [
+   "src/gnd/derivation_backend_souffle.py",
+   "prepare_bundle",
+   "mapped[head]['roles']",
+   1
+  ]
+ ],
+ "result_occurrences": 304,
+ "result_distinct_rows": 245
+}

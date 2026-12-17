@@ -9,6 +9,7 @@ import stat
 import subprocess
 import tempfile
 import time
+from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
 
@@ -43,6 +44,8 @@ def command(
     cwd=None,
     env=None,
     output_baseline=None,
+    worker_group=False,
+    startup=None,
 ):
     # Never accumulate child pipes in memory. Poll a bounded private job and
     # kill its process group on time/volume exhaustion, including descendants.
@@ -52,12 +55,16 @@ def command(
     input_path = root / "stdin"
     input_path.write_bytes(stdin or b"")
     with input_path.open("rb") as inp, stdout.open("wb") as out, stderr.open("wb") as err:
+        launched = time.monotonic()
         try:
             child = subprocess.Popen(
-                argv, stdin=inp, stdout=out, stderr=err, start_new_session=True, cwd=cwd, env=env
+                argv, stdin=inp, stdout=out, stderr=err,
+                start_new_session=not worker_group, cwd=cwd, env=env,
             )
         except OSError:
             raise NativeFailure("tool-error") from None
+        if startup is not None:
+            startup.append(time.monotonic() - launched)
 
         def size():
             total = prior + stdout.stat().st_size + stderr.stat().st_size
@@ -111,12 +118,15 @@ def command(
                 raise NativeFailure("output-limit")
         finally:
             # A successfully exited parent may still have live children.
-            try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                # macOS may report EPERM for an already exited group; cleanup
-                # must not replace a previously established refusal.
-                pass
+            if worker_group:
+                if child.poll() is None:
+                    child.kill()
+            else:
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    # macOS may report EPERM for an already exited group.
+                    pass
             child.wait()
     return child.returncode, stdout.read_bytes(), stderr.read_bytes()
 
@@ -137,11 +147,20 @@ def prepare(bundle, executable, limits, *, deadline=None):
     return verified, Path(tool).resolve()
 
 
-def invoke(verified, executable, limits, *, commands=None, deadline=None):
+def invoke(
+    verified, executable, limits, *, commands=None, deadline=None,
+    private_root=None, worker_group=False, timings=None,
+):
     start = time.monotonic()
+    startup = [] if timings is not None else None
     deadline = min(deadline, start + limits.native_seconds) if deadline is not None else start + limits.native_seconds
-    with tempfile.TemporaryDirectory(prefix="gnd-souffle-") as directory:
+    directory_context = (
+        tempfile.TemporaryDirectory(prefix="gnd-souffle-")
+        if private_root is None else nullcontext(str(private_root))
+    )
+    with directory_context as directory:
         root = Path(directory)
+        root.mkdir(parents=True, exist_ok=True)
         bundle = root / "bundle"
         bundle.mkdir()
         for name, data in verified.files.items():
@@ -175,7 +194,8 @@ def invoke(verified, executable, limits, *, commands=None, deadline=None):
 
         same_executable()
         code, out, err = command(
-            [str(executable), "--version"], root, deadline, limits.native_output_bytes
+            [str(executable), "--version"], root, deadline, limits.native_output_bytes,
+            worker_group=worker_group, startup=startup,
         )
         same_executable()
         try:
@@ -214,7 +234,12 @@ def invoke(verified, executable, limits, *, commands=None, deadline=None):
             prior=len(out) + len(err),
             stdin=commands,
             output=output,
+            worker_group=worker_group, startup=startup,
         )
+        if timings is not None:
+            timings["process_launch"] = list(startup)
+            timings["process_launch_total"] = sum(startup)
+            timings["native_child_launches"] = len(startup)
         same_executable()
         tool["native_exit"] = code
         if code:
@@ -353,7 +378,11 @@ def extensions(verified, outputs, limits, *, strict_rows=False, deadline=None):
     return result
 
 
-def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS, deadline=None, strict_rows=False, timings=None):
+def run_souffle(
+    bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS,
+    deadline=None, strict_rows=False, timings=None, private_root=None,
+    worker_group=False,
+):
     result = {
         "version": 1,
         "kind": "souffle-run-result",
@@ -379,7 +408,11 @@ def run_souffle(bundle_path, *, executable="souffle", limits=DEFAULT_LIMITS, dea
             result.update(exit_code=verified.exit_code, reason=verified.reason)
             return result
         stage_start = time.monotonic()
-        outputs, _, identity, elapsed = invoke(verified, tool, limits, deadline=deadline)
+        outputs, _, identity, elapsed = invoke(
+            verified, tool, limits, deadline=deadline,
+            private_root=private_root, worker_group=worker_group,
+            timings=timings,
+        )
         if timings is not None:
             timings["execution"] = time.monotonic() - stage_start
         try:

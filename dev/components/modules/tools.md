@@ -409,8 +409,8 @@ Measure the private verified Soufflé bridge on the frozen prepared corpus.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run(scale, output, *, smoke) -> dict` | function | 41 | (no docstring) |
-| `main(argv)` | function | 230 | (no docstring) |
+| `run(scale, output, *, smoke) -> dict` | function | 53 | (no docstring) |
+| `main(argv)` | function | 287 | (no docstring) |
 
 ## tools.measure_transition_cost — `tools/measure_transition_cost.py`
 Components: unassigned

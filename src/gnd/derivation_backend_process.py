@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import json
 import multiprocessing
+import os
+import select
+import signal
+import tempfile
 import time
 
 from gnd import input_policy
@@ -20,7 +24,10 @@ _WORKER_REFUSALS = frozenset({
 })
 
 
-def _worker(connection, adapter, plan, documents):
+def _worker(connection, adapter, plan, documents, root, deadline):
+    if root is not None:
+        os.setsid()
+        adapter.configure_worker(root, deadline)
     failure = None
     answer = None
     try:
@@ -55,14 +62,43 @@ def _worker(connection, adapter, plan, documents):
         connection.close()
 
 
+def _receive(reader, end: float, backend: str) -> bytes:
+    """Read a complete multiprocessing frame within the request deadline."""
+    def exact(length: int) -> bytes:
+        chunks = []
+        while length:
+            remaining = end - time.monotonic()
+            if remaining <= 0 or not select.select([reader.fileno()], [], [], remaining)[0]:
+                raise BackendRefused(backend, "timeout")
+            part = os.read(reader.fileno(), min(length, 65536))
+            if not part:
+                raise BackendRefused(backend, "execution-failure")
+            chunks.append(part)
+            length -= len(part)
+        return b"".join(chunks)
+
+    length = int.from_bytes(exact(4), "big", signed=True)
+    if length < 0 or length > MAX_OUTPUT_BYTES:
+        raise BackendRefused(backend, "malformed-result")
+    return exact(length)
+
+
 def execute(adapter, plan, documents, backend: str, *, deadline: float | None = None):
     """Run compile, execute and close within one deadline; always reap the worker."""
     if deadline is None:
         deadline = DEADLINE_SECONDS
+    deadline = min(deadline, DEADLINE_SECONDS)
     context = multiprocessing.get_context("spawn")
     reader, writer = context.Pipe(duplex=False)
-    process = context.Process(target=_worker, args=(writer, adapter, plan, documents))
     end = time.monotonic() + deadline
+    private = (
+        tempfile.TemporaryDirectory(prefix="gnd-derivation-souffle-")
+        if getattr(adapter, "supervise_group", False) else None
+    )
+    root = private.name if private is not None else None
+    process = context.Process(
+        target=_worker, args=(writer, adapter, plan, documents, root, end)
+    )
     try:
         try:
             process.start()
@@ -70,16 +106,9 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
             raise BackendRefused(backend, "execution-failure") from None
         finally:
             writer.close()
-        if not reader.poll(max(0.0, end - time.monotonic())):
-            raise BackendRefused(backend, "timeout")
-        try:
-            encoded = reader.recv_bytes(maxlength=MAX_OUTPUT_BYTES)
-        except EOFError:
-            raise BackendRefused(backend, "execution-failure") from None
-        except (OSError, ValueError):
-            raise BackendRefused(backend, "malformed-result") from None
+        encoded = _receive(reader, end, backend)
         process.join(max(0.0, end - time.monotonic()))
-        if process.is_alive() or time.monotonic() > end:
+        if process.is_alive() or time.monotonic() >= end:
             raise BackendRefused(backend, "timeout")
         if process.exitcode != 0:
             raise BackendRefused(backend, "execution-failure")
@@ -94,17 +123,31 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
         if set(payload) != {"result"}:
             raise BackendRefused(backend, "malformed-result")
         result = validate_output(payload["result"], plan, backend)
-        if time.monotonic() > end:
+        if time.monotonic() >= end:
             raise BackendRefused(backend, "timeout")
         return result
     finally:
         reader.close()
-        if process.is_alive():
-            cleanup_end = time.monotonic() + CLEANUP_SECONDS
-            process.terminate()
-            process.join(max(0.0, CLEANUP_SECONDS / 2))
+        cleanup_end = time.monotonic() + CLEANUP_SECONDS
+        try:
+            if private is not None and process.pid is not None:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            if process.is_alive():
+                process.terminate()
+                process.join(max(0.0, CLEANUP_SECONDS / 2))
+            if private is not None and process.pid is not None:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             if process.is_alive():
                 process.kill()
                 process.join(max(0.0, cleanup_end - time.monotonic()))
-        if process.pid is not None:
-            process.join(0)
+            if process.pid is not None:
+                process.join(0)
+        finally:
+            if private is not None:
+                private.cleanup()

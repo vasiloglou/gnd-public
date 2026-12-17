@@ -8,7 +8,9 @@ Soufflé exporter. It is not registered as a public backend. The reserved
 The bridge retains the exact validated model and population bytes from a prepared
 snapshot. For a strict selection, it retains the original source identity and
 renders only the selected heads, their dependencies, and their base relations.
-It refuses a projection that drops an applicable guarded constraint. It writes
+It refuses a projection that drops any constraint crossing the selected
+boundary, retains selected constraints for the exporter's normal support rules,
+and rejects source bytes inconsistent with the retained plan. It writes
 the standard program and facts to a private exclusive bundle and verifies the
 full bundle before execution. Execution verifies the bundle again,
 checks the Soufflé 2.5, 64 bit tool identity, and decodes every selected relation
@@ -25,8 +27,9 @@ refuses work whose
 conservative join, count and recursive round bound exceeds 100,000 intermediate
 rows. It checks 100,000 returned cells and 8 MiB encoded output before returning
 a private payload; the shared result boundary checks them again. The prepared API defaults to 1,000 returned rows per request. Native
-execution uses the five second request budget with a shorter worker allowance
-for cleanup. Private bundle directories are removed on both success and failure.
+execution uses one five second monotonic request deadline, followed by a
+separate one second cleanup allowance. The parent terminates the Soufflé worker group, reaps its worker,
+and removes its private directory on success, refusal and timeout.
 
 The default smoke test uses an installed `souffle` on `PATH` when available and
 otherwise uses a fixed protocol tool, so default CI has no native dependency.
@@ -41,12 +44,28 @@ falls back to Python. The public registry remains reserved pending integrated
 qualification.
 
 The native measurement driver uses the frozen 200-question generator and
-independent expected answers. Run it with
-`uv run python tools/measure_souffle_derivations.py --scale small --out small.json`
-and then `--scale large --out large.json` on a host with Soufflé 2.5 64 bit.
+independent expected answers. On the measurement host with Soufflé 2.5 64 bit,
+the supplemental r5 scale-specific driver invocations were:
+
+```sh
+.venv/bin/python -m tools.measure_souffle_derivations --scale small --out r5-runtime/small.json
+.venv/bin/python -m tools.measure_souffle_derivations --scale large --out r5-runtime/large.json
+```
+
+Those commands describe historical runs; the repaired driver requires fresh
+measurements for the current source and records their identity in each report.
+
+Each complete run records the resolved executable's SHA-256 and version before
+and after its scale. A changed identity makes the report incomplete. Per-case
+private launch times measure the two direct `Popen` calls; they do not isolate
+engine initialization or public worker startup. The report records cumulative
+driver and direct-child RSS high-water marks. It cannot attribute a peak to
+one case or include native engine grandchildren of the public worker. Process
+counts are left unknown; the report names the expected private and public
+process topology without presenting it as an observed census.
 The small and large corpora have 6,200 and 620,000 asserted rows across 73
 types. The JSON report keeps every question in the denominator, records each
 fit or refusal, and pairs the 20 timed questions at five or three repeats.
 The bounded `test_benchmark` smoke covers six representative questions and
-labels the other 194 as omitted. Reported high water memory is cumulative
-process memory; no speed claim applies to refused or omitted questions.
+labels the other 194 as omitted. Timing medians cover only supported timed
+questions; no speed claim applies to refused or omitted questions.

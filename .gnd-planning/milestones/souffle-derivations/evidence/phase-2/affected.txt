@@ -1,0 +1,19 @@
+tests/test_checker_families.py
+tests/test_derivation_backend_api.py
+tests/test_development_scaffold.py
+tests/test_disclosure_mode.py
+tests/test_prepared_derivations.py
+tests/test_public_derivation_parity_tools.py
+tests/test_public_souffle_successors.py
+tests/test_pull_request_policy.py
+tests/test_souffle_derivations.py
+tests/test_souffle_integer_filters.py
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 37%]
+........................................................................ [ 50%]
+........................................................................ [ 62%]
+........................................................................ [ 75%]
+........................................................................ [ 87%]
+.......................................................................  [100%]
+575 passed, 69 deselected in 386.14s (0:06:26)

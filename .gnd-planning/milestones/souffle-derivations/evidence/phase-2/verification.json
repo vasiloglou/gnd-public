@@ -1,0 +1,52 @@
+[
+  {
+    "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+    "exit": 0,
+    "output": "9 passed, 26 deselected in 49.52s"
+  },
+  {
+    "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+    "exit": 0,
+    "output": "87 passed, 68 deselected in 159.07s (0:02:39)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+    "exit": 0,
+    "output": "78 passed in 32.02s"
+  },
+  {
+    "command": "uv run python scripts/test_affected.py",
+    "exit": 0,
+    "output": "575 passed, 69 deselected in 386.14s (0:06:26)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+    "exit": 0,
+    "output": "940 passed, 2 deselected in 789.01s (0:13:09)"
+  },
+  {
+    "command": "uv run ruff check",
+    "exit": 1,
+    "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base main --strict",
+    "exit": 0,
+    "output": "changed against origin/main (b6a9f88): 70 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py changed --base 7ea059b44240dca5058fb4bd860b8c50e9ed6bf9 --strict",
+    "exit": 0,
+    "output": "changed against 7ea059b44240dca5058fb4bd860b8c50e9ed6bf9 (7ea059b): 30 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+  },
+  {
+    "command": "python3 scripts/components_index.py --check --strict",
+    "exit": 0,
+    "output": "(no output)"
+  },
+  {
+    "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+    "exit": 0,
+    "output": "204 passed, 1 deselected in 276.43s (0:04:36)"
+  }
+]

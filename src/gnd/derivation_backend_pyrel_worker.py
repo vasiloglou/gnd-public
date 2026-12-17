@@ -5,7 +5,10 @@ import hashlib
 import importlib.metadata
 import json
 import sys
+import time
 from pathlib import Path
+
+MODULE_LOADED_NS = time.monotonic_ns()
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_CELLS = 100_000
@@ -65,7 +68,10 @@ def _cell(value, primitive):
     return value
 
 
-def run(request):
+def run(request, *, trace=None):
+    if trace is None:
+        def trace(_stage):
+            return None
     if not isinstance(request, dict) or set(request) != {
         "schema", "runtime", "source", "base", "heads", "work_bound", "digest"
     } or request["schema"] != 1:
@@ -82,12 +88,16 @@ def run(request):
         raise MissingRuntime from None
     if installed != RUNTIME:
         raise MissingRuntime
+    trace("runtime_checked")
     source = request["source"]
     if not isinstance(source, str) or len(source.encode("utf-8")) > 1024 * 1024:
         raise ValueError("program bound")
-    namespace = {}
+    namespace = {"__gnd_trace": trace}
     exec(compile(source, "<gnd-pyrel-projection>", "exec"), namespace)  # noqa: S102 -- private generated program
+    trace("program_compiled")
+    trace("program_build_started")
     result = namespace["build"](request)
+    trace("program_built")
     if not isinstance(result, dict) or set(result) != {
         head["id"] for head in request["heads"]
     }:
@@ -123,26 +133,51 @@ def run(request):
     }
 
 
+def _event(path, name):
+    if path is not None:
+        with path.open("a", encoding="ascii") as stream:
+            stream.write(name + "\n")
+
+
+def _timing(path, stage, *, timestamp_ns=None):
+    if path is not None:
+        record = {
+            "stage": stage,
+            "monotonic_ns": time.monotonic_ns() if timestamp_ns is None else timestamp_ns,
+        }
+        with path.open("a", encoding="ascii") as stream:
+            stream.write("timing:" + json.dumps(record, separators=(",", ":")) + "\n")
+
+
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in {3, 4}:
         return 2
+    event_path = Path(sys.argv[3]) if len(sys.argv) == 4 else None
+    _event(event_path, "worker_started")
+    _timing(event_path, "module_loaded", timestamp_ns=MODULE_LOADED_NS)
+    _timing(event_path, "main_started")
     try:
-        result = run(_read(Path(sys.argv[1])))
+        request = _read(Path(sys.argv[1]))
+        _event(event_path, "worker_input_read")
+        _timing(event_path, "input_read")
+        if event_path is None:
+            result = run(request)
+        else:
+            result = run(request, trace=lambda stage: _timing(event_path, stage))
         encoded = _encoded(result)
         if len(encoded) > MAX_BYTES:
             raise ResourceLimit
-        Path(sys.argv[2]).write_bytes(encoded)
     except ResourceLimit:
-        Path(sys.argv[2]).write_bytes(_encoded({"error": "resource-limit"}))
-        return 0
+        encoded = _encoded({"error": "resource-limit"})
     except MalformedResult:
-        Path(sys.argv[2]).write_bytes(_encoded({"error": "malformed-result"}))
-        return 0
+        encoded = _encoded({"error": "malformed-result"})
     except MissingRuntime:
-        Path(sys.argv[2]).write_bytes(_encoded({"error": "missing-runtime"}))
-        return 0
+        encoded = _encoded({"error": "missing-runtime"})
     except Exception:  # noqa: BLE001 -- child exposes only a safe exit status
         return 4
+    Path(sys.argv[2]).write_bytes(encoded)
+    _timing(event_path, "response_written")
+    _event(event_path, "worker_response_written")
     return 0
 
 

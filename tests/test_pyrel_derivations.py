@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -220,7 +221,7 @@ def test_wire_faults_refuse_without_fallback(tmp_path, monkeypatch, fault, reaso
     def fake_run(argv, directory, env, timeout):
         seen.append((argv, directory, env, timeout))
         if fault == "timeout":
-            return SimpleNamespace(status="timed-out", process_group_cleaned=True)
+            return SimpleNamespace(status="timed-out", spawned=True, process_group_cleaned=True)
         request = json.loads(Path(argv[-2]).read_text())
         response = _response(request)
         if fault == "extra-head":
@@ -249,7 +250,7 @@ def test_wire_faults_refuse_without_fallback(tmp_path, monkeypatch, fault, reaso
         Path(argv[-1]).write_bytes(raw)
         return SimpleNamespace(
             status="failed" if fault == "failed-exit" else "succeeded",
-            process_group_cleaned=True,
+            spawned=True, process_group_cleaned=True,
         )
 
     monkeypatch.setattr(backend, "_run_worker", fake_run)
@@ -482,6 +483,8 @@ def test_unproved_rule_forms_are_refused(change):
         rule["head"] = {"id": {"fn": "div", "args": [1, 2]}}
     clause = Clause("active", 0, ("positive",), rule, rule)
     changed = Plan(plan.heads, (Component(("active",), (clause,)),), plan.roles, plan.base)
+    if change != "aggregate":
+        assert not PyRelAdapter(sys.executable).supports("positive", clause)
     with pytest.raises(BackendRefused) as caught:
         compile_projection(changed, documents)
     assert caught.value.reason == "unsupported-feature"
@@ -650,6 +653,8 @@ def _fragment_pair(tmp_path, *, empty=False, edges=None):
         fact("blocked", [role("id")]),
         fact("link", [role("source"), role("target")]),
         fact("sample", [role("group"), role("id")]),
+        fact("count_sample", [role("group"), role("id")]),
+        fact("path", [role("id"), role("route")]),
         fact("worth", [role("id"), role("value", "integer")]),
         fact("edge", [role("start"), role("end")]),
         fact("selected", [role("dest")], {
@@ -672,9 +677,10 @@ def _fragment_pair(tmp_path, *, empty=False, edges=None):
             "head": {"id": "$x"},
         }),
         fact("tally", [role("group"), role("n", "integer")], {
-            "body": [atom("sample", group="$g", id="$i"),
+            "body": [atom("count_sample", group="$g", id="$i"),
+                     atom("path", id="$i", route="$route"),
                      atom("worth", id="$i", value="$v")],
-            "aggregate": {"fn": "count", "of": "$v", "over": ["$v"], "as": "$n"},
+            "aggregate": {"fn": "count", "of": "$v", "over": ["$i"], "as": "$n"},
             "where": [{"left": "$n", "operator": "=", "right": 2}],
             "head": {"group": "$g", "n": "$n"},
         }),
@@ -713,6 +719,10 @@ def _fragment_pair(tmp_path, *, empty=False, edges=None):
         "blocked": [{"id": "b"}],
         "link": [{"source": "a", "target": "x"}, {"source": "b", "target": "y"}],
         "sample": [{"group": "g", "id": name} for name in ("i1", "i2", "i3")],
+        "count_sample": [{"group": group, "id": name}
+                         for group, name in (("g", "i1"), ("g", "i2"), ("h", "i1"))],
+        "path": [{"id": name, "route": route}
+                 for name, route in (("i1", "p1"), ("i1", "p2"), ("i2", "p3"))],
         "worth": [{"id": name, "value": value}
                   for name, value in (("i1", 7), ("i2", 7), ("i3", 9))],
         "edge": [{"start": left, "end": right} for left, right in edges],
@@ -738,6 +748,54 @@ def _native_and_python(model, population, heads, monkeypatch):
     assert native["status"] == "ok", native
     assert native["extensions"] == reference["extensions"]
     return native["extensions"]
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("empty", [False, True], ids=["populated", "empty-typed"])
+def test_native_distinct_over_count_through_both_apis(tmp_path, monkeypatch, empty):
+    model, population = _fragment_pair(tmp_path, empty=empty)
+    source = json.loads(model.read_text())
+    facts = json.loads(population.read_text())["facts"]
+    if not empty:
+        proofs = [
+            (sample["group"], sample["id"], path["route"], worth["value"])
+            for sample in facts["count_sample"]
+            for path in facts["path"] if path["id"] == sample["id"]
+            for worth in facts["worth"] if worth["id"] == sample["id"]
+        ]
+        assert [proof for proof in proofs if proof[0] == "g"] == [
+            ("g", "i1", "p1", 7), ("g", "i1", "p2", 7), ("g", "i2", "p3", 7),
+        ]
+        assert [proof for proof in proofs if proof[0] == "h"] == [
+            ("h", "i1", "p1", 7), ("h", "i1", "p2", 7),
+        ]
+    rule = next(fact["derivation_rule"] for fact in source["fact_types"]
+                if fact["id"] == "tally")
+    base = {
+        name: _TypedRelation(name, roles, tuple(
+            tuple(row[role] for role, _ in roles) for row in facts[name]
+        ))
+        for name, roles in {
+            "count_sample": (("group", "String"), ("id", "String")),
+            "path": (("id", "String"), ("route", "String")),
+            "worth": (("id", "String"), ("value", "Integer")),
+        }.items()
+    }
+    plan = Plan(
+        ("tally",),
+        (Component(("tally",), (Clause("tally", 0, ("positive", "aggregate", "filter"),
+                                      rule, rule),)),),
+        {"tally": (("group", "String"), ("n", "Integer"))}, base,
+    )
+    projection = compile_projection(plan, {"model": model.read_bytes()})
+    expected_rows = [] if empty else [["g", 2]]
+    assert execute_projection(projection, plan, interpreter=NATIVE)["relations"] == {
+        "tally": expected_rows,
+    }
+    assert _native_and_python(model, population, ["tally"], monkeypatch) == [{
+        "fact_type": "tally", "status": "complete",
+        "rows": [] if empty else [{"group": "g", "n": 2}],
+    }]
 
 
 @pytest.mark.derivation_oracle
@@ -792,6 +850,50 @@ def test_native_linear_transitive_closure(tmp_path, monkeypatch, extra, expected
 
 
 @pytest.mark.derivation_oracle
+@pytest.mark.parametrize("direction,renamed", [
+    ("right", False), ("left", True), ("right", True),
+], ids=["right-linear", "renamed-left-linear", "renamed-right-linear"])
+def test_native_equivalent_linear_closures(tmp_path, monkeypatch, direction, renamed):
+    model, population = _fragment_pair(
+        tmp_path, edges=[("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")]
+    )
+    document = json.loads(model.read_text())
+    rule = next(fact["derivation_rule"] for fact in document["fact_types"]
+                if fact["id"] == "reach")
+    if renamed:
+        rule["clauses"][0] = {
+            "body": [{"fact_type": "edge", "bind": {"start": "$x", "end": "$y"}}],
+            "head": {"origin": "$x", "destination": "$y"},
+        }
+    if direction == "right":
+        atoms = [
+            {"fact_type": "reach", "bind": {"origin": "$a", "destination": "$m"}},
+            {"fact_type": "edge", "bind": {"start": "$m", "end": "$z"}},
+        ]
+    else:
+        atoms = [
+            {"fact_type": "edge", "bind": {"start": "$a", "end": "$m"}},
+            {"fact_type": "reach", "bind": {"origin": "$m", "destination": "$z"}},
+        ]
+    rule["clauses"][1] = {
+        "body": atoms, "head": {"origin": "$a", "destination": "$z"},
+    }
+    model.write_text(json.dumps(document))
+    adapter = PyRelAdapter(NATIVE)
+    for index, clause in enumerate(rule["clauses"]):
+        assert adapter.supports("recursive", Clause("reach", index, ("recursive",), clause, rule))
+    actual = _native_and_python(model, population, ["reach"], monkeypatch)
+    assert actual == [{
+        "fact_type": "reach", "status": "complete",
+        "rows": [
+            {"origin": start, "destination": end}
+            for start, ends in (("a", "bcde"), ("b", "cde"), ("c", "de"), ("d", "e"))
+            for end in ends
+        ],
+    }]
+
+
+@pytest.mark.derivation_oracle
 def test_native_empty_recursive_relation(tmp_path, monkeypatch):
     model, population = _fragment_pair(tmp_path, empty=True)
     assert _native_and_python(model, population, ["reach"], monkeypatch) == [
@@ -814,6 +916,7 @@ def test_recursive_admission_refuses_nonlinear_and_negative():
         source = {"clauses": [direct, extension]}
         clauses = tuple(Clause("active", index, ("positive", "recursive"),
                                item, source) for index, item in enumerate(source["clauses"]))
+        assert not PyRelAdapter(sys.executable).supports("recursive", clauses[1])
         changed = Plan(plan.heads, (Component(("active",), clauses),), plan.roles, plan.base)
         with pytest.raises(BackendRefused, match="unsupported-feature"):
             compile_projection(changed, documents)
@@ -891,16 +994,22 @@ def test_benchmark(tmp_path, monkeypatch, capsys):
     monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
     samples = []
     for launch in range(2):
+        started = time.monotonic()
         with api.prepare_derivations(
             model_path, population_path, backend="pyrel"
         ) as snapshot:
-            started = time.monotonic()
+            prepared = time.monotonic()
             result = snapshot.evaluate_result(fact_types=[head])
-            elapsed = time.monotonic() - started
+        finished = time.monotonic()
         assert result["status"] == "ok", result
         corpus.compare(result["extensions"], [head], expected)
-        assert elapsed < 5
-        samples.append({"launch": launch + 1, "seconds": elapsed})
+        sample = {
+            "launch": launch + 1, "total_seconds": finished - started,
+            "preparation_seconds": prepared - started,
+            "evaluation_and_cleanup_seconds": finished - prepared,
+        }
+        samples.append(sample)
+        assert sample["total_seconds"] < 5, samples
     with capsys.disabled():
         print(json.dumps({"case": head, "rows": 6200, "samples": samples}))
 
@@ -986,6 +1095,41 @@ def test_integer_interval_operations_and_overflow():
             _term_interval({"fn": fn, "args": [SIGNED_MIN]}, {})
 
 
+@pytest.mark.parametrize("change", ["domain-aggregate", "unsupported-recursion"])
+def test_static_refusal_precedes_controller_start(tmp_path, monkeypatch, change):
+    if change == "domain-aggregate":
+        from tools import measure_prepared_derivations as corpus
+
+        head = corpus.head_name("aggregate", 0)
+        model = tmp_path / "model.orm.json"
+        population = tmp_path / "population.json"
+        model.write_bytes(corpus.encoded(corpus.model_document([head])))
+        population.write_bytes(corpus.encoded(corpus.population_document(6200)))
+        max_input_bytes = corpus.MAX_BYTES
+    else:
+        model, population = _fragment_pair(tmp_path)
+        document = json.loads(model.read_text())
+        reach = next(fact for fact in document["fact_types"] if fact["id"] == "reach")
+        extension = reach["derivation_rule"]["clauses"][1]
+        # Every head variable remains bound, but this is not a path extension.
+        extension["body"][1]["bind"] = {"origin": "$a", "destination": "$z"}
+        model.write_text(json.dumps(document))
+        head = "reach"
+        max_input_bytes = None
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
+    monkeypatch.setattr(
+        "gnd.derivation_backend_process.execute",
+        lambda *_args, **_kwargs: pytest.fail("controller launched"),
+    )
+    with api.prepare_derivations(
+        model, population, backend="pyrel", max_input_bytes=max_input_bytes,
+    ) as snapshot:
+        assert snapshot.evaluate_result(fact_types=[head]) == {
+            "backend": "pyrel", "status": "refused",
+            "reason": "unsupported-feature", "extensions": [],
+        }
+
+
 def test_recursive_atom_order_and_preflight():
     roles = {"reach": (("origin", "String"), ("destination", "String"))}
     base = {"edge": _TypedRelation(
@@ -1017,17 +1161,179 @@ def test_worker_resource_refusal_transport(tmp_path, monkeypatch):
     request = tmp_path / "request.json"
     response = tmp_path / "response.json"
     request.write_text("{}")
-    def refuse(_request):
+    def refuse(_request, *, trace=None):
         raise worker.ResourceLimit
 
     monkeypatch.setattr(worker, "run", refuse)
-    monkeypatch.setattr(sys, "argv", ["worker", str(request), str(response)])
+    events = tmp_path / "events.log"
+    monkeypatch.setattr(
+        sys, "argv", ["worker", str(request), str(response), str(events)],
+    )
     assert worker.main() == 0
     assert json.loads(response.read_text()) == {"error": "resource-limit"}
+    lines = events.read_text().splitlines()
+    assert [line for line in lines if not line.startswith("timing:")] == [
+        "worker_started", "worker_input_read", "worker_response_written",
+    ]
+    assert [json.loads(line.removeprefix("timing:"))["stage"]
+            for line in lines if line.startswith("timing:")] == [
+        "module_loaded", "main_started", "input_read", "response_written",
+    ]
+
+
+def test_worker_trace_keeps_build_milestones_and_typed_rows(monkeypatch):
+    monkeypatch.setattr(
+        worker.importlib.metadata, "version", lambda name: worker.RUNTIME[name],
+    )
+    plan, documents = _manual_plan()
+    source = compile_projection(plan, documents).source
+    milestones = [
+        "model_created", "relations_declared", "base_staged",
+        "rules_defined", "selection_started", "selection_completed",
+    ]
+    assert [source.index(f"__gnd_trace({stage!r})") for stage in milestones] == sorted(
+        source.index(f"__gnd_trace({stage!r})") for stage in milestones
+    )
+    request = {
+        "schema": 1, "runtime": worker.RUNTIME,
+        "source": (
+            "def build(payload):\n"
+            "    __gnd_trace('selection_started')\n"
+            "    __gnd_trace('selection_completed')\n"
+            "    return {'h': [(1,)]}\n"
+        ),
+        "base": {}, "heads": [{"id": "h", "roles": [["n", "Integer"]]}],
+        "work_bound": 1,
+    }
+    request["digest"] = hashlib.sha256(worker._encoded(request)).hexdigest()
+    stages = []
+    result = worker.run(request, trace=stages.append)
+    assert result["heads"][0]["rows"] == [[1]]
+    assert stages == [
+        "runtime_checked", "program_compiled", "program_build_started",
+        "selection_started", "selection_completed", "program_built",
+    ]
+
+
+def test_measurement_driver_invocation_forms():
+    from tools import measure_prepared_derivations as corpus
+    from tools import measure_pyrel_derivations as measurement
+
+    assert measurement.corpus is corpus
+    for invocation in (
+        [str(ROOT / "tools/measure_pyrel_derivations.py")],
+        ["-m", "tools.measure_pyrel_derivations"],
+    ):
+        completed = subprocess.run(
+            [sys.executable, "-B", *invocation, "--help"],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        assert completed.returncode == 0, completed.stderr
+        assert "--scale" in completed.stdout
+
+
+def test_measurement_timeline_keeps_incomplete_attempts(tmp_path):
+    from tools import measure_pyrel_derivations as measurement
+
+    events = tmp_path / "events.log"
+    events.write_text(
+        'worker_launch_attempt\n'
+        'timing:{"stage":"controller_launch","monotonic_ns":100}\n'
+        'worker_started\n'
+        'timing:{"stage":"module_loaded","monotonic_ns":150}\n'
+        'timing:{"stage":"selection_started","monotonic_ns":200}\n'
+        'worker_returned_timed-out\n'
+        'timing:{"stage":"controller_return","monotonic_ns":300}\n'
+    )
+    assert measurement._observed_events(events) == {
+        "worker_launch_attempt": 1, "worker_started": 1,
+        "worker_returned_timed-out": 1,
+    }
+    assert measurement._observed_timeline(events) == [
+        {"stage": "controller_launch", "monotonic_ns": 100},
+        {"stage": "module_loaded", "monotonic_ns": 150},
+        {"stage": "selection_started", "monotonic_ns": 200},
+        {"stage": "controller_return", "monotonic_ns": 300},
+    ]
+    events.write_text('timing:{"stage":"unknown","monotonic_ns":1}\n')
+    with pytest.raises(AssertionError, match="invalid worker timing event"):
+        measurement._observed_timeline(events)
+
+
+def test_measurement_event_counts_include_refused_attempts(tmp_path):
+    from tools import measure_prepared_derivations as corpus
+    from tools import measure_pyrel_derivations as measurement
+
+    assert measurement.corpus is corpus
+
+    events = tmp_path / "events.log"
+    events.write_text(
+        "worker_request_written\nworker_launch_attempt\n"
+        "worker_returned_timed-out\nworker_request_written\n"
+        "worker_launch_attempt\nworker_returned_succeeded\nworker_started\n"
+        "worker_output_read\n"
+    )
+    assert measurement._observed_events(events) == {
+        "worker_request_written": 2,
+        "worker_launch_attempt": 2,
+        "worker_returned_timed-out": 1,
+        "worker_returned_succeeded": 1,
+        "worker_started": 1,
+        "worker_output_read": 1,
+    }
+
+
+def test_worker_lifecycle_events_on_refusals(tmp_path, monkeypatch):
+    plan, documents = _manual_plan()
+    projection = compile_projection(plan, documents)
+    events = tmp_path / "worker-events.log"
+    outcomes = (
+        SimpleNamespace(status="timed-out", spawned=True, process_group_cleaned=True),
+        SimpleNamespace(status="spawn-failed", spawned=False, process_group_cleaned=True),
+    )
+    for outcome in outcomes:
+        monkeypatch.setattr(backend, "_run_worker", lambda *_args, result=outcome: result)
+        with pytest.raises(BackendRefused):
+            execute_projection(
+                projection, plan, interpreter=sys.executable, event_path=str(events),
+            )
+    lines = events.read_text().splitlines()
+    assert [line for line in lines if not line.startswith("timing:")] == [
+        "worker_request_written", "worker_launch_attempt",
+        "worker_returned_timed-out",
+        "worker_request_written", "worker_launch_attempt",
+        "worker_returned_spawn-failed",
+    ]
+    assert [json.loads(line.removeprefix("timing:"))["stage"]
+            for line in lines if line.startswith("timing:")] == [
+        "controller_launch", "controller_return",
+        "controller_launch", "controller_return",
+    ]
+
+
+def test_controller_start_counts_success_and_failure(tmp_path):
+    from tools import measure_pyrel_derivations as measurement
+
+    counts = {
+        "controller_launch_attempts": 0,
+        "controller_launches": 0,
+        "controller_input_transfers": 0,
+    }
+    measurement._counted_controller_start(None, lambda _process: None, counts)
+
+    def failed(_process):
+        raise OSError("spawn failed")
+
+    with pytest.raises(OSError, match="spawn failed"):
+        measurement._counted_controller_start(None, failed, counts)
+    assert counts == {
+        "controller_launch_attempts": 2,
+        "controller_launches": 1,
+        "controller_input_transfers": 1,
+    }
 
 
 def test_measurement_reference_groups_and_error_path(tmp_path, monkeypatch, capsys):
-    monkeypatch.syspath_prepend(str(ROOT / "tools"))
     from tools import measure_pyrel_derivations as measurement
 
     heads = [f"h{index}" for index in range(200)]

@@ -52,12 +52,83 @@ def _json_bytes(value: Any) -> bytes:
     ).encode("utf-8")
 
 
+def _record_event(path: str | None, event: str) -> None:
+    """Append a fixed lifecycle event only during an explicit measurement."""
+    if path is not None:
+        with Path(path).open("a", encoding="ascii") as stream:
+            stream.write(event + "\n")
+
+
+def _record_timing(path: str | None, stage: str) -> None:
+    """Share the host monotonic clock with the isolated worker's trace."""
+    if path is not None:
+        record = {"stage": stage, "monotonic_ns": time.monotonic_ns()}
+        with Path(path).open("a", encoding="ascii") as stream:
+            stream.write("timing:" + json.dumps(record, separators=(",", ":")) + "\n")
+
+
 @dataclass(frozen=True)
 class Projection:
     source: str
     base: dict[str, list[list[Any]]]
     heads: list[dict[str, Any]]
     work_bound: int
+
+
+def _recursive_shape(source_rule, head, *, head_roles=None, edge_roles=None) -> str:
+    """Check the two-clause path shape using each clause's own bindings."""
+    selected = pyrel_rules.normalize_derivation_clauses(source_rule)
+    if len(selected) != 2 or any(
+        part.get("where") or part.get("negate") or part.get("aggregate")
+        for part in selected
+    ):
+        _refuse("unsupported-feature")
+    direct = [part for part in selected if len(part["body"]) == 1]
+    extension = [part for part in selected if len(part["body"]) == 2]
+    if len(direct) != 1 or len(extension) != 1:
+        _refuse("unsupported-feature")
+    edge_atom = direct[0]["body"][0]
+    edge = edge_atom["fact_type"]
+    if edge == head:
+        _refuse("unsupported-feature")
+    head_roles = tuple(head_roles or direct[0]["head"])
+    edge_roles = tuple(edge_roles or edge_atom["bind"])
+    if (len(head_roles) != 2 or len(edge_roles) != 2
+            or set(direct[0]["head"]) != set(head_roles)
+            or set(extension[0]["head"]) != set(head_roles)
+            or set(edge_atom["bind"]) != set(edge_roles)):
+        _refuse("unsupported-feature")
+
+    def arguments(atom, roles):
+        if set(atom["bind"]) != set(roles):
+            _refuse("unsupported-feature")
+        return tuple(atom["bind"][role] for role in roles)
+
+    def output(part):
+        return tuple(part["head"][role] for role in head_roles)
+
+    first, last = output(direct[0])
+    if (not all(isinstance(value, str) and value.startswith("$")
+                for value in (first, last))
+            or first == last or arguments(edge_atom, edge_roles) != (first, last)):
+        _refuse("unsupported-feature")
+    atoms = extension[0]["body"]
+    if sorted(atom["fact_type"] for atom in atoms) != sorted((edge, head)):
+        _refuse("unsupported-feature")
+    extension_first, extension_last = output(extension[0])
+    if (not all(isinstance(value, str) and value.startswith("$")
+                for value in (extension_first, extension_last))
+            or extension_first == extension_last):
+        _refuse("unsupported-feature")
+    edge_args = arguments(next(atom for atom in atoms if atom["fact_type"] == edge), edge_roles)
+    reach_args = arguments(next(atom for atom in atoms if atom["fact_type"] == head), head_roles)
+    middle = edge_args[1] if edge_args[0] == extension_first else reach_args[1]
+    if middle in (extension_first, extension_last) or not (
+        (edge_args == (extension_first, middle) and reach_args == (middle, extension_last))
+        or (reach_args == (extension_first, middle) and edge_args == (middle, extension_last))
+    ):
+        _refuse("unsupported-feature")
+    return edge
 
 
 def _recursive_edge(component, plan: Plan) -> str:
@@ -67,50 +138,28 @@ def _recursive_edge(component, plan: Plan) -> str:
     head = component.heads[0]
     if head not in plan.roles or len(plan.roles[head]) != 2:
         _refuse("unsupported-feature")
-    selected = [
-        pyrel_rules.normalize_derivation_clauses(clause.source_rule)[clause.index]
-        for clause in component.clauses
-    ]
-    if any(clause.head != head or rule.get("where") or rule.get("negate")
-           or rule.get("aggregate") for clause, rule in zip(component.clauses, selected)):
+    if any(clause.head != head or clause.source_rule != component.clauses[0].source_rule
+           for clause in component.clauses):
         _refuse("unsupported-feature")
-    direct = [rule for rule in selected if len(rule["body"]) == 1]
-    extension = [rule for rule in selected if len(rule["body"]) == 2]
-    if len(direct) != 1 or len(extension) != 1:
+    head_roles = plan.roles[head]
+    source = component.clauses[0].source_rule
+    selected = pyrel_rules.normalize_derivation_clauses(source)
+    direct = next((part for part in selected if len(part["body"]) == 1), None)
+    if direct is None:
         _refuse("unsupported-feature")
-    edge = direct[0]["body"][0]["fact_type"]
-    if edge not in plan.base or edge == head:
+    edge = direct["body"][0]["fact_type"]
+    if edge not in plan.base:
         _refuse("unsupported-feature")
     edge_roles = plan.base[edge].roles
-    head_roles = plan.roles[head]
-    if (len(edge_roles) != 2 or
-            tuple(kind for _, kind in edge_roles) != tuple(kind for _, kind in head_roles) or
-            head_roles[0][1] != head_roles[1][1]):
+    if (len(edge_roles) != 2
+            or tuple(kind for _, kind in edge_roles) != tuple(kind for _, kind in head_roles)
+            or head_roles[0][1] != head_roles[1][1]):
         _refuse("unsupported-feature")
-
-    def arguments(atom):
-        roles = head_roles if atom["fact_type"] == head else edge_roles
-        return tuple(atom["bind"][role] for role, _ in roles)
-
-    def output(rule):
-        return tuple(rule["head"][role] for role, _ in head_roles)
-
-    first, last = output(direct[0])
-    if (not all(isinstance(value, str) and value.startswith("$") for value in (first, last))
-            or first == last or arguments(direct[0]["body"][0]) != (first, last)):
-        _refuse("unsupported-feature")
-    atoms = extension[0]["body"]
-    if sorted(atom["fact_type"] for atom in atoms) != sorted((edge, head)):
-        _refuse("unsupported-feature")
-    if output(extension[0]) != (first, last):
-        _refuse("unsupported-feature")
-    edge_atom = next(atom for atom in atoms if atom["fact_type"] == edge)
-    reach_atom = next(atom for atom in atoms if atom["fact_type"] == head)
-    left, right = arguments(edge_atom), arguments(reach_atom)
-    middle = left[1]
-    if middle in (first, last) or left != (first, middle) or right != (middle, last):
-        _refuse("unsupported-feature")
-    return edge
+    return _recursive_shape(
+        source, head,
+        head_roles=tuple(role for role, _ in head_roles),
+        edge_roles=tuple(role for role, _ in edge_roles),
+    )
 
 
 def _work_bound(plan: Plan) -> tuple[int, dict[str, int]]:
@@ -286,7 +335,7 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             }
         internal = {
             "__gnd_model", "__gnd_result", "__gnd_vars", "__gnd_frame",
-            "__gnd_config", "payload",
+            "__gnd_config", "__gnd_trace", "payload",
         }
         if internal.intersection(names.relations.values()):
             _refuse("unsupported-feature")
@@ -301,6 +350,7 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             "        default_connection='local', deployment={'schema': 'gnd_projection', 'auto_deploy': True})",
             "    __gnd_model = Model('gnd_projection', config=__gnd_config)",
             "    m = __gnd_model",
+            "    __gnd_trace('model_created')",
         ]
         for name in sorted(required):
             fields = ", ".join(
@@ -319,6 +369,7 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
                 f"    {names.relation(head + '_derived')} = m.Relationship("
                 f"fields=[{fields}], short_name={names.relation(head + '_derived')!r})"
             )
+        lines.append("    __gnd_trace('relations_declared')")
         for name, relation in plan.base.items():
             roles = tuple(role for role, _ in relation.roles)
             lines.append(f"    if payload['base'][{name!r}]:")
@@ -327,6 +378,7 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             )
             if len(roles) != len(set(roles)):
                 _refuse("unsupported-feature")
+        lines.append("    __gnd_trace('base_staged')")
         for component in plan.components:
             recursive = any("recursive" in clause.kinds for clause in component.clauses)
             edge = _recursive_edge(component, plan) if recursive else None
@@ -357,7 +409,11 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
                 }
             else:
                 ranges[component.heads[0]] = head_ranges
-        lines.append("    __gnd_result = {}")
+        lines.extend([
+            "    __gnd_trace('rules_defined')",
+            "    __gnd_result = {}",
+            "    __gnd_trace('selection_started')",
+        ])
         for head in plan.heads:
             refs = ", ".join(
                 f"{model.role_type(head, role)}.ref()" for role, _ in plan.roles[head]
@@ -367,7 +423,10 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
                 f"    __gnd_frame = m.where({names.relation(head + '_derived')}(*__gnd_vars)).select(*__gnd_vars).to_df()",
                 f"    __gnd_result[{head!r}] = list(__gnd_frame.itertuples(index=False, name=None))",
             ])
-        lines.append("    return __gnd_result")
+        lines.extend([
+            "    __gnd_trace('selection_completed')",
+            "    return __gnd_result",
+        ])
         if any("\n" in line or "\r" in line for line in lines):
             _refuse("unsupported-feature")
         source = "\n".join(lines) + "\n"
@@ -420,7 +479,7 @@ def _run_worker(argv: tuple[str, ...], directory: str, env: dict[str, str], time
 
 def execute_projection(
     program: Projection, snapshot: Plan, *, interpreter: str | os.PathLike[str],
-    limits=None,
+    limits=None, event_path: str | None = None,
 ) -> dict[str, Any]:
     """Run one isolated interpreter; validate the complete bounded wire result."""
     del limits
@@ -446,6 +505,7 @@ def execute_projection(
         root = Path(directory)
         input_path, output_path = root / "input.json", root / "output.json"
         input_path.write_bytes(wire)
+        _record_event(event_path, "worker_request_written")
         env = {
             "PATH": os.defpath,
             "HOME": directory,
@@ -455,10 +515,14 @@ def execute_projection(
         remaining = DEADLINE_SECONDS - (time.monotonic() - start)
         if remaining <= 0:
             _refuse("timeout")
-        run = _run_worker(
-            (str(path), "-I", str(WORKER), str(input_path), str(output_path)),
-            directory, env, remaining,
-        )
+        worker_argv = (str(path), "-I", str(WORKER), str(input_path), str(output_path))
+        if event_path is not None:
+            worker_argv += (event_path,)
+        _record_event(event_path, "worker_launch_attempt")
+        _record_timing(event_path, "controller_launch")
+        run = _run_worker(worker_argv, directory, env, remaining)
+        _record_timing(event_path, "controller_return")
+        _record_event(event_path, "worker_returned_" + run.status)
         if run.status == "timed-out":
             _refuse("timeout")
         if run.status == "spawn-failed":
@@ -468,6 +532,7 @@ def execute_projection(
         try:
             with output_path.open("rb") as stream:
                 raw = stream.read(MAX_OUTPUT_BYTES + 1)
+            _record_event(event_path, "worker_output_read")
         except OSError:
             _refuse("malformed-result")
         if len(raw) > MAX_OUTPUT_BYTES:
@@ -515,11 +580,55 @@ def execute_projection(
         return result
 
 
+def _supported_term(term) -> bool:
+    """Match the exact expression forms accepted by the projection emitter."""
+    if isinstance(term, dict):
+        fn = term.get("fn")
+        args = term.get("args")
+        arity = {"add": (2, None), "sub": (2, 2), "mul": (2, 2),
+                 "neg": (1, 1), "abs": (1, 1)}.get(fn)
+        return (arity is not None and isinstance(args, list)
+                and len(args) >= arity[0]
+                and (arity[1] is None or len(args) == arity[1])
+                and all(_supported_term(arg) for arg in args))
+    return isinstance(term, str) or type(term) in {int, bool}
+
+
+def _preflight_clause(selected) -> None:
+    """Reject unsupported source syntax before controller startup."""
+    _admit_rule_values(selected)
+    bound = {
+        value for atom in selected["body"] for value in atom["bind"].values()
+        if isinstance(value, str) and value.startswith("$")
+    }
+    aggregate = selected.get("aggregate")
+    if aggregate:
+        operand = aggregate.get("of")
+        over = aggregate.get("over")
+        if (aggregate.get("fn") not in {"count", "sum", "min", "max"}
+                or "domain" in aggregate
+                or not isinstance(operand, str) or operand not in bound
+                or not isinstance(over, list) or any(value not in bound for value in over)
+                or not isinstance(aggregate.get("as"), str)
+                or not aggregate["as"].startswith("$")):
+            _refuse("unsupported-feature")
+    if not all(_supported_term(term) for term in selected["head"].values()):
+        _refuse("unsupported-feature")
+    for comparison in selected["where"]:
+        if (comparison["operator"] not in pyrel_rules._PYOP
+                or not _supported_term(comparison["left"])
+                or not _supported_term(comparison["right"])):
+            _refuse("unsupported-feature")
+
+
 class PyRelAdapter:
     """Opt-in adapter for the existing private registry."""
 
-    def __init__(self, interpreter: str | os.PathLike[str]):
+    def __init__(
+        self, interpreter: str | os.PathLike[str], *, event_path: str | None = None,
+    ):
         self.interpreter = str(interpreter)
+        self.event_path = event_path
         self._plan: Plan | None = None
 
     def runtime_available(self) -> bool:
@@ -528,29 +637,15 @@ class PyRelAdapter:
     def supports(self, kind: str, clause) -> bool:
         if kind not in {"positive", "negation", "filter", "aggregate", "recursive"}:
             return False
-        normalized = pyrel_rules.normalize_derivation_clauses(clause.source_rule)
-        selected = normalized[clause.index]
-        if kind == "recursive":
-            if len(normalized) != 2 or any(
-                part.get("negate") or part.get("where") or part.get("aggregate")
-                for part in normalized
-            ):
-                return False
-            direct = [part for part in normalized if len(part["body"]) == 1]
-            extension = [part for part in normalized if len(part["body"]) == 2]
-            if len(direct) != 1 or len(extension) != 1:
-                return False
-            head = clause.head
-            edge = direct[0]["body"][0]["fact_type"]
-            return (
-                edge != head
-                and len(direct[0]["head"]) == len(extension[0]["head"]) == 2
-                and set(direct[0]["head"]) == set(extension[0]["head"])
-                and sorted(atom["fact_type"] for atom in extension[0]["body"])
-                == sorted((edge, head))
-            )
-        aggregate = selected.get("aggregate")
-        return not aggregate or aggregate.get("fn") in {"count", "sum", "min", "max"}
+        try:
+            normalized = pyrel_rules.normalize_derivation_clauses(clause.source_rule)
+            selected = normalized[clause.index]
+            _preflight_clause(selected)
+            if kind == "recursive":
+                _recursive_shape(clause.source_rule, clause.head)
+        except (BackendRefused, ExportInputError, KeyError, TypeError, ValueError, IndexError):
+            return False
+        return True
 
     def compile(self, plan: Plan, documents: dict[str, bytes]) -> Projection:
         self._plan = plan
@@ -560,7 +655,10 @@ class PyRelAdapter:
         del base
         if self._plan is None:
             _refuse("execution-failure")
-        return execute_projection(program, self._plan, interpreter=self.interpreter)
+        return execute_projection(
+            program, self._plan, interpreter=self.interpreter,
+            event_path=self.event_path,
+        )
 
     def close(self) -> None:
         self._plan = None

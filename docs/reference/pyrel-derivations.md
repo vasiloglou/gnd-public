@@ -43,28 +43,60 @@ Set up the optional runtime from the pinned project environment in
 uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short
 ```
 
-The default native selection includes a bounded two-launch benchmark sample.
-The explicit measurement driver uses the frozen
+The native selection includes a two-launch, 6,200-row, single-head smoke
+benchmark. Run that exact control with:
+
+```sh
+uv run pytest -q -s -m derivation_oracle tests/test_pyrel_derivations.py::test_benchmark --tb=short
+```
+
+The separate measurement driver uses the frozen
 `tools/measure_prepared_derivations.py` generator and independent hand answers.
-It records all 200 ordered heads, including each refusal, at 6,200 and 620,000
-asserted rows. The Python reference uses one preparation and ordered requests
-of at most 64 heads. Run the large scale on beast-3:
+It records all 200 ordered heads, including every refusal, at 6,200 and
+620,000 asserted rows. The Python reference uses one preparation and ordered
+requests of at most 64 heads. Run both scales on beast-3 with:
 
 ```sh
 uv run python tools/measure_pyrel_derivations.py --scale both --out pyrel-measure.json
 ```
 
 The driver writes one JSON file per scale with source and population digests,
-supported and refused case IDs, paired Python/PyRel samples (five small, three
-large), first classification launches, process and staging counts, deadline
-misses and peak-memory labels. The first comparable fresh PyRel launch and later samples
-use the same selected heads and preparation path. The first coverage result and first supported or timed out coverage attempt are recorded separately. A missed deadline leaves the
-report incomplete and retains the case ID. Public evaluation calls and completed
-batches are counted at the call site; the two processes, two transfers, one
-program creation, staging, engine initialization and compute invocation per
-completed batch are structural contract counts, labeled separately in
-`structural_counts`. Timing includes preparation and cleanup. Internal engine
-startup and compute durations are combined in the evaluation time; the driver
-does not infer their individual durations. PyRel and direct DuckDB SQL share a storage engine and
-are not independent corroborating engines. Standalone Ossie export keeps its
+all 200 ordered coverage heads and refusal reasons, paired Python/PyRel samples
+(five small, three large), first launch, deadline misses and peak-memory labels.
+It also accepts module invocation with
+`uv run python -m tools.measure_pyrel_derivations`.
+It statically classifies the 20 timed heads before any native launch. The first
+comparable 15-head batch runs before the coverage sweep; each later batch starts
+a fresh controller and worker. Every sample reports end-to-end, preparation and
+evaluation with cleanup time. A missed five-second total or evaluation deadline
+leaves the report incomplete; failed attempts remain in `native_attempts`.
+Snapshot preparation is outside the enforced controller timer, although its
+cost is included in each reported total. A supported batch that exceeds five
+seconds end to end, including the first fresh call, fails the plan's timing
+qualification. Heavy host contention can also cause a required success to time
+out; a passing run elsewhere does not erase that failure.
+The current C4 corpus has 30 domain-count aggregate heads per scale; all are
+unsupported by this private adapter and remain in the coverage denominator.
+Two high-fanout join heads are refused by a plan-dependent resource bound after
+controller startup; their launches and handoffs remain counted.
+
+`observed_counts` records successful controller starts and their spawn
+input handoffs, plus worker request writes and launch attempts from the controller,
+actual worker starts, input reads and response writes from the worker,
+and returned statuses and output reads from the controller. It includes refused attempts.
+`observed_counts.timeline` retains monotonic clock timestamps for controller
+launch and return, worker module load and main entry, input read, runtime check,
+program compile, build start, model creation, relation declaration, base staging,
+rule definition, selection start and completion, program return and response
+write. Subtract adjacent timestamps within one launch to locate cost. The
+interval from controller launch to worker module load includes process creation,
+Python startup and worker imports. These milestones are appended as they occur,
+so a timed-out
+worker can leave a partial trace. Timestamped tracing runs only for explicit
+measurement. `structural_estimates` gives nominal process, handoff, build,
+staging and selected-head-query counts for completed batches; it does not
+measure PyRel's internal copies or work on incomplete attempts. The event log
+cannot distinguish a worker launch from an interrupted attempt without a
+returned status. PyRel and direct DuckDB SQL share a storage engine and are
+not independent corroborating engines. Standalone Ossie export keeps its
 existing formula refusals.

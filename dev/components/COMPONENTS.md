@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_pyrel
-- does: Compile local PyRel definitions and collect typed computed relations from an isolated interpreter with a pinned DuckDB runtime. Qualify grouped count and bounded recursion with measured local execution.
+- does: Compile local PyRel definitions and collect typed computed relations from an isolated interpreter with a pinned DuckDB runtime. Qualify grouped count and bounded recursion with measured local execution. Preflight supported operators and check equivalent linear closures in both directions before executing a local query.
 - verbs: pyrel derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal

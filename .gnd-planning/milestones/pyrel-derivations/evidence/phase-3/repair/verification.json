@@ -1,0 +1,165 @@
+{
+  "all_src_and_tools_manifest_sha256": "6ad524f3ab4c4b861976fc528888ec6351c4ac33aba432c8196c3c542c75965f",
+  "candidate": "97224f2ded2fdd8bdc3cd964d6a74719433ac8ed",
+  "component_check_exit": 0,
+  "independent_review": "pending",
+  "measurement": {
+    "large": {
+      "command": "python tools/measure_pyrel_derivations.py --scale large --out large.json",
+      "complete": false,
+      "exit": 1,
+      "outcomes": {
+        "resource-limit": 2,
+        "supported": 168,
+        "unsupported-feature": 30
+      },
+      "path_normalized_sha256": "d31c9c3135f4dfdf37f4c7a953aa66474b4a78ba780525bf84b9535188372046",
+      "raw_sha256": "72397169984c00d007a52f2fbff4f2c725212333dff968032aa2c06b4669eb05"
+    },
+    "small": {
+      "command": "python tools/measure_pyrel_derivations.py --scale small --out small.json",
+      "complete": false,
+      "exit": 1,
+      "outcomes": {
+        "resource-limit": 2,
+        "supported": 168,
+        "unsupported-feature": 30
+      },
+      "path_normalized_sha256": "384149e32a7af26d4568bd3730e8f4eafdc5820c9f0081a8d123aa1c0080a4d0",
+      "raw_sha256": "edc4ac9fd11236c68b1b488fb32fcf27acc9a9df1464e92cae6c5e29caf867cb"
+    }
+  },
+  "milestone_close": "pending",
+  "phase_base": "abff120d50c24674b75c4f5d5eff228cfd5fcc1a",
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "rules_check_exit": 2,
+  "source_sha256": {
+    "src/gnd/derivation_backend_process.py": "3985353059ad601e8077478993e7608edb48166d632a4e542f6af21cc842327b",
+    "src/gnd/derivation_backend_pyrel.py": "9f76707f2a2a2000858cb28a4e140f1b99a862044e209a5ab78cce20a441387c",
+    "src/gnd/derivation_backend_pyrel_worker.py": "842b6518ec52929353fd7e9837e6e248ee725698e0f14fc396b5a38f6f19cf8c",
+    "tools/gnd_layers.json": "80e68fe662394a7c69d7c0d083afbdf06d7cda387957df1fcd41dd0bcb6cefa0",
+    "tools/measure_prepared_derivations.py": "76619981d85e0bf8855fb1521ec70e7afe766e8de90db3d207703e05ba525e34",
+    "tools/measure_pyrel_derivations.py": "1a47ccf60e57ce7272059c56a6aa9141fa75345b57536d55a00c65258807f0e9"
+  },
+  "staged_check": "passed before the local implementation commit",
+  "tests_during_repair": {
+    "green1-default": {
+      "command": "uv run pytest -q -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "2 failed, 57 passed, 16 deselected in 1.19s",
+      "sha256": "23c2e27eabd5284cccf05c083ebccafc85be6c2e35237edda0061417a367df6e"
+    },
+    "green1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "16 passed, 59 deselected in 22.99s",
+      "sha256": "085e68f34750baa3be57528102b65e42690c6155765e7781e5b3919d541d9cfb"
+    },
+    "green2-default": {
+      "command": "uv run pytest -q -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "62 passed, 16 deselected in 1.20s",
+      "sha256": "53193b2b7f5dfb5bd14420d71d3b5298df02157544d232c6949f0c402c13fc7d"
+    },
+    "green2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "16 passed, 62 deselected in 23.71s",
+      "sha256": "7774c9f95569e19405bffc3f455ec6fb9ffce5230e0abd1d0c940bbc3d9f08ee"
+    },
+    "green3-default": {
+      "command": "uv run pytest -q -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "65 passed, 16 deselected in 2.17s",
+      "sha256": "de487dadeddc31f591782e8ac5174a56778ab096ff3343322f4f36db5f8eb5a3"
+    },
+    "green3-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "16 passed, 65 deselected in 44.34s",
+      "sha256": "cbc315e986184f9d740eff31c9b5a4619be92ba425f2031096f3d8bf0d6ffc44"
+    },
+    "red1-default": {
+      "command": "uv run pytest -q -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "7 failed, 52 passed, 16 deselected in 1.25s",
+      "sha256": "a7d29167abcb7efa99651ed2294c26e20f2ebdc29147b577b71475723c7297fe"
+    },
+    "red1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "3 failed, 13 passed, 59 deselected in 21.17s",
+      "sha256": "acd819061a0e3d291a434d87c50ab54938d0c536e0c2002519eeb43fe83e89a1"
+    },
+    "red2-default": {
+      "command": "uv run pytest -q -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "4 failed, 58 passed, 16 deselected in 1.27s",
+      "sha256": "ce484049d723d4d3cad8c9519c6cc78df4286a81a341e62d8de217d3ea1be4fb"
+    },
+    "red2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "16 passed, 62 deselected in 24.14s",
+      "sha256": "636b35fd7731ebd0085d1d70041b4c23610811162af099721e8078df3b497e20"
+    },
+    "red3-default": {
+      "command": "uv run pytest -q -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "8 failed, 57 passed, 16 deselected in 1.83s",
+      "sha256": "cca047c483d7b51b1d7a6830746eaa1c19d4fc2188b5df91761e02ff0b1c56a4"
+    },
+    "red3-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "result": "16 passed, 65 deselected in 41.55s",
+      "sha256": "389210738fecce962b1b3176f4be37bc31a50e40d289679650eb037de32032a2"
+    }
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_pyrel_derivations.py --tb=short",
+      "exit": 0,
+      "output": "16 passed, 65 deselected in 42.01s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_pyrel_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 4.60s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_pyrel_derivations.py tests/test_pyrel_rules_derivations.py tests/test_pyrel_derivation_contract.py tests/test_public_pyrel_derivation_isolation.py tests/test_pyrel_export_boundaries.py --tb=short",
+      "exit": 0,
+      "output": "164 passed, 70 deselected in 7.03s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 11.43s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "583 passed, 17 deselected in 163.86s (0:02:43)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 307.18s (0:05:07)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against origin/main (b6a9f88): 115 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base abff120d50c24674b75c4f5d5eff228cfd5fcc1a --strict",
+      "exit": 0,
+      "output": "changed against abff120d50c24674b75c4f5d5eff228cfd5fcc1a (abff120): 12 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 111.42s (0:01:51)"
+    }
+  ]
+}

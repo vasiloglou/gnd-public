@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+    "sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/souffle-derivations/evidence/close/results-r7.md",
+    "sha256": "fcb40c12319e835edaecd6ac143d1fa37efd86b62947807254242ce745512b76",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/souffle-derivations/notes/close-delta-r7.md",
+    "sha256": "02180306953e8877a6e7e82e83454d01ec38f689f0937e7dcc0868e5e3e78ce3",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "souffle-derivations close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Assess the implementation claims, differential cases, cost bounds, unresolved findings, measurement populations and residual risks against the repaired candidate evidence. The plan, results and delta are the entire packet. Use the ledger digests and summaries. Raw ledgers are retained separately. Test each new special case against a legal alternative. Distinguish missing evidence from a reproduced failure. Cite the named artifacts using exact evidence.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

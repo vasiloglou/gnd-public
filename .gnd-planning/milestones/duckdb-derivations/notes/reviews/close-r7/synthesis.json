@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "run_sha256": "08c8284b3870e9a34f93c1652d187a4b096e94945f2ea136a8a5a855daa279d0",
+  "summary": "All four valid reviews request revision. The public deadline fails at the duplicate-proof boundary. A new differential probe also confirms that duplicate projected rows in a temporary table distort later work and contribution limits. Keep the result private and the milestone open.",
+  "agreed_concerns": [
+    {
+      "title": "Finish in-budget duplicate projections under the public deadline",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "in-budget-public-timeout"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-deadline-duplicate-proofs"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "public-timeout-at-admitted-100k-exact-work-bound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "public-timeout-in-budget-duplicate-proof-case"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "severity": "high",
+      "group_id": "G1",
+      "summary": "Reduce repeated work and batch insertion without hiding an earlier failure or dropping pre-DISTINCT charges. Require public regressions at 100,000 and 100,001 bindings. Preserve deadline, output and session rules."
+    },
+    {
+      "title": "Measure selective predicates in different orders",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "narrow-first-predicate-var-var-pruning-special-case"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predicate-order-pruning-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "severity": "medium",
+      "group_id": "G2",
+      "summary": "Measure legal mixed predicates and literal comparisons. Keep failure ordering and widen pushdown only for comparisons proved safe. Do not extrapolate from the single-predicate result."
+    },
+    {
+      "title": "Reconcile batch crossover, stage costs and acceptance evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-crossover-unrecorded"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-packet-missing-stage-crossover-and-question-summaries"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "severity": "low",
+      "group_id": "G3",
+      "summary": "Summarize the separate native stage and group probes, sampled process counts, tested batch prefixes and differential answer. Distinguish a winning prefix from a population-size threshold."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "multistratum-term-table-missing-distinct"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "derived-float-head-admitted-as-intermediate-stored-table"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "python-timing-arms-unreconciled"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "lint-close-requirement-waived-outside-plan"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Restore set semantics between strata",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "multistratum-term-table-missing-distinct"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Keep charging every qualifying proof. Store each projected tuple once before any later stratum reads it. Test downstream joins and aggregates against Python with distinct proofs that collapse to one tuple, including aggregate outputs.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "multistratum-term-table-missing-distinct",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "multistratum-term-table-missing-distinct",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "multistratum-term-table-missing-distinct",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Finish in-budget duplicate projections under the public deadline",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "in-budget-public-timeout"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-deadline-duplicate-proofs"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "public-timeout-at-admitted-100k-exact-work-bound"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "public-timeout-in-budget-duplicate-proof-case"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "gemini",
+        "glm"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Reduce repeated work and batch insertion without hiding an earlier failure or dropping pre-DISTINCT charges. Require public regressions at 100,000 and 100,001 bindings. Preserve deadline, output and session rules.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "in-budget-public-timeout",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "in-budget-public-timeout",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-deadline-duplicate-proofs",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-deadline-duplicate-proofs",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-deadline-duplicate-proofs",
+          "evidence_index": 2
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "public-timeout-at-admitted-100k-exact-work-bound",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "public-timeout-at-admitted-100k-exact-work-bound",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "public-timeout-at-admitted-100k-exact-work-bound",
+          "evidence_index": 2
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "public-timeout-in-budget-duplicate-proof-case",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "public-timeout-in-budget-duplicate-proof-case",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "public-timeout-in-budget-duplicate-proof-case",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Check the boundary for rounded Float intermediates",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "derived-float-head-admitted-as-intermediate-stored-table"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Exercise a rounded derived head as a downstream input and prove the permitted fragment or reject unproved inputs before execution.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "derived-float-head-admitted-as-intermediate-stored-table",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "derived-float-head-admitted-as-intermediate-stored-table",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Measure selective predicates in different orders",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "narrow-first-predicate-var-var-pruning-special-case"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predicate-order-pruning-unmeasured"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Measure legal mixed predicates and literal comparisons. Keep failure ordering and widen pushdown only for comparisons proved safe. Do not extrapolate from the single-predicate result.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "narrow-first-predicate-var-var-pruning-special-case",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "narrow-first-predicate-var-var-pruning-special-case",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "narrow-first-predicate-var-var-pruning-special-case",
+          "evidence_index": 2
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predicate-order-pruning-unmeasured",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "predicate-order-pruning-unmeasured",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Reconcile batch crossover, stage costs and acceptance evidence",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-crossover-unrecorded"
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-packet-missing-stage-crossover-and-question-summaries"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "gemini"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "Summarize the separate native stage and group probes, sampled process counts, tested batch prefixes and differential answer. Distinguish a winning prefix from a population-size threshold.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-crossover-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "dvt-close-r7-crossover-unrecorded",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-packet-missing-stage-crossover-and-question-summaries",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-packet-missing-stage-crossover-and-question-summaries",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "close-packet-missing-stage-crossover-and-question-summaries",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Identify both Python measurement arms",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "python-timing-arms-unreconciled"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "Label fresh preparation with one batch versus repeated single calls on the same fresh snapshot, separately from evaluation alone.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "python-timing-arms-unreconciled",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Preserve the narrow lint exception",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "lint-close-requirement-waived-outside-plan"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 7,
+      "fix_id": "F7",
+      "action": "Record the owner exception, exact base and artifact digest and compare the candidate output byte for byte at each gate. Leave the original plan unchanged.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "lint-close-requirement-waived-outside-plan",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "lint-close-requirement-waived-outside-plan",
+          "evidence_index": 1
+        }
+      ]
+    }
+  ]
+}

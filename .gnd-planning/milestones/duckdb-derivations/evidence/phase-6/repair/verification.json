@@ -1,0 +1,287 @@
+{
+  "all_src_and_tools_manifest_sha256": "3aaebec65fe0471e9b85e2655528b541fd53333fc902bd2a93c6565152196360",
+  "candidate": "57214a601362d01da72adda7603615327ef83030",
+  "completed_checks": [
+    {
+      "exit": 0,
+      "observations": 21,
+      "trace_issues": 0,
+      "work_turn": 1
+    },
+    {
+      "exit": 0,
+      "observations": 23,
+      "trace_issues": 0,
+      "work_turn": 2
+    },
+    {
+      "exit": 0,
+      "observations": 8,
+      "trace_issues": 0,
+      "work_turn": 3
+    }
+  ],
+  "component_check_exit": 0,
+  "final_verification_host": "beast-3",
+  "focused_changed_sha256": {
+    "dev/components/COMPONENTS.md": "84b64540e7e7d1103251eb7f04e9ec2c803231c97afd5d835f1a451360286b48",
+    "dev/components/modules/_root.md": "aaf6abeb5bbb3a921876d13e9cc8100c782c84887168ec8d4d9b16a452e8fabe",
+    "docs/reference/duckdb-derivations.md": "8f21bd19a826d155da12bc57be20ea9b465964218c0c80c5dbd4e6c6e1c969ab",
+    "src/gnd/derivation_backend_duckdb.py": "2e1d2ae3746986b67a239748f6a0f4e7eda26cc4efcd760ca847b7f1d2353c9a",
+    "tests/fixtures/derivation_backends/duckdb/phase-6/dynamic-query-successor.json": "527a8fd574269a9225fddb859b4247dc31fae884615b8ff99e48e0b549318ebd",
+    "tests/support/pyrel_application_successors.py": "ca07666e9ee914332328b2cc6d2dc3128ca93c3bac2823967d64ce2caaefbf0d",
+    "tests/test_duckdb_derivations.py": "fb393f0aeec3c8026a8242ae1d6876ffe22cbf12b02441e7a870e6997a1e56e8"
+  },
+  "independent_review": "pending",
+  "measurement": {
+    "large": {
+      "command": "python -m tools.measure_duckdb_derivations --scale large --out large.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "complete": 200
+      },
+      "path_normalized_sha256": "56b10a9b4c426c4b50f1de1e2aa83b890e69c277a937adb76496f242a945c27f",
+      "raw_sha256": "fbbb366ffeaffc2e733fdfec4b9869ff2fcc4e443f4107167ab38e6eccb7daa8"
+    },
+    "small": {
+      "command": "python -m tools.measure_duckdb_derivations --scale small --out small.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "complete": 200
+      },
+      "path_normalized_sha256": "314f11c4586087095933f41d910e3bba288eaef56ce3432d7469f47c7d1677da",
+      "raw_sha256": "ad3a44a1860082df5dcddba261262f27c02694318e48a5fb08f9765decfb521d"
+    }
+  },
+  "milestone_close": "pending",
+  "phase_base": "8bce65d623e4c7f61afb55c9bb438b89e943e0b9",
+  "probe_steps": {
+    "cell3": "Turn 3 mixed typed literals in both orders",
+    "extra-final": "Turn 3 multi-stratum controls and final-only Float checks",
+    "order1": "Turn 1 before the mixed filter repair",
+    "order3": "Turn 3 final public proof and filter timings",
+    "scale2": "Turn 2 before the bounded prefix",
+    "scale3": "Turn 3 final query shape"
+  },
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "rules_check_exit": 2,
+  "source_sha256": {
+    "src/gnd/derivation_backend_duckdb.py": "2e1d2ae3746986b67a239748f6a0f4e7eda26cc4efcd760ca847b7f1d2353c9a",
+    "src/gnd/derivation_backend_duckdb_numeric.py": "ab3285bf2f976705eebbb2f49a8abee3eea0e738a64081e39342b9f64dcee5e1",
+    "src/gnd/derivation_backend_duckdb_recursive.py": "8457b8749b70b83708ca26a02c3fba1baa80e4b85dd35ad60ab2d6e7501336c4",
+    "src/gnd/derivation_backend_process.py": "ba351ac6aab3581e4db65e0122c7899ceeed6ba190affdbc87bfc84dc765152b",
+    "src/gnd/derivation_backends.py": "6548ea35e8c768cf1d808a0de6e53978d84926992cdf1b9ad531fe1905530946",
+    "src/gnd/prepared_derivations.py": "5eb53f4951f8949146a83d18bfbc9f43aa2ed8de90c1d646e2ca6dccf791d8f6",
+    "tools/gnd_layers.json": "0d7f28cb7e2315528b691e6be22399b940411e1dc13946ae1e4ae08afd4dae1b",
+    "tools/measure_duckdb_derivations.py": "5cebe7e7c29952ed8fbb97326eb33fb9948e18e11c067aecb3ccf849893638be",
+    "tools/measure_prepared_derivations.py": "76619981d85e0bf8855fb1521ec70e7afe766e8de90db3d207703e05ba525e34"
+  },
+  "staged_check": "passed before the local implementation commit",
+  "supplemental_probes": {
+    "cell3.log": {
+      "output": [
+        "False {'relations': {'answer': [[\"x'\\nΩé\", '-7/11', -9223372036854775808]]}, 'intermediate_rows': 1, 'unavailable': {}}",
+        "True {'relations': {'answer': [[\"x'\\nΩé\", '-7/11', -9223372036854775808]]}, 'intermediate_rows': 1, 'unavailable': {}}"
+      ],
+      "sha256": "7f266518d762c0da52087208c1f193cef3660f5611cef2f5089152f9d8148bcb"
+    },
+    "extra-final.log": {
+      "output": [
+        "chained 1 python 0.0 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 1 python 0.001 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 1 duckdb 0.192 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 1 duckdb 0.194 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 315 python 0.008 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 315 python 0.015 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 315 duckdb 0.19 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 315 duckdb 0.195 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 316 python 0.007 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 316 python 0.015 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 316 duckdb 0.19 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 316 duckdb 0.195 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 10001 python 0.242 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 10001 python 0.489 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "chained 10001 duckdb 0.334 ok None [{'fact_type': 'chained', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "summed 10001 duckdb 0.433 ok None [{'fact_type': 'summed', 'status': 'complete', 'rows': [{'lhs': '1', 'rhs': '1'}]}]",
+        "supports_plan False",
+        "BackendRefused derivation backend duckdb: unsupported-feature",
+        "supports_plan False",
+        "BackendRefused derivation backend duckdb: unsupported-feature"
+      ],
+      "sha256": "9500ec0be88d3918c37d7e4d56b1c0a8de9246cf45b0846745f07fe3d2f014db"
+    },
+    "order1.log": {
+      "output": [
+        "many 100000 duckdb 2.1611 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '1', 'b': '1'}]}]",
+        "many 100000 python 2.7978 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '1', 'b': '1'}]}]",
+        "many 100001 duckdb 1.9634 refused resource-limit []",
+        "many 100001 python 2.7596 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '1', 'b': '1'}]}]",
+        "selective-first 100001 duckdb 1.2519 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]",
+        "selective-first 100001 python 1.4643 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]",
+        "selective-second 100001 duckdb 5.5104 refused timeout []",
+        "selective-second 100001 python 2.0729 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]"
+      ],
+      "sha256": "c8309db125f0725778a44d751c0948fb9396f42eeae2b54b41685691dddc84d7"
+    },
+    "order3.log": {
+      "output": [
+        "many 100000 duckdb 1.6958 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '1', 'b': '1'}]}]",
+        "many 100000 python 2.3124 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '1', 'b': '1'}]}]",
+        "many 100001 duckdb 1.6808 refused resource-limit []",
+        "many 100001 python 2.3043 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '1', 'b': '1'}]}]",
+        "selective-first 100001 duckdb 1.0053 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]",
+        "selective-first 100001 python 1.3141 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]",
+        "selective-second 100001 duckdb 1.0336 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]",
+        "selective-second 100001 python 1.8857 ok None [{'fact_type': 'selected', 'status': 'complete', 'rows': [{'a': '-2', 'b': '-2'}]}]"
+      ],
+      "sha256": "bf1f857fcf38f789ddbf0244022b5531dcfe51431b9cdba478a0188ffecc4d4e"
+    },
+    "scale2.log": {
+      "output": [
+        "comparisons 16 sql_bytes 6562 parameters 152",
+        "comparisons 32 sql_bytes 23842 parameters 560",
+        "comparisons 64 sql_bytes 90658 parameters 2144",
+        "comparisons 128 sql_bytes 353314 parameters 8384",
+        "comparisons 256 sql_bytes 1394722 parameters 33152"
+      ],
+      "sha256": "75129358cc012573e4838e1c552b3d94d9dd56dba4f9e4c6a2e5e0739e3d5e61"
+    },
+    "scale3.log": {
+      "output": [
+        "comparisons 16 sql_bytes 1954 parameters 44",
+        "comparisons 32 sql_bytes 1954 parameters 44",
+        "comparisons 64 sql_bytes 1954 parameters 44",
+        "comparisons 128 sql_bytes 1954 parameters 44",
+        "comparisons 256 sql_bytes 1954 parameters 44"
+      ],
+      "sha256": "f973df278633f17476d17a170b332ae94425d433568b3891efa1b9ff53e251b1"
+    }
+  },
+  "tests_during_repair": {
+    "green1-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 76 deselected in 0.21s",
+      "sha256": "71854b7549bf82ec62cc0966bed0a0369c0b8d1f34d2ed61745cf920e9ae0845"
+    },
+    "green1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "76 passed, 8 deselected in 49.94s",
+      "sha256": "1486ced57c14ab9bea954b0fbb624687ac084959a06e66a32efdd2a641a7b587"
+    },
+    "green2-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 86 deselected in 0.13s",
+      "sha256": "26ae3db96fe44fd543d37a7e9739ff8d05446043aaf373fc436e2e92463f20d8"
+    },
+    "green2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "86 passed, 8 deselected in 50.35s",
+      "sha256": "23a144e615905d64a481739e88b8f303b7e149b93cb4a24ae66fbc6949cfaf93"
+    },
+    "green3-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 87 deselected in 0.11s",
+      "sha256": "184c5832009556984346e0f725e644805ef2b18113ebd92cad28d9fe468eb849"
+    },
+    "green3-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "87 passed, 8 deselected in 50.40s",
+      "sha256": "9f665f29599aec11bbb8cab826feb740984c25f8304d9c3e583c81a642ffd358"
+    },
+    "red1-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 76 deselected in 0.32s",
+      "sha256": "45e47a8b033c16d57092612ae28be32496181815e034a0369388d8de2082ecf5"
+    },
+    "red1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "5 failed, 71 passed, 8 deselected in 60.01s (0:01:00)",
+      "sha256": "9499eb25dc9c3f3ea7e0cefa1769c903d5646e66cfdca0fa5af9a42cbb256a63"
+    },
+    "red2-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 86 deselected in 0.27s",
+      "sha256": "94196f0b847630fca79f53f0d90a1a74af133c677e533e1c80475906947ab25e"
+    },
+    "red2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "5 failed, 81 passed, 8 deselected in 57.33s",
+      "sha256": "280fd75de966c61c7712662f31675a3c86bf2426dac9ea48c3ddda9ba9051e1b"
+    },
+    "red3-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 87 deselected in 0.18s",
+      "sha256": "fdabf879f149e6ffa5f43433967004a7b027a07905a07798cabab774937de12e"
+    },
+    "red3-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "1 failed, 86 passed, 8 deselected in 49.04s",
+      "sha256": "33600f4be3692d895b2db97f70466c567c8bd3cf9c6006ef24b30ac29b3314b8"
+    }
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "exit": 0,
+      "output": "87 passed, 8 deselected in 51.79s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 0.16s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+      "exit": 0,
+      "output": "158 passed, 87 deselected in 22.13s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 6.58s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "455 passed, 88 deselected in 55.52s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 152.83s (0:02:32)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 213 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base 8bce65d623e4c7f61afb55c9bb438b89e943e0b9 --strict",
+      "exit": 0,
+      "output": "changed against 8bce65d623e4c7f61afb55c9bb438b89e943e0b9 (8bce65d): 9 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 48.99s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 2.71s"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "base": "fc6f1e40f710cca6c31d4d66a368cd478eced2ba",
+  "base_commit": "fc6f1e40f710cca6c31d4d66a368cd478eced2ba",
+  "claims": [
+    "Try to refute the repair. For each added branch, regex, split or slice consider a legal missing input. Return concise numbered findings with severity, path and line, input, expected and actual or predicted result. Mark evidence limits. Stay under 550 words and finish with exactly one required VERDICT line."
+  ],
+  "created": "2026-12-17T14:50:28.260193+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "6e4c796ae33013831878c1531d5f893a5a06261f13fd53f4722654ab2dd24a04"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/evidence/phase-5/repair/results.md",
+      "sha256": "8506a1e252b30d7e53daecbcd1ebf544c809cd5ca9327ac2a4add18292c87e12"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-5-gate.md",
+      "sha256": "c587d0cfe7896e36d1984f8e552e2926e16677f9c684e2d3c4959baefe374afe"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-5-spec.md",
+      "sha256": "76d910df97499aff5bd12aa5f5408be8808de4d0d5ea2ed14de40fbef5825962"
+    },
+    {
+      "path": "docs/reference/souffle-derivations.md",
+      "sha256": "5d6f58aed0f3d18ddcc3121f2a5da5d4a1b80a0ce4c7f426998b12640fdfdb29"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "2eee339375eb3c0f0b45a27ade1837a35488d7a043e095a9d00aeb46dd4a6f52"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle_projection.py",
+      "sha256": "8c12362843f14019aab471bf5bac56af1acfebdedfbbd968341d22e390a45243"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-5/dynamic-query-successor.json",
+      "sha256": "20c9fd4515ddbf319390d62e3c53340ad2b9056a475c96383f816bf5a0ce89b7"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "c646010a5ec9a53d38e28c3639967caefc2fb13a892daa89ae6b37acd4ca8502"
+    },
+    {
+      "path": "tests/test_souffle_derivations.py",
+      "sha256": "bb06b8d8697c4023960cf4a3c99c7f9f0368ab873149bd3e12934a2ca1d149c0"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+      "sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "f1df2112d105a268156e8d891a19e5200f5675356bc4be40b9538ae70fa96ce2"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "8488ac4f85c502c4efdb336b2550116e997ad2644d83e9ec163e133b8baa95de"
+    }
+  ],
+  "head": "c3f2373d6c8c36fe60e7784aaa8f667d3bb0af6b",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/souffle-derivations/evidence/phase-5/repair/large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/souffle-derivations/evidence/phase-5/repair/small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/souffle-derivations/evidence/phase-5/repair/verification.json is a measurement or verification ledger. See the committed results summary.",
+    "dev/components/COMPONENTS.md is provided as the generated inventory diff.",
+    "dev/components/graph.md is provided as the generated inventory diff.",
+    "dev/components/modules/_root.md is provided as the generated inventory diff."
+  ],
+  "pr": null,
+  "question": "Does the phase 5 candidate prove complete source clause coverage and bound worker cleanup correctly? Check YAML normalization, group disappearance, timeout and refusal precedence. Give a concise verdict. Review code and tests statically. Do not execute commands. Performance measurements are historical observations. The close panel is separate.",
+  "subject": "phase",
+  "version": 1
+}

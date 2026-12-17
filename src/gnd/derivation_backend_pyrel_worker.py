@@ -98,19 +98,25 @@ def run(request):
         head_id = head["id"]
         roles = head["roles"]
         rows = []
+        seen = set()
         if not isinstance(result[head_id], (list, tuple)):
             raise MalformedResult("row container")
         for row in result[head_id]:
             if not isinstance(row, (list, tuple)) or len(row) != len(roles):
                 raise MalformedResult("row arity")
-            cells += len(row)
+            normalized = tuple(
+                _cell(value, primitive)
+                for value, (_role, primitive) in zip(row, roles, strict=True)
+            )
+            if normalized in seen:
+                continue
+            seen.add(normalized)
+            cells += len(normalized)
             if cells > MAX_CELLS:
                 raise ResourceLimit
-            rows.append([
-                _cell(value, primitive) for value, (_role, primitive) in zip(row, roles, strict=True)
-            ])
+            rows.append(normalized)
         rows.sort()
-        heads.append({"id": head_id, "roles": roles, "rows": rows})
+        heads.append({"id": head_id, "roles": roles, "rows": [list(row) for row in rows]})
     return {
         "schema": 1, "digest": digest, "runtime": RUNTIME,
         "heads": heads, "intermediate_rows": request["work_bound"],

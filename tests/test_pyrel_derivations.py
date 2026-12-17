@@ -456,7 +456,9 @@ def test_generated_namespace_collision_is_refused(fact_id):
     assert caught.value.reason == "unsupported-feature"
 
 
-@pytest.mark.parametrize("change", ["float", "aggregate", "membership"])
+@pytest.mark.parametrize(
+    "change", ["float", "aggregate", "membership", "domain", "computed-operand", "rounding"]
+)
 def test_unproved_rule_forms_are_refused(change):
     plan, documents = _manual_plan()
     rule = dict(plan.components[0].clauses[0].rule)
@@ -464,8 +466,20 @@ def test_unproved_rule_forms_are_refused(change):
         rule["head"] = {"id": 1.25}
     elif change == "aggregate":
         rule["aggregate"] = {"fn": "sum", "of": "$x", "over": [], "as": "$n"}
-    else:
+    elif change == "membership":
         rule["where"] = [{"left": "$x", "operator": "in", "right": ["a"]}]
+    elif change == "domain":
+        rule["aggregate"] = {
+            "fn": "count", "of": "$x", "over": [], "as": "$n",
+            "domain": {"fact_type": "enabled", "bind": {"id": "$x"}},
+        }
+    elif change == "computed-operand":
+        rule["aggregate"] = {
+            "fn": "count", "of": {"fn": "add", "args": ["$x", 1]},
+            "over": [], "as": "$n",
+        }
+    else:
+        rule["head"] = {"id": {"fn": "div", "args": [1, 2]}}
     clause = Clause("active", 0, ("positive",), rule, rule)
     changed = Plan(plan.heads, (Component(("active",), (clause,)),), plan.roles, plan.base)
     with pytest.raises(BackendRefused) as caught:
@@ -567,7 +581,7 @@ def test_supports_uses_normalized_aggregate():
     adapter = PyRelAdapter(sys.executable)
     assert adapter.supports("positive", clause)
     assert not adapter.supports("recursive", clause)
-    for function, admitted in (("count", True), ("sum", False)):
+    for function, admitted in (("count", True), ("sum", True), ("min", True), ("max", True)):
         source = {**clause.rule, "aggregate": {
             "fn": function, "of": "$x", "over": [], "as": "$n",
         }}
@@ -607,3 +621,459 @@ def test_admitted_rule_forms_compile_through_shared_lowering(kind):
     assert PyRelAdapter(sys.executable).supports(kind, clause)
     projection = compile_projection(changed, documents)
     assert marker in projection.source
+
+
+def _fragment_pair(tmp_path, *, empty=False, edges=None):
+    """One model shared by the hand-answer and Python/native controls."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    edges = [("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")] if edges is None else edges
+
+    def role(name, kind="node"):
+        return {"role_name": name, "object_type": kind}
+
+    def atom(name, **bind):
+        return {"fact_type": name, "bind": bind}
+
+    def fact(name, roles, rule=None):
+        reading = " ".join(
+            f"{{{field['object_type'].title()}:{field['role_name']}}}"
+            for field in roles
+        ) + f" {name}"
+        item = {"id": name, "reading": reading, "roles": roles}
+        if rule is not None:
+            item.update(derivation="derived", derivation_rule=rule)
+        return item
+
+    facts = [
+        fact("seed", [role("id")]),
+        fact("chosen", [role("id")]),
+        fact("blocked", [role("id")]),
+        fact("link", [role("source"), role("target")]),
+        fact("sample", [role("group"), role("id")]),
+        fact("worth", [role("id"), role("value", "integer")]),
+        fact("edge", [role("start"), role("end")]),
+        fact("selected", [role("dest")], {
+            "body": [atom("link", source="$x", target="$y"), atom("chosen", id="$x")],
+            "head": {"dest": "$y"},
+        }),
+        fact("either", [role("id")], {
+            "clauses": [
+                {"body": [atom("seed", id="$x")], "head": {"id": "$x"}},
+                {"body": [atom("chosen", id="$x")], "head": {"id": "$x"}},
+            ],
+        }),
+        fact("allowed", [role("id")], {
+            "body": [atom("seed", id="$x")],
+            "negate": [atom("blocked", id="$x")], "head": {"id": "$x"},
+        }),
+        fact("large", [role("id")], {
+            "body": [atom("worth", id="$x", value="$v")],
+            "where": [{"left": "$v", "operator": ">=", "right": 7}],
+            "head": {"id": "$x"},
+        }),
+        fact("tally", [role("group"), role("n", "integer")], {
+            "body": [atom("sample", group="$g", id="$i"),
+                     atom("worth", id="$i", value="$v")],
+            "aggregate": {"fn": "count", "of": "$v", "over": ["$v"], "as": "$n"},
+            "where": [{"left": "$n", "operator": "=", "right": 2}],
+            "head": {"group": "$g", "n": "$n"},
+        }),
+        *[
+            fact(name, [role("group"), role("n", "integer")], {
+                "body": [atom("sample", group="$g", id="$i"),
+                         atom("worth", id="$i", value="$v")],
+                "aggregate": {"fn": fn, "of": "$v", "over": ["$i"], "as": "$n"},
+                "head": {"group": "$g", "n": "$n"},
+            })
+            for name, fn in (("total", "sum"), ("minimum", "min"), ("maximum", "max"))
+        ],
+        fact("reach", [role("origin"), role("destination")], {
+            "clauses": [
+                {"body": [atom("edge", start="$a", end="$z")],
+                 "head": {"origin": "$a", "destination": "$z"}},
+                {"body": [atom("edge", start="$a", end="$m"),
+                          atom("reach", origin="$m", destination="$z")],
+                 "head": {"origin": "$a", "destination": "$z"}},
+            ],
+        }),
+    ]
+    model = tmp_path / "model.orm.json"
+    population = tmp_path / "population.json"
+    model.write_text(json.dumps({
+        "version": 1, "model_id": "pyrel-c2",
+        "object_types": [
+            {"id": "node", "name": "Node", "kind": "value", "primitive": "String"},
+            {"id": "integer", "name": "Integer", "kind": "value", "primitive": "Integer"},
+        ],
+        "fact_types": facts,
+    }))
+    rows = {
+        "seed": [{"id": "a"}, {"id": "b"}],
+        "chosen": [{"id": "a"}],
+        "blocked": [{"id": "b"}],
+        "link": [{"source": "a", "target": "x"}, {"source": "b", "target": "y"}],
+        "sample": [{"group": "g", "id": name} for name in ("i1", "i2", "i3")],
+        "worth": [{"id": name, "value": value}
+                  for name, value in (("i1", 7), ("i2", 7), ("i3", 9))],
+        "edge": [{"start": left, "end": right} for left, right in edges],
+    }
+    if empty:
+        rows = {name: [] for name in rows}
+    population.write_text(json.dumps({
+        "format_version": 2,
+        "population": {"model": model.name, "model_id": "pyrel-c2",
+                       "source": "fixture", "covers": list(rows)},
+        "facts": rows,
+    }))
+    return model, population
+
+
+def _native_and_python(model, population, heads, monkeypatch):
+    assert NATIVE.is_file(), "pinned PyRel interpreter is required in native lane"
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
+    with api.prepare_derivations(model, population, backend="pyrel") as snapshot:
+        native = snapshot.evaluate_result(fact_types=heads)
+    with api.prepare_derivations(model, population) as snapshot:
+        reference = snapshot.evaluate_result(fact_types=heads)
+    assert native["status"] == "ok", native
+    assert native["extensions"] == reference["extensions"]
+    return native["extensions"]
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("empty", [False, True], ids=["populated", "empty-typed"])
+def test_native_mandatory_nonrecursive_fragment(tmp_path, monkeypatch, empty):
+    model, population = _fragment_pair(tmp_path, empty=empty)
+    batches = [
+        ["selected", "either", "allowed", "large"],
+        ["tally", "total", "minimum", "maximum"],
+    ]
+    actual = [
+        item for heads in batches
+        for item in _native_and_python(model, population, heads, monkeypatch)
+    ]
+    expected = {
+        "selected": [{"dest": "x"}],
+        "either": [{"id": "a"}, {"id": "b"}],
+        "allowed": [{"id": "a"}],
+        "large": [{"id": "i1"}, {"id": "i2"}, {"id": "i3"}],
+        "tally": [{"group": "g", "n": 2}],
+        "total": [{"group": "g", "n": 23}],
+        "minimum": [{"group": "g", "n": 7}],
+        "maximum": [{"group": "g", "n": 9}],
+    }
+    for item in actual:
+        assert item["status"] == "complete"
+        assert sorted(item["rows"], key=lambda row: json.dumps(row, sort_keys=True)) == (
+            [] if empty else sorted(expected[item["fact_type"]],
+                                    key=lambda row: json.dumps(row, sort_keys=True))
+        )
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("extra,expected", [
+    ([], {"a": "bcde", "b": "cde", "c": "de", "d": "e"}),
+    ([("e", "c")], {"a": "bcde", "b": "cde", "c": "cde", "d": "cde", "e": "cde"}),
+], ids=["four-edge-four-hop", "cycle"])
+def test_native_linear_transitive_closure(tmp_path, monkeypatch, extra, expected):
+    model, population = _fragment_pair(
+        tmp_path, edges=[("a", "b"), ("b", "c"), ("c", "d"), ("d", "e"), *extra]
+    )
+    actual = _native_and_python(model, population, ["reach"], monkeypatch)
+    assert actual == [{
+        "fact_type": "reach", "status": "complete",
+        "rows": sorted(
+            ({"origin": start, "destination": end}
+             for start, ends in expected.items() for end in ends),
+            key=lambda row: (row["origin"], row["destination"]),
+        ),
+    }]
+    assert {"origin": "a", "destination": "e"} in actual[0]["rows"]
+
+
+@pytest.mark.derivation_oracle
+def test_native_empty_recursive_relation(tmp_path, monkeypatch):
+    model, population = _fragment_pair(tmp_path, empty=True)
+    assert _native_and_python(model, population, ["reach"], monkeypatch) == [
+        {"fact_type": "reach", "status": "complete", "rows": []}
+    ]
+
+
+def test_recursive_admission_refuses_nonlinear_and_negative():
+    plan, documents = _manual_plan()
+    direct = {"body": [{"fact_type": "enabled", "bind": {"id": "$x"}}],
+              "head": {"id": "$x"}}
+    for extension in (
+        {"body": [{"fact_type": "active", "bind": {"id": "$x"}},
+                  {"fact_type": "active", "bind": {"id": "$x"}}],
+         "head": {"id": "$x"}},
+        {"body": [{"fact_type": "enabled", "bind": {"id": "$x"}}],
+         "negate": [{"fact_type": "active", "bind": {"id": "$x"}}],
+         "head": {"id": "$x"}},
+    ):
+        source = {"clauses": [direct, extension]}
+        clauses = tuple(Clause("active", index, ("positive", "recursive"),
+                               item, source) for index, item in enumerate(source["clauses"]))
+        changed = Plan(plan.heads, (Component(("active",), clauses),), plan.roles, plan.base)
+        with pytest.raises(BackendRefused, match="unsupported-feature"):
+            compile_projection(changed, documents)
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("value", [-(2**63), 2**63 - 1])
+def test_native_integer_endpoints_remain_exact(value):
+    roles = (("n", "Integer"),)
+    rule = {"body": [{"fact_type": "source", "bind": {"n": "$n"}}],
+            "head": {"n": "$n"}}
+    plan = Plan(
+        ("copy",), (Component(("copy",), (Clause("copy", 0, ("positive",), rule, rule),)),),
+        {"copy": roles}, {"source": _TypedRelation("source", roles, ((value,),))},
+    )
+    document = {
+        "version": 1, "model_id": "pyrel-c2-boundary",
+        "object_types": [{"id": "integer", "name": "Integer", "kind": "value",
+                          "primitive": "Integer"}],
+        "fact_types": [
+            {"id": "source", "reading": "source",
+             "roles": [{"role_name": "n", "object_type": "integer"}]},
+            {"id": "copy", "reading": "copy",
+             "roles": [{"role_name": "n", "object_type": "integer"}],
+             "derivation": "derived", "derivation_rule": rule},
+        ],
+    }
+    projection = compile_projection(plan, {"model": json.dumps(document).encode()})
+    assert execute_projection(projection, plan, interpreter=NATIVE)["relations"] == {
+        "copy": [[value]]
+    }
+
+
+def test_integer_arithmetic_overflow_refuses_before_launch():
+    roles = (("n", "Integer"),)
+    rule = {
+        "body": [{"fact_type": "source", "bind": {"n": "$n"}}],
+        "head": {"n": {"fn": "add", "args": ["$n", 1]}},
+    }
+    plan = Plan(
+        ("copy",), (Component(("copy",), (Clause("copy", 0, ("positive",), rule, rule),)),),
+        {"copy": roles},
+        {"source": _TypedRelation("source", roles, ((2**63 - 1,),))},
+    )
+    document = {
+        "version": 1, "model_id": "pyrel-c2-overflow",
+        "object_types": [{"id": "integer", "name": "Integer", "kind": "value",
+                          "primitive": "Integer"}],
+        "fact_types": [
+            {"id": name, "reading": name,
+             "roles": [{"role_name": "n", "object_type": "integer"}],
+             **({"derivation": "derived", "derivation_rule": rule} if name == "copy" else {})}
+            for name in ("source", "copy")
+        ],
+    }
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        compile_projection(plan, {"model": json.dumps(document).encode()})
+
+
+@pytest.mark.derivation_oracle
+def test_benchmark(tmp_path, monkeypatch, capsys):
+    """Bounded default sample; the separate driver selects both heavy scales."""
+    import time
+
+    from tools import measure_prepared_derivations as corpus
+
+    assert NATIVE.is_file(), "pinned PyRel interpreter is required in native lane"
+    head = "q_filter_00"
+    population = corpus.population_document(6200)
+    expected = corpus.expected_answers(population)
+    model_path = tmp_path / "model.orm.json"
+    population_path = tmp_path / "population.json"
+    model_path.write_bytes(corpus.encoded(corpus.model_document([head])))
+    population_path.write_bytes(corpus.encoded(population))
+    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(NATIVE))
+    samples = []
+    for launch in range(2):
+        with api.prepare_derivations(
+            model_path, population_path, backend="pyrel"
+        ) as snapshot:
+            started = time.monotonic()
+            result = snapshot.evaluate_result(fact_types=[head])
+            elapsed = time.monotonic() - started
+        assert result["status"] == "ok", result
+        corpus.compare(result["extensions"], [head], expected)
+        assert elapsed < 5
+        samples.append({"launch": launch + 1, "seconds": elapsed})
+    with capsys.disabled():
+        print(json.dumps({"case": head, "rows": 6200, "samples": samples}))
+
+
+def test_worker_counts_distinct_output_cells(monkeypatch):
+    monkeypatch.setattr(
+        worker.importlib.metadata, "version", lambda name: worker.RUNTIME[name]
+    )
+    request = {
+        "schema": 1, "runtime": worker.RUNTIME,
+        "source": "def build(payload):\n    return {'h': [(1,)] * 100001}\n",
+        "base": {}, "heads": [{"id": "h", "roles": [["n", "Integer"]]}],
+        "work_bound": 1,
+    }
+    request["digest"] = hashlib.sha256(worker._encoded(request)).hexdigest()
+    result = worker.run(request)
+    assert result["heads"] == [
+        {"id": "h", "roles": [["n", "Integer"]], "rows": [[1]]}
+    ]
+
+
+def test_isolated_interpreter_without_pyrel_refuses():
+    import importlib.metadata
+
+    with pytest.raises(importlib.metadata.PackageNotFoundError):
+        importlib.metadata.version("relationalai")
+    plan, documents = _manual_plan()
+    projection = compile_projection(plan, documents)
+    with pytest.raises(BackendRefused) as caught:
+        execute_projection(projection, plan, interpreter=sys.executable)
+    assert caught.value.reason == "missing-runtime"
+
+
+def test_sum_overflow_refuses_before_launch():
+    roles = (("n", "Integer"),)
+    rule = {
+        "body": [{"fact_type": "source", "bind": {"n": "$n"}}],
+        "head": {"n": "$n"},
+    }
+    document = {
+        "version": 1, "model_id": "pyrel-c2-sum-overflow",
+        "object_types": [{"id": "integer", "name": "Integer", "kind": "value",
+                          "primitive": "Integer"}],
+        "fact_types": [
+            {"id": name, "reading": name,
+             "roles": [{"role_name": "n", "object_type": "integer"}],
+             **({"derivation": "derived", "derivation_rule": rule} if name == "copy" else {})}
+            for name in ("source", "copy")
+        ],
+    }
+    summed = {
+        "body": rule["body"],
+        "aggregate": {"fn": "sum", "of": "$n", "over": [], "as": "$total"},
+        "head": {"n": "$total"},
+    }
+    sum_plan = Plan(
+        ("copy",),
+        (Component(("copy",), (Clause("copy", 0, ("positive", "aggregate"),
+                                     summed, summed),)),),
+        {"copy": roles},
+        {"source": _TypedRelation("source", roles, ((2**63 - 1,), (1,)))},
+    )
+    document["fact_types"][1]["derivation_rule"] = summed
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        compile_projection(sum_plan, {"model": json.dumps(document).encode()})
+
+
+def test_integer_interval_operations_and_overflow():
+    from gnd.derivation_backend_pyrel import SIGNED_MIN, _term_interval
+
+    variables = {"$a": (-3, 2), "$b": (4, 5)}
+    cases = [
+        ({"fn": "sub", "args": ["$a", "$b"]}, (-8, -2)),
+        ({"fn": "mul", "args": ["$a", "$b"]}, (-15, 10)),
+        ({"fn": "neg", "args": ["$a"]}, (-2, 3)),
+        ({"fn": "abs", "args": ["$a"]}, (0, 3)),
+        ({"fn": "abs", "args": ["$b"]}, (4, 5)),
+    ]
+    for term, expected in cases:
+        assert _term_interval(term, variables) == expected
+    for fn in ("neg", "abs"):
+        with pytest.raises(BackendRefused, match="unsupported-feature"):
+            _term_interval({"fn": fn, "args": [SIGNED_MIN]}, {})
+
+
+def test_recursive_atom_order_and_preflight():
+    roles = {"reach": (("origin", "String"), ("destination", "String"))}
+    base = {"edge": _TypedRelation(
+        "edge", (("start", "String"), ("end", "String")), (("a", "b"), ("b", "c"))
+    )}
+    direct = {"body": [{"fact_type": "edge",
+                        "bind": {"start": "$a", "end": "$z"}}],
+              "head": {"origin": "$a", "destination": "$z"}}
+    edge = {"fact_type": "edge", "bind": {"start": "$a", "end": "$m"}}
+    reach = {"fact_type": "reach", "bind": {"origin": "$m", "destination": "$z"}}
+    for atoms in ([edge, reach], [reach, edge]):
+        extension = {"body": atoms, "head": direct["head"]}
+        source = {"clauses": [direct, extension]}
+        clauses = tuple(Clause("reach", index, ("positive", "recursive"),
+                               part, source) for index, part in enumerate(source["clauses"]))
+        plan = Plan(("reach",), (Component(("reach",), clauses),), roles, base)
+        assert PyRelAdapter(sys.executable).supports("recursive", clauses[1])
+        assert backend._recursive_edge(plan.components[0], plan) == "edge"
+    nonlinear = {"clauses": [direct, {"body": [reach, reach], "head": direct["head"]}]}
+    clause = Clause("reach", 1, ("positive", "recursive"), nonlinear["clauses"][1], nonlinear)
+    assert not PyRelAdapter(sys.executable).supports("recursive", clause)
+    reversed_roles = {"reach": tuple(reversed(roles["reach"]))}
+    plan = Plan(("reach",), (Component(("reach",), clauses),), reversed_roles, base)
+    with pytest.raises(BackendRefused, match="unsupported-feature"):
+        backend._recursive_edge(plan.components[0], plan)
+
+
+def test_worker_resource_refusal_transport(tmp_path, monkeypatch):
+    request = tmp_path / "request.json"
+    response = tmp_path / "response.json"
+    request.write_text("{}")
+    def refuse(_request):
+        raise worker.ResourceLimit
+
+    monkeypatch.setattr(worker, "run", refuse)
+    monkeypatch.setattr(sys, "argv", ["worker", str(request), str(response)])
+    assert worker.main() == 0
+    assert json.loads(response.read_text()) == {"error": "resource-limit"}
+
+
+def test_measurement_reference_groups_and_error_path(tmp_path, monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(ROOT / "tools"))
+    from tools import measure_pyrel_derivations as measurement
+
+    heads = [f"h{index}" for index in range(200)]
+    requests = []
+    closed = []
+
+    class Snapshot:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            closed.append(True)
+
+        def evaluate_result(self, *, fact_types, max_rows):
+            requests.append(list(fact_types))
+            assert max_rows == 10000
+            return {"status": "ok", "extensions": [
+                {"fact_type": head, "status": "complete", "rows": []}
+                for head in fact_types
+            ]}
+
+    monkeypatch.setattr(measurement.api, "prepare_derivations", lambda *_a, **_kw: Snapshot())
+    monkeypatch.setattr(measurement, "_rows", lambda actual, selected, expected: (
+        len(actual) == len(selected) or pytest.fail("incomplete reference group")
+    ))
+    by_head, elapsed, groups = measurement._python_reference(
+        tmp_path / "model", tmp_path / "population", heads, {}
+    )
+    assert requests == [heads[:64], heads[64:128], heads[128:192], heads[192:]]
+    assert [group["head_ids"] for group in groups] == requests
+    assert list(by_head) == heads and elapsed >= 0 and closed == [True]
+
+    def missing_runtime(*_args):
+        raise RuntimeError("missing pinned PyRel interpreter")
+
+    monkeypatch.setattr(measurement, "run", missing_runtime)
+    assert measurement.main(["--scale", "small", "--out", str(tmp_path / "out.json")]) == 1
+    failure = json.loads(capsys.readouterr().err)
+    assert failure == {
+        "scale": "small", "complete": False, "error": "RuntimeError",
+        "result_saved": False,
+    }
+
+
+def test_work_bound_equality_is_admitted():
+    plan, documents = _manual_plan(
+        base_rows=tuple((str(index),) for index in range(100_000))
+    )
+    assert compile_projection(plan, documents).work_bound == 100_000

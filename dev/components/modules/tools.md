@@ -403,6 +403,15 @@ Execute the frozen application corpus through public standalone PyRel exports.
 | `measure(mode, python, stage) -> dict` | function | 173 | (no docstring) |
 | `main() -> int` | function | 266 | (no docstring) |
 
+## tools.measure_pyrel_derivations — `tools/measure_pyrel_derivations.py`
+Components: unassigned
+Explicit PyRel derivation measurement on the frozen prepared corpus.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `run(scale, output)` | function | 79 | (no docstring) |
+| `main(argv)` | function | 281 | (no docstring) |
+
 ## tools.measure_transition_cost — `tools/measure_transition_cost.py`
 Components: unassigned
 Measure GND's counted work, report parity and wall time on the issue #24 workload.

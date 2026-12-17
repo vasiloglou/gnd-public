@@ -497,7 +497,7 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 51 | Run compile, execute and close within one deadline; always reap the worker. |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 58 | Run compile, execute and close within one deadline; always reap the worker. |
 
 ## gnd.derivation_backend_pyrel — `src/gnd/derivation_backend_pyrel.py`
 Components: check.derivation_pyrel
@@ -506,14 +506,14 @@ Private, local PyRel projection of validated derivation plans.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Projection` | class | 56 | (no docstring) |
-| `compile_projection(plan, documents, *, limits) -> Projection` | function | 104 | Lower only selected, closed heads through the established rule builders. |
-| `execute_projection(program, snapshot, *, interpreter, limits) -> dict[str, Any]` | function | 256 | Run one isolated interpreter; validate the complete bounded wire result. |
-| `PyRelAdapter` | class | 353 | Opt-in adapter for the existing private registry. |
-| `PyRelAdapter.runtime_available(self) -> bool` | method | 360 | (no docstring) |
-| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 363 | (no docstring) |
-| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 370 | (no docstring) |
-| `PyRelAdapter.execute(self, program, base) -> dict[str, Any]` | method | 374 | (no docstring) |
-| `PyRelAdapter.close(self) -> None` | method | 380 | (no docstring) |
+| `compile_projection(plan, documents, *, limits) -> Projection` | function | 245 | Lower only selected, closed heads through the established rule builders. |
+| `execute_projection(program, snapshot, *, interpreter, limits) -> dict[str, Any]` | function | 421 | Run one isolated interpreter; validate the complete bounded wire result. |
+| `PyRelAdapter` | class | 518 | Opt-in adapter for the existing private registry. |
+| `PyRelAdapter.runtime_available(self) -> bool` | method | 525 | (no docstring) |
+| `PyRelAdapter.supports(self, kind, clause) -> bool` | method | 528 | (no docstring) |
+| `PyRelAdapter.compile(self, plan, documents) -> Projection` | method | 555 | (no docstring) |
+| `PyRelAdapter.execute(self, program, base) -> dict[str, Any]` | method | 559 | (no docstring) |
+| `PyRelAdapter.close(self) -> None` | method | 565 | (no docstring) |
 
 ## gnd.derivation_backend_pyrel_worker — `src/gnd/derivation_backend_pyrel_worker.py`
 Components: check.derivation_pyrel
@@ -525,7 +525,7 @@ Standalone isolated PyRel worker. No GND import or hosted connection.
 | `MalformedResult` | class(Exception) | 19 | The computed relation does not match its declared typed shape. |
 | `MissingRuntime` | class(Exception) | 23 | The pinned local runtime pair is absent. |
 | `run(request)` | function | 68 | (no docstring) |
-| `main()` | function | 120 | (no docstring) |
+| `main()` | function | 126 | (no docstring) |
 
 ## gnd.derivation_backends — `src/gnd/derivation_backends.py`
 Components: check.prepared_derivations

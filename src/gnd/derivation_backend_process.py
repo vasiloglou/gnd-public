@@ -14,6 +14,11 @@ from gnd.derivation_backends import (
     validate_output,
 )
 
+_WORKER_REFUSALS = frozenset({
+    "unsupported-feature", "resource-limit", "malformed-result", "timeout",
+    "execution-failure", "close-failure",
+})
+
 
 def _worker(connection, adapter, plan, documents):
     failure = None
@@ -21,6 +26,8 @@ def _worker(connection, adapter, plan, documents):
     try:
         compiled = adapter.compile(plan, documents)
         answer = adapter.execute(compiled, plan.base)
+    except BackendRefused as error:
+        failure = error.reason if error.reason in _WORKER_REFUSALS else "execution-failure"
     except BaseException:  # noqa: BLE001 -- worker output is deliberately value-free
         failure = "execution-failure"
     finally:
@@ -82,9 +89,7 @@ def execute(adapter, plan, documents, backend: str, *, deadline: float | None = 
             raise BackendRefused(backend, "malformed-result") from None
         if not isinstance(payload, dict):
             raise BackendRefused(backend, "malformed-result")
-        if set(payload) == {"error"} and payload["error"] in {
-            "execution-failure", "close-failure", "resource-limit"
-        }:
+        if set(payload) == {"error"} and payload["error"] in _WORKER_REFUSALS:
             raise BackendRefused(backend, payload["error"])
         if set(payload) != {"result"}:
             raise BackendRefused(backend, "malformed-result")

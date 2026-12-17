@@ -60,31 +60,172 @@ class Projection:
     work_bound: int
 
 
+def _recursive_edge(component, plan: Plan) -> str:
+    """Admit a single binary transitive closure over one asserted edge."""
+    if len(component.heads) != 1 or len(component.clauses) != 2:
+        _refuse("unsupported-feature")
+    head = component.heads[0]
+    if head not in plan.roles or len(plan.roles[head]) != 2:
+        _refuse("unsupported-feature")
+    selected = [
+        pyrel_rules.normalize_derivation_clauses(clause.source_rule)[clause.index]
+        for clause in component.clauses
+    ]
+    if any(clause.head != head or rule.get("where") or rule.get("negate")
+           or rule.get("aggregate") for clause, rule in zip(component.clauses, selected)):
+        _refuse("unsupported-feature")
+    direct = [rule for rule in selected if len(rule["body"]) == 1]
+    extension = [rule for rule in selected if len(rule["body"]) == 2]
+    if len(direct) != 1 or len(extension) != 1:
+        _refuse("unsupported-feature")
+    edge = direct[0]["body"][0]["fact_type"]
+    if edge not in plan.base or edge == head:
+        _refuse("unsupported-feature")
+    edge_roles = plan.base[edge].roles
+    head_roles = plan.roles[head]
+    if (len(edge_roles) != 2 or
+            tuple(kind for _, kind in edge_roles) != tuple(kind for _, kind in head_roles) or
+            head_roles[0][1] != head_roles[1][1]):
+        _refuse("unsupported-feature")
+
+    def arguments(atom):
+        roles = head_roles if atom["fact_type"] == head else edge_roles
+        return tuple(atom["bind"][role] for role, _ in roles)
+
+    def output(rule):
+        return tuple(rule["head"][role] for role, _ in head_roles)
+
+    first, last = output(direct[0])
+    if (not all(isinstance(value, str) and value.startswith("$") for value in (first, last))
+            or first == last or arguments(direct[0]["body"][0]) != (first, last)):
+        _refuse("unsupported-feature")
+    atoms = extension[0]["body"]
+    if sorted(atom["fact_type"] for atom in atoms) != sorted((edge, head)):
+        _refuse("unsupported-feature")
+    if output(extension[0]) != (first, last):
+        _refuse("unsupported-feature")
+    edge_atom = next(atom for atom in atoms if atom["fact_type"] == edge)
+    reach_atom = next(atom for atom in atoms if atom["fact_type"] == head)
+    left, right = arguments(edge_atom), arguments(reach_atom)
+    middle = left[1]
+    if middle in (first, last) or left != (first, middle) or right != (middle, last):
+        _refuse("unsupported-feature")
+    return edge
+
+
 def _work_bound(plan: Plan) -> tuple[int, dict[str, int]]:
-    """Conservatively charge every raw positive binding before engine work."""
+    """Charge raw acyclic bindings and a finite-domain recursive closure."""
     sizes = {name: len(relation.rows) for name, relation in plan.base.items()}
     total = 0
     for component in plan.components:
-        if len(component.heads) != 1 or any(
-            "recursive" in clause.kinds for clause in component.clauses
-        ):
+        if len(component.heads) != 1:
             _refuse("unsupported-feature")
-        head_bound = 0
-        for clause in component.clauses:
-            product = 1
-            for atom in clause.rule.get("body", ()):
-                name = atom["fact_type"]
-                if name not in sizes:
-                    _refuse("unsupported-feature")
-                product *= sizes[name]
-                if product > MAX_INTERMEDIATE_ROWS:
-                    _refuse("resource-limit")
-            total += product
-            head_bound += product
-            if total > MAX_INTERMEDIATE_ROWS:
-                _refuse("resource-limit")
+        if any("recursive" in clause.kinds for clause in component.clauses):
+            edge = _recursive_edge(component, plan)
+            domain = {value for row in plan.base[edge].rows for value in row}
+            head_bound = len(domain) ** 2
+            charge = head_bound * max(1, len(plan.base[edge].rows))
+        else:
+            head_bound = 0
+            charge = 0
+            for clause in component.clauses:
+                product = 1
+                for atom in clause.rule.get("body", ()):
+                    name = atom["fact_type"]
+                    if name not in sizes:
+                        _refuse("unsupported-feature")
+                    product *= sizes[name]
+                    if product > MAX_INTERMEDIATE_ROWS:
+                        _refuse("resource-limit")
+                charge += product
+                head_bound += product
+        total += charge
+        if total > MAX_INTERMEDIATE_ROWS:
+            _refuse("resource-limit")
         sizes[component.heads[0]] = head_bound
     return total, sizes
+
+
+def _term_interval(term, variables):
+    """An interval proof for every evaluated Integer expression."""
+    if type(term) is int:
+        low = high = term
+    elif isinstance(term, str) and term.startswith("$"):
+        if term not in variables:
+            _refuse("unsupported-feature")
+        low, high = variables[term]
+    elif isinstance(term, dict):
+        args = [_term_interval(arg, variables) for arg in term.get("args", ())]
+        fn = term.get("fn")
+        if fn == "add" and len(args) >= 2:
+            low, high = sum(pair[0] for pair in args), sum(pair[1] for pair in args)
+        elif fn == "sub" and len(args) == 2:
+            low, high = args[0][0] - args[1][1], args[0][1] - args[1][0]
+        elif fn == "mul" and len(args) == 2:
+            products = [left * right for left in args[0] for right in args[1]]
+            low, high = min(products), max(products)
+        elif fn == "neg" and len(args) == 1:
+            low, high = -args[0][1], -args[0][0]
+        elif fn == "abs" and len(args) == 1:
+            low, high = (0 if args[0][0] <= 0 <= args[0][1] else
+                         min(abs(args[0][0]), abs(args[0][1]))), max(map(abs, args[0]))
+        else:
+            _refuse("unsupported-feature")
+    else:
+        _refuse("unsupported-feature")
+    if low < SIGNED_MIN or high > SIGNED_MAX:
+        _refuse("unsupported-feature")
+    return low, high
+
+
+def _prove_clause(clause, rule, plan, ranges, sizes):
+    """Prove arithmetic before PyRel or a dataframe can narrow an Integer."""
+    variables = {}
+    product = 1
+    for atom in rule["body"]:
+        name = atom["fact_type"]
+        roles = plan.base[name].roles if name in plan.base else plan.roles[name]
+        product *= sizes[name]
+        for role, primitive in roles:
+            value = atom["bind"][role]
+            if primitive == "Integer" and isinstance(value, str) and value.startswith("$"):
+                interval = ranges[name][role]
+                previous = variables.get(value)
+                variables[value] = (
+                    max(previous[0], interval[0]), min(previous[1], interval[1])
+                ) if previous else interval
+    aggregate = rule.get("aggregate")
+    if aggregate:
+        if aggregate.get("domain") or not isinstance(aggregate.get("of"), str):
+            _refuse("unsupported-feature")
+        operand = aggregate["of"]
+        if operand not in variables and aggregate.get("fn") != "count":
+            _refuse("unsupported-feature")
+        fn = aggregate.get("fn")
+        if fn == "count":
+            result = (0, product)
+        elif fn == "sum":
+            low, high = variables[operand]
+            result = (min(0, low * product), max(0, high * product))
+        elif fn in {"min", "max"}:
+            result = variables[operand]
+        else:
+            _refuse("unsupported-feature")
+        _term_interval(result[0], {})
+        _term_interval(result[1], {})
+        variables[aggregate["as"]] = result
+    for comparison in rule["where"]:
+        for side in ("left", "right"):
+            term = comparison[side]
+            if isinstance(term, dict) or type(term) is int:
+                _term_interval(term, variables)
+    result = {}
+    for role, primitive in plan.roles[clause.head]:
+        if primitive != "Integer":
+            continue
+        term = rule["head"][role]
+        result[role] = _term_interval(term, variables)
+    return result
 
 
 def _admit_rule_values(value: Any) -> None:
@@ -135,6 +276,14 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
         if any(primitive not in {"String", "Integer", "Boolean"}
                for roles in plan.roles.values() for _, primitive in roles):
             _refuse("unsupported-feature")
+        ranges = {}
+        for name, relation in plan.base.items():
+            ranges[name] = {
+                role: (min(values), max(values)) if values else (0, 0)
+                for position, (role, primitive) in enumerate(relation.roles)
+                if primitive == "Integer"
+                for values in ([row[position] for row in relation.rows],)
+            }
         internal = {
             "__gnd_model", "__gnd_result", "__gnd_vars", "__gnd_frame",
             "__gnd_config", "payload",
@@ -179,19 +328,35 @@ def compile_projection(plan: Plan, documents: dict[str, bytes], *, limits=None) 
             if len(roles) != len(set(roles)):
                 _refuse("unsupported-feature")
         for component in plan.components:
+            recursive = any("recursive" in clause.kinds for clause in component.clauses)
+            edge = _recursive_edge(component, plan) if recursive else None
+            head_ranges = {}
             for clause in component.clauses:
                 normalized = pyrel_rules.normalize_derivation_clauses(clause.source_rule)
                 selected = normalized[clause.index]
                 _admit_rule_values(selected)
-                if selected.get("aggregate") and selected["aggregate"].get("fn") != "count":
-                    _refuse("unsupported-feature")
                 if any(comparison["operator"] in MEMBERSHIP_OPERATORS
                        for comparison in selected.get("where", ())):
                     _refuse("unsupported-feature")
+                if not recursive:
+                    proved = _prove_clause(clause, selected, plan, ranges, size_bounds)
+                    for role, (low, high) in proved.items():
+                        previous = head_ranges.get(role)
+                        head_ranges[role] = (
+                            min(previous[0], low), max(previous[1], high)
+                        ) if previous else (low, high)
                 lines.extend(pyrel_rules._clause_lines(
-                    model, names, clause.head, normalized[clause.index],
-                    position=clause.index,
+                    model, names, clause.head, selected, position=clause.index,
                 ))
+            if recursive:
+                ranges[component.heads[0]] = {
+                    head_role: ranges[edge][edge_role]
+                    for (head_role, primitive), (edge_role, _) in zip(
+                        plan.roles[component.heads[0]], plan.base[edge].roles, strict=True
+                    ) if primitive == "Integer"
+                }
+            else:
+                ranges[component.heads[0]] = head_ranges
         lines.append("    __gnd_result = {}")
         for head in plan.heads:
             refs = ", ".join(
@@ -361,11 +526,31 @@ class PyRelAdapter:
         return Path(self.interpreter).is_absolute() and Path(self.interpreter).is_file()
 
     def supports(self, kind: str, clause) -> bool:
-        if kind not in {"positive", "negation", "filter", "aggregate"}:
+        if kind not in {"positive", "negation", "filter", "aggregate", "recursive"}:
             return False
-        selected = pyrel_rules.normalize_derivation_clauses(clause.source_rule)[clause.index]
+        normalized = pyrel_rules.normalize_derivation_clauses(clause.source_rule)
+        selected = normalized[clause.index]
+        if kind == "recursive":
+            if len(normalized) != 2 or any(
+                part.get("negate") or part.get("where") or part.get("aggregate")
+                for part in normalized
+            ):
+                return False
+            direct = [part for part in normalized if len(part["body"]) == 1]
+            extension = [part for part in normalized if len(part["body"]) == 2]
+            if len(direct) != 1 or len(extension) != 1:
+                return False
+            head = clause.head
+            edge = direct[0]["body"][0]["fact_type"]
+            return (
+                edge != head
+                and len(direct[0]["head"]) == len(extension[0]["head"]) == 2
+                and set(direct[0]["head"]) == set(extension[0]["head"])
+                and sorted(atom["fact_type"] for atom in extension[0]["body"])
+                == sorted((edge, head))
+            )
         aggregate = selected.get("aggregate")
-        return not aggregate or aggregate.get("fn") == "count"
+        return not aggregate or aggregate.get("fn") in {"count", "sum", "min", "max"}
 
     def compile(self, plan: Plan, documents: dict[str, bytes]) -> Projection:
         self._plan = plan

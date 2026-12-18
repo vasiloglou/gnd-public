@@ -1,8 +1,9 @@
-# Private DuckDB derivation session (phases 1–3)
+# DuckDB derivation backend
 
-The DuckDB derivation adapter is available only by explicit private registration.
-The public duckdb backend name remains reserved and unqualified. Importing the
-adapter does not import DuckDB or open a database.
+Select the qualified DuckDB derivation adapter with
+`api.prepare_derivations(model, population, backend="duckdb")`. It requires
+DuckDB 1.5.5 in the same Python environment. Importing GND and choosing its
+default Python backend do not require DuckDB.
 
 A prepared snapshot owns one in-memory DuckDB worker. The first eligible request
 starts it and loads covered, typed base relations. Later requests reuse those base
@@ -86,26 +87,27 @@ no partial closure is returned. A later stratum may read the completed
 closure, including through a covered anti-join. Mutual recursion, arithmetic
 recursion, and other recursive shapes refuse as unsupported-feature.
 
-Install the optional pinned runtime with `uv sync --group dev`. The adapter
-requires DuckDB 1.5.5; a missing or different version refuses as
-missing-runtime after explicit private registration. Without registration,
-`backend="duckdb"` refuses as unqualified-backend even when DuckDB is installed.
-No default backend or checker path selects this adapter. The worker loads
-only base relations referenced by the model, from the validated private
-snapshot. It never reads caller SQL or a caller database.
+Install the optional pinned runtime in the active GND environment with
+`python -m pip install "duckdb==1.5.5"` (or `uv sync --group dev` for a
+development checkout). A missing or different version refuses as
+`missing-runtime`. The worker loads only the base relations referenced by
+the model from the validated private snapshot. It never reads caller SQL or
+a caller database.
 
-The public prepared API can be exercised in a controlled application or test
-by explicitly registering `DuckDBAdapter()` in the private `_REGISTERED`
-registry for the lifetime of one scope, then calling
-`api.prepare_derivations(model, population, backend="duckdb")` and
-`snapshot.evaluate_result(fact_types=["reach"], max_rows=1000)`.
-Restore the previous registry entry when the scope ends. Public calls accept
+```python
+from gnd import api
+
+with api.prepare_derivations(model, population, backend="duckdb") as snapshot:
+    result = snapshot.evaluate_result(fact_types=["reach"], max_rows=1000)
+```
+
+Public calls accept
 at most 64 requested heads. A protected head returns `protected` unless the
 call explicitly requests unredacted access under the disclosure policy.
 An incomplete coverage or unsupported head remains unavailable. A qualified
 request never silently falls back to Python.
 
-| Capability | DuckDB 1.5.5 private adapter |
+| Capability | DuckDB 1.5.5 adapter |
 |---|---|
 | Join, union, Integer filter, String equality and inequality, covered negation | Qualified C1 shapes |
 | Distinct group count, sum, min, max, avg | Bounded C2 exact subset |
@@ -113,7 +115,7 @@ request never silently falls back to Python.
 | Binary linear transitive closure | One String pair head over an asserted edge |
 | Mutual or nonlinear recursion, general Float division | Refused |
 | Worker and output | Five-second request, 256 MB engine memory, 100,000 work rows and cells, 8 MiB wire |
-| No optional runtime or unqualified name | Deterministic safe refusal |
+| Missing or incompatible runtime | Deterministic safe refusal |
 
 The native controls in tests/test_duckdb_derivations.py use the
 `derivation_oracle` marker and require DuckDB 1.5.5. The independent full drivers are

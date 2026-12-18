@@ -1,11 +1,20 @@
 # Local PyRel derivation projection
 
-The private adapter compiles selected structured derivation heads and retrieves
+The PyRel adapter compiles selected structured derivation heads and retrieves
 complete typed relations from local PyRel 2.5.0 on DuckDB 1.5.6. It uses the
 existing PyRel rule builders. The supplied semiderived claim never supplies a
-computed answer. The reserved public `pyrel` name stays inactive. An owner or
-test must inject `PyRelAdapter` with an absolute path to the pinned interpreter.
-Installing packages alone does not activate the backend.
+computed answer. Select `backend="pyrel"` and provide the absolute path to
+the pinned isolated Python interpreter as `backend_runtime`.
+
+```python
+from gnd import api
+
+with api.prepare_derivations(
+    model, population, backend="pyrel",
+    backend_runtime="/absolute/path/to/pyrel-venv/bin/python",
+) as snapshot:
+    result = snapshot.evaluate_result(fact_types=["active"])
+```
 
 Public preparation performs closure, coverage, disclosure and capability checks
 before execution. Bounded compilation runs in a serial project process that exits
@@ -61,9 +70,7 @@ Keep `tutorials/runtimes/.venv` at its historical 1.30.1/1.5.5 pair for
 tutorials. The native tests and measurement driver select only
 `tutorials/runtimes/.venv-pyrel-250/bin/python`. Each isolated worker checks
 both installed distribution versions before compiling generated code, and the
-parent checks the response pair. The private worker reports `missing-runtime`
-for the old pair. The public prepared API reports `execution-failure` with empty
-extensions after shared refusal normalization.
+parent checks the response pair. The worker reports `missing-runtime` for an absent or incompatible pair. The public prepared API preserves that reason with empty extensions.
 
 The generated projection configures an in-memory local DuckDB connection with
 an internal deployment schema and a public projection schema. It uses public

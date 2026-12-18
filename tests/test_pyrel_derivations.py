@@ -182,12 +182,13 @@ def test_native_old_tutorial_pin_refuses_without_fallback(tmp_path, monkeypatch)
     assert json.loads(output_path.read_text()) == {"error": "missing-runtime"}
 
     model, population = _pair(tmp_path, rows=("a",), claim="wrong")
-    monkeypatch.setitem(backends._REGISTERED, "pyrel", PyRelAdapter(OLD_NATIVE))
-    with api.prepare_derivations(model, population, backend="pyrel") as snapshot:
+    with api.prepare_derivations(
+        model, population, backend="pyrel", backend_runtime=OLD_NATIVE,
+    ) as snapshot:
         answer = snapshot.evaluate_result(fact_types=["active"])
     assert answer == {
         "backend": "pyrel", "status": "refused",
-        "reason": "execution-failure", "extensions": [],
+        "reason": "missing-runtime", "extensions": [],
     }
 
 

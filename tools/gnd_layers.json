@@ -723,7 +723,7 @@
       "layer": "checking"
     },
     "gnd.prepared_derivations": {
-      "layer": "checking"
+      "layer": "entry"
     },
     "gnd.derivation_backends": {
       "layer": "checking"

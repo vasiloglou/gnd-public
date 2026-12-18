@@ -104,7 +104,7 @@ class _TermQuery(_Query):
 
 
 class DuckDBAdapter:
-    """Explicitly injected adapter. Importing this module never opens DuckDB."""
+    """Qualified snapshot adapter. Importing this module never opens DuckDB."""
 
     snapshot_session = True
     supports_exact_primitives = True
@@ -214,6 +214,8 @@ class DuckDBAdapter:
         return True
 
     def prepare(self, base, derived):
+        if not self.runtime_available():
+            raise BackendRefused("duckdb", "missing-runtime")
         return _Session(base, derived)
 
 

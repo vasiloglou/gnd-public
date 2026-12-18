@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import builtins
-import importlib.machinery
-import importlib.util
 import inspect
 import json
 import multiprocessing
+import os
+import shutil
+import sys
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -59,10 +62,12 @@ def test_signatures_and_python_envelope(tmp_path):
     for function in (api.prepare_derivations, prepare_derivations):
         signature = inspect.signature(function)
         assert tuple(signature.parameters) == (
-            "model", "population", "max_input_bytes", "backend"
+            "model", "population", "max_input_bytes", "backend", "backend_runtime"
         )
         assert signature.parameters["backend"].kind is inspect.Parameter.KEYWORD_ONLY
         assert signature.parameters["backend"].default == "python"
+        assert signature.parameters["backend_runtime"].kind is inspect.Parameter.KEYWORD_ONLY
+        assert signature.parameters["backend_runtime"].default is None
     with api.prepare_derivations(model, population) as implicit, api.prepare_derivations(
         model, population, backend="python"
     ) as explicit:
@@ -74,29 +79,101 @@ def test_signatures_and_python_envelope(tmp_path):
             }
 
 
-def test_reserved_names_refuse_before_paths_or_library_import(tmp_path, monkeypatch):
+def test_public_missing_runtimes_and_unknown_names_refuse_before_paths(tmp_path, monkeypatch):
     missing = tmp_path / "missing"
-    monkeypatch.setattr(importlib.util, "find_spec",
-                        lambda name: importlib.machinery.ModuleSpec(name, loader=None))
-    assert importlib.util.find_spec("duckdb") is not None
-    original_import = builtins.__import__
-    def trapped(name, *args, **kwargs):
-        if name.split(".")[0] in backends.RESERVED:
-            pytest.fail("reserved library imported")
-        return original_import(name, *args, **kwargs)
-    monkeypatch.setattr(builtins, "__import__", trapped)
+    monkeypatch.setitem(sys.modules, "duckdb", None)
+    monkeypatch.setattr(shutil, "which", lambda name: None)
     for name in sorted(backends.RESERVED):
         with pytest.raises(backends.BackendRefused) as caught:
             api.prepare_derivations(missing, missing, backend=name)
-        assert (caught.value.backend, caught.value.reason) == (
-            name, "unqualified-backend"
-        )
+        assert (caught.value.backend, caught.value.reason) == (name, "missing-runtime")
+    class WrongVersion:
+        __version__ = "1.5.4"
+
+    monkeypatch.setitem(sys.modules, "duckdb", WrongVersion())
+    with pytest.raises(backends.BackendRefused) as caught:
+        api.prepare_derivations(missing, missing, backend="duckdb")
+    assert caught.value.reason == "missing-runtime"
     for name in ("unregistered", "", None, True):
         with pytest.raises(backends.BackendRefused) as caught:
             api.prepare_derivations(missing, missing, backend=name)
         assert (caught.value.backend, caught.value.reason) == (
             "unknown", "unknown-backend"
         )
+
+
+def test_default_python_does_not_import_optional_runtimes(tmp_path, monkeypatch):
+    model, population = _pair(tmp_path)
+    original_import = builtins.__import__
+
+    def trapped(name, *args, **kwargs):
+        if name.split(".")[0] in {"duckdb", "relationalai"} or name.startswith(
+            "gnd.derivation_backend_"
+        ):
+            pytest.fail("optional runtime imported by Python selection")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", trapped)
+    with api.prepare_derivations(model, population) as snapshot:
+        assert snapshot.evaluate(fact_types=["active"])[0]["status"] == "complete"
+
+
+def test_public_adapter_lifetime_and_explicit_runtime_paths(tmp_path, monkeypatch):
+    from gnd.derivation_backend_duckdb import DuckDBAdapter
+    from gnd.derivation_backend_pyrel import PyRelAdapter
+    from gnd.derivation_backend_souffle import SouffleAdapter
+
+    model, population = _pair(tmp_path)
+    monkeypatch.setattr(DuckDBAdapter, "runtime_available", lambda self: True)
+    with (
+        api.prepare_derivations(model, population, backend="duckdb") as first,
+        api.prepare_derivations(model, population, backend="duckdb") as second,
+    ):
+        assert isinstance(first._adapter, DuckDBAdapter)
+        assert isinstance(second._adapter, DuckDBAdapter)
+        assert first._adapter is not second._adapter
+    executable = tmp_path / "runtime"
+    executable.write_text("#!/bin/sh\nexit 0\n")
+    executable.chmod(0o700)
+    for backend, adapter_type in (("pyrel", PyRelAdapter), ("souffle", SouffleAdapter)):
+        with api.prepare_derivations(
+            model, population, backend=backend, backend_runtime=executable,
+        ) as snapshot:
+            assert isinstance(snapshot._adapter, adapter_type)
+        for invalid in ("relative", tmp_path / "missing", b"/bad", True):
+            with pytest.raises(backends.BackendRefused) as caught:
+                api.prepare_derivations(model, population, backend=backend, backend_runtime=invalid)
+            assert caught.value.reason == "missing-runtime"
+    for backend in ("python", "duckdb"):
+        with pytest.raises(ValueError, match="backend_runtime"):
+            api.prepare_derivations(model, population, backend=backend, backend_runtime=executable)
+
+
+@pytest.mark.derivation_oracle
+@pytest.mark.parametrize("backend", ["duckdb", "pyrel", "souffle"])
+def test_native_public_backend_without_private_registration(tmp_path, backend):
+    import duckdb
+
+    assert not backends._REGISTERED
+    assert duckdb.__version__ == "1.5.5"
+    runtime = None
+    if backend == "pyrel":
+        runtime = Path(__file__).resolve().parents[1] / "tutorials/runtimes/.venv-pyrel-250/bin/python"
+        assert runtime.is_file()
+    elif backend == "souffle":
+        runtime = shutil.which("souffle")
+        assert runtime
+    model, population = _pair(tmp_path, dependency=True)
+    with api.prepare_derivations(model, population) as reference:
+        expected = reference.evaluate(fact_types=["active", "upstream"])
+    with api.prepare_derivations(
+        model, population, backend=backend, backend_runtime=runtime,
+    ) as snapshot:
+        for _ in range(2):
+            assert snapshot.evaluate_result(fact_types=["active", "upstream"]) == {
+                "backend": backend, "status": "ok", "reason": None, "extensions": expected,
+            }
+
 
 
 def test_missing_runtime_and_injected_success_retain_original_bytes(tmp_path, monkeypatch):
@@ -329,3 +406,23 @@ def test_worker_refusal_is_scoped_to_its_backend(backend, reason, owner):
     expected = reason if backend == owner else "execution-failure"
     assert process._worker_reason(error) == expected
     assert process._accepted_error({"error": reason}, backend) == (backend == owner)
+
+
+def test_snapshot_receive_times_out_on_partial_frame():
+    reader, writer = multiprocessing.Pipe(duplex=True)
+    session = process.SnapshotSession()
+    session._connection = reader
+    watchdog = threading.Timer(0.5, writer.close)
+    watchdog.start()
+    try:
+        # A worker can announce a frame then stall before completing it.
+        os.write(writer.fileno(), (32).to_bytes(4, "big") + b"{")
+        end = time.monotonic() + 0.05
+        with pytest.raises(backends.BackendRefused) as caught:
+            session._receive("duckdb", end)
+        assert caught.value.reason == "timeout"
+    finally:
+        watchdog.cancel()
+        watchdog.join()
+        writer.close()
+        session.close()

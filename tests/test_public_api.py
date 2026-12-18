@@ -15,10 +15,12 @@ FIXTURES = Path(__file__).parent / "fixtures/public-launch-phase-2"
 def test_public_exports_and_current_keyword_signatures():
     assert api.__all__ == ("validate", "check", "transition", "verbalize", "diff", "witness", "replay", "check_with_receipt", "CheckReceipt", "ReceiptRefused", "EvaluationSession", "why_not", "DisclosureRefused", "verbalize_rules", "compose") + ("verbalize_model", "snapshot_verdict", "check_with_extensions", "check_duckdb", "graph_paths", "prepare_derivations")
     signature = inspect.signature(api.prepare_derivations)
-    assert tuple(signature.parameters) == ("model", "population", "max_input_bytes", "backend")
+    assert tuple(signature.parameters) == ("model", "population", "max_input_bytes", "backend", "backend_runtime")
     assert signature.parameters["max_input_bytes"].kind is inspect.Parameter.KEYWORD_ONLY
     assert signature.parameters["backend"].kind is inspect.Parameter.KEYWORD_ONLY
     assert signature.parameters["backend"].default == "python"
+    assert signature.parameters["backend_runtime"].kind is inspect.Parameter.KEYWORD_ONLY
+    assert signature.parameters["backend_runtime"].default is None
     expected = {
         "validate": ("model", "unredacted", "references"),
         "check": ("model", "population", "compiled_operations", "unredacted", "anchors", "document", "population_bytes", "admission", "references", "composition", "sources", "allow_vacuous"),

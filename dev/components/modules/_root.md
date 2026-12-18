@@ -131,24 +131,24 @@ Stable in-process access to GND validation and checking reports.
 | `graph_paths(model, population, source, target, *, edges, terminal, max_hops, max_work)` | function | 770 | Count bounded directed paths in explicitly covered asserted graph relations. |
 | `check_duckdb(model, database, *, bindings, max_examples, timeout_seconds) -> dict` | function | 778 | Check supported constraints against an existing read-only local DuckDB snapshot. |
 | `check_with_extensions(model, population, *, fact_types, max_rows, unredacted) -> dict[str, Any]` | function | 786 | Check a snapshot and select bounded derived rows from that execution. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 808 | Open one private model/population pair for repeated structured queries. |
-| `snapshot_verdict(report) -> dict[str, Any]` | function | 815 | Interpret an existing versioned check report without evaluating a population. |
-| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 870 | Read two models and optionally one directory of population documents. |
-| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1062 | Public population sentence view; applied redaction is the default. |
-| `compose(model, directory) -> dict[str, Any]` | function | 1090 | Compose a composition directory's sources into one population (CT2). |
-| `verbalize_model(model, *, for_growth) -> str` | function | 1151 | Render the complete model for review, or its canonical growth-prompt inventory. |
-| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1173 | Render derived fact types' rules in GND's controlled language. |
-| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1216 | Audit a declared post, or compute it when ``post`` is omitted. |
-| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1245 | Evaluate saved opinions without obtaining any external judgment. |
-| `EvaluationSession` | class | 1362 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
-| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1386 | (no docstring) |
-| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1401 | (no docstring) |
-| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1409 | (no docstring) |
-| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1419 | Validate whole ordered relation replacements between evaluations. |
-| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1428 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
-| `EvaluationSession.reset(self) -> None` | method | 1440 | (no docstring) |
-| `EvaluationSession.close(self) -> None` | method | 1443 | (no docstring) |
-| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1446 | (no docstring) |
+| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 808 | Open one private model/population pair for repeated structured queries. |
+| `snapshot_verdict(report) -> dict[str, Any]` | function | 817 | Interpret an existing versioned check report without evaluating a population. |
+| `diff(model_a, model_b, *, populations, unredacted, seed, references, references_b) -> dict[str, Any]` | function | 872 | Read two models and optionally one directory of population documents. |
+| `verbalize(model, population, *, anchors, document, population_bytes, unredacted) -> dict[str, Any]` | function | 1064 | Public population sentence view; applied redaction is the default. |
+| `compose(model, directory) -> dict[str, Any]` | function | 1092 | Compose a composition directory's sources into one population (CT2). |
+| `verbalize_model(model, *, for_growth) -> str` | function | 1153 | Render the complete model for review, or its canonical growth-prompt inventory. |
+| `verbalize_rules(model, *, fact_types) -> dict[str, Any]` | function | 1175 | Render derived fact types' rules in GND's controlled language. |
+| `transition(model, pre, steps, post, *, unredacted, references, pre_receipt) -> dict[str, Any]` | function | 1218 | Audit a declared post, or compute it when ``post`` is omitted. |
+| `judgments(model_path, population_path, policy_path, receipts_path, *, trusted_root, reference_root,…` | function | 1247 | Evaluate saved opinions without obtaining any external judgment. |
+| `EvaluationSession` | class | 1364 | Opt-in bounded reuse for related checks; reports keep ordinary API semantics. |
+| `EvaluationSession.check(self, population, *, compiled_operations, unredacted, anchors, document, po…` | method | 1388 | (no docstring) |
+| `EvaluationSession.check_with_receipt(self, population, *, unredacted) -> tuple[dict[str, Any], Chec…` | method | 1403 | (no docstring) |
+| `EvaluationSession.transition(self, pre, steps, post, *, unredacted, references, pre_receipt) -> dic…` | method | 1411 | (no docstring) |
+| `EvaluationSession.observe(self, population, replacements) -> Population` | method | 1421 | Validate whole ordered relation replacements between evaluations. |
+| `EvaluationSession.check_with_feedback(self, population, *, attempt) -> tuple[dict[str, Any], dict[s…` | method | 1430 | Check and return separate bounded counts; attempt numbering is lifetime-scoped. |
+| `EvaluationSession.reset(self) -> None` | method | 1442 | (no docstring) |
+| `EvaluationSession.close(self) -> None` | method | 1445 | (no docstring) |
+| `EvaluationSession.stats(self) -> dict[str, int]` | method | 1448 | (no docstring) |
 
 ## gnd.applicability — `src/gnd/applicability.py`
 Components: check.applicability
@@ -497,7 +497,7 @@ Private DuckDB SQL implementation for the bounded nonrecursive derivation fragme
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `DuckDBAdapter` | class | 106 | Explicitly injected adapter. Importing this module never opens DuckDB. |
+| `DuckDBAdapter` | class | 106 | Qualified snapshot adapter. Importing this module never opens DuckDB. |
 | `DuckDBAdapter.runtime_available(self)` | method | 112 | (no docstring) |
 | `DuckDBAdapter.supports_plan(self, plan)` | method | 119 | Validate every selected clause before any candidate SQL executes. |
 | `DuckDBAdapter.supports(self, kind, clause)` | method | 192 | (no docstring) |
@@ -534,10 +534,10 @@ Interruptible process boundary for privately registered derivation adapters.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `execute(adapter, plan, documents, backend, *, deadline)` | function | 308 | Run compile, execute and close within one deadline; always reap the worker. |
-| `SnapshotSession` | class | 450 | One worker per snapshot, started only for the first eligible request. |
-| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 478 | (no docstring) |
-| `SnapshotSession.close(self)` | method | 531 | (no docstring) |
+| `execute(adapter, plan, documents, backend, *, deadline)` | function | 309 | Run compile, execute and close within one deadline; always reap the worker. |
+| `SnapshotSession` | class | 451 | One worker per snapshot, started only for the first eligible request. |
+| `SnapshotSession.execute(self, adapter, plan, base, derived, backend, max_rows, *, deadline)` | method | 471 | (no docstring) |
+| `SnapshotSession.close(self)` | method | 524 | (no docstring) |
 
 ## gnd.derivation_backend_pyrel — `src/gnd/derivation_backend_pyrel.py`
 Components: check.derivation_pyrel
@@ -609,11 +609,11 @@ Closed derivation backend selection, typed plans and result validation.
 | `Plan` | class | 53 | (no docstring) |
 | `PythonAdapter` | class | 61 | Dispatch the existing reference calculator without optional process limits. |
 | `PythonAdapter.execute(self, model, base, heads, calculator)` | method | 64 | (no docstring) |
-| `resolve(backend) -> Any` | function | 71 | (no docstring) |
-| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 101 | Select complete SCCs in dependency order and retain every original clause. |
-| `check_support(adapter, plan, backend) -> None` | function | 126 | (no docstring) |
-| `check_compile_budget(plan, backend) -> None` | function | 154 | (no docstring) |
-| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 172 | Validate the entire private output before any public projection. |
+| `resolve(backend, *, factory) -> Any` | function | 71 | (no docstring) |
+| `build_plan(model, index, dependencies, heads, base, backend) -> Plan` | function | 103 | Select complete SCCs in dependency order and retain every original clause. |
+| `check_support(adapter, plan, backend) -> None` | function | 128 | (no docstring) |
+| `check_compile_budget(plan, backend) -> None` | function | 156 | (no docstring) |
+| `validate_output(payload, plan, backend) -> dict[str, _TypedRelation]` | function | 174 | Validate the entire private output before any public projection. |
 
 ## gnd.diff — `src/gnd/diff.py`
 Components: model.diff
@@ -1129,12 +1129,12 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 29 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 52 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 93 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 133 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 141 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 217 | Open two paths once. The population bound never raises the model cap. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 30 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 53 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 94 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 134 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 142 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 252 | Open two paths once with a separately selected optional runtime. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

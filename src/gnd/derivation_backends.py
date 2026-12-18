@@ -1,7 +1,7 @@
 """Closed derivation backend selection, typed plans and result validation.
 
-Optional implementations are injected privately for tests. Reserved names alone never
-load a library or authorize execution.
+The entry layer supplies qualified adapter factories. Private test adapters can
+replace one explicit selection.
 """
 from __future__ import annotations
 
@@ -68,12 +68,14 @@ class PythonAdapter:
 _PYTHON = PythonAdapter()
 
 
-def resolve(backend: str) -> Any:
+def resolve(backend: str, *, factory=None) -> Any:
     if not isinstance(backend, str) or backend not in NAMES:
         raise BackendRefused("unknown", "unknown-backend")
     if backend == "python":
         return _PYTHON
     adapter = _REGISTERED.get(backend)
+    if adapter is None and factory is not None:
+        adapter = factory(backend)
     if adapter is None:
         raise BackendRefused(backend, "unqualified-backend")
     try:

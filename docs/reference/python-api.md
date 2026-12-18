@@ -658,14 +658,30 @@ For a semiderived head, complete describes the inferred extension alone. Caller-
 
 ### Reusing one validated pair for derivations
 
-`api.prepare_derivations(model, population, *, max_input_bytes=None, backend="python")` accepts two
+`api.prepare_derivations(model, population, *, max_input_bytes=None, backend="python", backend_runtime=None)` accepts two
 text paths to a standalone model and population. It loads and validates each
 once and owns a private snapshot; the optional byte bound applies to the
 population only (default 10 MiB, maximum 256 MiB). The model keeps its own
 10 MiB cap. The default and explicit `backend="python"` selections use the
-same Python calculation and limits. The names `duckdb`, `pyrel` and
-`souffle` are reserved but unqualified; installing a library alone cannot
-enable them. Unknown names and reserved names refuse before path I/O.
+same Python calculation and limits. The explicitly selected names `duckdb`,
+`pyrel` and `souffle` run their qualified derivation fragments. Each
+preparation constructs its own adapter. Unknown names and absent runtimes
+refuse before reading the model or population.
+
+| Backend | Qualified runtime and selection |
+|---|---|
+| `python` (default) | Built-in reference evaluator. |
+| `duckdb` | Install `duckdb==1.5.5` in GND's Python environment. |
+| `pyrel` | Install `relationalai==2.5.0` and `duckdb==1.5.6` in a separate Python environment. Supply its absolute executable path as `backend_runtime`. |
+| `souffle` | Use 64-bit Soufflé 2.5 on PATH, or supply its absolute executable path as `backend_runtime`. |
+
+See the [DuckDB](duckdb-derivations.md), [PyRel](pyrel-derivations.md) and
+[Soufflé](souffle-derivations.md) pages for supported rule shapes and runtime
+setup. Use trusted runtime executables. PyRel and Soufflé verify their exact
+runtime identities when a native request starts. `backend_runtime` applies
+only to PyRel and Soufflé. A missing or incompatible runtime refuses with
+`missing-runtime`. Each selected backend either returns its verified typed
+relations or refuses with a stable reason.
 Live Model or Population objects, includes and reference
 populations are unsupported. Both paths are checked for symlink loops before
 either file is loaded; the loaders receive the caller's paths so their suffix
@@ -694,21 +710,23 @@ safe reason and an empty extensions list. `evaluate` raises
 `gnd.derivation_backends.BackendRefused` on that refusal; the exception
 contains only the backend and reason. Invalid requests, disclosure refusals,
 closed snapshots and concurrent use retain their existing exceptions.
-The private optional adapter boundary checks complete dependency components,
-clause capabilities, including base and derived role primitives, and typed output
-before publishing any rows. Optional adapters currently admit Boolean, Integer,
-Float, Number, String, Binary, Date and DateTime roles; exact and composite
-scalar domains receive `unsupported-feature` before execution. Optional work
-is limited to 256 heads, 1024 clauses, 100,000 intermediate rows, 100,000
-returned cells and 8 MiB of output. Compile, execution, validation and close
-share a five-second deadline, followed by at most one second of worker cleanup.
-No native adapter is admitted by this release, and there is no optional install
-path that qualifies a reserved name.
+The optional adapter boundary checks complete dependency components, clause
+capabilities, role primitives and typed output before publishing any rows.
+Each engine has its own qualified primitive domains and combinations. A
+translation that cannot preserve the reference semantics refuses, with no
+approximation or automatic fallback. Optional per-request work is bounded by
+256 heads, 1024 clauses, 100,000 intermediate rows, 100,000 returned cells and
+8 MiB of output. Supervised execution uses a five-second deadline and a
+separate one-second cleanup allowance. Preparation, input validation and
+parent-side admission also have costs that are outside the native request
+timer.
 
 Use `with api.prepare_derivations(model, population) as snapshot:` to close
 on exit, or call `close()` explicitly. Closing twice is safe. A closed or
-concurrently used snapshot raises `RuntimeError`; a failed request leaves it
-open. Reopen from paths to see changed files. Results never expose the
+concurrently used snapshot raises `RuntimeError`. A refusal leaves the
+snapshot open. A DuckDB timeout, malformed result or failed cleanup
+invalidates its underlying session and requires a fresh preparation.
+Reopen from paths to see changed files. Results never expose the
 snapshot's internal relations.
 
 For a terminal example that accepts a model, a population and one or more
@@ -726,6 +744,13 @@ with api.prepare_derivations("model.orm.yaml", "facts.json",
                                 max_rows=10000)
 print(answers)
 ```
+
+After installing DuckDB 1.5.5, explicitly select it with
+`backend="duckdb"` in the same call. For PyRel supply
+`backend="pyrel", backend_runtime="/absolute/path/to/pyrel-venv/bin/python"`.
+For Soufflé select `backend="souffle"` and optionally specify the trusted
+executable path. The exception from `evaluate` is the signal to stop an
+unsupported translation and obtain a provably equivalent rule.
 
 The [prepared derivations comparison](../../.gnd-planning/milestones/prepared-derivations/evidence/phase-4/comparison.md)
 reports the fixed synthetic workload and paired timing arms. Each repetition

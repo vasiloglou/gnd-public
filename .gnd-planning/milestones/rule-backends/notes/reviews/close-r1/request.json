@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/rule-backends/notes/rule-backends-plan.md",
+    "sha256": "790a9952ecf7e97699f727eb47bc150a061a0a957c1e1183fc4aed968ffa237f",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/rule-backends/evidence/close/results-r1.md",
+    "sha256": "df3ecde6d3f75556681b731cbcae1ebd0e812f2beaf052808cba21db1ad5dd91",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/rule-backends/notes/close-delta-r1.md",
+    "sha256": "e4b7c5cc765da3d5d65cc19939e07c892eb9a3f0b0a892e58303e32f89e34292",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Rule-backends reuse-first milestone close",
+    "criteria": [
+      "Review scoped functional completion and correctness of C1\u2013C3 against actual qualified public results, existing implementation reuse, explicit refusal and stable typed/covered selections. Distinguish blocking wrong result or missing required evidence from hardening and completeness. No concerns is valid.",
+      "Use the exact evidence links: prior independent approvals, selected native/default results, existing family/operation qualification inventory, source and case examples. User required focused final verification, excluding broad historical/census, 200-case PyRel questions and GitHub CI. Do not demand new compiler families, unsupported scopes or unrequested historical lane. Identify a concrete legal input and observable failure or missing required demonstration for each blocker.",
+      "Check actual native execution and independent GND parity, typed states, physical rows, operation identity, guarded/derived constraints, whole refusal, disclosure and bounds. Review code where your tool allows; distinguish code tracing from actual execution. Known safely refused shapes and deferred nonblocking hardening are explicit.",
+      "Return the exact required JSON Lines schema: one head followed by concern objects. No prose outside JSON objects."
+    ]
+  }
+}

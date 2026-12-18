@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".gnd-planning/milestones/rule-backends/notes/rule-backends-plan.md",
+    "sha256": "87174689f5d7e8f4d2661df0d68a59bf5356ec8f1aa4e9ba5f1cd49fa04eb641",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Reuse-first public rule backend integration",
+    "criteria": [
+      "MVP first: distinguish blocking, hardening, and completeness; only report a blocking issue if it prevents the scoped observable outcome. No concerns is valid.",
+      "Review the reuse-first plan against the existing source on main, including gnd.duckdb_check, gnd.export.pyrel_runtime, gnd.export.pyrel_rules, gnd.checker, FAMILIES, the prepared public API and transition/compiled obligation seams. Identify a concrete incorrect or unimplementable contract, missing prerequisite or observable failure witness. Preserve existing implementations, report semantics and qualified runtime boundaries.",
+      "Check the three phase dependencies, public first result, compatible scope, typed physical multiplicity, coverage, modality, refused versus unchecked, disclosure, native runtime/version and bounded execution. Confirm no new duplicate constraint compiler and no invented unsupported verdict. Restrict concerns to the owner's named scope; do not demand new Souffl\u00e9 constraint translations.",
+      "Return the required JSON Lines schema exactly; one head then concern objects. No prose outside JSON objects."
+    ]
+  }
+}

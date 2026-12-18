@@ -1,0 +1,11 @@
+# Milestone #31 · authorized auto intake
+
+On December 18, 2026, the owner directed reuse of existing constraint and operation implementations through the common public API, explicitly delegated auto=true for #31, and approved the requested scopes and limits in this conversation. Closure requires four valid reviews in one full panel. Base public integration: 4418c42f494b82bba110c226d2f2ba18eaffe13d. Three sequential phases. Local milestone work and commits only. Publication and merge require separate authorization.
+
+The owner approved the installed 0.2.45 strict component checker and advisory admission because 0.2.93 reports ambiguous_scope on the repository's older receipt-managed scripts. Advisory start reported unverified ownership and missing source scope. Preserve links, installer receipts, installed versions and settings. The current 0.2.93 controller remains the selected measured route.
+
+Approve one GND full plan panel and one full close panel with Claude, Codex, Qwen via OpenRouter, Gemini via agy, Kimi and GLM via Z.AI, 600 seconds per seat and 900 seconds overall. Four valid responses per gate. One independent GLM-5.4 review per phase, 900 seconds. One bounded additional review per gate only for invalid quorum/verdict or a verified repair, within the same limits. No further rounds. The panel launcher may read the previously authorized provider credential names from the trusted owner file. Private reviewer transcripts and credentials stay outside Git.
+
+Approve offline Codex CLI 0.177.4 and gpt-6-sol on the existing ChatGPT account for up to three no-edit qualifications and nine measured one-hour implementation turns, with up to three extra starts solely for confirmed pre-dispatch configuration drift and requalification. Stop on repeated drift. Capture matching session traces in private ledgers. No settings or global version changes. Manual staged checks are approved for each phase; only the byte-identical Ruff baseline a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f, reproduced on the actual phase bases, is allowed. No broad historical or census lane; use focused checks on beast-3.
+
+This record describes the owner's scoped grant. Plan and spec digests, independent review dispositions, driver checks and delegated rulings are recorded separately.

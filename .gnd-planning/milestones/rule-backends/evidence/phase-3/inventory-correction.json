@@ -1,0 +1,6 @@
+{
+  "reason": "C3 approval hardening finding 4: clarify actual dynamic-derived Python selection boundary, no test code or production change; actual existing corpus prepared request returned unknown-operation-locator. Close panel reviews corrected inventory.",
+  "path": "tests/fixtures/rule_backends/operation-capabilities.json",
+  "before_sha256": "4c35b8067965fb5189621c14f4d9259a584e88b422938bcb8b997e120d072ad0",
+  "after_sha256": "e486d6e4e689c6b83b456fa937c0a38f4209f54edcdb7ed50c494066699474f5"
+}

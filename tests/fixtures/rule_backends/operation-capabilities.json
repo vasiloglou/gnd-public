@@ -1,0 +1,254 @@
+[
+  {
+    "kind": "precondition",
+    "engine": "python",
+    "implementation": "transition/checker",
+    "status": "delegated",
+    "qualification": "existing GND transition/checker on validated steps and selected occurrence",
+    "evidence": "src/gnd/transition.py; src/gnd/compiled_obligations.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "precondition",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "precondition",
+    "engine": "pyrel",
+    "implementation": "generated PyRel queries",
+    "status": "qualified",
+    "qualification": "covered asserted exact primitive states; functional old/new; compiled opt-in and work bound; native/reference parity",
+    "evidence": "src/gnd/export/pyrel_rules.py; src/gnd/rule_backend_pyrel_operations_worker.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "precondition",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "dynamic-rule",
+    "engine": "python",
+    "implementation": "transition/checker",
+    "status": "delegated",
+    "qualification": "existing GND transition/checker on validated steps and selected occurrence",
+    "evidence": "src/gnd/transition.py; src/gnd/compiled_obligations.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "dynamic-rule",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "dynamic-rule",
+    "engine": "pyrel",
+    "implementation": "generated PyRel queries",
+    "status": "qualified",
+    "qualification": "covered asserted exact primitive states; functional old/new; compiled opt-in and work bound; native/reference parity",
+    "evidence": "src/gnd/export/pyrel_rules.py; src/gnd/rule_backend_pyrel_operations_worker.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "dynamic-rule",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "compiled-subset",
+    "engine": "python",
+    "implementation": "transition/checker",
+    "status": "delegated",
+    "qualification": "existing GND transition/checker on validated steps and selected occurrence",
+    "evidence": "src/gnd/transition.py; src/gnd/compiled_obligations.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "compiled-subset",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "compiled-subset",
+    "engine": "pyrel",
+    "implementation": "generated PyRel queries",
+    "status": "qualified",
+    "qualification": "covered asserted exact primitive states; functional old/new; compiled opt-in and work bound; native/reference parity",
+    "evidence": "src/gnd/export/pyrel_rules.py; src/gnd/rule_backend_pyrel_operations_worker.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "compiled-subset",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "effect-check",
+    "engine": "python",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "effect-check",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "effect-check",
+    "engine": "pyrel",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "effect-check",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "dynamic-derived",
+    "engine": "python",
+    "implementation": "transition/checker",
+    "status": "refused",
+    "qualification": "derived-subject dynamic occurrence outside the prepared locator admission; existing transition walk still evaluates it",
+    "evidence": "src/gnd/operation_backends.py; tests/test_v62_phase2_dynamic_gate.py",
+    "owner": "future selected operation scope"
+  },
+  {
+    "kind": "dynamic-derived",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "dynamic-derived",
+    "engine": "pyrel",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "dynamic-derived",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "uncovered",
+    "engine": "python",
+    "implementation": "transition/checker",
+    "status": "delegated",
+    "qualification": "GND compiled checker may return unchecked; transition coverage still applies",
+    "evidence": "src/gnd/transition.py; src/gnd/compiled_obligations.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "uncovered",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "uncovered",
+    "engine": "pyrel",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "uncovered",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "opaque-or-unsupported-type",
+    "engine": "python",
+    "implementation": "transition/checker",
+    "status": "delegated",
+    "qualification": "existing GND transition/checker on validated steps and selected occurrence",
+    "evidence": "src/gnd/transition.py; src/gnd/compiled_obligations.py",
+    "owner": "C3"
+  },
+  {
+    "kind": "opaque-or-unsupported-type",
+    "engine": "duckdb",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "opaque-or-unsupported-type",
+    "engine": "pyrel",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  },
+  {
+    "kind": "opaque-or-unsupported-type",
+    "engine": "souffle",
+    "implementation": "none",
+    "status": "refused",
+    "qualification": "unsupported selected scope",
+    "evidence": "src/gnd/operation_backends.py",
+    "owner": "future operation backend work"
+  }
+]

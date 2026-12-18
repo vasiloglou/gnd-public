@@ -786,6 +786,123 @@ The worker rereads model bytes for each request, reuses one loaded standalone mo
 
 The wheel accepts Pydantic >=2.12.5,<2.14. The installed-worker and derived-row examples were exercised on Python 3.14.3 with Pydantic 2.12.5 and 2.13.4. The repository lock retains 2.13.4.
 
+### Check selected operations on a prepared snapshot
+
+Pass a validated GND steps mapping to `check_operations_result(steps, *,
+locators, compiled_operations=False, max_examples=20, unredacted=False)`.
+`locators` contains 1–64 distinct exact references to step occurrences, such as
+`$.steps[1].preconditions[id=pre_permitted]` and
+`$.steps[2].dynamic_rules[0]`, or a standing reference from
+`compiled_entries(model)[0][1]["locator"]`. The step number is one based.
+The supplied `model_digest` and `operations_digest` must match the prepared
+model. A supplied `pre_digest` refuses because the prepared population is already
+loaded and the original file bytes cannot be verified through the transition
+digest contract. The ordinary step coverage guards and GND transition walk
+construct the actual states, including states reached after a failed precondition.
+
+The result uses `{"backend": ..., "kind": "operations", "status": "ok",
+"reason": null, "verdicts": [...]}`. Each ordered verdict has `locator`,
+declared `operation`, `step` (null for standing), `kind` (`precondition`,
+`dynamic-rule`, or `compiled-subset`), `modality`, `verdict`, and
+`reason_code`. A refusal has an empty verdict list and a value free reason.
+`check_operations` returns the list or raises `BackendRefused`.
+`compiled_operations=True` is required to select a standing compiled subset.
+Python uses the existing transition and compiled checker. DuckDB and Soufflé
+operation selections refuse. PyRel uses the selected local interpreter and
+generated rule queries over GND's actual ordered states. It admits only
+compatible covered asserted String, Boolean, and Integer states with exact
+primitive identity, functional old/new dynamic subjects, and a matching native
+outcome. Unchecked, uncovered, derived, duplicate, opaque, unrepresentable,
+oversized, and unsupported selections refuse on PyRel. Optional examples are
+omitted because a matching witness projection is not established.
+
+For a mixed step and standing request:
+
+```python
+import json
+from gnd import api
+from gnd.compiled_obligations import compiled_entries
+from gnd.model import load_model
+
+model_path = "model.orm.json"
+model = load_model(model_path)
+with open("plan.steps.json", encoding="utf-8") as handle:
+    steps = json.load(handle)
+standing = compiled_entries(model)[0][1]["locator"]
+with api.prepare_derivations(model_path, "pre.pop.json", backend="python") as snapshot:
+    result = snapshot.check_operations_result(
+        steps,
+        locators=["$.steps[1].preconditions[id=pre_permitted]", standing],
+        compiled_operations=True,
+    )
+```
+
+### Check selected constraints on a prepared snapshot
+
+The same validated model and physical population can answer a selected constraint
+request. Use positional references for both fact constraints and top-level
+constraints: `positional_constraint_ref("pair", 0)` and
+`positional_constraint_ref(None, 0)`. Named rule IDs are labels, not selection
+references. For example:
+
+```python
+from gnd import api
+from gnd.address import positional_constraint_ref
+
+with api.prepare_derivations("model.orm.json", "facts.json",
+                             backend="duckdb") as snapshot:
+    result = snapshot.check_constraints_result(
+        constraint_refs=[positional_constraint_ref("pair", 0)],
+        max_examples=1, unredacted=True,
+    )
+```
+
+The result is `{"backend": "duckdb", "kind": "constraints", "status": "ok",
+"reason": null, "verdicts": [{"constraint_ref": "...",
+"constraint_type": "uniqueness", "modality": "alethic", "verdict": "fail",
+"reason_code": null, "examples": [[7, "a"]], "violation_count": 3,
+"truncated": true}]}` for a three-row violating example. Verdicts follow
+the requested order. A refusal has `status: "refused"`, a stable value-free
+`reason`, and an empty `verdicts` list. `check_constraints` returns the
+verdict list or raises `BackendRefused` with that reason. Python uses the
+existing checker for all 16 registered families, including its `unchecked`
+and `vacuous` outcomes. DuckDB uses the existing direct evaluator for
+internal fact uniqueness, internal mandatory participation, and top-level
+subset with one fact on each side and matching role sequences. Other selected
+DuckDB shapes refuse the whole batch before execution. Mixed supported and
+unsupported requests also refuse as a whole. PyRel uses the selected isolated
+2.5.0 application oracle for qualified internal uniqueness, mandatory, unary
+top-level subset, top-level object value enum and guarded constraints. The
+selected model must fit the bounded application profile and every fact relation
+must be explicitly covered. Profile and coverage admission occurs before the
+full reference check; unsupported selections refuse without launching native.
+The native result supplies a structured status;
+its polarity and vacuity must agree with the reference. PyRel omits optional
+examples and counts. Derived claims must exactly match native computed rows.
+Unqualified families and mixed selections refuse the whole request.
+
+The request accepts 1–64 distinct references, `max_examples` from 0 to 100,
+and a Boolean `unredacted`. The prepared snapshot retains physical duplicates,
+declared coverage and instance rosters. Mandatory needs coverage of every fact
+that contributes the object type's universe; a missing object key in
+`instances` means an empty roster. Missing fact coverage refuses even if the
+reference checker reports vacuous. DuckDB admits only value types with String,
+Boolean or signed 64-bit Integer cells, without subtype or derived fact
+bindings. The adapter compares real native verdicts, exact violation counts
+and up to 100 deterministic typed example rows against the reference. A
+mismatch, unsupported shape, malformed native result or timeout refuses with
+no partial verdict. Raw examples and counts require per-call authorization
+(`unredacted=True` or `internal` disclosure mode) and no declared protected
+role in the model. Without that authorization, optional evidence fields are
+omitted. Customer mode refuses raw opt-in.
+
+Requests cap physical input at 100,000 cells and 8 MiB of string payload,
+and the reference model at 256 constraints. One five-second request deadline
+covers synchronous Python reference evaluation and native work; the deadline is
+checked when the reference call returns. DuckDB uses 256 MB memory, no disk
+spill, 100,000 returned cells and 8 MiB of native result. The legacy
+`api.check_duckdb` database report and `api.check` retain their contracts.
+
 ### Bind a read-only DuckDB snapshot
 
 Install DuckDB in the caller's Python environment (direct checks exercised with 1.5.5). Supply exact names of local main-schema base tables and columns. For example, the following maps the two roles of a fact to the corresponding database fields.

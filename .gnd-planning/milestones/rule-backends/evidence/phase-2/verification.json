@@ -1,0 +1,82 @@
+{
+  "base": "f085a6c72bb95e60917ffd5ed0cda31215342ad9",
+  "candidate_tree": "7004463c345338029d92550c8947a363de03d839",
+  "runtime": {
+    "relationalai": "2.5.0",
+    "duckdb": "1.5.6",
+    "ruamel-yaml": "0.19.1",
+    "legacy_relationalai": "1.30.1",
+    "legacy_duckdb": "1.5.5",
+    "host": "beast-3"
+  },
+  "controller": {
+    "version": "0.2.93",
+    "cli": "0.177.4",
+    "model": "gpt-6-sol",
+    "attempt_statuses": [
+      {
+        "purpose": "qualification",
+        "status": "qualified",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      }
+    ],
+    "completed_work_observations": [
+      67,
+      17,
+      14
+    ],
+    "raw_private": true
+  },
+  "ruff": {
+    "base_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "candidate_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "exit": 1,
+    "authorized_identical_preexisting_baseline": true
+  },
+  "test_observations": {
+    "first_red": "selected PyRel request refused unsupported-backend on phase base",
+    "first_native": "11 passed, two invalid guarded fixture models because label role unbound",
+    "second_native": "14 passed, default test mixed textual warning expected unsupported-shape but returned unsupported-model; one lint finding",
+    "final_native": "15 passed, 26 deselected; paired five admitted families, positive/negative derived guarded, covered empty, deontic, unrelated textual warning and selected order",
+    "guarded_absence_probe": "actual common API PyRel and reference agree pass on absent listed key and fail on present key",
+    "legacy_native": "1 passed guarded branch table on 1.30.1/1.5.5",
+    "consumers": "241 passed, 189 deselected",
+    "affected": "328 passed, 18 deselected",
+    "guards": "971 passed, 2 deselected",
+    "reference_closure": "1 passed",
+    "inventory": "3 added direct counted rows, 15 added dynamic counted rows, no removals"
+  },
+  "private_logs": {
+    "phase-2-affected.log": "10b42da27ba23d79f0a2d7757a79c11e54a2a5c62a5a24a25b3e8c6ac049c48d",
+    "phase-2-base-ruff.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-2-consumers-final.log": "498fd2664b00d71fd4fac631b7c906088280c07d54fdbec30531071be67bee43",
+    "phase-2-core-r1.log": "03cad223fa99f64ccd606f76c239960621426ed35eb74b3bd2070f65cd193a1f",
+    "phase-2-core-r2.log": "4588ce6951911705fc4de731d970af3378b9136aec24491a9501290a814f4e8c",
+    "phase-2-guards.log": "75e17521cd13f0cbb922ccca422fbcaf9efafa592f15a2cee264d1408dcee669",
+    "phase-2-legacy-native.log": "937c27c94da10c3de820b808e59f44a35e7cbe8d37b4cacc359af64e29ae6d67",
+    "phase-2-native-final.log": "76be0416c435beb012d4888f3fdbafe77eccd2cb9dabac8bed7e31a87d36cdf7",
+    "phase-2-native-r1.log": "f3ec62d5647d0fa9d7b34b3209925ad7afa6c020f8ec357c229c5629e74e2788",
+    "phase-2-native-r2.log": "f91a26a1dc6b6893aa7affbf4a400b05cedeef9c2d73812c8e1e2d4380bf904e",
+    "phase-2-red.log": "f6239ed254fc3b984605358584eacb3d324613bfcb848a6156b8c63680c01b77",
+    "phase-2-reference.log": "c073d7b95c609c711fe1f51661cab46c29a7590eae9f313a4edd9297ea6195fd",
+    "phase-2-ruff-exact.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-2-ruff-final.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-2-ruff-r1.log": "854f8dea6df1e061e40946cdfd45fc37dcba30d00f5666df01eebb915a403fd7",
+    "phase-2-ruff-r2.log": "b238d0ca2468887799dfa45e1392acdce75c2dae8c581a27228d886b30648374"
+  }
+}

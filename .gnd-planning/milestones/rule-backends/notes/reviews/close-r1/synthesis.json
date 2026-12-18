@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "run_sha256": "d867c84e9171e7b02a85e5ac6dea910b1ff878e337d09e0b28804dc516670f15",
+  "summary": "Five valid responses in the same close round meet the owner requirement of four. Codex, Qwen, Gemini and GLM approve; Kimi revises with three low-severity findings and explicitly finds no blocking defect. Claude exited nonzero. All three phases meet scoped requirements; resolve the two evidence clarifications and carry the inventory regression hardening with a named owner.",
+  "agreed_concerns": [],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "operation-inventory-test-omits-status-and-schema-checks"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "results-r1-stale-dynamic-derived-python-claim"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "c3-runnable-mixed-example-and-guide-unaccounted"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Operation capability inventory test does not validate cell status, implementation, or row schema",
+      "action": "Carry the additional schema/status/negative-control assertions to the rule-capability inventory maintenance owner. Existing inventory values and executed controls support the current scope.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "operation-inventory-test-omits-status-and-schema-checks"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "operation-inventory-test-omits-status-and-schema-checks",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Close summary still lists dynamic-derived as delegated on Python after correcting it to refused",
+      "action": "Correct the interpretation in the close findings; the reviewed inventory and actual refusal probe govern. Retain the bytes reviewed by the panel.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "results-r1-stale-dynamic-derived-python-claim"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "results-r1-stale-dynamic-derived-python-claim",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "C3 runnable mixed example and operation-rule guide deliverables are not demonstrated at close",
+      "action": "Bind the existing public operation API guide and executed mixed Python and PyRel test examples in the close findings.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c3-runnable-mixed-example-and-guide-unaccounted"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "c3-runnable-mixed-example-and-guide-unaccounted",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ]
+    }
+  ]
+}

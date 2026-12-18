@@ -1,0 +1,49 @@
+# Review: rule-backends phase 2 (C2 PyRel selected-constraint binding)
+
+Scope: static review of the supplied packet only (diff + full texts of the new/changed files). I could not execute the test suite or the native runtime; everything below is source-level verification against the packet.
+
+## What I verified
+
+**Reuse of existing oracles, no new compiler.** `src/gnd/rule_backend_pyrel.py` (whole file) imports and uses only the existing standalone runtime surface — `admit_model`, `admit_population`, `_profile_admit`, `_constraint_entries` (lines 18–25), `ApplicationOracle`/`profile_evaluate` in the worker (`rule_backend_pyrel_worker.py:114–127`), and the existing supervised runner `_run_worker` from `derivation_backend_pyrel` (`rule_backend_pyrel.py:14`). No regex over model/report text, no report parsing, no generated-rule compiler. `pyrel_runtime.py`, `emit.py`, `pyrel_rules.py` are untouched in the diff, so the legacy standalone API and the 1.30.1/1.5.5 tutorial pin are unchanged (`docs/runtimes/pyrel.md` confirms the split).
+
+**Stable original refs preserved.** External positional refs are mapped to native refs over the *filtered* document (`rule_backend_pyrel.py:72–97`), then re-verified against the GND index — constraint-dict equality plus parent-fact-id equality (`:101–106`), with a final `len(ordered) == len(refs)` and ref-set check (`:107–108`). Published verdict rows remain keyed by the external ref (`rule_backends.py:358+` builds from `reference[ref]`). Fact-level selection at a shifted ordinal (e.g., only `constraints[1]` selected → native `(None,0)`) is exercised in `test_pyrel_selected_application_profile[value]` and the guarded case; named IDs refuse as `unknown-constraint` (`test_pyrel_mixed_unsupported_refuses_before_worker`).
+
+**Fail-closed parity architecture.** Published verdicts are exclusively the authoritative Python reference rows; native supplies only satisfied/violated/vacuous, modality-mapped (`rule_backends.py:347–357`) and any disagreement refuses `native-disagreement`. For pyrel, `native_rows is None`, so examples/counts/truncation are omitted in every mode (`rule_backends.py:363`), matching `docs/reference/disclosure.md` and `python-api.md`. I could not construct a path where a wrong verdict is published without the reference itself being wrong (out of C2 scope): every response row must match the request selection field-for-field (`rule_backend_pyrel.py:207–218`), the digest binds response to request (`:171–177`, worker `:66–68`), bool-as-int schema is guarded on both sides (`:199`, worker `:63`), and unknown statuses refuse (`:214–215`, tested).
+
+**Worker bounds/version/protocol/cleanup.** 8 MiB caps both directions (`MAX_WIRE`), digest-bound canonical wire, scrubbed env (`PATH=defpath`, private `HOME/TMPDIR/RAI_BUILD_DIR`), hardcoded local `:memory:` DuckDB config inside the worker (not request-controllable — no hosted connection), process-group status handling with all four statuses tested (`test_pyrel_worker_failure_is_value_free`), timed-out/cleanup-failed refuse even on success (`rule_backend_pyrel.py:179–181`), and the triple version check relationalai 2.5.0 / duckdb 1.5.6 / ruamel.yaml 0.19.1 in the worker with parent echo validation (`rule_backend_pyrel_worker.py:13,70–76`; parent `:29,196`). Docs (`pyrel-derivations.md`, `python-api.md`, `runtimes/pyrel.md`) match the code.
+
+**Refusal-before-work, other shapes refused.** Profile/coverage admission runs before `check_population` (`rule_backends.py:291–298` ordering); monkeypatched `_run_worker`/`check_population` prove no native launch and no reference evaluation for incomplete coverage, protected roles (`unsupported-model`), and mixed textual+qualified selections (`unsupported-shape`) — `test_pyrel_refuses_uncovered_and_unqualified_without_native`, `test_pyrel_mixed_unsupported_refuses_before_worker`, `test_pyrel_selected_rules_ignore_unrelated_textual_warning`. Unrelated unselected rules (including a warnings-producing textual rule) correctly do not block, because only constraints are filtered (`rule_backend_pyrel.py:79–97`). `capabilities.json` marks exactly five pyrel families qualified with the rest refused, and `_validate_inventory` pins that set with a negative control (`cardinality→qualified` must fail).
+
+**C1 carryover.** Positional-reference documentation including `positional_constraint_ref(None, i)` and the single five-second deadline description match the code (`deadline` set before reference, checked after, remaining passed to native — `rule_backends.py:290,299,346`). The `_native_rows` reason-scalar tightening (`rule_backends.py:202–203`) cannot change any legal duckdb row.
+
+**Layering/structure bookkeeping.** Both new modules registered as `entry` in `tools/gnd_layers.json`; the lazy in-function import in `rule_backends.py:292,342` avoids the import cycle through `derivation_backend_pyrel → derivation_backends`; `graph.md`/`COMPONENTS.md` edges match the actual imports; the worker imports stdlib only; RF7 routing exemption now counts exactly two `_read`-owned worker loads with a dirty control (`tests/test_rf7_structure.py:42–51`).
+
+## Standing check: matchers examined and inputs tried
+
+- **Top-level key whitelist** (`rule_backend_pyrel.py:52–60`): legal model with non-empty `operations`/`includes`/`reference_populations` → `unsupported-model` refusal — the documented bounded-profile contract, not a fixture fit. Empty `rejected_proposals: []` passes (falsy). No wrong output possible; refusals only.
+- **Object/role field whitelists** (`:62–78`): include fields the fixtures never use (`reference`, `inherits_reference`, `subtype_of`, `description` on objects), i.e., schema surface, not fixture surface. Role `redact` → refusal (tested). A role carrying any other legal annotation key (e.g., a role description, if schema-legal — I could not confirm it is) would refuse conservatively; refusal, not wrong verdict.
+- **Hex digest matcher** (`:215–216`): duplicates the existing `gnd.artifacts.is_sha256_hex` helper. Input reasoned: uppercase 64-char digest — both refuse identically. Style only (import would be layer-legal, entry→infrastructure).
+- **Worker filename literal** `source.name != "pyrel_runtime.py"` (`rule_backend_pyrel_worker.py:78`): protocol constant over a parent-supplied packaged path; no legal input breaks.
+- **Status/ref vocabularies** (`:214`, `:187–190`): closed protocol sets; unknown values refuse (tested matrix in `test_pyrel_native_envelope_rejects_malformed_fields`).
+- **Row-digest ordering** (`:41–44`): same algorithm duplicated verbatim in worker (`:21–23`); Python code-point sort is interpreter-independent, so legal unicode/whitespace row sets digest identically on both sides.
+
+No suspect produced a legal input with a wrong output; the fitted-to-examples risk is structurally mitigated because parsed model documents flow through the existing reader rather than through string patterns.
+
+## Findings (hardening, none blocking)
+
+1. `src/gnd/rule_backend_pyrel.py:215–216` — inline hex-digest matcher; `gnd.artifacts.is_sha256_hex` already exists (style/duplication).
+2. `src/gnd/rule_backend_pyrel.py:146,172` — `adapter.runtime_available()` and `_run_worker` are called without the exception normalization the duckdb path applies (`rule_backends.py:320–326`); if either can raise, the public layer would see a raw exception instead of a structured refusal. Depends on `_run_worker`/adapter totality, which I could not inspect.
+3. `src/gnd/rule_backend_pyrel.py:139,221` — `derived` is `derivation == "derived"` only; if `_profile_admit` ever admitted `semiderived`, the computed key-set check would refuse with the misleading label `malformed-native-result` rather than `unsupported-shape`. Still a refusal; relies on the profile gate (unverifiable here).
+4. `src/gnd/rule_backend_pyrel.py:120` — `population.instances` is passed by reference into the wire projection; a concurrent mutation during an in-flight request would alter serialization. Theoretical under the single-owner snapshot contract.
+5. `src/gnd/rule_backend_pyrel.py:101–106` — selection equality relies on `model_dump(exclude_none=True)` round-tripping exactly with the standalone parse; an explicit YAML null on an optional constraint field could cause a false `selection-mismatch` refusal. Refusal direction only; could not construct a concrete breaking document from the packet.
+
+## What I could not check
+
+- **Execution of the gated native tests** (`@pytest.mark.pyrel_oracle`): the five families × pass/violate matrix, guarded-over-derived pass/fail/mismatch, covered-empty vacuity, deontic warning, and mixed/order cases all require `GND_PYREL_RULE_RUNTIME`; the packet contains no run output or recorded package versions, which the spec (§4.2) requires for the selected gate.
+- **`pyrel_runtime.py` internals** (not in packet): `_constraint_entries` ref format and parent representation, `_profile_admit`'s exact family/shape policy, `profile_evaluate`'s status vocabulary and explicit vacuity, and `oracle.computed`'s key set — all load-bearing for the bridge's assumptions; the parity check plus gated tests are the compensating controls.
+- `_run_worker`/`_WorkerRun` signature and totality (`derivation_backend_pyrel.py` not in packet beyond its symbol inventory).
+- Fixture digest-chain arithmetic (`phase-2/query-successor.json`, `dynamic-query-successor.json` counts) and the RF7 layering metrics run.
+
+The architecture is fail-closed with the reference checker authoritative, refusals precede all native/reference work for unsupported input, the legacy surfaces are untouched, and non-qualified shapes are explicitly refused with tests proving no fallback. Approval presumes the spec's selected native gate is run and recorded as required.
+
+VERDICT: APPROVE

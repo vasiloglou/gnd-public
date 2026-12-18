@@ -1,0 +1,86 @@
+{
+  "plan": {
+    "path": ".gnd-planning/milestones/rule-backends/notes/rule-backends-plan.md",
+    "sha256": "790a9952ecf7e97699f727eb47bc150a061a0a957c1e1183fc4aed968ffa237f"
+  },
+  "source_commit": "3702ee4df75b12d19806fa3a1a57221b5aa726e5",
+  "close_request_commit": "dd03f06ae10c1924cf4bd3ed24c1eb5bb86be944",
+  "phases": [
+    {
+      "path": ".gnd-planning/milestones/rule-backends/002-phase-1.md",
+      "sha256": "110b93191ad66f71db5663adcfcb69e72b7fadbc39a0dcf323ccb2d7c98ed5ab"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/003-phase-2.md",
+      "sha256": "0fed0079e247f569a7162233e3ab3734897e156bd44629d2393c8d0976962f6c"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/004-phase-3.md",
+      "sha256": "5c58ce1240ff637505e0d81646b713ee8e9e864b4ab6b91c792a3ddaa7e5c6fc"
+    }
+  ],
+  "phase_verifications": [
+    {
+      "path": ".gnd-planning/milestones/rule-backends/evidence/phase-1/verification.json",
+      "sha256": "98b100ff02c78a812be3491d036557f2a2e83ff6368bdd67e129fa12162fd098"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/evidence/phase-2/verification.json",
+      "sha256": "07abbfb8bd723d2b25e140fd2951a0a576a0bba6d6e0ae9d0c7691bc1e4f43c1"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/evidence/phase-3/verification.json",
+      "sha256": "1031c5e9a9bb196df0f87dcade6796ff9dfbdeefda9ec66419634c9f2c243886"
+    }
+  ],
+  "selection": "Owner-directed focused verification, earlier C1/C2 designated guards retained. No additional project tests or full CI at close; no production/test changes after reviewed candidate.",
+  "ruff": {
+    "exit": 1,
+    "findings": 116,
+    "sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "owner_approved_unchanged_baseline": true
+  },
+  "sweep": {
+    "path": ".gnd-planning/milestones/rule-backends/notes/close-sweep.md",
+    "sha256": "4430102107ace35b944cb12b7fa372bcf7960bce604578b49c3926d9f09c262d"
+  },
+  "panel": {
+    "valid_reviewers": [
+      "codex",
+      "qwen",
+      "gemini",
+      "kimi",
+      "glm"
+    ],
+    "required": 4,
+    "approvals": 4,
+    "revise": 1,
+    "failed": [
+      "claude"
+    ],
+    "execution_exit": 0,
+    "finalize_exit": 0,
+    "blocking_findings": 0,
+    "manifest": {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/close-r1/run-manifest.json",
+      "sha256": "d867c84e9171e7b02a85e5ac6dea910b1ff878e337d09e0b28804dc516670f15"
+    },
+    "synthesis": {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/close-r1/synthesis.json",
+      "sha256": "1288f9031354235dc17270c264dcbae078a9c00d3e2e730ff5d3f684c9c3c025"
+    },
+    "report": {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/close-r1/PANEL-REVIEW.md",
+      "sha256": "9555b1b16dbc3d4b055657db150cd97a1814645b6c9d0ba5badb48ddecc1c5bf"
+    },
+    "findings": {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "9da396d393adee6099f776c40ed633d466f5abe29afc3fe625743d5d408cbb31"
+    }
+  },
+  "controller": {
+    "qualifications": 3,
+    "work_turns": 8,
+    "limit": 9
+  }
+}

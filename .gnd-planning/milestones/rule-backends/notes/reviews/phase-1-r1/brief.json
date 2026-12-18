@@ -1,0 +1,79 @@
+{
+  "base": "HEAD",
+  "base_commit": "75333b890a500cf99c9a0d529b2855b3b5c0f489",
+  "claims": [
+    "Check actual new regex/splits/slices/special branches against a different legal input. Report only concrete wrong results, distinguish blockers from hardening, use concise final verdict in required format."
+  ],
+  "created": "2026-12-18T21:18:53.990416+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "238a7e16425d8d01b764f856c59e4b0bc88c4080eca3e61a1232527b26626776"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "8f2323ea2a8f8bd974b4f0e09b71ed32a44d9110d1073c395de955c21951ebc8"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "0d944b02e18110f51dba6f55e1b94723ff2c4eab531e7dd33f95e71f5af9899f"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "3adb11da76a44cbf456f3ba18c306b19b996e95073041ff4ef2d8a12f0836890"
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "sha256": "30e803fdd263c065231d14670a959065013451569c05b06c341e194f5e1a1974"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "0e86aefb569fbbb95f3b4b8240b6943655d936f46c672c22982ab56baf4541b5"
+    },
+    {
+      "path": "src/gnd/duckdb_check.py",
+      "sha256": "c80d75557a8e239c37a9ee08753fc518a1d1bbb8b9b0ceedb22c9e23fb3f8365"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "90f4876ce8956e767c4ab6273ba03b89a46a6f4ecc8a39aa4304f2da404b086e"
+    },
+    {
+      "path": "src/gnd/rule_backends.py",
+      "sha256": "e85d4295b70de7f44468780383b23669bad4344c7be0101efeed0df0012bff2b"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/capabilities.json",
+      "sha256": "b1eb5e29e12a84d197bd377887815081a263c44e6f89ec866d329598bf608c0d"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-1/dynamic-query-successor.json",
+      "sha256": "548ddc5ee3d24fbfab4bc6d5b1030406d39b1f40e51173b1184520639b6c9e4b"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "79c4589043d3cf1921b8fa0b6f06ee5ef928189a248cc6f49ccf2badaf868349"
+    },
+    {
+      "path": "tests/test_rule_backends.py",
+      "sha256": "47c4916968c4eb0a8f72d78927d2f9560cb13b1aa3320c7622031da42952c0e1"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "208f12504495fdfb23017138ebb252a954a9669aaab05d7f34474da4d5ceb718"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/notes/phase-1-spec.md",
+      "sha256": "3cc5b582ad89c966345256e413bf1dddec86f043c707db045cbff60b03ceaf5a"
+    }
+  ],
+  "head": "75333b890a500cf99c9a0d529b2855b3b5c0f489",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the measured C1 prepared constraints adapter correctly reuse the existing DuckDB SQL and checker, preserve physical typed rows, covered scope, request validation, stable reference, verdict modality, bounded examples, disclosure, native/refusal distinction and legacy direct API? Confirm concrete errors with legal inputs. Review the actual changed code and tests, and prioritize verified correctness issues. Do not require new compilers or coverage outside C1.",
+  "subject": "phase",
+  "version": 1
+}

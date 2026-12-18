@@ -1,5 +1,19 @@
 # Local PyRel derivation projection
 
+The same selected interpreter also serves bounded prepared constraint and operation requests.
+Prepared operation checks use the generated PyRel rule queries over states supplied by GND's transition walk. See [the selected operation API](python-api.md#check-selected-operations-on-a-prepared-snapshot) for the qualified fragment and whole-request refusal contract. The standalone PyRel plan runner keeps its own effect execution and output contract.
+
+The constraint worker checks relationalai 2.5.0, DuckDB 1.5.6 and
+ruamel-yaml 0.19.1. Select original positional references with
+`check_constraints_result(constraint_refs=[...])`. Its application oracle
+qualifies internal uniqueness, mandatory, unary top-level subset, top-level
+object value enum and guarded rules over fully covered, typed physical facts.
+Structured derived rules use native computed rows; a differing claimed extent
+refuses. Unsupported families or shapes, incomplete coverage, runtime
+mismatch and native disagreement return a whole-request refusal. The native
+constraint path omits optional examples and counts.
+
+
 The PyRel adapter compiles selected structured derivation heads and retrieves
 complete typed relations from local PyRel 2.5.0 on DuckDB 1.5.6. It uses the
 existing PyRel rule builders. The supplied semiderived claim never supplies a
@@ -61,16 +75,16 @@ required by PyRel 2.5.0.
 ```sh
 uv venv tutorials/runtimes/.venv-pyrel-250
 uv pip install --python tutorials/runtimes/.venv-pyrel-250/bin/python \
-  "relationalai==2.5.0" "duckdb==1.5.6"
+  "relationalai==2.5.0" "duckdb==1.5.6" "ruamel-yaml==0.19.1"
 tutorials/runtimes/.venv-pyrel-250/bin/python -I -c \
-  "import importlib.metadata as m; assert m.version('relationalai') == '2.5.0'; assert m.version('duckdb') == '1.5.6'"
+  "import importlib.metadata as m; assert m.version('relationalai') == '2.5.0'; assert m.version('duckdb') == '1.5.6'; assert m.version('ruamel.yaml') == '0.19.1'"
 ```
 
 Keep `tutorials/runtimes/.venv` at its historical 1.30.1/1.5.5 pair for
 tutorials. The native tests and measurement driver select only
 `tutorials/runtimes/.venv-pyrel-250/bin/python`. Each isolated worker checks
 both installed distribution versions before compiling generated code, and the
-parent checks the response pair. The worker reports `missing-runtime` for an absent or incompatible pair. The public prepared API preserves that reason with empty extensions.
+parent checks the response pair. The constraint worker returns a closed `unsupported-runtime` refusal if any of its three pinned packages is absent or incompatible. The derivation worker reports `missing-runtime` for an absent or incompatible pair; the public prepared derivation API preserves that reason with empty extensions.
 
 The generated projection configures an in-memory local DuckDB connection with
 an internal deployment schema and a public projection schema. It uses public

@@ -1,0 +1,95 @@
+{
+  "base": "HEAD",
+  "base_commit": "f085a6c72bb95e60917ffd5ed0cda31215342ad9",
+  "claims": [
+    "Check source against actual GND loaded model and selected stable IDs; use legal discriminating controls for every new special branch, split or pattern. Distinguish verified blockers from hardening and give concise terminal verdict."
+  ],
+  "created": "2026-12-18T21:49:25.239236+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/rule-backends/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "be5562ff0f534e608628d3244dbaa8d0fe7680dbf265dfc055eb54d08c23cc9e"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "6d9e4aa36531742eda6f9ead815ff823142d34352559ce0d718a6dab0f500402"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "17995c5bb36beee8d718983bf3777af5b75bd8f111c41e09e072aed2224e896b"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "3398cad6bf4e31d963da49e2bb5cc22e43dd2c9fda977ca397b59a72d5f37c86"
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "sha256": "0c0d1c198a9f81c1fb1665223dd026217f81e086c41cab90c15d0840acb7ba1c"
+    },
+    {
+      "path": "docs/reference/pyrel-derivations.md",
+      "sha256": "54810a67af1bf788d72331bea3bfea21a431e2f6fbb942d6431f9978fbad7394"
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "sha256": "9292e4f2c7e35ca4f9b8d6cfce50d4e17088317f21708610b2774d0ef642b48c"
+    },
+    {
+      "path": "docs/runtimes/pyrel.md",
+      "sha256": "629a9e6723b3e4e7c1439405f5fd129b7f6e4c1a105c79fda0e3ebec7cfdfa2b"
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel.py",
+      "sha256": "e005e03354897aff3955d444d6a46d5319a2e5ea08bcb6dc1e949d9eddc71049"
+    },
+    {
+      "path": "src/gnd/rule_backend_pyrel_worker.py",
+      "sha256": "7d2b3296b6ff32d2c0e6d132b31ffb153443109d11ce65ba8ad05b342bca1082"
+    },
+    {
+      "path": "src/gnd/rule_backends.py",
+      "sha256": "4d3145c3e04bef7737b8fb697d173db4dca0a59fa0e757765a2cee8cda57a057"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/capabilities.json",
+      "sha256": "43ccc9182cc193273384b7e06489eb967619b3c60bf953028b9e89bfc19a1a85"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-2/dynamic-query-successor.json",
+      "sha256": "6d05f1467f9090f90e8f7292194aa93aa9e8b10fa5feb69de079871edc06308a"
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-2/query-successor.json",
+      "sha256": "e14518ed5a9520e9a37c7efceb7e9d16dabe63d8f01fbc95aa7421cc479bdfc1"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "5975c4a824086e8cc737863d7f2efa6fea1f4972cd8fbc0ac7e7b83f47dc8730"
+    },
+    {
+      "path": "tests/test_rf7_structure.py",
+      "sha256": "fc47d019da80a034c4fa3c398e3879380f34ca2c0722b95cf7876f3b7cc2e4b0"
+    },
+    {
+      "path": "tests/test_rule_backends.py",
+      "sha256": "f37a47cdb9b672108f8c7ec40b298448c223dd4e76b368d07119898ab6886573"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "20c25f1529007526357d126a697dc32bd2c9183c3540b38366b91233cec54906"
+    },
+    {
+      "path": ".gnd-planning/milestones/rule-backends/notes/phase-2-spec.md",
+      "sha256": "498a5bb6b7fb0a765d5e0e1af931e694562b83fbfa24cfdf1d9c01bbfc28d9dc"
+    }
+  ],
+  "head": "f085a6c72bb95e60917ffd5ed0cda31215342ad9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does C2 correctly reuse existing PyRel ApplicationOracle/PyrelOracle and profile admission in isolated 2.5.0/1.5.6/ruamel-yaml runtime, preserve stable original selected constraint refs, typed physical rows and covered inputs, guarded and derived claims, native verdict and modality parity/refusal, worker bounds/version/protocol/cleanup and disclosure? Are the five admitted family shapes supported by passing and violating actual native cases? Is the legacy standalone API unchanged and are other shapes explicitly refused? Check concrete incorrect verdicts for legal inputs, prioritize verified blockers and avoid new compiler requirements.",
+  "subject": "phase",
+  "version": 1
+}

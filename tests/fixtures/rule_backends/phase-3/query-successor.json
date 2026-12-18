@@ -1,0 +1,18 @@
+{
+ "schema_version": 1,
+ "reason": "C3 selected operation adapter and GND state observer",
+ "predecessor": "tests/fixtures/rule_backends/phase-2/query-successor.json",
+ "predecessor_sha256": "e14518ed5a9520e9a37c7efceb7e9d16dabe63d8f01fbc95aa7421cc479bdfc1",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/operation_backends.py",
+   "_typed_shape",
+   "model.fact_types",
+   1
+  ]
+ ],
+ "result_distinct_rows": 252,
+ "result_occurrences": 313,
+ "original_metric_current": 237
+}

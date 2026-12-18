@@ -2654,7 +2654,8 @@ def _compiled_checks(model: _Model, loaded: Any, names: _Names, target: str) -> 
             of, into = _unswap(model, [of, into])
             types = {v: t for (_, t), v in zip(_relation_roles(model, of.relation), of.args)}
             key = f"compiled:{entry['locator']}"
-            table.append({"key": key, "locator": entry["locator"], "modality": entry["modality"], "of": subset["of"],
+            table.append({"key": key, "locator": entry["locator"], "op": op["id"],
+                          "modality": entry["modality"], "of": subset["of"],
                           "in": subset["in"], "roles": left_roles})
             lines.append(f"    #   compiled {entry['locator']}: every {subset['of']} fact has a matching {subset['in']} fact")
             lines.append(_declare(sorted(types), types, names))

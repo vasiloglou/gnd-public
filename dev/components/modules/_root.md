@@ -665,7 +665,7 @@ Read-only constraint checks over explicitly bound, local DuckDB base tables.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `BindingError` | class(ValueError) | 22 | A fixed refusal code suitable for a projected report. |
-| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 164 | (no docstring) |
+| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 260 | (no docstring) |
 
 ## gnd.errors — `src/gnd/errors.py`
 Components: infra.errors
@@ -1034,6 +1034,14 @@ Typed needs files and the round-trip check of a need's binding.
 | `review(model, needs) -> tuple[dict[str, Any], int]` | function | 1313 | The completeness review of NEEDS against the closed lists of MODEL, and its exit code. |
 | `run(model, needs, *, population, action) -> tuple[int, dict[str, Any] \| None, str \| None]` | function | 1373 | ``check`` or ``review`` for a command: the exit code, and the report or the reason there is none. |
 
+## gnd.operation_backends — `src/gnd/operation_backends.py`
+Components: check.prepared_derivations
+Selected operation verdicts over the authoritative GND transition walk.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `check_selected_operations(model, pre, index, backend, adapter, documents, document, locators, *, co…` | function | 185 | Bind, evaluate, and compare; never return a partial selection. |
+
 ## gnd.ossie_import — `src/gnd/ossie_import.py`
 Components: model.ossie_import
 Bounded, offline import of the pinned Apache Ossie ontology dialect.
@@ -1129,12 +1137,16 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 30 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 53 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 94 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 134 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 142 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 252 | Open two paths once with a separately selected optional runtime. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 33 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 56 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 98 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 139 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 147 | Return an envelope with ordered items or an empty, safe refusal. |
+| `PreparedDerivations.check_constraints(self, *, constraint_refs, max_examples, unredacted)` | method | 166 | Return selected verdicts, raising the safe backend refusal on failure. |
+| `PreparedDerivations.check_constraints_result(self, *, constraint_refs, max_examples, unredacted)` | method | 176 | Compare one selected rule set against the validated snapshot. |
+| `PreparedDerivations.check_operations(self, steps, *, locators, compiled_operations, max_examples, u…` | method | 206 | Return selected operation verdicts or raise a safe refusal. |
+| `PreparedDerivations.check_operations_result(self, steps, *, locators, compiled_operations, max_exam…` | method | 217 | Compare bound step occurrences and standing obligations on this snapshot. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 349 | Open two paths once with a separately selected optional runtime. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process
@@ -1334,6 +1346,51 @@ Halpin's relational mapping (Rmap) of a loaded GND model.
 | `name_foreign_keys(references) -> dict[str, tuple[ForeignKey, ...]]` | function | 866 | Name each table's foreign keys, given as (columns, target table, target columns). |
 | `map_model(model, *, variant) -> RelationalSchema` | function | 893 | Map one loaded model to its relational schema; never raises for an admitted model. |
 | `dispositions(model, schema) -> tuple[Disposition, ...]` | function | 898 | Exactly one row per fact type and per constraint: carried (where) or unmapped (why). |
+
+## gnd.rule_backend_pyrel — `src/gnd/rule_backend_pyrel.py`
+Components: check.prepared_derivations
+Bounded selected-constraint bridge to the existing application oracle.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `prepare_selected(model, population, index, refs)` | function | 134 | Admit a selected profile before the full reference check. |
+| `evaluate_selected(prepared, adapter, *, deadline)` | function | 144 | Return validated native statuses and computed-row identities. |
+
+## gnd.rule_backend_pyrel_operations — `src/gnd/rule_backend_pyrel_operations.py`
+Components: check.prepared_derivations
+Isolated generated PyRel operation checks over GND-authored states.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `evaluate_operations(model, documents, states, steps, reference, adapter)` | function | 27 | Use the existing renderer and generated build, never generated plan_states. |
+
+## gnd.rule_backend_pyrel_operations_worker — `src/gnd/rule_backend_pyrel_operations_worker.py`
+Components: check.prepared_derivations
+Version-bound generated operation query worker; imports no GND package.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `wire(value)` | function | 16 | (no docstring) |
+| `main(input_path, output_path)` | function | 113 | (no docstring) |
+
+## gnd.rule_backend_pyrel_worker — `src/gnd/rule_backend_pyrel_worker.py`
+Components: check.prepared_derivations
+Isolated selected application-oracle worker; imports no GND package.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `wire(value)` | function | 16 | (no docstring) |
+| `rows_digest(rows)` | function | 21 | (no docstring) |
+| `write(path, value)` | function | 26 | (no docstring) |
+| `main(input_path, output_path)` | function | 50 | (no docstring) |
+
+## gnd.rule_backends — `src/gnd/rule_backends.py`
+Components: check.prepared_derivations
+Qualified selected constraint verdicts over a prepared physical snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `check_selected_constraints(model, population, index, backend, adapter, refs, *, max_examples, raw)` | function | 263 | Project authoritative checker rows; qualify DuckDB by native parity. |
 
 ## gnd.runrecord — `src/gnd/runrecord.py`
 Components: check.run_record
@@ -1714,9 +1771,9 @@ Transition evaluation -- the loader half (Phase 2, lane 1).
 | `ComputedTransition` | class | 727 | A transition report paired with the final population it computed. |
 | `band(report) -> int` | function | 735 | Verdicts -> exit band, precedence 1 > 4 > 2 > 0, jointly over all four families. |
 | `UnknownComparisonError` | class(ValueError) | 775 | A dynamic rule named an operator the evaluator does not implement. |
-| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2052 | The whole declared-post walk, in the normative evaluation order. |
-| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2094 | Apply a walk and return its computed post without a frame comparison. |
-| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2143 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
+| `evaluate(model, pre, post, steps, *, pre_receipt) -> TransitionReport` | function | 2057 | The whole declared-post walk, in the normative evaluation order. |
+| `evaluate_plan(model, pre, steps, *, pre_receipt) -> ComputedTransition` | function | 2099 | Apply a walk and return its computed post without a frame comparison. |
+| `frame_modalities(model) -> dict[str, tuple[str, list[str]]]` | function | 2148 | `{fact_type: (modality, operations)}` over EVERY operation in the model. |
 
 ## gnd.transition_kernel — `src/gnd/transition_kernel.py`
 Components: semantics.transitions

@@ -1,0 +1,69 @@
+{
+  "base": "274e6f1bf4768bd6f6c863f914e98216eb2bf119",
+  "candidate_tree": "10d56428bc45ad24affb8d4d09b97f99bc4c56e3",
+  "runtime": {
+    "relationalai": "2.5.0",
+    "duckdb": "1.5.6",
+    "ruamel-yaml": "0.19.1",
+    "host": "beast-3"
+  },
+  "controller": {
+    "version": "0.2.93",
+    "cli": "0.177.4",
+    "model": "gpt-6-sol",
+    "attempt_statuses": [
+      {
+        "purpose": "qualification",
+        "status": "qualified",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      }
+    ],
+    "completed_work_observations": [
+      55,
+      12
+    ],
+    "raw_private": true
+  },
+  "ruff": {
+    "base_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "candidate_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "exit": 1,
+    "authorized_identical_preexisting_baseline": true
+  },
+  "test_observations": {
+    "first_red": "AttributeError: prepared snapshot lacks check_operations_result",
+    "first_candidate": "8 default and 3 native operation tests passed, 2 I001 lint findings repaired",
+    "final_core": "12 passed, 44 deselected",
+    "native": "5 passed, 51 deselected (3 new operations, 2 existing native uniqueness)",
+    "consumers": "341 directly related default tests passed, 66 deselected",
+    "structures": "125 passed",
+    "reference_closure": "1 passed",
+    "inventory_correction": "dynamic-derived Python selected locator refused on existing valid dynamic corpus; corrected one evidence label and inventory test passed 1 in 0.09s",
+    "inventory": "1 direct and 16 dynamic counted query successors added, none removed",
+    "owner_selection": "No broad CI or 200-case PyRel benchmark/historical lane; final focused operation/consumer and changed structural guards only. Full earlier C1/C2 guards retained."
+  },
+  "private_logs": {
+    "phase-3-base-ruff.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-3-core-r1.log": "e8d909fc9b42df9debbfdf2bc7760b58d148bd5ae628842bff9f21ed0ed242f7",
+    "phase-3-core-r2.log": "490ea59692b197552b6bfc1221f73bf990b5450bb4fa4a16b30435c463aa8a63",
+    "phase-3-focused-final.log": "2aa452ecfdb612a09234b7a253e2486ecff2a91027c166f16a5929210e4886c9",
+    "phase-3-native-r1.log": "41d2a04f62b025ff0ba27ba1607ff4efd55240364d869880a5501df21d7b3fbd",
+    "phase-3-native-r2.log": "2387735eb8b74e040ec68a89dcf5abaceb2c20f9ed87027070f962dd764ea1d9",
+    "phase-3-red.log": "b546323ba6dd1b27d8805e439226160d76231c18be907fffa0a4604e2340ddcb",
+    "phase-3-reference.log": "ce45e618b4cdefca3f62ff5140da93cf39a45281565c03bcfd17c5f017769358",
+    "phase-3-ruff-exact.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-3-ruff-r1.log": "b2d955a300e7ed33d47b33a6d2fb62d113ed601ed3c3c807c52ad87c1f31ce4d",
+    "phase-3-ruff-r2.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-3-structural-focused.log": "bbd69d27764a6614e631e11f2614c6e2bc9e5ad547890c3c289ec997fd964435"
+  }
+}

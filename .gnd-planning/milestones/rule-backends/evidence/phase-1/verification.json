@@ -1,0 +1,80 @@
+{
+  "base": "75333b890a500cf99c9a0d529b2855b3b5c0f489",
+  "candidate_tree": "207dde1cb084a195539b1898b203368b4613240f",
+  "runtime": {
+    "duckdb": "1.5.5",
+    "host": "beast-3"
+  },
+  "controller": {
+    "version": "0.2.93",
+    "cli": "0.177.4",
+    "model": "gpt-6-sol",
+    "attempt_statuses": [
+      {
+        "purpose": "qualification",
+        "status": "qualified",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "refused",
+        "charge": "startup"
+      },
+      {
+        "purpose": "qualification",
+        "status": "qualified",
+        "charge": "startup"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      },
+      {
+        "purpose": "implementation",
+        "status": "completed",
+        "charge": "turn"
+      }
+    ],
+    "completed_work_observations": [
+      19,
+      14,
+      26
+    ],
+    "raw_private": true
+  },
+  "ruff": {
+    "base_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "candidate_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "exit": 1,
+    "authorized_identical_preexisting_baseline": true
+  },
+  "test_observations": {
+    "first_red": "missing public method AttributeError",
+    "first_repair": "legacy native decisive row omits reason_code; measured repair passed MVP",
+    "final_new_suite": "14 cases included in 314 affected tests; corrected three fixture inputs after explicit approval",
+    "other_consumers": "175 passed, 3 deselected",
+    "guards": "971 passed, 2 deselected",
+    "reference_closure": "1 passed",
+    "compound_subset_probe": "fail with native witness [7,\"a\"] then pass with zero witnesses; both reference outcomes agreed",
+    "mandatory_vacuity_probe": "empty covered bound, nonempty roster: both native and Python vacuous",
+    "named_reference_probe": "named top-level ID unknown-constraint, exact positional ref succeeds"
+  },
+  "private_logs": {
+    "phase-1-affected.log": "9eaaaffc22c423c7c177e090a0eae0fd5e8942a4cc36dca2d87d08f89170b672",
+    "phase-1-consumers.log": "ee398c4a6925d52b687308469936e8e92e358eaeeaeea37942ca4290d0751946",
+    "phase-1-expanded.log": "4a9326beac3aec3604bdced4bf83ece642ed3773c111f7b5300e1230558aaf10",
+    "phase-1-final-ruff.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+    "phase-1-green.log": "e388ef96ee7f1ac433803e8b712005ed62926c1b0c6d8f2f14da089f9505d82f",
+    "phase-1-guards.log": "95607049c9934c263082b5b72e3fb81b04134d530d66d812b904806861df06ca",
+    "phase-1-mvp-repair-complete.log": "582730c031645ce73dca39304a6aca7bff8d5a60b3c7aecd24e6757fdb96fb45",
+    "phase-1-red.log": "d3bf5faf710407bbf82ef7ef8e15a90b60fc2fd5cd5aa5e0e12fc5e616fad170",
+    "phase-1-reference.log": "2e6b345d3b0c9170a1e9e2a4456d4cce3fd5711210335c165b6e3b3d483b0b06",
+    "phase-1-ruff-base.log": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f"
+  }
+}

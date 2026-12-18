@@ -1,0 +1,101 @@
+{
+ "schema_version": 1,
+ "reason": "C2 selected PyRel application oracle binding",
+ "predecessor": "tests/fixtures/rule_backends/phase-1/dynamic-query-successor.json",
+ "predecessor_sha256": "548ddc5ee3d24fbfab4bc6d5b1030406d39b1f40e51173b1184520639b6c9e4b",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "external_by_native.get(native_ref)",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "facts[fact['id']]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "original[external]",
+   2
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "population.facts.get(name, [])",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "source.get(key)",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "evaluate_selected",
+   "actual[key]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "evaluate_selected",
+   "computed[name]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "evaluate_selected",
+   "expected[key]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "evaluate_selected",
+   "projected['facts'][name]",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_worker.py",
+   "main",
+   "entries[row['native_ref']]",
+   2
+  ],
+  [
+   "src/gnd/rule_backend_pyrel_worker.py",
+   "main",
+   "row[key]",
+   2
+  ],
+  [
+   "src/gnd/rule_backends.py",
+   "check_selected_constraints",
+   "native_statuses[ref]",
+   1
+  ],
+  [
+   "src/gnd/rule_backends.py",
+   "check_selected_constraints",
+   "reference[ref]",
+   2
+  ],
+  [
+   "src/gnd/rule_backends.py",
+   "check_selected_constraints",
+   "selected[ref]",
+   1
+  ],
+  [
+   "src/gnd/rule_backends.py",
+   "check_selected_constraints",
+   "{'satisfied': 'pass', 'violated': 'warning' if modality == 'deontic' else 'fail', 'vacuous': 'vacuous'}[native]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10185,
+ "result_occurrences": 12623
+}

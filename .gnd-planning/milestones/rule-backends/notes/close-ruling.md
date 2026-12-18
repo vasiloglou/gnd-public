@@ -1,0 +1,5 @@
+# Local close ruling
+
+Under the owner’s auto=true delegation, all three phases are accepted for the admitted scope. Five valid reviews in a single round meet the four-review gate; four approve and one revises with low-severity findings, dispositioned in the [findings](reviews/close-r1/FINDINGS.md). All mandatory implementation gates are satisfied by the retained phase evidence and the identical owner-approved Ruff baseline. The existing mixed test examples and API guide are bound in the findings; no further project test was run at close. The [sweep](close-sweep.md) names remaining owners. The review is advisory; this is the delegated local acceptance decision. GitHub publication and merge require the owner’s separate authorization.
+
+dvt-decision {"project":"gnd-public","planning_dir":".gnd-planning","milestone":"rule-backends","scope":"close","plan_sha256":"790a9952ecf7e97699f727eb47bc150a061a0a957c1e1183fc4aed968ffa237f","attestation_sha256":"ec7d151f8f0d4c52e49fd1290980faca80de9726b46a86415f71d2dbe023fab3","decision":"delegated (auto=true) approved","delegation_sha256":"abb6879a98bd4beaf8193bb4bd0b7b71b080f38192e1453252032d9fe4f621f3"}

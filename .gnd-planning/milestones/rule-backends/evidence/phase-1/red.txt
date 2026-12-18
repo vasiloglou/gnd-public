@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_public_duckdb_constraint_result_matches_reference ____________
+tests/test_rule_backends.py:23: in test_public_duckdb_constraint_result_matches_reference
+    expected = reference.check_constraints_result(constraint_refs=[ref])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'PreparedDerivations' object has no attribute 'check_constraints_result'
+=========================== short test summary info ============================
+FAILED tests/test_rule_backends.py::test_public_duckdb_constraint_result_matches_reference
+1 failed in 0.63s

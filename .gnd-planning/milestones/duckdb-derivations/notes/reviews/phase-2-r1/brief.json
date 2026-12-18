@@ -1,0 +1,71 @@
+{
+  "base": "9329bbc4f32834c161fe7312e908946926890b1e",
+  "base_commit": "9329bbc4f32834c161fe7312e908946926890b1e",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-16T23:55:04.457876+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "b806de1ece280135cdff37a7039e9d3126f2c041c2e61dc9c7adb7ef5ff396d5"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-2-gate.md",
+      "sha256": "cf8b6179b0175ff9ef3ee7406077426c2a203a331010eff033a1ba740e639d1c"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-2-spec.md",
+      "sha256": "72327d3fd1dd70273b70265e616eb12d5b51c99042b8d6420378d9d73b2cfd24"
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "sha256": "60f9fb74621b559f3aed922683647fea0f15953adb183c935e3ec89c850847d3"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "sha256": "17666f46cb41c8e6283993355d4a00bd0a820e7171d9f69e13b1bd4fa1638006"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb_numeric.py",
+      "sha256": "3b46e63fd69d89afee10e5caf5ad1558ffd94535166f69c180c738b2f6739292"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "18a0e94eae3095c701d3fb7e4193efbe3d501e74aa775e2306e666e35ebac6a3"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "df066edf1355b6a281c30c77052fc126dfa3ceda95f41275047cec28c1509287"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-2/dynamic-query-successor.json",
+      "sha256": "a2dbe2de21ac44951304083c9c7c4825882a0a0052efac602196719ef5675470"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "b708118a107273a4cbcb54ab938fbf7477d4ef0c381122287a5706d30f6de412"
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "sha256": "15f638c25194a804bd9dfa4c9fc4ed023532e926d38e0f6b4769378c5b33e4b3"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "a4413b1edd2bac77508b33e18f32f611cb9ff08102d146dddad54c903c156d07"
+    }
+  ],
+  "head": "6dfaa0b539ccc6b8f285ff923d7dd5ae7747a98d",
+  "left_out": [],
+  "notes": [
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/graph.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Does the private duckdb-derivations adapter meet all phase 2 spec cases, including resource bounds, failure cleanup, typed row identity, disclosure, isolated execution and negative controls? Check for untested cases and regressions. Check each special branch using another legal input.",
+  "subject": "phase",
+  "version": 1
+}

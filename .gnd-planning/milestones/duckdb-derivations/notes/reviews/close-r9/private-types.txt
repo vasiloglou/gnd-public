@@ -1,0 +1,6 @@
+0 sum-text supports True {'relations': {'out': []}, 'intermediate_rows': 0, 'unavailable': {}}
+0 bad-projection supports False BackendRefused unsupported-feature
+0 post-string-lt supports True {'relations': {'out': []}, 'intermediate_rows': 0, 'unavailable': {}}
+1 sum-text supports True BackendRefused unsupported-feature
+1 bad-projection supports False BackendRefused unsupported-feature
+1 post-string-lt supports True {'relations': {'out': [['a', 1]]}, 'intermediate_rows': 1, 'unavailable': {}}

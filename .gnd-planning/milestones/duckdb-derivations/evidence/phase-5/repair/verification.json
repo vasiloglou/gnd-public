@@ -1,0 +1,291 @@
+{
+  "all_src_and_tools_manifest_sha256": "f2e707fe448f6c4b1077301dd588b6233b3b3ddda84f13df91788ccf0be971d1",
+  "candidate": "a19dfdb0ff85a3b13e35d7e38dae5ed14a566fff",
+  "completed_checks": [
+    {
+      "exit": 0,
+      "observations": 20,
+      "trace_issues": 0,
+      "work_turn": 1
+    },
+    {
+      "exit": 0,
+      "observations": 9,
+      "trace_issues": 0,
+      "work_turn": 2
+    }
+  ],
+  "component_check_exit": 0,
+  "final_verification_host": "beast-3",
+  "focused_changed_sha256": {
+    "dev/components/COMPONENTS.md": "82498c1477d3da39629d29b212df0dfb2d0f54d65135dfdfce1f5c0035faa094",
+    "dev/components/modules/_root.md": "6664d69c5d3b157da3b75a70d65e45dd7cb66cffe4dd6b1b4c59af921e111115",
+    "docs/reference/duckdb-derivations.md": "cd0383bc7d86cc091d74f03a5e1d31e217c9efeff91a898184f7be2e9bc97086",
+    "src/gnd/derivation_backend_duckdb.py": "734d7cf96e467983362aae9946b13e20bd2b10c64e233becc8c21ee756c85255",
+    "src/gnd/derivation_backend_duckdb_numeric.py": "ab3285bf2f976705eebbb2f49a8abee3eea0e738a64081e39342b9f64dcee5e1",
+    "tests/fixtures/derivation_backends/duckdb/phase-5/dynamic-query-successor.json": "712a2c5b50d2f03f5804672aa1d6a079d5606fcf59f46af9cd8e4ec59914af09",
+    "tests/support/pyrel_application_successors.py": "bbd73918f9249be3283af5744f242955627d415d3471fc2463be1f1c86cc6e36",
+    "tests/test_duckdb_derivations.py": "8b7534c614423aa00d3d6a370a78ec4d46eea3137ac7b4dfe3514f432c2705ac"
+  },
+  "independent_review": "pending",
+  "measurement": {
+    "large": {
+      "command": "python -m tools.measure_duckdb_derivations --scale large --out large.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "complete": 200
+      },
+      "path_normalized_sha256": "02bf848d72ef76369f70654ed98b7beec026d63f8a5fb18faabdcbb1e3300636",
+      "raw_sha256": "971237a7cd106d6aa5c056e13f0f025b546b59735e0c85ec2e4ecd2405417b67"
+    },
+    "small": {
+      "command": "python -m tools.measure_duckdb_derivations --scale small --out small.json",
+      "complete": true,
+      "exit": 0,
+      "outcomes": {
+        "complete": 200
+      },
+      "path_normalized_sha256": "1cb2964c56ee5fe87e409b45ddb77d347e766c359f45c3b0f770cf0cc36a83e3",
+      "raw_sha256": "9a1f434c55287c7295d2d00d30cb6e4f090759becd529fa5ef44e57fb62a585a"
+    }
+  },
+  "milestone_close": "pending",
+  "phase_base": "beacd3f191e36d20569a90b36e055a5adddb6ac4",
+  "prior_close_check_notes": "One report link failed in three overlapping selections. The correction passed all three reruns. Phase 5 uses new implementation bytes and separate tests.",
+  "prior_close_checks": {
+    "close6": [
+      {
+        "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+        "exit": 0,
+        "output": "53 passed, 8 deselected in 9.71s"
+      },
+      {
+        "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+        "exit": 0,
+        "output": "1 passed in 0.22s"
+      },
+      {
+        "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+        "exit": 0,
+        "output": "158 passed, 53 deselected in 24.99s"
+      },
+      {
+        "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+        "exit": 0,
+        "output": "78 passed in 8.12s"
+      },
+      {
+        "command": "uv run python scripts/test_affected.py",
+        "exit": 1,
+        "output": "1 failed, 454 passed, 54 deselected in 74.16s (0:01:14)"
+      },
+      {
+        "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+        "exit": 1,
+        "output": "1 failed, 939 passed, 2 deselected in 234.05s (0:03:54)"
+      },
+      {
+        "command": "uv run ruff check",
+        "exit": 1,
+        "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+      },
+      {
+        "command": "python3 scripts/components_index.py changed --base main --strict",
+        "exit": 0,
+        "output": "changed against origin/main (b6a9f88): 163 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+      },
+      {
+        "command": "python3 scripts/components_index.py changed --base a94caee670f46af973353b169dba19a56a0c05da --strict",
+        "exit": 0,
+        "output": "changed against a94caee670f46af973353b169dba19a56a0c05da (a94caee): 40 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+      },
+      {
+        "command": "python3 scripts/components_index.py --check --strict",
+        "exit": 0,
+        "output": "(no output)"
+      },
+      {
+        "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+        "exit": 1,
+        "output": "1 failed, 203 passed, 1 deselected in 79.01s (0:01:19)"
+      },
+      {
+        "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+        "exit": 0,
+        "output": "78 passed in 5.26s"
+      }
+    ],
+    "close6-fixed": [
+      {
+        "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+        "exit": 0,
+        "output": "53 passed, 8 deselected in 10.07s"
+      },
+      {
+        "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+        "exit": 0,
+        "output": "1 passed in 0.24s"
+      },
+      {
+        "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+        "exit": 0,
+        "output": "158 passed, 53 deselected in 27.28s"
+      },
+      {
+        "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+        "exit": 0,
+        "output": "78 passed in 9.26s"
+      },
+      {
+        "command": "uv run python scripts/test_affected.py",
+        "exit": 0,
+        "output": "455 passed, 54 deselected in 74.22s (0:01:14)"
+      },
+      {
+        "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+        "exit": 0,
+        "output": "940 passed, 2 deselected in 253.20s (0:04:13)"
+      },
+      {
+        "command": "uv run ruff check",
+        "exit": 1,
+        "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+      },
+      {
+        "command": "python3 scripts/components_index.py changed --base main --strict",
+        "exit": 0,
+        "output": "changed against origin/main (b6a9f88): 169 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+      },
+      {
+        "command": "python3 scripts/components_index.py changed --base a94caee670f46af973353b169dba19a56a0c05da --strict",
+        "exit": 0,
+        "output": "changed against a94caee670f46af973353b169dba19a56a0c05da (a94caee): 46 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+      },
+      {
+        "command": "python3 scripts/components_index.py --check --strict",
+        "exit": 0,
+        "output": "(no output)"
+      },
+      {
+        "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+        "exit": 0,
+        "output": "204 passed, 1 deselected in 96.96s (0:01:36)"
+      },
+      {
+        "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+        "exit": 0,
+        "output": "78 passed in 4.53s"
+      }
+    ]
+  },
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "rules_check_exit": 2,
+  "source_sha256": {
+    "src/gnd/derivation_backend_duckdb.py": "734d7cf96e467983362aae9946b13e20bd2b10c64e233becc8c21ee756c85255",
+    "src/gnd/derivation_backend_duckdb_numeric.py": "ab3285bf2f976705eebbb2f49a8abee3eea0e738a64081e39342b9f64dcee5e1",
+    "src/gnd/derivation_backend_duckdb_recursive.py": "8457b8749b70b83708ca26a02c3fba1baa80e4b85dd35ad60ab2d6e7501336c4",
+    "src/gnd/derivation_backend_process.py": "ba351ac6aab3581e4db65e0122c7899ceeed6ba190affdbc87bfc84dc765152b",
+    "src/gnd/derivation_backends.py": "6548ea35e8c768cf1d808a0de6e53978d84926992cdf1b9ad531fe1905530946",
+    "src/gnd/prepared_derivations.py": "5eb53f4951f8949146a83d18bfbc9f43aa2ed8de90c1d646e2ca6dccf791d8f6",
+    "tools/gnd_layers.json": "0d7f28cb7e2315528b691e6be22399b940411e1dc13946ae1e4ae08afd4dae1b",
+    "tools/measure_duckdb_derivations.py": "5cebe7e7c29952ed8fbb97326eb33fb9948e18e11c067aecb3ccf849893638be",
+    "tools/measure_prepared_derivations.py": "76619981d85e0bf8855fb1521ec70e7afe766e8de90db3d207703e05ba525e34"
+  },
+  "staged_check": "passed before the local implementation commit",
+  "tests_during_repair": {
+    "green1-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 64 deselected in 0.15s",
+      "sha256": "779a6cc0ad9592a2338500a50c842d56fec004729bca273cfb50f44b9a68f487"
+    },
+    "green1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "64 passed, 8 deselected in 20.84s",
+      "sha256": "e3e8083188212a8122f15a0d4512033a6ab86b005553ea6cb9e34c40bfa3e3fa"
+    },
+    "green2-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 69 deselected in 1.75s",
+      "sha256": "027fca4b51ea2e05b6148fe9cba705386f6fbba0a1a923750e057a214c3159b8"
+    },
+    "green2-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "69 passed, 8 deselected in 31.89s",
+      "sha256": "3de145a52b5aa3909da660c429f95b7e83979eef24378b9df57825f70ac726e1"
+    },
+    "red1-default": {
+      "command": "uv run pytest -q -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "8 passed, 64 deselected in 0.26s",
+      "sha256": "1f3b9dc8b0a84b6ece4b1fad17f50a7492468f606b78100911d63ad180cd7ce5"
+    },
+    "red1-derivation_oracle": {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "result": "7 failed, 57 passed, 8 deselected in 14.76s",
+      "sha256": "3cd3bb3a694bbb22d1ed8f5b22a6d721fbb5704f5932f2b7e439ce87d8f6c563"
+    }
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "exit": 0,
+      "output": "69 passed, 8 deselected in 30.49s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 0.18s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+      "exit": 0,
+      "output": "158 passed, 69 deselected in 24.06s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 7.71s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "455 passed, 70 deselected in 55.86s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 169.00s (0:02:49)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 172 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base beacd3f191e36d20569a90b36e055a5adddb6ac4 --strict",
+      "exit": 0,
+      "output": "changed against beacd3f191e36d20569a90b36e055a5adddb6ac4 (beacd3f): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 53.59s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 3.25s"
+    }
+  ]
+}

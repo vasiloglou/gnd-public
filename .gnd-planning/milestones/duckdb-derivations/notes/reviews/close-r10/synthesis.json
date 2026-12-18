@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "run_sha256": "be106a0ff28df9f4cf867e84cc59e70d4daead89ef6c6917c7b9cb0ab905afd9",
+  "summary": "Five valid reviews on the amended private candidate. Codex and Kimi approved. Gemini reported three hardening concerns about hand-built private plans. Qwen and GLM requested interpretation of the timing sweep. No reviewer reported incorrect results through a validated model. Retain the limits on direct private construction and explain the independent sweep.",
+  "agreed_concerns": [
+    {
+      "title": "Interpret the crossover field",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-r10-crossover-small-scale"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r10-crossover-metric-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "severity": "low",
+      "group_id": "G1",
+      "summary": "A first win at size one does not establish a win on the fixed twenty-head comparison."
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "f3-unrequested-plan-component-guards"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "f2-integer-avg-rational-head-admission"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "f2-direct-sql-projection-literal-bypass"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Interpret the crossover field",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-r10-crossover-small-scale"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r10-crossover-metric-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Report the three-repetition prefix sweep independently from full-batch medians, including every size.",
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-r10-crossover-small-scale",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "r10-crossover-metric-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Private component and request preflight",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f3-unrequested-plan-component-guards"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Distinguish support preflight from successful execution and verify all malformed requests fail before returning rows.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f3-unrequested-plan-component-guards",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Unrounded Integer average into Rational",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f2-integer-avg-rational-head-admission"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Probe both empty and populated private plans and compare with the validated model route.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f2-integer-avg-rational-head-admission",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Untyped exact constants",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f2-direct-sql-projection-literal-bypass"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Check the model validation boundary and record any stricter requirements for untrusted plans.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "f2-direct-sql-projection-literal-bypass",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

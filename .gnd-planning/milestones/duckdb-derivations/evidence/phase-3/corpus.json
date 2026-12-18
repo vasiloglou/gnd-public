@@ -1,0 +1,1 @@
+{"command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short", "exit": 0, "output": "78 passed in 13.28s"}

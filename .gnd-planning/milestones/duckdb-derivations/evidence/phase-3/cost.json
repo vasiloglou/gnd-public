@@ -1,0 +1,111 @@
+{
+  "base": "b8e18715fc4b40a46785abb2391883a1f4723afa",
+  "candidate": "b2487c67d30ec1cd3c1806b620726bffbca646c1",
+  "original_sha256": "cae50c906e3b0d281ddb3e2d5b0cbc213ab78385f25edad34bc2533b1c2a798f",
+  "estimate_sha256": "cae50c906e3b0d281ddb3e2d5b0cbc213ab78385f25edad34bc2533b1c2a798f",
+  "approval": "e1a6ac91452d3bad0230c3760fd70d8d3362e3be99ab15d4227dc3d821321edc",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 3,
+      "removed": 3
+    },
+    {
+      "path": "dev/components/graph.md",
+      "category": "generated",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 18,
+      "removed": 8
+    },
+    {
+      "path": "dev/components/modules/tools.md",
+      "category": "generated",
+      "added": 10,
+      "removed": 0
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "category": "source",
+      "added": 56,
+      "removed": 5
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "category": "source",
+      "added": 53,
+      "removed": 19
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb_recursive.py",
+      "category": "source",
+      "added": 164,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "category": "source",
+      "added": 7,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "category": "source",
+      "added": 7,
+      "removed": 1
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-3/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 53,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "category": "tests",
+      "added": 378,
+      "removed": 0
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "category": "source",
+      "added": 3,
+      "removed": 0
+    },
+    {
+      "path": "tools/measure_duckdb_derivations.py",
+      "category": "source",
+      "added": 418,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      200,
+      1000
+    ],
+    "tests": [
+      180,
+      800
+    ],
+    "fixtures": [
+      0,
+      180
+    ],
+    "generated": [
+      0,
+      180
+    ]
+  }
+}

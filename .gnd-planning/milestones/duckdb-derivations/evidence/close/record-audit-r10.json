@@ -1,0 +1,138 @@
+[
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/001-plan-gate.md",
+    "commit": "0867e9398c7e61f27ac4b5b7bc283cc48ae799a1",
+    "sha256": "989c964c7f1491eb57fbfcfe3198e124eb1fd67b78d3848aebcf16e040e489bd",
+    "bound": 8,
+    "later_changed": [],
+    "questions": [
+      "Record measured capabilities and omissions at close. Preserve the series open questions and the shared writer constraint."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/002-phase-1.md",
+    "commit": "9329bbc4f32834c161fe7312e908946926890b1e",
+    "sha256": "b40ab6e2c1568514171554058d04b620bdcafa72f09295d87df3593f97a720ca",
+    "bound": 35,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/duckdb-derivations.md",
+      "src/gnd/derivation_backend_duckdb.py",
+      "src/gnd/derivation_backend_process.py",
+      "src/gnd/prepared_derivations.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_duckdb_derivations.py",
+      "tools/gnd_layers.json"
+    ],
+    "questions": [
+      "C2 owns exact numerics and unavailable propagation. C3 owns recursion, performance and the qualification decision. Keep #443 open."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/003-phase-2.md",
+    "commit": "6685c5571cc2f04de8e43490de42bd381802124a",
+    "sha256": "690a13e9ce7a2b58111560c7bae5a691e947d0ed54a1e4ca11134f70bb5cc58c",
+    "bound": 34,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/graph.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/duckdb-derivations.md",
+      "src/gnd/derivation_backend_duckdb.py",
+      "src/gnd/derivation_backend_duckdb_numeric.py",
+      "src/gnd/derivation_backend_process.py",
+      "src/gnd/derivation_backends.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_duckdb_derivations.py",
+      "tools/gnd_layers.json"
+    ],
+    "questions": [
+      "C3 owns mixed failure ordering, per-group setup cost, recursive plans and the performance and qualification decisions. Four valid close reviews remain mandatory."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/004-phase-3.md",
+    "commit": "eed8b002195ca4b84b603424b55c8e61e2f71ff6",
+    "sha256": "e36966ade656bfd64e18633be20942cb952d1ad718f1dab9d21902020430dc54",
+    "bound": 44,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "dev/components/modules/tools.md",
+      "docs/reference/duckdb-derivations.md",
+      "src/gnd/derivation_backend_duckdb.py",
+      "src/gnd/derivation_backends.py",
+      "src/gnd/prepared_derivations.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_duckdb_derivations.py",
+      "tools/measure_duckdb_derivations.py"
+    ],
+    "questions": [
+      "C2 per-group DDL is measured in both reports. General mixed-failure ordering needs integrated verification before release. Keep four valid close reviews and leave #443 open."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/005-phase-4.md",
+    "commit": "76d1d3de573597cdaab0107b2eef853bc1bbb6b6",
+    "sha256": "d3bfb7a03522a36eac810d711af5e7cf0119e3265ae90bf2506ecb165f464701",
+    "bound": 38,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/duckdb-derivations.md",
+      "src/gnd/derivation_backend_duckdb.py",
+      "src/gnd/derivation_backend_duckdb_numeric.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_duckdb_derivations.py"
+    ],
+    "questions": [
+      "Integrated parity and registration remain with the owner under #443. Review the independent close findings before admitting this private implementation."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/006-phase-5.md",
+    "commit": "ec6d80d0ecb50034ec1995a910b165efd834f5ef",
+    "sha256": "007a5852c755eb260564e360d00cb124ebd420e896f18ae89a8d977d0ec86c1c",
+    "bound": 35,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/duckdb-derivations.md",
+      "src/gnd/derivation_backend_duckdb.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_duckdb_derivations.py"
+    ],
+    "questions": [
+      "Integrated parity and registration remain with the owner under #443. Review the independent close findings before admitting this private implementation."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/007-phase-6.md",
+    "commit": "71b4150951a9dc35d5486fda4d617ebfb41ab930",
+    "sha256": "1cfc5dffb7e76bd366dbd973ccf6d701aab21443e99ca2f00b1095d5927a113d",
+    "bound": 34,
+    "later_changed": [
+      "dev/components/COMPONENTS.md",
+      "dev/components/modules/_root.md",
+      "docs/reference/duckdb-derivations.md",
+      "src/gnd/derivation_backend_duckdb.py",
+      "tests/support/pyrel_application_successors.py",
+      "tests/test_duckdb_derivations.py"
+    ],
+    "questions": [
+      "The milestone maintainer retains integrated parity and private registration under #443. Reconcile the phase evidence and reviewer dispositions before the separate close decision."
+    ]
+  },
+  {
+    "record": ".gnd-planning/milestones/duckdb-derivations/008-phase-7.md",
+    "commit": "cbc2ecf80d90b25e3859fb3824c7792733fb2ccc",
+    "sha256": "781c33bd163c5c84a8fecee26a6fd293bc3b474158df2ce9fa5c87f29e3a266c",
+    "bound": 44,
+    "later_changed": [],
+    "questions": [
+      "The integration maintainer owns public registration, shared dispatch and parity under #443. Preserve the distinction between DuckDB's 256MB setting and process-tree measurements."
+    ]
+  }
+]

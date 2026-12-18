@@ -1,0 +1,3 @@
+note: main (c8223fc) is 201 commit(s) behind origin/main (b6a9f88): comparing with origin/main
+capability: src/gnd/prepared_derivations.py:run_backend matches examples.plan_apps / src/gnd/examples/plan_apps/core.py:pyrel_rules (backend, check, run). Record reuse/adapt/reject.
+changed against origin/main (b6a9f88): 34 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

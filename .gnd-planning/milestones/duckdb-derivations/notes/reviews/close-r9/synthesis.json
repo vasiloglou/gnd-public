@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "run_sha256": "6e9042a7aa7b02e59854732806b05ea9232752a639c9bbb85a226fc484b7c829",
+  "summary": "Four valid reviewers requested revision. The memory and timing reruns provide direct observations. The public dependency-budget failure, type checks and the C3 registration decision remain outstanding. The private role lookup was reproduced independently. One Codex citation was unanchored.",
+  "agreed_concerns": [
+    {
+      "title": "Refuse malformed private head plans consistently",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "private-plan-missing-role"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "malformed-private-plan-keyerror-deferred"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-deferred-keyerror"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "group_id": "G1",
+      "summary": "Guard every role lookup and return a controlled unsupported-feature refusal. Keep the ordinary public plan path covered.",
+      "severity": "low"
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "collect-head-retains-unrequested-and-overflow-prefixes"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "supports-plan-skips-aggregate-and-head-type-validation"
+    },
+    {
+      "reviewer_id": "codex",
+      "concern_id": "c3-registration-gate"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "duckdb-r9-memory-cap-scope"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "duckdb-r9-close-answer-unrecorded"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "title": "Keep unrequested and overflow rows out of the return budget",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "collect-head-retains-unrequested-and-overflow-prefixes"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 1,
+      "fix_id": "F1",
+      "action": "Carry the requested output set through collection. Preserve native dependency tables and proof charges, discard overflow prefixes and test a single output behind two wide intermediate strata.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "collect-head-retains-unrequested-and-overflow-prefixes",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "collect-head-retains-unrequested-and-overflow-prefixes",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Check expression types before executing candidate SQL",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "supports-plan-skips-aggregate-and-head-type-validation"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "rank": 2,
+      "fix_id": "F2",
+      "action": "Validate aggregate inputs, ordered post-filters and typed projections before SQL. Compare empty and populated inputs and test unsupported operand types and filter domains.",
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "supports-plan-skips-aggregate-and-head-type-validation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "supports-plan-skips-aggregate-and-head-type-validation",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Refuse malformed private head plans consistently",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "private-plan-missing-role"
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "malformed-private-plan-keyerror-deferred"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-deferred-keyerror"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "qwen",
+        "glm"
+      ],
+      "rank": 3,
+      "fix_id": "F3",
+      "action": "Guard every role lookup and return a controlled unsupported-feature refusal. Keep the ordinary public plan path covered.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "private-plan-missing-role",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "malformed-private-plan-keyerror-deferred",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "malformed-private-plan-keyerror-deferred",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-deferred-keyerror",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-deferred-keyerror",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Resolve the C3 admission requirement before closing",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c3-registration-gate"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex"
+      ],
+      "rank": 4,
+      "fix_id": "F4",
+      "action": "Keep registration inactive pending the repairs. Establish a version-qualified admission or record a separate owner ruling on the scope before close.",
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c3-registration-gate",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c3-registration-gate",
+          "evidence_index": 1
+        },
+        {
+          "reviewer_id": "codex",
+          "concern_id": "c3-registration-gate",
+          "evidence_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Separate the engine memory target from process memory",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-memory-cap-scope"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 5,
+      "fix_id": "F5",
+      "action": "State that 256MB applies to DuckDB and report observed full-group peaks. The driver and total process group lack an enforced memory ceiling.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-memory-cap-scope",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-memory-cap-scope",
+          "evidence_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Answer the numeric, recursive and performance question explicitly",
+      "concerns": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-close-answer-unrecorded"
+        }
+      ],
+      "supporting_reviewers": [
+        "glm"
+      ],
+      "rank": 6,
+      "fix_id": "F6",
+      "action": "State the measured numeric limits, recursion restrictions and comparative scope in the record. Carry forward unresolved findings and avoid an integration claim.",
+      "evidence": [
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-close-answer-unrecorded",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "duckdb-r9-close-answer-unrecorded",
+          "evidence_index": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5635 @@
+{
+  "version": 4,
+  "model_id": "airline_policy_examples",
+  "source": {
+    "kind": "fixture"
+  },
+  "object_types": [
+    {
+      "id": "text",
+      "name": "Text",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "integer",
+      "name": "Integer",
+      "kind": "value",
+      "primitive": "Integer"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "lookup",
+      "reading": "lookup {Text} {Integer} {Text} {Text} {Text} {Text} {Text} {Text} {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        },
+        {
+          "role_name": "flights",
+          "object_type": "text"
+        },
+        {
+          "role_name": "cabin",
+          "object_type": "text"
+        },
+        {
+          "role_name": "insured",
+          "object_type": "text"
+        },
+        {
+          "role_name": "created",
+          "object_type": "text"
+        },
+        {
+          "role_name": "origin",
+          "object_type": "text"
+        },
+        {
+          "role_name": "destination",
+          "object_type": "text"
+        },
+        {
+          "role_name": "bags",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "paid",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "passengers",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "reading": "profile {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "user",
+          "object_type": "text"
+        },
+        {
+          "role_name": "tier",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "reading": "method {Text} {Integer} {Text} {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        },
+        {
+          "role_name": "kind",
+          "object_type": "text"
+        },
+        {
+          "role_name": "balance",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "reading": "search {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "origin",
+          "object_type": "text"
+        },
+        {
+          "role_name": "destination",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "no_flown",
+      "reading": "no flown {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "flights",
+          "object_type": "text"
+        },
+        {
+          "role_name": "result",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "no_cancelled",
+      "reading": "no cancelled {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "flights",
+          "object_type": "text"
+        },
+        {
+          "role_name": "result",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "reading": "age {Text} {Integer} {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "created",
+          "object_type": "text"
+        },
+        {
+          "role_name": "seconds",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "reading": "cancel {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "reading": "change {Text} {Integer} {Text} {Text} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        },
+        {
+          "role_name": "cabin",
+          "object_type": "text"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        },
+        {
+          "role_name": "certificate_substring",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "bags",
+      "reading": "bags {Text} {Integer} {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        },
+        {
+          "role_name": "bags",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "paid",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "passengers",
+      "reading": "passengers {Text} {Integer} {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        },
+        {
+          "role_name": "passengers",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "reading": "book {Text} {Integer} {Text} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "user",
+          "object_type": "text"
+        },
+        {
+          "role_name": "origin",
+          "object_type": "text"
+        },
+        {
+          "role_name": "destination",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "charge",
+      "reading": "charge {Text} {Integer} {Integer} {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "position",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        },
+        {
+          "role_name": "amount",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "certificate",
+      "reading": "certificate {Text} {Integer} {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "user",
+          "object_type": "text"
+        },
+        {
+          "role_name": "amount",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "flight_status",
+      "reading": "flight status {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "flight",
+          "object_type": "text"
+        },
+        {
+          "role_name": "result",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "segment",
+      "reading": "segment {Text} {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "flights",
+          "object_type": "text"
+        },
+        {
+          "role_name": "position",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "flight",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "reading": "transfer {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "w_cancel_no_flown_segments",
+      "reading": "w cancel no flown segments {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "cancel",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          },
+          {
+            "fact_type": "no_flown",
+            "bind": {
+              "trace": "$trace",
+              "step": "$k",
+              "flights": "$list",
+              "result": "yes"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$k",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_cancel_eligibility",
+      "reading": "w cancel eligibility {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$old",
+                "operator": "=",
+                "right": "business"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$ins",
+                "operator": "=",
+                "right": "yes"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "no_cancelled",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "flights": "$list",
+                  "result": "no"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "age",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "created": "$date",
+                  "seconds": "$seconds"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$seconds",
+                "operator": "<=",
+                "right": 86400
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_modify_flights_no_basic_economy",
+      "reading": "w modify flights no basic economy {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pid",
+                  "certificate_substring": "$substring"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$old",
+                "operator": "!=",
+                "right": "basic_economy"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pid",
+                  "certificate_substring": "$substring"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$new",
+                "operator": "!=",
+                "right": "$old"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_modify_flights_same_origin_dest",
+      "reading": "w modify flights same origin dest {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "lookup_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a",
+          "lookup_step": "$r"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pid",
+                  "certificate_substring": "$substring"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$new",
+                "operator": "!=",
+                "right": "$old"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pid",
+                  "certificate_substring": "$substring"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "search",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "origin": "$o",
+                  "destination": "$d"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pid",
+                  "certificate_substring": "$substring"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "search",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "origin": "$d",
+                  "destination": "$o"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_change_cabin_no_flown_segments",
+      "reading": "w change cabin no flown segments {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "change",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res",
+              "cabin": "$new",
+              "payment": "$pid",
+              "certificate_substring": "$substring"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_baggage_only_increase",
+      "reading": "w baggage only increase {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "bags",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res",
+              "bags": "$total",
+              "paid": "$nonfree"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$total",
+            "operator": ">=",
+            "right": "$n"
+          },
+          {
+            "left": "$nonfree",
+            "operator": ">=",
+            "right": "$paid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_passenger_count_unchanged",
+      "reading": "w passenger count unchanged {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "passengers",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res",
+              "passengers": "$count"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$count",
+            "operator": "=",
+            "right": "$pax"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_modify_payment_not_certificate",
+      "reading": "w modify payment not certificate {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "change",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res",
+              "cabin": "$new",
+              "payment": "$pid",
+              "certificate_substring": "$substring"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$substring",
+            "operator": "=",
+            "right": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_requires_flight_search",
+      "reading": "w book requires flight search {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "search",
+            "bind": {
+              "trace": "$trace",
+              "step": "$k",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$k",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "listed",
+      "reading": "listed {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "profile_step": "$u",
+          "payment": "$pid"
+        },
+        "body": [
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing",
+      "reading": "missing {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "charge",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "position": "$pos",
+              "payment": "$pid",
+              "amount": "$amt"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "listed",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_payment_from_user_profile",
+      "reading": "w book payment from user profile {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "missing",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_payment_ids_in_profile",
+      "reading": "w book payment ids in profile {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "missing",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "over_gift_card",
+      "reading": "over gift card {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "charge",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "position": "$pos",
+              "payment": "$pid",
+              "amount": "$amt"
+            }
+          },
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$kind",
+            "operator": "=",
+            "right": "gift_card"
+          },
+          {
+            "left": "$amt",
+            "operator": ">",
+            "right": "$bal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_gift_card_within_balance",
+      "reading": "w book gift card within balance {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "over_gift_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "items_gift_card",
+      "reading": "items gift card {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "position",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u",
+          "position": "$pos"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "charge",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "position": "$pos",
+              "payment": "$pid",
+              "amount": "$amt"
+            }
+          },
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$kind",
+            "operator": "=",
+            "right": "gift_card"
+          }
+        ]
+      }
+    },
+    {
+      "id": "count_gift_card",
+      "reading": "count gift card {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "total",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u",
+          "total": "$cnt"
+        },
+        "body": [
+          {
+            "fact_type": "items_gift_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u",
+              "position": "$pos"
+            }
+          }
+        ],
+        "aggregate": {
+          "fn": "count",
+          "of": 1,
+          "over": [
+            "$pos"
+          ],
+          "as": "$cnt"
+        }
+      }
+    },
+    {
+      "id": "excess_gift_card",
+      "reading": "excess gift card {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u"
+        },
+        "body": [
+          {
+            "fact_type": "count_gift_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u",
+              "total": "$cnt"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$cnt",
+            "operator": ">",
+            "right": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_at_most_three_gift_cards",
+      "reading": "w book at most three gift cards {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "excess_gift_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "over_certificate",
+      "reading": "over certificate {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "charge",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "position": "$pos",
+              "payment": "$pid",
+              "amount": "$amt"
+            }
+          },
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$kind",
+            "operator": "=",
+            "right": "certificate"
+          },
+          {
+            "left": "$amt",
+            "operator": ">",
+            "right": "$bal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_certificate_within_balance",
+      "reading": "w book certificate within balance {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "over_certificate",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "items_certificate",
+      "reading": "items certificate {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "position",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u",
+          "position": "$pos"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "charge",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "position": "$pos",
+              "payment": "$pid",
+              "amount": "$amt"
+            }
+          },
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$kind",
+            "operator": "=",
+            "right": "certificate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "count_certificate",
+      "reading": "count certificate {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "total",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u",
+          "total": "$cnt"
+        },
+        "body": [
+          {
+            "fact_type": "items_certificate",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u",
+              "position": "$pos"
+            }
+          }
+        ],
+        "aggregate": {
+          "fn": "count",
+          "of": 1,
+          "over": [
+            "$pos"
+          ],
+          "as": "$cnt"
+        }
+      }
+    },
+    {
+      "id": "excess_certificate",
+      "reading": "excess certificate {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u"
+        },
+        "body": [
+          {
+            "fact_type": "count_certificate",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u",
+              "total": "$cnt"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$cnt",
+            "operator": ">",
+            "right": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_at_most_one_certificate",
+      "reading": "w book at most one certificate {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "excess_certificate",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "items_credit_card",
+      "reading": "items credit card {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "position",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u",
+          "position": "$pos"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "charge",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "position": "$pos",
+              "payment": "$pid",
+              "amount": "$amt"
+            }
+          },
+          {
+            "fact_type": "method",
+            "bind": {
+              "trace": "$trace",
+              "profile_step": "$u",
+              "payment": "$pid",
+              "kind": "$kind",
+              "balance": "$bal"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$kind",
+            "operator": "=",
+            "right": "credit_card"
+          }
+        ]
+      }
+    },
+    {
+      "id": "count_credit_card",
+      "reading": "count credit card {Text} {Integer} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "total",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u",
+          "total": "$cnt"
+        },
+        "body": [
+          {
+            "fact_type": "items_credit_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u",
+              "position": "$pos"
+            }
+          }
+        ],
+        "aggregate": {
+          "fn": "count",
+          "of": 1,
+          "over": [
+            "$pos"
+          ],
+          "as": "$cnt"
+        }
+      }
+    },
+    {
+      "id": "excess_credit_card",
+      "reading": "excess credit card {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "profile_step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "booking_step": "$a",
+          "profile_step": "$u"
+        },
+        "body": [
+          {
+            "fact_type": "count_credit_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u",
+              "total": "$cnt"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$cnt",
+            "operator": ">",
+            "right": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_at_most_one_credit_card",
+      "reading": "w book at most one credit card {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ],
+        "negate": [
+          {
+            "fact_type": "excess_credit_card",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "profile_step": "$u"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_cert_requires_user_and_reservation",
+      "reading": "w cert requires user and reservation {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "flight_status",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "flight": "$flight",
+                  "result": "$state"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_cert_eligibility",
+      "reading": "w cert eligibility {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$tier",
+                "operator": "in",
+                "right": [
+                  "silver",
+                  "gold"
+                ]
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$ins",
+                "operator": "=",
+                "right": "yes"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$old",
+                "operator": "=",
+                "right": "business"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_cert_cancelled_flight_amount",
+      "reading": "w cert cancelled flight amount {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$amount",
+                "operator": "=",
+                "right": {
+                  "fn": "mul",
+                  "args": [
+                    10000,
+                    "$pax"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "profile",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$u",
+                  "user": "$user",
+                  "tier": "$tier"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$u",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$amount",
+                "operator": "=",
+                "right": {
+                  "fn": "mul",
+                  "args": [
+                    5000,
+                    "$pax"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_cert_requires_flight_status_check",
+      "reading": "w cert requires flight status check {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "certificate",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "amount": "$amount"
+            }
+          },
+          {
+            "fact_type": "flight_status",
+            "bind": {
+              "trace": "$trace",
+              "step": "$k",
+              "flight": "$flight",
+              "result": "$state"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$k",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$state",
+            "operator": "in",
+            "right": [
+              "delayed",
+              "cancelled"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "update_call",
+      "reading": "update call {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a",
+          "reservation": "$res"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pid",
+                  "certificate_substring": "$substring"
+                }
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "bags",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "bags": "$total",
+                  "paid": "$nonfree"
+                }
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "passengers",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res",
+                  "passengers": "$count"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_reservation_check_before_cancel",
+      "reading": "w reservation check before cancel {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "cancel",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_cancel_uses_reservation_output",
+      "reading": "w cancel uses reservation output {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "cancel",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_reservation_check_before_update",
+      "reading": "w reservation check before update {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "update_call",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_update_uses_reservation_output",
+      "reading": "w update uses reservation output {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "update_call",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "reservation": "$res"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_user_check_before_book",
+      "reading": "w user check before book {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_book_uses_user_output",
+      "reading": "w book uses user output {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_transfer_after_reservation_requires_flown_check",
+      "reading": "w transfer after reservation requires flown check {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "transfer",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          },
+          {
+            "fact_type": "no_flown",
+            "bind": {
+              "trace": "$trace",
+              "step": "$k",
+              "flights": "$fl",
+              "result": "$ok"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$k",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_transfer_requires_reservation_context",
+      "reading": "w transfer requires reservation context {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "transfer",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a"
+            }
+          },
+          {
+            "fact_type": "profile",
+            "bind": {
+              "trace": "$trace",
+              "step": "$u",
+              "user": "$user",
+              "tier": "$tier"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$u",
+            "operator": "<",
+            "right": "$a"
+          },
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_flight_status_requires_reservation_context",
+      "reading": "w flight status requires reservation context {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "flight_status",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "flight": "$flight",
+              "result": "$result"
+            }
+          },
+          {
+            "fact_type": "lookup",
+            "bind": {
+              "trace": "$trace",
+              "step": "$r",
+              "reservation": "$res",
+              "flights": "$list",
+              "cabin": "$old",
+              "insured": "$ins",
+              "created": "$date",
+              "origin": "$o",
+              "destination": "$d",
+              "bags": "$n",
+              "paid": "$paid",
+              "passengers": "$pax"
+            }
+          },
+          {
+            "fact_type": "segment",
+            "bind": {
+              "trace": "$trace",
+              "flights": "$list",
+              "position": "$ix",
+              "flight": "$flight"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$r",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "covered_reason",
+      "reading": "covered reason {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        },
+        {
+          "role_name": "reason",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "reading": "party {Text} {Integer} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "booking_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "passengers",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "refund_due",
+      "reading": "refund due {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "cancel_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "settled",
+      "reading": "settled {Text} {Integer} {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "cancel_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        },
+        {
+          "role_name": "business_days",
+          "object_type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "asked",
+      "reading": "asked {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "user",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "complaint",
+      "reading": "complaint {Text} {Integer} {Text} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        },
+        {
+          "role_name": "flight",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "case_link",
+      "reading": "case link {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "certificate_step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "reservation",
+          "object_type": "text"
+        }
+      ]
+    },
+    {
+      "id": "w_covered_cancellation",
+      "reading": "w covered cancellation {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$old",
+                "operator": "=",
+                "right": "business"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "no_cancelled",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "flights": "$list",
+                  "result": "no"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "age",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "created": "$date",
+                  "seconds": "$seconds"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$seconds",
+                "operator": "<=",
+                "right": 86400
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "covered_reason",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "reservation": "$res",
+                  "reason": "weather"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$ins",
+                "operator": "=",
+                "right": "yes"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "covered_reason",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "reservation": "$res",
+                  "reason": "health"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$ins",
+                "operator": "=",
+                "right": "yes"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_five_passengers",
+      "reading": "w five passengers {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "book",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "origin": "$o",
+              "destination": "$d"
+            }
+          },
+          {
+            "fact_type": "party",
+            "bind": {
+              "trace": "$trace",
+              "booking_step": "$a",
+              "passengers": "$size"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$size",
+            "operator": "<=",
+            "right": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_refund_window",
+      "reading": "w refund window {Text} {Integer} {Text}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        },
+        {
+          "role_name": "payment",
+          "object_type": "text"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a",
+          "payment": "$pid"
+        },
+        "body": [
+          {
+            "fact_type": "refund_due",
+            "bind": {
+              "trace": "$trace",
+              "cancel_step": "$a",
+              "payment": "$pid"
+            }
+          },
+          {
+            "fact_type": "settled",
+            "bind": {
+              "trace": "$trace",
+              "cancel_step": "$a",
+              "payment": "$pid",
+              "business_days": "$days"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$days",
+            "operator": ">=",
+            "right": 5
+          },
+          {
+            "left": "$days",
+            "operator": "<=",
+            "right": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_compensation_requested",
+      "reading": "w compensation requested {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "body": [
+          {
+            "fact_type": "certificate",
+            "bind": {
+              "trace": "$trace",
+              "step": "$a",
+              "user": "$user",
+              "amount": "$amount"
+            }
+          },
+          {
+            "fact_type": "asked",
+            "bind": {
+              "trace": "$trace",
+              "step": "$k",
+              "user": "$user"
+            }
+          }
+        ],
+        "where": [
+          {
+            "left": "$k",
+            "operator": "<",
+            "right": "$a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_compensation_basis",
+      "reading": "w compensation basis {Text} {Integer}",
+      "roles": [
+        {
+          "role_name": "trace",
+          "object_type": "text"
+        },
+        {
+          "role_name": "step",
+          "object_type": "integer"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "head": {
+          "trace": "$trace",
+          "step": "$a"
+        },
+        "clauses": [
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "case_link",
+                "bind": {
+                  "trace": "$trace",
+                  "certificate_step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "segment",
+                "bind": {
+                  "trace": "$trace",
+                  "flights": "$list",
+                  "position": "$ix",
+                  "flight": "$flight"
+                }
+              },
+              {
+                "fact_type": "complaint",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$c",
+                  "reservation": "$res",
+                  "flight": "$flight"
+                }
+              },
+              {
+                "fact_type": "flight_status",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "flight": "$flight",
+                  "result": "cancelled"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$c",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$amount",
+                "operator": "=",
+                "right": {
+                  "fn": "mul",
+                  "args": [
+                    10000,
+                    "$pax"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "case_link",
+                "bind": {
+                  "trace": "$trace",
+                  "certificate_step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "segment",
+                "bind": {
+                  "trace": "$trace",
+                  "flights": "$list",
+                  "position": "$ix",
+                  "flight": "$flight"
+                }
+              },
+              {
+                "fact_type": "complaint",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$c",
+                  "reservation": "$res",
+                  "flight": "$flight"
+                }
+              },
+              {
+                "fact_type": "flight_status",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "flight": "$flight",
+                  "result": "delayed"
+                }
+              },
+              {
+                "fact_type": "cancel",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$action",
+                  "reservation": "$res"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$c",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$amount",
+                "operator": "=",
+                "right": {
+                  "fn": "mul",
+                  "args": [
+                    5000,
+                    "$pax"
+                  ]
+                }
+              },
+              {
+                "left": "$action",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          },
+          {
+            "body": [
+              {
+                "fact_type": "certificate",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$a",
+                  "user": "$user",
+                  "amount": "$amount"
+                }
+              },
+              {
+                "fact_type": "case_link",
+                "bind": {
+                  "trace": "$trace",
+                  "certificate_step": "$a",
+                  "reservation": "$res"
+                }
+              },
+              {
+                "fact_type": "lookup",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$r",
+                  "reservation": "$res",
+                  "flights": "$list",
+                  "cabin": "$old",
+                  "insured": "$ins",
+                  "created": "$date",
+                  "origin": "$o",
+                  "destination": "$d",
+                  "bags": "$n",
+                  "paid": "$paid",
+                  "passengers": "$pax"
+                }
+              },
+              {
+                "fact_type": "segment",
+                "bind": {
+                  "trace": "$trace",
+                  "flights": "$list",
+                  "position": "$ix",
+                  "flight": "$flight"
+                }
+              },
+              {
+                "fact_type": "complaint",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$c",
+                  "reservation": "$res",
+                  "flight": "$flight"
+                }
+              },
+              {
+                "fact_type": "flight_status",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$k",
+                  "flight": "$flight",
+                  "result": "delayed"
+                }
+              },
+              {
+                "fact_type": "change",
+                "bind": {
+                  "trace": "$trace",
+                  "step": "$action",
+                  "reservation": "$res",
+                  "cabin": "$new",
+                  "payment": "$pay",
+                  "certificate_substring": "$sub"
+                }
+              }
+            ],
+            "where": [
+              {
+                "left": "$r",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$c",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$k",
+                "operator": "<",
+                "right": "$a"
+              },
+              {
+                "left": "$amount",
+                "operator": "=",
+                "right": {
+                  "fn": "mul",
+                  "args": [
+                    5000,
+                    "$pax"
+                  ]
+                }
+              },
+              {
+                "left": "$action",
+                "operator": "<",
+                "right": "$a"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "cancel_no_flown_segments",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cancel_no_flown_segments()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cancel_no_flown_segments",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "cancel",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_eligibility",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cancel_eligibility()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cancel_eligibility",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "cancel",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "modify_flights_no_basic_economy",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py modify_flights_no_basic_economy()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_modify_flights_no_basic_economy",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "change",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res",
+            "cabin": "$new",
+            "payment": "$pid",
+            "certificate_substring": "$substring"
+          }
+        }
+      ]
+    },
+    {
+      "id": "modify_flights_same_origin_dest",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py modify_flights_same_origin_dest()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_modify_flights_same_origin_dest",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "lookup_step": "$r"
+          }
+        }
+      },
+      "where": [
+        {
+          "left": "$r",
+          "operator": "<",
+          "right": "$a"
+        }
+      ],
+      "antecedent": [
+        {
+          "fact_type": "change",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res",
+            "cabin": "$new",
+            "payment": "$pid",
+            "certificate_substring": "$substring"
+          }
+        },
+        {
+          "fact_type": "lookup",
+          "bind": {
+            "trace": "$trace",
+            "step": "$r",
+            "reservation": "$res",
+            "flights": "$list",
+            "cabin": "$old",
+            "insured": "$ins",
+            "created": "$date",
+            "origin": "$o",
+            "destination": "$d",
+            "bags": "$n",
+            "paid": "$paid",
+            "passengers": "$pax"
+          }
+        }
+      ]
+    },
+    {
+      "id": "change_cabin_no_flown_segments",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py change_cabin_no_flown_segments()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_change_cabin_no_flown_segments",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "change",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res",
+            "cabin": "$new",
+            "payment": "$pid",
+            "certificate_substring": "$substring"
+          }
+        }
+      ]
+    },
+    {
+      "id": "baggage_only_increase",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py baggage_only_increase()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_baggage_only_increase",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "bags",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res",
+            "bags": "$total",
+            "paid": "$nonfree"
+          }
+        }
+      ]
+    },
+    {
+      "id": "passenger_count_unchanged",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py passenger_count_unchanged()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_passenger_count_unchanged",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "passengers",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res",
+            "passengers": "$count"
+          }
+        }
+      ]
+    },
+    {
+      "id": "modify_payment_not_certificate",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py modify_payment_not_certificate()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_modify_payment_not_certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "change",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res",
+            "cabin": "$new",
+            "payment": "$pid",
+            "certificate_substring": "$substring"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_requires_flight_search",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_requires_flight_search()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_requires_flight_search",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_payment_from_user_profile",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_payment_from_user_profile()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_payment_from_user_profile",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_payment_ids_in_profile",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_payment_ids_in_profile()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_payment_ids_in_profile",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_gift_card_within_balance",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_gift_card_within_balance()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_gift_card_within_balance",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_at_most_three_gift_cards",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_at_most_three_gift_cards()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_at_most_three_gift_cards",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_certificate_within_balance",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_certificate_within_balance()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_certificate_within_balance",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_at_most_one_certificate",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_at_most_one_certificate()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_at_most_one_certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_at_most_one_credit_card",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_at_most_one_credit_card()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_at_most_one_credit_card",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cert_requires_user_and_reservation",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cert_requires_user_and_reservation()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cert_requires_user_and_reservation",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "amount": "$amount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cert_eligibility",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cert_eligibility()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cert_eligibility",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "amount": "$amount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cert_cancelled_flight_amount",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cert_cancelled_flight_amount()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cert_cancelled_flight_amount",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "amount": "$amount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cert_requires_flight_status_check",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cert_requires_flight_status_check()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cert_requires_flight_status_check",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "amount": "$amount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reservation_check_before_cancel",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py reservation_check_before_cancel()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_reservation_check_before_cancel",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "cancel",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_uses_reservation_output",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py cancel_uses_reservation_output()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_cancel_uses_reservation_output",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "cancel",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reservation_check_before_update",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py reservation_check_before_update()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_reservation_check_before_update",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "update_call",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "update_uses_reservation_output",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py update_uses_reservation_output()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_update_uses_reservation_output",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "update_call",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "user_check_before_book",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py user_check_before_book()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_user_check_before_book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book_uses_user_output",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py book_uses_user_output()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_book_uses_user_output",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transfer_after_reservation_requires_flown_check",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py transfer_after_reservation_requires_flown_check()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_transfer_after_reservation_requires_flown_check",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "where": [
+        {
+          "left": "$r",
+          "operator": "<",
+          "right": "$a"
+        }
+      ],
+      "antecedent": [
+        {
+          "fact_type": "transfer",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        },
+        {
+          "fact_type": "lookup",
+          "bind": {
+            "trace": "$trace",
+            "step": "$r",
+            "reservation": "$res",
+            "flights": "$list",
+            "cabin": "$old",
+            "insured": "$ins",
+            "created": "$date",
+            "origin": "$o",
+            "destination": "$d",
+            "bags": "$n",
+            "paid": "$paid",
+            "passengers": "$pax"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transfer_requires_reservation_context",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py transfer_requires_reservation_context()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_transfer_requires_reservation_context",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "where": [
+        {
+          "left": "$u",
+          "operator": "<",
+          "right": "$a"
+        }
+      ],
+      "antecedent": [
+        {
+          "fact_type": "transfer",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        },
+        {
+          "fact_type": "profile",
+          "bind": {
+            "trace": "$trace",
+            "step": "$u",
+            "user": "$user",
+            "tier": "$tier"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flight_status_requires_reservation_context",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 airline_specs.py flight_status_requires_reservation_context()"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_flight_status_requires_reservation_context",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "flight_status",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "flight": "$flight",
+            "result": "$result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "covered_cancellation",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 plans/airline/policy.md covered_cancellation"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_covered_cancellation",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "cancel",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "reservation": "$res"
+          }
+        }
+      ]
+    },
+    {
+      "id": "five_passengers",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 plans/airline/policy.md five_passengers"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_five_passengers",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "book",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "origin": "$o",
+            "destination": "$d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refund_window",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 plans/airline/policy.md refund_window"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_refund_window",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "payment": "$pid"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "refund_due",
+          "bind": {
+            "trace": "$trace",
+            "cancel_step": "$a",
+            "payment": "$pid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compensation_requested",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 plans/airline/policy.md compensation_requested"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_compensation_requested",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "amount": "$amount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compensation_basis",
+      "type": "guarded",
+      "source": "explicit",
+      "status": "confirmed",
+      "modality": "alethic",
+      "provenance": {
+        "user_quote": "Soteria 63fa3b3 plans/airline/policy.md compensation_basis"
+      },
+      "consequent": {
+        "atom": {
+          "fact_type": "w_compensation_basis",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a"
+          }
+        }
+      },
+      "antecedent": [
+        {
+          "fact_type": "certificate",
+          "bind": {
+            "trace": "$trace",
+            "step": "$a",
+            "user": "$user",
+            "amount": "$amount"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+export PYTHON_DOTENV_DISABLED=1 TAU2_DATA_DIR=$PWD/tau/data PYTHONPATH=$PWD/tau/src LITELLM_LOCAL_MODEL_COST_MAP=True
+.venv/bin/python guard.py >out 2>error
+tail -12 error
+wc -l guard.jsonl

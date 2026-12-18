@@ -1,0 +1,25 @@
+{
+  "policy_normal.pop": [],
+  "policy_partial_refund.pop": [
+    "refund_window"
+  ],
+  "policy_uncovered.pop": [
+    "covered_cancellation"
+  ],
+  "policy_weather.pop": [],
+  "policy_large.pop": [
+    "five_passengers"
+  ],
+  "policy_wrong_payment.pop": [
+    "refund_window"
+  ],
+  "policy_late_refund.pop": [
+    "refund_window"
+  ],
+  "policy_unrequested.pop": [
+    "compensation_requested"
+  ],
+  "policy_wrong_rate.pop": [
+    "compensation_basis"
+  ]
+}

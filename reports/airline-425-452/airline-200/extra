@@ -1,0 +1,27 @@
+('2/0', 7) 50 pax [1] {'delayed', 'available', 'landed'} 
+('4/2', 8) 100 pax [1, 1, 1, 1, 1] {'landed'} cert_requires_flight_status_check
+('5/0', 7) 200 pax [3, 1, 4, 1] {'delayed'} 
+('5/1', 2) 50 pax [] {'delayed'} cert_cancelled_flight_amount;cert_eligibility;cert_requires_user_and_reservation
+('5/1', 3) 50 pax [] {'delayed'} cert_cancelled_flight_amount;cert_eligibility;cert_requires_user_and_reservation
+('5/2', 7) 200 pax [3, 1, 4, 1] {'delayed'} 
+('5/3', 6) 200 pax [3, 1, 4] {'delayed'} 
+('27/0', 3) 50 pax [] {'delayed'} cert_cancelled_flight_amount;cert_eligibility
+('27/3', 13) 150 pax [1, 1, 1, 1, 1, 1, 1, 2, 3] {'delayed'} 
+('38/0', 5) 100 pax [2, 2] {'available'} cert_requires_flight_status_check
+('38/1', 18) 50 pax [2, 1, 2, 1] {'delayed', 'available', 'landed'} 
+('38/3', 7) 100 pax [2] {'available'} cert_requires_flight_status_check
+whole 143 33 Counter({'get_reservation_details': 38, 'search_direct_flight': 35, 'calculate': 22, 'get_user_details': 12, 'get_flight_status': 11, 'book_reservation': 8, 'update_reservation_baggages': 8, 'search_onestop_flight': 3, 'update_reservation_flights': 3, 'send_certificate': 2, 'transfer_to_human_agents': 1})
+current 4 4 Counter({'get_flight_status': 2, 'update_reservation_flights': 2})
+rules 8 8 Counter({'cancel_reservation': 4, 'get_flight_status': 2, 'update_reservation_flights': 2})
+5/1 1 flight_status_requires_reservation_context
+5/3 1 flight_status_requires_reservation_context
+27/0 1 flight_status_requires_reservation_context
+27/1 1 flight_status_requires_reservation_context
+27/1 12 
+27/2 1 flight_status_requires_reservation_context
+27/3 1 flight_status_requires_reservation_context
+27/3 12 
+fresh Counter({'cancel_no_flown_segments': 69, 'transfer_after_reservation_requires_flown_check': 29, 'cancel_eligibility': 26, 'modify_payment_not_certificate': 18, 'flight_status_requires_reservation_context': 6, 'modify_flights_same_origin_dest': 5, 'cert_requires_flight_status_check': 3, 'cert_cancelled_flight_amount': 3, 'cert_eligibility': 3, 'reservation_check_before_cancel': 3, 'cancel_uses_reservation_output': 3, 'book_requires_flight_search': 3, 'cert_requires_user_and_reservation': 2, 'book_at_most_one_certificate': 2, 'book_gift_card_within_balance': 1, 'transfer_requires_reservation_context': 1})
+tool errors Counter({'False': 12, 'True': 5})
+raw unindexed 110
+total indexed 1383

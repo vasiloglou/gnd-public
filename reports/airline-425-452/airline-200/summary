@@ -1,0 +1,18 @@
+tool_error 17 12
+after_prior_block 181 44
+gnd_whole_pre 281 100
+gnd_indexed_pre 138 100
+guard_block 138 100
+raw_difference 143 33
+indexed_difference 0 0
+pre_rule_delta 0 0
+prefix_delta 0 0
+notes 0 0
+roundtrip 1531 200
+guard_commit 138 100
+indexed 380 160
+preexisting only True
+post Counter({'vacuous': 41974, 'pass': 1961, 'fail': 464})
+end 100
+send_certificate 12 6 2
+get_flight_status 123 8 11

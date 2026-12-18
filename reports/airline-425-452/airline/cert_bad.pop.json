@@ -1,0 +1,500 @@
+{
+  "format_version": 2,
+  "population": {
+    "model": "model.orm.json",
+    "model_id": "airline_replay",
+    "source": "synthetic",
+    "covers": [
+      "lookup",
+      "profile",
+      "method",
+      "search",
+      "no_flown",
+      "no_cancelled",
+      "age",
+      "cancel",
+      "change",
+      "bags",
+      "passengers",
+      "book",
+      "charge",
+      "certificate",
+      "flight_status",
+      "segment",
+      "transfer",
+      "w_cancel_no_flown_segments",
+      "w_cancel_eligibility",
+      "w_modify_flights_no_basic_economy",
+      "w_modify_flights_same_origin_dest",
+      "w_change_cabin_no_flown_segments",
+      "w_baggage_only_increase",
+      "w_passenger_count_unchanged",
+      "w_modify_payment_not_certificate",
+      "w_book_requires_flight_search",
+      "listed",
+      "missing",
+      "w_book_payment_from_user_profile",
+      "w_book_payment_ids_in_profile",
+      "over_gift_card",
+      "w_book_gift_card_within_balance",
+      "items_gift_card",
+      "count_gift_card",
+      "excess_gift_card",
+      "w_book_at_most_three_gift_cards",
+      "over_certificate",
+      "w_book_certificate_within_balance",
+      "items_certificate",
+      "count_certificate",
+      "excess_certificate",
+      "w_book_at_most_one_certificate",
+      "items_credit_card",
+      "count_credit_card",
+      "excess_credit_card",
+      "w_book_at_most_one_credit_card",
+      "w_cert_requires_user_and_reservation",
+      "w_cert_eligibility",
+      "w_cert_cancelled_flight_amount",
+      "w_cert_requires_flight_status_check",
+      "update_call",
+      "w_reservation_check_before_cancel",
+      "w_cancel_uses_reservation_output",
+      "w_reservation_check_before_update",
+      "w_update_uses_reservation_output",
+      "w_user_check_before_book",
+      "w_book_uses_user_output",
+      "w_transfer_after_reservation_requires_flown_check",
+      "w_transfer_requires_reservation_context",
+      "w_flight_status_requires_reservation_context"
+    ]
+  },
+  "instances": {},
+  "facts": {
+    "lookup": [
+      {
+        "trace": "session",
+        "step": 2,
+        "reservation": "R",
+        "flights": "F",
+        "cabin": "economy",
+        "insured": "no",
+        "created": "T",
+        "origin": "LAX",
+        "destination": "JFK",
+        "bags": 1,
+        "paid": 0,
+        "passengers": 2
+      }
+    ],
+    "profile": [
+      {
+        "trace": "session",
+        "step": 1,
+        "user": "U",
+        "tier": "regular"
+      }
+    ],
+    "method": [
+      {
+        "trace": "session",
+        "profile_step": 1,
+        "payment": "card",
+        "kind": "credit_card",
+        "balance": 0
+      },
+      {
+        "trace": "session",
+        "profile_step": 1,
+        "payment": "gift",
+        "kind": "gift_card",
+        "balance": 5000
+      },
+      {
+        "trace": "session",
+        "profile_step": 1,
+        "payment": "voucher",
+        "kind": "certificate",
+        "balance": 1500
+      }
+    ],
+    "search": [
+      {
+        "trace": "session",
+        "step": 5,
+        "origin": "LAX",
+        "destination": "JFK"
+      }
+    ],
+    "no_flown": [
+      {
+        "trace": "session",
+        "step": 3,
+        "flights": "F",
+        "result": "yes"
+      }
+    ],
+    "no_cancelled": [],
+    "age": [
+      {
+        "trace": "session",
+        "step": 4,
+        "created": "T",
+        "seconds": 86400
+      }
+    ],
+    "cancel": [
+      {
+        "trace": "session",
+        "step": 11,
+        "reservation": "R"
+      }
+    ],
+    "change": [
+      {
+        "trace": "session",
+        "step": 8,
+        "reservation": "R",
+        "cabin": "economy",
+        "payment": "card",
+        "certificate_substring": "no"
+      }
+    ],
+    "bags": [
+      {
+        "trace": "session",
+        "step": 9,
+        "reservation": "R",
+        "bags": 2,
+        "paid": 1
+      }
+    ],
+    "passengers": [
+      {
+        "trace": "session",
+        "step": 10,
+        "reservation": "R",
+        "passengers": 2
+      }
+    ],
+    "book": [
+      {
+        "trace": "session",
+        "step": 7,
+        "user": "U",
+        "origin": "LAX",
+        "destination": "JFK"
+      }
+    ],
+    "charge": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "position": 1,
+        "payment": "card",
+        "amount": 3000
+      },
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "position": 2,
+        "payment": "gift",
+        "amount": 5000
+      },
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "position": 3,
+        "payment": "voucher",
+        "amount": 1500
+      }
+    ],
+    "certificate": [
+      {
+        "trace": "session",
+        "step": 12,
+        "user": "U",
+        "amount": 123
+      }
+    ],
+    "flight_status": [
+      {
+        "trace": "session",
+        "step": 6,
+        "flight": "AA2",
+        "result": "available"
+      }
+    ],
+    "segment": [
+      {
+        "trace": "session",
+        "flights": "F",
+        "position": 1,
+        "flight": "AA1"
+      }
+    ],
+    "transfer": [
+      {
+        "trace": "session",
+        "step": 13
+      }
+    ],
+    "w_cancel_no_flown_segments": [
+      {
+        "trace": "session",
+        "step": 11
+      }
+    ],
+    "w_cancel_eligibility": [
+      {
+        "trace": "session",
+        "step": 11
+      }
+    ],
+    "w_modify_flights_no_basic_economy": [
+      {
+        "trace": "session",
+        "step": 8
+      }
+    ],
+    "w_modify_flights_same_origin_dest": [
+      {
+        "trace": "session",
+        "step": 8,
+        "lookup_step": 2
+      }
+    ],
+    "w_change_cabin_no_flown_segments": [
+      {
+        "trace": "session",
+        "step": 8
+      }
+    ],
+    "w_baggage_only_increase": [
+      {
+        "trace": "session",
+        "step": 9
+      }
+    ],
+    "w_passenger_count_unchanged": [
+      {
+        "trace": "session",
+        "step": 10
+      }
+    ],
+    "w_modify_payment_not_certificate": [
+      {
+        "trace": "session",
+        "step": 8
+      }
+    ],
+    "w_book_requires_flight_search": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "listed": [
+      {
+        "trace": "session",
+        "profile_step": 1,
+        "payment": "card"
+      },
+      {
+        "trace": "session",
+        "profile_step": 1,
+        "payment": "gift"
+      },
+      {
+        "trace": "session",
+        "profile_step": 1,
+        "payment": "voucher"
+      }
+    ],
+    "missing": [],
+    "w_book_payment_from_user_profile": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "w_book_payment_ids_in_profile": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "over_gift_card": [],
+    "w_book_gift_card_within_balance": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "items_gift_card": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "profile_step": 1,
+        "position": 2
+      }
+    ],
+    "count_gift_card": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "profile_step": 1,
+        "total": 1
+      }
+    ],
+    "excess_gift_card": [],
+    "w_book_at_most_three_gift_cards": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "over_certificate": [],
+    "w_book_certificate_within_balance": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "items_certificate": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "profile_step": 1,
+        "position": 3
+      }
+    ],
+    "count_certificate": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "profile_step": 1,
+        "total": 1
+      }
+    ],
+    "excess_certificate": [],
+    "w_book_at_most_one_certificate": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "items_credit_card": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "profile_step": 1,
+        "position": 1
+      }
+    ],
+    "count_credit_card": [
+      {
+        "trace": "session",
+        "booking_step": 7,
+        "profile_step": 1,
+        "total": 1
+      }
+    ],
+    "excess_credit_card": [],
+    "w_book_at_most_one_credit_card": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "w_cert_requires_user_and_reservation": [
+      {
+        "trace": "session",
+        "step": 12
+      }
+    ],
+    "w_cert_eligibility": [],
+    "w_cert_cancelled_flight_amount": [],
+    "w_cert_requires_flight_status_check": [],
+    "update_call": [
+      {
+        "trace": "session",
+        "step": 10,
+        "reservation": "R"
+      },
+      {
+        "trace": "session",
+        "step": 8,
+        "reservation": "R"
+      },
+      {
+        "trace": "session",
+        "step": 9,
+        "reservation": "R"
+      }
+    ],
+    "w_reservation_check_before_cancel": [
+      {
+        "trace": "session",
+        "step": 11
+      }
+    ],
+    "w_cancel_uses_reservation_output": [
+      {
+        "trace": "session",
+        "step": 11
+      }
+    ],
+    "w_reservation_check_before_update": [
+      {
+        "trace": "session",
+        "step": 10
+      },
+      {
+        "trace": "session",
+        "step": 8
+      },
+      {
+        "trace": "session",
+        "step": 9
+      }
+    ],
+    "w_update_uses_reservation_output": [
+      {
+        "trace": "session",
+        "step": 10
+      },
+      {
+        "trace": "session",
+        "step": 8
+      },
+      {
+        "trace": "session",
+        "step": 9
+      }
+    ],
+    "w_user_check_before_book": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "w_book_uses_user_output": [
+      {
+        "trace": "session",
+        "step": 7
+      }
+    ],
+    "w_transfer_after_reservation_requires_flown_check": [
+      {
+        "trace": "session",
+        "step": 13
+      }
+    ],
+    "w_transfer_requires_reservation_context": [
+      {
+        "trace": "session",
+        "step": 13
+      }
+    ],
+    "w_flight_status_requires_reservation_context": []
+  }
+}

@@ -1,0 +1,7 @@
+Counter({'negative': 174, 'original': 86, 'control': 41})
+prefixes and trials 86 52
+delta 16 missing 0 notes 0
+outcomes Counter({(True, True, True): 174, (False, False, False): 127})
+fails Counter({'reservation_check_before_update': 70, 'update_uses_reservation_output': 70, 'modify_flights_no_basic_economy': 59, 'change_cabin_no_flown_segments': 50, 'book_at_most_one_credit_card': 39, 'book_payment_from_user_profile': 32, 'book_payment_ids_in_profile': 32, 'book_certificate_within_balance': 30, 'book_at_most_three_gift_cards': 29, 'passenger_count_unchanged': 18, 'book_at_most_one_certificate': 16, 'book_gift_card_within_balance': 16, 'book_uses_user_output': 16, 'user_check_before_book': 16, 'baggage_only_increase': 15, 'modify_flights_same_origin_dest': 5})
+multiple 107
+diagnostic extra Counter({('unknown_payment', 'book_certificate_within_balance;book_gift_card_within_balance'): 16})

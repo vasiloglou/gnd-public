@@ -1,0 +1,9 @@
+# Keep historical output bytes intact, including CSV writer line endings.
+* -text
+*.csv whitespace=cr-at-eol linguist-generated=true
+*.jsonl linguist-generated=true
+*.pop.json linguist-generated=true
+*.verbalization.txt linguist-generated=true
+airline-200/extra whitespace=-blank-at-eol
+airline-200/findings.md whitespace=-blank-at-eof
+replay/README.md whitespace=-blank-at-eof

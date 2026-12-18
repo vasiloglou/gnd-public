@@ -1,0 +1,31 @@
+| Group | Source function and GND rule ID | Example rejected |
+|---|---|---|
+| transfer_specs | [transfer_after_reservation_requires_flown_check](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1143) | late.pop |
+| transfer_specs | [transfer_requires_reservation_context](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1174) | no_lookup.pop |
+| transfer_specs | [flight_status_requires_reservation_context](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1204) | cert_bad.pop |
+| relational_specs | [cancel_uses_reservation_output](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1084) | foreign.pop |
+| relational_specs | [update_uses_reservation_output](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1111) | no_lookup.pop |
+| relational_specs | [book_uses_user_output](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1119) | no_profile.pop |
+| verification_specs | [reservation_check_before_cancel](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L939) | foreign.pop |
+| verification_specs | [reservation_check_before_update](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L943) | no_lookup.pop |
+| verification_specs | [user_check_before_book](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L951) | no_profile.pop |
+| compensation_specs | [cert_requires_user_and_reservation](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L763) | no_profile.pop |
+| compensation_specs | [cert_eligibility](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L801) | cert_bad.pop |
+| compensation_specs | [cert_cancelled_flight_amount](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L845) | cert_bad.pop |
+| compensation_specs | [cert_requires_flight_status_check](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L885) | cert_bad.pop |
+| booking_specs | [book_requires_flight_search](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L505) | no_search.pop |
+| booking_specs | [book_payment_from_user_profile](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L542) | unknown.pop |
+| booking_specs | [book_payment_ids_in_profile](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L626) | unknown.pop |
+| booking_specs | [book_gift_card_within_balance](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L644) | limits.pop |
+| booking_specs | [book_certificate_within_balance](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L672) | limits.pop |
+| booking_specs | [book_at_most_three_gift_cards](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L700) | limits.pop |
+| booking_specs | [book_at_most_one_certificate](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L726) | limits.pop |
+| booking_specs | [book_at_most_one_credit_card](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L1050) | limits.pop |
+| cancellation_specs | [cancel_no_flown_segments](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L102) | wrong_list.pop |
+| cancellation_specs | [cancel_eligibility](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L153) | age_plus_one.pop |
+| modification_specs | [modify_flights_no_basic_economy](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L328) | basic.pop |
+| modification_specs | [modify_flights_same_origin_dest](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L253) | second_route.pop |
+| modification_specs | [change_cabin_no_flown_segments](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L363) | no_lookup.pop |
+| modification_specs | [baggage_only_increase](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L389) | bad_update.pop |
+| modification_specs | [passenger_count_unchanged](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L425) | bad_update.pop |
+| modification_specs | [modify_payment_not_certificate](https://github.com/TrustedAgents/Soteria/blob/63fa3b383c8a13d1124f055dc51f052ec7ef7ab4/benchmarks/tau2-bench/airline_specs.py#L456) | bad_update.pop |

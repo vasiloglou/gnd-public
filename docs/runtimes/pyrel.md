@@ -1,5 +1,12 @@
 # PyRel: audit release approvals and write relational queries
 
+Prepared selected constraint checks use a separate local interpreter profile:
+relationalai 2.5.0, DuckDB 1.5.6 and ruamel-yaml 0.19.1. See the
+[prepared Python API](../reference/python-api.md#check-selected-constraints-on-a-prepared-snapshot)
+for its bounded qualified shapes and refusal contract. The standalone
+tutorial below retains its own runtime and report contract.
+
+
 Use this when you want a relational report explaining incomplete or conflicting
 business facts. Continue from [the shared setup](scenario.md). The result is a
 local approval audit and a developer-owned reporting program, not a deployment.

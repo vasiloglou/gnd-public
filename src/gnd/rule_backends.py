@@ -199,6 +199,8 @@ def _native_rows(rows, refs, selected, reference, index, backend):
                     "reason_code", "violation_count", "examples", "truncated",
                 })):
             _refuse(backend, "malformed-native-result")
+        if reason is not None and type(reason) is not str:
+            _refuse(backend, "malformed-native-result")
         if verdict == "vacuous":
             valid = reason == "empty-scope" and set(row) == _NATIVE_BASE | {"reason_code"}
         elif verdict == "unchecked":
@@ -261,7 +263,7 @@ def _native_rows(rows, refs, selected, reference, index, backend):
 def check_selected_constraints(model, population, index, backend, adapter, refs,
                                *, max_examples, raw):
     """Project authoritative checker rows; qualify DuckDB by native parity."""
-    if backend not in {"python", "duckdb"}:
+    if backend not in {"python", "duckdb", "pyrel"}:
         _refuse(backend, "unsupported-backend")
     if not population.matches_validation_marker(model):
         _refuse(backend, "invalid-snapshot")
@@ -276,6 +278,7 @@ def check_selected_constraints(model, population, index, backend, adapter, refs,
     _bound_snapshot(index, population, backend)
     selected = {ref: all_rules[ref] for ref in refs}
     facts, rosters = set(), set()
+    pyrel_prepared = None
     if backend == "duckdb":
         if any(obj.get("kind") != "value" or obj.get("subtype_of")
                for obj in index.object_types_by_id().values()):
@@ -285,6 +288,12 @@ def check_selected_constraints(model, population, index, backend, adapter, refs,
             _refuse(backend, "unsupported-model")
         facts, rosters = _native_scope(index, population, selected, backend)
     deadline = time.monotonic() + DEADLINE_SECONDS
+    if backend == "pyrel":
+        from gnd.rule_backend_pyrel import prepare_selected
+
+        pyrel_prepared = prepare_selected(model, population, index, refs)
+        if time.monotonic() >= deadline:
+            _refuse(backend, "deadline-exceeded")
     try:
         report = check_population(model, population)
     except (ValueError, TypeError, RuntimeError, OSError):
@@ -330,6 +339,22 @@ def check_selected_constraints(model, population, index, backend, adapter, refs,
         if time.monotonic() >= deadline:
             _refuse(backend, "deadline-exceeded")
         native_rows = _native_rows(native, refs, selected, reference, index, backend)
+    if backend == "pyrel":
+        if any(reference[ref].verdict == "unchecked" for ref in refs):
+            _refuse(backend, "reference-unchecked")
+        from gnd.rule_backend_pyrel import evaluate_selected
+
+        native_statuses = evaluate_selected(pyrel_prepared, adapter, deadline=deadline)
+        for ref in refs:
+            native = native_statuses[ref]
+            modality = selected[ref][0]["modality"]
+            outcome = {
+                "satisfied": "pass",
+                "violated": "warning" if modality == "deontic" else "fail",
+                "vacuous": "vacuous",
+            }[native]
+            if outcome != reference[ref].verdict:
+                _refuse(backend, "native-disagreement")
     disclosed = raw and not RedactionPolicy.from_model(model).active
     result = []
     for ref in refs:

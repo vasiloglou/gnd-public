@@ -1337,13 +1337,33 @@ Halpin's relational mapping (Rmap) of a loaded GND model.
 | `map_model(model, *, variant) -> RelationalSchema` | function | 893 | Map one loaded model to its relational schema; never raises for an admitted model. |
 | `dispositions(model, schema) -> tuple[Disposition, ...]` | function | 898 | Exactly one row per fact type and per constraint: carried (where) or unmapped (why). |
 
+## gnd.rule_backend_pyrel — `src/gnd/rule_backend_pyrel.py`
+Components: check.prepared_derivations
+Bounded selected-constraint bridge to the existing application oracle.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `prepare_selected(model, population, index, refs)` | function | 133 | Admit a selected profile before the full reference check. |
+| `evaluate_selected(prepared, adapter, *, deadline)` | function | 143 | Return validated native statuses and computed-row identities. |
+
+## gnd.rule_backend_pyrel_worker — `src/gnd/rule_backend_pyrel_worker.py`
+Components: check.prepared_derivations
+Isolated selected application-oracle worker; imports no GND package.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `wire(value)` | function | 16 | (no docstring) |
+| `rows_digest(rows)` | function | 21 | (no docstring) |
+| `write(path, value)` | function | 26 | (no docstring) |
+| `main(input_path, output_path)` | function | 50 | (no docstring) |
+
 ## gnd.rule_backends — `src/gnd/rule_backends.py`
 Components: check.prepared_derivations
 Qualified selected constraint verdicts over a prepared physical snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `check_selected_constraints(model, population, index, backend, adapter, refs, *, max_examples, raw)` | function | 261 | Project authoritative checker rows; qualify DuckDB by native parity. |
+| `check_selected_constraints(model, population, index, backend, adapter, refs, *, max_examples, raw)` | function | 263 | Project authoritative checker rows; qualify DuckDB by native parity. |
 
 ## gnd.runrecord — `src/gnd/runrecord.py`
 Components: check.run_record

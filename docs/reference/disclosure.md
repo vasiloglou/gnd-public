@@ -91,7 +91,7 @@ exit 64
 
 The Python API reads the environment and, inside a `gnd` command, that
 command's mode. `customer` from either wins. The prepared derivations
-snapshot resolves this mode on each `evaluate` and `check_constraints_result` call. Prepared constraint verdicts always expose identity, modality, outcome and a value-free reason. Native DuckDB examples, counts and truncation appear only with per-call raw authorization (or `internal` mode), for a proved projection without declared redaction. `customer` mode refuses `unredacted=True` and omits all examples and counts.
+snapshot resolves this mode on each `evaluate` and `check_constraints_result` call. Prepared constraint verdicts always expose identity, modality, outcome and a value-free reason. Native DuckDB examples, counts and truncation appear only with per-call raw authorization (or `internal` mode), for a proved projection without declared redaction. Prepared PyRel constraint checks omit these optional fields for every mode. `customer` mode refuses `unredacted=True` and omits all examples and counts.
 
 ## What customer mode refuses
 

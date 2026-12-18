@@ -22,8 +22,8 @@
     "engine": "pyrel",
     "implementation": "none",
     "status": "refused",
-    "qualification": "requires bound source document",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -57,9 +57,9 @@
     "family": "cardinality",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -93,9 +93,9 @@
     "family": "equality",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -129,9 +129,9 @@
     "family": "exclusion",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -165,9 +165,9 @@
     "family": "exclusive-or",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -201,9 +201,9 @@
     "family": "frequency",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -236,10 +236,10 @@
   {
     "family": "guarded",
     "engine": "pyrel",
-    "implementation": "pyrel-generated",
-    "status": "pending",
-    "qualification": "existing generated guarded requirement; public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_rules.py:constraint_requirements",
+    "implementation": "application-oracle",
+    "status": "qualified",
+    "qualification": "top-level bounded positive antecedent and atom, absence or typed comparison; computed claims must agree",
+    "evidence": "src/gnd/export/pyrel_runtime.py:ApplicationOracle.profile_evaluate; tests/test_rule_backends.py::test_pyrel_selected_application_profile",
     "owner": "C2"
   },
   {
@@ -272,10 +272,10 @@
   {
     "family": "mandatory",
     "engine": "pyrel",
-    "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "implementation": "application-oracle",
+    "status": "qualified",
+    "qualification": "internal role; covered contributing facts and typed roster",
+    "evidence": "src/gnd/export/pyrel_runtime.py:ApplicationOracle.profile_evaluate; tests/test_rule_backends.py::test_pyrel_selected_application_profile",
     "owner": "C2"
   },
   {
@@ -309,9 +309,9 @@
     "family": "mandatory-disjunctive",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -345,9 +345,9 @@
     "family": "ring",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -380,10 +380,10 @@
   {
     "family": "subset",
     "engine": "pyrel",
-    "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "implementation": "application-oracle",
+    "status": "qualified",
+    "qualification": "top-level unary subset over identical object type and covered facts",
+    "evidence": "src/gnd/export/pyrel_runtime.py:ApplicationOracle.profile_evaluate; tests/test_rule_backends.py::test_pyrel_selected_application_profile",
     "owner": "C2"
   },
   {
@@ -417,9 +417,9 @@
     "family": "subtype-partition",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -454,8 +454,8 @@
     "engine": "pyrel",
     "implementation": "none",
     "status": "refused",
-    "qualification": "textual rule is unchecked",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "qualification": "textual rule remains unchecked",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {
@@ -488,10 +488,10 @@
   {
     "family": "uniqueness",
     "engine": "pyrel",
-    "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "implementation": "application-oracle",
+    "status": "qualified",
+    "qualification": "internal fact key; covered physical rows including duplicates",
+    "evidence": "src/gnd/export/pyrel_runtime.py:ApplicationOracle.profile_evaluate; tests/test_rule_backends.py::test_pyrel_selected_application_profile",
     "owner": "C2"
   },
   {
@@ -524,10 +524,10 @@
   {
     "family": "value",
     "engine": "pyrel",
-    "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "implementation": "application-oracle",
+    "status": "qualified",
+    "qualification": "top-level object enum over covered typed instances",
+    "evidence": "src/gnd/export/pyrel_runtime.py:ApplicationOracle.profile_evaluate; tests/test_rule_backends.py::test_pyrel_selected_application_profile",
     "owner": "C2"
   },
   {
@@ -561,9 +561,9 @@
     "family": "value-comparison",
     "engine": "pyrel",
     "implementation": "pyrel-runtime",
-    "status": "pending",
-    "qualification": "existing handler; isolated public runtime and equivalence unproved",
-    "evidence": "src/gnd/export/pyrel_runtime.py:PyrelOracle.evaluate",
+    "status": "refused",
+    "qualification": "outside bounded common-API application profile; native parity unproved",
+    "evidence": "src/gnd/export/pyrel_runtime.py:_profile_admit; tests/test_rule_backends.py::test_pyrel_refuses_uncovered_and_unqualified_without_native",
     "owner": "C2"
   },
   {

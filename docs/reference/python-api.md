@@ -789,8 +789,10 @@ The wheel accepts Pydantic >=2.12.5,<2.14. The installed-worker and derived-row 
 ### Check selected constraints on a prepared snapshot
 
 The same validated model and physical population can answer a selected constraint
-request. Use stable references (a named top-level constraint ID or a positional
-fact constraint reference). For example:
+request. Use positional references for both fact constraints and top-level
+constraints: `positional_constraint_ref("pair", 0)` and
+`positional_constraint_ref(None, 0)`. Named rule IDs are labels, not selection
+references. For example:
 
 ```python
 from gnd import api
@@ -817,7 +819,16 @@ and `vacuous` outcomes. DuckDB uses the existing direct evaluator for
 internal fact uniqueness, internal mandatory participation, and top-level
 subset with one fact on each side and matching role sequences. Other selected
 DuckDB shapes refuse the whole batch before execution. Mixed supported and
-unsupported requests also refuse as a whole.
+unsupported requests also refuse as a whole. PyRel uses the selected isolated
+2.5.0 application oracle for qualified internal uniqueness, mandatory, unary
+top-level subset, top-level object value enum and guarded constraints. The
+selected model must fit the bounded application profile and every fact relation
+must be explicitly covered. Profile and coverage admission occurs before the
+full reference check; unsupported selections refuse without launching native.
+The native result supplies a structured status;
+its polarity and vacuity must agree with the reference. PyRel omits optional
+examples and counts. Derived claims must exactly match native computed rows.
+Unqualified families and mixed selections refuse the whole request.
 
 The request accepts 1–64 distinct references, `max_examples` from 0 to 100,
 and a Boolean `unredacted`. The prepared snapshot retains physical duplicates,
@@ -835,10 +846,10 @@ role in the model. Without that authorization, optional evidence fields are
 omitted. Customer mode refuses raw opt-in.
 
 Requests cap physical input at 100,000 cells and 8 MiB of string payload,
-and the reference model at 256 constraints. Native execution has a five-second
-deadline, 256 MB DuckDB memory, no disk spill, 100,000 returned cells and
-8 MiB of native result. The deadline is checked after reference evaluation,
-before native work and at bounded native insertion/query steps. The legacy
+and the reference model at 256 constraints. One five-second request deadline
+covers synchronous Python reference evaluation and native work; the deadline is
+checked when the reference call returns. DuckDB uses 256 MB memory, no disk
+spill, 100,000 returned cells and 8 MiB of native result. The legacy
 `api.check_duckdb` database report and `api.check` retain their contracts.
 
 ### Bind a read-only DuckDB snapshot

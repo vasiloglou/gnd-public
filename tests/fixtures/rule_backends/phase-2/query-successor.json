@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "reason": "C2 selected PyRel application oracle binding",
+ "predecessor": "tests/fixtures/derivation_backends/integration/souffle-query-successor.json",
+ "predecessor_sha256": "61f5c7b940758f08c22705275666f94776677d0da11a8b2da759eb709718c980",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "document['fact_types']",
+   3
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "_project",
+   "fact['roles']",
+   1
+  ],
+  [
+   "src/gnd/rule_backend_pyrel.py",
+   "evaluate_selected",
+   "document['fact_types']",
+   1
+  ]
+ ],
+ "result_distinct_rows": 251,
+ "result_occurrences": 312,
+ "original_metric_current": 236
+}

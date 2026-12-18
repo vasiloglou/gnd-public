@@ -39,13 +39,14 @@ def assert_routing(sources):
                 owner = node
                 while owner in parents and not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     owner = parents[owner]
-                if path == 'src/gnd/derivation_backend_pyrel_worker.py' and (
-                    node.func.attr == 'loads' and getattr(owner, 'name', None) == '_read'
-                ):
+                if path in {
+                    'src/gnd/derivation_backend_pyrel_worker.py',
+                    'src/gnd/rule_backend_pyrel_worker.py',
+                } and node.func.attr == 'loads' and getattr(owner, 'name', None) == '_read':
                     worker_reads += 1
-                    continue  # Standalone -I worker; _read caps bytes and rejects duplicate keys.
+                    continue  # Standalone -I readers cap bytes and reject duplicate keys.
                 assert path == 'src/gnd/export/souffle_runtime.py' and node.func.attr == 'JSONDecoder', path
-    assert worker_reads == 1
+    assert worker_reads == 2
 
 
 def test_complete_routing_and_dirty_controls():

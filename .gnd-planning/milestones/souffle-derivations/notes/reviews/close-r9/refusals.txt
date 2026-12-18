@@ -1,0 +1,6 @@
+count 1 preparation unsupported-feature public refused unsupported-feature
+count 9000 preparation resource-limit public refused resource-limit
+add 1 bound 24 public ok None
+add 9000 preparation resource-limit public refused resource-limit
+mixed 1 ModelValidationError model validation failed: $.fact_types[73].derivation_rule.head[n]: variable '$v' plays a role of type 'num' here and a role of type 'integer' at $.fact_types[73
+mixed 9000 ModelValidationError model validation failed: $.fact_types[73].derivation_rule.head[n]: variable '$v' plays a role of type 'num' here and a role of type 'integer' at $.fact_types[73

@@ -1,0 +1,18 @@
+# Round nine · decision
+
+Keep C2 open. Four valid reviews on 00e47aa2 meet the threshold in [this round](scope.md). The [report](PANEL-REVIEW.md) retains eleven concerns. Three GLM references lack verbatim anchors and are treated as hypotheses. No votes were imported from prior rounds. The [verification](../../../evidence/close/verification-r9.json) retains the phase checks. The 116 prior Ruff findings are the only exception.
+
+## SF-C2-filter-order · blocking
+
+Gemini's preflight concern reproduces on the public prepared route with temporary test registration and in private preparation. Take the generated q_aggregate_00 count, remove its domain, add archive_01(id=$i) to the body and compare $i to the string n01. Fill this archive with one, then 9,000 distinct foo-prefixed IDs. The [probe](refusals.txt) returns unsupported-feature and then resource-limit. No data escaped. The same two sizes with a supported addition filter instead succeeded and hit the work limit respectively. Support must precede work under the [common contract](../../../../derivation-backends/notes/derivation-backends-plan.md). The adapter preflight checks membership and selected aggregate forms but leaves this filter to the later renderer. The Soufflé maintainer owns a general preflight repair and regression controls in phase 6. Reopen on changed lowering, operands or admission order.
+
+## Other dispositions
+
+- **SF-C2-domain** · Gemini's mixed Integer and Number example fails original validation at both sizes. The same variable cannot play roles of these two different object types. No unsound bound demonstrated. Revisit at integration under #443 if cross-type binding or computed heads change.
+- **SF-C1-tags** · Codex and GLM raised private kind tags. See [prior controls](../close-r8/controls.txt). A constructed private plan can misstate its tags. Normal construction computes them. Bind capability decisions to source semantics when repairing preflight, including a forged-tag control.
+- **SF-C1-group** · Codex and GLM raised group identity reuse, scheduler changes and parent loss. The [phase tests](../../phase-5-spec.md) cover a resistant descendant and unrelated process. They cannot prove safety across identifier reuse. Keep this as a documented operating assumption with the integration maintainer under #443 before public registration.
+- **SF-C1-start** · Gemini's startup interleaving is possible in a [simulation](readiness.txt). Setting readiness during the first mocked join yields no group probe before root cleanup. No signals were sent. The worker sets readiness before execution. A live descendant after timeout was not demonstrated. The supervisor maintainer owns a real startup barrier or equivalent proof under #443 before public use.
+- **SF-C1-removal** · Codex and GLM identify a failed removal that can leave private files. The [prior fault injection](../close-r8/controls.txt) preserves the original refusal. The integration maintainer owns retained diagnostics and disposal after filesystem failure under #443. Never claim unconditional deletion.
+- **SF-C1-double** · Gemini and GLM identify the worker masking a compile failure with a simultaneous close failure. The prior fault injection confirms the safe refusal without rows. Defer secondary failure reporting and preservation of the primary code to the shared supervisor maintainer under #443 before public registration. Reopen here for any single-fault misclassification or exposed rows.
+
+The last four process risks retain the private-only scope. Reassess on a change to startup, cleanup, grouping or the worker protocol. No production registration, release or issue closure.

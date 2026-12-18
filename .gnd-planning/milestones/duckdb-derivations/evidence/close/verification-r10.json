@@ -1,0 +1,108 @@
+{
+  "candidate": "e06d12b00307b36bb8ea021635f7eef2e10f58cb",
+  "plan_sha256": "0d5cac3021e9359223bfc64249dedc228f816bc0ab91fe87e1287763332526a2",
+  "run_sha256": "be106a0ff28df9f4cf867e84cc59e70d4daead89ef6c6917c7b9cb0ab905afd9",
+  "successful_reviewer_ids": [
+    "codex",
+    "qwen",
+    "gemini",
+    "kimi",
+    "glm"
+  ],
+  "checks": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "exit": 0,
+      "output": "105 passed, 9 deselected in 77.92s (0:01:17)"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 0.17s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+      "exit": 0,
+      "output": "159 passed, 105 deselected in 22.91s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 7.12s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "456 passed, 106 deselected in 59.80s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 187.48s (0:03:07)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 278 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base b42fb5cc917f1205854240b3d856713e67b839ec --strict",
+      "exit": 0,
+      "output": "changed against b42fb5cc917f1205854240b3d856713e67b839ec (b42fb5c): 11 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 73.55s (0:01:13)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 3.19s"
+    }
+  ],
+  "records": [
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/001-plan-gate.md",
+      "sha256": "989c964c7f1491eb57fbfcfe3198e124eb1fd67b78d3848aebcf16e040e489bd"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/002-phase-1.md",
+      "sha256": "b40ab6e2c1568514171554058d04b620bdcafa72f09295d87df3593f97a720ca"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/003-phase-2.md",
+      "sha256": "690a13e9ce7a2b58111560c7bae5a691e947d0ed54a1e4ca11134f70bb5cc58c"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/004-phase-3.md",
+      "sha256": "e36966ade656bfd64e18633be20942cb952d1ad718f1dab9d21902020430dc54"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/005-phase-4.md",
+      "sha256": "d3bfb7a03522a36eac810d711af5e7cf0119e3265ae90bf2506ecb165f464701"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/006-phase-5.md",
+      "sha256": "007a5852c755eb260564e360d00cb124ebd420e896f18ae89a8d977d0ec86c1c"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/007-phase-6.md",
+      "sha256": "1cfc5dffb7e76bd366dbd973ccf6d701aab21443e99ca2f00b1095d5927a113d"
+    },
+    {
+      "record": ".gnd-planning/milestones/duckdb-derivations/008-phase-7.md",
+      "sha256": "781c33bd163c5c84a8fecee26a6fd293bc3b474158df2ce9fa5c87f29e3a266c"
+    }
+  ]
+}

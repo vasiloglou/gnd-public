@@ -4,7 +4,7 @@ Changes to source, benchmark, tests and reference since d30e348ec4de445abbb2d579
 
 # Independent phase 7 review dispositions
 
-The [static review](review.md) approved the measured repair. The phase checks exercised the reviewed code on beast-3. The remaining finding concerns a direct internal helper call outside prepared model intake.
+The [static review](reviews/phase-7-r1/review.md) approved the measured repair. The phase checks exercised the reviewed code on beast-3. The remaining finding concerns a direct internal helper call outside prepared model intake.
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|

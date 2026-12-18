@@ -42,34 +42,37 @@ def large_rmap_model(entities: int = 1400, fact_types: int = 4500) -> dict:
             "object_types": objects, "fact_types": facts}
 
 
-def measure_rmap_growth(root):
-    """Time the normal mapper and disposition reporter in a fresh test process."""
-    import json
+def measure_rmap_models(paths, *, report_dispositions=False):
+    """Measure ordinary mapping calls, optionally including disposition reporting."""
     from time import monotonic
 
     from gnd.model import load_model
     from gnd.rmap import dispositions, map_model
 
-    models = {}
-    for scale in (1, 5):
-        path = root / f"x{scale}.json"
-        path.write_text(json.dumps(large_rmap_model(1400 * scale, 4500 * scale)))
-        models[scale] = load_model(path)
-
-    measurements = {}
-    for scale, label in ((1, "small"), (5, "large")):
+    measurements = []
+    for path in paths:
+        model = load_model(path)
         best = float("inf")
         for _ in range(3):
             start = monotonic()
-            dispositions(models[scale], map_model(models[scale]))
+            schema = map_model(model)
+            if report_dispositions:
+                dispositions(model, schema)
             best = min(best, monotonic() - start)
-        measurements[label] = best
+        measurements.append({
+            "seconds": best,
+            "tables": [[table.name, len(table.unique_keys)] for table in schema.tables],
+        })
     return measurements
 
 
 if __name__ == "__main__":
+    import argparse
     import json
-    import sys
     from pathlib import Path
 
-    print(json.dumps(measure_rmap_growth(Path(sys.argv[1]))))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("paths", nargs="+", type=Path)
+    parser.add_argument("--dispositions", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(measure_rmap_models(args.paths, report_dispositions=args.dispositions)))

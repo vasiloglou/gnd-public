@@ -15,7 +15,7 @@ from gnd.export.souffle_types import SouffleLimits
 from gnd.extensions import _rows_from_facts
 from gnd.model import derivation_strata, iter_derivation_clauses
 from gnd.model._authoring import load_meta_schema
-from gnd.model_queries import named_elements
+from gnd.model_queries import named_elements, ordered_declared_roles, primitive_for
 
 
 @dataclass(frozen=True)
@@ -125,6 +125,19 @@ def project(snapshot: dict, plan: Plan, limits: SouffleLimits) -> Projection:
         selected = set(plan.heads) | set(plan.base)
         if not plan.heads or not set(plan.heads) <= original_heads or not selected <= by_id.keys():
             raise ValueError("invalid selection")
+        # Bind private role tuples to the same validated source declarations
+        # and strict primitive resolver used by common plan construction.
+        objects = {item["id"]: item for item in model.get("object_types", ())}
+        for name in selected:
+            expected_roles = tuple(
+                (role["role_name"], primitive_for(role["object_type"], objects,
+                                                   variant="strict"))
+                for role in ordered_declared_roles(by_id[name])
+            )
+            if name in plan.roles and plan.roles[name] != expected_roles:
+                raise ValueError("changed source roles")
+            if name in plan.base and plan.base[name].roles != expected_roles:
+                raise ValueError("changed source roles")
         # Prepared derivations admits only standalone models. Direct callers
         # cannot supply the external bytes needed to prove reference ownership.
         if model.get("reference_populations"):

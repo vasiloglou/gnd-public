@@ -1807,7 +1807,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### export.souffle_lowering
-- does: Lower admitted relational derivations to bounded deterministic Souffle programs with symbols and origins [render_souffle]. Share count and Integer filter eligibility checks with prepared derivations [count_filter_supported, filter_shape_supported].
+- does: Lower admitted relational derivations to bounded deterministic Souffle programs with symbols and origins [render_souffle]. Share count and Integer filter eligibility, including constant intermediate ranges, with prepared derivations [count_filter_supported, filter_shape_supported].
 - verbs: Souffle export, Datalog program, relational derivation, stratified negation, distinct count, typed token encoding, bounded Integer comparisons, input facts, origin map, symbol map, manifest, fragment refusal, work limits, render_souffle, SouffleLimits, guarded disjunction unsupported, guarded antecedent filters unsupported, membership unsupported, include root refusal
 - in: Model/candidate bytes, formats, reference snapshots and bounded SouffleLimits.
 - out: ExportResult containing program.dl, fact inputs, symbol/origin maps, retained inputs and manifest, or refusal.
@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_souffle
-- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents. Bound each aggregate clause separately and keep independent recursive domains separate from generated counts. Keep required object references and subtypes during projection. Check input limits, unsupported syntax, count helpers and recursive dependencies before execution. Check source clause coverage and kinds, and prove filter eligibility before bounding work.
+- does: Bind the complete prepared model to a verified Soufflé bundle and validate native rows and resource limits. Bind dependency-closed projections to validated original documents. Bound each aggregate clause separately and keep independent recursive domains separate from generated counts. Keep required object references and subtypes during projection. Check input limits, unsupported syntax, count helpers and recursive dependencies before execution. Check source clause coverage, kinds and ordered roles. Prove typed filter eligibility before compile and join work limits [preflight_plan]. Use bounded renderer admission before join estimation.
 - verbs: souffle derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
@@ -2776,7 +2776,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals. Supervise the Soufflé process group and own its request directory through worker cleanup. Reap exited worker leaders while preserving a supervised failure when the pipe closes early. Wait for group disappearance within the cleanup allowance before deleting the request directory. Preserve prior refusals when cleanup fails.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Preserve allowlisted optional worker refusals. Run optional typed plan preflight before compile budget. Supervise the Soufflé process group and own its request directory through worker cleanup. Reap exited worker leaders while preserving a supervised failure when the pipe closes early. Wait for group disappearance within the cleanup allowance before deleting the request directory. Preserve prior refusals when cleanup fails.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads
 - in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal

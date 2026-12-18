@@ -46,11 +46,38 @@ def filter_shape_supported(clause, roles=None):
         return (type(value["args"]) is list and len(value["args"]) == expected
                 and all(operand_supported(arg) for arg in value["args"]))
 
+    def constant_interval(value):
+        if isinstance(value, int) and not isinstance(value, bool):
+            return (int(value), int(value))
+        if not is_function_term(value):
+            return None
+        bounds = [constant_interval(arg) for arg in value["args"]]
+        if any(bound is False for bound in bounds):
+            return False
+        if any(bound is None for bound in bounds):
+            return None
+        left = bounds[0]
+        if value["fn"] == "add":
+            right = bounds[1]
+            result = (left[0] + right[0], left[1] + right[1])
+        elif value["fn"] == "sub":
+            right = bounds[1]
+            result = (left[0] - right[1], left[1] - right[0])
+        elif value["fn"] == "neg":
+            result = (-left[1], -left[0])
+        else:
+            result = (0 if left[0] <= 0 <= left[1] else min(map(abs, left)),
+                      max(map(abs, left)))
+        return result if MIN_INTEGER <= result[0] and result[1] <= MAX_INTEGER else False
+
     for comparison in clause.get("where", ()):
         if comparison["operator"] not in {"=", "!=", "<", "<=", ">", ">="}:
             return False
         for value in (comparison["left"], comparison["right"]):
             if not operand_supported(value):
+                return False
+            interval = constant_interval(value)
+            if interval is False:
                 return False
             if roles is not None:
                 analysis = analyze_term(value, types)

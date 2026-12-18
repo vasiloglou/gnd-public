@@ -1889,6 +1889,208 @@ def test_selected_clause_kinds_are_source_bound(tmp_path, monkeypatch):
             assert caught.value.reason == "malformed-result"
 
 
+def _phase7_case(tmp_path, monkeypatch, *, size, case):
+    """Build the round-ten conflicting-join controls from validated inputs."""
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(["q_filter_00"])
+    head = next(f for f in model["fact_types"] if f["id"] == "q_filter_00")
+    rule = head["derivation_rule"]
+    rule["body"].append(corpus.atom("archive_01", id="$i"))
+    population = corpus.population_document(6200)
+    population["facts"]["archive_01"] = [
+        {"id": f"overflow-{i:05d}"} for i in range(size)
+    ]
+    extreme = (1 << 63) - 1
+    expressions = {
+        "neg-min": {"fn": "neg", "args": [-(1 << 63)]},
+        "abs-min": {"fn": "abs", "args": [-(1 << 63)]},
+        "add-max": {"fn": "add", "args": [extreme, 1]},
+        "sub-min": {"fn": "sub", "args": [-(1 << 63), 1]},
+        "nested": {"fn": "sub", "args": [
+            {"fn": "neg", "args": [-(1 << 63)]}, 1]},
+        "boundary": {"fn": "add", "args": [extreme, 0]},
+        "boundary-neg": {"fn": "neg", "args": [-extreme]},
+        "boundary-abs": {"fn": "abs", "args": [-extreme]},
+        "boundary-sub": {"fn": "sub", "args": [-(1 << 63), 0]},
+        "data-overflow": {"fn": "add", "args": ["$v", 1]},
+    }
+    if case in expressions:
+        rule["where"] = [{"left": "$v", "operator": ">=", "right": expressions[case]}]
+    if case == "data-overflow":
+        population["facts"]["number"][0]["value"] = extreme
+    if case == "fractional":
+        rule.pop("where")
+        next(f for f in model["fact_types"] if f["id"] == "number")["reading"] = (
+            "{Node} has measured value {Integer}"
+        )
+        next(o for o in model["object_types"] if o["id"] == "integer")["primitive"] = "Number"
+        population["facts"]["number"][0]["value"] = 1.5
+    if case == "guarded":
+        model["constraints"].append({
+            "id": "phase7_guard", "type": "guarded", "modality": "alethic",
+            "source": "explicit", "status": "confirmed",
+            "antecedent": [corpus.atom("number", id="$i", value="$v")],
+            "consequent": {"any_of": [
+                {"comparison": {"left": "$v", "operator": ">=", "right": 1}},
+                {"comparison": {"left": "$v", "operator": "<=", "right": 2}},
+            ]},
+            "provenance": {"user_quote": "A value meets either bound."},
+        })
+    model_path = tmp_path / "combined.orm.json"
+    population_path = tmp_path / "combined.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(population))
+    adapter = SouffleAdapter(executable=_stub(tmp_path))
+    monkeypatch.setitem(derivation_backends._REGISTERED, "souffle", adapter)
+    return model_path, population_path
+
+
+@pytest.mark.parametrize("size", [1, 9000])
+@pytest.mark.parametrize("case", [
+    "neg-min", "abs-min", "add-max", "sub-min", "nested",
+    "data-overflow", "fractional", "guarded",
+])
+def test_phase7_unsupported_precedes_conflicting_join(tmp_path, monkeypatch, size, case):
+    model, population = _phase7_case(tmp_path, monkeypatch, size=size, case=case)
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("q_filter_00",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            prepare_bundle(dict(snapshot._documents), plan)
+        assert caught.value.reason == "unsupported-feature"
+        result = snapshot.evaluate_result(fact_types=["q_filter_00"])
+        assert result["status"] == "refused"
+        assert result["reason"] == "unsupported-feature"
+
+
+@pytest.mark.parametrize("case", ["boundary", "boundary-neg", "boundary-abs", "boundary-sub"])
+@pytest.mark.parametrize("size,reason", [(1, None), (9000, "resource-limit")])
+def test_phase7_supported_range_preserves_work_limit(tmp_path, monkeypatch, size, reason, case):
+    model, population = _phase7_case(tmp_path, monkeypatch, size=size, case=case)
+    with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("q_filter_00",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        if reason is None:
+            bundle = prepare_bundle(dict(snapshot._documents), plan)
+            bundle.close()
+        else:
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                prepare_bundle(dict(snapshot._documents), plan)
+            assert caught.value.reason == reason
+            assert snapshot.evaluate_result(fact_types=["q_filter_00"])["reason"] == reason
+
+
+def test_phase7_typed_preflight_precedes_compile_budget(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(["q_filter_00"])
+    head = next(f for f in model["fact_types"] if f["id"] == "q_filter_00")
+    original = head["derivation_rule"]
+    clauses = [
+        {"body": original["body"],
+         "where": [{"left": "$v", "operator": ">=", "right": index}]}
+        for index in range(1025)
+    ]
+    model_path = tmp_path / "combined.orm.json"
+    population_path = tmp_path / "combined.pop.json"
+    population_path.write_bytes(corpus.encoded(corpus.population_document(6200)))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle",
+        SouffleAdapter(executable=_stub(tmp_path)),
+    )
+    for unsupported in (True, False):
+        last = dict(clauses[-1])
+        last["body"] = [*original["body"], corpus.atom("link", id="$i", target="$t")]
+        last["where"] = [
+            {"left": "$i", "operator": "=", "right": "$t"}
+        ] if unsupported else [{"left": "$v", "operator": ">=", "right": 1024}]
+        head["derivation_rule"] = {"head": original["head"], "clauses": [*clauses[:-1], last]}
+        model_path.write_bytes(corpus.encoded(model))
+        expected = "unsupported-feature" if unsupported else "resource-limit"
+        with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+            heads, base = snapshot._selection(("q_filter_00",))
+            plan = derivation_backends.build_plan(
+                snapshot._model, snapshot._index, snapshot._dependencies,
+                heads, base, "souffle",
+            )
+            with pytest.raises(derivation_backends.BackendRefused) as caught:
+                prepare_bundle(dict(snapshot._documents), plan)
+            assert caught.value.reason == expected
+            assert snapshot.evaluate_result(fact_types=["q_filter_00"])["reason"] == expected
+
+
+@pytest.mark.parametrize("forgery", ["empty-base-name", "empty-base-primitive",
+                                    "derived-name", "derived-primitive"])
+def test_phase7_private_roles_match_validated_source(tmp_path, monkeypatch, forgery):
+    model, population = _inputs(tmp_path, spans=[])
+    plan, documents = _plan(model, population, monkeypatch, _stub(tmp_path))
+    baseline = prepare_bundle(documents, plan)
+    baseline.close()
+    if forgery.startswith("empty-base"):
+        name = next(name for name, relation in plan.base.items()
+                    if not relation.rows and relation.roles)
+        relation = plan.base[name]
+        role, primitive = relation.roles[0]
+        changed = ("forged", primitive) if forgery.endswith("name") else (role, "Boolean")
+        altered = replace(plan, base={
+            **plan.base, name: replace(relation, roles=(changed, *relation.roles[1:]))
+        })
+    else:
+        name = plan.heads[0]
+        role, primitive = plan.roles[name][0]
+        changed = ("forged", primitive) if forgery.endswith("name") else (role, "Boolean")
+        altered = replace(plan, roles={
+            **plan.roles, name: (changed, *plan.roles[name][1:])
+        })
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(documents, altered)
+    assert caught.value.reason == "malformed-result"
+
+
+def test_phase7_duplicate_head_base_roles_match_empty_validated_source(tmp_path, monkeypatch):
+    from tools import measure_prepared_derivations as corpus
+
+    model = corpus.model_document(["q_filter_00"])
+    population = corpus.population_document(200)
+    population["facts"]["number"] = []
+    model_path = tmp_path / "combined.orm.json"
+    population_path = tmp_path / "combined.pop.json"
+    model_path.write_bytes(corpus.encoded(model))
+    population_path.write_bytes(corpus.encoded(population))
+    monkeypatch.setitem(
+        derivation_backends._REGISTERED, "souffle", SouffleAdapter(executable=_stub(tmp_path))
+    )
+    with api.prepare_derivations(model_path, population_path, backend="souffle") as snapshot:
+        heads, base = snapshot._selection(("q_filter_00",))
+        plan = derivation_backends.build_plan(
+            snapshot._model, snapshot._index, snapshot._dependencies,
+            heads, base, "souffle",
+        )
+        documents = dict(snapshot._documents)
+
+    head = "q_filter_00"
+    assert head in plan.roles and head in plan.base
+    assert plan.roles[head] == plan.base[head].roles
+    assert not plan.base["number"].rows
+    baseline = prepare_bundle(documents, plan)
+    baseline.close()
+
+    altered = replace(plan, base={
+        **plan.base, head: replace(plan.base[head], roles=(("forged", "String"),))
+    })
+    assert altered.roles[head] == plan.roles[head]
+    with pytest.raises(derivation_backends.BackendRefused) as caught:
+        prepare_bundle(documents, altered)
+    assert caught.value.reason == "malformed-result"
+
+
 def test_unsupported_operation_precedes_excessive_work(tmp_path, monkeypatch):
     from tools import measure_prepared_derivations as corpus
 

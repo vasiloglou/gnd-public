@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "reason": "Record ordered source roles and typed admission lookup proofs.",
+ "predecessor": "tests/fixtures/derivation_backends/souffle/phase-6/dynamic-query-successor.json",
+ "predecessor_sha256": "6e2aaf0b582f7fa4029f2a3ec1a294c8b7f9f5249801fda52f9cbb61d6a8077e",
+ "removed": [],
+ "added": [
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "by_id[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "plan.base[name]",
+   1
+  ],
+  [
+   "src/gnd/derivation_backend_souffle_projection.py",
+   "project",
+   "plan.roles[name]",
+   1
+  ]
+ ],
+ "result_distinct_rows": 10024,
+ "result_occurrences": 12408
+}

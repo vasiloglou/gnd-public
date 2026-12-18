@@ -32,6 +32,9 @@ def run_backend(adapter, model, index, dependencies, heads, base, documents,
         return adapter.execute(model, base, heads, calculator)
     plan = build_plan(model, index, dependencies, heads, base, backend)
     check_support(adapter, plan, backend)
+    preflight = getattr(adapter, "preflight_plan", None)
+    if preflight is not None:
+        preflight(plan)
     check_compile_budget(plan, backend)
     from gnd.derivation_backend_process import execute
 

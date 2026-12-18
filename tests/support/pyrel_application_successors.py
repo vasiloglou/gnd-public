@@ -250,6 +250,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/souffle/phase-4/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/souffle/phase-5/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/souffle/phase-6/dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/derivation_backends/souffle/phase-7/dynamic-query-successor.json',
 ]
 
 

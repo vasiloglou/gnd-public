@@ -508,14 +508,15 @@ Private verified Soufflé bridge for prepared dependency closures.
 | `PreparedBundle` | class | 43 | An exclusively owned, verified bundle bound to original snapshot bytes. |
 | `PreparedBundle.close(self) -> None` | method | 57 | (no docstring) |
 | `prepare_bundle(snapshot, plan, *, limits, private_root) -> PreparedBundle` | function | 236 | Render and verify a source-bound selected closure from retained bytes. |
-| `execute_bundle(bundle, *, executable, limits, deadline, private_root, worker_group) -> dict` | function | 328 | Execute only verified bytes and return complete raw rows for validation. |
-| `SouffleAdapter` | class | 411 | Picklable private adapter; the caller owns registration and qualification. |
-| `SouffleAdapter.configure_worker(self, root, deadline) -> None` | method | 422 | (no docstring) |
-| `SouffleAdapter.runtime_available(self) -> bool` | method | 426 | (no docstring) |
-| `SouffleAdapter.supports(self, kind, clause) -> bool` | method | 429 | (no docstring) |
-| `SouffleAdapter.compile(self, plan, documents) -> PreparedBundle` | method | 432 | (no docstring) |
-| `SouffleAdapter.execute(self, compiled, _base) -> dict` | method | 443 | (no docstring) |
-| `SouffleAdapter.close(self) -> None` | method | 455 | (no docstring) |
+| `execute_bundle(bundle, *, executable, limits, deadline, private_root, worker_group) -> dict` | function | 330 | Execute only verified bytes and return complete raw rows for validation. |
+| `SouffleAdapter` | class | 413 | Picklable private adapter; the caller owns registration and qualification. |
+| `SouffleAdapter.configure_worker(self, root, deadline) -> None` | method | 424 | (no docstring) |
+| `SouffleAdapter.runtime_available(self) -> bool` | method | 428 | (no docstring) |
+| `SouffleAdapter.supports(self, kind, clause) -> bool` | method | 431 | (no docstring) |
+| `SouffleAdapter.preflight_plan(self, plan) -> None` | method | 434 | Check selected primitive bindings before the common compile budget. |
+| `SouffleAdapter.compile(self, plan, documents) -> PreparedBundle` | method | 446 | (no docstring) |
+| `SouffleAdapter.execute(self, compiled, _base) -> dict` | method | 457 | (no docstring) |
+| `SouffleAdapter.close(self) -> None` | method | 469 | (no docstring) |
 
 ## gnd.derivation_backend_souffle_projection — `src/gnd/derivation_backend_souffle_projection.py`
 Components: check.derivation_souffle
@@ -1060,11 +1061,11 @@ One privately owned model and population evaluation snapshot.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator)` | function | 28 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 41 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 72 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 108 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 116 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 189 | Open two paths once. The population bound never raises the model cap. |
+| `PreparedDerivations` | class | 44 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 75 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 111 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 119 | Return an envelope with ordered items or an empty, safe refusal. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend)` | function | 192 | Open two paths once. The population bound never raises the model cap. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process

@@ -98,7 +98,7 @@ def _clause_supported(kind: str, clause, roles=None) -> bool:
                     if isinstance(value, int) and not isinstance(value, bool):
                         value = int(value)
                     token(value, primitive)
-                except (Unsupported, ValueError, TypeError):
+                except (Unsupported, ValueError, TypeError, KeyError):
                     return False
     return True
 
@@ -270,7 +270,8 @@ def prepare_bundle(
         or projection.encoded_cells > limits.encoded_cells
     ):
         raise BackendRefused(_BACKEND, "resource-limit")
-    work = _work_bound(plan)
+    # The renderer's bounded admission and Integer proof run before a
+    # conflicting join estimate; neither stage executes native code.
     rendered = render_souffle(
         projection.model, projection.population,
         model_format=projection.model_format,
@@ -278,6 +279,7 @@ def prepare_bundle(
     )
     if rendered.exit_code:
         raise _refusal(rendered.exit_code)
+    work = _work_bound(plan)
     files = rendered.files
     if (files.get("inputs/model.json") != projection.model
             or files.get("inputs/candidate.json") != projection.population):
@@ -428,6 +430,18 @@ class SouffleAdapter:
 
     def supports(self, kind, clause) -> bool:
         return _clause_supported(kind, clause)
+
+    def preflight_plan(self, plan: Plan) -> None:
+        """Check selected primitive bindings before the common compile budget."""
+        roles = {name: relation.roles for name, relation in plan.base.items()}
+        roles.update(plan.roles)
+        if any(primitive not in _SUPPORTED for columns in roles.values()
+               for _role, primitive in columns):
+            raise BackendRefused(_BACKEND, "unsupported-feature")
+        if any(not _clause_supported(kind, clause, roles)
+               for component in plan.components for clause in component.clauses
+               for kind in clause.kinds):
+            raise BackendRefused(_BACKEND, "unsupported-feature")
 
     def compile(self, plan: Plan, documents: dict) -> PreparedBundle:
         self._prior_handler = signal.getsignal(signal.SIGTERM)

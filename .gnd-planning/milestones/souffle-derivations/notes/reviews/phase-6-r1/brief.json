@@ -1,0 +1,91 @@
+{
+  "base": "7c7de0e904fcc38c69c61fbe5099311ab2a4305e",
+  "base_commit": "7c7de0e904fcc38c69c61fbe5099311ab2a4305e",
+  "claims": [
+    "Try to refute the repair with legal unseen inputs. For each new branch, regex, split or slice consider the input class. Distinguish required correctness defects from private hardening. Return concise numbered findings with severity, input, expected and actual or predicted result, limits and exact final VERDICT line under 450 words."
+  ],
+  "created": "2026-12-18T05:20:41.515621+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/phase-6-r1/diff.patch",
+      "sha256": "677b12bf2c732ae34672376078af68bb97febf72763858fbd9a07f5d834a0e90"
+    },
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "sha256": "f4de3e146631f8aa08dbd68f96d3b3555e043a832c787da6f2dfb73ac213a093"
+    },
+    {
+      "path": "dev/components/graph.md",
+      "sha256": "fa53f17a053111de56b383f1bace292a64f6948dd89403f123aa2e407978fb5e"
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "sha256": "4671953b4bcdfb042af1fe00f12f605b6ee06a539163603cfaa03dfcd93b4dcf"
+    },
+    {
+      "path": "dev/components/modules/export.md",
+      "sha256": "30c2dd886d49ed2c6adf9317e9063cc96edc855b7603dd8a3bff99114c395fc6"
+    },
+    {
+      "path": "docs/reference/souffle-derivations.md",
+      "sha256": "9cb0db21265ced295bbbf94c032200b17ce4215909e325f7a2a044051a35e508"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle.py",
+      "sha256": "a0a1c9ed385ed9b13c340c9789f7e5449102810037c70fecd02ea7f194d18457"
+    },
+    {
+      "path": "src/gnd/derivation_backend_souffle_projection.py",
+      "sha256": "78ca4b40c21027e8918034eb2e6d73788528b0b16c987ec54cb0271d6f1a9b26"
+    },
+    {
+      "path": "src/gnd/export/souffle.py",
+      "sha256": "a44716c6e7e9e4a2438c385123d7540d984a4b0ddb0ce41b089b40b3cf4c33c7"
+    },
+    {
+      "path": "src/gnd/export/souffle_integer.py",
+      "sha256": "86521ab1ba1f0f6fe5971a449229506dd17b23574c42d3be2106eb7446c7a07b"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/souffle/phase-6/dynamic-query-successor.json",
+      "sha256": "6e2aaf0b582f7fa4029f2a3ec1a294c8b7f9f5249801fda52f9cbb61d6a8077e"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "c56ddb9cf3a8d62e6f7f9b6242558d08ca0ce023dbdf35715af31a2953aafbcf"
+    },
+    {
+      "path": "tests/test_souffle_derivations.py",
+      "sha256": "04919aef938f1c2f036ffc17a67bb7c77b0e6d2db61dd6dd97deeb5dad9d910c"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/phase-6-spec.md",
+      "sha256": "9cf628b18591a93d525008fa46b2729491757dba93228c74bcf0ebf1d258c513"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/souffle-derivations-plan.md",
+      "sha256": "d50553431157f9a78df782716a92c38dfaa69312f9c13425a47868ce70ff3c33"
+    },
+    {
+      "path": ".gnd-planning/milestones/souffle-derivations/notes/reviews/close-r9/FINDINGS.md",
+      "sha256": "19c4ccb368295db02ad507109d16f10ee08e15535a08192401f3062a4253e6fb"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "f1df2112d105a268156e8d891a19e5200f5675356bc4be40b9538ae70fa96ce2"
+    },
+    {
+      "path": "src/gnd/terms.py",
+      "sha256": "df6a33a2a747600d4061381527a31411f291c998b00573d9098b05b34e43f095"
+    }
+  ],
+  "head": "4c40eb71ee7b0a4bc116a5afea69045a94fa43af",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Assess refusal precedence, structural filter eligibility, YAML scalar handling, count shapes, clause kinds and regression coverage. Focused tests passed. Static review only. Workload measurement is still running and no new speed claim is requested.",
+  "subject": "phase",
+  "version": 1
+}

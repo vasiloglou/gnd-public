@@ -1,0 +1,81 @@
+{
+  "base": "b42fb5cc917f1205854240b3d856713e67b839ec",
+  "candidate": "a2e6b02bd17452fd6df1882e495b4800654a32dd",
+  "original_sha256": "2bc69cb49e7c43ff1343fe6bc37e65749d381628060f6d3de87ee989246ed70e",
+  "estimate_sha256": "2bc69cb49e7c43ff1343fe6bc37e65749d381628060f6d3de87ee989246ed70e",
+  "approval": "ba87f9c45f21513072b8e0838bfc4e9bc46c83cdd0c0b6ee5083956afffc1c55",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 15,
+      "removed": 15
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "category": "source",
+      "added": 10,
+      "removed": 2
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "category": "source",
+      "added": 142,
+      "removed": 31
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "category": "source",
+      "added": 29,
+      "removed": 8
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "category": "source",
+      "added": 7,
+      "removed": 2
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-7/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 66,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "category": "tests",
+      "added": 389,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      60,
+      1000
+    ],
+    "tests": [
+      80,
+      900
+    ],
+    "fixtures": [
+      0,
+      180
+    ],
+    "generated": [
+      0,
+      180
+    ]
+  }
+}

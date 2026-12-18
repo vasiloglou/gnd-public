@@ -1,0 +1,84 @@
+{
+  "base": "b42fb5cc917f1205854240b3d856713e67b839ec",
+  "base_commit": "b42fb5cc917f1205854240b3d856713e67b839ec",
+  "claims": [
+    "Try to refute the repair. For each added branch, regex, split or slice consider a legal missing input. Return concise numbered findings with severity, path and line, input, expected and actual or predicted result. Mark evidence limits. Stay under 450 words and finish with exactly one required VERDICT line."
+  ],
+  "created": "2026-12-18T04:40:44.026454+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/phase-7-r1/diff.patch",
+      "sha256": "dabc74cee3189f6d0b2a490cb18011940544f793fe19b3e512cd677b4211db9e"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/repair/results.md",
+      "sha256": "9e7319cc1068c85aaa705b0898e563070b844d7441c47a165b3e30185b759b50"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-7-gate.md",
+      "sha256": "ba87f9c45f21513072b8e0838bfc4e9bc46c83cdd0c0b6ee5083956afffc1c55"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-7-spec.md",
+      "sha256": "2bc69cb49e7c43ff1343fe6bc37e65749d381628060f6d3de87ee989246ed70e"
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "sha256": "0d1fe240ef97f947b29a6d24a298955a97b0c5aeff259ff9ea08b8f7513d7dca"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "sha256": "503983fccd1b65b30b4f7915825b96c6e8a3d85149b49422c523560537e3c61b"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "c2e5721d910b02d30c4d5199c404b0ee0815c53f9e3552cb42b059d017867398"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "bed516fbdabfa1316b77c1e3b927930a84eb284c494dcb6a4f76154feacd8db9"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-7/dynamic-query-successor.json",
+      "sha256": "15546832c95d255efb1f09eff6c4f2db4833224d18e5b3327b630e9e96b5711f"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "9a7a3cf7b6cd75c217216032922dfaebebb22a7cb899e1c83b7c53165daf30a6"
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "sha256": "fa6ef4ad353cb0b7599f5fe9803e01379b18541cef16fe7901283f975eefb1f4"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/duckdb-derivations-plan.md",
+      "sha256": "0d5cac3021e9359223bfc64249dedc228f816bc0ab91fe87e1287763332526a2"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "ba351ac6aab3581e4db65e0122c7899ceeed6ba190affdbc87bfc84dc765152b"
+    }
+  ],
+  "head": "ffb2f29b286fd7b3f6634cf7218af9763a0331e1",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/memory/peak-large.csv.gz is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/memory/peak-large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/memory/peak-small.csv.gz is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/memory/peak-small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/memory/stats-large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/memory/stats-small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/repair/large.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/repair/probes.txt is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/repair/small.json is a measurement or verification ledger. See the committed results summary.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-7/repair/verification.json is a measurement or verification ledger. See the committed results summary.",
+    "dev/components/COMPONENTS.md is provided as the generated inventory diff.",
+    "dev/components/modules/_root.md is provided as the generated inventory diff."
+  ],
+  "pr": null,
+  "question": "Assess requested rows, overflow, compatibility, unsupported operand admission and component proof against criteria. Review statically, no commands. Performance measurements historical.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,5 @@
+registration unqualified-backend
+1000 {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+10000 {'backend': 'python', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+1000 {'backend': 'duckdb', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'single', 'status': 'complete', 'rows': [{'a': 1}]}]}
+10000 {'backend': 'duckdb', 'status': 'refused', 'reason': 'resource-limit', 'extensions': []}

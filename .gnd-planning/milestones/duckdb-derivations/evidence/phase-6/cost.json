@@ -1,0 +1,69 @@
+{
+  "base": "8bce65d623e4c7f61afb55c9bb438b89e943e0b9",
+  "candidate": "57214a601362d01da72adda7603615327ef83030",
+  "original_sha256": "bd4750a8b33582ed61fd9d941f3fede8785fe1ffa41c8cea606ba7a6cde24336",
+  "estimate_sha256": "bd4750a8b33582ed61fd9d941f3fede8785fe1ffa41c8cea606ba7a6cde24336",
+  "approval": "6f9392cf61f66ea1476c501657d800909f67a0fc835c8d341679b93d579c62ff",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "category": "source",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "category": "generated",
+      "added": 5,
+      "removed": 5
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "category": "source",
+      "added": 21,
+      "removed": 7
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "category": "source",
+      "added": 137,
+      "removed": 46
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-6/dynamic-query-successor.json",
+      "category": "fixtures",
+      "added": 90,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "category": "tests",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "category": "tests",
+      "added": 534,
+      "removed": 0
+    }
+  ],
+  "estimates": {
+    "source": [
+      60,
+      1000
+    ],
+    "tests": [
+      80,
+      900
+    ],
+    "fixtures": [
+      0,
+      180
+    ],
+    "generated": [
+      0,
+      180
+    ]
+  }
+}

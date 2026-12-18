@@ -1289,6 +1289,15 @@
     "gnd.model.flattening": {
       "layer": "model"
     },
+    "gnd.derivation_backend_duckdb": {
+      "layer": "checking"
+    },
+    "gnd.derivation_backend_duckdb_numeric": {
+      "layer": "checking"
+    },
+    "gnd.derivation_backend_duckdb_recursive": {
+      "layer": "checking"
+    },
     "gnd.derivation_backend_pyrel": {
       "lane": "export",
       "layer": "lanes"

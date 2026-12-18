@@ -1,0 +1,76 @@
+{
+  "base": "6685c5571cc2f04de8e43490de42bd381802124a",
+  "base_commit": "6685c5571cc2f04de8e43490de42bd381802124a",
+  "claims": [
+    "Check the diff for regressions, correctness and example-fitted code. Describe legal discriminating inputs and their predicted outcomes where execution is unavailable. Report distinct findings with stable IDs, severity and supporting code. Include any limits on your checks."
+  ],
+  "created": "2026-12-17T00:35:36.836781+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "a8b726b52e01657ec946941a95150952faff34f98ed016dfb3f63b53a7647fae"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-3-gate.md",
+      "sha256": "e1a6ac91452d3bad0230c3760fd70d8d3362e3be99ab15d4227dc3d821321edc"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-3-spec.md",
+      "sha256": "cae50c906e3b0d281ddb3e2d5b0cbc213ab78385f25edad34bc2533b1c2a798f"
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "sha256": "091f94a7be5059bdbb639e5524d42f241ff3d3bcc936138aeccef5fe8b16992b"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "sha256": "03e02ccd7034987383b3f2dd889059677ce374c910c60ec7f9104d91d8c80a52"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb_recursive.py",
+      "sha256": "3e7974a97fc83210fb02fe037621c4eac0346f92cd4161d6b8bb4a28c270a770"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "6548ea35e8c768cf1d808a0de6e53978d84926992cdf1b9ad531fe1905530946"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "5eb53f4951f8949146a83d18bfbc9f43aa2ed8de90c1d646e2ca6dccf791d8f6"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-3/dynamic-query-successor.json",
+      "sha256": "9768640b6c8978729d7c1e3d820a6b9bc6eb41b63930e87dee4aed14f81e6282"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "65078464550541393b45429de57affb5c4a63edf7ba5fc139b876c2745cc1a71"
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "sha256": "28dacdd2e6ff9fc3dc3fc4ad9ee545c56dec942f98bae7a1bc092646918f3689"
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "sha256": "0d7f28cb7e2315528b691e6be22399b940411e1dc13946ae1e4ae08afd4dae1b"
+    },
+    {
+      "path": "tools/measure_duckdb_derivations.py",
+      "sha256": "ab14489f029ab0b1c857d189dc7a1c3d9245fdd5a7cf8b56c31569d57eb0381e"
+    }
+  ],
+  "head": "b8e18715fc4b40a46785abb2391883a1f4723afa",
+  "left_out": [],
+  "notes": [
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/graph.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/tools.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Does the private duckdb-derivations adapter meet all phase 3 spec cases, including recursive SQL, workload and performance evidence, resource bounds, failure cleanup, typed row identity, disclosure, isolated execution and negative controls? Check for untested cases and regressions. Check each special branch using another legal input.",
+  "subject": "phase",
+  "version": 1
+}

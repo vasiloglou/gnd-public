@@ -1,0 +1,340 @@
+{
+  "groups": 7870,
+  "max_child_kernel_footprint": 80921200,
+  "max_child_sampled_rss": 113754112,
+  "max_concurrent_readable": 5,
+  "max_gap_ns": 1660000,
+  "median_gap_ns": 1517000,
+  "observed_processes": 29,
+  "p99_gap_ns": 1546000.0,
+  "peak_by_metric": {
+    "footprint": {
+      "bytes": 248646128,
+      "contributions": {
+        "1": 82133640,
+        "10": 163984,
+        "2": 10945016,
+        "7": 78479984,
+        "9": 76923504
+      },
+      "ns": 5396831000
+    },
+    "kernel_max": {
+      "bytes": 259885768,
+      "contributions": {
+        "1": 91259552,
+        "2": 10945016,
+        "26": 76972632,
+        "27": 1835368,
+        "7": 78873200
+      },
+      "ns": 10564673000
+    },
+    "rss": {
+      "bytes": 371965952,
+      "contributions": {
+        "1": 127139840,
+        "2": 21676032,
+        "22": 109576192,
+        "23": 1884160,
+        "7": 111689728
+      },
+      "ns": 9862472000
+    }
+  },
+  "processes": [
+    {
+      "first_ns": 6000,
+      "footprint": 91259552,
+      "kernel_max": 91259552,
+      "last_ns": 11945067000,
+      "process": 1,
+      "reads": 7870,
+      "role": "driver",
+      "rss": 127270912
+    },
+    {
+      "first_ns": 1422044000,
+      "footprint": 10945016,
+      "kernel_max": 10945016,
+      "last_ns": 11945067000,
+      "process": 2,
+      "reads": 6931,
+      "role": "python",
+      "rss": 21725184
+    },
+    {
+      "first_ns": 1426610000,
+      "footprint": 80839280,
+      "kernel_max": 80921200,
+      "last_ns": 1821513000,
+      "process": 3,
+      "reads": 261,
+      "role": "python",
+      "rss": 113410048
+    },
+    {
+      "first_ns": 2082522000,
+      "footprint": 71320176,
+      "kernel_max": 71385712,
+      "last_ns": 2456478000,
+      "process": 4,
+      "reads": 247,
+      "role": "python",
+      "rss": 103825408
+    },
+    {
+      "first_ns": 2717490000,
+      "footprint": 77054600,
+      "kernel_max": 77169288,
+      "last_ns": 3242937000,
+      "process": 5,
+      "reads": 346,
+      "role": "python",
+      "rss": 109707264
+    },
+    {
+      "first_ns": 3495409000,
+      "footprint": 72663664,
+      "kernel_max": 72794736,
+      "last_ns": 3842727000,
+      "process": 6,
+      "reads": 229,
+      "role": "python",
+      "rss": 105070592
+    },
+    {
+      "first_ns": 4431355000,
+      "footprint": 78873200,
+      "kernel_max": 78873200,
+      "last_ns": 11909948000,
+      "process": 7,
+      "reads": 4927,
+      "role": "python",
+      "rss": 113754112
+    },
+    {
+      "first_ns": 4799878000,
+      "footprint": 966872,
+      "kernel_max": 966872,
+      "last_ns": 4799878000,
+      "process": 8,
+      "reads": 1,
+      "role": "python",
+      "rss": 901120
+    },
+    {
+      "first_ns": 5063101000,
+      "footprint": 76923504,
+      "kernel_max": 77038192,
+      "last_ns": 5430012000,
+      "process": 9,
+      "reads": 243,
+      "role": "python",
+      "rss": 109772800
+    },
+    {
+      "first_ns": 5396831000,
+      "footprint": 163984,
+      "kernel_max": 147600,
+      "last_ns": 5396831000,
+      "process": 10,
+      "reads": 1,
+      "role": "python",
+      "rss": 81920
+    },
+    {
+      "first_ns": 5698801000,
+      "footprint": 1737040,
+      "kernel_max": 1737040,
+      "last_ns": 5698801000,
+      "process": 11,
+      "reads": 1,
+      "role": "python",
+      "rss": 1835008
+    },
+    {
+      "first_ns": 6049770000,
+      "footprint": 819488,
+      "kernel_max": 1851752,
+      "last_ns": 6049770000,
+      "process": 12,
+      "reads": 1,
+      "role": "python",
+      "rss": 868352
+    },
+    {
+      "first_ns": 6382186000,
+      "footprint": 311488,
+      "kernel_max": 295104,
+      "last_ns": 6382186000,
+      "process": 13,
+      "reads": 1,
+      "role": "python",
+      "rss": 245760
+    },
+    {
+      "first_ns": 6674212000,
+      "footprint": 999640,
+      "kernel_max": 999640,
+      "last_ns": 6674212000,
+      "process": 14,
+      "reads": 1,
+      "role": "python",
+      "rss": 933888
+    },
+    {
+      "first_ns": 6932904000,
+      "footprint": 76759664,
+      "kernel_max": 76890736,
+      "last_ns": 7301653000,
+      "process": 15,
+      "reads": 243,
+      "role": "python",
+      "rss": 109608960
+    },
+    {
+      "first_ns": 7271055000,
+      "footprint": 32792,
+      "kernel_max": 32792,
+      "last_ns": 7271055000,
+      "process": 16,
+      "reads": 1,
+      "role": "python",
+      "rss": 0
+    },
+    {
+      "first_ns": 7628185000,
+      "footprint": 76825200,
+      "kernel_max": 76939888,
+      "last_ns": 7997029000,
+      "process": 17,
+      "reads": 243,
+      "role": "python",
+      "rss": 109658112
+    },
+    {
+      "first_ns": 8287168000,
+      "footprint": 1868136,
+      "kernel_max": 1868136,
+      "last_ns": 8287168000,
+      "process": 18,
+      "reads": 1,
+      "role": "python",
+      "rss": 1949696
+    },
+    {
+      "first_ns": 8627189000,
+      "footprint": 1868136,
+      "kernel_max": 1868136,
+      "last_ns": 8627189000,
+      "process": 19,
+      "reads": 1,
+      "role": "python",
+      "rss": 1949696
+    },
+    {
+      "first_ns": 8974599000,
+      "footprint": 884952,
+      "kernel_max": 884952,
+      "last_ns": 8974599000,
+      "process": 20,
+      "reads": 1,
+      "role": "python",
+      "rss": 819200
+    },
+    {
+      "first_ns": 9255006000,
+      "footprint": 721112,
+      "kernel_max": 721112,
+      "last_ns": 9255006000,
+      "process": 21,
+      "reads": 1,
+      "role": "python",
+      "rss": 655360
+    },
+    {
+      "first_ns": 9515910000,
+      "footprint": 76759664,
+      "kernel_max": 76874352,
+      "last_ns": 9893117000,
+      "process": 22,
+      "reads": 249,
+      "role": "python",
+      "rss": 109608960
+    },
+    {
+      "first_ns": 9862472000,
+      "footprint": 1786192,
+      "kernel_max": 1786192,
+      "last_ns": 9862472000,
+      "process": 23,
+      "reads": 1,
+      "role": "python",
+      "rss": 1884160
+    },
+    {
+      "first_ns": 9929620000,
+      "footprint": 1802600,
+      "kernel_max": 1786216,
+      "last_ns": 9929620000,
+      "process": 24,
+      "reads": 1,
+      "role": "python",
+      "rss": 1884160
+    },
+    {
+      "first_ns": 9964800000,
+      "footprint": 1032408,
+      "kernel_max": 1032408,
+      "last_ns": 9964800000,
+      "process": 25,
+      "reads": 1,
+      "role": "python",
+      "rss": 966656
+    },
+    {
+      "first_ns": 10219639000,
+      "footprint": 76972632,
+      "kernel_max": 77070936,
+      "last_ns": 10593830000,
+      "process": 26,
+      "reads": 247,
+      "role": "python",
+      "rss": 109838336
+    },
+    {
+      "first_ns": 10564673000,
+      "footprint": 377024,
+      "kernel_max": 1835368,
+      "last_ns": 10564673000,
+      "process": 27,
+      "reads": 1,
+      "role": "python",
+      "rss": 393216
+    },
+    {
+      "first_ns": 10871448000,
+      "footprint": 1737040,
+      "kernel_max": 1737040,
+      "last_ns": 10871448000,
+      "process": 28,
+      "reads": 1,
+      "role": "python",
+      "rss": 1835008
+    },
+    {
+      "first_ns": 11213013000,
+      "footprint": 835872,
+      "kernel_max": 1868136,
+      "last_ns": 11213013000,
+      "process": 29,
+      "reads": 1,
+      "role": "python",
+      "rss": 884736
+    }
+  ],
+  "sum_of_observed_lifetime_footprint_maxima": 889581304,
+  "units": "bytes and nanoseconds",
+  "unsuccessful_reads": 16
+}

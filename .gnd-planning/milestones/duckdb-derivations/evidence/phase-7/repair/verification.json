@@ -1,0 +1,119 @@
+{
+  "all_src_and_tools_manifest_sha256": "ae95674365abc7451a573ce2db208729fb4d4ad442069c19e25b30720dbb1320",
+  "candidate": "a2e6b02bd17452fd6df1882e495b4800654a32dd",
+  "completed_checks": [
+    {
+      "exit": 0,
+      "observations": 23,
+      "trace_issues": 0,
+      "work_turn": 1
+    },
+    {
+      "exit": 0,
+      "observations": 25,
+      "trace_issues": 0,
+      "work_turn": 2
+    },
+    {
+      "exit": 0,
+      "observations": 7,
+      "trace_issues": 0,
+      "work_turn": 3
+    }
+  ],
+  "final_verification_host": "beast-3",
+  "focused_changed_sha256": "f0d1e575e24d121952522f2c8f7bf51e70e497b7b594984107a8c8dc15417fda",
+  "phase_base": "b42fb5cc917f1205854240b3d856713e67b839ec",
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "tests_during_repair": {
+    "green1-default": "9 passed, 94 deselected in 0.15s",
+    "green1-derivation_oracle": "94 passed, 9 deselected in 67.17s (0:01:07)",
+    "green2-default": "9 passed, 104 deselected in 0.12s",
+    "green2-derivation_oracle": "104 passed, 9 deselected in 66.63s (0:01:06)",
+    "green3-default": "21 passed in 13.87s",
+    "green3-derivation_oracle": "1 passed in 0.12s",
+    "red1-default": "1 failed, 8 passed, 94 deselected in 0.38s",
+    "red1-derivation_oracle": "5 failed, 89 passed, 9 deselected in 62.30s (0:01:02)",
+    "red2-default": "113 deselected in 0.13s",
+    "red2-derivation_oracle": "4 failed, 6 passed, 103 deselected in 0.22s",
+    "red3-default": "12 failed, 9 passed in 13.39s",
+    "red3-derivation_oracle": "1 failed in 0.29s"
+  },
+  "trace": {
+    "large": {
+      "driver_high_water": 1417592832,
+      "elapsed_ns": 148293007000,
+      "normalized_sha256": "fe95853077ceb1ba37993a88d053ea5a90c1a8d104f42ffd076f5e5cd3a64244",
+      "raw_sha256": "436aaa605b9e5cf4fc15923971af25b95666576159d3936ebff229660cb5b4cb"
+    },
+    "small": {
+      "driver_high_water": 127287296,
+      "elapsed_ns": 11946710000,
+      "normalized_sha256": "797c228f0defecc957ad5f7f430551a8c9e716ae08af90567ade9988f7a75d48",
+      "raw_sha256": "850cc5e5accee26db1a11ca406ff1b7b97883bc55e461b43da4ff31a667aaffd"
+    }
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_duckdb_derivations.py --tb=short",
+      "exit": 0,
+      "output": "105 passed, 9 deselected in 77.92s (0:01:17)"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_duckdb_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 0.17s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_duckdb_derivations.py tests/test_duckdb_bindings.py tests/test_duckdb_backend_parity.py tests/test_public_derivation_parity_local.py tests/test_exact_numeric_aggregates_phase2.py tests/test_prepared_derivations.py tests/test_derivation_backend.py tests/test_derivation_backend_api.py --tb=short",
+      "exit": 0,
+      "output": "159 passed, 105 deselected in 22.91s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 7.12s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "456 passed, 106 deselected in 59.80s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 187.48s (0:03:07)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 278 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base b42fb5cc917f1205854240b3d856713e67b839ec --strict",
+      "exit": 0,
+      "output": "changed against b42fb5cc917f1205854240b3d856713e67b839ec (b42fb5c): 11 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 73.55s (0:01:13)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_public_derivation_parity_corpus.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 3.19s"
+    }
+  ]
+}

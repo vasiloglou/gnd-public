@@ -1,0 +1,5 @@
+note: main (c8223fc) is 201 commit(s) behind origin/main (b6a9f88): comparing with origin/main
+capability: src/gnd/derivation_backend_duckdb_numeric.py:decode matches infra.artifacts / src/gnd/artifacts.py:canonical_json_bytes (canonical, exact, value). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_duckdb_numeric.py:fold matches semantics.snapshot_spec / src/gnd/semantic_spec.py:canonical_distinct (canonical, distinct, order). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:run_backend matches examples.plan_apps / src/gnd/examples/plan_apps/core.py:pyrel_rules (backend, check, run). Record reuse/adapt/reject.
+changed against origin/main (b6a9f88): 94 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

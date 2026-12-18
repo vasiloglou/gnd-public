@@ -1,0 +1,93 @@
+{
+  "base": "a94caee670f46af973353b169dba19a56a0c05da",
+  "base_commit": "a94caee670f46af973353b169dba19a56a0c05da",
+  "claims": [
+    "Try to refute each substantive repair. For each added branch, regular expression, split and slice consider a legal input missing from the fixtures. Give distinct numbered findings, severity, path and line, input, expected and observed or predicted result, evidence limits and remaining risks. Distinguish predictions from executed tests."
+  ],
+  "created": "2026-12-17T06:10:47.499702+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "8379760461242bf60708962b49eeb874711bea08b69c65fc26cf01d997669ba1"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/evidence/phase-4/repair/results.md",
+      "sha256": "da79d40fedcf75286af2869344c1f7c71e915189ed03d3f2a07f32714014d562"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/evidence/phase-4/repair/verification.json",
+      "sha256": "10a0e1542250e1d90690cf0df0ab882cd897d56637f60597145f27a8477b9ece"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-4-gate.md",
+      "sha256": "b29337deaa792bb187a288fc0643ab8b8f0944797587015e4168ef50aaec05e0"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-4-spec.md",
+      "sha256": "8660dd9bdc17e7bd8d188e4771e66596939b38fdf326b372645d893f10ca6322"
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "sha256": "f18b9725eb69a3b521cf117beda04d0993adae3f71c6fd2c012a060bdda18233"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "sha256": "35f4df363bf0beb1d2406cf1a03c49975ec786eac4b0b7280dc84480eddc9240"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb_numeric.py",
+      "sha256": "e23e563aecad2f30fa8b64a23f37b2df73072f048c7f9541408ff4e7905ebadc"
+    },
+    {
+      "path": "src/gnd/derivation_backend_process.py",
+      "sha256": "ba351ac6aab3581e4db65e0122c7899ceeed6ba190affdbc87bfc84dc765152b"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-4/dynamic-query-successor.json",
+      "sha256": "4fb3c7bd9e05c655eacc83f7b6a3f3cad118c3942567ed042d6a8088d3e0115f"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "ea313740686c4c6a9a1ed8ef0f57d8bfe629e6c5464f5a74a4c2ccb51d28a0b0"
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "sha256": "c7e686f5e4f07464bf2b539136d83c1b302af416ecac46cd0b1566700da8f450"
+    },
+    {
+      "path": "tools/measure_duckdb_derivations.py",
+      "sha256": "5cebe7e7c29952ed8fbb97326eb33fb9948e18e11c067aecb3ccf849893638be"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/close-r5/FINDINGS.md",
+      "sha256": "8a6aa98f65e472addbc333815cbc9c3e49d8c59f659c89dc04226618180fd4ed"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/duckdb-derivations-plan.md",
+      "sha256": "0d5cac3021e9359223bfc64249dedc228f816bc0ab91fe87e1287763332526a2"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "6548ea35e8c768cf1d808a0de6e53978d84926992cdf1b9ad531fe1905530946"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "5eb53f4951f8949146a83d18bfbc9f43aa2ed8de90c1d646e2ca6dccf791d8f6"
+    }
+  ],
+  "head": "48a66a03f190556f86139ee73e189f4b9baf029f",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-4/repair/large.json is a generated raw measurement ledger reserved for close. See verification.json for the exact digest and results.md for the measurements.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-4/repair/small.json is a generated raw measurement ledger reserved for close. See verification.json for the exact digest and results.md for the measurements.",
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/tools.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Does the duckdb-derivations phase 4 implementation repair the fifth close-panel findings without regressions? Investigate selective loading, intermediate exact arithmetic, mixed refusals, memory bounds, persistent session reuse and worker cleanup. Check the actual diff, tests and spec. This is a phase code review. The separate close panel reviews the raw benchmark ledgers.",
+  "subject": "phase",
+  "version": 1
+}

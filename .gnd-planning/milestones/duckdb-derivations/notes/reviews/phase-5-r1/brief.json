@@ -1,0 +1,84 @@
+{
+  "base": "beacd3f191e36d20569a90b36e055a5adddb6ac4",
+  "base_commit": "beacd3f191e36d20569a90b36e055a5adddb6ac4",
+  "claims": [
+    "Try to refute each substantive repair. For each added branch, regular expression, split and slice consider a legal input missing from the fixtures. Give distinct numbered findings, severity, path and line, input, expected and observed or predicted result, evidence limits and remaining risks. Distinguish predictions from executed tests."
+  ],
+  "created": "2026-12-17T07:24:33.245734+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "863af1fdfd3cc1456fa9f4415e8063caa814a08a2f6ef71f253b4650ebd65a91"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/evidence/phase-5/repair/results.md",
+      "sha256": "3dbbf196da5c8fdb6ed1f6e738b3320f84ad1a541d1a937fc0f06befd9264c89"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/evidence/phase-5/repair/verification.json",
+      "sha256": "3a8d078b82b530324cd9ae1b88ec9f8a76a3b535a731f387c0ae0579a1ff1965"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-5-gate.md",
+      "sha256": "a3b63a9a78e806659d39317dd4e92e30f50eb0f707084ddcb149c2d61633a0fb"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/phase-5-spec.md",
+      "sha256": "33fec4346b74b86205c8a9ba9b77905ee325bec7752fefbd0c4e16a8405c0fd3"
+    },
+    {
+      "path": "docs/reference/duckdb-derivations.md",
+      "sha256": "cd0383bc7d86cc091d74f03a5e1d31e217c9efeff91a898184f7be2e9bc97086"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb.py",
+      "sha256": "734d7cf96e467983362aae9946b13e20bd2b10c64e233becc8c21ee756c85255"
+    },
+    {
+      "path": "src/gnd/derivation_backend_duckdb_numeric.py",
+      "sha256": "ab3285bf2f976705eebbb2f49a8abee3eea0e738a64081e39342b9f64dcee5e1"
+    },
+    {
+      "path": "tests/fixtures/derivation_backends/duckdb/phase-5/dynamic-query-successor.json",
+      "sha256": "712a2c5b50d2f03f5804672aa1d6a079d5606fcf59f46af9cd8e4ec59914af09"
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "sha256": "bbd73918f9249be3283af5744f242955627d415d3471fc2463be1f1c86cc6e36"
+    },
+    {
+      "path": "tests/test_duckdb_derivations.py",
+      "sha256": "8b7534c614423aa00d3d6a370a78ec4d46eea3137ac7b4dfe3514f432c2705ac"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/reviews/close-r6/FINDINGS.md",
+      "sha256": "d0747ee3786cfefeba85dc31234a20a658aa84a1a684d54534269750770343c8"
+    },
+    {
+      "path": ".gnd-planning/milestones/duckdb-derivations/notes/duckdb-derivations-plan.md",
+      "sha256": "0d5cac3021e9359223bfc64249dedc228f816bc0ab91fe87e1287763332526a2"
+    },
+    {
+      "path": "src/gnd/derivation_backends.py",
+      "sha256": "6548ea35e8c768cf1d808a0de6e53978d84926992cdf1b9ad531fe1905530946"
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "sha256": "5eb53f4951f8949146a83d18bfbc9f43aa2ed8de90c1d646e2ca6dccf791d8f6"
+    }
+  ],
+  "head": "85b32aa728869e91bcbf5b9869779fad39d2f63a",
+  "left_out": [],
+  "notes": [
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-5/repair/large.json is a generated raw measurement ledger reserved for close. See verification.json for the exact digest and results.md for the measurements.",
+    ".gnd-planning/milestones/duckdb-derivations/evidence/phase-5/repair/small.json is a generated raw measurement ledger reserved for close. See verification.json for the exact digest and results.md for the measurements.",
+    "dev/components/COMPONENTS.md supplied as exact patch only. Generated catalog or index.",
+    "dev/components/modules/_root.md supplied as exact patch only. Generated catalog or index."
+  ],
+  "pr": null,
+  "question": "Does the duckdb-derivations phase 5 implementation repair the sixth round findings and outstanding prior obligations without regressions? Check Decimal filtering on 100001 inputs with a single survivor, numeric ordering, selective loading, intermediate exact arithmetic, mixed refusals, memory bounds, persistent session reuse and worker cleanup. Do not execute commands or tests. Review the actual diff, tests and spec. This is a phase code review. The separate close panel reviews the raw benchmark ledgers.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [],
+  "brief_sha256": "0e06e4dafae35881f8e92ceee61aa066722a071dc7583388c18e00a5354e45dc",
+  "effort": "high",
+  "effort_control": {
+    "reasoning_effort": "high",
+    "thinking": {
+      "type": "enabled"
+    }
+  },
+  "exit": 0,
+  "finished": "2026-12-16T23:17:06+00:00",
+  "model": "glm-5.4",
+  "observed_model": "glm-5.4",
+  "packet_brief_sha256": "020a7948741aafb8b763db8f14d7e8a5601c4c3354f9b1c1c2edd7d579c6847c",
+  "pid": 95924,
+  "review_sha256": "77d76c50d6186bc9aa2c7a7f6af9d843c8b8a1f278e095000dbc6a976804a49f",
+  "reviewer": "glm",
+  "started": "2026-12-16T23:08:57+00:00",
+  "state": "done",
+  "stdout": "review.md",
+  "timeout_minutes": 15,
+  "transport": "https://api.z.ai/api/coding/paas/v4/chat/completions"
+}

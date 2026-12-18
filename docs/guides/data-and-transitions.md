@@ -130,6 +130,114 @@ See the [canonical compiled-obligation contract](https://github.com/vasiloglou/g
 for coverage, uncertainty, work limits and the walk-only boundary.
 
 
+## Check selected rules on a prepared snapshot
+
+Sometimes a host needs a verdict for one specific rule. Load the
+model and population once with `api.prepare_derivations`, then ask for exactly
+the rules you name. The packaged `approvals` example shows the two kinds of
+question, using expense 41 (Ada's €90 team dinner, still a draft):
+
+- **A selected snapshot constraint** asks about the stored facts as they are
+  now. “Does each expense have at most one status?” is the first constraint on
+  `expense_has_status`. The result describes the loaded population before any
+  plan runs.
+- **A selected plan precondition** asks about the state the walk actually
+  reaches at one step. “Does Workday have expense 41 when `reimburse_expense`
+  runs?” is `pre_submitted`. It is step 1 of the first plan and step 3 of the
+  corrected plan, so the same rule gets a different answer.
+
+Copy the example as in [Check an agent's plan](../agents/plans.md#the-setup),
+then run both questions on the Python backend:
+
+```python
+import json
+from gnd import api
+from gnd.address import positional_constraint_ref
+
+MODEL, STATE = "approvals/model.orm.yaml", "approvals/state.pop.yaml"
+
+def plan(name):
+    with open(f"approvals/{name}", encoding="utf-8") as handle:
+        return json.load(handle)
+
+with api.prepare_derivations(MODEL, STATE, backend="python") as snapshot:
+    stored = snapshot.check_constraints_result(
+        constraint_refs=[positional_constraint_ref("expense_has_status", 0)],
+    )
+    first = snapshot.check_operations_result(
+        plan("plan-draft-1.steps.json"),
+        locators=["$.steps[1].preconditions[id=pre_submitted]"],
+    )
+    second = snapshot.check_operations_result(
+        plan("plan-draft-2.steps.json"),
+        locators=["$.steps[3].preconditions[id=pre_submitted]"],
+    )
+
+for result in (stored, first, second):
+    print(result["status"], [v["verdict"] for v in result["verdicts"]])
+```
+
+The expected verdicts are `pass` for the stored constraint, `fail` for the
+first plan and `pass` for the corrected plan. The selected constraint holds.
+The first plan pays before Workday has the expense, and the corrected plan
+approves and submits first. Select constraints by position, using the positional
+reference for a labeled rule such as `one_status_per_expense`. Step numbers are
+one based.
+
+### Read the status before the verdict
+
+Every result has a `status`. Only `ok` carries verdicts.
+
+| Result | Meaning | What the host should do |
+|---|---|---|
+| `status: "ok"`, verdict `pass` | The selected rule holds | Continue to the full plan check |
+| `status: "ok"`, verdict `fail` | The facts or the plan break the selected rule | Return the selected rule and step to the agent; use the full report for additional evidence |
+| `status: "ok"`, verdict `warning`, `unchecked` or `vacuous` | The reference evaluator records a warning, an unevaluated obligation or a vacuous result | Interpret the modality and reason code in the full check |
+| `status: "refused"` | No verdict; GND could not establish an answer for this selection on this backend | Do not proceed and do not report a violation |
+
+A refusal has an empty `verdicts` list and a stable `reason` that contains no
+data values. Treat it as an unanswered question. Ask again explicitly on the
+Python backend where supported, or run the full check before paying expense 41.
+A request is answered as a whole, so one unproved selection refuses every
+selection in it.
+There are no partial verdicts.
+
+### The same request on a native backend
+
+Select a qualified native engine with `backend=` and supply its runtime when
+required, as described in the [Python API reference](../reference/python-api.md#reusing-one-validated-pair-for-derivations).
+A native verdict is returned only when it agrees with GND's reference
+evaluation; a mismatch, an unsupported shape or a timeout refuses instead.
+Native profiles accept narrower types and shapes than Python, so do not expect
+the whole approvals example above to return verdicts there. Its operation
+selections refuse on DuckDB and Soufflé, and other parts may refuse too.
+
+| Backend | Selected constraints | Selected operation rules |
+|---|---|---|
+| Python | All 16 registered constraint families, including `unchecked` and `vacuous` outcomes | Selected preconditions, dynamic rules and, with `compiled_operations=True`, standing compiled subsets |
+| DuckDB | Internal uniqueness, internal mandatory, and top-level subset with one fact on each side and matching role sequences, over covered String, Boolean and signed 64-bit Integer values | Refused |
+| [PyRel 2.5.0](../reference/pyrel-derivations.md) | Qualified internal uniqueness, mandatory, unary top-level subset, top-level object value enum and guarded constraints, with every fact relation covered; no examples or counts | Qualified preconditions, functional old/new dynamic rules and opt-in standing compiled subsets over compatible covered asserted String, Boolean and Integer states |
+| Soufflé | Refused | Refused |
+
+One Python limit matters for dynamic rules: selecting a dynamic rule whose
+subject is derived refuses. The full walk (`gnd check --pre --steps` or
+`api.transition`) still evaluates those rules.
+
+### Still check the whole plan
+
+A selected verdict covers only the rule you named. `pre_submitted` passing at
+step 3 does not show that the other steps' preconditions hold, that
+intermediate states are valid, or that nothing else changed. Before executing,
+run the full plan check, and audit the claimed post-state so the frame check
+can catch undeclared side effects. See
+[Check a plan and its side effects](#check-a-plan-and-its-side-effects).
+
+The Python reference defines the exact selectors, result fields, disclosure
+rules and limits for
+[selected constraints](../reference/python-api.md#check-selected-constraints-on-a-prepared-snapshot)
+and
+[selected operations](../reference/python-api.md#check-selected-operations-on-a-prepared-snapshot).
+
 ## Recheck related populations in one process
 
 Create an explicit `api.EvaluationSession` when a host repeatedly checks related

@@ -43,24 +43,37 @@ def large_rmap_model(entities: int = 1400, fact_types: int = 4500) -> dict:
 
 
 def measure_rmap_models(paths, *, report_dispositions=False):
-    """Measure ordinary mapping calls, optionally including disposition reporting."""
-    from time import monotonic
+    """Measure normal wall time and algorithmic growth with timeit."""
+    import gc
+    from timeit import Timer
 
     from gnd.model import load_model
     from gnd.rmap import dispositions, map_model
 
+    def collect_and_enable():
+        gc.collect()
+        gc.enable()
+
     measurements = []
     for path in paths:
         model = load_model(path)
-        best = float("inf")
-        for _ in range(3):
-            start = monotonic()
-            schema = map_model(model)
+        schema = None
+
+        def run(current_model=model):
+            nonlocal schema
+            schema = map_model(current_model)
             if report_dispositions:
-                dispositions(model, schema)
-            best = min(best, monotonic() - start)
+                dispositions(current_model, schema)
+
+        # Keep the practical wall-time bound with normal collection. Timeit
+        # ordinarily disables cyclic collection during each sample, isolating
+        # algorithmic growth from generation-2 scheduling. Collect before every
+        # sample outside the measured interval.
+        wall = min(Timer(run, setup=collect_and_enable).repeat(repeat=3, number=1))
+        algorithm = min(Timer(run, setup=gc.collect).repeat(repeat=3, number=1))
         measurements.append({
-            "seconds": best,
+            "wall_seconds": wall,
+            "algorithm_seconds": algorithm,
             "tables": [[table.name, len(table.unique_keys)] for table in schema.tables],
         })
     return measurements

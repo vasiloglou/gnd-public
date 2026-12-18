@@ -284,7 +284,7 @@ def test_t3b_primary_key_tie_break_ignores_declaration_order(tmp_path):
 def _rmap_measurements(paths, *, report_dispositions=False):
     # Unrelated models retained by an integrated regression shard can dominate
     # generation-2 collection time. Each scaling workload gets a fresh interpreter
-    # with ordinary garbage collection and the same timed production calls.
+    # for comparable wall-time and timeit measurements of the production calls.
     command = [sys.executable, str(ROOT / "tests/support/rmap_large.py"), *map(str, paths)]
     if report_dispositions:
         command.append("--dispositions")
@@ -309,7 +309,7 @@ def rmap_measurements(tmp_path_factory):
 
 def test_t4_reporter_scale_time_bound(rmap_measurements):
     """1,400 entities and 4,500 fact types. Measured 0.067 s on 2026-11-24; bound 30x that."""
-    assert rmap_measurements[0]["seconds"] < 2.0
+    assert rmap_measurements[0]["wall_seconds"] < 2.0
 
 
 def test_t4b_growth_is_not_quadratic(rmap_measurements):
@@ -317,7 +317,7 @@ def test_t4b_growth_is_not_quadratic(rmap_measurements):
 
     Measured 5.47 after the fix; 27.2 before it (spec finding).
     """
-    assert rmap_measurements[1]["seconds"] / rmap_measurements[0]["seconds"] < 12
+    assert rmap_measurements[1]["algorithm_seconds"] / rmap_measurements[0]["algorithm_seconds"] < 12
 
 
 def test_t5_variant_measurement_covers_census_and_corpus(tmp_path):
@@ -502,7 +502,7 @@ def test_r9_composite_identification_is_not_superlinear(tmp_path):
     results = _rmap_measurements(paths)
     for entities, result in zip(sizes, results, strict=True):
         assert len(result["tables"]) == entities
-    assert results[1]["seconds"] / results[0]["seconds"] < 8  # linear about 4; quadratic about 16
+    assert results[1]["algorithm_seconds"] / results[0]["algorithm_seconds"] < 8  # linear about 4; quadratic about 16
 
 
 # --- Review round 2 regressions (notes/reviews/phase-OB2-r2, F1-F8) --------------------------
@@ -630,7 +630,7 @@ def test_r2_f8_external_unique_keys_are_not_quadratic(tmp_path):
     for phones, result in zip(sizes, results, strict=True):
         (count,) = [count for name, count in result["tables"] if name == "customer"]
         assert count == phones
-    assert results[1]["seconds"] / results[0]["seconds"] < 6  # linear about 4; quadratic about 16
+    assert results[1]["algorithm_seconds"] / results[0]["algorithm_seconds"] < 6  # linear about 4; quadratic about 16
 
 
 # --- OB3 additions to the public surface (OB3 spec E3, E4) -------------------------------------

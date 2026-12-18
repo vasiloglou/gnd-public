@@ -1,0 +1,134 @@
+{
+  "all_src_and_tools_manifest_sha256": "a8a6f00e2ce744eecf3315ad8649648ddeb1b7f6ff04c811ca22bc3546129b7b",
+  "candidate": "fe3d238031e06ee6a37bcf9da8da003c78f9d5fe",
+  "completed_checks": [
+    {
+      "exit": 0,
+      "observations": 17,
+      "trace_issues": 0,
+      "work_turn": 1
+    },
+    {
+      "exit": 0,
+      "observations": 9,
+      "trace_issues": 0,
+      "work_turn": 2
+    }
+  ],
+  "final_verification_host": "beast-3",
+  "focused_changed_sha256": "51a17024cf856f571e3a6588868828f24cdafa059df7f4b62632719b1ad41f01",
+  "historical_observer": {
+    "large": {
+      "max_concurrent_readable": 4,
+      "observed_distinct_pid_count": 759,
+      "peak_sampled_rss": 1368113152,
+      "report_sha256": "47abcf67a48bab368fe35ecd673149d8611eb7f7a16636a3b4266d2e59e3f542",
+      "trace_sha256": "c0cac92ea0fca9e582dd90ef8a3b3460499637c34d633a88b546c0fed5bc1aee"
+    },
+    "small": {
+      "max_concurrent_readable": 4,
+      "observed_distinct_pid_count": 831,
+      "peak_sampled_rss": 189874176,
+      "report_sha256": "92ad632884d8dfd833d8af19efcc067eff804ea1e996e8837e071f6994967c11",
+      "trace_sha256": "9d7a4564ebb729f24d51e5351de16316c8a760fec728775024b6e9b644b84b1d"
+    }
+  },
+  "measurement": {
+    "large": {
+      "complete": true,
+      "driver_high_water": 1238630400,
+      "elapsed_ns": 366327503000,
+      "exit": 0,
+      "normalized_report_sha256": "f1d84eff169b7b45c692e328c2d703c4019e53cea84751062c6cc968e79732f1",
+      "normalized_sha256": "9b8acee03eda80494957f78f729aab63eab59dd7171ccce44da0150331ed6981",
+      "outcomes": {
+        "fit": 129,
+        "resource-limit": 2,
+        "unsupported-feature": 69
+      },
+      "raw_report_sha256": "d85d989952f5450141df2fc7ac3b6f4fc08fb1fadf2ef1f8eb8666006b3190a6",
+      "raw_sha256": "2676001f5ea8ab85299bccf04b65b592a24a5737f077e206f684cb4da864b0cf"
+    },
+    "small": {
+      "complete": true,
+      "driver_high_water": 86720512,
+      "elapsed_ns": 93331939000,
+      "exit": 0,
+      "normalized_report_sha256": "5e8b6cb4a6d0224386d89a736c3797272fdf141f5cb4f88433c03f2e71b4f884",
+      "normalized_sha256": "21a11bfac69b13dbb8a4dc5a9ad03aeda49de71267c91f2e66f2a8d4297e1778",
+      "outcomes": {
+        "fit": 129,
+        "resource-limit": 2,
+        "unsupported-feature": 69
+      },
+      "raw_report_sha256": "2eaba7d10bc92349d9a24e16e8da1d51011b7aa5133e186b3e5d8683ce0996d9",
+      "raw_sha256": "27d1ae057a98dbca5b8deb59941b1fcc1abe47a3a6cf139ec97a96cee81e4b24"
+    }
+  },
+  "phase_base": "d30e348ec4de445abbb2d5791dbed2165d3ab731",
+  "ruff_identical_to_base": true,
+  "ruff_sha256": "a228167ee9ccf48cec0950601c129798304cac8a7ae8c4872c0eab0feacdea6f",
+  "tests_during_repair": {
+    "green1-default.log": "89 passed, 15 deselected in 24.61s",
+    "green2-default.log": "1 passed in 0.14s",
+    "red1-default.log": "11 failed, 78 passed, 15 deselected in 22.81s",
+    "red2-default.log": "1 failed in 0.28s"
+  },
+  "verification": [
+    {
+      "command": "uv run pytest -q -m derivation_oracle -rs tests/test_souffle_derivations.py --tb=short",
+      "exit": 0,
+      "output": "15 passed, 90 deselected in 14.75s"
+    },
+    {
+      "command": "uv run pytest -q -s -m derivation_oracle tests/test_souffle_derivations.py::test_benchmark --tb=short",
+      "exit": 0,
+      "output": "1 passed in 3.78s"
+    },
+    {
+      "command": "uv run pytest -q tests/test_souffle_derivations.py tests/test_souffle_integer_filters.py tests/test_public_souffle_input_contract.py tests/test_public_souffle_successors.py tests/test_guarded_disjunction.py --tb=short",
+      "exit": 0,
+      "output": "151 passed, 74 deselected in 62.86s (0:01:02)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_prepared_derivations.py tests/test_public_api.py tests/test_rf7_review_regressions.py --tb=short",
+      "exit": 0,
+      "output": "78 passed in 7.86s"
+    },
+    {
+      "command": "uv run python scripts/test_affected.py",
+      "exit": 0,
+      "output": "641 passed, 75 deselected in 114.66s (0:01:54)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf5_commands.py tests/test_rf5_review_regressions.py tests/test_rf6_query_policy.py tests/test_rf7_structure.py tests/test_rf8_structure.py tests/test_rf9_repairs.py tests/test_rof4_accept_identities.py tests/test_disclosure_mode.py tests/test_disclosure_docs.py tests/test_packaged_skills.py tests/test_conformance_payload.py tests/test_development_scaffold.py tests/test_install.py tests/test_doctor_uninstall.py tests/test_verification_fixes.py tests/test_inventory_pin_home.py --tb=short",
+      "exit": 0,
+      "output": "940 passed, 2 deselected in 182.80s (0:03:02)"
+    },
+    {
+      "command": "uv run ruff check",
+      "exit": 1,
+      "output": "Found 116 errors.\n[*] 9 fixable with the `--fix` option (83 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base main --strict",
+      "exit": 0,
+      "output": "changed against main (b6a9f88): 302 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py changed --base d30e348ec4de445abbb2d5791dbed2165d3ab731 --strict",
+      "exit": 0,
+      "output": "changed against d30e348ec4de445abbb2d5791dbed2165d3ab731 (d30e348): 12 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python3 scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "uv run pytest -q tests/test_rf1_layering.py tests/test_rf6_query_policy.py tests/test_development_scaffold.py --tb=short",
+      "exit": 0,
+      "output": "204 passed, 1 deselected in 72.10s (0:01:12)"
+    }
+  ]
+}

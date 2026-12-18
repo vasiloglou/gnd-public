@@ -1,0 +1,84 @@
+// Darwin external observer. Run with a single command and arguments.
+#include <sys/types.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <sys/proc_info.h>
+#include <libproc.h>
+#include <unistd.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <time.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
+
+static uint64_t stamp(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts)) abort();
+    return (uint64_t)ts.tv_sec * 1000000000ULL + ts.tv_nsec;
+}
+int main(int argc, char **argv) {
+    if (argc < 3) return 2;
+    int ready[2];
+    if (pipe(ready)) return 3;
+    pid_t child = fork();
+    if (child < 0) return 4;
+    if (!child) {
+        close(ready[0]);
+        if (setsid() < 0 || write(ready[1], "Y", 1) != 1) _exit(125);
+        close(ready[1]);
+        execvp(argv[2], &argv[2]);
+        _exit(126);
+    }
+    close(ready[1]);
+    char byte;
+    if (read(ready[0], &byte, 1) != 1) return 5;
+    close(ready[0]);
+    FILE *out = fopen(argv[1], "wx");
+    if (!out) return 6;
+    int status = 0, reaped = 0;
+    struct rusage usage = {0};
+    uint64_t start = stamp(), last = 0;
+    fprintf(out, "ns,pid,role,rss,footprint,kernel_max\n");
+    for (;;) {
+        uint64_t now = stamp() - start;
+        if (!reaped) {
+            pid_t p = wait4(child, &status, WNOHANG, &usage);
+            if (p < 0 && errno != EINTR) return 7;
+            if (p == child) {reaped = 1; last = now;}
+        }
+        pid_t pids[512];
+        // Workers start fresh sessions. Follow parentage across group boundaries.
+        int count = 0;
+        if (!reaped) {
+            pids[0] = child;
+            int n = 1;
+            for (int k=0; k<n; ++k) {
+                if (n >= 512) return 8;
+                int space = (512-n) * sizeof(pid_t);
+                int size = proc_listpids(PROC_PPID_ONLY, pids[k], pids+n, space);
+                if (size < 0 || size >= space) return 8;
+                n += size / (int)sizeof(pid_t);
+            }
+            count = n * (int)sizeof(pid_t);
+        }
+        if (reaped && !count) break;
+        if (reaped && now - last > 5000000000ULL) return 9;
+        for (int i=0; i<count/(int)sizeof(pid_t); ++i) {
+            pid_t pid=pids[i];
+            struct rusage_info_v4 ru = {0};
+            int failed = proc_pid_rusage(pid, RUSAGE_INFO_V4, (rusage_info_t *)&ru);
+            char name[128]={0};
+            proc_name(pid, name, sizeof name);
+            const char *role = failed ? "exited" : pid==child ? "driver" :
+                strcmp(name,"ps")==0 ? "ps" :
+                strncasecmp(name,"python",6)==0 ? "python" : "other";
+            fprintf(out, "%llu,%d,%s,%llu,%llu,%llu\n", now,pid,role,
+                ru.ri_resident_size,ru.ri_phys_footprint,ru.ri_lifetime_max_phys_footprint);
+        }
+        usleep(1000);
+    }
+    fclose(out);
+    printf("driver_pid=%d wait4_maxrss_bytes=%ld elapsed_ns=%llu\n",child,usage.ru_maxrss,stamp()-start);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 10;
+}

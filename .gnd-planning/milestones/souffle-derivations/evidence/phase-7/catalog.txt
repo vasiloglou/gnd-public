@@ -1,0 +1,9 @@
+capability: src/gnd/derivation_backend_souffle.py:prepare_bundle matches recovery.verify / src/gnd/recovery/verify.py:verify_recovery_bundle (bundle, byte, selected, verify). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_souffle.py:execute_bundle matches export.applications / src/gnd/export/applications.py:execute_application (byte, complete, execute). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_souffle.py:SouffleAdapter.preflight_plan matches check.prepared_derivations / src/gnd/derivation_backends.py:check_compile_budget (budget, check, compile). Record reuse/adapt/reject.
+capability: src/gnd/derivation_backend_souffle_projection.py:project matches semantics.snapshot_spec / src/gnd/semantic_spec.py:fact_projection_rows (fact, project, source). Record reuse/adapt/reject.
+capability: src/gnd/export/souffle.py:count_filter_supported matches examples.literature_assertion_admission / src/gnd/examples/literature/assertion_admission.py:admit (comparison, result, supported). Record reuse/adapt/reject.
+capability: src/gnd/export/souffle_integer.py:filter_shape_supported matches check.prepared_derivations / src/gnd/derivation_backends.py:check_compile_budget (budget, check, compile). Record reuse/adapt/reject.
+capability: src/gnd/export/souffle_runtime.py:executable_fingerprint matches infra.artifacts / src/gnd/artifacts.py:remove_regular_if_unchanged (filesystem, identity, regular). Record reuse/adapt/reject.
+capability: src/gnd/prepared_derivations.py:run_backend matches examples.plan_apps / src/gnd/examples/plan_apps/core.py:pyrel_rules (backend, check, run). Record reuse/adapt/reject.
+changed against main (b6a9f88): 302 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

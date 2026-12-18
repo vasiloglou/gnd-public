@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "run_sha256": "e959f806281b64fa6c1f8a7284bba8c2606c641a1b7674700a32e04974432096",
+  "summary": "Four valid reviews: Codex and Qwen approve; Gemini and GLM revise. Claude exited nonzero and Kimi timed out. Adopt the reuse-first plan after recording the specified binding and execution amendments. Test runtime facts and refuse unproved requests.",
+  "agreed_concerns": [
+    {
+      "group_id": "G1",
+      "severity": "high",
+      "title": "Retain physical population and rosters",
+      "summary": "PreparedDerivations must retain its loaded Population for all rule calls.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-prepared-snapshot-discards-population-rosters-and-multiplicity"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c1-snapshot-retains-no-rosters"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "severity": "critical",
+      "title": "Isolated structured PyRel execution",
+      "summary": "Existing runtime seams need isolated admitted versions and structured selected results, with guards for unsupported shapes.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c2-pyrel-evaluators-lack-qualified-250-structured-parity-seam"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-pyrel-runtime-execution-mode"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ]
+    },
+    {
+      "group_id": "G3",
+      "severity": "high",
+      "title": "Structured ordered operations",
+      "summary": "Bind the operation input and reuse generated checks through structured output, retaining legacy text.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c3-operation-api-missing-and-compiled-checks-diverge"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c3-plan-check-structured-emission"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "c1-duckdb-check-coverage-roster-and-refusal-divergence"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "dvt-close-unscoped-ruff-check-fails-on-historical-baseline"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "layering-and-process-deadline-seams-across-engines"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "disclosure-and-diagnostic-redaction-mismatch"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "F1",
+      "rank": 1,
+      "title": "Retain physical population and rosters",
+      "action": "PreparedDerivations must retain its loaded Population for all rule calls.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-prepared-snapshot-discards-population-rosters-and-multiplicity"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c1-snapshot-retains-no-rosters"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-prepared-snapshot-discards-population-rosters-and-multiplicity",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c1-snapshot-retains-no-rosters",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F2",
+      "rank": 2,
+      "title": "Isolated structured PyRel execution",
+      "action": "Existing runtime seams need isolated admitted versions and structured selected results, with guards for unsupported shapes.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c2-pyrel-evaluators-lack-qualified-250-structured-parity-seam"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-pyrel-runtime-execution-mode"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c2-pyrel-evaluators-lack-qualified-250-structured-parity-seam",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c2-pyrel-runtime-execution-mode",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F3",
+      "rank": 3,
+      "title": "Structured ordered operations",
+      "action": "Bind the operation input and reuse generated checks through structured output, retaining legacy text.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c3-operation-api-missing-and-compiled-checks-diverge"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c3-plan-check-structured-emission"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c3-operation-api-missing-and-compiled-checks-diverge",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "c3-plan-check-structured-emission",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F4",
+      "rank": 4,
+      "title": "gnd.duckdb_check._queries and _evaluate diverge from gnd.checker on Population coverage, rosters, unsupported shapes, and witness projection",
+      "action": "Define the exact C1 adaptation between Population and duckdb_check: materialize all model object-type rosters from population.instances (defaulting omitted keys to empty rosters and restricting \"incomplete roster coverage\" tests to direct api.check_duckdb bindings, since GND Population has no roster-coverage field); match checker.check coverage semantics (mandatory subject absent from population.covers is vacuous via coverage-omission rather than unchecked, and unrelated uncovered fact types do not force mandatory to unchecked); filter evaluation strictly to constraint_refs and raise BackendRefused on unsupported selected families, non-{String,Boolean,Integer} primitives, entity/subtype shapes, or models outside duckdb_check's fragment rather than returning _evaluate's unchecked verdict; and normalize witness projections (flat scalars for mandatory, role-keyed dicts vs positional tuples, and EXCEPT vs multiset multiplicity for subset).",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-duckdb-check-coverage-roster-and-refusal-divergence"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "c1-duckdb-check-coverage-roster-and-refusal-divergence",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F5",
+      "rank": 5,
+      "title": "dvt-close binds unscoped `uv run ruff check`, which currently exits 1 on historical repository findings",
+      "action": "Scope the dvt-close lint requirement to milestone-owned/changed paths alongside the series Ruff baseline comparison (so no new Ruff findings are introduced without failing on the repository's pre-existing historical baseline).",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dvt-close-unscoped-ruff-check-fails-on-historical-baseline"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "dvt-close-unscoped-ruff-check-fails-on-historical-baseline",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F6",
+      "rank": 6,
+      "title": "Lower shared adapter placement must respect tools/gnd_layers.json ranks for duckdb_check, transition, and export.pyrel_*, as well as the 5s PyRel worker deadline",
+      "action": "Assign explicit layer homes before edits: extract any shared DuckDB SQL/evaluation helpers from gnd.duckdb_check (entry, rank 5) down to a checking-layer module (rank 2) with shim identity aliases preserved in gnd.duckdb_check; keep gnd.transition (semantics, rank 3) and gnd.export.pyrel_* (lanes/export, rank 4) out of checking-layer imports via entry-injected adapter factories (matching prepared_derivations._public_adapter); and compile/query only requested rules in PyRel subprocesses so multi-rule models stay within derivation_backends.DEADLINE_SECONDS (5.0s).",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "layering-and-process-deadline-seams-across-engines"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "layering-and-process-deadline-seams-across-engines",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "fix_id": "F7",
+      "rank": 7,
+      "title": "Existing DuckDB model-wide hiding and PyRel diagnostic text diverge from GND's per-role RedactionPolicy and internal/customer disclosure contract",
+      "action": "Require all backends to resolve gnd.disclosure.values_allowed(unredacted, \"unredacted=True\") at request entry (granting raw values in internal mode and raising DisclosureRefused for unredacted=True in customer mode), apply per-constraint/per-role RedactionPolicy and customer witness redaction identically to Python reference checks instead of duckdb_check's model-wide hidden flag, and map all verdict/refusal reasons to closed, value-free codes.",
+      "concerns": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "disclosure-and-diagnostic-redaction-mismatch"
+        }
+      ],
+      "supporting_reviewers": [
+        "gemini"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "gemini",
+          "concern_id": "disclosure-and-diagnostic-redaction-mismatch",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

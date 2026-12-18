@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": ".gnd-planning/milestones/pyrel-derivations/notes/pyrel-derivations-plan.md",
+    "sha256": "760d46e45fc2a1c88530b304c64a62a82d1e2b75ccb1343b9221414fcc87c219",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": ".gnd-planning/milestones/pyrel-derivations/evidence/close/results-r7.md",
+    "sha256": "9ee669f9389ce3841ecd016f11f69e46dd9005320ae134370c8cd5485eca9388",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": ".gnd-planning/milestones/pyrel-derivations/notes/close-delta-r7.md",
+    "sha256": "1953e1be167a5b9c882238faab2bc1e71bbb786211a046472ae80ecedf51bfc8",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "pyrel-derivations close",
+    "criteria": [
+      "MVP first: classify every concern as blocking, hardening, or completeness, and report blocking concerns first. A concern is blocking only if, left unfixed, the software does not demonstrably do what it claims. Do not manufacture completeness concerns to avoid an empty return -- \"no concerns, and here is what I checked\" is a valid answer.",
+      "Evaluate the repairs and any regressions against the original criteria as amended. Keep previously deferred hardening with its integration owner unless new evidence demonstrates a material impact. Explicitly name the legal input and observable impact for any blocker. Distinguish evidence gaps from wrong results.",
+      "Assess the required cases, versions, benchmark denominators, omissions, scope and residual risks against the evidence. Cite missing acceptance evidence or unsupported claims. Check any new special branch against another legal input.",
+      "Follow the requested JSON Lines schema exactly. Emit one head and then one object per concern. Use no prose outside the JSON objects."
+    ]
+  }
+}

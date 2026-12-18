@@ -1,9 +1,18 @@
-# Private Soufflé derivation bridge
+# Soufflé derivation backend
 
 The bridge runs a covered structured dependency closure through the existing
-Soufflé exporter. It is not registered as a public backend. The reserved
-`backend="souffle"` name remains unavailable unless a caller explicitly injects
-`SouffleAdapter` for a controlled run.
+Soufflé exporter. Select `backend="souffle"` in the prepared API with
+64-bit Soufflé 2.5 installed on PATH. To select a particular trusted executable,
+supply its absolute path as `backend_runtime`.
+
+```python
+from gnd import api
+
+with api.prepare_derivations(model, population, backend="souffle") as snapshot:
+    result = snapshot.evaluate_result(fact_types=["reachable"])
+```
+
+Install the [qualified runtime](../runtimes/scenario.md) for your platform and confirm `souffle --version` reports version 2.5 and 64 bits. A missing or incompatible runtime refuses with `missing-runtime`.
 
 The bridge retains the exact validated model and population bytes from a prepared
 snapshot. For a strict selection, it retains the original source identity and
@@ -58,8 +67,7 @@ negation, positive recursive closure, grouped count without an explicit domain,
 and bounded Integer comparisons. Numeric results are typed values. General
 Decimal and Rational arithmetic, membership, count with an explicit domain, and
 expression terms outside the exporter fragment are refused. A refusal never
-falls back to Python. The public registry remains reserved pending integrated
-qualification.
+falls back to Python. Public selection keeps the qualified fragment and bounds.
 
 The native measurement driver uses the frozen 200-question generator and
 independent expected answers. On the measurement host with Soufflé 2.5 64 bit,

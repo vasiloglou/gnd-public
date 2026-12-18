@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import os
+import shutil
 from dataclasses import replace
 from pathlib import Path
 from threading import Lock
@@ -214,9 +215,47 @@ class PreparedDerivations:
         return results
 
 
-def prepare_derivations(model, population, *, max_input_bytes=None, backend="python"):
-    """Open two paths once. The population bound never raises the model cap."""
-    adapter = resolve(backend)
+def _runtime_path(backend, runtime):
+    """Validate a caller-selected executable without exposing its path."""
+    try:
+        path = os.fspath(runtime)
+        if (isinstance(path, str) and os.path.isabs(path)
+                and os.path.isfile(path) and os.access(path, os.X_OK)):
+            return path
+    except (OSError, TypeError, ValueError):
+        pass
+    raise BackendRefused(backend, "missing-runtime")
+
+
+def _public_adapter(backend, runtime):
+    """Construct a fresh adapter at the public request boundary."""
+    if backend == "duckdb":
+        from gnd.derivation_backend_duckdb import DuckDBAdapter
+
+        return DuckDBAdapter()
+    if backend == "pyrel":
+        from gnd.derivation_backend_pyrel import PyRelAdapter
+
+        return PyRelAdapter(_runtime_path(backend, runtime))
+    if backend == "souffle":
+        from gnd.derivation_backend_souffle import SouffleAdapter
+
+        if runtime is None:
+            executable = shutil.which("souffle")
+            if executable is None:
+                raise BackendRefused(backend, "missing-runtime")
+            runtime = os.path.abspath(executable)
+        return SouffleAdapter(executable=_runtime_path(backend, runtime))
+    raise BackendRefused(backend, "unqualified-backend")
+
+
+def prepare_derivations(model, population, *, max_input_bytes=None, backend="python",
+                        backend_runtime=None):
+    """Open two paths once with a separately selected optional runtime."""
+    if (backend_runtime is not None and isinstance(backend, str)
+            and backend in {"python", "duckdb"}):
+        raise ValueError("backend_runtime is supported only for pyrel and souffle")
+    adapter = resolve(backend, factory=lambda name: _public_adapter(name, backend_runtime))
     if not isinstance(model, (str, os.PathLike)) or isinstance(model, bytes):
         raise TypeError("model must be a text path")
     if not isinstance(population, (str, os.PathLike)) or isinstance(population, bytes):

@@ -22,6 +22,7 @@ from gnd.derivation_backends import (
 _WORKER_REFUSALS = frozenset({
     "unsupported-feature", "resource-limit", "malformed-result", "timeout",
     "execution-failure", "close-failure", "unsupported-closure", "unsupported-precision",
+    "missing-runtime",
 })
 
 
@@ -43,7 +44,7 @@ def _accepted_error(payload, backend):
             and (payload["error"] != "unsupported-closure" or backend == "souffle"))
 
 
-def _worker(connection, adapter, plan, documents, root, deadline, group_ready):
+def _worker(connection, adapter, plan, documents, root=None, deadline=None, group_ready=None):
     if root is not None:
         os.setsid()
         group_ready.set()
@@ -456,15 +457,7 @@ class SnapshotSession:
         self._invalid = False
 
     def _receive(self, backend, end):
-        connection = self._connection
-        if not connection.poll(max(0.0, end - time.monotonic())):
-            raise BackendRefused(backend, "timeout")
-        try:
-            encoded = connection.recv_bytes(maxlength=MAX_OUTPUT_BYTES)
-        except EOFError:
-            raise BackendRefused(backend, "execution-failure") from None
-        except (OSError, ValueError):
-            raise BackendRefused(backend, "malformed-result") from None
+        encoded = _receive(self._connection, end, backend)
         try:
             payload = input_policy.loads(encoded, max_bytes=MAX_OUTPUT_BYTES)
         except (TypeError, ValueError):
@@ -539,9 +532,8 @@ class SnapshotSession:
             if process.is_alive() and connection is not None and not self._invalid:
                 try:
                     connection.send("close")
-                    if connection.poll(max(0.0, cleanup_end - time.monotonic()) / 2):
-                        connection.recv_bytes(maxlength=MAX_OUTPUT_BYTES)
-                except (EOFError, OSError, ValueError):
+                    _receive(connection, time.monotonic() + max(0.0, cleanup_end - time.monotonic()) / 2, "duckdb")
+                except (BackendRefused, EOFError, OSError, ValueError):
                     pass
             process.join(max(0.0, cleanup_end - time.monotonic()) / 2)
             if process.is_alive():

@@ -12,7 +12,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 ### subsystem.check
 - does: Validate a model, flag identical fact readings with matching role players, and check a population against the model to produce a five-state verdict report with witnesses and exit band. Select an accepted population, compare temporary question rules with independent cases and measure extraction and answer quality. Treat protected membership as unknown when validating score denominators.
 - verbs: gnd check, check population, validate population, constraint verdicts, snapshot check, evaluate constraints, report violations
-- reread: 2026-12-16, checked phase 2 backend selection and snapshot integration. The check subsystem keeps validation and verdicts separate from optional derivation execution; population byte limits still use the caller's allowance.
+- reread: 2026-12-16, checked phase 2 backend selection and snapshot integration. The check subsystem keeps validation and verdicts separate from optional derivation execution; population byte limits still use the caller's allowance. Reread 2026-12-18: explicit public derivation selection constructs qualified adapters and checks runtime identity; constraint verdicts remain separate.
 - status: canonical
 - components: cli.dispatch, cli.checking_command, cli.api, check.service, model.loading, model.population_loading, checker.evaluate, check.admission, check.baseline, checker.reports, check.acceptance, check.question_rules, check.scoring
 - members_uses: agent.solve, api.graph_paths, assurance.evidence, assurance.policy, assurance.transport, check.batch, check.branches, check.calculation_scope, check.catalogue, check.compiled_obligations, check.constraint_families, check.duckdb, … +97 more (graph.md)
@@ -2277,7 +2277,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### cli.api
-- does: Validate pinned vocabulary trees and expose complete review or compact growth-prompt text and in-process checking reports with receipts and reusable evaluation sessions. Select bounded derived rows from the same checker execution.
+- does: Validate pinned vocabulary trees and expose complete review or compact growth-prompt text and in-process checking reports with receipts and reusable evaluation sessions. Select bounded derived rows from the same checker execution. Open prepared derivation snapshots with an explicit qualified engine and optional runtime executable.
 - verbs: validate, validate with source documents, check, snapshot_verdict, check_with_extensions, transition, diff, verbalize, verbalize_rules, verbalize_model, compose, judgments, check_with_receipt, CheckReceipt, ReceiptRefused, EvaluationSession, witness, replay, why_not, check_with_feedback, observe, in process API, identical-reading validation warnings, prepare_derivations, prepared derivation queries
 - in: paths or loaded GND objects; per-operation options
 - out: report dictionaries or complete model review text; optional in-process receipt or session feedback, a private context-managed snapshot for repeated derivation queries
@@ -2764,7 +2764,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 
 
 ### check.derivation_duckdb
-- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution. Preflight the whole selection, load asserted rows in chunks and check scalar intermediate widths before cancellation. Stream typed predicate evaluation and charge surviving bindings before deduplication. Count proofs before storing unique derived tuples for downstream consumers. Check operand types and component coverage before execution. Charge dependency work separately and discard overflowing output prefixes.
+- does: Use a private in-memory DuckDB snapshot for nonrecursive typed joins, filters, unions and covered anti-joins. Check exact aggregate widths and propagate unavailable heads. Bound recursive SQL iterations and measure prepared execution. Preflight the whole selection, load asserted rows in chunks and check scalar intermediate widths before cancellation. Stream typed predicate evaluation and charge surviving bindings before deduplication. Count proofs before storing unique derived tuples for downstream consumers. Check operand types and component coverage before execution. Charge dependency work separately and discard overflowing output prefixes. Recheck the qualified DuckDB version in the snapshot worker before opening its database.
 - verbs: duckdb derivations, private adapter, typed projection, bounded execution
 - in: Selected typed plan, validated source relations and execution limits
 - out: Complete typed relations or a value-free refusal
@@ -2783,7 +2783,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/derivation_backend_pyrel.py, src/gnd/derivation_backend_pyrel_worker.py
 - uses: check.prepared_derivations, export.pyrel_rules, export.pyrel_runtime, infra.input_policy, model.scalar_terms
-- used_by: (none)
+- used_by: check.prepared_derivations
 - tests: tests/test_pyrel_derivations.py
 - checked: partial
 
@@ -2795,18 +2795,18 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/derivation_backend_souffle.py, src/gnd/derivation_backend_souffle_projection.py
 - uses: check.prepared_derivations, export.souffle_bundle, export.souffle_lowering, export.souffle_runtime, infra.input_policy, model.loading, model.reference_resolution, model.scalar_terms, semantics.extensions
-- used_by: (none)
+- used_by: check.prepared_derivations
 - tests: tests/test_souffle_derivations.py
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup. Select fresh qualified DuckDB, PyRel and Soufflé adapters at the public request boundary, bind explicit runtime executables, and read complete snapshot worker frames within their deadline.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
-- in: Model and population paths, optional byte allowance and backend name, then requested heads, row budget and disclosure option
+- in: Model and population paths, optional byte allowance, backend name and explicit runtime executable, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
 - modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
-- uses: check.derivation_duckdb, check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
+- uses: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
 - used_by: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, cli.api
 - tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
 - checked: partial

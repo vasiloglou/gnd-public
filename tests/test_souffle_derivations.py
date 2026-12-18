@@ -597,6 +597,21 @@ def test_missing_tool_width_timeout_and_output_limit(tmp_path, monkeypatch):
         bundle.close()
 
 
+def test_public_incompatible_souffle_runtime_refuses_without_rows(tmp_path):
+    model, population = _inputs(tmp_path)
+    tool = _stub(tmp_path, version="Version: 2.6\nWord size: 64 bits\n")
+    with api.prepare_derivations(
+        model, population, backend="souffle", backend_runtime=tool,
+    ) as snapshot:
+        assert snapshot.evaluate_result(fact_types=["item_is_long"]) == {
+            "backend": "souffle", "status": "refused",
+            "reason": "missing-runtime", "extensions": [],
+        }
+        with pytest.raises(derivation_backends.BackendRefused) as caught:
+            snapshot.evaluate(fact_types=["item_is_long"])
+        assert caught.value.reason == "missing-runtime"
+
+
 def test_complete_roster_and_unsupported_filter(tmp_path, monkeypatch):
     tool = _stub(tmp_path)
     model, population = _inputs(tmp_path)

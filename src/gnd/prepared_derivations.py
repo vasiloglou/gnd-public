@@ -25,6 +25,7 @@ from gnd.model import _derivation_dependency_closures, derivation_dependencies, 
 from gnd.model_index import ModelIndex
 from gnd.population import load_population
 from gnd.redaction import RedactionPolicy
+from gnd.rule_backends import check_selected_constraints
 
 
 def run_backend(adapter, model, index, dependencies, heads, base, documents,
@@ -59,6 +60,7 @@ class PreparedDerivations:
         self._adapter = adapter
         self._documents = documents
         self._model = model
+        self._population = population
         self._base, self._affected = _prepare_opaque_base(model, base, population=population)
         self._dependencies = derivation_dependencies(model.model_dump())
         self._covered = frozenset(population.covers)
@@ -102,6 +104,7 @@ class PreparedDerivations:
                     self._session.close()
                     self._session = None
                 self._model = None
+                self._population = None
                 self._base = None
                 self._snapshot_base = None
                 self._affected = frozenset()
@@ -157,6 +160,52 @@ class PreparedDerivations:
                     "extensions": results}
         finally:
             self._lock.release()
+
+    def check_constraints(self, *, constraint_refs, max_examples=20, unredacted=False):
+        """Return selected verdicts, raising the safe backend refusal on failure."""
+        result = self.check_constraints_result(
+            constraint_refs=constraint_refs, max_examples=max_examples,
+            unredacted=unredacted,
+        )
+        if result["status"] == "refused":
+            raise BackendRefused(result["backend"], result["reason"])
+        return result["verdicts"]
+
+    def check_constraints_result(self, *, constraint_refs, max_examples=20,
+                                 unredacted=False):
+        """Compare one selected rule set against the validated snapshot."""
+        if not self._lock.acquire(blocking=False):
+            raise RuntimeError("prepared derivations are busy")
+        try:
+            if self._closed:
+                raise RuntimeError("prepared derivations are closed")
+            if (type(constraint_refs) not in (list, tuple)
+                    or not 1 <= len(constraint_refs) <= 64
+                    or any(type(ref) is not str or not ref for ref in constraint_refs)
+                    or len(set(constraint_refs)) != len(constraint_refs)):
+                raise ValueError("constraint_refs must be 1 to 64 distinct nonempty strings")
+            if type(max_examples) is not int or not 0 <= max_examples <= 100:
+                raise ValueError("max_examples must be an integer from 0 to 100")
+            if type(unredacted) is not bool:
+                raise TypeError("unredacted must be a boolean")
+            raw = values_allowed(unredacted, "unredacted=True")
+            envelope = {"backend": self._backend, "kind": "constraints",
+                        "status": "refused", "reason": None, "verdicts": []}
+            try:
+                envelope["verdicts"] = self._check_constraints_locked(tuple(constraint_refs), max_examples, raw)
+            except BackendRefused as error:
+                envelope["reason"] = error.reason
+                return envelope
+            envelope["status"] = "ok"
+            return envelope
+        finally:
+            self._lock.release()
+
+    def _check_constraints_locked(self, refs, max_examples, raw):
+        return check_selected_constraints(
+            self._model, self._population, self._index, self._backend,
+            self._adapter, refs, max_examples=max_examples, raw=raw,
+        )
 
     def _head_status(self, key, raw):
         fact = self._index.fact_type(key)

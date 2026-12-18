@@ -1,0 +1,7 @@
+{
+  "owner_approval": "December 18 2026: Approve the three fixture corrections and reruns.",
+  "path": "tests/test_rule_backends.py",
+  "before_sha256": "2dcc431c9dd7134925bd3b678e31c63eda5c53119d3c872dadbefb1069f32c6a",
+  "after_sha256": "47c4916968c4eb0a8f72d78927d2f9560cb13b1aa3320c7622031da42952c0e1",
+  "reason": "Correct two fixture rule identifiers to stable positional refs and one nested integer to a scalar. No production changes."
+}

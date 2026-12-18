@@ -252,6 +252,7 @@ DYNAMIC_SUCCESSORS = [
     ROOT / 'tests/fixtures/derivation_backends/duckdb/phase-7/dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/integration/pyrel-dynamic-query-successor.json',
     ROOT / 'tests/fixtures/derivation_backends/integration/souffle-dynamic-query-successor.json',
+    ROOT / 'tests/fixtures/rule_backends/phase-1/dynamic-query-successor.json',
 ]
 
 

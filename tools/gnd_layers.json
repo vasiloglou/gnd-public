@@ -725,6 +725,9 @@
     "gnd.prepared_derivations": {
       "layer": "entry"
     },
+    "gnd.rule_backends": {
+      "layer": "entry"
+    },
     "gnd.derivation_backends": {
       "layer": "checking"
     },

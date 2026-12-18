@@ -786,6 +786,61 @@ The worker rereads model bytes for each request, reuses one loaded standalone mo
 
 The wheel accepts Pydantic >=2.12.5,<2.14. The installed-worker and derived-row examples were exercised on Python 3.14.3 with Pydantic 2.12.5 and 2.13.4. The repository lock retains 2.13.4.
 
+### Check selected constraints on a prepared snapshot
+
+The same validated model and physical population can answer a selected constraint
+request. Use stable references (a named top-level constraint ID or a positional
+fact constraint reference). For example:
+
+```python
+from gnd import api
+from gnd.address import positional_constraint_ref
+
+with api.prepare_derivations("model.orm.json", "facts.json",
+                             backend="duckdb") as snapshot:
+    result = snapshot.check_constraints_result(
+        constraint_refs=[positional_constraint_ref("pair", 0)],
+        max_examples=1, unredacted=True,
+    )
+```
+
+The result is `{"backend": "duckdb", "kind": "constraints", "status": "ok",
+"reason": null, "verdicts": [{"constraint_ref": "...",
+"constraint_type": "uniqueness", "modality": "alethic", "verdict": "fail",
+"reason_code": null, "examples": [[7, "a"]], "violation_count": 3,
+"truncated": true}]}` for a three-row violating example. Verdicts follow
+the requested order. A refusal has `status: "refused"`, a stable value-free
+`reason`, and an empty `verdicts` list. `check_constraints` returns the
+verdict list or raises `BackendRefused` with that reason. Python uses the
+existing checker for all 16 registered families, including its `unchecked`
+and `vacuous` outcomes. DuckDB uses the existing direct evaluator for
+internal fact uniqueness, internal mandatory participation, and top-level
+subset with one fact on each side and matching role sequences. Other selected
+DuckDB shapes refuse the whole batch before execution. Mixed supported and
+unsupported requests also refuse as a whole.
+
+The request accepts 1–64 distinct references, `max_examples` from 0 to 100,
+and a Boolean `unredacted`. The prepared snapshot retains physical duplicates,
+declared coverage and instance rosters. Mandatory needs coverage of every fact
+that contributes the object type's universe; a missing object key in
+`instances` means an empty roster. Missing fact coverage refuses even if the
+reference checker reports vacuous. DuckDB admits only value types with String,
+Boolean or signed 64-bit Integer cells, without subtype or derived fact
+bindings. The adapter compares real native verdicts, exact violation counts
+and up to 100 deterministic typed example rows against the reference. A
+mismatch, unsupported shape, malformed native result or timeout refuses with
+no partial verdict. Raw examples and counts require per-call authorization
+(`unredacted=True` or `internal` disclosure mode) and no declared protected
+role in the model. Without that authorization, optional evidence fields are
+omitted. Customer mode refuses raw opt-in.
+
+Requests cap physical input at 100,000 cells and 8 MiB of string payload,
+and the reference model at 256 constraints. Native execution has a five-second
+deadline, 256 MB DuckDB memory, no disk spill, 100,000 returned cells and
+8 MiB of native result. The deadline is checked after reference evaluation,
+before native work and at bounded native insertion/query steps. The legacy
+`api.check_duckdb` database report and `api.check` retain their contracts.
+
 ### Bind a read-only DuckDB snapshot
 
 Install DuckDB in the caller's Python environment (direct checks exercised with 1.5.5). Supply exact names of local main-schema base tables and columns. For example, the following maps the two roles of a fact to the corresponding database fields.

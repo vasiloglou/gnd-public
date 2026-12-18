@@ -1,0 +1,74 @@
+{
+  "base": "75333b890a500cf99c9a0d529b2855b3b5c0f489",
+  "candidate_tree": "207dde1cb084a195539b1898b203368b4613240f",
+  "paths": [
+    {
+      "path": "dev/components/COMPONENTS.md",
+      "added": 10,
+      "removed": 10
+    },
+    {
+      "path": "dev/components/graph.md",
+      "added": 16,
+      "removed": 5
+    },
+    {
+      "path": "dev/components/modules/_root.md",
+      "added": 17,
+      "removed": 7
+    },
+    {
+      "path": "docs/reference/disclosure.md",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "docs/reference/python-api.md",
+      "added": 55,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/duckdb_check.py",
+      "added": 97,
+      "removed": 1
+    },
+    {
+      "path": "src/gnd/prepared_derivations.py",
+      "added": 49,
+      "removed": 0
+    },
+    {
+      "path": "src/gnd/rule_backends.py",
+      "added": 354,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/rule_backends/capabilities.json",
+      "added": 578,
+      "removed": 0
+    },
+    {
+      "path": "tests/fixtures/rule_backends/phase-1/dynamic-query-successor.json",
+      "added": 179,
+      "removed": 0
+    },
+    {
+      "path": "tests/support/pyrel_application_successors.py",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "tests/test_rule_backends.py",
+      "added": 436,
+      "removed": 0
+    },
+    {
+      "path": "tools/gnd_layers.json",
+      "added": 3,
+      "removed": 0
+    }
+  ],
+  "total_added": 1796,
+  "total_removed": 24,
+  "estimate": "C1 spec prefers a small selected-scope adapter; no numeric estimate recorded."
+}

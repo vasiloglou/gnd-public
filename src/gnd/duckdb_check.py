@@ -138,10 +138,12 @@ def _queries(index, constraint, parent, roles, facts, rosters):
     return " UNION ".join(universe) + f" EXCEPT SELECT {column(fact, role)} FROM {bound}", [bound]
 
 
-def _evaluate(execute, index, bindings, limit, hide):
+def _evaluate(execute, index, bindings, limit, hide, selected=None):
     roles, facts, rosters = _relations(execute, index, bindings)
     rows = []
     for ref, constraint, parent in index.iter_constraints_shared():
+        if selected is not None and ref not in selected:
+            continue
         modality = constraint["modality"]
         row = {"constraint_ref": ref, "constraint_type": constraint["type"], "modality": modality}
         rows.append(row)
@@ -159,6 +161,100 @@ def _evaluate(execute, index, bindings, limit, hide):
             examples = execute(f"SELECT * FROM ({query}) ORDER BY ALL LIMIT ?", [limit]).fetchall() if count and limit else []
             row.update(violation_count=count, examples=[list(item) for item in examples], truncated=count > limit)
     return rows
+
+
+def _evaluate_population(index, population, selected, fact_names, roster_names, *, deadline):
+    """Bind covered physical rows and rosters in a limited in-memory database."""
+    try:
+        import duckdb
+    except ImportError as exc:
+        raise BindingError("duckdb-unavailable") from exc
+    from gnd.derivation_backend_duckdb_numeric import cell_reason
+
+    roles = index.role_object_types()
+    bindings = {"version": 1, "facts": {}, "instances": {}}
+    try:
+        with duckdb.connect(":memory:", config={
+            "enable_external_access": "false", "autoload_known_extensions": "false",
+            "autoinstall_known_extensions": "false", "threads": "1",
+            "memory_limit": "256MB", "max_temp_directory_size": "0B",
+        }) as db:
+            timer = Timer(max(0, deadline - time.monotonic()), db.interrupt)
+            timer.start()
+            try:
+                def execute(sql, params=()):
+                    if time.monotonic() >= deadline:
+                        raise BindingError("deadline-exceeded")
+                    return db.execute(sql, params)
+
+                cells = 0
+
+                def insert_rows(table, kinds, source_rows):
+                    nonlocal cells
+                    sql_types = {"String": "VARCHAR", "Boolean": "BOOLEAN",
+                                 "Integer": "BIGINT"}
+                    fields = ", ".join(f"c{i} {sql_types[kind]}"
+                                       for i, kind in enumerate(kinds))
+                    execute(f"CREATE TABLE {table} ({fields})")
+                    statement = (f"INSERT INTO {table} VALUES "
+                                 f"({', '.join('?' for _ in kinds)})")
+                    batch = []
+                    for row in source_rows:
+                        if len(row) != len(kinds) or any(
+                            cell_reason(value, kind) is not None
+                            for value, kind in zip(row, kinds, strict=True)
+                        ):
+                            raise BindingError("unsupported-value")
+                        cells += len(row)
+                        if cells > 100_000:
+                            raise BindingError("resource-limit")
+                        batch.append(row)
+                        if len(batch) == 1000:
+                            if time.monotonic() >= deadline:
+                                raise BindingError("deadline-exceeded")
+                            db.executemany(statement, batch)
+                            batch.clear()
+                    if batch:
+                        if time.monotonic() >= deadline:
+                            raise BindingError("deadline-exceeded")
+                        db.executemany(statement, batch)
+
+                for position, name in enumerate(sorted(fact_names)):
+                    columns = roles[name]
+                    table = f"gnd_fact_{position}"
+                    kinds = tuple(index.primitive(obj, variant="strict")
+                                  for obj in columns.values())
+                    if not columns or any(kind not in _TYPES for kind in kinds):
+                        raise BindingError("unsupported-shape")
+                    insert_rows(table, kinds, (
+                        tuple(source[role] for role in columns)
+                        for source in population.facts.get(name, ())
+                    ))
+                    bindings["facts"][name] = {
+                        "table": table,
+                        "roles": {role: f"c{i}" for i, role in enumerate(columns)},
+                    }
+                for position, obj in enumerate(sorted(roster_names)):
+                    table = f"gnd_roster_{position}"
+                    kind = index.primitive(obj, variant="strict")
+                    if kind not in _TYPES:
+                        raise BindingError("unsupported-shape")
+                    insert_rows(table, (kind,), (
+                        (value,) for value in population.instances.get(obj, ())
+                    ))
+                    bindings["instances"][obj] = {"table": table, "column": "c0"}
+                return _evaluate(execute, index, bindings, 100, False, selected=set(selected))
+            finally:
+                timer.cancel()
+                timer.join()
+    except BindingError:
+        raise
+    except duckdb.InterruptException as exc:
+        raise BindingError("deadline-exceeded") from exc
+    except duckdb.OutOfMemoryException as exc:
+        raise BindingError("memory-limit") from exc
+    except (duckdb.Error, OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+        raise BindingError("native-error") from exc
 
 
 def run(model, database, bindings, max_examples, timeout_seconds):

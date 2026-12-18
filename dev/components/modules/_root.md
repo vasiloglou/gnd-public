@@ -665,7 +665,7 @@ Read-only constraint checks over explicitly bound, local DuckDB base tables.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `BindingError` | class(ValueError) | 22 | A fixed refusal code suitable for a projected report. |
-| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 164 | (no docstring) |
+| `run(model, database, bindings, max_examples, timeout_seconds)` | function | 260 | (no docstring) |
 
 ## gnd.errors — `src/gnd/errors.py`
 Components: infra.errors
@@ -1129,12 +1129,14 @@ One privately owned model and population evaluation snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 30 | Execute the selected adapter after its applicable preflight checks. |
-| `PreparedDerivations` | class | 53 | Evaluate structured heads against one validated, exclusively owned snapshot. |
-| `PreparedDerivations.close(self)` | method | 94 | Idempotently release the snapshot; a concurrent evaluation refuses. |
-| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 134 | Return legacy ordered items, raising a safe exception on refusal. |
-| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 142 | Return an envelope with ordered items or an empty, safe refusal. |
-| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 252 | Open two paths once with a separately selected optional runtime. |
+| `run_backend(adapter, model, index, dependencies, heads, base, documents, backend, calculator, *, se…` | function | 31 | Execute the selected adapter after its applicable preflight checks. |
+| `PreparedDerivations` | class | 54 | Evaluate structured heads against one validated, exclusively owned snapshot. |
+| `PreparedDerivations.close(self)` | method | 96 | Idempotently release the snapshot; a concurrent evaluation refuses. |
+| `PreparedDerivations.evaluate(self, *, fact_types, max_rows, unredacted)` | method | 137 | Return legacy ordered items, raising a safe exception on refusal. |
+| `PreparedDerivations.evaluate_result(self, *, fact_types, max_rows, unredacted)` | method | 145 | Return an envelope with ordered items or an empty, safe refusal. |
+| `PreparedDerivations.check_constraints(self, *, constraint_refs, max_examples, unredacted)` | method | 164 | Return selected verdicts, raising the safe backend refusal on failure. |
+| `PreparedDerivations.check_constraints_result(self, *, constraint_refs, max_examples, unredacted)` | method | 174 | Compare one selected rule set against the validated snapshot. |
+| `prepare_derivations(model, population, *, max_input_bytes, backend, backend_runtime)` | function | 301 | Open two paths once with a separately selected optional runtime. |
 
 ## gnd.process — `src/gnd/process.py`
 Components: infra.bounded_process
@@ -1334,6 +1336,14 @@ Halpin's relational mapping (Rmap) of a loaded GND model.
 | `name_foreign_keys(references) -> dict[str, tuple[ForeignKey, ...]]` | function | 866 | Name each table's foreign keys, given as (columns, target table, target columns). |
 | `map_model(model, *, variant) -> RelationalSchema` | function | 893 | Map one loaded model to its relational schema; never raises for an admitted model. |
 | `dispositions(model, schema) -> tuple[Disposition, ...]` | function | 898 | Exactly one row per fact type and per constraint: carried (where) or unmapped (why). |
+
+## gnd.rule_backends — `src/gnd/rule_backends.py`
+Components: check.prepared_derivations
+Qualified selected constraint verdicts over a prepared physical snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `check_selected_constraints(model, population, index, backend, adapter, refs, *, max_examples, raw)` | function | 261 | Project authoritative checker rows; qualify DuckDB by native parity. |
 
 ## gnd.runrecord — `src/gnd/runrecord.py`
 Components: check.run_record

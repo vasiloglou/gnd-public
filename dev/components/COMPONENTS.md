@@ -2000,7 +2000,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/checker/__init__.py, src/gnd/checker/_core.py, src/gnd/checker/_composed.py
 - uses: check.branches, check.calculation_scope, check.compiled_obligations, check.constraint_families, check.snapshot_decision, check.universe, checker.reports, infra.errors, infra.input_policy, infra.verdict_prose, model.address, model.anchor_identity, model.anchors, model.atom_bindings, model.document, model.loading, model.population_loading, model.query_index, model.reference_resolution, model.scalar_identity, model.scalar_terms, semantics.extensions, semantics.phase1_slice
-- used_by: assurance.policy, check.acceptance, check.admission, check.batch, check.question_rules, check.scoring, check.service, cli.api, cli.checking_command, cli.dispatch, discover.service, discover.solver, … +24 more (graph.md)
+- used_by: assurance.policy, check.acceptance, check.admission, check.batch, check.prepared_derivations, check.question_rules, check.scoring, check.service, cli.api, cli.checking_command, cli.dispatch, discover.service, … +25 more (graph.md)
 - part_of: subsystem.check
 - tests: tests/test_checker_families.py, tests/test_public_branch_runtime.py, tests/test_v62_phase5_checker.py, tests/test_anchor_sidecar_v2.py, tests/test_reference_population_corpus.py, tests/test_compiled_snapshot_obligations.py
 - checked: partial
@@ -2306,14 +2306,14 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - docs: docs/reference/python-api.md
 
 ### check.duckdb
-- does: Evaluate supported asserted constraints over catalog-validated, read-only DuckDB projections [run].
+- does: Evaluate supported asserted constraints over catalog-validated read-only DuckDB projections [run], and reuse the same selected evaluator over bounded physical tables in a prepared snapshot.
 - verbs: check database snapshot, bind fact roles to tables, bound violation examples
-- in: A standalone model, a local DuckDB file and versioned fact and roster bindings.
+- in: A standalone model, a local DuckDB file and versioned fact and roster bindings, or a validated prepared population with selected references.
 - out: Constraint verdicts, bounded examples and snapshot identities.
 - status: canonical
 - modules: src/gnd/duckdb_check.py
-- uses: infra.artifacts, infra.disclosure, infra.errors, infra.input_policy, infra.report_redaction, model.anchors, model.loading, model.query_index
-- used_by: cli.api
+- uses: check.derivation_duckdb, infra.artifacts, infra.disclosure, infra.errors, infra.input_policy, infra.report_redaction, model.anchors, model.loading, model.query_index
+- used_by: check.prepared_derivations, cli.api
 
 
 ### cli.snapshot_worker
@@ -2771,7 +2771,7 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - status: canonical
 - modules: src/gnd/derivation_backend_duckdb.py, src/gnd/derivation_backend_duckdb_numeric.py, src/gnd/derivation_backend_duckdb_recursive.py
 - uses: check.prepared_derivations, infra.exact_numbers, model.scalar_terms, semantics.extensions
-- used_by: check.prepared_derivations
+- used_by: check.duckdb, check.prepared_derivations
 - tests: tests/test_duckdb_derivations.py
 - checked: partial
 
@@ -2800,15 +2800,15 @@ Each entry is written by hand (`does`, `verbs`, `status`, `modules`, `tests`). T
 - checked: partial
 
 ### check.prepared_derivations
-- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup. Select fresh qualified DuckDB, PyRel and Soufflé adapters at the public request boundary, bind explicit runtime executables, and read complete snapshot worker frames within their deadline.
+- does: Own a validated model and typed population snapshot for repeated bounded derived-row requests, with per-call disclosure, explicit backend selection and close. Validate exact primitive admission, typed results and per-head unavailability. Track recursive work and repeated session requests. Reset the DuckDB session after recoverable query refusals and invalidate it on interruption or failed cleanup. Send requested order to the DuckDB snapshot session and validate overflow metadata separately from one-shot replies. Bound compilation separately for PyRel and retain one deadline through native evaluation and validation. Check Soufflé typed eligibility before compilation budgets, supervise the worker process group and private directory, and preserve refusals through cleanup. Select fresh qualified DuckDB, PyRel and Soufflé adapters at the public request boundary, bind explicit runtime executables, and read complete snapshot worker frames within their deadline. Retain the validated physical Population for selected constraint requests and use the reference checker and existing DuckDB SQL with typed physical rows, covered relations, rosters, bounded witness projection and conservative whole-request refusal.
 - verbs: prepare_derivations, prepare once, evaluate derivations, evaluate_result, snapshot queries, derived rows, relation coverage, output limit, close snapshot, transitive union, batch dependencies, requested heads, SnapshotSession, bounded snapshot worker, caller row sentinel
 - in: Model and population paths, optional byte allowance, backend name and explicit runtime executable, then requested heads, row budget and disclosure option
 - out: Ordered complete rows, protected, unavailable or output-limit results; safe structured refusal
 - status: canonical
-- modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py
-- uses: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, check.extension_selection, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
+- modules: src/gnd/prepared_derivations.py, src/gnd/derivation_backends.py, src/gnd/derivation_backend_process.py, src/gnd/rule_backends.py
+- uses: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, check.duckdb, check.extension_selection, checker.evaluate, infra.artifacts, infra.disclosure, infra.input_policy, infra.report_redaction, model.loading, model.population_loading, model.query_index, model.scalar_identity, semantics.extensions
 - used_by: check.derivation_duckdb, check.derivation_pyrel, check.derivation_souffle, cli.api
-- tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py
+- tests: tests/test_prepared_derivations.py, tests/test_derivation_backend_api.py, tests/test_rule_backends.py
 - checked: partial
 - reread: 2026-12-16, checked phase 2 selection, typed plans and supervised optional execution. Python uses the reference calculator through its adapter with original path loading; optional adapters capture bounded source bytes and validate output before projection.
 

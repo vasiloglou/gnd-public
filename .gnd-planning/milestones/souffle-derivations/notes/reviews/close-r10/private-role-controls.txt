@@ -1,0 +1,4 @@
+empty base role KeyError None
+derived role KeyError None
+derived primitive BackendRefused malformed-result
+normal empty validated result {'backend': 'souffle', 'status': 'ok', 'reason': None, 'extensions': [{'fact_type': 'q_filter_00', 'status': 'complete', 'rows': []}]}

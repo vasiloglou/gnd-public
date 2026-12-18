@@ -1,0 +1,12 @@
+dev/components/COMPONENTS.md
+dev/components/graph.md
+dev/components/modules/_root.md
+dev/components/modules/export.md
+docs/reference/souffle-derivations.md
+src/gnd/derivation_backend_souffle.py
+src/gnd/derivation_backend_souffle_projection.py
+src/gnd/export/souffle.py
+src/gnd/export/souffle_integer.py
+tests/fixtures/derivation_backends/souffle/phase-6/dynamic-query-successor.json
+tests/support/pyrel_application_successors.py
+tests/test_souffle_derivations.py

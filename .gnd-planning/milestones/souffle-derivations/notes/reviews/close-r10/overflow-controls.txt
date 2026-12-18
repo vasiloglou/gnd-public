@@ -1,0 +1,8 @@
+neg-min 1 preparation unsupported-feature public refused unsupported-feature
+neg-min 9000 preparation resource-limit public refused resource-limit
+add-max 1 preparation unsupported-feature public refused unsupported-feature
+add-max 9000 preparation resource-limit public refused resource-limit
+data-overflow 1 preparation unsupported-feature public refused unsupported-feature
+data-overflow 9000 preparation resource-limit public refused resource-limit
+fractional 1 ModelValidationError model validation failed: $.fact_types[73].derivation_rule: q_filter_00.derivation_rule [{'body': [{'bind': {'id': '$i', 'value': '$v'}, 'fact_type': 'number'}, {'bind': {
+fractional 9000 ModelValidationError model validation failed: $.fact_types[73].derivation_rule: q_filter_00.derivation_rule [{'body': [{'bind': {'id': '$i', 'value': '$v'}, 'fact_type': 'number'}, {'bind': {

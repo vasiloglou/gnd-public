@@ -1,0 +1,2 @@
+fractional 1 preparation unsupported-feature public refused unsupported-feature
+fractional 9000 preparation resource-limit public refused resource-limit
